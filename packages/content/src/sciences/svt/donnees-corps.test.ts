@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../../catalog.ts';
 import { check } from '../../check.ts';
 import { glossaryIssues, sourceIssues } from '../../couverture.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { getSource } from '../../sources.ts';
 import { FAITS_CORPS } from './donnees-corps.ts';
 import type { Level } from '../../types.ts';
@@ -68,10 +69,25 @@ describe('sciences 5e, SVT : le corps en activité', () => {
   it('phrases à trous du niveau 3 : énoncés sans ambiguïté et synonymes acceptés', () => {
     const trajet = generate('v5-respiration-humaine', 3, 7);
     expect(check(trajet, { kind: 'cloze', answers: ['trachée', 'bronches'] }).correct).toBe(true);
-    expect(JSON.stringify(trajet.answer)).toContain('Après le larynx');
+    expect(JSON.stringify(trajet.answer)).toContain('Après le nez ou la bouche');
     const effort = generate('v5-effort', 3, 7);
     expect(JSON.stringify(effort.answer)).toContain('du gaz appelé');
     for (const verbe of ['augmente', 's’élève', "s'élève", 'grandit', 'monte'])
       expect(check(effort, { kind: 'cloze', answers: ['dioxygène', verbe] }).correct, verbe).toBe(true);
+  });
+
+  it('explications guidées et questions lisibles : le détecteur ne relève rien', () => {
+    for (const skill of chapitre.skills) expect(analyzeSkill(skill, chapitre).counts, skill.id).toEqual({});
+  });
+
+  it('chaque notion dit pourquoi l’apprendre, avec une citation reprise des faits', () => {
+    for (const skill of chapitre.skills) {
+      expect(skill.sens?.length, skill.id).toBeGreaterThan(0);
+      for (const s of skill.sens ?? [])
+        expect(
+          FAITS_CORPS.some((f) => f.source === s.source && f.citation.includes(s.citation)),
+          skill.id,
+        ).toBe(true);
+    }
   });
 });

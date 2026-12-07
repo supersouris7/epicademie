@@ -1,29 +1,20 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
-import {
-  associer,
-  choisir,
-  completer,
-  ecart,
-  ecrire,
-  generer,
-  ranger,
-  surDocument,
-  type Modele,
-} from './nutrition-kit.ts';
+import { generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecart, ecrire, ranger } from './nutrition5-kit.ts';
 
 // ——— Le corps en activité : le devenir des aliments dans le tube digestif (digestion et absorption) ———
 
 const NIVEAU1: readonly Modele[] = [
   choisir(
-    'Quel liquide, sécrété dans la bouche, participe au début de la digestion ?',
+    'Quel liquide, produit dans la bouche, participe au début de la digestion ?',
     'La salive',
     [
       ['La bile', 'La bile se déverse dans l’intestin, pas dans la bouche.'],
-      ['Le sang', 'Le sang circule dans les vaisseaux : il n’est pas un liquide de la digestion buccale.'],
+      ['Le sang', 'Le sang circule dans les vaisseaux : il ne sert pas à mâcher dans la bouche.'],
     ],
     'Il humecte la bouche.',
-    'La salive humecte la bouche et sert à la digestion buccale.',
+    ['Pense à un morceau de pain que tu mâches.', 'Cherche le liquide qui le mouille dans ta bouche.'],
   ),
   choisir(
     'Dans quel organe en forme de poche les aliments sont-ils brassés ?',
@@ -33,7 +24,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Les poumons', 'Les poumons appartiennent à l’appareil respiratoire.'],
     ],
     'Il se situe après l’œsophage.',
-    'Dans l’estomac, les aliments sont brassés et transformés en bouillie.',
+    ['Suis la bouchée que tu avales : elle descend.', 'Cherche la poche qui la mélange.'],
   ),
   choisir(
     'Que deviennent les aliments au cours de la digestion ?',
@@ -43,7 +34,10 @@ const NIVEAU1: readonly Modele[] = [
       ['Ils sont changés en air', 'La digestion ne produit pas d’air : elle donne des nutriments.'],
     ],
     'Cherche les petites substances que le corps peut utiliser.',
-    'La digestion transforme les aliments en nutriments.',
+    [
+      'Pense à une tartine : elle ne passe pas telle quelle dans le sang.',
+      'Cherche le nom des petites substances obtenues.',
+    ],
   ),
   choisir(
     'Que font les dents sur les aliments ?',
@@ -53,7 +47,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Elles les transportent jusqu’à l’estomac', 'C’est l’œsophage qui conduit les aliments à l’estomac.'],
     ],
     'La mastication est une action mécanique.',
-    'Mastiquer, c’est broyer les aliments avec les dents pour les avaler et les digérer.',
+    ['Croque une pomme en pensée : observe l’action des dents.', 'Choisis le verbe qui décrit ce travail.'],
   ),
 ];
 
@@ -67,10 +61,13 @@ const NIVEAU2: readonly Modele[] = [
       ['La bouche', 'La bouche broie et humecte les aliments.'],
     ],
     'Cet organe vient après l’estomac.',
-    'Les nutriments passent dans le sang au niveau de l’intestin grêle.',
+    [
+      'Suis le trajet : bouche, œsophage, estomac, puis la suite.',
+      'Cherche le segment où les nutriments quittent le tube.',
+    ],
   ),
   choisir(
-    'Quel conduit mène les aliments du pharynx à l’estomac ?',
+    'Quel conduit mène les aliments avalés jusqu’à l’estomac ?',
     'L’œsophage',
     [
       ['La trachée', 'La trachée conduit l’air vers les bronches.'],
@@ -78,28 +75,31 @@ const NIVEAU2: readonly Modele[] = [
       ['Une artère', 'Une artère transporte du sang.'],
     ],
     'On le traverse juste après avoir avalé.',
-    'L’œsophage conduit les aliments dans l’estomac après la déglutition.',
+    ['Pense au moment où tu avales une bouchée.', 'Cherche le conduit qui la mène à l’estomac.'],
   ),
   choisir(
-    'La digestion est un ensemble de transformations subies par les aliments. De quels ordres sont-elles ?',
+    'La digestion transforme les aliments. De quelles sortes sont ces transformations ?',
     'Mécaniques et chimiques',
     [
       ['Seulement mécaniques', 'Broyer ne suffit pas : des transformations chimiques ont aussi lieu.'],
       ['Seulement chimiques', 'La mastication et le brassage sont des actions mécaniques.'],
-      ['Seulement électriques', 'La digestion n’est pas un phénomène électrique.'],
+      ['Seulement des échanges de gaz', 'Les échanges de gaz concernent la respiration, pas la digestion.'],
     ],
     'Pense aux dents, puis aux liquides digestifs.',
-    'La digestion associe des actions mécaniques et chimiques.',
+    [
+      'Pense aux dents : elles agissent en broyant.',
+      'Pense ensuite aux liquides digestifs, qui changent la nature des aliments.',
+    ],
   ),
   associer(
     'Associe chaque élément à son action',
     [
       ['Les dents', 'broient les aliments'],
-      ['La salive', 'humecte la bouche et participe à la digestion buccale'],
+      ['La salive', 'mouille la bouche et participe à la digestion'],
       ['L’estomac', 'brasse les aliments et les change en bouillie'],
     ],
     'Pense à ce qui se passe dans la bouche, puis après.',
-    'Chaque élément intervient à une étape différente de la digestion.',
+    ['Commence par ce qui se passe dans la bouche.', 'Termine avec la poche qui vient plus loin.'],
   ),
 ];
 
@@ -108,14 +108,14 @@ const NIVEAU3: readonly Modele[] = [
     'Range dans l’ordre le trajet des aliments dans le tube digestif.',
     ['bouche', 'œsophage', 'estomac', 'intestin grêle', 'gros intestin'],
     'Suis le chemin depuis le moment où tu mâches.',
-    'Le tube digestif va de la bouche au gros intestin, sa dernière partie.',
+    ['Commence là où tu mâches.', 'Suis la bouchée vers le bas, jusqu’à la dernière partie du tube.'],
   ),
   completer(
     'Complète la définition.',
     ['La ', ' transforme les aliments en ', ', que le corps peut utiliser.'],
     [['digestion'], ['nutriments', 'nutriment']],
     'Le premier mot désigne le phénomène, le second ce qui en sort.',
-    'La digestion donne des nutriments.',
+    ['Cherche le nom du phénomène qui transforme les aliments.', 'Puis trouve le nom des petites substances obtenues.'],
   ),
   ecrire(
     'Écris le nom du passage des produits de la digestion de l’intestin vers le sang.',
@@ -125,11 +125,19 @@ const NIVEAU3: readonly Modele[] = [
       ['respiration', 'La respiration concerne les échanges de gaz.'],
     ],
     'Le mot commence par « ab ».',
-    'L’absorption est le passage dans le sang des produits de la digestion.',
+    ['Distingue la transformation des aliments et leur passage dans le sang.', 'Cherche le nom de ce passage.'],
   ),
   ecrire(
     'Écris le nom du segment du tube digestif au niveau duquel les nutriments passent dans le sang.',
-    ['intestin grêle', 'l’intestin grêle', "l'intestin grêle", 'intestin grele'],
+    [
+      'intestin grêle',
+      'l’intestin grêle',
+      "l'intestin grêle",
+      'intestin grele',
+      'l’intestin grele',
+      'l’intestin grèle',
+      'intestin grèle',
+    ],
     [
       [
         'gros intestin',
@@ -138,7 +146,7 @@ const NIVEAU3: readonly Modele[] = [
       ['estomac', 'L’estomac brasse les aliments : le passage des nutriments dans le sang se fait plus loin.'],
     ],
     'Il s’étend de la sortie de l’estomac au gros intestin.',
-    'L’intestin grêle absorbe les produits de la digestion.',
+    ['Place-toi après l’estomac, avant le gros intestin.', 'Écris le nom de ce segment.'],
   ),
 ];
 
@@ -153,7 +161,7 @@ const NIVEAU4: readonly Modele[] = [
       ['Le gros intestin', 'dernière partie du tube digestif'],
     ],
     'Sépare les glandes qui déversent des liquides des segments du tube.',
-    'Certains organes sont des segments du tube, d’autres déversent des liquides dans celui-ci.',
+    ['Repère les organes que les aliments traversent.', 'Repère ensuite ceux qui déversent un liquide dans le tube.'],
   ),
   choisir(
     'Quel organe sécrète la bile, déversée dans l’intestin au moment de la digestion ?',
@@ -164,7 +172,7 @@ const NIVEAU4: readonly Modele[] = [
       ['Le cœur', 'Le cœur propulse le sang.'],
     ],
     'La bile s’accumule dans une vésicule rattachée à cet organe.',
-    'La bile est sécrétée par le foie.',
+    ['Pense aux organes qui aident la digestion sans contenir les aliments.', 'Cherche celui qui fabrique la bile.'],
   ),
   ecrire(
     'Écris le nom des minuscules saillies de la paroi de l’intestin grêle qui contiennent des capillaires sanguins.',
@@ -175,6 +183,7 @@ const NIVEAU4: readonly Modele[] = [
       'villosités intestinales',
       'les villosités intestinales',
       'villosites',
+      'villosité intestinale',
       'les villosites',
     ],
     [
@@ -182,7 +191,10 @@ const NIVEAU4: readonly Modele[] = [
       ['capillaires', 'Les capillaires sont à l’intérieur des saillies cherchées.'],
     ],
     'Le mot évoque un aspect velu ou velouté.',
-    'Les villosités intestinales contiennent un réseau de capillaires sanguins.',
+    [
+      'Imagine la paroi de l’intestin grêle vue de très près.',
+      'Cherche le nom de ses petites bosses riches en capillaires.',
+    ],
   ),
   ecrire(
     'Écris le nom des matières éliminées par l’organisme à la fin du trajet des aliments (au pluriel).',
@@ -196,13 +208,16 @@ const NIVEAU4: readonly Modele[] = [
       'les selles',
       'fèces',
       'les fèces',
+      'matières fecales',
+      'les matières fecales',
+      'excrément',
     ],
     [
       ['nutriments', 'Les nutriments passent dans le sang : on cherche ce qui est éliminé.'],
       ['bile', 'La bile est un liquide qui sert à la digestion.'],
     ],
     'Cherche le mot désignant ce que le corps rejette.',
-    'Les excréments sont les matières éliminées par l’organisme.',
+    ['Suis le tube digestif jusqu’au bout.', 'Cherche le nom de ce que le corps rejette.'],
   ),
 ];
 
@@ -233,7 +248,7 @@ const NIVEAU5: readonly Modele[] = [
         g.sortie,
         g.entree,
         'Compare la valeur de départ et la valeur d’arrivée.',
-        'On retire la valeur d’arrivée à la paroi de la valeur au départ.',
+        ['Repère le glucose à l’arrivée, puis au départ.', 'Soustrais la première valeur de la seconde.'],
       ),
     );
   },
@@ -254,7 +269,10 @@ const NIVEAU5: readonly Modele[] = [
           ['La fabrication de glucose par le sang', 'Le sang transporte le glucose venu de la digestion.'],
         ],
         'Le sang repart avec plus de glucose qu’à son arrivée.',
-        'Le glucose, un nutriment issu de la digestion, passe de l’intestin dans le sang.',
+        [
+          'Compare les valeurs : le sang repart avec plus de glucose.',
+          'Cherche le nom du passage de l’intestin vers le sang.',
+        ],
       )(rng),
     );
   },
@@ -272,7 +290,10 @@ const NIVEAU5: readonly Modele[] = [
           ['La trachée et les bronches', 'Ce sont des conduits d’air.'],
         ],
         'Cherche les minuscules saillies de la paroi de l’intestin.',
-        'Les villosités contiennent un réseau de capillaires sanguins, où passe le glucose.',
+        [
+          'Observe le document : le glucose passe par la paroi de l’intestin grêle.',
+          'Cherche les minuscules saillies de cette paroi.',
+        ],
       )(rng),
     );
   },
@@ -282,11 +303,12 @@ export const digestionAliments: Skill = {
   id: 'v5-digestion',
   title: 'La digestion et l’absorption',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Dans le **tube digestif**, la **digestion** transforme les aliments (broyage et réactions chimiques) en **nutriments**.',
-      'Au niveau de l’**intestin grêle**, les nutriments passent dans le sang : c’est l’**absorption**. La paroi y porte des **villosités** riches en capillaires.',
+      'Dans le **tube digestif**, la **digestion** transforme les aliments en **nutriments**, par broyage et réactions chimiques.',
+      'Au niveau de l’**intestin grêle**, les nutriments passent dans le sang : c’est l’**absorption**.',
+      'Sa paroi porte des **villosités** riches en capillaires.',
     ],
     source:
       'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Système digestif, digestion, absorption ; aliments et nutriments. »',
@@ -308,5 +330,13 @@ export const digestionAliments: Skill = {
       'academie-excrement',
     ],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Le glucose, issu des aliments, est la principale source d’énergie de l’organisme.',
+      source: 'academie-glucose',
+      citation: "constitue la principale source énergétique de l'organisme",
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };

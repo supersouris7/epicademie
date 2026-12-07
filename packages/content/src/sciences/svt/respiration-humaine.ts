@@ -1,16 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
-import {
-  associer,
-  choisir,
-  completer,
-  ecart,
-  ecrire,
-  generer,
-  ranger,
-  surDocument,
-  type Modele,
-} from './nutrition-kit.ts';
+import { generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecart, ecrire, ranger } from './nutrition5-kit.ts';
 
 // ——— Le corps en activité : la respiration chez l'être humain (appareil respiratoire, échanges entre air et sang) ———
 
@@ -23,7 +14,10 @@ const NIVEAU1: readonly Modele[] = [
       ['L’estomac', 'L’estomac est un organe de la digestion.'],
     ],
     'Cherche les organes situés dans la cage thoracique où entre l’air.',
-    'Les poumons sont les organes où se font les échanges gazeux avec le milieu extérieur.',
+    [
+      'Suis l’air que tu inspires : il descend dans ta poitrine.',
+      'Cherche les organes où ses gaz passent entre l’air et le sang.',
+    ],
   ),
   choisir(
     'Comment appelle-t-on l’action de faire entrer l’air dans les poumons ?',
@@ -33,7 +27,10 @@ const NIVEAU1: readonly Modele[] = [
       ['La digestion', 'La digestion concerne les aliments, pas l’air.'],
     ],
     'Pense au sens du trajet : ici, l’air arrive de l’extérieur.',
-    'Inspirer, c’est faire pénétrer l’air dans les poumons ; expirer, c’est l’expulser.',
+    [
+      'Pose une main sur ta poitrine et fais entrer de l’air.',
+      'Cherche le mot qui désigne cette entrée, pas la sortie.',
+    ],
   ),
   choisir(
     'Quel muscle est le principal muscle de l’inspiration ?',
@@ -42,8 +39,11 @@ const NIVEAU1: readonly Modele[] = [
       ['Le cœur', 'Le cœur est un muscle qui fait circuler le sang.'],
       ['Le biceps', 'Le biceps fait bouger le bras.'],
     ],
-    'Il forme une cloison entre le thorax et l’abdomen.',
-    'Le diaphragme, cloison musculaire sous les poumons, est le principal muscle inspirateur.',
+    'Il forme une cloison entre la poitrine et le ventre.',
+    [
+      'Pense à la cloison entre ta poitrine et ton ventre.',
+      'Retiens que cette cloison est un muscle qui fait inspirer.',
+    ],
   ),
   choisir(
     'Quel liquide emporte le dioxygène depuis les poumons vers le reste du corps ?',
@@ -53,21 +53,24 @@ const NIVEAU1: readonly Modele[] = [
       ['La bile', 'La bile est un liquide de la digestion.'],
     ],
     'Il circule dans les vaisseaux.',
-    'Le sang assure le transport des gaz.',
+    [
+      'Pense au trajet après les poumons : le dioxygène doit atteindre tes jambes.',
+      'Cherche le liquide qui circule partout dans les vaisseaux.',
+    ],
   ),
 ];
 
 const NIVEAU2: readonly Modele[] = [
   choisir(
-    'Quel conduit relie le larynx aux bronches ?',
+    'Quel conduit d’air se divise en deux bronches ?',
     'La trachée',
     [
       ['L’œsophage', 'L’œsophage conduit les aliments vers l’estomac, pas l’air vers les bronches.'],
       ['Une artère', 'Les artères transportent du sang, pas de l’air.'],
       ['L’intestin grêle', 'C’est un segment du tube digestif.'],
     ],
-    'C’est un conduit d’air fait de cartilage, au-dessus des deux bronches.',
-    'La trachée est le conduit aérien qui relie le larynx aux bronches.',
+    'Il est unique et situé avant les deux bronches.',
+    ['Suis l’air après le nez ou la bouche.', 'Repère le conduit unique, avant qu’il se partage en deux.'],
   ),
   choisir(
     'Où se terminent les bronchioles, les plus fines ramifications des bronches ?',
@@ -75,10 +78,10 @@ const NIVEAU2: readonly Modele[] = [
     [
       ['Dans le cœur', 'L’air ne passe pas par le cœur.'],
       ['Dans l’estomac', 'L’estomac appartient au tube digestif.'],
-      ['Dans la trachée', 'La trachée est au début du trajet de l’air, avant les bronches.'],
+      ['Dans la trachée', 'La trachée se trouve avant les bronches, pas au bout des bronchioles.'],
     ],
     'Il s’agit de minuscules cavités au bout de l’arbre bronchique.',
-    'Les alvéoles pulmonaires sont à l’extrémité des bronchioles.',
+    ['Imagine les bronches comme les branches d’un arbre.', 'Regarde tout au bout des plus fines branches.'],
   ),
   choisir(
     'Quels éléments du sang fixent le dioxygène au passage dans les poumons ?',
@@ -89,7 +92,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Les sels minéraux', 'Ce sont des substances dissoutes, pas des cellules transportant le dioxygène.'],
     ],
     'Le sang contient plusieurs sortes d’éléments : pense à ceux qui participent à son oxygénation.',
-    'L’oxygénation du sang est la fixation du dioxygène par les globules rouges.',
+    [
+      'Trie les éléments du sang : globules rouges, globules blancs et plaquettes.',
+      'Retiens que le dioxygène se fixe au passage dans les poumons sur l’un d’eux.',
+    ],
   ),
   choisir(
     'Au niveau des poumons, quels échanges ont lieu entre l’air des alvéoles et le sang ?',
@@ -103,7 +109,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Aucun gaz ne traverse', 'Les poumons sont justement le lieu des échanges gazeux.'],
     ],
     'Repense au bilan de la respiration : un gaz absorbé, un gaz rejeté.',
-    'Le sang se charge en dioxygène et libère du dioxyde de carbone, qui sera expiré.',
+    [
+      'Pense d’abord au gaz dont ton corps a besoin : il entre dans le sang.',
+      'Puis repère le gaz à éliminer : il part avec l’air expiré.',
+    ],
   ),
   associer(
     'Associe chaque mot à ce qu’il désigne',
@@ -113,7 +122,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Le diaphragme', 'le principal muscle inspirateur'],
     ],
     'Sépare d’abord les deux mouvements de l’air du muscle.',
-    'Les deux mouvements sont opposés, et le diaphragme est un muscle.',
+    ['Sépare les deux mouvements : l’air entre ou l’air sort.', 'Garde le diaphragme à part : c’est un muscle.'],
   ),
 ];
 
@@ -121,7 +130,7 @@ const NIVEAU3: readonly Modele[] = [
   completer(
     'Complète le trajet de l’air inspiré.',
     [
-      'Après le larynx, l’air entre dans la ',
+      'Après le nez ou la bouche, l’air entre dans la ',
       ', puis dans les deux ',
       ' ; viennent ensuite les bronchioles et les alvéoles pulmonaires.',
     ],
@@ -130,13 +139,19 @@ const NIVEAU3: readonly Modele[] = [
       ['bronches', 'bronche'],
     ],
     'Le premier conduit est unique ; ensuite il se divise en deux.',
-    'La trachée se divise en deux bronches qui entrent dans les poumons.',
+    [
+      'Suis l’air : il passe d’abord par un seul conduit.',
+      'Regarde ensuite ce conduit se partager en deux, un par poumon.',
+    ],
   ),
   ranger(
     'Range dans l’ordre le trajet de l’air inspiré.',
     ['la trachée', 'les bronches', 'les bronchioles', 'les alvéoles pulmonaires'],
     'Va du conduit le plus large vers les plus petites cavités.',
-    'La trachée se ramifie en bronches, puis en bronchioles terminées par les alvéoles.',
+    [
+      'Commence par le conduit le plus large, après le nez ou la bouche.',
+      'Descends vers des conduits de plus en plus fins, jusqu’aux petites cavités.',
+    ],
   ),
   ecrire(
     'Écris le nom des minuscules cavités situées au bout des bronchioles, où se font les échanges avec le sang.',
@@ -156,17 +171,17 @@ const NIVEAU3: readonly Modele[] = [
       ['villosités', 'Les villosités sont des replis de l’intestin.'],
     ],
     'Leur nom commence par « al ».',
-    'Les alvéoles pulmonaires sont à l’extrémité des bronchioles.',
+    ['Suis l’air jusqu’au bout des bronchioles.', 'Cherche le nom des petites cavités qui touchent le sang.'],
   ),
   ecrire(
-    'Écris le nom de la cloison musculaire qui sépare le thorax de l’abdomen et permet surtout d’inspirer.',
+    'Écris le nom de la cloison musculaire entre la poitrine et le ventre, qui fait surtout inspirer.',
     ['diaphragme', 'le diaphragme'],
     [
-      ['plèvre', 'La plèvre n’est pas un muscle : cherche le muscle inspirateur.'],
+      ['poumon', 'Le poumon reçoit l’air : cherche la cloison musculaire.'],
       ['trachée', 'La trachée est un conduit d’air, pas un muscle.'],
     ],
     'Son nom commence par « dia ».',
-    'Le diaphragme est le principal muscle inspirateur.',
+    ['Place une main entre ta poitrine et ton ventre.', 'Cherche le muscle en forme de cloison situé à cet endroit.'],
   ),
 ];
 
@@ -177,27 +192,30 @@ const NIVEAU4: readonly Modele[] = [
       ['La trachée', 'relie le larynx aux bronches'],
       ['Les bronches', 'deux conduits qui entrent dans les poumons'],
       ['Les alvéoles pulmonaires', 'extrémités des bronchioles'],
-      ['Le diaphragme', 'cloison musculaire entre thorax et abdomen'],
+      ['Le diaphragme', 'cloison musculaire entre la poitrine et le ventre'],
       ['Les globules rouges', 'fixent le dioxygène dans le sang'],
     ],
     'Suis le trajet de l’air, puis celui du dioxygène dans le sang.',
-    'Chaque élément a un rôle précis, de la trachée jusqu’au sang.',
+    ['Relie d’abord les conduits d’air, du plus large au plus fin.', 'Termine avec le muscle et les éléments du sang.'],
   ),
   ranger(
     'Range dans l’ordre le trajet d’une molécule de dioxygène inspirée, jusqu’au sang.',
     ['la trachée', 'les bronches', 'les bronchioles', 'une alvéole pulmonaire', 'un capillaire sanguin'],
     'Le sang est la dernière étape : trouve d’abord les conduits d’air.',
-    'Le dioxygène arrive dans l’alvéole puis passe dans le sang d’un capillaire.',
+    [
+      'Suis le dioxygène dans les conduits d’air, du plus large au plus fin.',
+      'Regarde ensuite la cavité qu’il atteint, puis le vaisseau où il entre.',
+    ],
   ),
   completer(
     'Complète les échanges réalisés au niveau des poumons.',
     ['Le sang prend du ', ' à l’air des alvéoles et lui cède du ', ' de carbone.'],
-    [['dioxygène', 'dioxygene', 'oxygène', 'oxygene'], ['dioxyde']],
+    [['dioxygène', 'dioxygene', 'oxygène', 'oxygene', 'O2', 'O₂'], ['dioxyde']],
     'Un gaz entre dans le sang, l’autre en sort.',
-    'Le sang s’oxygène et se débarrasse de dioxyde de carbone.',
+    ['Cherche le gaz qui entre dans le sang.', 'Puis complète le nom du gaz qui sort vers l’air.'],
   ),
   ecrire(
-    'Écris le nom des très fins vaisseaux à travers lesquels les gaz s’échangent entre le sang et les cellules ou l’air des alvéoles.',
+    'Écris le nom des très fins vaisseaux où les gaz s’échangent entre le sang et les cellules.',
     [
       'capillaires',
       'les capillaires',
@@ -213,7 +231,10 @@ const NIVEAU4: readonly Modele[] = [
       ['veines', 'Les veines ramènent le sang vers le cœur : leur rôle n’est pas l’échange.'],
     ],
     'Leur nom évoque la finesse d’un cheveu.',
-    'Les capillaires permettent les échanges nutritifs et gazeux.',
+    [
+      'Compare les vaisseaux du corps : artères, veines et vaisseaux très fins.',
+      'Cherche ceux dont la paroi laisse passer les gaz.',
+    ],
   ),
 ];
 
@@ -229,7 +250,7 @@ const mesures = (rng: Parameters<Modele>[0]) => {
     co2Insp,
     co2Exp,
     lines: [
-      `${qui} souffle dans un appareil de mesure (unité du capteur).`,
+      `${qui} fait mesurer les gaz de son air inspiré et expiré (unité du capteur).`,
       `Air inspiré : dioxygène ${o2Insp} ; dioxyde de carbone ${co2Insp}.`,
       `Air expiré : dioxygène ${o2Exp} ; dioxyde de carbone ${co2Exp}.`,
     ],
@@ -248,7 +269,10 @@ const NIVEAU5: readonly Modele[] = [
         m.o2Insp,
         m.o2Exp,
         'Compare les deux valeurs du dioxygène seulement.',
-        'On retire la valeur de l’air expiré de celle de l’air inspiré.',
+        [
+          'Repère les deux valeurs du dioxygène dans le document.',
+          'Soustrais celle de l’air expiré de celle de l’air inspiré.',
+        ],
       ),
     );
   },
@@ -262,7 +286,10 @@ const NIVEAU5: readonly Modele[] = [
         m.co2Exp,
         m.co2Insp,
         'Compare les deux valeurs du dioxyde de carbone seulement.',
-        'On retire la valeur de l’air inspiré de celle de l’air expiré.',
+        [
+          'Repère les deux valeurs du dioxyde de carbone dans le document.',
+          'Soustrais celle de l’air inspiré de celle de l’air expiré.',
+        ],
       ),
     );
   },
@@ -276,7 +303,7 @@ const NIVEAU5: readonly Modele[] = [
         'Une partie du dioxygène est passée dans le sang au niveau des alvéoles',
         [
           [
-            'Le dioxygène s’est transformé en air dans la trachée',
+            'Le dioxygène est resté bloqué dans la trachée',
             'La trachée conduit l’air : les échanges se font au niveau des alvéoles.',
           ],
           [
@@ -286,7 +313,10 @@ const NIVEAU5: readonly Modele[] = [
           ['Le dioxygène est digéré par l’estomac', 'L’estomac digère des aliments, pas les gaz de la respiration.'],
         ],
         'Où l’air et le sang sont-ils au contact ?',
-        'Le sang fixe du dioxygène au passage dans les poumons.',
+        [
+          'Compare les deux valeurs : il reste moins de dioxygène à la sortie.',
+          'Cherche où ce gaz a pu passer, au contact du sang.',
+        ],
       )(rng),
     );
   },
@@ -296,11 +326,12 @@ export const respirationHumaine: Skill = {
   id: 'v5-respiration-humaine',
   title: 'La respiration chez l’être humain',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'L’air entre par l’**inspiration** et sort par l’**expiration** ; le **diaphragme** est le principal muscle inspirateur. L’air inspiré suit la trachée, les **bronches** puis les bronchioles.',
-      'Au bout, les **alvéoles pulmonaires** : le sang des capillaires y prend du **dioxygène** et libère du dioxyde de carbone.',
+      'L’air entre à l’**inspiration** et sort à l’**expiration** ; le **diaphragme** est le principal muscle qui fait inspirer.',
+      'L’air suit la trachée, les **bronches**, les bronchioles, puis atteint les **alvéoles pulmonaires**.',
+      'Là, le sang prend du **dioxygène** et rejette du dioxyde de carbone.',
     ],
     source:
       'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Expliquer comment le système nerveux, le système respiratoire et le système cardiovasculaire interviennent lors d’un effort musculaire ».',
@@ -320,5 +351,14 @@ export const respirationHumaine: Skill = {
       'academie-capillaire',
     ],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Ton principal muscle pour inspirer est une cloison mince : le diaphragme.',
+      source: 'academie-diaphragme',
+      citation:
+        "Cloison musculaire, mince et convexe, qui sépare le thorax de l'abdomen. Le diaphragme est le principal muscle inspirateur.",
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };
