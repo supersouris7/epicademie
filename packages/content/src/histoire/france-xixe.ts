@@ -51,7 +51,7 @@ const vote: NotionFrance = {
   ],
   sens: {
     type: 'savais-tu',
-    text: 'Le droit de vote peut reculer : des députés ont fait passer les votants de près de 10 à moins de 7 millions.',
+    text: 'Le droit de vote a pu reculer : des députés ont fait passer les votants de près de 10 à moins de 7 millions.',
     source: P.restriction1850.source,
     citation: P.restriction1850.quote,
   },
@@ -226,7 +226,10 @@ const vote: NotionFrance = {
       wrong: [
         { label: 'les grands propriétaires', why: 'La condition de résidence ne vise pas la grande propriété.' },
         { label: 'les femmes, jusque-là électrices', why: 'Les femmes ne votaient pas avant 1850.' },
-        { label: 'les paysans propriétaires', why: 'La source officielle cite une autre catégorie.' },
+        {
+          label: 'les paysans propriétaires',
+          why: 'Installés sur leur terre, ils prouvent facilement trois ans au même endroit.',
+        },
       ],
       gap: [
         'En 1850, les salariés des usines, appelés les ',
@@ -372,7 +375,7 @@ const vote: NotionFrance = {
       lines: [
         'Texte imaginé : un maire décrit son village.',
         'Seuls le notaire et deux gros propriétaires voteront pour le député.',
-        'Le charron paie trop peu d’impôt : il ne votera pas.',
+        'Le menuisier paie trop peu d’impôt : il ne votera pas.',
       ],
       qs: [
         {
@@ -380,22 +383,22 @@ const vote: NotionFrance = {
           q: 'Écris le nom du suffrage décrit dans ce village.',
           accepted: avec(['le ', 'un '], 'suffrage censitaire', 'censitaire', 'vote censitaire'),
           traps: [
-            { text: 'suffrage universel', why: 'Avec lui, le charron voterait.' },
+            { text: 'suffrage universel', why: 'Avec lui, le menuisier voterait.' },
             { text: 'plébiscite', why: 'Il s’agit ici d’élire un député.' },
           ],
-          indice: 'Observe ce qui empêche le charron de voter.',
+          indice: 'Observe ce qui empêche le menuisier de voter.',
           etapes: ['Relis la ligne 3 : tout dépend de l’impôt.', 'Nomme le suffrage lié à cet impôt.'],
         },
         {
           ...P.cens,
-          q: 'Écris le nom du montant d’impôt que le charron n’atteint pas.',
+          q: 'Écris le nom du montant d’impôt que le menuisier n’atteint pas.',
           accepted: avec(['le ', 'un '], 'cens', 'cens électoral'),
           traps: [
             { text: 'salaire', why: 'Le salaire est une paie, pas un impôt.' },
             { text: 'dîme', why: 'La dîme est versée à l’Église.' },
           ],
           indice: 'Ce mot court commence par la lettre C.',
-          etapes: ['Relis la ligne 3 : un seuil bloque le charron.', 'Donne le nom historique de ce seuil.'],
+          etapes: ['Relis la ligne 3 : un seuil bloque le menuisier.', 'Donne le nom historique de ce seuil.'],
         },
       ],
     },
@@ -424,7 +427,7 @@ const vote: NotionFrance = {
         {
           ...P.conditions1848,
           q: 'Écris l’âge minimal que cet homme devait avoir pour voter.',
-          accepted: avec([], '21', '21 ans', 'vingt et un', 'vingt et un ans', 'vingt-et-un ans'),
+          accepted: avec([], '21', '21 ans', 'vingt et un', 'vingt et un ans', 'vingt-et-un', 'vingt-et-un ans'),
           traps: [
             { text: '25', why: '25 ans était l’âge fixé en 1831.' },
             { text: '30', why: '30 ans est l’âge de cet ouvrier, pas le minimum.' },
@@ -435,7 +438,7 @@ const vote: NotionFrance = {
       ],
     },
     {
-      title: 'Une élection sous l’Empire',
+      title: 'Une élection en 1857',
       lines: [
         'Récit imaginé d’un électeur en 1857.',
         'L’affiche du préfet désigne le candidat que le gouvernement soutient.',
@@ -444,7 +447,7 @@ const vote: NotionFrance = {
       qs: [
         {
           ...P.candidats,
-          q: 'Écris l’adjectif qui qualifie le candidat soutenu par le préfet.',
+          q: 'Comment appelle-t-on ce candidat du pouvoir ? Complète : « candidat… ».',
           accepted: ['officiel', 'officiels', 'gouvernemental'],
           traps: [
             { text: 'libre', why: 'Ce candidat est justement appuyé par le pouvoir.' },
@@ -511,12 +514,12 @@ const republique: NotionFrance = {
       indice: 'Pense à la fin du Second Empire.',
       etapes: [
         'Repère l’événement : la défaite de Sedan, qui fait tomber l’Empire.',
-        'Compte deux jours après Sedan pour arriver en septembre.',
+        'Retiens que la République naît deux jours après cette défaite.',
       ],
     },
     {
       ...P.commune,
-      q: 'Quel mouvement insurrectionnel secoue Paris de mars à mai 1871 ?',
+      q: 'Quelle révolte secoue Paris de mars à mai 1871 ?',
       a: 'la Commune de Paris',
       wrong: [
         { label: 'les Trois Glorieuses', why: 'Elles ont lieu en juillet 1830.' },
@@ -567,9 +570,9 @@ const republique: NotionFrance = {
       q: 'Quel chant devient l’hymne national en 1879 ?',
       a: 'la Marseillaise',
       wrong: [
-        { label: 'le Chant du départ', why: 'La République choisit un autre chant en 1879.' },
-        { label: 'la Carmagnole', why: 'La République choisit un autre chant en 1879.' },
-        { label: 'L’Internationale', why: 'La République choisit un autre chant en 1879.' },
+        { label: 'le Chant du départ', why: 'Ce n’est pas le chant choisi en 1879 : pense au nom d’une ville.' },
+        { label: 'la Carmagnole', why: 'Ce n’est pas le chant choisi en 1879 : pense au nom d’une ville.' },
+        { label: 'L’Internationale', why: 'Ce n’est pas le chant choisi en 1879 : pense au nom d’une ville.' },
       ],
       gap: ['En 1879, la ', ' devient l’hymne national.', ['Marseillaise']],
       indice: 'Son nom rappelle une grande ville du sud.',
@@ -678,7 +681,7 @@ const republique: NotionFrance = {
   paires3: [
     ['Commune de Paris', 'insurrection de 1871'],
     ['Affaire Dreyfus', 'erreur judiciaire'],
-    ['Loi de 1905', 'séparation des Églises'],
+    ['Loi de 1905', 'Églises et État séparés'],
   ],
   paires5: [
     ['1879', 'la Marseillaise, hymne national'],
@@ -820,7 +823,7 @@ const republique: NotionFrance = {
       qs: [
         {
           ...P.conscience,
-          q: 'La ligne 2 décrit une liberté. Écris le mot qui complète : « liberté de… ».',
+          q: 'La ligne 2 décrit une liberté. Écris le nom qui complète : « liberté de… ».',
           accepted: [
             'conscience',
             'la liberté de conscience',
@@ -841,14 +844,14 @@ const republique: NotionFrance = {
         },
         {
           ...P.separation,
-          q: 'Cette loi sépare les Églises et une autre institution. Écris son nom.',
+          q: 'La loi de 1905 sépare les Églises et une institution. Écris son nom.',
           accepted: avec(['l’'], 'État', 'Etat'),
           traps: [
             { text: 'école', why: 'La loi de 1905 sépare les Églises du pouvoir public.' },
             { text: 'armée', why: 'La loi ne porte pas sur l’armée.' },
           ],
           indice: 'Elle représente le pouvoir public.',
-          etapes: ['Relis la ligne 3 : qui gère l’argent public ?', 'Donne le nom avec sa majuscule d’institution.'],
+          etapes: ['Relis la ligne 3 : qui gère l’argent public ?', 'Nomme en un mot le pouvoir public du pays.'],
         },
       ],
     },
@@ -925,7 +928,7 @@ const femmes: NotionFrance = {
       gap: [
         'Au XIXe siècle, les femmes restent ',
         ' de la vie politique.',
-        ['exclues', 'écartées', 'ecartees', 'éloignées', 'absentes'],
+        ['exclues', 'écartées', 'ecartees', 'éloignées', 'absentes', 'privées'],
       ],
       indice: 'Le contraire serait « associées ».',
       etapes: [
@@ -955,8 +958,8 @@ const femmes: NotionFrance = {
       a: 'le textile',
       wrong: [
         { label: 'l’armée', why: 'L’armée n’est pas un secteur d’ouvrières.' },
-        { label: 'les mines', why: 'La ressource officielle cite un autre secteur.' },
-        { label: 'la métallurgie', why: 'La ressource officielle cite un autre secteur.' },
+        { label: 'les mines', why: 'Le travail féminin ne domine pas dans les mines.' },
+        { label: 'la métallurgie', why: 'Le travail féminin ne domine pas dans le travail des métaux.' },
       ],
       gap: ['Des grèves touchent l’industrie des tissus, appelée le ', '.', ['textile']],
       indice: 'Pense aux filatures.',
@@ -1204,7 +1207,7 @@ const femmes: NotionFrance = {
         {
           ...P.codeCivil,
           q: 'Complète : la ligne 3 montre son « incapacité… ». Écris l’adjectif.',
-          accepted: ['juridique', 'civile'],
+          accepted: ['juridique', 'civile', 'légale', 'legale'],
           traps: [
             { text: 'politique', why: 'La ligne 3 parle de ses affaires, pas du vote.' },
             { text: 'physique', why: 'Il ne s’agit pas de sa santé, mais de ses droits.' },
@@ -1263,7 +1266,11 @@ const femmes: NotionFrance = {
         {
           ...P.greves,
           q: 'Écris le nom de l’action décrite à la ligne 2.',
-          accepted: avec(['la ', 'une '], 'grève', 'greve', 'débrayage'),
+          accepted: [
+            ...avec(['la ', 'une '], 'grève', 'greve', 'cessation du travail'),
+            ...avec(['le ', 'un '], 'débrayage', 'arrêt de travail'),
+            'l’arrêt de travail',
+          ],
           traps: [
             { text: 'émeute', why: 'Les ouvrières arrêtent le travail, sans violence décrite.' },
             { text: 'élection', why: 'Il n’y a aucun vote dans ce récit.' },

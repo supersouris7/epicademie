@@ -4078,4 +4078,11 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Une femme qui agit pour défendre une cause.',
     example: 'Hubertine Auclert est une militante.',
   },
+  {
+    id: 'filature',
+    word: 'filature',
+    forms: ['filature', 'filatures'],
+    definition: 'L’usine où l’on fabrique du fil.',
+    example: 'Les ouvrières travaillent à la filature.',
+  },
 ];
