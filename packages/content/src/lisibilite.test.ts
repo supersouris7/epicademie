@@ -478,6 +478,9 @@ const REPRISES = [
   'v5-respiration-etres-vivants',
   'v5-ecosystemes',
   'v5-biodiversite',
+  'h4-negoces-traites',
+  'h4-europe-lumieres',
+  'h4-revolution-empire',
 ];
 
 describe('détecteur : catalogue', () => {

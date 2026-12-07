@@ -131,14 +131,14 @@ const negoces: NotionXviii = {
     },
     {
       ...P.ports,
-      q: 'Quel groupe réunit des ports enrichis par le commerce maritime au XVIIIe siècle ?',
+      q: 'Quelles villes sont des ports enrichis par le commerce maritime au XVIIIe siècle ?',
       a: 'Nantes et Bordeaux',
       wrong: [
         { label: 'Lyon et Dijon', why: 'Ces villes sont à l’intérieur des terres, loin de l’océan.' },
         { label: 'Strasbourg et Reims', why: 'Ce sont des villes de l’est, éloignées de l’océan.' },
         { label: 'Toulouse et Clermont', why: 'Ces villes ne sont pas des ports de mer.' },
       ],
-      gap: ['Les quatre grands ports étudiés sont Nantes, La Rochelle, Rouen et ', '.', ['Bordeaux']],
+      gap: ['Sur la façade atlantique, Nantes, La Rochelle, Rouen et ', ' s’enrichissent.', ['Bordeaux']],
       indice: 'Pense aux villes tournées vers l’océan Atlantique.',
       etapes: [
         'Regarde une carte dans ta tête : cherche les villes liées à l’océan.',
@@ -220,7 +220,11 @@ const negoces: NotionXviii = {
           why: 'L’esclave appartient à un maître : rien ne lui promet la liberté.',
         },
       ],
-      gap: ['Le Code noir fait de l’esclave un être « ', ' », comme un bien.', ['meuble']],
+      gap: [
+        'Le Code noir traite l’esclave comme un ',
+        ' qu’un maître peut acquérir.',
+        ['bien', 'bien meuble', 'meuble', 'objet'],
+      ],
       indice: 'Pense à ce qu’un maître peut acheter.',
       etapes: [
         'Rappelle-toi que ce texte organise l’esclavage dans les colonies.',
@@ -236,7 +240,11 @@ const negoces: NotionXviii = {
         { label: 'le commerce en droiture', why: 'Le commerce en droiture ne comporte pas de traite.' },
         { label: 'le commerce triangulaire', why: 'Il est lié à la traite occidentale, la plus récente des deux.' },
       ],
-      gap: ['La traite ', ', plus ancienne, commence au VIIe siècle.', ['orientale']],
+      gap: [
+        'La traite ',
+        ', plus ancienne, commence au VIIe siècle.',
+        ['orientale', 'arabo-musulmane', 'arabe', 'musulmane'],
+      ],
       indice: 'Pense au contraire de « occidentale ».',
       etapes: [
         'Compare les deux traites : l’une est occidentale, l’autre plus ancienne.',
@@ -342,6 +350,10 @@ const negoces: NotionXviii = {
             'le négociant',
             'le negociant',
             'le grossiste',
+            'marchand en gros',
+            'un marchand en gros',
+            'commerçant en gros',
+            'un commerçant en gros',
           ],
           traps: [
             { text: 'armateur', why: 'L’armateur équipe le navire : ici, on demande qui vend en gros.' },
@@ -421,7 +433,16 @@ const negoces: NotionXviii = {
         {
           ...P.orientale,
           q: 'Écris le nom de la traite évoquée à la dernière ligne.',
-          accepted: ['traite orientale', 'la traite orientale', 'orientale'],
+          accepted: [
+            'traite orientale',
+            'la traite orientale',
+            'orientale',
+            'traite arabo-musulmane',
+            'la traite arabo-musulmane',
+            'arabo-musulmane',
+            'traite arabe',
+            'la traite arabe',
+          ],
           traps: [
             { text: 'traite atlantique', why: 'La traite atlantique mène des captifs vers les Amériques.' },
             { text: 'commerce en droiture', why: 'Le commerce en droiture ne comporte pas de traite.' },
@@ -590,7 +611,11 @@ const lumieres: NotionXviii = {
         { label: 'une armée qui gouverne le pays', why: 'Il ne propose pas la force des armes.' },
         { label: 'des négociants qui achètent les lois', why: 'L’argent n’est pas le remède qu’il propose.' },
       ],
-      gap: ['Montesquieu oppose un gouvernement modéré à la ', ', un pouvoir sans frein.', ['tyrannie', 'despotisme']],
+      gap: [
+        'Pour Montesquieu, il faut que le pouvoir ',
+        ' le pouvoir.',
+        ['arrête', 'arrete', 'limite', 'freine', 'contrôle', 'controle', 'modère', 'modere'],
+      ],
       indice: 'Pense à l’équilibre entre les pouvoirs.',
       etapes: [
         'Rappelle-toi sa phrase : le pouvoir doit arrêter le pouvoir.',
@@ -657,6 +682,10 @@ const lumieres: NotionXviii = {
         'le despotisme eclaire',
         'un despotisme éclairé',
         'un despotisme eclaire',
+        'absolutisme éclairé',
+        'absolutisme eclaire',
+        'l’absolutisme éclairé',
+        'l’absolutisme eclaire',
       ],
       traps: [
         { text: 'monarchie absolue', why: 'Cette expression ne dit pas que le souverain s’inspire des Lumières.' },
@@ -773,6 +802,10 @@ const lumieres: NotionXviii = {
             'au despotisme eclaire',
             'un despotisme éclairé',
             'un despotisme eclaire',
+            'absolutisme éclairé',
+            'absolutisme eclaire',
+            'l’absolutisme éclairé',
+            'l’absolutisme eclaire',
           ],
           traps: [
             { text: 'souveraineté du peuple', why: 'Dans l’avis A, le roi garde le pouvoir.' },
@@ -806,7 +839,7 @@ const lumieres: NotionXviii = {
         'Une fiche fictive présente un article paru en 1784.',
         'Son auteur est un philosophe allemand.',
         'Selon lui, chacun doit pouvoir critiquer les idées reçues.',
-        'Il fait confiance à la faculté de réfléchir de chaque personne.',
+        'Il fait confiance à la capacité de réfléchir de chaque personne.',
       ],
       qs: [
         {
@@ -825,7 +858,7 @@ const lumieres: NotionXviii = {
         },
         {
           ...P.raison,
-          q: 'Écris le mot qui désigne la faculté évoquée à la dernière ligne.',
+          q: 'Écris le mot qui désigne la capacité évoquée à la dernière ligne.',
           accepted: ['raison', 'la raison'],
           traps: [
             { text: 'tradition', why: 'La tradition est ce que l’on reçoit, pas la faculté de réfléchir.' },
@@ -859,7 +892,7 @@ const revolution: NotionXviii = {
   memo: [
     'En 1789, la **Révolution** abolit les **privilèges** ; elle proclame l’égalité devant la loi, les libertés et la **souveraineté nationale**.',
     'La **République** naît en 1792, le roi est exécuté en 1793 ; puis viennent la **Terreur** et le **coup d’État** de Bonaparte (1799).',
-    'Empereur en 1804, Napoléon garde des acquis (**Code civil**, **préfets**) et les diffuse en Europe, mais limite les libertés ; l’esclavage, aboli en 1794, est rétabli en 1802.',
+    'Empereur en 1804, Napoléon réforme la France (**Code civil**, **préfets**) et marque l’Europe, mais limite les libertés ; l’esclavage, aboli en 1794, est rétabli en 1802.',
   ],
   sens: {
     type: 'histoire',
@@ -981,14 +1014,14 @@ const revolution: NotionXviii = {
     },
     {
       ...P.rayonnement,
-      q: 'Quelle portée ont en Europe les réformes de la Révolution puis de Napoléon ?',
-      a: 'elles rayonnent bien au-delà de la France',
+      q: 'Quel effet les réformes de la Révolution puis de Napoléon ont-elles hors de France ?',
+      a: 'elles influencent d’autres pays d’Europe',
       wrong: [
         { label: 'elles restent inconnues hors de France', why: 'Les réformes circulent en Europe.' },
         { label: 'elles rétablissent partout les privilèges', why: 'Elles les remettent au contraire en cause.' },
         { label: 'elles ne concernent que l’Asie', why: 'Elles touchent l’Europe.' },
       ],
-      gap: ['Les réformes de la Révolution puis de Napoléon rayonnent dans toute l’', '.', ['Europe']],
+      gap: ['Les réformes de la Révolution puis de Napoléon influencent une grande partie de l’', '.', ['Europe']],
       indice: 'Pense aux pays voisins et aux guerres.',
       etapes: [
         'Rappelle-toi que les armées françaises traversent de nombreux pays.',
@@ -1035,7 +1068,7 @@ const revolution: NotionXviii = {
       accepted: ['privilèges', 'privileges', 'les privilèges', 'les privileges', 'des privilèges', 'des privileges'],
       traps: [
         { text: 'préfets', why: 'Les préfets sont créés sous Bonaparte.' },
-        { text: 'impôts', why: 'Cette nuit-là, on ne supprime pas les impôts.' },
+        { text: 'impôts', why: 'On demande les avantages réservés à certains, pas les impôts.' },
       ],
       indice: 'Ce sont des avantages réservés à certains.',
       etapes: [
@@ -1225,7 +1258,7 @@ const revolution: NotionXviii = {
         },
         {
           ...P.domination,
-          q: 'La chute de la dernière ligne dure deux ans. Écris la première année.',
+          q: 'Cette domination tombe pour de bon en 1815, après une première chute. Écris l’année de cette première chute.',
           accepted: ['1814', 'en 1814'],
           traps: [
             { text: '1804', why: 'En 1804, l’Empire est établi : il commence à peine.' },
