@@ -730,7 +730,7 @@ const axes: Skill = {
     memo: [
       'En 6e, tu étudies cinq **axes culturels** : Personnes et personnages ; Le quotidien : vivre, jouer, apprendre ; Pays et paysages ; Imaginaire, contes et légendes ; Arts et expression des sentiments.',
       'Chaque axe se découvre par un **objet d’étude**.',
-      'Voici un exemple : le fleuve Mississippi, pour l’axe « Pays et paysages ».',
+      'Les sujets vus ici sont des exemples, comme le fleuve Mississippi.',
     ],
     source: source('les cinq axes culturels, leurs objets d’étude (proposés à titre indicatif) et leur lexique'),
     sources: [...FRAMED],
