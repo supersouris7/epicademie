@@ -44,12 +44,25 @@ const CLES = Object.keys(FORMES) as FormeEnergie[];
 const nom = (f: FormeEnergie) => `Énergie ${f}`;
 const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const pourquoiPas = (f: FormeEnergie) => `Ce n’est pas l’énergie ${f} : ${FORMES[f].regle}.`;
-const accepte = (f: FormeEnergie): string[] => {
-  const base = [f, `énergie ${f}`, `l’énergie ${f}`];
-  const alt = f === 'potentielle' ? ['de pesanteur', 'énergie de pesanteur', 'l’énergie de pesanteur'] : [];
-  const tous = [...base, ...alt];
+
+/** Autres adjectifs justes pour la même forme (« l’énergie … »). */
+const SYNONYMES: Partial<Record<FormeEnergie, readonly string[]>> = {
+  cinétique: ['de mouvement'],
+  potentielle: ['de pesanteur', 'potentielle de pesanteur'],
+  thermique: ['calorifique'],
+  lumineuse: ['rayonnante'],
+  nucléaire: ['atomique'],
+};
+
+/** Écritures acceptées d’une forme d’énergie, avec ou sans « énergie » et accents ; `autres` : propres à la situation. */
+export const ecrituresForme = (f: FormeEnergie, autres: readonly string[] = []): string[] => {
+  const adjectifs = [f, ...(SYNONYMES[f] ?? []), ...autres];
+  const tous = adjectifs.flatMap((a) => [a, `énergie ${a}`, `l’énergie ${a}`]);
   return [...new Set([...tous, ...tous.map((x) => x.normalize('NFD').replace(/\p{M}/gu, ''))])];
 };
+
+const enPaires = (paires: readonly (readonly [string, string])[]) =>
+  paires.map((p) => `${p[0]} → ${p[1].toLowerCase()}`).join(' ; ');
 
 /** Sources dont le caractère renouvelable ou fossile est dit par les textes cités. */
 export const RENOUVELABLES = [
@@ -71,11 +84,15 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     autres.map((x) => ({ label: nom(x), why: pourquoiPas(x) })),
   );
   return {
-    prompt: `Quelle forme d’énergie est la plus évidente ici : ${scene} ?`,
+    prompt: `Choisis la forme d’énergie la plus évidente ici : ${scene}.`,
     answer,
     traps: t,
-    hint: 'Demande-toi : ça bouge, c’est en hauteur, c’est chaud, ça éclaire, c’est un courant ou une réserve dans la matière ?',
-    steps: [`Énergie ${f} : ${FORMES[f].regle}.`, `C’est ce que montre la situation : **énergie ${f}**.`],
+    hint: 'Demande-toi : ça bouge ? c’est en hauteur ? c’est chaud ? ça éclaire ? c’est stocké ?',
+    steps: [
+      'Regarde ce qui porte l’énergie dans la situation.',
+      `Retiens la règle de l’énergie ${f} : ${FORMES[f].regle}.`,
+      `Choisis donc : **énergie ${f}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -99,10 +116,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       prompt: `Laquelle de ces sources d’énergie est ${cherche ? 'renouvelable' : 'fossile'} ?`,
       answer,
       traps: t,
-      hint: 'Les sources fossiles viennent de stocks qui diminuent ; les renouvelables se reconstituent ou sont fournies sans cesse.',
+      hint: 'Demande-toi pour chaque source : son stock diminue-t-il quand on l’utilise ?',
       steps: [
-        'Les énergies renouvelables sont alimentées par le Soleil, le vent, la chaleur de la Terre, les chutes d’eau ou les marées ; les fossiles ont des stocks qui diminuent.',
-        `Réponse : **${bon}**.`,
+        'Cherche d’où vient chaque source proposée.',
+        'Retiens les renouvelables : Soleil, vent, chaleur de la Terre, chutes d’eau, marées.',
+        'Écarte les sources fossiles : leurs stocks diminuent.',
+        `Compare avec les propositions et choisis : **${bon}**.`,
       ],
       targetSeconds: 30,
     };
@@ -114,8 +133,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer: association(rng, paires),
     hint: 'Commence par la situation qui te paraît la plus évidente, puis termine par élimination.',
     steps: [
-      'On repère pour chaque situation ce qui porte l’énergie : mouvement, position, température, courant, matière, lumière…',
-      `Réponse : **${paires.map((p) => `${p[0]} → ${p[1].toLowerCase()}`).join(' ; ')}**.`,
+      'Repère pour chaque situation ce qui porte l’énergie.',
+      'Cherche un indice : mouvement, position, température, courant, matière, noyau ou lumière.',
+      `Associe : **${paires.map((p) => `${p[0]} → ${p[1].toLowerCase()}`).join(' ; ')}**.`,
     ],
     targetSeconds: 45,
   };
@@ -125,8 +145,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const f = rng.pick(CLES);
   const scene = rng.pick(FORMES[f].scenes);
   const proche = rng.shuffle(CLES.filter((x) => x !== f)).slice(0, 2);
+  const autresMots = [
+    ...(f === 'cinétique' || f === 'potentielle' ? ['mécanique'] : []),
+    ...(scene.includes('Soleil') ? ['solaire'] : []),
+  ];
   const { answer, traps: t } = saisie(
-    accepte(f),
+    ecrituresForme(f, autresMots),
     proche.map((x) => [x, pourquoiPas(x)] as const),
   );
   return {
@@ -134,7 +158,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Complète la phrase « énergie… » avec l’adjectif qui décrit ce qui porte l’énergie.',
-    steps: [`Énergie ${f} : ${FORMES[f].regle}.`, `C’est ce que montre la situation. Réponse : **énergie ${f}**.`],
+    steps: [
+      'Regarde ce qui porte l’énergie dans la situation.',
+      `Retiens la règle : ${FORMES[f].regle}.`,
+      `Écris : **${f}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -148,8 +176,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Distingue bien une réserve dans la matière, une réserve liée à la position et une énergie transportée.',
       steps: [
-        'Chaque forme a son indice : mouvement, position, température, courant, matière, noyau des atomes, lumière.',
-        `Réponse : **${paires.map((p) => `${p[0]} → ${p[1].toLowerCase()}`).join(' ; ')}**.`,
+        'Cherche l’indice de chaque situation : mouvement, position, chaleur, courant, matière, noyau ou lumière.',
+        `Associe d’abord : **${enPaires(paires.slice(0, 2))}**.`,
+        `Termine avec : **${enPaires(paires.slice(2))}**.`,
       ],
       targetSeconds: 75,
     };
@@ -194,8 +223,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     },
     hint: 'La source, c’est ce dont on tire l’énergie ; la forme, c’est la façon dont elle se présente.',
     steps: [
-      'Une source est un objet ou un phénomène naturel ; une forme décrit l’énergie elle-même.',
-      `Source : **${cas.source}** ; forme : **énergie ${cas.forme}**.`,
+      'Cherche la source : ce dont on tire l’énergie.',
+      'Demande-toi ensuite sous quelle forme cette énergie se présente.',
+      `Choisis la source **${cas.source}**, puis la forme **${cas.forme}**.`,
     ],
     targetSeconds: 60,
   };
@@ -241,8 +271,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Souligne la source de chaque ligne, puis classe-la : renouvelable ou fossile ?',
     steps: [
-      `Renouvelables : ${ren.map((e) => e.source).join(', ')} ; fossiles : ${fos.map((e) => e.source).join(', ')}.`,
-      `On compte les sources ${demandeRen ? 'renouvelables' : 'fossiles'} : **${bon}**.`,
+      'Relève la source citée dans chaque ligne.',
+      `Trie-les. Renouvelables : ${ren.map((e) => e.source).join(', ')} ; fossiles : ${fos.map((e) => e.source).join(', ')}.`,
+      `Compte les sources ${demandeRen ? 'renouvelables' : 'fossiles'} : **${bon}**.`,
     ],
     targetSeconds: 90,
   };
@@ -252,12 +283,12 @@ export const sourcesFormesEnergie: Skill = {
   id: 'p5-sources-formes-energie',
   title: 'Sources et formes d’énergie',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Une **source d’énergie** est ce dont on tire de l’énergie. Elle peut être **renouvelable** (Soleil, vent, chutes d’eau, marées, chaleur de la Terre) ou non ; les sources **fossiles** (pétrole, charbon, gaz naturel) ne le sont pas.',
-      'Les formes : **énergie cinétique** (mouvement), **énergie potentielle** (position), **énergie thermique** (chaleur), **énergie électrique** (courant), **énergie chimique** (réserve dans la matière), **énergie nucléaire** (uranium) et **énergie lumineuse** (lumière).',
-      'Exemple : le vent est une source ; l’air en mouvement possède de l’énergie cinétique.',
+      'Une **source d’énergie** peut être **renouvelable** : Soleil, vent, chutes d’eau, marées, chaleur de la Terre ; ou **fossile** : pétrole, charbon, gaz naturel.',
+      'Repère la forme : **énergie cinétique** (mouvement), **énergie potentielle** (position), **énergie thermique** (chaleur), **énergie électrique** (courant).',
+      'Ajoute l’**énergie chimique** (pile), l’**énergie nucléaire** (**uranium**) et l’**énergie lumineuse** (lumière).',
     ],
     ...referencesEnergie(
       'identifier',
@@ -279,7 +310,17 @@ export const sourcesFormesEnergie: Skill = {
       'centrale-nucleaire',
       'pile',
       'essence-petrole',
+      'uranium',
     ),
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Les marées et la chaleur de la Terre sont aussi des sources d’énergie renouvelables.',
+      source: 'ecologie-energies-renouvelables',
+      citation:
+        'Les énergies renouvelables (EnR) sont alimentées par le soleil, le vent, la chaleur de la terre, les chutes d’eau, les marées…',
+    },
+  ],
   generate: (rng, level) => ([niveau1, niveau2, niveau3, niveau4, niveau5][level - 1] ?? niveau1)(rng),
 };
