@@ -373,7 +373,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'subjonctif',
     word: 'subjonctif',
     forms: ['subjonctif'],
-    definition: 'Mode du verbe employé après un souhait, un but ou « cuando » tourné vers l’avenir.',
+    definition: 'Mode du verbe employé, par exemple, après un souhait, un but ou « cuando » tourné vers l’avenir.',
     example: '« Ojalá vengas » : « vengas » est au subjonctif.',
   },
   {

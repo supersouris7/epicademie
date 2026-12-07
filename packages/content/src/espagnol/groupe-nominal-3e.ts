@@ -265,6 +265,8 @@ interface Friend {
   readonly fr: string;
   /** Mot français qui trompe. */
   readonly lookalike: string;
+  /** Mauvaise proposition, si elle diffère du mot qui ressemble. */
+  readonly french?: string;
   readonly sentence: string;
   readonly good: string;
   readonly bad: string;
@@ -274,14 +276,17 @@ const friend = (
   fr: string,
   lookalike: string,
   [sentence, good, bad]: readonly [sentence: string, good: string, bad: string],
-): Friend => ({ word, fr, lookalike, sentence, good, bad });
+  french?: string,
+): Friend => ({ word, fr, lookalike, sentence, good, bad, ...(french ? { french } : {}) });
 
 const FRIENDS: readonly Friend[] = [
-  friend('éxito', 'succès', 'sortie', [
-    'La fiesta fue un éxito.',
-    'La fête a été un succès.',
-    'La fête a été une sortie.',
-  ]),
+  friend(
+    'éxito',
+    'succès',
+    'exit',
+    ['La fiesta fue un éxito.', 'La fête a été un succès.', 'La fête a été une sortie.'],
+    'sortie',
+  ),
   friend('constipado', 'rhume', 'constipation', ['Tengo un constipado.', 'J’ai un rhume.', 'Je suis constipé.']),
   friend('largo', 'long', 'large', [
     'El pasillo es muy largo.',
@@ -316,19 +321,25 @@ const FRIENDS: readonly Friend[] = [
 ];
 
 const trapWhy = (f: Friend) =>
-  `« ${f.word} » ressemble à « ${f.lookalike} », mais c’est un faux ami : il évoque « ${f.fr} ».`;
+  f.lookalike === f.word
+    ? `En français, « ${f.word} » a un autre sens. Ici, il veut dire « ${f.fr} ».`
+    : `« ${f.word} » ressemble à « ${f.lookalike} », mais ici il veut dire « ${f.fr} ».`;
 const friendSteps = (f: Friend, answer: string): string[] => [
   `Lis la phrase : « ${f.sentence} »`,
-  `Repère « ${f.word} » : il ressemble à « ${f.lookalike} » mais trompe.`,
+  f.lookalike === f.word
+    ? `Repère « ${f.word} » : son sens français te trompe.`
+    : `Repère « ${f.word} » : il ressemble à « ${f.lookalike} » mais trompe.`,
   `Retiens son sens, « ${f.fr} ». Réponse : **${answer}**`,
 ];
 const FRIEND_HINT = 'Ce mot ressemble à du français : imagine la scène avant de répondre.';
 
 function sensFauxAmi(rng: Rng): QuestionDraft {
   const f = rng.pick(FRIENDS);
-  const other = rng.pick(FRIENDS.filter((x) => x.word !== f.word && x.fr !== f.lookalike && x.fr !== f.fr));
+  const other = rng.pick(
+    FRIENDS.filter((x) => x.word !== f.word && x.fr !== (f.french ?? f.lookalike) && x.fr !== f.fr),
+  );
   const { answer, traps } = options(rng, f.fr, [
-    [f.lookalike === f.word ? `${f.lookalike} (comme en français)` : f.lookalike, trapWhy(f)],
+    [f.lookalike === f.word ? `${f.lookalike} (comme en français)` : (f.french ?? f.lookalike), trapWhy(f)],
     [other.fr, `« ${other.fr} » correspond à « ${other.word} ».`],
   ]);
   return {
@@ -990,7 +1001,7 @@ const polysemieSkill: Skill = {
   sens: [
     {
       type: 'savais-tu',
-      text: '« Muñeca » désigne un jouet, mais aussi le poignet.',
+      text: 'En espagnol, « muñeca » peut désigner une partie du corps : le poignet.',
       source: 'rae-dle-muneco',
       citation: 'Parte del cuerpo humano en donde se articula la mano con el antebrazo.',
     },

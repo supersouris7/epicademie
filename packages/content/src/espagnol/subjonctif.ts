@@ -127,6 +127,8 @@ const ENDINGS = {
 /** Forme fabriquée sans tenir compte de l'irrégularité : radical de l'infinitif + terminaison du subjonctif. */
 const naive = (v: SubjVerb, p: Person) => `${v.slice(0, -2)}${ENDINGS[vowel(v)][p]}`;
 
+const ending = (v: SubjVerb, p: Person) => `Termine par « -${ENDINGS[vowel(v)][p]} » avec « ${PRONOUN[p]} ».`;
+
 const SWAP = (v: string) =>
   v.endsWith('ar')
     ? 'Un verbe en -ar prend un « e » au subjonctif.'
@@ -164,7 +166,7 @@ const formSteps = (v: SubjVerb, p: Person): string[] => [
   IRREGULAR_FAMILY[v]
     ? `Retiens sa particularité : ${IRREGULAR_FAMILY[v]}.`
     : `Enlève « -${v.slice(-2)} », puis prends la voyelle « ${vowel(v)} ».`,
-  `Ajoute la terminaison de « ${PRONOUN[p]} ». Écris : **${subj(v, p)}**`,
+  `${ending(v, p)} Écris : **${subj(v, p)}**`,
 ];
 
 const MESSAGES = [
@@ -213,7 +215,7 @@ function formation(rng: Rng, level: Level): QuestionDraft {
       steps: [
         `Remplace le sujet par un pronom : ${s.why}`,
         `Retiens la particularité de « ${v} » : ${IRREGULAR_FAMILY[v]}.`,
-        `Ajoute la terminaison de « ${PRONOUN[s.person]} ». Écris : **${right}**`,
+        `${ending(v, s.person)} Écris : **${right}**`,
       ],
     };
   }
@@ -277,7 +279,7 @@ function reconnaitreSouhait(rng: Rng): QuestionDraft {
 
 const TRIGGERS = [
   { es: 'Quiero que', fr: 'je veux que' },
-  { es: 'Te pido que', fr: 'je te demande que' },
+  { es: 'Te pido que', fr: 'je te demande de' },
   { es: 'Ojalá', fr: 'pourvu que' },
 ] as const;
 
@@ -326,7 +328,7 @@ function completerSouhait(rng: Rng): QuestionDraft {
     steps: [
       `Repère « ${trigger.es} » (${trigger.fr}) : le subjonctif suit.`,
       `Prends « ${v} » et la voyelle « ${vowel(v)} » du subjonctif.`,
-      `Ajoute la terminaison de « ${PRONOUN[p]} ». Écris : **${right}**`,
+      `${ending(v, p)} Écris : **${right}**`,
     ],
   };
 }
@@ -385,7 +387,9 @@ function consignes(rng: Rng): QuestionDraft {
     hint: 'Retrouve l’infinitif de chaque consigne, puis mets-le au subjonctif pour le bon sujet.',
     steps: [
       `Retrouve les infinitifs : ${n.verbs.map((v) => `« ${v} »`).join(', ')}.`,
-      `Cherche le sujet : « ${subject} » correspond à « ${PRONOUN[p]} ».`,
+      p === 'nosotros'
+        ? 'Mets chaque verbe au subjonctif avec « nosotros ».'
+        : 'Remplace « los alumnos » par « ellos », puis conjugue chaque verbe.',
       `Écris : **${forms.join(' ; ')}**`,
     ],
   };
@@ -417,8 +421,10 @@ const IRREGULAR_BANS: readonly SubjVerb[] = [
 
 const banSteps = (v: SubjVerb, p: 'tu' | 'vosotros'): string[] => [
   `Repère le verbe « ${v} » (${FR[v]}) et la personne « ${PRONOUN[p]} ».`,
-  'Pour défendre, garde « no », puis prends le subjonctif présent.',
-  `Écris : **no ${subj(v, p)}**`,
+  'Pour défendre, commence par « no », puis prends le subjonctif présent.',
+  ...(IRREGULAR_FAMILY[v]
+    ? [`Retiens sa particularité : ${IRREGULAR_FAMILY[v]}.`, `Écris : **no ${subj(v, p)}**`]
+    : [`${ending(v, p)} Écris : **no ${subj(v, p)}**`]),
 ];
 const BAN_HINT = 'Après « no », l’ordre ne garde pas la forme affirmative : pense au subjonctif.';
 
@@ -438,7 +444,7 @@ function choisirDefense(rng: Rng, level: 1 | 2): QuestionDraft {
   return {
     prompt:
       level === 1
-        ? `Choisis comment défendre à un ami (« tú ») de « ${v} » (${FR[v]}).`
+        ? `Choisis la phrase qui interdit à un ami (« tú ») de « ${v} » (${FR[v]}).`
         : `Choisis la seule forme correcte pour dire à un ami (« tú ») de ne pas ${FR[v]}.`,
     answer,
     traps,
@@ -466,7 +472,7 @@ function interdire(rng: Rng, v: SubjVerb, p: 'tu' | 'vosotros'): QuestionDraft {
   const right = subj(v, p);
   const rest = BAN_RESTS[v] ? ` ${BAN_RESTS[v]}` : '';
   return {
-    prompt: `Transforme l’ordre en défense, avec « ${v} » (${FR[v]}), accents compris : « ¡${capital(order)}${rest}! » → « ¡No …${rest}! »`,
+    prompt: `Transforme l’ordre (à « ${PRONOUN[p]} ») en défense, avec « ${v} » (${FR[v]}), accents compris : « ¡${capital(order)}${rest}! » → « ¡No …${rest}! »`,
     answer: { kind: 'cloze', parts: ['¡No ', `${rest}!`], blanks: blanks([right]) },
     hint: BAN_HINT,
     steps: banSteps(v, p),
@@ -486,7 +492,7 @@ function interdireProjets(rng: Rng): QuestionDraft {
   const m = rng.pick(PLANS);
   const forms = m.verbs.map((v) => subj(v, 'tu'));
   return {
-    prompt: `Lis les projets ${de(m.who)}, puis défends-les-lui (« tú »). Complète, accents compris.`,
+    prompt: `Lis les projets ${de(m.who)}, puis interdis chaque action (« tú »). Complète, accents compris.`,
     figure: {
       kind: 'document',
       title: `Les projets ${de(m.who)}`,
@@ -629,9 +635,13 @@ const HARD_USES: readonly Use[] = [
 
 const sentenceOf = (u: Use, verb: string) => `${u.before} ${verb}${u.after.startsWith(',') ? '' : ' '}${u.after}`;
 const useSteps = (u: Use): string[] => [
-  `Repère « ${u.key} » : le verbe qui suit se met au subjonctif.`,
-  `Cherche le sujet : le verbe « ${u.v} » va avec « ${PRONOUN[u.p]} ».`,
-  `Conjugue au subjonctif présent. Écris : **${subj(u.v, u.p)}**`,
+  u.key === 'cuando'
+    ? 'Repère « cuando » devant un moment à venir : mets le subjonctif.'
+    : `Repère « ${u.key} » : le verbe qui suit se met au subjonctif.`,
+  `Cherche le sujet : conjugue « ${u.v} » comme avec « ${PRONOUN[u.p]} ».`,
+  ...(IRREGULAR_FAMILY[u.v]
+    ? [`Retiens sa particularité : ${IRREGULAR_FAMILY[u.v]}.`, `Écris : **${subj(u.v, u.p)}**`]
+    : [`${ending(u.v, u.p)} Écris : **${subj(u.v, u.p)}**`]),
 ];
 
 function choisirEmploi(rng: Rng): QuestionDraft {
@@ -789,7 +799,7 @@ const formationSkill: Skill = {
     memo: [
       'Au **subjonctif** présent, un verbe en -ar prend « e » (hablar → hable).',
       'Un verbe en -er ou -ir prend « a » (comer → coma, vivir → viva).',
-      'Certains verbes changent aussi de **radical** (cerrar → cierre).',
+      'Certains verbes changent aussi de **radical** (querer → quiera).',
     ],
     source: `${PROGRAMME} — Le présent du subjonctif : formation.`,
     sources: [...COMMON, ...dle(Object.keys(SUBJONCTIF))],
@@ -875,7 +885,7 @@ const emploisSkill: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'En prêtant un objet : « Te lo doy para que lo uses » (pour que tu l’utilises).',
+      text: 'En donnant un objet : « Te lo doy para que lo uses » (pour que tu l’utilises).',
       source: 'cervantes-pcic-subjuntivo',
       citation: 'Te lo doy para que lo uses.',
     },

@@ -52,4 +52,9 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e3-preterito-perfecto', version: 2, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e3-participes-irreguliers', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'e3-perfecto-o-indefinido', version: 1, lot: 'es-3e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-subjonctif-formation', version: 1, lot: 'es-3e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-subjonctif-souhait', version: 1, lot: 'es-3e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-subjonctif-defense', version: 1, lot: 'es-3e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-subjonctif-emplois', version: 1, lot: 'es-3e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e3-faux-amis', version: 1, lot: 'es-3e-03', date: '2026-12-07', verdict: 'ok' },
 ];
