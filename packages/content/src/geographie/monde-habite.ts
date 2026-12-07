@@ -47,7 +47,7 @@ const E_FAIBLEMENT =
   'En dépit des perspectives de forte croissance de la population mondiale, le monde reste dans son ensemble faiblement peuplé';
 const E_ETATS_UNIS =
   'Si l’on mettait les 9 milliards d’habitants prévus avant la fin du siècle dans le territoire des États-Unis, la densité de la population serait celle de l’Ile de France';
-const E_TOTALEMENT = 'Renforcer l’idée d’espaces totalement vides, alors que l’ensemble du monde est habité';
+const E_TOTALEMENT = 'l’ensemble du monde est habité';
 const E_FORMES = 'les formes de peuplement (continu/discontinu, dispersé/groupé)';
 const E_MARGES_ECOUMENE = 'les espaces très peu peuplés, souvent localisés aux marges de l’écoumène';
 const E_URBANISATION_METROPOLE =
@@ -83,6 +83,7 @@ const repartition: Notion = {
   classe: '6e',
   guide: true,
   id: 'g6-repartition-population',
+  version: 2,
   title: 'La répartition de la population mondiale',
   hint: 'Compare les espaces très peuplés et les espaces presque vides, puis cherche leurs causes.',
   sens: [
@@ -238,7 +239,7 @@ const repartition: Notion = {
     },
     {
       q: 'Les espaces presque vides d’hommes sont-ils totalement inhabités ?',
-      a: 'non : on y trouve par endroits des oasis, des villes ou des fronts pionniers',
+      a: 'non : on y trouve par endroits des oasis ou des villes',
       wrong: [
         { label: 'oui : personne n’y vit jamais', why: 'L’ensemble du monde est habité, même de façon très diffuse.' },
         {
@@ -250,11 +251,7 @@ const repartition: Notion = {
           why: 'Ils restent très peu peuplés, avec seulement quelques points de forte présence.',
         },
       ],
-      gap: [
-        'Les vides humains n’excluent pas une forte présence des hommes dans des ',
-        ', des villes ou des fronts pionniers.',
-        ['oasis'],
-      ],
+      gap: ['Dans les vides humains, on trouve par endroits des ', ' ou des villes.', ['oasis']],
       choix: ['oasis', 'glaciers', 'océans'],
       bulles: [
         'Relis le mot « vide » : un vide humain est un espace très peu peuplé.',
@@ -640,7 +637,10 @@ const foyers: Notion = {
       a: 'dès le Néolithique',
       wrong: [
         { label: 'au XXe siècle', why: 'Ces foyers sont bien plus anciens : ils remontent à la préhistoire.' },
-        { label: 'au XIXe siècle', why: 'Au XIXe siècle se forment des foyers secondaires, par migrations.' },
+        {
+          label: 'au XIXe siècle',
+          why: 'Au XIXe siècle ont lieu des migrations de masse, mais les principaux foyers sont bien plus anciens.',
+        },
         { label: 'depuis l’an 2000', why: 'Ces foyers existent depuis des millénaires.' },
       ],
       gap: ['Les principaux foyers de peuplement se sont mis en place dès le ', '.', ['Néolithique']],
@@ -667,7 +667,7 @@ const foyers: Notion = {
         },
         {
           label: 'l’arrivée des Européens en Amérique',
-          why: 'Ces migrations sont récentes ; elles ont formé des foyers secondaires.',
+          why: 'Ces migrations sont bien plus récentes que le Néolithique.',
         },
       ],
       gap: ['Les foyers correspondent aux espaces de sédentarisation liés à la naissance de l’', '.', ['agriculture']],
@@ -702,7 +702,7 @@ const foyers: Notion = {
         'Retrouve où ils vont : en Amérique, en Australie et en Afrique du Sud.',
       ],
       quote: E_XIXE,
-      explain: 'Ces migrations expliquent une partie des foyers secondaires d’aujourd’hui.',
+      explain: 'Ces migrations de masse sont l’un des grands moments du peuplement de la Terre.',
       src: EDUSCOL,
     },
   ],
@@ -1318,7 +1318,7 @@ const densite: Notion = {
           wrong: [
             {
               label: 'en la comparant toujours au même chiffre fixe',
-              why: 'Ligne 4 : 300 hab./km² est élevé ici, bas là.',
+              why: 'Ligne 4 : le même chiffre, 300 hab./km², paraît bas dans une métropole.',
             },
             { label: 'en comptant seulement les maisons', why: 'La densité de population compte les habitants.' },
           ],
