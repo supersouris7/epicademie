@@ -182,4 +182,13 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm6-produit-decimaux', version: 2, lot: 'ma-6e-n01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'm6-ordre-grandeur', version: 2, lot: 'ma-6e-n01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'm6-problemes-multiplication', version: 2, lot: 'ma-6e-n01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-pourcentage-sens', version: 2, lot: 'ma-6e-n03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-appliquer-pourcentage', version: 2, lot: 'ma-6e-n03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-egalites-trous', version: 2, lot: 'ma-6e-n03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-problemes-algebriques', version: 2, lot: 'ma-6e-n03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-motifs', version: 2, lot: 'ma-6e-n03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-conversions-longueur', version: 2, lot: 'ma-6e-n03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-perimetre-rectangle', version: 2, lot: 'ma-6e-n03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-perimetre-disque', version: 2, lot: 'ma-6e-n03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-perimetre-compose', version: 2, lot: 'ma-6e-n03', date: '2026-12-08', verdict: 'ok' },
 ];
