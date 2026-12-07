@@ -418,6 +418,9 @@ const REPRISES = [
   'h5-societe-urbaine',
   'h5-eglise-feodale',
   'h5-etat-monarchique',
+  'h5-grandes-decouvertes',
+  'h5-humanisme-reformes',
+  'h5-prince-roi-absolu',
 ];
 
 describe('détecteur : catalogue', () => {
