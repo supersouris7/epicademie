@@ -66,7 +66,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     p,
     trio.filter((x) => x !== p),
     20,
-    `Le préfixe « ${p.nom} », que fait-il à l’unité qu’il précède ?`,
+    `Que fait le préfixe « ${p.nom} » à l’unité qu’il précède ?`,
   );
 };
 
@@ -156,13 +156,16 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const m = rng.int(1, 9);
   const km = rng.int(1, 9);
   const longueurs = [`${mm} mm`, `${cm} cm`, `${m} m`, `${km} km`];
+  // La liste de l'énoncé ne doit jamais être déjà rangée.
+  const liste = [...longueurs].sort();
+  if (liste.join() === longueurs.join()) liste.reverse();
   return {
-    prompt: `Range ces longueurs de la plus petite à la plus grande : ${[...longueurs].sort().join(' ; ')}.`,
+    prompt: `Range ces longueurs de la plus petite à la plus grande : ${liste.join(' ; ')}.`,
     answer: ordre(rng, longueurs),
     hint: 'Compare d’abord les préfixes : milli, centi, aucun, kilo.',
     steps: [
       'Compare d’abord les unités : mm, cm, m, km.',
-      'Remarque : ici, chaque nombre est plus petit que 10.',
+      'Retiens : avec des nombres de 1 à 9, l’unité décide.',
       `Range ainsi : **${longueurs.join(' < ')}**.`,
     ],
     targetSeconds: 45,

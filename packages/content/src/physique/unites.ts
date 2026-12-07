@@ -45,7 +45,7 @@ const qcmUnite = (
     prompt,
     answer,
     traps: t,
-    hint: 'Pense à l’instrument qui mesure cette grandeur et à l’unité qu’il indique.',
+    hint: 'Cherche l’unité de référence des scientifiques, pas forcément celle de tous les jours.',
     steps: [
       'Repère la grandeur demandée dans la question.',
       `Retiens : ${u.la} s’exprime avec ${l(u)}.`,

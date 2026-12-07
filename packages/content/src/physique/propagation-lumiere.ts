@@ -365,7 +365,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ],
       [
         ['année', 'Une année est une durée ; l’unité de distance cherchée ajoute le mot « lumière ».'],
-        ['kilomètre', 'Le kilomètre convient, mais la question vise l’unité liée au trajet de la lumière en un an.'],
+        ['kilomètre', 'Le kilomètre mesure une distance, mais ce n’est pas le chemin de la lumière en un an.'],
         ['seconde-lumière', 'La question porte sur la durée d’un an, pas d’une seconde.'],
       ],
     );
