@@ -89,8 +89,12 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `On observe ${situation}. Quel est le nom de ce changement d’état ?`,
     answer,
     traps: t,
-    hint: 'Repère l’état du corps au début, puis son état à la fin.',
-    steps: ['On compare l’état de départ et l’état d’arrivée.', decrit(c), `C’est une **${c.nom}**.`],
+    hint: 'Demande-toi ce que le corps était avant, et ce qu’il est devenu après.',
+    steps: [
+      `Regarde le départ : le corps est ${c.de}.`,
+      `Regarde l’arrivée : il est ${c.vers}.`,
+      `Conclus : ${decrit(c)} C’est une **${c.nom}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -109,7 +113,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Pour chaque nom, cherche d’abord l’état de départ.',
-      steps: ['Chaque changement d’état a un départ et une arrivée.', decrit(c), `C’est la **${c.nom}**.`],
+      steps: [
+        'Repère l’état de départ et l’état d’arrivée dans la question.',
+        `Rappelle-toi : ${decrit(c)}`,
+        `Choisis le nom qui correspond : la **${c.nom}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -129,7 +137,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Échange l’état de départ et l’état d’arrivée.',
-      steps: [decrit(c), `Le chemin inverse va ${trajet(inv)}.`, `Le changement inverse est la **${inv.nom}**.`],
+      steps: [
+        `Repère le trajet de la ${c.nom} : ${trajet(c)}.`,
+        `Trouve le trajet inverse : ${trajet(inv)}.`,
+        `Choisis le nom de ce trajet : la **${inv.nom}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -145,8 +157,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Commence par celui dont tu es le plus sûr.',
     steps: [
-      'Chaque nom désigne un seul trajet entre deux états.',
-      `Réponse : **${trois.map((c) => `${c.nom} → ${trajet(c)}`).join(' ; ')}**.`,
+      'Lis chaque nom, puis cherche son état de départ.',
+      'Associe d’abord le changement dont tu es sûr, puis les autres par élimination.',
+      `Vérifie : **${trois.map((c) => `${c.nom} → ${trajet(c)}`).join(' ; ')}**.`,
     ],
     targetSeconds: 45,
   };
@@ -170,7 +183,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Quel est l’état de départ ? Quel est l’état d’arrivée ?',
-      steps: [`Ici, le corps passe ${trajet(c)}.`, `C’est la **${c.nom}**.`],
+      steps: [
+        `Lis la situation : le corps passe ${trajet(c)}.`,
+        `Rappelle-toi : ${decrit(c)}`,
+        `Écris le nom du changement : la **${c.nom}**${precis ? ` (ou plus précisément l’**${precis.accepte[0] ?? ''}**)` : ''}.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -187,8 +204,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
           { mode: 'list', options: [...etats], correct: etats.indexOf(c.vers) },
         ],
       },
-      hint: 'Pense à un exemple de ce changement dans la cuisine ou la salle de bains.',
-      steps: [`Départ : ${c.de} ; arrivée : ${c.vers}.`, `La ${c.nom} fait passer **${trajet(c)}**.`],
+      hint: 'Imagine ce qui arrive au corps avant, puis après le changement.',
+      steps: [
+        `Pense à un exemple : ${c.situations[0] ?? c.nom}.`,
+        `Relève l’état de départ (${c.de}), puis l’état d’arrivée (${c.vers}).`,
+        `Complète : la ${c.nom} fait passer **${trajet(c)}**.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -208,8 +229,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'L’échelle Celsius a été construite avec deux repères liés à l’eau.',
     steps: [
-      'Les deux repères de l’échelle Celsius : la glace fondante à 0 °C et l’eau bouillante à 100 °C.',
-      `La température cherchée est **${v} °C**.`,
+      'Rappelle-toi les deux repères de l’échelle Celsius pour l’eau.',
+      'Observe : la glace fondante est à 0 °C et l’eau bouillante à 100 °C.',
+      `Retiens la bonne valeur : **${v} °C**.`,
     ],
     targetSeconds: 25,
   };
@@ -221,6 +243,11 @@ const CHAUFFE: readonly string[] = [
   'De l’eau liquide à 50 °C',
   'L’eau qui bout à 100 °C',
 ];
+
+const exemples = (de: number, a: number) =>
+  CHANGEMENTS.slice(de, a)
+    .map((c) => `${c.nom} → ${c.situations[1] ?? ''}`)
+    .join(' ; ');
 
 const niveau4 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 3);
@@ -246,7 +273,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Réversible : on peut refaire le chemin dans l’autre sens.',
-      steps: [decrit(c), `Pour revenir, il faut passer ${trajet(inv)}.`, `C’est la **${inv.nom}**.`],
+      steps: [
+        `Rappelle-toi : ${decrit(c)}`,
+        `Trouve le chemin du retour : ${trajet(inv)}.`,
+        `Écris le nom de ce chemin : la **${inv.nom}**.`,
+      ],
       targetSeconds: 40,
     };
   }
@@ -254,10 +285,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     return {
       prompt: 'On chauffe de la glace prise à −10 °C. Range les observations dans l’ordre où elles se produisent.',
       answer: ordre(rng, CHAUFFE),
-      hint: 'La température monte au cours du chauffage.',
+      hint: 'Commence par l’observation à la température la plus basse.',
       steps: [
-        'En chauffant, la température monte ; elle reste fixe pendant la fusion et pendant l’ébullition.',
-        `Ordre : **${CHAUFFE.join(' → ')}**.`,
+        'Rappelle-toi : en chauffant, la température monte.',
+        'Observe les deux paliers : elle reste fixe pendant la fusion et pendant l’ébullition.',
+        `Classe les observations : **${CHAUFFE.join(' → ')}**.`,
       ],
       targetSeconds: 45,
     };
@@ -271,8 +303,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Pour chaque exemple, note l’état de départ et l’état d’arrivée.',
       steps: [
-        'On trouve le départ et l’arrivée dans chaque exemple.',
-        `Réponse : **${CHANGEMENTS.map((c) => `${c.nom} → ${c.situations[1] ?? ''}`).join(' ; ')}**.`,
+        'Lis chaque exemple : repère l’état de départ et l’état d’arrivée.',
+        'Associe-le au changement qui suit ce même trajet.',
+        `Vérifie la fusion et la solidification : **${exemples(0, 2)}**.`,
+        `Vérifie la vaporisation et la liquéfaction : **${exemples(2, 4)}**.`,
       ],
       targetSeconds: 60,
     };
@@ -283,6 +317,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const { answer, traps: tr } = saisie(bulles ? EBULLITION : EVAPORATION, [
     [autre, bulles ? POURQUOI_PAS_EVAPORATION : POURQUOI_PAS_EBULLITION],
     ['fusion', 'La fusion concerne un solide qui devient liquide.'],
+    ['vaporisation', 'La vaporisation est le nom général : le mot précis dépend de l’endroit où le gaz se forme.'],
   ]);
   return {
     prompt: bulles
@@ -290,10 +325,13 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       : 'L’eau d’un verre disparaît lentement par sa surface, sans aucune bulle. Quel mot précis désigne ce phénomène ?',
     answer,
     traps: tr,
-    hint: 'Ce sont deux façons de passer de l’état liquide à l’état gazeux : regarde où le gaz se forme.',
+    hint: 'Pense à une casserole qui bout et à du linge qui sèche.',
     steps: [
-      bulles ? 'Le gaz se forme dans le liquide, en bulles.' : 'Le passage est progressif et se fait à la surface.',
-      `C’est l’**${bon}**.`,
+      'Lis la description : où le gaz se forme-t-il ?',
+      bulles
+        ? 'Observe : le gaz se forme dans le liquide, en bulles.'
+        : 'Observe : le passage est progressif et se fait à la surface.',
+      `Écris le mot précis : l’**${bon}**.`,
     ],
     targetSeconds: 40,
   };
@@ -335,8 +373,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Un palier : la température ne change plus pendant plusieurs minutes.',
       steps: [
-        'On cherche une valeur qui se répète d’une minute à l’autre.',
-        `La température reste à **${palier} °C** : c’est le palier.`,
+        'Lis les relevés minute par minute.',
+        'Repère une valeur qui se répète plusieurs minutes de suite.',
+        `Écris cette température : **${palier} °C**.`,
       ],
       targetSeconds: 60,
     };
@@ -352,8 +391,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Repère la première et la dernière minute où la température est la même.',
       steps: [
-        `Le palier commence à la minute 2 et finit à la minute ${2 + duree}.`,
-        `Il dure ${2 + duree} − 2 = **${duree} min**.`,
+        'Repère le palier : la température reste la même plusieurs minutes.',
+        `Note la première minute du palier (2) et la dernière (${2 + duree}).`,
+        `Calcule la durée : ${2 + duree} − 2 = **${duree} min**.`,
       ],
       targetSeconds: 70,
     };
@@ -370,9 +410,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Utilise l’état de départ et le sens : chauffe-t-on ou refroidit-on ?',
     steps: [
-      `Au départ le corps est ${depart} et on le ${chauffe ? 'chauffe' : 'refroidit'}.`,
-      `Pendant le palier, il passe ${trajet(c)}.`,
-      `C’est la **${c.nom}**.`,
+      `Lis l’énoncé : au départ le corps est ${depart} et on le ${chauffe ? 'chauffe' : 'refroidit'}.`,
+      `Observe le palier : le corps passe ${trajet(c)}.`,
+      `Conclus : c’est la **${c.nom}**.`,
     ],
     targetSeconds: 75,
   };
@@ -384,11 +424,20 @@ export const etatsMatiere: Skill = {
   id: 'p6-etats',
   title: 'États et changements d’état',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Sur l’échelle centigrade, 0 est la température de la glace fondante et 100 celle de l’eau bouillante.',
+      source: 'cnrtl-centigrade',
+      citation: 'zéro étant la température de la glace fondante et cent celle de l’eau bouillante',
+    },
+  ],
   lesson: {
     memo: [
-      'La matière existe à l’état **solide**, **liquide** ou **gazeux**. La **fusion** (solide → liquide) et la **solidification** sont inverses, comme la **vaporisation** (liquide → gaz) et la **liquéfaction** : un **changement d’état** est réversible.',
-      'Quand on suit la température au cours du temps, un **palier de température** (elle ne bouge plus) peut signaler un changement d’état : la glace fond à 0 °C et l’eau bout à 100 °C dans les conditions habituelles.',
+      'La matière existe à l’état **solide**, **liquide** ou **gazeux** ; ses **changements d’état** (**fusion**, **solidification**, **vaporisation**, **liquéfaction**) sont réversibles.',
+      'Un **palier de température** peut signaler un changement d’état.',
+      'Dans les conditions habituelles, la glace fond à 0 °C et l’eau bout à 100 °C.',
     ],
     ...references(
       'etats',
