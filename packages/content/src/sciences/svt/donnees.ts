@@ -150,6 +150,11 @@ export const FAITS: readonly Fait[] = [
   ),
   f('antilles', ECO_SEISMES, 'le risque de tremblement de terre est fort aux Antilles.'),
   f(
+    'antilles-plus-fort',
+    ECO_SEISMES,
+    'sont les régions de France où l’aléa et le risque sismiques sont les plus forts.',
+  ),
+  f(
     'constructions',
     ECO_SEISMES,
     'Ce n’est pas le séisme qui tue, mais les constructions mal bâties qui s’effondrent sur leurs occupants.',

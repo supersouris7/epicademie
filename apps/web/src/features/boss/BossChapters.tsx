@@ -85,7 +85,7 @@ export function BossChapters({ profile }: { readonly profile: Profile }) {
   return (
     <PageShell
       swipe={swipe}
-      title="Mode Histoire"
+      title="Histoire"
       hideTitle
       back="/jouer/boss"
       actions={<GradeStepper grades={grades} value={grade} own={own} onChange={setGrade} />}

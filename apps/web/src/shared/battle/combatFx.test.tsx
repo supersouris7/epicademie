@@ -87,7 +87,7 @@ describe('combattant en pose fixe', () => {
   it('chaque état a sa pose (attente, attaque, touché, bouclier, victoire, K.-O.)', () => {
     const poses = {
       idle: 'attente',
-      run: 'attente',
+      run: 'course',
       attack: 'attaque',
       hurt: 'touche',
       shield: 'bouclier',

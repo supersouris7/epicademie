@@ -30,7 +30,7 @@ export const MODES: readonly ModeInfo[] = [
   },
   {
     id: 'boss',
-    name: 'Mode Histoire',
+    name: 'Histoire',
     pitch: '4 mobs puis le boss du chapitre',
     category: 'apprendre',
     available: true,

@@ -74,7 +74,7 @@ test('héros : choisi à la création du profil, changé dans « Modifier », sa
   await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
 
   // Mode Histoire : directement la scène du méga boss puis les matières, sans écran de choix imposé (le héros est dans l'encadré « Mon héros », ouvert à la demande).
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await expect(page.getByRole('button', { name: 'Maths', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sélectionner un héros' })).toHaveCount(0);

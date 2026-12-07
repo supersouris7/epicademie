@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { useNavigate, useParams } from 'react-router';
 import { chaptersOf, DOMAINS, type DomainId } from '@epicademie/content';
-import { MEDAL_LABELS, MEDALS, medal, type Medal as MedalId } from '@epicademie/engine';
+import { hasMedal, MEDAL_LABELS, MEDALS, medal, tierRank, type Medal as MedalId } from '@epicademie/engine';
 import {
+  BOSS_MEDALS,
   ITEM_INFO,
   ITEMS,
   playedGrade,
@@ -15,7 +16,8 @@ import {
   type SubjectId,
 } from '@epicademie/shared';
 import { TrophiesSection } from './Trophies.tsx';
-import { JourneySections } from './Journey.tsx';
+import { Effort, JourneySections } from './Journey.tsx';
+import { useJourney } from './api.ts';
 import { useBosses } from '../boss/index.ts';
 import { relicProgressOf, useRelicProgress } from '../../shared/lib/relicProgress.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
@@ -23,12 +25,11 @@ import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { ITEM_ICONS } from '../../design/items.ts';
 import { RELICS } from '../../design/relics.ts';
-import { useMasteryRewards, useSkills } from '../training/index.ts';
+import { earnedTier, titleOf, useMasteryRewards, useSkills } from '../training/index.ts';
 import { TitleHeader } from './TitleHeader.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { GradeTabs } from '../../shared/ui/GradeTabs.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
-import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { SkillRadar } from '../../shared/ui/game/SkillRadar.tsx';
 import { useGradeChoice } from '../../shared/lib/grades.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
@@ -86,69 +87,115 @@ function subjectTotals(subject: SubjectId, grade: Grade | undefined, states: Rea
 }
 
 /**
- * « Mes progrès » (résumé) : une barre de progression par matière (notions médaillées de sa
- * classe) ; un toucher ouvre le détail de la matière. Trophées, badges et inventaire à part.
+ * « Mes progrès » : trois blocs seulement. Mon titre et la barre vers le prochain ; une ligne par
+ * matière avec sa barre vers son prochain titre (un toucher ouvre le détail) ; mes efforts de la
+ * semaine. Le parcours (chemin, savoir-faire) et les trophées sont à un toucher.
  */
 export function Progress({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const { data } = useSkills(profile.id);
   const { data: rewards } = useMasteryRewards(profile.id);
+  const { data: journey } = useJourney(profile.id);
   const relicOf = useRelicProgress(profile);
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
   const grade = playedGrade(profile.grade);
+  const mine = (rewards ?? []).filter((r) => !r.titlePending);
   const subjects = SUBJECTS.filter((s) => chaptersOf(s.id, grade).length > 0);
   const all = subjects.map((s) => ({ subject: s, ...subjectTotals(s.id, grade, states) }));
   const totalIds = all.reduce((n, a) => n + a.ids.length, 0);
-  const medaled = all.reduce((n, a) => n + a.ids.length - a.counts.aucune, 0);
+  const medaled = all.reduce((n, a) => n + a.ids.filter((id) => hasMedal(states.get(id)?.best ?? 0)).length, 0);
   return (
     <PageShell title="Mes progrès" nav={profile}>
-      {rewards && <TitleHeader profile={profile} rewards={rewards.filter((r) => !r.titlePending)} />}
-      <section className="cartoon bg-surface flex flex-wrap items-center gap-4 p-4">
-        <Questy mood={medaled > 0 ? 'proud' : 'happy'} size={90} />
-        <p className="font-display min-w-0 flex-1 text-2xl tracking-wide">
-          {medaled} / {totalIds} notions médaillées
-        </p>
-      </section>
-      <ul className="flex flex-col gap-3" aria-label="Progrès par matière">
-        {all.map(({ subject: s, ids, counts }) => (
-          <li key={s.id}>
-            <button
-              type="button"
-              onClick={() => void navigate(`/progres/${s.id}`)}
-              className="cartoon cartoon-press bg-surface flex w-full items-center gap-3 p-3 text-left"
-              aria-label={`${subjectLabel(s.id, grade)} : ${ids.length - counts.aucune} notions médaillées sur ${ids.length}`}
-            >
-              <SubjectIcon subject={s.id} name={subjectLabel(s.id, grade)} {...relicOf(s.id)} size={48} />
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="font-display text-xl tracking-wide">{subjectLabel(s.id, grade)}</span>
-                <ProgressBar
-                  value={ids.length - counts.aucune}
-                  max={ids.length}
-                  color={`var(--subject-${s.color})`}
-                  label={`Progrès en ${subjectLabel(s.id, grade)}`}
-                  size="sm"
-                />
-                <MedalCounts counts={counts} />
-              </span>
-              <span aria-hidden className="font-display text-2xl">
-                ›
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <JourneySections profile={profile} states={data ?? []} />
-      <button
-        type="button"
-        onClick={() => void navigate('/progres/trophees')}
-        className="cartoon cartoon-press bg-surface flex w-full items-center gap-3 p-3 text-left"
-      >
-        <MedalBadge medal="or" size={48} label="" />
-        <span className="font-display flex-1 text-xl tracking-wide">Trophées, badges et inventaire</span>
-        <span aria-hidden className="font-display text-2xl">
-          ›
-        </span>
-      </button>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+        {rewards && <TitleHeader profile={profile} rewards={mine} medaled={medaled} total={totalIds} />}
+        <section aria-labelledby="matieres" className="flex flex-col gap-2">
+          <h2 id="matieres" className="font-display text-toon text-2xl tracking-wide">
+            Mes matières
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2" aria-label="Progrès par matière">
+            {all.map(({ subject: s, ids, counts }) => {
+              const done = ids.length - counts.aucune;
+              const have = earnedTier(mine, 'matiere', `${s.id}:${grade}`);
+              const next = BOSS_MEDALS[tierRank(have)] ?? null;
+              // Notions au palier visé ou au-dessus : toutes, et la matière gagne son titre.
+              const rank = next ? tierRank(next) : 0;
+              const reached = ids.filter((id) => MEDALS.indexOf(medal(states.get(id))) >= rank).length;
+              const name = subjectLabel(s.id, grade);
+              return (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => void navigate(`/progres/${s.id}`)}
+                    className="cartoon cartoon-press bg-surface flex h-full w-full items-center gap-3 p-3 text-left"
+                    aria-label={`${name} : ${done} notions médaillées sur ${ids.length}`}
+                  >
+                    <SubjectIcon subject={s.id} name={name} {...relicOf(s.id)} size={48} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="font-display text-xl tracking-wide">{name}</span>
+                      <ProgressBar
+                        value={next ? reached : ids.length}
+                        max={ids.length}
+                        color={`var(--subject-${s.color})`}
+                        label={`Progrès en ${name}`}
+                        text={next ? `${reached} / ${ids.length}` : undefined}
+                        size="md"
+                      />
+                      <span className="text-muted text-sm leading-tight font-bold">
+                        {next ? `Prochain : ${titleOf(next, `${s.id}:${grade}`)}` : 'Titre maximum !'}
+                      </span>
+                    </span>
+                    <span aria-hidden className="font-display text-2xl">
+                      ›
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        {journey && <Effort effort={journey.effort} />}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <LinkRow
+            to="/progres/parcours"
+            label="Mon parcours"
+            icon={<MedalBadge medal="argent" size={40} label="" />}
+          />
+          <LinkRow
+            to="/progres/trophees"
+            label="Trophées, badges et inventaire"
+            icon={<MedalBadge medal="or" size={40} label="" />}
+          />
+        </div>
+      </div>
+    </PageShell>
+  );
+}
+
+function LinkRow({ to, label, icon }: { readonly to: string; readonly label: string; readonly icon: ReactNode }) {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      onClick={() => void navigate(to)}
+      className="cartoon cartoon-press bg-surface flex w-full items-center gap-3 p-3 text-left"
+    >
+      {icon}
+      <span className="font-display flex-1 text-xl tracking-wide">{label}</span>
+      <span aria-hidden className="font-display text-2xl">
+        ›
+      </span>
+    </button>
+  );
+}
+
+/** Chemin parcouru et savoir-faire (sortis de « Mes progrès » pour l'alléger). */
+export function JourneyPage({ profile }: { readonly profile: Profile }) {
+  const { data } = useSkills(profile.id);
+  return (
+    <PageShell title="Mon parcours" back="/progres" nav={profile}>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+        <JourneySections profile={profile} states={data ?? []} />
+      </div>
     </PageShell>
   );
 }

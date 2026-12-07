@@ -18,7 +18,7 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
       within(play)
         .getAllByRole('button')
         .map((b) => b.textContent.trim()),
-    ).toEqual(['Entraînement', 'Mode Histoire']);
+    ).toEqual(['Entraînement', 'Histoire']);
     // Défis débloqués une fois la progression chargée.
     await screen.findByRole('button', { name: 'Survie' });
     for (const [group, names] of GROUPS) {

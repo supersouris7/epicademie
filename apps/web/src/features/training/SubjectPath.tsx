@@ -1,6 +1,5 @@
 import { NudgeChevron } from '../../shared/ui/NudgeChevron.tsx';
 import { useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { chaptersOf } from '@epicademie/content';
 import { acquired, classTierTarget, classTitle, hasMedal, highestTier, nextTier } from '@epicademie/engine';
 import {
@@ -17,8 +16,7 @@ import {
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
-import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
-import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
+import { SubjectGrid, SubjectTile } from '../../shared/ui/game/SubjectTile.tsx';
 import { PathList, PathStep, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { claimedTier, earnedTier, pendingTiers } from './mastery.ts';
@@ -44,7 +42,7 @@ export function SubjectPath({
   const states = new Map((skills ?? []).map((k) => [k.skillId, k]));
   return (
     <>
-      <PathList compact label="Chemin des matières">
+      <SubjectGrid label="Chemin des matières">
         {SUBJECTS.map((s) => (
           <SubjectStep
             key={s.id}
@@ -55,6 +53,8 @@ export function SubjectPath({
             onPick={onPick}
           />
         ))}
+      </SubjectGrid>
+      <PathList label="Récompenses">
         <ClassRewards profile={profile} grade={grade} rewards={rewards} states={states} />
       </PathList>
     </>
@@ -82,42 +82,31 @@ function SubjectStep({
   const ids = chaptersOf(s.id, grade).flatMap((c) => c.skills.map((k) => k.id));
   // Rien à suivre pour une matière à venir ou sans chapitre dans la classe.
   const hasContent = s.available && ids.length > 0;
-  const done = hasContent && ids.every((id) => acquired(states.get(id)));
   return (
-    <PathStep done={done}>
-      <motion.div className="relative">
-        <button
-          type="button"
-          onClick={() => onPick(s.id, label, s.available)}
-          aria-label={s.available ? label : `${s.name}, à venir`}
-          aria-describedby={hasContent ? `relique-${s.id}` : undefined}
-          className={`cartoon bevel cartoon-press gloss relative flex w-full items-center gap-3 p-3 text-left hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
-          style={{ backgroundColor: `var(--subject-${s.color})` }}
-        >
-          {/* La relique de la matière, comme dans le Mode Histoire : les boss vaincus la colorent. */}
-          <SubjectIcon subject={s.id} name={label} {...relic} size={64} />
-          <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-            <span className="font-display text-toon text-2xl tracking-wide">{label}</span>
-            {hasContent && (
-              <>
-                <ProgressBar
-                  className="w-full"
-                  value={ids.filter((id) => acquired(states.get(id))).length}
-                  max={ids.length}
-                  color="var(--success)"
-                  label={`Notions acquises en ${s.name}`}
-                  size="sm"
-                />
+    <li>
+      <SubjectTile
+        subject={s}
+        grade={grade}
+        relic={relic}
+        {...(hasContent
+          ? {
+              progress: {
+                value: ids.filter((id) => acquired(states.get(id))).length,
+                max: ids.length,
+                color: 'var(--success)',
+                label: `Notions acquises en ${s.name}`,
+              },
+              describedBy: `relique-${s.id}`,
+              extra: (
                 <span id={`relique-${s.id}`} className="sr-only">
                   Éclats de la relique : {relic.won}/{relic.max}
                 </span>
-              </>
-            )}
-          </span>
-        </button>
-        {!s.available && <SoonBadge />}
-      </motion.div>
-    </PathStep>
+              ),
+            }
+          : {})}
+        onClick={() => onPick(s.id, label, s.available)}
+      />
+    </li>
   );
 }
 
