@@ -1,6 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Trap } from '../../types.ts';
-import { association, maj, notion, ordre, qcm, saisie } from './outils.ts';
+import { associationNumerotee, maj, notion, ordre, qcm, saisie } from './outils.ts';
 
 // ——— Les usages d'un objet, ses interacteurs et ses incidences sur l'environnement ———
 
@@ -53,7 +53,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       autres.map((e) => ({ label: e, why: pourquoiEtape(e) })),
     ),
     hint: 'Demande-toi où en est l’objet : avant qu’il existe, pendant qu’il sert, ou après ?',
-    steps: ['On situe l’action dans la vie de l’objet.', pourquoiEtape(ex.etape), `La réponse est **${ex.etape}**.`],
+    steps: [
+      'Demande-toi où en est l’objet dans sa vie.',
+      `Retiens ceci : à l’étape « ${ex.etape} », ${SENS[ex.etape]}.`,
+      `Choisis **${ex.etape}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -95,9 +99,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Est-ce une personne, une information, un objet ou quelque chose de la nature ?',
     steps: [
-      `Un interacteur est ce qui agit avec l’objet depuis l’extérieur.`,
-      `« ${maj(i.element)} » : ${DEFINITION[i.type]}.`,
-      `La réponse est **${i.type}**.`,
+      'Demande-toi si c’est une personne, une information, un objet ou l’environnement.',
+      `Retiens ceci : « ${i.element} » correspond à ${DEFINITION[i.type]}.`,
+      `Choisis **${i.type}**.`,
     ],
     targetSeconds: 30,
   };
@@ -125,9 +129,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer: ordre(rng, etapes),
     hint: 'La matière doit d’abord être obtenue avant de devenir des pièces, puis un objet utilisé.',
     steps: [
-      'On suit l’objet depuis la matière première jusqu’à ce qu’on s’en sépare.',
-      etapes.map(pourquoiEtape).join(' '),
-      `L’ordre est : **${etapes.join(' → ')}**.`,
+      'Cherche d’abord l’étape la plus proche de la matière première.',
+      'Suis ensuite l’objet jusqu’à ce qu’on s’en sépare.',
+      `Range ainsi : **${etapes.join(' → ')}**.`,
     ],
     targetSeconds: 50,
   };
@@ -143,17 +147,24 @@ const ACCEPTE: Record<Etape, readonly string[]> = {
   transport: ['transport', 'le transport'],
 };
 
+const reponses = (etapes: readonly Etape[], debut: number) =>
+  etapes.map((e, i) => `Action ${debut + i} → ${e}`).join(' ; ');
+
 const niveau4 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const cinq = rng.shuffle(ETAPES).slice(0, 5);
-    const paires = cinq.map((e) => [rng.pick(EXEMPLES.filter((x) => x.etape === e)).texte, e] as const);
+    const paires = cinq.map(
+      (e) => [rng.pick(EXEMPLES.filter((x) => x.etape === e)).texte.replace(/\.$/, ''), e] as const,
+    );
     return {
-      prompt: `Associe chaque action à son étape du cycle de vie : ${paires.map((p) => p[0]).join(' ')}`,
-      answer: association(rng, paires),
+      prompt: 'Lis les cinq actions. Associe chacune à son étape du cycle de vie.',
+      ...associationNumerotee(rng, 'Action', paires),
       hint: 'Commence par les actions les plus faciles à situer, puis procède par élimination.',
       steps: [
-        'Chaque action correspond à une étape précise de la vie d’un objet.',
-        `Réponse : **${paires.map(([t, e]) => `${t} → ${e}`).join(' ; ')}**.`,
+        'Lis chaque action du document.',
+        'Commence par les actions les plus faciles à situer.',
+        `Associe ainsi : **${reponses(cinq.slice(0, 3), 1)}**.`,
+        `Termine avec : **${reponses(cinq.slice(3), 4)}**.`,
       ],
       targetSeconds: 80,
     };
@@ -168,7 +179,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Sept étapes jalonnent la vie d’un objet : retrouve celle qui décrit cette action.',
-    steps: ['On situe l’action dans la vie de l’objet.', pourquoiEtape(ex.etape), `La réponse est **${ex.etape}**.`],
+    steps: [
+      'Repère ce qui se passe dans la phrase.',
+      `Retiens le sens de l’étape cherchée : ${SENS[ex.etape]}.`,
+      `Écris **${ex.etape}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -223,7 +238,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         autres.map((e) => ({ label: e, why: `${pourquoiEtape(e)} Or ${c.why.toLowerCase()}` })),
       ),
       hint: 'Repère à quel moment de la vie de l’objet l’effet annoncé se produit.',
-      steps: ['On cherche à quel moment le choix change quelque chose.', c.why, `La réponse est **${c.etape}**.`],
+      steps: [
+        'Repère l’effet annoncé dans la phrase.',
+        `Retiens ceci : ${c.why.charAt(0).toLowerCase()}${c.why.slice(1)}`,
+        `Choisis **${c.etape}**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -256,9 +275,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'La note va de 0 à 10 : réfléchis à ce qu’indique une note plus élevée, puis compare.',
     steps: [
-      'L’indice est une note de 0 à 10 : plus elle est élevée, plus le produit est réparable.',
-      `La plus haute note est ${sur10(meilleur.note)}.`,
-      `La réponse est **${meilleur.nom}**.`,
+      'Lis la note de chaque appareil, de 0 à 10.',
+      `Cherche la plus haute, ici ${sur10(meilleur.note)} : ce produit se répare le mieux.`,
+      `Choisis **${meilleur.nom}**.`,
     ],
     targetSeconds: 45,
   };
@@ -269,11 +288,22 @@ export const cycleVie = notion(
     id: 't5-usages-environnement',
     title: 'Usages, interacteurs et environnement',
     memo: [
-      'Autour d’un objet, les **interacteurs extérieurs** sont les usagers, les données, d’autres objets et l’environnement (la pluie sur un portail).',
-      'Son **cycle de vie** : extraction, traitement, fabrication, assemblage, utilisation, fin de vie, avec des transports. Les choix de matériaux et d’énergie ont des effets. L’**indice de réparabilité** se note de 0 à 10.',
+      'Les **interacteurs extérieurs** d’un objet sont les usagers, les données, d’autres objets et l’environnement.',
+      'Son **cycle de vie** : extraction, traitement, fabrication, assemblage, utilisation, fin de vie, avec des transports.',
+      'L’**indice de réparabilité** note de 0 à 10 si un produit est plus ou moins réparable.',
     ],
     attendu: 'Identifier les étapes du cycle de vie d’un OST influencées par les choix de matériaux et d’énergie',
     sources: ['ecologie-indice-reparabilite'],
+    version: 2,
+    sens: [
+      {
+        type: 'usage',
+        text: 'Une note de 0 à 10 dit aux consommateurs si un produit est plus ou moins réparable.',
+        source: 'ecologie-indice-reparabilite',
+        citation:
+          'En affichant une note de 0 à 10, cet indice informe les consommateurs sur le caractère plus ou moins réparable des produits concernés.',
+      },
+    ],
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );
