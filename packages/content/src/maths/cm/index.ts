@@ -23,7 +23,9 @@ import { nombresCm2 } from './nombresCm2.ts';
 import { fractionsCm1 } from './fractionsCm1.ts';
 import { fractionsCm2 } from './fractionsCm2.ts';
 import { decimauxCm1 } from './decimauxCm1.ts';
+import { decimauxCm2 } from './decimauxCm2.ts';
 import { calculMentalCm1, sansRetenueCm1 } from './calculMentalCm1.ts';
+import { calculMentalCm2 } from './calculMentalCm2.ts';
 import { operationsCm1 } from './operationsCm1.ts';
 import { problemesCm1 } from './problemesCm1.ts';
 import { algebreCm1 } from './algebreCm1.ts';
@@ -84,7 +86,8 @@ function build(g: CM): Chapter[] {
           probabilitesCm1,
           proportionnaliteCm1,
         ].flatMap((f) => f(k))
-      : [nombresCm2, fractionsCm2].flatMap((f) => f(k));
+      : // CM2 : lots ma-cm2-nXX (notions existantes portées à 5 niveaux, mêmes identifiants).
+        [nombresCm2, fractionsCm2, decimauxCm2, calculMentalCm2].flatMap((f) => f(k));
   const renewed = new Map(portees.map((s) => [s.id, s]));
   // Hors programme du CM1 : la linéarité pour l'addition n'est attendue qu'au CM2 (programme du cycle 3, 17 avril 2025).
   const retirees = g === 'cm1' ? new Set(['mcm1-propor-additivite']) : new Set<string>();
