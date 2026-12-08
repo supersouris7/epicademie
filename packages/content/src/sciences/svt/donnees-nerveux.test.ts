@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../../catalog.ts';
 import { check } from '../../check.ts';
 import { glossaryIssues, sourceIssues } from '../../couverture.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { getSource } from '../../sources.ts';
 import { FAITS_NERVEUX } from './donnees-nerveux.ts';
 import { SVT_CHAPTERS } from './index.ts';
@@ -65,5 +66,31 @@ describe('sciences 4e, SVT : le système nerveux et la santé', () => {
       }
       expect(vus, id).toBeGreaterThan(0);
     }
+  });
+
+  it('repasse : explications lisibles seul et un sens appuyé sur un fait cité', () => {
+    if (!chapitre) throw new Error('chapitre v4-nerveux absent');
+    for (const skill of chapitre.skills) {
+      expect(analyzeSkill(skill, chapitre).counts, skill.id).toEqual({});
+      expect(skill.version, skill.id).toBe(2);
+      expect(skill.sens?.length, skill.id).toBeGreaterThan(0);
+      for (const s of skill.sens ?? [])
+        expect(
+          FAITS_NERVEUX.some((f) => f.source === s.source && f.citation === s.citation),
+          skill.id,
+        ).toBe(true);
+    }
+  });
+
+  it('carnet de sommeil : la durée attendue est bien l’écart entre l’endormissement et le lever', () => {
+    let vus = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = generate('v4-sommeil-ecrans', 5, seed);
+      if (!q.prompt.startsWith('Combien d’heures') || q.answer.kind !== 'choice') continue;
+      vus++;
+      const heures = (24 * 60 - (23 * 60 + 30) + 6 * 60 + 30) / 60;
+      expect(q.answer.options[q.answer.correct]).toBe(`${heures} heures`);
+    }
+    expect(vus).toBeGreaterThan(0);
   });
 });

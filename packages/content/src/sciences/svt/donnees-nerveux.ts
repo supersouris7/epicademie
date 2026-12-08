@@ -126,6 +126,11 @@ export const FAITS_NERVEUX: readonly Fait[] = [
     'Le sommeil correspond à une baisse de l’état de conscience qui sépare deux périodes d’éveil.',
   ),
   f('cycles', 'inserm-sommeil', 'le sommeil correspond à une succession de 3 à 6 cycles de 60 à 120 minutes'),
+  f(
+    'stades',
+    'inserm-sommeil',
+    'Le sommeil se compose de la transition éveil-sommeil (stade 1 : 4 à 5 % du temps de sommeil), du sommeil lent léger (stade 2 : 45–55 %) et du sommeil lent profond',
+  ),
   f('sommeil-lent', 'inserm-sommeil', 'Le sommeil lent est caractérisé par des ondes lentes.'),
   f(
     'paradoxal',

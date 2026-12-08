@@ -206,4 +206,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm6-somme-angles', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'm6-triangles-particuliers', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'm6-bissectrice', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-symetrique-point', version: 2, lot: 'ma-6e-n06', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-axes-symetrie', version: 2, lot: 'ma-6e-n06', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-proprietes-symetrie', version: 2, lot: 'ma-6e-n06', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-solides', version: 2, lot: 'ma-6e-n06', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-faces-aretes', version: 2, lot: 'ma-6e-n06', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-lire-diagramme', version: 2, lot: 'ma-6e-n06', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-filtrer-tableau', version: 2, lot: 'ma-6e-n06', date: '2026-12-08', verdict: 'ok' },
 ];
