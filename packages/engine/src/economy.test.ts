@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AVAILABLE_HEROES,
-  CAMPUS_COSTS,
+  CAMPUS_STEP_PRICES,
   ITEM_PRICES,
   ITEMS,
   DIAMOND_PRICE,
@@ -214,7 +214,7 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
   const BEFORE: Gain = [469, 13_030, 66];
 
   /**
-   * Campus (docs/adr/0063) : pièces gagnées par jour de jeu = coffre du jour, coffres de la série de feu (4e et 7e
+   * Campus (docs/adr/0066) : pièces gagnées par jour de jeu = coffre du jour, coffres de la série de feu (4e et 7e
    * jour d'un cycle) et coffres de maîtrise de la simulation (la médiane de l'année, ramenée au jour). Le duel n'est pas
    * compté (il suppose un partenaire).
    */
@@ -222,31 +222,33 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
     expected(daily)[1] +
     (expected(streak[4])[1] + expected(streak[7])[1]) / 7 +
     median(population(player).map((o) => o.coins)) / SCHOOL_DAYS;
-  /** Un quartier complet : 3 bâtiments et leurs 6 améliorations (le Jardin de l'Écologie est gratuit), plus le monument. */
-  const BUILD = CAMPUS_COSTS.first + CAMPUS_COSTS.second + CAMPUS_COSTS.third;
-  const UPGRADES = 3 * (CAMPUS_COSTS.upgrade[0] + CAMPUS_COSTS.upgrade[1]);
-  const QUARTER = BUILD + UPGRADES;
-  /** v3a : Écologie (Jardin gratuit), Technologie, Informatique et Maths appliquées, tous les bâtiments au niveau 3 (monuments à part). */
-  const V3A = 4 * QUARTER - CAMPUS_COSTS.first;
+  /** Un bâtiment : étape commune, puis deux étapes de voie (30 + 80 + 150). */
+  const [FIRST, SECOND, THIRD] = CAMPUS_STEP_PRICES;
+  const BUILDING = FIRST + SECOND + THIRD;
+  /** v4 : une voie par bâtiment, la toute première étape du joueur étant offerte. */
+  const ONE_LANE_EACH = 5 * BUILDING - FIRST;
+  /** Toutes les variantes : l'autre voie de chaque bâtiment coûte 230, dont la moitié est rendue en recommençant. */
+  const ALL_VARIANTS = ONE_LANE_EACH + 5 * (SECOND + THIRD - Math.floor((SECOND + THIRD) / 2));
 
-  it('Campus : le 1er bâtiment de chaque quartier à portée d’un jour de jeu, même pour un élève en difficulté', () => {
+  it('Campus : une étape commune à portée d’un jour de jeu, même pour un élève en difficulté', () => {
     const struggling = coinsPerDay({ accuracy: 0.35, seriesPerDay: 1 });
-    expect(CAMPUS_COSTS.first).toBeLessThanOrEqual(struggling);
-    expect(CAMPUS_COSTS.first / coinsPerDay(REGULAR)).toBeLessThanOrEqual(1);
+    expect(FIRST).toBeLessThanOrEqual(struggling);
+    expect(FIRST / coinsPerDay(REGULAR)).toBeLessThanOrEqual(1);
   });
 
-  it('Campus : les 12 bâtiments de la v3a au niveau 3 se financent en 90 jours de jeu, même pour un élève en difficulté', () => {
+  it('Campus : une voie par bâtiment se finance en 90 jours de jeu, même pour un élève en difficulté', () => {
     const struggling = coinsPerDay({ accuracy: 0.35, seriesPerDay: 1 });
-    expect(V3A / struggling).toBeLessThanOrEqual(90);
-    // Un quartier complet : ≈ 1 060 pièces, plus 200 pour son monument ; jamais plus de la moitié des gains d'une année type.
-    expect(QUARTER).toBe(1060);
-    expect(V3A / coinsPerDay(REGULAR)).toBeLessThan(SCHOOL_DAYS / 2);
+    expect(ONE_LANE_EACH).toBe(1270);
+    expect(ONE_LANE_EACH / struggling).toBeLessThanOrEqual(90);
+    // Jamais plus de la moitié des gains d'une année type ; toutes les variantes restent un objectif de longue haleine.
+    expect(ONE_LANE_EACH / coinsPerDay(REGULAR)).toBeLessThan(SCHOOL_DAYS / 2);
+    expect(ALL_VARIANTS).toBe(1845);
+    expect(ALL_VARIANTS / coinsPerDay(REGULAR)).toBeLessThan(SCHOOL_DAYS / 2);
   });
 
-  it('Campus : prix du premier bâtiment, des suivants, des améliorations et du monument', () => {
-    expect([CAMPUS_COSTS.first, CAMPUS_COSTS.second, CAMPUS_COSTS.third]).toEqual([40, 120, 180]);
-    expect(CAMPUS_COSTS.upgrade).toEqual([90, 150]);
-    expect(CAMPUS_COSTS.monument).toBe(200);
+  it('Campus : prix des étapes 1, 2 et 3', () => {
+    expect([...CAMPUS_STEP_PRICES]).toEqual([30, 80, 150]);
+    expect(BUILDING).toBe(260);
   });
 
   it.each([

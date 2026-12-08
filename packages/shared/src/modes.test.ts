@@ -15,7 +15,7 @@ describe('modes de jeu', () => {
   it('l’Arène d’évaluation est dans les Défis et jouable', () => {
     expect(getMode('evaluation')).toMatchObject({ category: 'defis', available: true });
   });
-  it('Quiz TV est un duel multijoueur à venir, non jouable', () => {
-    expect(getMode('quiz')).toMatchObject({ name: 'Quiz TV', category: 'multi', available: false });
+  it('Quiz TV est un mode multijoueur en famille, jouable', () => {
+    expect(getMode('quiz')).toMatchObject({ name: 'Quiz TV', category: 'multi', available: true });
   });
 });

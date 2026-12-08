@@ -1,12 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useNavigate, useParams } from 'react-router';
 import { chaptersOf, DOMAINS, type DomainId } from '@epicademie/content';
 import { hasMedal, MEDAL_LABELS, MEDALS, medal, tierRank, type Medal as MedalId } from '@epicademie/engine';
 import {
   BOSS_MEDALS,
-  ITEM_INFO,
-  ITEMS,
   playedGrade,
   SUBJECTS,
   subjectLabel,
@@ -15,16 +13,9 @@ import {
   type SkillProgress,
   type SubjectId,
 } from '@epicademie/shared';
-import { TrophiesSection } from './Trophies.tsx';
-import { Effort, JourneySections } from './Journey.tsx';
-import { useJourney } from './api.ts';
-import { useBosses } from '../boss/index.ts';
-import { relicProgressOf, useRelicProgress } from '../../shared/lib/relicProgress.ts';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
+import { useRelicProgress } from '../../shared/lib/relicProgress.ts';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
-import { ITEM_ICONS } from '../../design/items.ts';
-import { RELICS } from '../../design/relics.ts';
 import { earnedTier, titleOf, useMasteryRewards, useSkills } from '../training/index.ts';
 import { TitleHeader } from './TitleHeader.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
@@ -87,15 +78,14 @@ function subjectTotals(subject: SubjectId, grade: Grade | undefined, states: Rea
 }
 
 /**
- * « Mes progrès » : trois blocs seulement. Mon titre et la barre vers le prochain ; une ligne par
- * matière avec sa barre vers son prochain titre (un toucher ouvre le détail) ; mes efforts de la
- * semaine. Le parcours (chemin, savoir-faire) et les trophées sont à un toucher.
+ * « Mes progrès » : deux blocs. Mon titre et la barre vers le prochain ; une ligne par
+ * matière avec sa barre vers son prochain titre (un toucher ouvre le détail). Les efforts de la
+ * semaine sont sur la page « Missions ».
  */
 export function Progress({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const { data } = useSkills(profile.id);
   const { data: rewards } = useMasteryRewards(profile.id);
-  const { data: journey } = useJourney(profile.id);
   const relicOf = useRelicProgress(profile);
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
   const grade = playedGrade(profile.grade);
@@ -153,102 +143,7 @@ export function Progress({ profile }: { readonly profile: Profile }) {
             })}
           </ul>
         </section>
-        {journey && <Effort effort={journey.effort} />}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <LinkRow
-            to="/progres/parcours"
-            label="Mon parcours"
-            icon={<MedalBadge medal="argent" size={40} label="" />}
-          />
-          <LinkRow
-            to="/progres/trophees"
-            label="Trophées, badges et inventaire"
-            icon={<MedalBadge medal="or" size={40} label="" />}
-          />
-        </div>
       </div>
-    </PageShell>
-  );
-}
-
-function LinkRow({ to, label, icon }: { readonly to: string; readonly label: string; readonly icon: ReactNode }) {
-  const navigate = useNavigate();
-  return (
-    <button
-      type="button"
-      onClick={() => void navigate(to)}
-      className="cartoon cartoon-press bg-surface flex w-full items-center gap-3 p-3 text-left"
-    >
-      {icon}
-      <span className="font-display flex-1 text-xl tracking-wide">{label}</span>
-      <span aria-hidden className="font-display text-2xl">
-        ›
-      </span>
-    </button>
-  );
-}
-
-/** Chemin parcouru et savoir-faire (sortis de « Mes progrès » pour l'alléger). */
-export function JourneyPage({ profile }: { readonly profile: Profile }) {
-  const { data } = useSkills(profile.id);
-  return (
-    <PageShell title="Mon parcours" back="/progres" nav={profile}>
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-        <JourneySections profile={profile} states={data ?? []} />
-      </div>
-    </PageShell>
-  );
-}
-
-/** Trophées (boss vaincus), badges, reliques et équipement. */
-export function TrophiesPage({ profile }: { readonly profile: Profile }) {
-  const { data: bosses } = useBosses(profile.id);
-  return (
-    <PageShell title="Trophées et badges" back="/progres" nav={profile}>
-      <TrophiesSection profileId={profile.id} grade={playedGrade(profile.grade)} records={bosses?.records ?? []} />
-      <section aria-labelledby="inventaire" className="cartoon bg-surface flex flex-col gap-3 p-3">
-        <h2 id="inventaire" className="font-display text-2xl tracking-wide">
-          Mon inventaire
-        </h2>
-        <div className="flex flex-wrap gap-3" aria-label="Reliques de boss">
-          {SUBJECTS.filter((s) => s.available && chaptersOf(s.id).some((c) => c.boss)).map((s) => {
-            // Toutes classes confondues : l'inventaire compte tous les éclats gagnés.
-            const { won: shards, max } = relicProgressOf(s.id, undefined, bosses?.records ?? []);
-            return (
-              <div key={s.id} className="bg-surface-2 flex min-w-0 flex-1 basis-60 items-center gap-3 rounded-2xl p-2">
-                <SubjectIcon subject={s.id} name={s.name} won={shards} max={max} size={60} />
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="font-display text-lg leading-tight tracking-wide">{RELICS[s.id].name}</span>
-                  <ProgressBar
-                    value={shards}
-                    max={max}
-                    color="var(--boss)"
-                    label={`Éclats du ${RELICS[s.id].name}`}
-                    size="sm"
-                  />
-                  <span className="text-muted text-xs font-bold">
-                    {shards} éclat{shards > 1 ? 's' : ''} sur {max} · un par boss vaincu
-                  </span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <div className="flex flex-wrap items-center gap-2" aria-label="Équipement">
-          <span className="text-muted font-bold">Équipement :</span>
-          {ITEMS.map((item) => (
-            <span
-              key={item}
-              className="bg-surface-2 font-display flex shrink-0 items-center gap-1 rounded-full py-0.5 pr-3 pl-1 text-lg leading-none whitespace-nowrap"
-              role="img"
-              aria-label={`${ITEM_INFO[item].name} × ${bosses?.inventory[item] ?? 0}`}
-            >
-              <GameIcon id={ITEM_ICONS[item]} size={28} />
-              <span>×{bosses?.inventory[item] ?? 0}</span>
-            </span>
-          ))}
-        </div>
-      </section>
     </PageShell>
   );
 }
