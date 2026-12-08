@@ -593,7 +593,7 @@ const proprietesSymetrie = cinqNiveaux(
       }
       if (level === 2) {
         const f = rng.pick(IMAGES);
-        const v = f.u === '°' ? 2 * rng.int(20, 44) : 2 * rng.int(2, 9);
+        const v = f.u === '°' ? 2 * rng.int(31, 44) : 2 * rng.int(2, 9);
         const u = f.u === '°' ? '°' : ' cm';
         const dire = (objet: string, x: number) => `${objet} ${f.mesure} ${x}${u}`;
         const good = dire(f.objet, v);
