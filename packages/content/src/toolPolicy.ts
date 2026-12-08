@@ -654,6 +654,16 @@ const AUCUNE: readonly string[] = [
   'm4-reciproque-contraposee',
   'm4-ecrire-programme',
   'm4-representer-graphique',
+  'm5-contre-exemple',
+  'm5-demontrer-litteral',
+  'm5-empilements',
+  'm5-triangles-codes',
+  'm5-reconnaitre-polygones',
+  'm5-bissectrice-equerre',
+  'm5-tableau-points',
+  'm5-formule-dependance',
+  'm5-expression-blocs',
+  'm5-parametres-programme',
 ];
 
 /** Calcul accessoire : calculatrice proposée. */
@@ -839,6 +849,9 @@ const CALCULATRICE: readonly string[] = [
   'm4-frequences-fluctuation',
   'm4-ratio',
   'm4-calculer-pourcentages',
+  'm5-modeliser-equation',
+  'm5-patrons-solides',
+  'm5-representer-donnees',
 ];
 
 /** Notions de principe : calculatrice à partir d'un niveau. */
@@ -880,6 +893,7 @@ const DEPUIS: Readonly<Record<string, Level>> = {
   'm6-propor-unite': 3,
   'm5-fractions-problemes': 3,
   'm5-volumes': 3,
+  'm5-problemes-vraisemblance': 3,
   'm5-para-aire': 3,
   'm5-propor-calcul': 3,
   'm4-quatrieme-proportionnelle': 3,
