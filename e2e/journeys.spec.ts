@@ -298,10 +298,7 @@ test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sa
   ];
   await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
   const title = 'Spécialiste en Sciences et technologie · 6e';
-  const places = [
-    ['/jouer/entrainement/sciences?classe=6e', page.getByRole('region', { name: 'Mon titre' })],
-    ['/progres/trophees', page.getByRole('list', { name: 'Titres de matière' })],
-  ] as const;
+  const places = [['/jouer/entrainement/sciences?classe=6e', page.getByRole('region', { name: 'Mon titre' })]] as const;
   for (const [url, place] of places) {
     await page.goto(url);
     const shown = place.getByText(title);
@@ -315,29 +312,16 @@ test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sa
   }
 });
 
-test('Mes progrès : trophées et badges visibles dès le départ', async ({ page }) => {
-  await signupFamily(page);
-  await createProfile(page, `Pro${Date.now() % 10000}`);
-  await page.goto('/progres');
-  await page.getByRole('button', { name: /Trophées, badges et inventaire/ }).click();
-  await expect(page.getByRole('heading', { name: 'Trophées et badges' }).first()).toBeVisible();
-  await expect(page.getByText(/Acad-Héros trouvés/)).toHaveCount(0);
-  await expect(page.getByText('Chasseur de boss').first()).toBeVisible();
-});
-
-test('Progrès : son propre chemin (sans « Pourquoi apprendre ça ? »)', async ({ page }) => {
+test('Efforts de la semaine sur la page Missions (sans « Pourquoi apprendre ça ? »)', async ({ page }) => {
   await signupFamily(page);
   await createProfile(page, `Sen${Date.now() % 10000}`);
   await page.goto('/jouer/entrainement/maths/m6-numeration');
   await expect(page.getByRole('list', { name: 'Chemin des notions' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Pourquoi apprendre ça ?' })).toHaveCount(0);
   await page.goto('/progres');
+  await expect(page.getByRole('region', { name: 'Tes efforts de la semaine' })).toHaveCount(0);
+  await page.goto('/jour');
   await expect(page.getByRole('region', { name: 'Tes efforts de la semaine' })).toContainText('Une première série');
-  await page.getByRole('button', { name: 'Mon parcours' }).click();
-  await expect(page.getByRole('region', { name: 'Ton chemin' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Ce que tu sais maintenant faire' })).toContainText(
-    'Ta première notion',
-  );
 });
 
 test('Mise en page : aucun défilement horizontal sur les écrans principaux', async ({ page }) => {
