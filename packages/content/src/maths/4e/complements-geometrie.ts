@@ -174,7 +174,7 @@ const representations = N(
   [
     sens(
       'usage',
-      'La pyramide du Louvre et les pyramides égyptiennes se relient à ce chapitre.',
+      'La pyramide du Louvre et les pyramides d’Égypte sont liées à ce que tu apprends ici.',
       'Lien avec la pyramide du Louvre, les pyramides égyptiennes',
     ),
   ],
@@ -369,6 +369,7 @@ const logique = N(
   [
     'La **réciproque** de « si P, alors Q » est « si Q, alors P » : elle peut être fausse.',
     'La **contraposée** « si non Q, alors non P » est vraie quand la phrase de départ est vraie.',
+    'Exemple : tout carré a quatre côtés, mais une figure à quatre côtés n’est pas toujours un carré.',
   ],
   [
     sens(
@@ -408,11 +409,11 @@ const logique = N(
             why: 'Cherche un cas qui vérifie la seconde partie sans la première.',
           },
           {
-            label: 'La réciproque est toujours vraie si la phrase est vraie.',
+            label: 'Une réciproque est vraie dès que la phrase de départ l’est.',
             why: 'Non : une réciproque doit être prouvée à part.',
           },
           {
-            label: 'La réciproque est toujours fausse.',
+            label: 'Une réciproque est toujours fausse.',
             why: 'Certaines réciproques sont vraies : vérifie au cas par cas.',
           },
         ]),

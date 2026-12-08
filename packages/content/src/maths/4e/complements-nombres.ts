@@ -619,7 +619,7 @@ const tableurEquation = N(
       const target = a * low + rest + b;
       const xs = [low - 2, low - 1, low, low + 1, low + 2];
       return {
-        prompt: `L’équation ${linear(a, b)} = ${target} n’a pas de solution entière. Elle est entre deux entiers consécutifs. Écris le plus petit.`,
+        prompt: `L’équation ${linear(a, b)} = ${target} n’a pas de solution entière. Sa solution est entre deux entiers consécutifs. Écris le plus petit.`,
         figure: {
           kind: 'table',
           rows: [
@@ -658,7 +658,7 @@ const tableurEquation = N(
     ]);
     const xs = [k - 3, k - 2, k + 2, k + 3];
     return {
-      prompt: `${story.place} : ${unit} € par ${story.one}, ou une carte à ${fee} € puis ${reduced} € par ${story.one}. Écris à partir de combien de ${story.thing} la carte coûte strictement moins.`,
+      prompt: `${story.place} : ${unit} € par ${story.one}, ou une carte à ${fee} € puis ${reduced} € par ${story.one}. Écris à partir de combien ${story.thing === 'entrées' ? 'd’' : 'de '}${story.thing} la carte coûte strictement moins.`,
       figure: {
         kind: 'table',
         rows: [

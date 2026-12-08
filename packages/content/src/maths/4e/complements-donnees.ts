@@ -277,7 +277,7 @@ const frequences = N(
       const f = r(100 * k, total);
       const gap = r(Math.abs(100 * k - wheel.p * total), total);
       return {
-        prompt: `Avec ${wheel.what}, ${wheel.issue} sort ${k} fois sur ${total}. Calcule l’écart, en points, entre la fréquence et la probabilité en pourcentage.`,
+        prompt: `Avec ${wheel.what}, ${wheel.issue} sort ${k} fois sur ${total}. Écris-les en pourcentage, puis calcule l’écart entre la fréquence et la probabilité.`,
         answer: num(gap),
         traps: traps(gap, [
           [f, 'C’est la fréquence en pourcentage : compare-la à la probabilité.'],
@@ -308,7 +308,7 @@ const frequences = N(
     const averaged = r(Math.round((k1 / n1 + k2 / n2) * 5000), 100);
     return {
       prompt: `On répète un lancer et on compte les fois où ${event}. ${names[0]} : ${k1} fois sur ${n1} essais. ${names[1]} : ${k2} fois sur ${n2}. Écris la fréquence sur l’ensemble des essais, en pourcentage.`,
-      answer: num(k),
+      answer: num(k, '%'),
       traps: traps(r(k), [
         [averaged, 'Les séries n’ont pas la même taille : ne fais pas la moyenne des fréquences.'],
         [r(100 * k1, n1), 'Tu n’as utilisé qu’une des deux séries.'],
@@ -317,7 +317,7 @@ const frequences = N(
       steps: [
         `Additionne les réussites : ${k1} + ${k2} = ${k}.`,
         `Additionne les essais : ${n1} + ${n2} = ${total}.`,
-        `Divise puis convertis : **${k}** %.`,
+        `Divise puis convertis : **${k} %**.`,
       ],
       targetSeconds: 90,
     };
@@ -375,7 +375,7 @@ const ratio = N(
     const [p, q] = coprimes(rng);
     if (level === 1) {
       return {
-        prompt: `Pour ${mix.thing}, voici les doses. ${mix.a} : ${p} ; ${mix.b} : ${q}. Choisis le ratio ${mix.a} : ${mix.b}.`,
+        prompt: `Pour ${mix.thing}, voici les doses (${mix.a} : ${p} ; ${mix.b} : ${q}). Choisis le ratio ${mix.a} : ${mix.b}.`,
         ...choice(rng, `${p} : ${q}`, [
           { label: `${q} : ${p}`, why: 'L’ordre du ratio suit l’ordre des mots.' },
           { label: `${p} : ${p + q}`, why: 'Ce ratio compare une partie au total.' },
@@ -440,7 +440,7 @@ const ratio = N(
       const b2 = q * k2;
       const good = same ? 'Autant dans les deux' : a2 * b1 > a1 * b2 ? 'Le mélange 2' : 'Le mélange 1';
       return {
-        prompt: `Mélange 1 : ${a1} L ${mix.aOf} pour ${b1} L ${mix.bOf}. Mélange 2 : ${a2} L pour ${b2} L. Choisis la réponse : quel mélange est le plus riche en ${mix.a} ?`,
+        prompt: `Le mélange 1 contient ${a1} L ${mix.aOf} pour ${b1} L ${mix.bOf}. Le mélange 2 contient ${a2} L ${mix.aOf} pour ${b2} L ${mix.bOf}. Quel mélange est le plus riche en ${mix.a} ?`,
         ...choice(
           rng,
           good,
@@ -452,7 +452,7 @@ const ratio = N(
         hint: `Calcule pour chaque mélange la quantité ${mix.aOf} par litre ${mix.bOf}.`,
         steps: [
           `Écris les rapports : {${a1}/${b1}} et {${a2}/${b2}}.`,
-          `Compare les produits en croix : ${a1 * b2} et ${a2 * b1}.`,
+          `Compare les produits en croix : ${a1 * b2} (mélange 1) et ${a2 * b1} (mélange 2).`,
           `Conclus : **${good}**.`,
         ],
         targetSeconds: 75,
@@ -551,7 +551,9 @@ const pourcentages = N(
     }
     if (level === 4) {
       const total = rng.pick([20, 25, 40, 50, 80, 200]);
-      const t = rng.pick([5, 10, 15, 20, 30, 40, 60, 70, 80].filter((x) => (x * total) % 100 === 0));
+      const t = rng.pick(
+        [5, 10, 15, 20, 30, 40, 60, 70, 80].filter((x) => (x * total) % 100 === 0 && x * total >= 200),
+      );
       const part = (t * total) / 100;
       const ctx = rng.pick([
         ['élèves', 'viennent à vélo'],

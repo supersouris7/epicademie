@@ -117,8 +117,8 @@ const graphique = N(
     if (fixed === price) fixed += 5;
     const what = rng.pick([
       ['d’une location de vélo', 'heures'],
-      ['d’une salle d’escalade', 'séances'],
-      ['d’une livraison', 'colis'],
+      ['d’un abonnement d’escalade', 'séances'],
+      ['d’une inscription au judo', 'stages'],
       ['d’un atelier de poterie', 'objets'],
     ]);
     const good = formula(price, fixed);
@@ -198,7 +198,7 @@ const ecrireProgramme = N(
         hint: 'Essaie chaque expression avec le nombre 5.',
         steps: [
           'Choisis un nombre d’essai, par exemple 5.',
-          `Cherche ${g.what} de ce nombre.`,
+          'Trouve de tête le résultat attendu avec ce nombre.',
           `Garde l’expression **${g.good}**.`,
         ],
         targetSeconds: 20,
@@ -287,11 +287,11 @@ const ecrireProgramme = N(
       ['Une tirelire', '€'],
       ['Une cagnotte de classe', '€'],
       ['Un compte de jeu', 'points'],
-      ['Un sac', 'billes'],
+      ['Une collection', 'cartes'],
     ] as const);
     const accepted = (v: number) => ({ mode: 'text' as const, accepted: [String(v)] });
     return {
-      prompt: `${thing} contient ${start} ${unit} au départ et gagne ${step} ${unit} chaque semaine. Complète le programme qui s’arrête à ${target}.`,
+      prompt: `${thing} contient ${start} ${unit} au départ et gagne ${step} ${unit} chaque semaine. Complète le programme pour que le total atteigne ${target}.`,
       answer: {
         kind: 'cloze',
         parts: ['mettre total à ', ' ; répéter ', ' fois : ajouter ', ' à total'],
