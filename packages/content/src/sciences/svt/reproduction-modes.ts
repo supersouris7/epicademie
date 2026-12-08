@@ -1,6 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees-reproduction.ts';
-import { generer, saisieur } from './reproduction-kit.ts';
+import { genererGuide } from './reproduction-guide.ts';
+import { saisieur } from './reproduction-kit.ts';
 
 // ——— Reproductions sexuée et asexuée : gamètes, fécondation, descendants, dissémination ———
 
@@ -18,15 +19,15 @@ const DEFS = {
 type Terme = keyof typeof DEFS;
 
 const REPERES: Readonly<Record<Terme, string>> = {
-  gamète: 'Repère : l’ovule est un gamète femelle, le spermatozoïde un gamète mâle.',
-  fécondation: 'Repère : c’est un événement (une union), pas une cellule.',
-  clone: 'Repère : « même patrimoine génétique » est le mot clé.',
-  bouturage: 'Repère : un morceau est détaché, puis il prend racine.',
-  bourgeonnement: 'Repère : un bourgeon grandit sur le parent, sans gamètes.',
-  scissiparité: 'Repère : un individu se coupe pour en donner d’autres.',
-  graine: 'Repère : elle vient de la fécondation et germe ensuite.',
-  pollen: 'Repère : il est transporté par le vent ou les insectes.',
-  dissémination: 'Repère : il s’agit du déplacement des graines ou des spores, pas de leur formation.',
+  gamète: 'Retiens que l’ovule et le spermatozoïde sont des gamètes.',
+  fécondation: 'Cherche un événement : une union, et non une cellule.',
+  clone: 'Repère les mots « même patrimoine génétique ».',
+  bouturage: 'Repère le morceau détaché qui prend racine.',
+  bourgeonnement: 'Repère le bourgeon qui grandit sur le parent, sans gamètes.',
+  scissiparité: 'Repère un individu qui se divise pour en donner d’autres.',
+  graine: 'Retiens qu’elle vient de la fécondation, puis qu’elle germe.',
+  pollen: 'Pense aux étamines de la fleur, qui le produisent.',
+  dissémination: 'Repère un déplacement des graines ou des spores, pas leur formation.',
 };
 
 const INDICE = 'Demande-toi s’il s’agit d’une cellule, d’un événement, d’un mode de reproduction ou d’un transport.';
@@ -68,10 +69,11 @@ const mode = (description: string, bonne: keyof typeof MODES) => ({
   ),
   indice: AUCUN_GAMETE,
   explication: [
+    'Cherche d’abord si deux gamètes se rencontrent.',
     bonne === 'sexuee'
-      ? 'Deux gamètes s’unissent lors de la fécondation : la reproduction est sexuée.'
-      : 'Aucune rencontre de gamètes : la reproduction est asexuée. Il reste à reconnaître le procédé.',
-  ],
+      ? 'Repère leur union, la fécondation : la reproduction est sexuée.'
+      : 'Constate qu’il n’y en a pas, puis observe comment naît le nouvel individu.',
+  ] as const,
 });
 
 const saisie = saisieur(DEFS, INDICE);
@@ -80,11 +82,20 @@ export const reproductionModes: Skill = {
   id: 'v4-reproduction-sexuee-asexuee',
   title: 'Reproductions sexuée et asexuée',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Chez les plantes, le bouturage et le marcottage sont des reproductions asexuées.',
+      source: 'academie-asexue',
+      citation: 'Le bouturage et le marcottage sont, pour les plantes, des exemples de reproduction asexuée.',
+    },
+  ],
   lesson: {
     memo: [
-      'La **reproduction sexuée** unit deux **gamètes** lors de la **fécondation** : le descendant est génétiquement différent de chacun de ses parents.',
-      'La **reproduction asexuée** se passe de gamètes : les descendants forment un **clone** (une plante obtenue par **bouturage**, par exemple).',
+      'La **reproduction sexuée** unit deux **gamètes** : c’est la **fécondation**.',
+      'La **reproduction asexuée** se passe de gamètes : les descendants forment un **clone**.',
+      'Exemple : le **bouturage** donne des plantes génétiquement identiques à la première.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Reproductions sexuée et asexuée, rencontre des gamètes, milieux et modes de reproduction et de dissémination ».`,
     sources: [
@@ -106,7 +117,7 @@ export const reproductionModes: Skill = {
       'academie-hermaphrodite',
     ],
   },
-  generate: generer<Terme>({
+  generate: genererGuide<Terme>({
     defs: DEFS,
     reperes: REPERES,
     indice: INDICE,
@@ -129,7 +140,10 @@ export const reproductionModes: Skill = {
           'la graine germe',
         ],
         indice: 'La fécondation précède la formation de la graine.',
-        explication: 'Il faut d’abord que les gamètes se rencontrent ; la graine ne se forme qu’après la fécondation.',
+        guide: [
+          'Cherche l’événement qui permet à la graine de se former.',
+          'Place la fécondation avant la graine, puis la germination à la fin.',
+        ],
       },
       {
         prompt: 'Range les étapes d’un bouturage.',
@@ -140,8 +154,10 @@ export const reproductionModes: Skill = {
           'une nouvelle plante se développe',
         ],
         indice: 'On ne peut planter qu’un fragment déjà détaché.',
-        explication:
-          'Le bouturage part d’un fragment détaché, qui s’enracine avant de grandir : aucun gamète n’intervient.',
+        guide: [
+          'Pense au geste du jardinier : il détache d’abord un fragment.',
+          'Suis le fragment : il est planté, prend racine, puis grandit.',
+        ],
       },
     ],
     trous: [
@@ -153,7 +169,7 @@ export const reproductionModes: Skill = {
           [['division', 'fécondation', 'dissémination'], 1],
         ],
         indice: 'Pense aux cellules reproductrices et au nom de leur union.',
-        explication: 'La reproduction sexuée passe par l’union de cellules reproductrices.',
+        guide: ['Cherche le nom des cellules reproductrices.', 'Retrouve ensuite le nom de leur union.'],
       },
       {
         prompt: 'Complète : où se produit la fécondation ?',
@@ -163,7 +179,10 @@ export const reproductionModes: Skill = {
           [['asexuée', 'externe', 'interne'], 1],
         ],
         indice: 'Demande-toi si les gamètes se rencontrent dans le corps de la femelle ou en dehors.',
-        explication: 'Le lieu de rencontre des gamètes diffère selon les groupes d’êtres vivants.',
+        guide: [
+          'Repère où les gamètes se rencontrent : dans le corps ou dehors.',
+          'Retiens que dans le corps, la fécondation est dite interne.',
+        ],
       },
       {
         prompt: 'Complète la comparaison des descendants.',
@@ -173,12 +192,14 @@ export const reproductionModes: Skill = {
           ' de chacun des deux parents.',
         ],
         choix: [
-          [['identiques', 'distincts', 'privés de patrimoine'], 0],
+          [['identiques', 'distincts', 'sans lien'], 0],
           [['identiques', 'distincts', 'les copies'], 1],
         ],
         indice: 'Combien de parents transmettent leur patrimoine génétique dans chaque cas ?',
-        explication:
-          'Sans rencontre de gamètes, rien ne mélange les patrimoines ; avec la fécondation, le nouvel individu est nouveau.',
+        guide: [
+          'Compte les parents dans chaque mode de reproduction.',
+          'Retiens qu’avec un seul parent, le patrimoine génétique reste le même.',
+        ],
       },
     ],
     faciles: [
@@ -238,7 +259,10 @@ export const reproductionModes: Skill = {
           ],
         ],
         indice: 'Qu’est-ce qui permet de distinguer les deux modes de reproduction ?',
-        explication: ['Un mode de reproduction se reconnaît à la présence ou non d’une rencontre de gamètes.'],
+        explication: [
+          'Cherche ce qui distingue les deux modes de reproduction.',
+          'Retiens que seule la rencontre de gamètes compte, pas le nombre d’organes.',
+        ],
       },
       {
         prompt: 'On bouture dix fragments d’une même plante. Que peut-on dire des dix nouvelles plantes ?',
@@ -249,7 +273,10 @@ export const reproductionModes: Skill = {
           ['elles proviennent de dix graines', 'Un fragment détaché n’est pas une graine.'],
         ],
         indice: 'Compte les parents.',
-        explication: ['Le bouturage est asexué : les descendants forment un clone.'],
+        explication: [
+          'Compte les parents : une seule plante a fourni les fragments.',
+          'Retiens que le bouturage est asexué et donne un clone.',
+        ],
       },
       {
         prompt: 'Une graine est emportée loin de la plante qui l’a produite. Quel est le rôle de ce déplacement ?',
@@ -260,7 +287,10 @@ export const reproductionModes: Skill = {
           ['la division, qui coupe la plante en deux', 'La plante ne se sépare pas en deux.'],
         ],
         indice: 'La graine existe déjà : que lui arrive-t-il ?',
-        explication: ['La dissémination disperse les graines grâce à des agents naturels.'],
+        explication: [
+          'Remarque que la graine existe déjà : la fécondation est passée.',
+          'Cherche le nom de sa dispersion par des agents naturels.',
+        ],
       },
     ],
     dossiers: [
@@ -282,7 +312,8 @@ export const reproductionModes: Skill = {
             ],
             indice: 'Repère la parcelle sans fécondation.',
             explication: [
-              'En A, aucun gamète n’intervient : les nouveaux pieds sont génétiquement identiques au parent.',
+              'Cherche la parcelle où aucun gamète n’intervient.',
+              'Retiens que ces nouveaux pieds sont génétiquement identiques au parent.',
             ],
           },
           {
@@ -294,7 +325,10 @@ export const reproductionModes: Skill = {
               ['ils font germer les graines', 'La germination vient après la formation de la graine.'],
             ],
             indice: 'Que signifie « pollinisées » ?',
-            explication: ['En transportant le pollen, les insectes facilitent la rencontre des gamètes.'],
+            explication: [
+              'Relis la ligne sur la parcelle B et le mot « pollinisées ».',
+              'Pense au pollen que les insectes transportent de fleur en fleur.',
+            ],
           },
         ],
       },
@@ -319,7 +353,8 @@ export const reproductionModes: Skill = {
             ],
             indice: 'Pour chaque animal, demande-toi si des gamètes se rencontrent et où.',
             explication: [
-              'Le bourgeonnement est asexué ; une rencontre de gamètes hors du corps est une fécondation externe.',
+              'Examine chaque animal : des gamètes se rencontrent-ils ?',
+              'Regarde ensuite où ils se rencontrent : dans le corps ou dehors.',
             ],
           },
           {
@@ -331,7 +366,10 @@ export const reproductionModes: Skill = {
               ['elle vient d’une graine', 'Les graines concernent les plantes à fleurs.'],
             ],
             indice: 'Combien de parents interviennent dans le bourgeonnement ?',
-            explication: ['Par reproduction asexuée, le descendant est génétiquement identique à son parent.'],
+            explication: [
+              'Compte les parents : une seule hydre porte le bourgeon.',
+              'Retiens qu’un descendant asexué est génétiquement identique à son parent.',
+            ],
           },
         ],
       },

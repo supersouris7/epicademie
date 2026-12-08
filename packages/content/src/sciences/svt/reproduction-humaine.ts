@@ -1,13 +1,14 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees-reproduction.ts';
-import { generer, saisieur } from './reproduction-kit.ts';
+import { genererGuide } from './reproduction-guide.ts';
+import { saisieur } from './reproduction-kit.ts';
 
 // ——— La reproduction humaine : fécondation, nidation, grossesse, naissance ———
 
 const DEFS = {
   spermatozoïde: 'la cellule reproductrice mâle, apte à féconder l’ovule',
   trompe: 'le conduit qui relie un ovaire à l’utérus',
-  utérus: 'l’organe creux et musculeux où se déroule la gestation',
+  utérus: 'l’organe creux et musculeux où se déroule la grossesse',
   nidation: 'l’implantation de l’œuf dans la muqueuse de l’utérus',
   embryon: 'le nom donné au futur enfant au début de la grossesse, avant le troisième mois',
   fœtus: 'le nom donné au futur enfant à partir du troisième mois de la grossesse',
@@ -19,16 +20,16 @@ const DEFS = {
 type Terme = keyof typeof DEFS;
 
 const REPERES: Readonly<Record<Terme, string>> = {
-  spermatozoïde: 'Repère : c’est le gamète mâle, contenu dans le sperme.',
-  trompe: 'Repère : c’est le lieu de la fécondation.',
-  utérus: 'Repère : c’est là que la grossesse se déroule.',
-  nidation: 'Repère : l’œuf s’implante dans une paroi.',
-  embryon: 'Repère : il précède le nom de fœtus.',
-  fœtus: 'Repère : c’est le nom à partir du troisième mois.',
-  placenta: 'Repère : il sert aux échanges.',
-  'cordon ombilical': 'Repère : il fait le lien vers le placenta.',
-  'liquide amniotique': 'Repère : le futur enfant y baigne.',
-  accouchement: 'Repère : c’est la naissance.',
+  spermatozoïde: 'Cherche le gamète mâle, contenu dans le sperme.',
+  trompe: 'Repère le conduit où a lieu la fécondation.',
+  utérus: 'Cherche l’organe où se déroule la grossesse.',
+  nidation: 'Repère l’œuf qui s’installe dans une paroi.',
+  embryon: 'Cherche le nom employé avant celui de fœtus.',
+  fœtus: 'Cherche le nom employé à partir du troisième mois.',
+  placenta: 'Cherche l’organe qui sert aux échanges.',
+  'cordon ombilical': 'Repère le lien qui va jusqu’au placenta.',
+  'liquide amniotique': 'Cherche dans quoi baigne le futur enfant.',
+  accouchement: 'Pense au moment de la naissance.',
 };
 
 const INDICE = 'Demande-toi s’il s’agit d’une cellule, d’un organe, d’une étape ou d’un stade du futur enfant.';
@@ -39,11 +40,21 @@ export const reproductionHumaine: Skill = {
   id: 'v4-reproduction-humaine',
   title: 'La reproduction humaine',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'L’alcool bu pendant la grossesse traverse facilement le placenta.',
+      source: 'inserm-alcool-sante',
+      citation:
+        'L’alcool consommé pendant la grossesse traverse facilement le placenta et expose directement l’embryon et le fœtus.',
+    },
+  ],
   lesson: {
     memo: [
-      'La **fécondation** a lieu dans la **trompe** ; l’œuf s’implante ensuite dans l’**utérus** (**nidation**), où se déroule la grossesse.',
-      'Le futur enfant, appelé **embryon** puis **fœtus** à partir du troisième mois, échange avec la mère grâce au **placenta** et au **cordon ombilical**.',
+      'La **fécondation** a lieu dans la **trompe**, puis l’œuf s’implante dans l’**utérus** : la **nidation**.',
+      'Le futur enfant est un **embryon**, puis un **fœtus** à partir du troisième mois.',
+      'Il échange avec la mère grâce au **placenta** et au **cordon ombilical**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Relier le fonctionnement des appareils reproducteurs à partir de la puberté aux principes de la maîtrise de la reproduction ».`,
     sources: [
@@ -66,7 +77,7 @@ export const reproductionHumaine: Skill = {
       'inserm-alcool-sante',
     ],
   },
-  generate: generer<Terme>({
+  generate: genererGuide<Terme>({
     defs: DEFS,
     reperes: REPERES,
     indice: INDICE,
@@ -81,7 +92,10 @@ export const reproductionHumaine: Skill = {
           ['dans le vagin', 'Le trajet des spermatozoïdes continue au-delà.'],
         ],
         indice: 'Suis le trajet de l’ovule dès sa sortie de l’ovaire : où les spermatozoïdes le rejoignent-ils ?',
-        explication: ['Chez la femme, la fécondation s’effectue dans la trompe utérine.'],
+        explication: [
+          'Suis l’ovule dès sa sortie de l’ovaire.',
+          'Repère le conduit où les spermatozoïdes le rejoignent.',
+        ],
       },
       {
         prompt: 'Quelles cellules, contenues dans le sperme, sont indispensables à la fécondation ?',
@@ -92,7 +106,10 @@ export const reproductionHumaine: Skill = {
           ['des embryons', 'L’embryon vient du développement de l’œuf.'],
         ],
         indice: 'Pour la fécondation, il faut un gamète de chaque sexe : lequel vient de l’homme ?',
-        explication: ['Le sperme est le liquide qui contient les spermatozoïdes, les gamètes mâles.'],
+        explication: [
+          'Cherche le gamète qui vient de l’homme.',
+          'Retiens que le sperme est le liquide qui le contient.',
+        ],
       },
       {
         prompt: 'Quel est le rôle du placenta ?',
@@ -104,20 +121,22 @@ export const reproductionHumaine: Skill = {
         ],
         indice: 'Pense à ce qui passe d’un sang à l’autre.',
         explication: [
-          'Le placenta laisse passer l’oxygène et les nutriments vers le fœtus, et le gaz carbonique et les déchets en sens inverse.',
+          'Pense à ce qui passe entre le sang maternel et le sang fœtal.',
+          'Retiens que l’oxygène et les nutriments vont vers le fœtus.',
         ],
       },
       {
         prompt: 'Pendant la grossesse, quelle recommandation donne l’Inserm au sujet de l’alcool ?',
         bonne: 'ne pas en consommer',
         fausses: [
-          ['en boire un peu chaque jour', 'Aucun seuil sans risque n’a pu être établi.'],
-          ['en boire seulement le dernier mois', 'L’alcool peut perturber le développement à tous les stades.'],
+          ['en boire un peu chaque jour', 'La recommandation est de ne pas en consommer, même un peu.'],
+          ['en boire seulement le dernier mois', 'La recommandation vaut pour toute la grossesse.'],
           ['en boire sans limite car le placenta l’arrête', 'L’alcool traverse facilement le placenta.'],
         ],
         indice: 'Que se passe-t-il quand une substance traverse le placenta ?',
         explication: [
-          'L’alcool traverse le placenta et expose l’embryon et le fœtus : la recommandation est de s’abstenir.',
+          'Souviens-toi que l’alcool traverse facilement le placenta.',
+          'Retiens qu’il atteint alors l’embryon ou le fœtus.',
         ],
       },
     ],
@@ -131,8 +150,10 @@ export const reproductionHumaine: Skill = {
           'accouchement',
         ],
         indice: 'La rencontre des gamètes ouvre la liste.',
-        explication:
-          'La fécondation précède la nidation, la grossesse se poursuit dans l’utérus, puis vient la naissance.',
+        guide: [
+          'Place d’abord la rencontre des gamètes.',
+          'Suis ensuite l’œuf : installation, développement, puis naissance.',
+        ],
       },
       {
         prompt: 'Range le trajet d’un spermatozoïde jusqu’au lieu de la fécondation.',
@@ -143,7 +164,7 @@ export const reproductionHumaine: Skill = {
           'il atteint l’ovule',
         ],
         indice: 'Pars de l’extérieur du corps vers l’ovaire.',
-        explication: 'Les spermatozoïdes remontent de l’utérus vers les trompes à la rencontre de l’ovule.',
+        guide: ['Pars de l’entrée du corps et avance vers l’ovaire.', 'Suis le chemin : vagin, utérus, puis trompe.'],
       },
     ],
     trous: [
@@ -155,7 +176,7 @@ export const reproductionHumaine: Skill = {
           [['gamète', 'fœtus', 'placenta'], 1],
         ],
         indice: 'Les deux mots désignent le futur enfant à des moments différents.',
-        explication: 'Dans l’espèce humaine, l’embryon prend le nom de fœtus lors du troisième mois.',
+        guide: ['Retiens que le nom change au cours de la grossesse.', 'Place le changement au troisième mois.'],
       },
       {
         prompt: 'Complète les échanges au niveau du placenta.',
@@ -165,23 +186,31 @@ export const reproductionHumaine: Skill = {
           [['lait', 'gaz carbonique', 'sperme'], 1],
         ],
         indice: 'Pense à la respiration et à ses déchets.',
-        explication: 'Dans le placenta, des substances utiles passent vers le fœtus et des déchets repartent.',
+        guide: ['Pense à la respiration et à ses déchets.', 'Sépare ce qui va vers le fœtus et ce qui en repart.'],
       },
       {
         prompt: 'Complète le chemin de l’œuf.',
         parts: ['La fécondation a lieu dans la ', ' ; l’œuf s’implante ensuite dans l’', ' (nidation).'],
         choix: [
-          [['trompe', 'vessie', 'hypophyse'], 0],
+          [['trompe', 'vessie', 'cavité de l’utérus'], 0],
           [['ovaire', 'utérus', 'intestin'], 1],
         ],
         indice: 'Un conduit, puis un organe creux.',
-        explication: 'Le conduit sert à la rencontre des gamètes ; l’organe creux abrite la grossesse.',
+        guide: [
+          'Cherche d’abord le conduit de la rencontre des gamètes.',
+          'Cherche ensuite l’organe creux qui abrite la grossesse.',
+        ],
       },
     ],
     faciles: [
       saisie('utérus', ['l’'], ['trompe', 'placenta']),
       saisie('placenta', ['le'], ['cordon ombilical', 'utérus']),
-      saisie('spermatozoïde', ['le', 'un'], ['embryon', 'trompe'], ['spermatozoïdes', 'les spermatozoïdes']),
+      saisie(
+        'spermatozoïde',
+        ['le', 'un'],
+        ['embryon', 'trompe'],
+        ['spermatozoïdes', 'les spermatozoïdes', 'gamète mâle', 'le gamète mâle', 'gamete male', 'le gamete male'],
+      ),
     ],
     saisies: [
       saisie('nidation', ['la'], ['accouchement', 'trompe']),
@@ -222,7 +251,10 @@ export const reproductionHumaine: Skill = {
           ['la fécondation est la naissance', 'La naissance est l’accouchement.'],
         ],
         indice: 'L’une est une rencontre, l’autre une installation.',
-        explication: ['La rencontre des gamètes précède l’installation de l’œuf dans la muqueuse utérine.'],
+        explication: [
+          'Compare une rencontre et une installation.',
+          'Place la rencontre des gamètes avant l’installation de l’œuf.',
+        ],
       },
       {
         prompt: 'Quelle substance passe du sang maternel au fœtus à travers le placenta ?',
@@ -233,7 +265,10 @@ export const reproductionHumaine: Skill = {
           ['des spermatozoïdes', 'Les spermatozoïdes n’interviennent que pour la fécondation.'],
         ],
         indice: 'Pense à ce dont le fœtus a besoin pour grandir.',
-        explication: ['Le placenta fait passer l’oxygène et les nutriments vers le fœtus.'],
+        explication: [
+          'Pense à ce dont le fœtus a besoin pour grandir.',
+          'Écarte les déchets, qui partent dans l’autre sens.',
+        ],
       },
       {
         prompt: 'Pourquoi une substance comme l’alcool peut-elle atteindre le fœtus ?',
@@ -247,7 +282,10 @@ export const reproductionHumaine: Skill = {
           ['le placenta la bloque entièrement', 'Au contraire, elle le traverse facilement.'],
         ],
         indice: 'Quel organe sert aux échanges ?',
-        explication: ['L’alcool passe à travers le placenta et expose l’embryon et le fœtus.'],
+        explication: [
+          'Cherche l’organe des échanges entre la mère et le fœtus.',
+          'Retiens que l’alcool le traverse facilement.',
+        ],
       },
     ],
     dossiers: [
@@ -268,7 +306,10 @@ export const reproductionHumaine: Skill = {
               ['un œuf', 'L’œuf est le stade qui suit immédiatement la fécondation.'],
             ],
             indice: 'Compare le mois 5 au troisième mois.',
-            explication: ['À partir du troisième mois, le futur enfant porte le nom de fœtus.'],
+            explication: [
+              'Compare le mois 5 au troisième mois.',
+              'Retiens que le nom change à ce moment de la grossesse.',
+            ],
           },
           {
             prompt: 'Quel est l’organe d’échange décrit au mois 5 ?',
@@ -279,7 +320,10 @@ export const reproductionHumaine: Skill = {
               ['la vessie', 'La vessie stocke l’urine.'],
             ],
             indice: 'Le cordon ombilical y aboutit.',
-            explication: ['Le cordon ombilical relie le fœtus au placenta, organe des échanges.'],
+            explication: [
+              'Suis le cordon ombilical jusqu’à son autre bout.',
+              'Retiens qu’il mène à l’organe des échanges.',
+            ],
           },
         ],
       },
@@ -301,7 +345,8 @@ export const reproductionHumaine: Skill = {
             ],
             indice: 'Rencontre, puis fixation.',
             explication: [
-              'La fécondation unit ovule et spermatozoïde ; la nidation implante l’œuf dans la paroi de l’utérus.',
+              'Repère d’abord la rencontre entre l’ovule et le spermatozoïde.',
+              'Repère ensuite la fixation de l’œuf dans une paroi.',
             ],
           },
           {
@@ -316,7 +361,7 @@ export const reproductionHumaine: Skill = {
               ['le placenta, puis la vessie', 'Ni l’un ni l’autre ne correspondent à la fiche.'],
             ],
             indice: 'La fécondation a un lieu précis.',
-            explication: ['La rencontre a lieu dans la trompe ; l’œuf s’implante ensuite dans l’utérus.'],
+            explication: ['Cherche le lieu précis de la fécondation.', 'Trouve ensuite l’organe où l’œuf s’implante.'],
           },
         ],
       },

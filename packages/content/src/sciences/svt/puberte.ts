@@ -1,6 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees-reproduction.ts';
-import { generer, saisieur } from './reproduction-kit.ts';
+import { genererGuide } from './reproduction-guide.ts';
+import { saisieur } from './reproduction-kit.ts';
 
 // ——— La puberté : organes reproducteurs, cellules reproductrices, contrôle hormonal ———
 
@@ -17,14 +18,14 @@ const DEFS = {
 type Terme = keyof typeof DEFS;
 
 const REPERES: Readonly<Record<Terme, string>> = {
-  puberté: 'Repère : c’est une période de la vie, dont l’âge varie d’une personne à l’autre.',
-  testicule: 'Repère : spermatozoïdes et testostérone viennent de cette glande.',
-  ovaire: 'Repère : c’est là que se forment les ovules.',
-  hormone: 'Repère : elle voyage par le sang et agit à distance.',
-  testostérone: 'Repère : c’est l’hormone produite par les testicules.',
-  hypophyse: 'Repère : cette glande commande d’autres glandes.',
-  ovulation: 'Repère : un ovule quitte l’ovaire ; ce n’est pas encore une fécondation.',
-  règles: 'Repère : elles marquent le début d’un cycle.',
+  puberté: 'Cherche une période de la vie, dont l’âge varie selon les personnes.',
+  testicule: 'Repère la glande mâle, qui produit les spermatozoïdes.',
+  ovaire: 'Repère la glande femelle, où se forment les ovules.',
+  hormone: 'Cherche une substance qui voyage par le sang et agit à distance.',
+  testostérone: 'Cherche le nom de l’hormone des testicules.',
+  hypophyse: 'Cherche la glande qui commande d’autres glandes.',
+  ovulation: 'Repère l’ovule qui quitte l’ovaire, avant toute fécondation.',
+  règles: 'Cherche l’écoulement qui marque le début d’un cycle.',
 };
 
 const INDICE = 'Demande-toi s’il s’agit d’une période, d’un organe, d’une substance ou d’un événement du cycle.';
@@ -35,11 +36,20 @@ export const puberte: Skill = {
   id: 'v4-puberte',
   title: 'La puberté et le contrôle hormonal',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Une fille naît avec un stock complet d’ovocytes dans chacun de ses ovaires.',
+      source: 'inserm-infertilite',
+      citation: 'Une fille naît avec un stock complet d’ovocytes dans chacun de ses ovaires.',
+    },
+  ],
   lesson: {
     memo: [
-      'À la **puberté**, les organes reproducteurs deviennent fonctionnels : les **testicules** produisent des spermatozoïdes, les **ovaires** libèrent des ovules ; l’âge varie d’une personne à l’autre.',
-      'Des **hormones** transportées par le sang commandent ces changements : par exemple, l’**hypophyse** agit sur les testicules et les ovaires, qui produisent à leur tour des hormones.',
+      'À la **puberté**, le corps devient apte à se reproduire, à un âge variable.',
+      'Les **testicules** produisent des spermatozoïdes ; les **ovaires** libèrent des ovules.',
+      'L’**hypophyse** les commande par des **hormones**, transportées par le sang.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Puberté, organes reproducteurs, production de cellules reproductrices, contrôles hormonaux ».`,
     sources: [
@@ -58,7 +68,7 @@ export const puberte: Skill = {
       'inserm-menopause',
     ],
   },
-  generate: generer<Terme>({
+  generate: genererGuide<Terme>({
     defs: DEFS,
     reperes: REPERES,
     indice: INDICE,
@@ -69,11 +79,14 @@ export const puberte: Skill = {
         bonne: 'l’apparition des règles',
         fausses: [
           ['la production de spermatozoïdes', 'Elle concerne les testicules.'],
-          ['la naissance', 'La puberté survient bien après la naissance.'],
-          ['la disparition des ovaires', 'Les ovaires deviennent au contraire fonctionnels.'],
+          ['la formation du stock d’ovocytes', 'Ce stock est déjà présent à la naissance.'],
+          ['la nidation d’un œuf', 'La nidation suit une fécondation : elle ne marque pas la puberté.'],
         ],
         indice: 'Pense à un événement qui revient à chaque cycle.',
-        explication: ['La puberté se marque chez les filles par les règles et l’émission d’un ovule à chaque cycle.'],
+        explication: [
+          'Cherche un événement qui revient à chaque cycle.',
+          'Retiens que la puberté des filles se marque par les règles.',
+        ],
       },
       {
         prompt: 'Qu’est-ce qui débute à la puberté chez les garçons ?',
@@ -84,18 +97,24 @@ export const puberte: Skill = {
           ['la formation du stock d’ovocytes', 'Ce stock existe chez la fille dès la naissance.'],
         ],
         indice: 'Demande-toi quelle glande génitale le garçon possède, et ce qu’elle se met à faire.',
-        explication: ['À la puberté, les testicules se mettent à fabriquer des spermatozoïdes.'],
+        explication: [
+          'Pense à la glande génitale du garçon : le testicule.',
+          'Retiens qu’à la puberté, il se met à fabriquer des cellules reproductrices.',
+        ],
       },
       {
         prompt: 'Comment une hormone parvient-elle à l’organe sur lequel elle agit ?',
         bonne: 'par le sang',
         fausses: [
           ['par le tube digestif', 'Une hormone n’emprunte pas le trajet des aliments.'],
-          ['par les voies respiratoires', 'L’air n’achemine pas les hormones.'],
+          ['par les nerfs', 'Les nerfs portent des messages nerveux ; les hormones voyagent par le sang.'],
           ['uniquement par contact entre deux organes voisins', 'Une hormone agit à distance.'],
         ],
         indice: 'Une hormone agit loin de la glande qui la produit : qu’est-ce qui relie tous les organes ?',
-        explication: ['Les hormones sont déversées dans le sang, qui les transporte vers l’organe régulé.'],
+        explication: [
+          'Remarque qu’une hormone agit loin de sa glande.',
+          'Cherche le liquide qui relie tous les organes.',
+        ],
       },
       {
         prompt: 'L’âge de la puberté est-il le même pour tout le monde ?',
@@ -103,34 +122,45 @@ export const puberte: Skill = {
         fausses: [
           ['oui, exactement au même anniversaire', 'Chaque personne a son propre rythme.'],
           ['oui, il est fixé à la naissance pour tous au même âge', 'L’âge varie selon les individus.'],
-          ['la puberté n’a pas d’âge car elle dure toute la vie', 'La puberté est une période de passage.'],
+          [
+            'oui, elle commence le même jour pour des élèves nés la même année',
+            'L’année de naissance ne fixe pas la puberté.',
+          ],
         ],
         indice: 'Tout le monde grandit-il à la même vitesse ?',
-        explication: ['La puberté est un passage dont le calendrier est propre à chaque personne.'],
+        explication: [
+          'Pense aux élèves d’une même classe : grandissent-ils tous ensemble ?',
+          'Retiens que chaque personne a son propre calendrier.',
+        ],
       },
     ],
     rangements: [
       {
         prompt: 'Range les étapes du contrôle hormonal des testicules.',
         suite: [
-          'l’hypothalamus (zone du cerveau) et l’hypophyse libèrent des hormones dans le sang',
-          'le sang transporte ces hormones jusqu’aux testicules',
+          'le cerveau et l’hypophyse libèrent des hormones',
+          'le sang les transporte aux testicules',
           'les testicules produisent de la testostérone',
-          'la testostérone agit sur des organes du corps',
+          'la testostérone agit sur le corps',
         ],
         indice: 'La commande part du cerveau.',
-        explication: 'La commande suit un chemin : cerveau, sang, testicules, puis effets de la testostérone.',
+        guide: [
+          'Pars du cerveau, qui donne la commande.',
+          'Suis les hormones : le sang, les testicules, puis la testostérone.',
+        ],
       },
       {
         prompt: 'Range les événements d’un cycle menstruel, à partir de son premier jour.',
         suite: [
-          'les règles commencent (premier jour du cycle)',
-          'l’ovaire libère un ovule vers le milieu du cycle',
-          'un nouveau cycle commence avec de nouvelles règles',
+          'les règles commencent : jour 1',
+          'l’ovaire libère un ovule',
+          'de nouvelles règles ouvrent le cycle suivant',
         ],
         indice: 'Le premier jour des règles ouvre le cycle.',
-        explication:
-          'D’après l’Inserm, le cycle débute le premier jour des règles et l’ovulation a lieu vers le 14e jour.',
+        guide: [
+          'Place le premier jour des règles au début du cycle.',
+          'Mets l’ovulation vers le milieu, avant les règles suivantes.',
+        ],
       },
     ],
     trous: [
@@ -142,7 +172,7 @@ export const puberte: Skill = {
           [['testicules', 'ovaires', 'reins'], 1],
         ],
         indice: 'Associe chaque cellule reproductrice à sa glande.',
-        explication: 'Chaque glande génitale produit un type de cellule reproductrice.',
+        guide: ['Prends chaque cellule reproductrice, l’une après l’autre.', 'Associe-la à la glande qui la produit.'],
       },
       {
         prompt: 'Complète la commande hormonale.',
@@ -152,7 +182,7 @@ export const puberte: Skill = {
           [['nerf', 'sang', 'sperme'], 1],
         ],
         indice: 'Une substance voyage dans un liquide.',
-        explication: 'La commande est hormonale : des substances sont transportées par le sang.',
+        guide: ['Cherche la substance qui porte la commande.', 'Trouve ensuite le liquide qui la transporte.'],
       },
       {
         prompt: 'Complète : la production de cellules reproductrices.',
@@ -166,8 +196,10 @@ export const puberte: Skill = {
           [['naissance', 'puberté', 'ménopause'], 0],
         ],
         indice: 'Les deux calendriers ne sont pas les mêmes.',
-        explication:
-          'Les spermatozoïdes se fabriquent à partir de la puberté ; la fille naît avec son stock d’ovocytes (ou ovules).',
+        guide: [
+          'Compare les deux calendriers : ils ne sont pas les mêmes.',
+          'Retiens que la fille naît avec son stock d’ovocytes.',
+        ],
       },
     ],
     faciles: [
@@ -178,13 +210,13 @@ export const puberte: Skill = {
     saisies: [
       saisie('hormone', ['une', 'l’'], ['testostérone', 'hypophyse'], ['hormones', 'les hormones']),
       saisie('testostérone', ['la'], ['hormone', 'testicule']),
-      saisie('hypophyse', ['l’'], ['testicule', 'ovaire']),
-      saisie('ovulation', ['l’'], ['règles', 'puberté']),
+      saisie('hypophyse', ['l’'], ['testicule', 'ovaire'], ['glande pituitaire', 'la glande pituitaire']),
+      saisie('ovulation', ['l’'], ['règles', 'puberté'], ['ponte ovulaire', 'la ponte ovulaire']),
       saisie(
         'règles',
         ['les'],
         ['ovulation', 'puberté'],
-        ['menstruation', 'la menstruation', 'menstruations', 'les menstruations'],
+        ['menstruation', 'la menstruation', 'menstruations', 'les menstruations', 'menstrues', 'les menstrues'],
       ),
     ],
     series: [
@@ -207,7 +239,7 @@ export const puberte: Skill = {
       {
         prompt: 'Quelle affirmation sur les cellules reproductrices est correcte ?',
         bonne:
-          'les spermatozoïdes sont fabriqués à partir de la puberté, alors que la fille naît avec un stock d’ovocytes (ou ovules)',
+          'les spermatozoïdes sont fabriqués à partir de la puberté ; la fille naît avec un stock d’ovocytes (ou ovules)',
         fausses: [
           [
             'les deux stocks sont constitués entièrement à la naissance',
@@ -221,7 +253,8 @@ export const puberte: Skill = {
         ],
         indice: 'Compare le moment où chaque réserve se met en place.',
         explication: [
-          'Les calendriers diffèrent : production à partir de la puberté d’un côté, stock présent dès la naissance de l’autre.',
+          'Compare le moment où chaque réserve se met en place.',
+          'Retiens que les spermatozoïdes sont fabriqués à partir de la puberté seulement.',
         ],
       },
       {
@@ -234,9 +267,7 @@ export const puberte: Skill = {
           ['uniquement après une fécondation', 'L’ovulation précède la fécondation éventuelle.'],
         ],
         indice: 'Repère le jour qui ouvre le cycle.',
-        explication: [
-          'Le cycle débute le premier jour des règles ; l’ovulation a lieu vers le 14e jour, un repère qui varie.',
-        ],
+        explication: ['Compte à partir du premier jour des règles.', 'Retiens le repère du 14e jour, qui peut varier.'],
       },
       {
         prompt: 'La testostérone est produite par les testicules. Comment est-elle contrôlée ?',
@@ -248,7 +279,8 @@ export const puberte: Skill = {
         ],
         indice: 'Qui commande, et par quel moyen ?',
         explication: [
-          'L’hypothalamus (une zone du cerveau) et l’hypophyse forment un ensemble qui libère des hormones (FSH et LH) dans le sang.',
+          'Pars du cerveau : l’hypothalamus et l’hypophyse libèrent des hormones.',
+          'Suis ces hormones, FSH et LH, dans le sang jusqu’aux testicules.',
         ],
       },
     ],
@@ -271,7 +303,8 @@ export const puberte: Skill = {
             ],
             indice: 'Le repère se compte depuis le premier jour des règles.',
             explication: [
-              'Vers le 14e jour : ce n’est qu’un repère, qui varie d’une personne et d’un cycle à l’autre.',
+              'Repère le jour 1 : il ouvre le cycle.',
+              'Compte vers le 14e jour, un repère qui peut varier.',
             ],
           },
           {
@@ -283,7 +316,7 @@ export const puberte: Skill = {
               ['14 jours', 'Quatorze est le repère de l’ovulation, pas la durée du cycle.'],
             ],
             indice: 'Le jour 29 appartient déjà au cycle suivant.',
-            explication: ['Du jour 1 au jour 28 inclus, ce cycle dure 28 jours.'],
+            explication: ['Compte les jours du jour 1 au jour 28.', 'Écarte le jour 29, qui ouvre le cycle suivant.'],
           },
         ],
       },
@@ -305,7 +338,8 @@ export const puberte: Skill = {
             ],
             indice: 'Qui commande les testicules ?',
             explication: [
-              'La production est contrôlée par l’hypothalamus (une zone du cerveau) et l’hypophyse, grâce aux hormones FSH et LH dans le sang.',
+              'Cherche qui commande les testicules.',
+              'Retiens que sans FSH ni LH, la commande n’arrive presque plus.',
             ],
           },
           {
@@ -317,7 +351,10 @@ export const puberte: Skill = {
               ['par le tube digestif', 'Les aliments suivent ce trajet, pas les commandes hormonales.'],
             ],
             indice: 'L’hypophyse est loin des testicules : qu’est-ce qui relie tous les organes ?',
-            explication: ['Les hormones sont libérées dans le sang, qui les distribue aux organes.'],
+            explication: [
+              'Remarque que l’hypophyse est loin des testicules.',
+              'Retiens que les hormones sont libérées dans le sang.',
+            ],
           },
         ],
       },

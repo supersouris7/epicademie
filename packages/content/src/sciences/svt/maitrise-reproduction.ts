@@ -1,6 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees-reproduction.ts';
-import { generer, saisieur } from './reproduction-kit.ts';
+import { genererGuide } from './reproduction-guide.ts';
+import { saisieur } from './reproduction-kit.ts';
 
 // ——— Maîtrise de la reproduction : contraception, prévention des IST, aide à la procréation ———
 
@@ -19,15 +20,15 @@ const DEFS = {
 type Terme = keyof typeof DEFS;
 
 const REPERES: Readonly<Record<Terme, string>> = {
-  contraception: 'Repère : le but est d’empêcher une grossesse non souhaitée.',
-  préservatif: 'Repère : c’est le moyen qui protège aussi des IST.',
-  pilule: 'Repère : c’est un comprimé hormonal qui se prend régulièrement.',
-  implant: 'Repère : il reste sous la peau et agit sur la durée.',
-  dépistage: 'Repère : il permet de savoir si l’on est infecté.',
-  vaccination: 'Repère : il s’agit de recevoir un vaccin.',
-  'contraception d’urgence': 'Repère : elle intervient après le rapport, le plus tôt possible.',
-  'fécondation in vitro': 'Repère : « in vitro » signifie hors du corps.',
-  'insémination artificielle': 'Repère : la fécondation a ensuite lieu dans le corps.',
+  contraception: 'Cherche les moyens d’éviter une grossesse non souhaitée.',
+  préservatif: 'Cherche le moyen qui protège aussi des IST.',
+  pilule: 'Cherche un comprimé hormonal pris régulièrement.',
+  implant: 'Repère un objet placé sous la peau, qui agit longtemps.',
+  dépistage: 'Cherche comment savoir si l’on est infecté.',
+  vaccination: 'Pense au fait de recevoir un vaccin.',
+  'contraception d’urgence': 'Repère qu’elle intervient après le rapport, le plus tôt possible.',
+  'fécondation in vitro': 'Retiens que « in vitro » signifie hors du corps.',
+  'insémination artificielle': 'Retiens qu’ici, la fécondation a ensuite lieu dans le corps.',
 };
 
 const INDICE =
@@ -39,11 +40,21 @@ export const maitriseReproduction: Skill = {
   id: 'v4-maitrise-reproduction',
   title: 'La maîtrise de la reproduction',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'metier',
+      text: 'Les soignants : un contraceptif hormonal se prescrit après une consultation médicale.',
+      source: 'inserm-contraception',
+      citation:
+        'les contraceptifs hormonaux doivent faire l’objet d’une prescription, réalisée à l’issue d’une consultation médicale',
+    },
+  ],
   lesson: {
     memo: [
-      'La **contraception** évite une grossesse non souhaitée (**pilule**, **implant**, **préservatif**) ; une **contraception d’urgence** existe après un rapport non protégé.',
-      'Contre les **IST**, le **préservatif** et le **dépistage** sont des moyens de prévention ; la **procréation médicalement assistée** aide, au contraire, des personnes à avoir un enfant.',
+      'La **contraception** évite une grossesse non souhaitée : **pilule**, **implant** ou **préservatif**.',
+      'Contre les **IST**, utilise le **préservatif** et pense au **dépistage**.',
+      'Après un rapport non protégé, agis vite avec la **contraception d’urgence**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « fertilité, grossesse, respect de l’autre, choix raisonné de la procréation, contraception, prévention des infections sexuellement transmissibles ».`,
     sources: [
@@ -59,7 +70,7 @@ export const maitriseReproduction: Skill = {
       'spf-chlamydiae',
     ],
   },
-  generate: generer<Terme>({
+  generate: genererGuide<Terme>({
     defs: DEFS,
     reperes: REPERES,
     indice: INDICE,
@@ -77,10 +88,13 @@ export const maitriseReproduction: Skill = {
           ],
         ],
         indice: 'Quel moyen forme une barrière lors du rapport ?',
-        explication: ['Le préservatif protège à la fois contre une grossesse et contre les IST.'],
+        explication: [
+          'Cherche le moyen qui forme une barrière pendant le rapport.',
+          'Retiens qu’il évite la grossesse et protège aussi des IST.',
+        ],
       },
       {
-        prompt: 'Comment agit surtout une pilule contraceptive combinée (qui associe deux hormones) ?',
+        prompt: 'Comment agit une pilule contraceptive ?',
         bonne: 'elle bloque notamment l’ovulation',
         fausses: [
           ['elle forme une barrière physique', 'C’est le principe du préservatif.'],
@@ -88,7 +102,10 @@ export const maitriseReproduction: Skill = {
           ['elle déclenche l’accouchement', 'Un contraceptif sert à éviter une grossesse.'],
         ],
         indice: 'Que fait une hormone de contraception sur l’ovaire ?',
-        explication: ['La pilule empêche la fécondation en bloquant notamment l’ovulation.'],
+        explication: [
+          'Pense à l’effet d’une hormone sur l’ovaire.',
+          'Retiens que la pilule empêche ainsi la fécondation.',
+        ],
       },
       {
         prompt: 'Après un rapport non protégé, quelle conduite est responsable pour éviter une grossesse ?',
@@ -103,7 +120,8 @@ export const maitriseReproduction: Skill = {
         ],
         indice: 'Le temps compte.',
         explication: [
-          'La contraception d’urgence s’utilise vite ; elle est accessible aux mineures, notamment à l’infirmerie scolaire et en pharmacie.',
+          'Retiens que plus on agit vite, plus c’est efficace.',
+          'Pense à la pharmacie ou à l’infirmerie scolaire.',
         ],
       },
       {
@@ -115,7 +133,10 @@ export const maitriseReproduction: Skill = {
           ['la menacer de mettre fin à la relation', 'Une menace n’est pas un respect de l’autre.'],
         ],
         indice: 'Le programme associe la sexualité au respect de l’autre.',
-        explication: ['Un comportement responsable repose d’abord sur le respect de l’autre et de son choix.'],
+        explication: [
+          'Pense au choix de chaque personne.',
+          'Retiens qu’un comportement responsable respecte toujours un refus.',
+        ],
       },
       {
         prompt: 'Comment les IST se transmettent-elles principalement ?',
@@ -127,7 +148,8 @@ export const maitriseReproduction: Skill = {
         ],
         indice: 'Relis ce que signifient les trois lettres du sigle.',
         explication: [
-          'IST signifie infections sexuellement transmissibles : les rapports sexuels en sont la voie principale.',
+          'Relis ce que veulent dire les lettres IST.',
+          'Repère le mot « sexuellement » : il indique la voie principale.',
         ],
       },
     ],
@@ -141,18 +163,23 @@ export const maitriseReproduction: Skill = {
           'l’embryon est transféré dans l’utérus',
         ],
         indice: 'Les gamètes doivent être recueillis avant de se rencontrer.',
-        explication: 'La rencontre se fait en laboratoire, puis l’embryon rejoint l’utérus.',
+        guide: [
+          'Commence par recueillir les gamètes.',
+          'Suis la suite : rencontre en laboratoire, embryon, puis utérus.',
+        ],
       },
       {
         prompt: 'Range les actions responsables après un rapport non protégé.',
         suite: [
-          'consulter rapidement (pharmacie, infirmerie, centre de santé sexuelle)',
-          'prendre la contraception d’urgence le plus tôt possible',
-          'faire un dépistage des IST selon les conseils d’un professionnel',
+          'aller vite en pharmacie ou à l’infirmerie scolaire',
+          'y prendre la contraception d’urgence',
+          'faire plus tard un dépistage des IST',
         ],
         indice: 'On cherche d’abord une aide, puis on agit contre la grossesse, puis on vérifie les infections.',
-        explication:
-          'La rapidité compte pour la contraception d’urgence ; le dépistage recherche ensuite une éventuelle infection.',
+        guide: [
+          'Cherche d’abord une aide, sans attendre.',
+          'Agis ensuite contre la grossesse, puis vérifie les infections.',
+        ],
       },
     ],
     trous: [
@@ -160,11 +187,11 @@ export const maitriseReproduction: Skill = {
         prompt: 'Complète la prévention des IST.',
         parts: ['Le ', ' et le ', ' sont des moyens de prévention des IST.'],
         choix: [
-          [['préservatif', 'implant', 'dispositif au cuivre'], 0],
-          [['dépistage', 'sommeil', 'jeûne'], 0],
+          [['préservatif', 'dispositif au cuivre', 'comprimé contraceptif'], 0],
+          [['dépistage', 'dispositif au cuivre', 'comprimé contraceptif'], 0],
         ],
         indice: 'L’un forme une barrière, l’autre recherche l’infection.',
-        explication: 'Prévenir, c’est à la fois se protéger et se faire tester.',
+        guide: ['Cherche le moyen qui fait barrière.', 'Cherche ensuite le test qui recherche une infection.'],
       },
       {
         prompt: 'Complète le rôle des aides à la procréation.',
@@ -174,11 +201,11 @@ export const maitriseReproduction: Skill = {
           '.',
         ],
         choix: [
-          [['fécondation in vitro', 'contraception', 'dépistage'], 0],
+          [['fécondation in vitro', 'contraception', 'insémination artificielle'], 0],
           [['estomac', 'utérus', 'hypophyse'], 1],
         ],
         indice: '« Hors du corps » : quelle technique ?',
-        explication: 'La technique hors du corps aboutit au transfert d’un embryon dans l’organe de la gestation.',
+        guide: ['Repère les mots « en laboratoire ».', 'Cherche ensuite l’organe où se déroule la grossesse.'],
       },
       {
         prompt: 'Complète à propos du VIH.',
@@ -188,7 +215,10 @@ export const maitriseReproduction: Skill = {
           [['rhume', 'sida', 'diabète'], 1],
         ],
         indice: 'Le VIH touche les défenses du corps.',
-        explication: 'Le VIH est un virus qui s’attaque aux défenses de l’organisme.',
+        guide: [
+          'Pense aux défenses du corps, que ce virus affaiblit.',
+          'Cherche le nom de la maladie qui apparaît sans traitement.',
+        ],
       },
     ],
     faciles: [
@@ -234,7 +264,7 @@ export const maitriseReproduction: Skill = {
       [
         ['VIH', 'affaiblit le système immunitaire'],
         ['papillomavirus', 'un vaccin permet d’éviter des cancers qu’il peut provoquer'],
-        ['chlamydia', 'bactérie : préservatif et dépistage limitent les contaminations'],
+        ['chlamydia', 'préservatif et dépistage limitent les contaminations'],
         ['insémination artificielle', 'spermatozoïdes déposés dans l’utérus'],
         ['fécondation in vitro', 'rencontre des gamètes en laboratoire'],
       ],
@@ -252,7 +282,10 @@ export const maitriseReproduction: Skill = {
           ['oui, si elle est prise tous les jours', 'La régularité sert à éviter une grossesse, pas une infection.'],
         ],
         indice: 'La pilule agit-elle comme une barrière ?',
-        explication: ['Contraception et protection contre les IST sont deux buts distincts.'],
+        explication: [
+          'Demande-toi si la pilule forme une barrière.',
+          'Sépare les deux buts : éviter une grossesse, éviter une infection.',
+        ],
       },
       {
         prompt: 'Une infection comme le VIH peut-elle passer inaperçue ?',
@@ -266,7 +299,10 @@ export const maitriseReproduction: Skill = {
           ['non, car le préservatif la rend visible', 'Le préservatif sert à se protéger, pas à diagnostiquer.'],
         ],
         indice: 'Pourquoi recommande-t-on le dépistage ?',
-        explication: ['Sans symptôme, seul un test permet de savoir : c’est l’intérêt du dépistage.'],
+        explication: [
+          'Pense à une personne infectée qui ne remarque rien.',
+          'Retiens que seul un test permet alors de savoir.',
+        ],
       },
       {
         prompt: 'À quoi sert la procréation médicalement assistée ?',
@@ -278,7 +314,8 @@ export const maitriseReproduction: Skill = {
         ],
         indice: 'Que signifie « assistée » ?',
         explication: [
-          'Cette aide médicale manipule ovule ou spermatozoïde pour favoriser l’obtention d’une grossesse.',
+          'Repère le mot « assistée » : il signifie aidée.',
+          'Sépare cette aide de la contraception, qui évite la grossesse.',
         ],
       },
     ],
@@ -301,7 +338,8 @@ export const maitriseReproduction: Skill = {
             ],
             indice: 'Il faut répondre à la grossesse et aux infections.',
             explication: [
-              'Le préservatif couvre les deux buts ; le dépistage vérifie qu’aucune infection n’est déjà présente.',
+              'Note les deux buts : éviter une grossesse et éviter les IST.',
+              'Cherche le moyen qui fait les deux, puis pense au test.',
             ],
           },
           {
@@ -313,7 +351,10 @@ export const maitriseReproduction: Skill = {
               ['les IST se voient toujours à l’œil nu', 'Certaines infections restent silencieuses.'],
             ],
             indice: 'Pense au VIH.',
-            explication: ['Une infection peut rester asymptomatique : seul un test la révèle.'],
+            explication: [
+              'Pense au VIH, qui peut rester sans symptôme.',
+              'Retiens que le test révèle une infection invisible.',
+            ],
           },
         ],
       },
@@ -337,7 +378,10 @@ export const maitriseReproduction: Skill = {
               ['le dépistage', 'Il recherche une infection.'],
             ],
             indice: 'Où se déroule la rencontre des gamètes ?',
-            explication: ['La rencontre en laboratoire suivie d’un transfert d’embryon est la fécondation in vitro.'],
+            explication: [
+              'Repère où se passe la rencontre des gamètes.',
+              'Relève ensuite qu’un embryon est transféré.',
+            ],
           },
           {
             prompt: 'Après le transfert, où l’embryon doit-il s’installer pour que la grossesse se poursuive ?',
@@ -348,7 +392,7 @@ export const maitriseReproduction: Skill = {
               ['dans l’hypophyse', 'Cette glande est dans la tête et produit des hormones.'],
             ],
             indice: 'C’est l’organe de la gestation.',
-            explication: ['La grossesse se déroule dans l’utérus, où l’embryon est transféré.'],
+            explication: ['Cherche l’organe de la grossesse.', 'Retiens que l’embryon y est transféré.'],
           },
         ],
       },
