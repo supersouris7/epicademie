@@ -257,7 +257,7 @@ export const LANGUES: Readonly<Record<string, readonly Question[]>> = {
     q(
       '« ¡Qué divertido! » veut dire…',
       'Comme c’est amusant !',
-      'Quel dommage !',
+      'Quelle surprise !',
       'Quelle heure est-il ?',
       'Divertido = amusant.',
     ),
