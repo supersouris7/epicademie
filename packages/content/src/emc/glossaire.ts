@@ -2032,7 +2032,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'interprétation',
     ['interprétations'],
     'La façon d’expliquer des faits et de leur donner un sens.',
-    'Il est arrivé en retard est un fait ; il s’en moque est une interprétation.',
+    '« Il est arrivé en retard » est un fait ; « il s’en moque » est une interprétation.',
   ),
   t(
     'quotas',

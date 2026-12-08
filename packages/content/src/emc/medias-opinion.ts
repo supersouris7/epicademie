@@ -238,6 +238,10 @@ const medias: Notion = {
         'Cherche la liberté qui permet aux journaux d’informer.',
         'Écarte tout ce qui interdit ou impose une lecture. Pense au droit de publier librement.',
       ],
+      [
+        'Repère le début : on parle d’une liberté en démocratie.',
+        'Pense aux journaux, qui doivent pouvoir publier sans censure.',
+      ],
     ),
     avec(
       fait(
@@ -261,6 +265,10 @@ const medias: Notion = {
       [
         'Range ces moyens d’information du plus ancien au plus récent.',
         'Pense à ceux qui ont besoin d’un ordinateur ou d’un téléphone connecté.',
+      ],
+      [
+        'Repère le mot placé avant le trou : « réseaux ».',
+        'Pense au nom complet des plateformes où l’on échange avec d’autres.',
       ],
     ),
     avec(
@@ -354,6 +362,7 @@ const medias: Notion = {
           'Cherche le mot qui désigne la diversité des journaux.',
           'Écarte le prix et l’anonymat. Pense à « plusieurs » journaux différents.',
         ],
+        ['Cherche le mot qui désigne la diversité des journaux.', 'Pense à un mot de la famille de « plusieurs ».'],
       ),
     ),
     expert(
@@ -663,7 +672,7 @@ const sondages: Notion = {
           ['la marge d’erreur disparaît', 'Une marge d’erreur existe toujours.'],
           ['le sondage devient un vote', 'La taille de l’échantillon ne change pas sa nature.'],
         ],
-        ['Plus l’échantillon est faible, plus la marge d’', ' progresse.', ['erreur']],
+        ['Plus l’échantillon est faible, plus la marge d’', ' progresse.', ['erreur', 'incertitude']],
         'Un petit échantillon donne une estimation plus incertaine.',
       ),
       [
@@ -692,6 +701,7 @@ const sondages: Notion = {
           'La loi la charge de veiller à la qualité des sondages électoraux.',
         ),
         ['Cherche un organisme dont le nom parle de son sujet.', 'Écarte la commune, les crimes et le lycée.'],
+        ['Cherche le nom d’un organisme officiel.', 'Pense à un petit groupe de personnes chargé d’une mission.'],
       ),
     ),
     expert(
@@ -730,9 +740,10 @@ const sondages: Notion = {
           'On donne plus ou moins de poids à certaines réponses : la méthode doit être expliquée.',
         ),
         [
-          'Cherche le mot qui signifie remettre plus droit des résultats.',
+          'Cherche le nom d’une correction appliquée aux chiffres du sondage.',
           'Écarte les mots qui concernent une assemblée, une interdiction ou une loi.',
         ],
+        ['Cherche le nom de la correction des chiffres bruts.', 'Pense à ce qu’on fait à une barre tordue.'],
       ),
     ),
   ],
@@ -963,6 +974,10 @@ const opinion: Notion = {
         'Pense à ce qui se passe dans ta tête, sans personne pour commander.',
         'Écarte tout ce qui force ou insulte les autres.',
       ],
+      [
+        'Repère la fin : il s’agit de penser comme on l’entend.',
+        'Cherche le mot qui désigne un avis ou une idée personnelle.',
+      ],
     ),
     avec(
       fait(
@@ -1058,7 +1073,7 @@ const opinion: Notion = {
           [
             'Une pétition peut alerter l’opinion et les médias, interpeller les pouvoirs publics et ouvrir le ',
             '.',
-            ['débat', 'debat'],
+            ['débat', 'debat', 'dialogue'],
           ],
           'Elle met un sujet sur la place publique.',
         ),
@@ -1088,6 +1103,10 @@ const opinion: Notion = {
         [
           'Cherche la limite que la loi fixe à l’expression des opinions.',
           'Écarte l’accord de la majorité ou du Gouvernement. Pense au calme dans la société.',
+        ],
+        [
+          'Repère le mot placé avant le trou : « l’ordre ».',
+          'Pense au calme qui concerne tout le monde dans la société.',
         ],
       ),
     ),
@@ -1239,7 +1258,7 @@ const critique: Notion = {
   sens: [
     {
       type: 'usage',
-      text: 'Pour évaluer une information reçue, commence par chercher sa source.',
+      text: 'Devant une vidéo qui circule, évaluer l’information, c’est en chercher la source.',
       source: 'eduscol-esprit-critique',
       citation: 'Évaluer l’information consiste à en chercher la source',
     },
@@ -1271,6 +1290,7 @@ const critique: Notion = {
         'Imagine qu’on t’annonce une nouvelle étonnante sans aucune preuve.',
         'Demande-toi ce qu’une personne attentive refuse de faire.',
       ],
+      ['Cherche le nom de l’esprit qui exige des raisons avant d’accepter.', 'Pense au titre de cette notion.'],
     ),
     avec(
       fait(
@@ -1298,7 +1318,7 @@ const critique: Notion = {
           ['partager avant de comprendre', 'Partager trop vite peut diffuser une erreur.'],
           ['croire avant de vérifier', 'La vérification doit précéder l’adhésion.'],
         ],
-        ['Il faut d’abord comprendre une information avant de porter un ', ' sur elle.', ['jugement']],
+        ['Il faut d’abord comprendre une information avant de porter un ', ' sur elle.', ['jugement', 'avis']],
         'Prendre le temps évite les réactions immédiates.',
       ),
       ['Demande-toi ce qu’il faut faire avant de donner son avis.', 'Écarte ce qui va trop vite.'],
@@ -1310,10 +1330,7 @@ const critique: Notion = {
     avec(
       fait(
         INTERPRETATION,
-        [
-          'Pour distinguer faits et interprétations, de quoi faut-il différencier les faits ?',
-          'de l’interprétation qui les relie et les explique',
-        ],
+        ['De quoi faut-il bien différencier les faits ?', 'de l’interprétation qui les relie et les explique'],
         [
           ['de la date où ils se sont produits', 'La date fait partie des faits à établir.'],
           ['du lieu où ils se sont produits', 'Le lieu fait partie des faits à établir.'],
@@ -1330,6 +1347,7 @@ const critique: Notion = {
         'Sépare ce qui s’est passé de la façon de l’expliquer.',
         'Remarque que la date, le lieu et les témoins aident à établir les faits.',
       ],
+      ['Sépare ce qui s’est passé de la façon de l’expliquer.', 'Cherche le nom de cette explication des faits.'],
     ),
     avec(
       fait(
@@ -1344,6 +1362,7 @@ const critique: Notion = {
         'Un savoir s’appuie sur des preuves ; une opinion est un avis ; une croyance est tenue pour vraie sans preuve exigée.',
       ),
       ['Pense à ce qu’on croit, à ce qu’on pense et à ce qu’on a prouvé.', 'Retrouve les trois mots correspondants.'],
+      ['Repère les deux mots déjà donnés : croyance et savoir.', 'Cherche le mot pour un avis personnel.'],
     ),
     avec(
       fait(
@@ -1409,6 +1428,7 @@ const critique: Notion = {
           'La modestie permet de corriger son jugement.',
         ),
         ['Pense à quelqu’un qui dit : « J’avais tort. »', 'Écarte ce qui pousse à s’entêter ou à ne pas s’intéresser.'],
+        ['Pense à quelqu’un qui dit : « J’avais tort. »', 'Cherche la qualité contraire de l’orgueil.'],
       ),
     ),
     expert(
@@ -1424,12 +1444,20 @@ const critique: Notion = {
             ['le conseil municipal', 'Il règle les affaires de la commune.'],
             ['n’importe quel internaute', 'Un internaute peut saisir la justice, mais il n’ordonne rien.'],
           ],
-          ['Le juge des ', ' peut faire cesser cette diffusion avant un scrutin.', ['référés', 'referes', 'référé']],
+          [
+            'Avant un vote, le juge des ',
+            ' peut stopper en urgence des fausses informations massives en ligne.',
+            ['référés', 'referes', 'référé'],
+          ],
           'La loi du 22 décembre 2018 permet de le saisir pendant les trois mois avant le mois des élections, jusqu’au vote.',
         ),
         [
           'Cherche qui a le pouvoir d’ordonner : un tribunal ou un particulier ?',
           'Pense au magistrat qui agit en urgence.',
+        ],
+        [
+          'Repère le début : on cherche un juge qui agit très vite.',
+          'Pense au nom de la procédure d’urgence devant un tribunal.',
         ],
       ),
     ),
@@ -1538,7 +1566,7 @@ const critique: Notion = {
       lines: [
         'En classe, Lina affirme : « Le menu du lundi comporte des lentilles, c’est affiché. »',
         'Noé répond : « Je trouve les lentilles délicieuses. »',
-        'Puis il ajoute : « Je me suis trompé, j’avais confondu avec le mardi. »',
+        'Puis il ajoute : « J’ai dit qu’on en mangeait le mardi : je me suis trompé. »',
       ],
       qs: [
         avec(
