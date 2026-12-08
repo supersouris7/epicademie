@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'p4-vitesse',
+  'p4-interactions',
+  'p4-forces',
+  'p4-mouvement-force',
   'p4-atomes-molecules',
   'p4-formules-chimiques',
   'p4-transformation-chimique',
@@ -546,6 +550,9 @@ const REPRISES = [
   'h4-negoces-traites',
   'h4-europe-lumieres',
   'h4-revolution-empire',
+  'h4-voter-1815-1870',
+  'h4-troisieme-republique',
+  'h4-conditions-feminines',
   // lot rp-ge-5e-04
   'g5-cartes',
   'g5-foyers-population',
