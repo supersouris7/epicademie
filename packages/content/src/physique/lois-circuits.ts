@@ -3,7 +3,7 @@ import { add, fmt, r, sub, type Rational } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesElectricite } from './donnees-electricite.ts';
+import { referencesElectricite, sensElectricite } from './donnees-electricite.ts';
 
 // ——— Les lois des circuits (4e) ———
 
@@ -12,8 +12,10 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Dans un circuit qui ne contient que des dipôles en série, comment est l’intensité du courant ?',
       bon: 'La même en tout point',
-      pourquoi:
-        'En série, le courant n’a qu’un chemin : il traverse chaque dipôle l’un après l’autre, sans se partager.',
+      etapes: [
+        'Imagine le courant : en série, il n’a qu’un seul chemin.',
+        'Suis ce chemin : aucun point ne permet au courant de se partager.',
+      ],
       faux: [
         ['Plus forte près de la pile', 'Le courant ne s’use pas : l’intensité est la même partout dans la boucle.'],
         ['Nulle après la première lampe', 'Dans une boucle fermée, le courant traverse tous les dipôles.'],
@@ -22,20 +24,61 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Deux lampes sont branchées en dérivation. Comment sont les tensions à leurs bornes ?',
       bon: 'Égales',
-      pourquoi:
-        'En dérivation, les deux lampes sont reliées aux deux mêmes points : la tension entre ces points est la même.',
+      etapes: [
+        'Repère les points où les deux lampes sont reliées.',
+        'Remarque que ce sont les mêmes points pour les deux lampes.',
+      ],
       faux: [
-        ['Leur somme vaut zéro', 'Les deux lampes sont entre les mêmes points : leurs tensions sont les mêmes.'],
+        ['Partagées entre les deux lampes', 'Le partage de la tension a lieu en série, pas en dérivation.'],
         ['Toujours différentes', 'Entre les mêmes deux points, la tension est la même.'],
       ],
     },
     {
       question: 'Comment appelle-t-on un point d’un circuit où plusieurs conducteurs sont reliés ?',
       bon: 'Un nœud',
-      pourquoi: 'Un nœud est un point de rencontre : le courant peut s’y partager entre plusieurs branches.',
+      etapes: [
+        'Cherche un mot qui désigne un point, pas un chemin.',
+        'Pense à l’endroit d’une ficelle où plusieurs brins se rejoignent.',
+      ],
       faux: [
         ['Une maille', 'Une maille est un parcours fermé, pas un point.'],
         ['Un dipôle', 'Un dipôle est un composant à deux bornes.'],
+      ],
+    },
+    {
+      question: 'Une pile alimente des lampes en série. Que vaut la tension de la pile ?',
+      bon: 'La somme des tensions des lampes',
+      etapes: [
+        'Imagine une seule boucle avec la pile et les lampes.',
+        'Pense à la façon dont la pile partage sa tension entre elles.',
+      ],
+      faux: [
+        ['La tension d’une seule lampe', 'Chaque lampe ne reçoit qu’une partie de la tension de la pile.'],
+        ['Zéro volt', 'La pile fournit une tension : elle n’est pas nulle.'],
+      ],
+    },
+    {
+      question: 'À un nœud, à quoi est égale la somme des intensités qui arrivent ?',
+      bon: 'À la somme de celles qui repartent',
+      etapes: [
+        'Imagine le courant qui arrive au point de rencontre.',
+        'Remarque qu’il ne s’y accumule pas et ne disparaît pas.',
+      ],
+      faux: [
+        ['Au double de celles qui repartent', 'Le nœud ne fait pas disparaître la moitié du courant.'],
+        ['À zéro', 'Du courant arrive bien au nœud quand le circuit est fermé.'],
+      ],
+    },
+    {
+      question: 'Comment appelle-t-on un parcours fermé dans un circuit électrique ?',
+      bon: 'Une maille',
+      etapes: [
+        'Cherche un mot qui désigne un chemin, pas un point.',
+        'Imagine un trajet qui revient à son point de départ.',
+      ],
+      faux: [
+        ['Un nœud', 'Un nœud est un point, pas un parcours.'],
+        ['Une borne', 'Une borne est l’endroit d’un appareil où l’on attache un fil.'],
       ],
     },
   ] as const);
@@ -49,19 +92,20 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Imagine le chemin du courant : une seule boucle, ou plusieurs branches reliées.',
-    steps: [cas.pourquoi, `Réponse : **${cas.bon}**.`],
+    steps: [...cas.etapes, `Retiens la réponse : **${cas.bon}**.`],
     targetSeconds: 30,
   };
 };
 
 const LOIS = [
-  ['Intensité en série', 'En série, I est la même en tout point de la boucle'],
-  ['Additivité des tensions', 'En série, U du générateur = somme des tensions des récepteurs'],
+  ['Intensité en série', 'En série, I est la même en tout point de la boucle', 'même intensité partout'],
+  ['Additivité des tensions', 'En série, U du générateur = somme des tensions des récepteurs', 'tensions ajoutées'],
   [
     'Additivité des intensités',
     'À un nœud, la somme des intensités qui arrivent égale la somme de celles qui repartent',
+    'intensités ajoutées au nœud',
   ],
-  ['Unicité des tensions', 'En dérivation, les dipôles ont la même tension'],
+  ['Unicité des tensions', 'En dérivation, les dipôles ont la même tension', 'même tension en dérivation'],
 ] as const;
 
 const niveau2 = (rng: Rng): QuestionDraft => {
@@ -72,11 +116,15 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         .map(([a]) => a.toLowerCase())
         .sort()
         .join(', ')}.`,
-      answer: association(rng, trois),
+      answer: association(
+        rng,
+        trois.map(([a, b]) => [a, b] as const),
+      ),
       hint: 'Repère les mots « somme », « même » et « nœud ».',
       steps: [
-        'Chaque loi porte soit sur les intensités, soit sur les tensions, en série ou en dérivation.',
-        `Réponse : **${trois.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Repère dans chaque nom la grandeur : intensité ou tension.',
+        'Cherche ensuite le montage : série, dérivation ou nœud.',
+        `Vérifie les paires : **${trois.map(([a, , court]) => `${a} → ${court}`).join(' ; ')}**.`,
       ],
       targetSeconds: 55,
     };
@@ -93,8 +141,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Demande-toi quelle grandeur est concernée, puis comment les dipôles sont montés.',
     steps: [
-      'On repère la grandeur citée (intensité ou tension), puis le montage (série, dérivation ou nœud).',
-      `Réponse : **${nom}**.`,
+      'Repère la grandeur citée : intensité ou tension.',
+      'Cherche le montage décrit : série, dérivation ou nœud.',
+      `Retiens le nom de cette loi : **${nom}**.`,
     ],
     targetSeconds: 40,
   };
@@ -114,7 +163,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [a, 'Les deux lampes en série n’ont pas forcément la même tension.'],
       ]),
       hint: 'Écris la relation entre la tension de la pile et celles des deux lampes en série.',
-      steps: ['En série : U pile = U1 + U2.', `U2 = ${a + b} − ${a} = **${b} V**.`],
+      steps: [
+        'Repère le montage : les deux lampes sont en série.',
+        'Écris la loi : tension de la pile = U1 + U2.',
+        `Soustrais : U2 = ${a + b} − ${a} = **${b} V**.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -127,7 +180,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [b, 'La branche principale alimente les deux branches.'],
       ]),
       hint: 'Au nœud, compare ce qui arrive et ce qui repart.',
-      steps: ['Loi des nœuds : I = I1 + I2.', `I = ${a} + ${b} = **${a + b} A**.`],
+      steps: [
+        'Repère le montage : les deux moteurs sont en dérivation.',
+        'Écris la loi des nœuds : I = I1 + I2.',
+        `Additionne : I = ${a} + ${b} = **${a + b} A**.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -142,7 +199,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [0, 'Le circuit est fermé : un courant traverse le moteur.'],
       ]),
       hint: 'Y a-t-il un nœud entre la lampe et le moteur ?',
-      steps: ['En série, l’intensité est la même en tout point.', `Le moteur est traversé par **${i} mA**.`],
+      steps: [
+        'Repère le montage : la lampe et le moteur sont en série.',
+        'Retiens la règle : en série, l’intensité est la même partout.',
+        `Conclus : le moteur est traversé par **${i} mA**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -155,7 +216,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       [0, 'La résistance est entre les mêmes points que la lampe : sa tension n’est pas nulle.'],
     ]),
     hint: 'Les deux dipôles sont-ils reliés aux mêmes points ?',
-    steps: ['Unicité des tensions en dérivation.', `La résistance a aussi **${a} V**.`],
+    steps: [
+      'Repère le montage : la lampe et la résistance sont en dérivation.',
+      'Retiens la règle : en dérivation, la tension est la même.',
+      `Conclus : la résistance reçoit aussi **${a} V**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -180,8 +245,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'La loi d’additivité porte sur tous les récepteurs de la maille.',
       steps: [
-        'Une seule maille : U pile = UA + UB + UC.',
-        `UB = ${fmt(total)} − ${fmt(u1)} − ${fmt(u3)} = **${fmt(u2)} V**.`,
+        'Repère le montage : une seule maille, avec trois dipôles en série.',
+        'Écris la loi : tension de la pile = UA + UB + UC.',
+        `Soustrais : UB = ${fmt(total)} − ${fmt(u1)} − ${fmt(u3)} = **${fmt(u2)} V**.`,
       ],
       targetSeconds: 80,
     };
@@ -200,9 +266,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Même unité pour les deux intensités, puis loi des nœuds.',
       steps: [
-        `${enA(total)} A = ${total} mA.`,
-        'Loi des nœuds : I = I1 + I2.',
-        `I2 = ${total} − ${i1} = **${i2} mA**.`,
+        `Convertis d’abord : ${enA(total)} A = ${total} mA.`,
+        'Écris la loi des nœuds : I = I1 + I2.',
+        `Soustrais : I2 = ${total} − ${i1} = **${i2} mA**.`,
       ],
       targetSeconds: 90,
     };
@@ -219,9 +285,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Les branches se rejoignent : réunis les courants, puis change d’unité.',
     steps: [
-      'Loi d’additivité des intensités : le générateur fournit la somme des intensités des branches.',
-      `${i[0]} + ${i[1]} + ${i[2]} = ${somme} mA.`,
-      `${somme} mA = **${enA(somme)} A**.`,
+      'Repère la loi : le générateur fournit la somme des intensités des branches.',
+      `Additionne : ${i[0]} + ${i[1]} + ${i[2]} = ${somme} mA.`,
+      `Convertis en ampères : ${somme} mA = **${enA(somme)} A**.`,
     ],
     targetSeconds: 90,
   };
@@ -244,6 +310,7 @@ const tirerMixte = (rng: Rng): Mixte => {
 const lignesMixte = (m: Mixte) => [
   `La pile fournit ${m.pile} V.`,
   'La lampe L est en série avec la pile ; après elle, le circuit se sépare en deux branches en dérivation, A et B, qui se rejoignent avant de revenir à la pile.',
+  'Chaque branche contient un seul dipôle.',
   `Voltmètre aux bornes de la lampe L : ${m.lampe} V.`,
   `Ampèremètre placé en série avec la lampe L : ${enA(m.total)} A.`,
   `Ampèremètre placé dans la branche A : ${m.brancheA} mA.`,
@@ -255,8 +322,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const u: Rational = r(m.pile - m.lampe);
     return {
-      prompt:
-        'Lis le document. Quelle est la tension aux bornes du dipôle de la branche B, en V ? Chaque branche contient un seul dipôle.',
+      prompt: 'Lis le document. Quelle est la tension aux bornes du dipôle de la branche B, en V ?',
       figure,
       answer: num(u, 'V'),
       traps: traps(u, [
@@ -265,7 +331,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [m.pile + m.lampe, 'Dans la maille, on retire la tension de la lampe à celle de la pile.'],
       ]),
       hint: 'Suis une maille passant par la pile, la lampe L et la branche B.',
-      steps: ['Maille pile, lampe L, branche B : U pile = UL + UB.', `UB = ${m.pile} − ${m.lampe} = **${fmt(u)} V**.`],
+      steps: [
+        'Suis la boucle qui passe par la pile, la lampe L et la branche B.',
+        'Écris la loi des tensions : U pile = UL + UB.',
+        `Soustrais : UB = ${m.pile} − ${m.lampe} = **${fmt(u)} V**.`,
+      ],
       targetSeconds: 120,
     };
   }
@@ -281,9 +351,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'La lampe L est avant le nœud : son intensité est celle qui arrive.',
     steps: [
-      `${enA(m.total)} A = ${m.total} mA : c’est l’intensité qui arrive au nœud.`,
-      'Loi des nœuds : I = IA + IB.',
-      `IB = ${m.total} − ${m.brancheA} = **${ib} mA**.`,
+      `Convertis : ${enA(m.total)} A = ${m.total} mA arrivent au nœud.`,
+      'Écris la loi des nœuds : I = IA + IB.',
+      `Soustrais : IB = ${m.total} − ${m.brancheA} = **${ib} mA**.`,
     ],
     targetSeconds: 120,
   };
@@ -295,12 +365,16 @@ export const loisCircuits: Skill = {
   id: 'p4-lois-circuits',
   title: 'Les lois des circuits',
   levels: 5,
-  version: 1,
+  version: 2,
   advice: 'brouillon',
+  sens: [
+    sensElectricite('usage', 'Les lois de l’électricité sont liées aux règles de sécurité électrique.', 'securite'),
+  ],
   lesson: {
     memo: [
-      '**En série** (une seule **maille**) : l’intensité est la même partout et la tension du générateur est la somme des tensions des récepteurs (**loi d’additivité des tensions**). Exemple : 9 V = 4 V + 5 V.',
-      '**En dérivation** : les dipôles ont la même tension (**unicité des tensions**) et, à un **nœud**, l’intensité qui arrive est la somme de celles qui repartent (**loi d’additivité des intensités**). Exemple : 300 mA = 100 mA + 200 mA.',
+      '**En série** (une seule **maille**) : même intensité partout et **loi d’additivité des tensions**, comme 9 V = 4 V + 5 V.',
+      '**En dérivation** : **unicité des tensions**, chaque dipôle reçoit la même tension.',
+      'À un **nœud**, applique la **loi d’additivité des intensités** : 300 mA = 100 mA + 200 mA.',
     ],
     ...referencesElectricite(
       'exploiter',

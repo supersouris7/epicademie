@@ -867,8 +867,8 @@ const optNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Compare deux achats : des lots et des unités, ou un lot de plus.',
     steps: [
-      `Calcule le premier achat : ${m} ${mot(m, 'lot')} et ${s} à l’unité = ${eur(direct)} €.`,
-      `Calcule le second : ${m + 1} lots = ${eur(lots)} €.`,
+      `Pour ${n} ${l.quoi}, calcule le premier achat : ${m} ${mot(m, 'lot')} de ${k} (${eur(q)} €) et ${s} à l’unité (${eur(p)} €) = ${eur(direct)} €.`,
+      `Calcule le second : ${m + 1} lots de ${k} × ${eur(q)} € = ${eur(lots)} €.`,
       `Compare les deux prix et garde le plus petit : **${eur(mini)} €**.`,
     ],
     targetSeconds: 100,

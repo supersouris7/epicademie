@@ -440,7 +440,7 @@ const mediatrice = cinqNiveaux(
           hint: 'Que sais-tu des deux distances d’un point de la médiatrice ?',
           steps: [
             'Rappelle-toi : sur la médiatrice, les deux distances sont égales.',
-            'Compare les deux nombres de chaque point.',
+            `Compare les deux nombres de chaque point : ${points.join(' ; ')}.`,
             `Compte les couples égaux : il y en a **${count}**.`,
           ],
           targetSeconds: 40,

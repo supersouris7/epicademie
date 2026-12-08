@@ -73,4 +73,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'p4-interactions', version: 2, lot: 'rp-pc-4e-02', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'p4-forces', version: 1, lot: 'rp-pc-4e-02', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'p4-mouvement-force', version: 2, lot: 'rp-pc-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'p4-tension', version: 2, lot: 'rp-pc-4e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'p4-intensite', version: 2, lot: 'rp-pc-4e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'p4-lois-circuits', version: 2, lot: 'rp-pc-4e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'p4-loi-ohm', version: 3, lot: 'rp-pc-4e-03', date: '2026-12-08', verdict: 'ok' },
 ];
