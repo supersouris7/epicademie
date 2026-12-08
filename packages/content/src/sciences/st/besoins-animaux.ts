@@ -211,7 +211,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ),
     );
     return {
-      prompt: `Piège possible ! ${m.qui} mange ${m.menu}. Quel est son régime ? Écris un mot.`,
+      prompt: `${m.qui} mange ${m.menu}. Quel est son régime ? Écris un mot.`,
       answer,
       traps: tr,
       hint: 'Les petites bêtes, comme les vers, sont aussi des animaux.',
