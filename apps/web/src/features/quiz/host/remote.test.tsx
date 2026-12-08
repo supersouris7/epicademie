@@ -106,6 +106,7 @@ describe('Quiz TV : le téléphone de l’hôte, télécommande', () => {
     act(() => host.fire('quiz:host', hostView({ code: 'BCDFG' })));
     act(() => host.fire('tv:screens', 1));
     await user.click(screen.getByRole('button', { name: 'Je joue aussi' }));
+    expect(host.emitted.map(([e]) => e)).toContain('quiz:plays');
     const guest = sockets.at(-1)!;
     expect(guest).not.toBe(host);
     expect(guest.guestAuth()).toEqual({ code: 'BCDFG', token: undefined });

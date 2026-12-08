@@ -117,6 +117,7 @@ export function useTvDisplay(): TvDisplay {
       pause: none,
       replay: none,
       close: none,
+      plays: none,
       pair: none,
       reopen: none,
     },

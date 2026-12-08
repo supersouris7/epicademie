@@ -167,8 +167,10 @@ de l'écran sur l'appareil lui-même ne permettait pas d'envoyer la partie sur l
   **La télécommande ne reçoit jamais la référence de la question** (compétence, niveau, graine : de quoi régénérer l'énoncé
   et la bonne réponse) : l'hôte qui joue aussi ne peut pas tricher. Elle reçoit l'état utile (phase, numéro, niveau visé,
   compte à rebours, joueurs ayant répondu) et la bonne réponse avec l'explication à la révélation seulement. Les écrans de
-  partie (télés appairées, ou l'appareil « Utiliser cet écran », qui s'annonce par `quiz:open { screen: true }`) reçoivent la
-  vue complète, comme avant.
+  partie reçoivent la vue complète. La décision est prise par le serveur, pas par le client : dès qu'une télé est appairée à la
+  salle, ou que l'hôte a déclaré jouer (`quiz:plays`, refusé sans télé appairée), **aucune socket du compte de l'hôte** ne reçoit
+  la question, quoi que déclare `quiz:open { screen }` ; seules les télés (jeton d'affichage) la reçoivent. Sans télé et sans
+  « Je joue aussi » (« Utiliser cet écran »), l'appareil qui s'annonce comme écran de partie la reçoit comme avant.
 
 ### Page des invités et QR code
 

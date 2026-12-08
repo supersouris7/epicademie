@@ -43,6 +43,8 @@ export function createPairing(deps: PairingDeps) {
   const attempts = createAttemptLimiter(clock);
   const pending = new Map<string, Pending>();
   const bindings = new Map<string, Binding>();
+  /** Salles dont l'hôte joue aussi : sa télécommande ne reçoit jamais la question (jusqu'à la fin de la salle). */
+  const playing = new Set<string>();
   const now = () => clock.now().getTime();
 
   const purge = () => {
@@ -106,7 +108,11 @@ export function createPairing(deps: PairingDeps) {
     },
 
     /** La salle est terminée : tous ses jetons d'affichage disparaissent. */
+    markHostPlays: (room: string) => void playing.add(room),
+    hostPlays: (room: string) => playing.has(room),
+
     release(room: string): void {
+      playing.delete(room);
       for (const [token, b] of bindings) if (b.room === room) bindings.delete(token);
     },
 
@@ -115,6 +121,7 @@ export function createPairing(deps: PairingDeps) {
     dispose(): void {
       pending.clear();
       bindings.clear();
+      playing.clear();
       attempts.dispose();
     },
   };

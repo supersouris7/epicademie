@@ -357,6 +357,7 @@ export function Remote({ label, back }: { readonly label: string; readonly back:
             playing
               ? undefined
               : () => {
+                  host.send.plays();
                   setPlaying(true);
                   setTab('pad');
                 }

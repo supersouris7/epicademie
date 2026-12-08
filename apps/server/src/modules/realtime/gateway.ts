@@ -140,9 +140,16 @@ function createGatewayQuiz(io: RealtimeServer, deps: RealtimeDeps, pairing: Pair
     random: deps.random,
     canPlayChapter: deps.canPlayChapter,
     emitHost: (familyId, view) => {
-      // Écrans de partie (cet appareil ou télés appairées) : la vue complète ; télécommandes : sans la question.
-      io.to(fullRoom(familyId)).to(screenRoom(view.code)).emit('quiz:host', view);
-      io.to(tvRoom(familyId)).except(fullRoom(familyId)).emit('quiz:host', remoteView(view));
+      // Une télé est appairée, ou l'hôte joue aussi : seules les télés reçoivent la question, quoi que déclare le client.
+      // Sinon (« Utiliser cet écran »), l'appareil qui s'annonce comme écran de partie la reçoit aussi.
+      const guarded =
+        (io.sockets.adapter.rooms.get(screenRoom(view.code))?.size ?? 0) > 0 || pairing.hostPlays(view.code);
+      io.to(screenRoom(view.code)).emit('quiz:host', view);
+      if (guarded) io.to(tvRoom(familyId)).emit('quiz:host', remoteView(view));
+      else {
+        io.to(fullRoom(familyId)).emit('quiz:host', view);
+        io.to(tvRoom(familyId)).except(fullRoom(familyId)).emit('quiz:host', remoteView(view));
+      }
     },
     emitSeat: (connectionId, view) => io.sockets.sockets.get(connectionId)?.emit('quiz:seat', view),
     refuseHost: (familyId, message) => io.to(tvRoom(familyId)).emit('quiz:refused', message),
@@ -218,7 +225,11 @@ function bindQuizHost(
   on: ReturnType<typeof binder>,
   quiz: Quiz,
   familyId: string,
-  tv: { readonly pair: (code: string, label: string) => void; readonly announce: (familyId: string) => void },
+  tv: {
+    readonly pair: (code: string, label: string) => void;
+    readonly plays: (familyId: string) => void;
+    readonly announce: (familyId: string) => void;
+  },
 ) {
   on('quiz:open', QuizOpenSchema, (msg) => {
     if (msg?.screen) void socket.join(fullRoom(familyId));
@@ -226,6 +237,7 @@ function bindQuizHost(
     quiz.open(familyId, socket.id);
     tv.announce(familyId);
   });
+  on('quiz:plays', null, () => tv.plays(familyId));
   on('tv:pair', TvPairSchema, ({ code, label }) => tv.pair(code, label ?? ''));
   on('quiz:configure', QuizConfigurePatchSchema, (msg) => quiz.configure(familyId, msg));
   on('quiz:kick', QuizKickSchema, ({ seatId }) => quiz.kick(familyId, seatId));
@@ -399,6 +411,7 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
       if (current) socket.emit('arena', current);
       bindQuizHost(socket, binder(socket, deps), game, familyId, {
         pair: (code, label) => tv.pair(familyId, code, label),
+        plays: (id) => tv.plays(id),
         announce: tv.announce,
       });
       socket.on('disconnect', () => rooms.hostDisconnected(socket.id));

@@ -46,6 +46,8 @@ export interface QuizHost {
     readonly pause: (paused: boolean) => void;
     readonly replay: () => void;
     readonly close: () => void;
+    /** L'hôte joue aussi (télé appairée requise) : sa télécommande ne reçoit plus la question. */
+    readonly plays: () => void;
     /** Lie la télé qui affiche ce code à la salle (le libellé est montré sur la télé). */
     readonly pair: (code: string, label: string) => void;
     /** Rouvre une salle après une fermeture. */
@@ -109,6 +111,7 @@ export function useQuizHost({ screen = true }: { readonly screen?: boolean } = {
     pause: (paused) => emit('quiz:pause', { paused }),
     replay: () => emit('quiz:replay'),
     close: () => emit('quiz:close'),
+    plays: () => emit('quiz:plays'),
     pair: (code, label) => emit('tv:pair', { code, label: label || undefined }),
     reopen: () => {
       setClosed(null);

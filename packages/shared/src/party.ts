@@ -396,6 +396,8 @@ export interface QuizClientEvents {
   /** « Rejouer » : retour au salon avec les mêmes joueurs, salle rouverte. */
   'quiz:replay': () => void;
   'quiz:close': () => void;
+  /** Hôte (connecté) : il joue aussi ; il ne reçoit plus jamais la question (une télé doit être appairée). */
+  'quiz:plays': () => void;
   /** Hôte (connecté) : lie la télé qui affiche ce code à sa salle. */
   'tv:pair': (msg: TvPair) => void;
   /** Télé appairée : se détache (la seule commande d'une télé, qui ne touche qu'elle-même). */

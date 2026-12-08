@@ -113,6 +113,17 @@ export function createGatewayTv({ io, deps, pairing, rooms, game }: GatewayTvDep
       attach(display, room.code, pairing.bind(room.code, label), label);
     },
 
+    /** L'hôte joue aussi : possible seulement avec une télé appairée ; sa télécommande ne reçoit plus la question. */
+    plays(familyId: string): void {
+      const room = rooms.ofFamily(familyId);
+      const screens = room ? (io.sockets.adapter.rooms.get(screenRoom(room.code))?.size ?? 0) : 0;
+      if (!room || screens === 0) {
+        io.to(tvRoom(familyId)).emit('quiz:refused', 'Pour jouer aussi, affiche d’abord la partie sur une télé.');
+        return;
+      }
+      pairing.markHostPlays(room.code);
+    },
+
     /** Connexion d'une télé : sans jeton, en attente d'un code ; avec un jeton, liée à sa salle si elle existe encore. */
     admit(socket: PlayerSocket, token: string | undefined, next: (err?: Error) => void): void {
       if (token === undefined) {
