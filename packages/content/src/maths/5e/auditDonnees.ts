@@ -31,7 +31,7 @@ const representer = notion(
   ],
   sens(
     'histoire',
-    'Les diagrammes de Florence Nightingale sont encore étudiés aujourd’hui.',
+    'En maths, on peut étudier les diagrammes dessinés par Florence Nightingale.',
     'Étude des diagrammes de Florence Nightingale',
   ),
   (rng, level) => {
@@ -160,8 +160,8 @@ const tableauPoints = notion(
   ],
   sens(
     'usage',
-    'En maths, élèves et professeurs doivent utiliser le tableur aussi souvent que possible.',
-    'propice à l’utilisation du tableur. Les professeurs et les élèves devront y avoir recours aussi fréquemment que possible',
+    'Un tableau de valeurs montre comment une grandeur dépend d’une autre.',
+    'un graphique ou un tableau de valeurs pour traduire la dépendance d’une grandeur en fonction d’une autre',
   ),
   (rng, level) => {
     const link = rng.pick(LINKS);
@@ -192,7 +192,7 @@ const tableauPoints = notion(
       const a = rng.int(1, 4);
       const b = a + rng.int(1, 4);
       return {
-        prompt: `Dans le tableau, la colonne x = ${a} donne y = ${b}. Choisis les coordonnées (x ; y) du point.`,
+        prompt: `Dans un tableau de valeurs, la colonne x = ${a} donne y = ${b}. Choisis les coordonnées (x ; y) du point.`,
         ...choice(rng, `(${a} ; ${b})`, [
           { label: `(${b} ; ${a})`, why: 'L’abscisse x s’écrit en premier.' },
           { label: `(${a} ; ${a + b})`, why: 'On n’additionne pas x et y.' },
@@ -213,7 +213,7 @@ const tableauPoints = notion(
         figure: table([1, 2, last], [k + add, 2 * k + add, '?']),
         answer: num(v),
         traps: traps(r(v), [
-          [k * (last + add), 'Multiplie d’abord par x, puis ajoute.'],
+          [k * (last + add), 'Fais d’abord la multiplication, puis l’addition.'],
           [2 * k + add + k, 'La dernière valeur de x n’est pas la suivante dans l’ordre.'],
         ]),
         hint: 'Applique la règle à la dernière valeur de x.',

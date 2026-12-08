@@ -175,7 +175,7 @@ const patrons = notion(
   ],
   sens(
     'savais-tu',
-    'En maths, on peut prolonger l’étude des solides avec les solides de Platon.',
+    'En géométrie, il existe des solides célèbres : les solides de Platon.',
     'Solides de Platon, formule d’Euler',
   ),
   (rng, level) => {
@@ -218,7 +218,9 @@ const patrons = notion(
           String(good),
           [good + 1, good - 1, askRect ? good + 2 : good - 2].map((v) => ({
             label: String(v),
-            why: 'Compte un rectangle par côté de la base, plus les deux bases.',
+            why: askRect
+              ? 'Compte un seul rectangle par côté de la base, sans compter les bases.'
+              : 'Compte un rectangle par côté de la base, plus les deux bases.',
           })),
         ),
         hint: 'Chaque côté de la base porte une face.',
@@ -424,7 +426,7 @@ const trianglesCodes = notion(
   ],
   sens(
     'histoire',
-    'Construire des ogives relie la géométrie des figures à l’art gothique.',
+    'La géométrie permet de construire des ogives, les arcs pointus de l’art gothique.',
     'Construction d’ogives en lien avec l’art gothique',
   ),
   (rng, level) => {
@@ -460,17 +462,20 @@ const trianglesCodes = notion(
     if (level === 3) {
       const shape = rng.pick(['isocele', 'rectangle', 'rectIso'] as const);
       const { names, figure } = coded(rng, shape);
-      const apex = names[0];
+      // Les lettres tournent : le sommet cherché n'est pas toujours la première.
+      const shift = rng.int(0, 2);
+      const [apex = '', second = '', third = ''] = names.map((_, i) => names[(i + shift) % 3]);
+      const vertices = figure.vertices.map((v, i) => ({ ...v, name: [apex, second, third][i] ?? v.name }));
       const right = shape !== 'isocele';
       return {
         prompt: right
           ? `Écris la lettre du sommet de l’angle droit du triangle ${names.join('')}.`
           : `Écris la lettre du sommet commun aux deux côtés de même longueur.`,
-        figure,
+        figure: { ...figure, vertices },
         answer: { kind: 'text', accepted: [apex] },
         traps: [
-          { text: names[1], why: 'Regarde les deux côtés qui partent de ce sommet : le codage ne le désigne pas.' },
-          { text: names[2], why: 'Regarde les deux côtés qui partent de ce sommet : le codage ne le désigne pas.' },
+          { text: second, why: 'Regarde les deux côtés qui partent de ce sommet : le codage ne le désigne pas.' },
+          { text: third, why: 'Regarde les deux côtés qui partent de ce sommet : le codage ne le désigne pas.' },
         ],
         hint: right ? 'Cherche le petit carré.' : 'Suis les deux côtés qui portent des traits.',
         steps: [
@@ -710,18 +715,27 @@ const polygones = notion(
     ] as const);
     const vertices = turned(rng, ABC, ring(n));
     const [first, second] = [j + 1, n - j + 1];
-    const sides = (a: number, b: number) => [a, b].sort((x, y) => x - y).join(' et ');
-    const good = sides(first, second);
-    const wrong = [
-      sides(first - 1, second - 1),
-      sides(j, n - j + 2),
-      sides(first + 1, second),
-      sides(first, second + 1),
-    ]
-      .filter((v, i, all) => v !== good && !v.startsWith('2 ') && all.indexOf(v) === i)
+    const pair = (a: number, b: number) => {
+      const [low = '', high = ''] = [a, b].sort((x, y) => x - y).map((m) => POLY[m]);
+      return low === high ? `deux ${low.replace(/^un /, '')}s` : `${low} et ${high}`;
+    };
+    const good = pair(first, second);
+    const wrong = (
+      [
+        [first - 1, second - 1],
+        [first + 1, second],
+        [first, second + 1],
+        [first + 1, second + 1],
+        [first, second - 1],
+        [first - 1, second],
+      ] as const
+    )
+      .filter(([a, b]) => POLY[a] && POLY[b])
+      .map(([a, b]) => pair(a, b))
+      .filter((v, i, all) => v !== good && all.indexOf(v) === i)
       .slice(0, 3);
     return {
-      prompt: `Le segment en pointillés coupe la figure en deux polygones. Combien de côtés ont-ils ?`,
+      prompt: `Le segment en pointillés coupe la figure en deux polygones. Choisis leurs noms.`,
       figure: {
         kind: 'polygon',
         vertices,
@@ -729,17 +743,18 @@ const polygones = notion(
       },
       ...choice(
         rng,
-        `${good} côtés`,
-        wrong.map((v) => ({
-          label: `${v} côtés`,
-          why: 'Le segment en pointillés est un côté de chacun des deux morceaux.',
+        good,
+        wrong.map((label) => ({
+          label,
+          why: 'Recompte chaque morceau : le segment en pointillés est un côté des deux.',
         })),
       ),
-      hint: 'Compte chaque morceau à part, sans oublier le segment ajouté.',
+      hint: 'Compte les côtés de chaque morceau, sans oublier le segment ajouté.',
       steps: [
-        'Colorie dans ta tête un seul des deux morceaux.',
-        `Compte ses côtés, pointillés compris : ${first}.`,
-        `Compte l’autre morceau : ${second}. Choisis **${good} côtés**.`,
+        'Regarde un seul des deux morceaux.',
+        `Compte ses côtés, pointillés compris.`,
+        `Compte l’autre morceau : tu dois trouver ${first} et ${second} côtés.`,
+        `Choisis les noms : **${good}**.`,
       ],
       targetSeconds: 60,
     };
@@ -760,7 +775,7 @@ function isItBisector(rng: Rng, names: string, ray: string, half: number) {
     ? `Oui : ${first}° et ${total - first}° sont égaux.`
     : `Non : ${first}° et ${total - first}° sont différents.`;
   return {
-    prompt: `L’angle ${names} mesure ${total}°. La demi-droite [${o}${ray}) est à l’intérieur et ${p}${o}${ray} = ${first}°. Est-ce la bissectrice ?`,
+    prompt: `L’angle ${names} mesure ${total}°. La demi-droite [${o}${ray}) est à l’intérieur. L’angle ${p}${o}${ray} mesure ${first}°. Est-ce la bissectrice ?`,
     ...choice(rng, good, [
       {
         label: equal ? `Non : ${first}° n’est pas égal à ${total}°.` : `Oui : elle est à l’intérieur de l’angle.`,
@@ -856,7 +871,7 @@ const bissectrice = notion(
         answer: num(half),
         traps: traps(r(half), [
           [2 * half, 'La bissectrice partage l’angle en deux.'],
-          [180 - 2 * half, 'Il ne faut pas chercher le complément à 180°.'],
+          [180 - 2 * half, 'Ne soustrais pas de 180° : partage l’angle donné en deux.'],
         ]),
         hint: 'Que fait une bissectrice à son angle ?',
         steps: ['Repère l’angle partagé.', `Divise sa mesure par 2 : ${2 * half} ÷ 2.`, `Écris **${half}**.`],

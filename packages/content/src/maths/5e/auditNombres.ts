@@ -58,7 +58,7 @@ const problemes = notion(
           others.slice(0, 2).map((label) => ({
             label,
             why: label.includes('+')
-              ? 'Additionner un prix et cette valeur ne répond pas à la question.'
+              ? 'Additionner réunit deux quantités : ce n’est pas la question posée.'
               : label.includes('×')
                 ? 'Multiplier répète une quantité : ce n’est pas la question posée.'
                 : label.includes('−')
@@ -77,7 +77,8 @@ const problemes = notion(
     }
     if (level === 2) {
       const count = rng.int(11, 48);
-      const unit = rng.pick([19, 29, 39, 49, 21, 31, 41]);
+      // Prix proche de celui de l'article, pour rester réaliste.
+      const unit = rng.pick([19, 29, 39, 49, 21, 31, 41].filter((u) => u >= item.min - 2 && u <= item.max + 2));
       const rounded = Math.round(unit / 10);
       const near = Math.round(count / 10) * 10;
       const good = near * rounded;
@@ -287,7 +288,7 @@ const contreExemple = notion(
         hint: 'Pour chaque phrase, cherche un cas qui la contredit.',
         steps: [
           'Essaie plusieurs nombres sur chaque phrase.',
-          'Cherche une phrase pour laquelle un seul nombre échoue.',
+          'Garde la phrase contredite : un seul nombre suffit.',
           `Regarde le nombre ${witness} : il contredit **${claim.text}**`,
         ],
         targetSeconds: 60,
@@ -341,7 +342,7 @@ const demontrer = notion(
     const b = rng.int(2, 9);
     if (level === 1) {
       return {
-        prompt: `Pour tout entier n, choisis l’écriture qui prouve qu’on obtient un multiple de ${k}.`,
+        prompt: `n est un entier. Choisis l’expression qui donne toujours un multiple de ${k}.`,
         ...choice(rng, `${k} × (n + ${b})`, [
           { label: `n + ${k * b}`, why: `On ne voit pas de facteur ${k} qui multiplie tout.` },
           { label: `${k} × n + ${b * k + 1}`, why: `Le nombre ajouté n’est pas un multiple de ${k}.` },
@@ -467,6 +468,12 @@ const ASK: Partial<Record<number, string>> = {
   2: 'Appelle x l’inconnue, puis choisis la bonne équation.',
 };
 
+/** Erreur d'opération, selon que l'histoire ajoute (true) ou multiplie (false). */
+const WRONG_OPERATION = {
+  true: 'Ici on a ajouté : soustrais, ne divise pas.',
+  false: 'Ici on a multiplié : divise, ne soustrais pas.',
+} as const;
+
 const modeliser = notion(
   'm5-modeliser-equation',
   'Mettre un problème en équation',
@@ -525,11 +532,11 @@ const modeliser = notion(
         prompt: `${story} ${additive ? (ribbon ? 'Calcule la longueur au départ (en cm).' : `Calcule le nombre de ${what} au départ.`) : 'Calcule le prix d’un objet (en €).'}`,
         answer: num(dec(Math.round(x * 10), 1)),
         traps: traps(dec(Math.round(x * 10), 1), [
-          [dec(Math.round((additive ? total + added : total * a) * 10), 1), 'Fais l’opération inverse, pas la même.'],
           [
-            dec(Math.round((additive ? total / added : total - a) * 10), 1),
-            'Relis l’équation avant de choisir l’opération inverse.',
+            dec(Math.round((additive ? total + added : total * a) * 10), 1),
+            'Pour retrouver x, fais l’opération contraire.',
           ],
+          [dec(Math.round((additive ? total / added : total - a) * 10), 1), WRONG_OPERATION[`${additive}`]],
         ]),
         hint: 'Écris d’abord une équation avec x, puis fais l’opération inverse.',
         steps: [

@@ -98,4 +98,29 @@ describe('ma-5e-audit', () => {
       return step;
     });
   });
+
+  it('désigne le sommet codé, qui n’est pas toujours la première lettre', () => {
+    const answers: string[] = [];
+    for (const q of draws(G.trianglesCodes, 3)) {
+      if (q.figure?.kind !== 'polygon' || q.answer.kind !== 'text') throw new Error('Figure attendue');
+      const { vertices, rightAngles = [], ticks = [] } = q.figure;
+      // Sommet i : angle droit, sinon commun aux côtés i (i → i+1) et i−1.
+      const apex = rightAngles[0] ?? [0, 1, 2].find((i) => ticks[i] && ticks[(i + 2) % 3]) ?? -1;
+      expect(q.answer.accepted).toEqual([vertices[apex]?.name]);
+      answers.push(...q.answer.accepted);
+    }
+    expect(answers.some((a) => !['A', 'D', 'K', 'R'].includes(a))).toBe(true);
+  });
+
+  it('nomme les deux morceaux d’un polygone coupé', () => {
+    const names = ['', '', '', 'triangle', 'quadrilatère', 'pentagone', 'hexagone'];
+    for (const q of draws(G.polygones, 5)) {
+      if (q.figure?.kind !== 'polygon' || q.answer.kind !== 'choice') throw new Error('Figure attendue');
+      const { vertices, extra = [] } = q.figure;
+      const j = vertices.findIndex((v) => v.x === extra[0]?.to.x && v.y === extra[0].to.y);
+      const good = q.answer.options[q.answer.correct] ?? '';
+      for (const sides of [j + 1, vertices.length - j + 1]) expect(good).toContain(names[sides]);
+      expect(q.answer.options.length).toBeGreaterThanOrEqual(3);
+    }
+  });
 });
