@@ -222,7 +222,7 @@ export const GEOMETRIE = {
   ),
   raisonner: usage(
     'Raisonner en géométrie sert dans d’autres matières, et plus tard dans la vie.',
-    'facultés qui seront également un atout majeur dans sa future vie personnelle et professionnelle',
+    'essentielles dans de nombreuses autres disciplines scolaires, facultés qui seront également un atout majeur dans sa future vie personnelle et professionnelle',
   ),
   perspective: saisTu(
     'Sur un dessin en perspective, les arêtes cachées se tracent souvent en pointillés.',

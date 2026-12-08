@@ -199,4 +199,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm6-convertir-durees', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'm6-horaires', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'm6-problemes-durees', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-milieu', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-cercle', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-mediatrice', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-nature-angle', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-somme-angles', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-triangles-particuliers', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-bissectrice', version: 2, lot: 'ma-6e-n05', date: '2026-12-08', verdict: 'ok' },
 ];
