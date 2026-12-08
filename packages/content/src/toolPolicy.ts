@@ -648,6 +648,16 @@ const AUCUNE: readonly string[] = [
   'p3-ondes',
   'p3-ultrasons',
   'p3-securite-signaux',
+  'm5-contre-exemple',
+  'm5-demontrer-litteral',
+  'm5-empilements',
+  'm5-triangles-codes',
+  'm5-reconnaitre-polygones',
+  'm5-bissectrice-equerre',
+  'm5-tableau-points',
+  'm5-formule-dependance',
+  'm5-expression-blocs',
+  'm5-parametres-programme',
 ];
 
 /** Calcul accessoire : calculatrice proposée. */
@@ -826,6 +836,9 @@ const CALCULATRICE: readonly string[] = [
   'pcm2-vitesse',
   'p6-masse-volume',
   'p6-vitesse',
+  'm5-modeliser-equation',
+  'm5-patrons-solides',
+  'm5-representer-donnees',
 ];
 
 /** Notions de principe : calculatrice à partir d'un niveau. */
@@ -867,6 +880,7 @@ const DEPUIS: Readonly<Record<string, Level>> = {
   'm6-propor-unite': 3,
   'm5-fractions-problemes': 3,
   'm5-volumes': 3,
+  'm5-problemes-vraisemblance': 3,
   'm5-para-aire': 3,
   'm5-propor-calcul': 3,
   'm4-quatrieme-proportionnelle': 3,

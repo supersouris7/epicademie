@@ -80,6 +80,20 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'm5-problemes-vraisemblance',
+  'm5-contre-exemple',
+  'm5-demontrer-litteral',
+  'm5-modeliser-equation',
+  'm5-empilements',
+  'm5-patrons-solides',
+  'm5-triangles-codes',
+  'm5-reconnaitre-polygones',
+  'm5-bissectrice-equerre',
+  'm5-representer-donnees',
+  'm5-tableau-points',
+  'm5-formule-dependance',
+  'm5-parametres-programme',
+  'm5-expression-blocs',
   'm6-symetrique-point',
   'm6-axes-symetrie',
   'm6-proprietes-symetrie',
