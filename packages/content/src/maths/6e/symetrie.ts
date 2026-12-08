@@ -304,7 +304,7 @@ function dessin(f: Famille, [A, B, C, D]: readonly string[], k: number): Figure 
     [
       [0, 0],
       [k * 1.6, 0],
-      [k * 0.3, k * 0.8],
+      [k * 0.4, k * 0.8],
     ],
     [1, 2, 3],
   );
@@ -330,15 +330,11 @@ const etapesAxes = (observe: string, why: string, n: number) => [
 
 /** Décors du niveau 5 : forme du support et pastilles, nombre d’axes de la figure entière. */
 const DECORS = [
-  { forme: 'carré', decor: 'un rond au centre', axes: 4 },
   { forme: 'carré', decor: 'un rond dans un seul coin', axes: 1 },
   { forme: 'carré', decor: 'un rond dans deux coins opposés', axes: 2 },
-  { forme: 'carré', decor: 'un rond dans chacun des quatre coins', axes: 4 },
   { forme: 'carré', decor: 'un rond dans deux coins voisins', axes: 1 },
-  { forme: 'rectangle non carré', decor: 'un rond au centre', axes: 2 },
   { forme: 'rectangle non carré', decor: 'un rond dans un seul coin', axes: 0 },
   { forme: 'rectangle non carré', decor: 'un rond dans deux coins opposés', axes: 0 },
-  { forme: 'rectangle non carré', decor: 'un rond dans chacun des quatre coins', axes: 2 },
   { forme: 'rectangle non carré', decor: 'un rond dans deux coins voisins', axes: 1 },
 ] as const;
 
@@ -401,7 +397,8 @@ const axesSymetrie = cinqNiveaux(
         if (list.every((f, i) => right[i] === FAMILLES[f].axes)) right.reverse();
         const left = list.map((f) => FAMILLES[f].decrire(size));
         return {
-          prompt: `Associe chaque figure à son nombre d’axes de symétrie. Les mesures partent de ${size} cm, avec un ${deux}.`,
+          // La figure citée rend l’énoncé propre au tirage (un énoncé, une seule association).
+          prompt: `Associe chaque figure à son nombre d’axes de symétrie. Tu peux commencer par ${FAMILLES[deux].decrire(size)}.`,
           answer: {
             kind: 'match',
             left,
@@ -480,7 +477,7 @@ function applicationSymetrie(rng: Rng, [a, b, c]: Triangle) {
       answer: num(v, '°'),
       traps: traps(r(v), [
         [second ? x : y, 'Associe chaque point à son image : même lettre.'],
-        [180 - v, 'La symétrie conserve l’angle : ne calcule pas son supplément.'],
+        [180 - v, 'La symétrie conserve l’angle : ne le retire pas de 180°.'],
         [2 * v, 'La symétrie n’agrandit pas les angles.'],
       ]),
       hint: 'Repère le point dont le point demandé est l’image.',
@@ -494,13 +491,14 @@ function applicationSymetrie(rng: Rng, [a, b, c]: Triangle) {
   }
   if (kind === 'aire') {
     const x = rng.int(12, 60);
-    const p = rng.int(14, 40);
+    // Périmètre assez grand pour que l’aire tirée soit possible (aire ≤ p² / 4π).
+    const p = rng.int(32, 60);
     return {
       prompt: `La figure F a une aire de ${x} cm^2 et un périmètre de ${p} cm. G est son symétrique. Écris l’aire de G, en cm².`,
       answer: num(x, 'cm^2'),
       traps: traps(r(x), [
         [p, 'C’est le périmètre. On demande l’aire.'],
-        [2 * x, '2 fois cette aire, c’est F et G réunies.'],
+        [2 * x, 'Le double, c’est l’aire de F et G réunies.'],
         [x + p, 'N’additionne pas une aire et un périmètre.'],
       ]),
       hint: 'Qu’est-ce que la symétrie ne change pas ?',
@@ -534,46 +532,26 @@ function applicationSymetrie(rng: Rng, [a, b, c]: Triangle) {
   };
 }
 
-/** Niveau 5 : une figure complétée par symétrie (tour ou aire). */
+/** Niveau 5 : le tour d’une figure complétée par symétrie. */
 function contexteSymetrie(rng: Rng, [a, b, c]: Triangle) {
   const b2 = `${b}′`;
   const x = rng.int(12, 30);
   const y = x + rng.int(5, 25);
   const objet = rng.pick(['cerf-volant', 'vitrail', 'massif de fleurs', 'fanion', 'logo en bois']);
-  const base = `Pour un ${objet}, on trace ${a}${b}${c}, puis son image par la symétrie d’axe (${a}${c}). Cette image est ${a}${b2}${c}.`;
-  if (rng.int(0, 1) === 1) {
-    const v = 2 * (x + y);
-    return {
-      prompt: `${base} ${a}${b} = ${x} cm et ${b}${c} = ${y} cm. Calcule le tour de ${a}${b}${c}${b2}.`,
-      answer: num(v, 'cm'),
-      traps: traps(r(v), [
-        [x + y, 'Le tour comprend aussi les deux côtés de l’image.'],
-        [2 * x + y, `Ajoute aussi [${c}${b2}], de même longueur que [${c}${b}].`],
-        [x + 2 * y, `Ajoute aussi [${a}${b2}], de même longueur que [${a}${b}].`],
-      ]),
-      hint: `Les points ${a} et ${c} sont sur l’axe : ils ne bougent pas.`,
-      steps: [
-        `Trouve les côtés de l’image : ${a}${b2} = ${x} cm et ${c}${b2} = ${y} cm.`,
-        `Remarque que [${a}${c}] est à l’intérieur : ne le compte pas.`,
-        `Additionne : ${x} + ${y} + ${y} + ${x} = **${v} cm**.`,
-      ],
-      targetSeconds: 60,
-    };
-  }
-  const v = 2 * x * y;
+  const v = 2 * (x + y);
   return {
-    prompt: `${base} L’aire de ${a}${b}${c} est ${x * y} cm^2. Calcule l’aire de ${a}${b}${c}${b2}, en cm².`,
-    answer: num(v, 'cm^2'),
+    prompt: `Pour un ${objet}, on trace ${a}${b}${c}, puis son image par la symétrie d’axe (${a}${c}). Cette image est ${a}${b2}${c}. ${a}${b} = ${x} cm et ${b}${c} = ${y} cm. Calcule le tour de ${a}${b}${c}${b2}.`,
+    answer: num(v, 'cm'),
     traps: traps(r(v), [
-      [x * y, 'C’est l’aire d’une seule moitié.'],
-      [4 * x * y, 'La figure contient deux triangles, pas quatre.'],
-      [r(x * y, 2), 'On réunit deux triangles : l’aire ne diminue pas.'],
+      [x + y, 'Le tour comprend aussi les deux côtés de l’image.'],
+      [2 * x + y, `Ajoute aussi [${c}${b2}], de même longueur que [${c}${b}].`],
+      [x + 2 * y, `Ajoute aussi [${a}${b2}], de même longueur que [${a}${b}].`],
     ]),
-    hint: 'La figure est faite de deux triangles superposables par pliage.',
+    hint: `Les points ${a} et ${c} sont sur l’axe : ils ne bougent pas.`,
     steps: [
-      `Retiens que l’image a la même aire : ${x * y} cm^2.`,
-      `Observe que les deux triangles se touchent le long de [${a}${c}].`,
-      `Additionne : ${x * y} + ${x * y} = **${v} cm^2**.`,
+      `Trouve les côtés de l’image : ${a}${b2} = ${x} cm et ${c}${b2} = ${y} cm.`,
+      `Remarque que [${a}${c}] est à l’intérieur : ne le compte pas.`,
+      `Additionne : ${x} + ${y} + ${y} + ${x} = **${v} cm**.`,
     ],
     targetSeconds: 60,
   };
@@ -586,7 +564,7 @@ const proprietesSymetrie = cinqNiveaux(
     'Connaître et utiliser les propriétés de la symétrie axiale pour effectuer des constructions',
     [
       'La **symétrie** axiale conserve les longueurs, les angles et les aires.',
-      'L’image d’un segment est un segment ; l’image d’un cercle est un cercle de même rayon.',
+      'L’image, c’est le symétrique : un segment reste un segment, de même longueur.',
       'La figure est retournée, mais ni agrandie ni réduite.',
     ],
     (rng, level) => {
@@ -594,7 +572,7 @@ const proprietesSymetrie = cinqNiveaux(
       const [a2, b2, c2] = [`${a}′`, `${b}′`, `${c}′`];
       if (level === 1) {
         const angle = rng.int(0, 1) === 1;
-        const v = angle ? 2 * rng.int(15, 80) : 2 * rng.int(2, 12);
+        const v = angle ? 2 * rng.int(15, 45) : 2 * rng.int(2, 12);
         const u = angle ? '°' : ' cm';
         return {
           prompt: angle
@@ -615,7 +593,7 @@ const proprietesSymetrie = cinqNiveaux(
       }
       if (level === 2) {
         const f = rng.pick(IMAGES);
-        const v = f.u === '°' ? 2 * rng.int(20, 70) : 2 * rng.int(2, 9);
+        const v = f.u === '°' ? 2 * rng.int(20, 44) : 2 * rng.int(2, 9);
         const u = f.u === '°' ? '°' : ' cm';
         const dire = (objet: string, x: number) => `${objet} ${f.mesure} ${x}${u}`;
         const good = dire(f.objet, v);
@@ -627,7 +605,7 @@ const proprietesSymetrie = cinqNiveaux(
             [
               f.autre(v),
               f.u === '°'
-                ? 'L’image n’est pas le supplément : l’angle reste le même.'
+                ? 'Ne retire pas de 180° : l’angle reste le même.'
                 : 'La symétrie conserve aussi la nature de la figure.',
             ],
           ]),
@@ -665,10 +643,10 @@ const proprietesSymetrie = cinqNiveaux(
         }
         const x = rng.int(5, 9);
         const y = rng.int(5, 9);
-        const z = rng.int(3, 8);
+        const z = rng.int(5, 8);
         const p = x + y + z;
         return {
-          prompt: `${a}${b}${c} a un périmètre de ${p} cm, avec ${a}${b} = ${x} cm et ${b}${c} = ${y} cm. ${a2}${b2}${c2} est son symétrique. Écris la longueur ${a2}${c2}.`,
+          prompt: `Le triangle ${a}${b}${c} a un périmètre de ${p} cm, avec ${a}${b} = ${x} cm et ${b}${c} = ${y} cm. ${a2}${b2}${c2} est son symétrique. Écris la longueur ${a2}${c2}.`,
           answer: num(z, 'cm'),
           traps: traps(r(z), [
             [p - x, 'Retire les deux longueurs connues, pas une seule.'],

@@ -61,7 +61,7 @@ const SOLIDES = {
     nom: 'Une boule',
     ecrit: ['boule', 'une boule'],
     desc: [
-      'aucune face plate et tous les points du bord à égale distance du centre',
+      'une forme pleine dont toute la surface est à la même distance du centre',
       'une forme pleine, ronde dans tous les sens',
     ],
     objets: ['une bille', 'une orange bien ronde'],
@@ -318,7 +318,7 @@ const cubeFaces = cinqNiveaux(
   S(
     'm6-faces-aretes',
     'Faces, arêtes, sommets',
-    'Voir dans l’espace des assemblages de cubes',
+    'En classe de 6e, la connaissance des solides étudiés au cours moyen est entretenue sous la forme d’automatismes',
     [
       'Une **face** est une surface plate ; une **arête**, un bord ; un **sommet**, une pointe.',
       'Un cube a 6 faces, 12 arêtes et 8 sommets.',
@@ -372,7 +372,10 @@ const cubeFaces = cinqNiveaux(
           targetSeconds: 45,
         };
       }
-      const base = rng.pick([...USUELS, ...RARES]);
+      // Arêtes toutes égales : pyramide impossible au-delà de 5 côtés ; un pavé serait alors un cube.
+      const base = rng.pick(
+        [...USUELS, ...RARES].filter((x) => (x.forme === 'prisme' || x.n <= 5) && x.nom !== 'un pavé droit'),
+      );
       const nb = compte(base.forme, base.n);
       const long = rng.int(5, 12);
       const k = rng.int(2, 4);

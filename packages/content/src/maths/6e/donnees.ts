@@ -97,7 +97,7 @@ const lireDiagramme = cinqNiveaux(
         const temps = hours.map(() => 2 * rng.int(1, 7));
         const i = rng.int(1, 5);
         const good = nb(temps, i);
-        const lieu = rng.pick(['dans la cour', 'au jardin', 'dans la classe', 'au bord de l’étang', 'sur le toit']);
+        const lieu = rng.pick(['dans la cour', 'au jardin', 'au bord de l’étang', 'sur le toit']);
         return {
           prompt: `On a relevé la température ${lieu}. Lis la courbe. Écris la température à ${hours[i]} h, en °C.`,
           figure: {
