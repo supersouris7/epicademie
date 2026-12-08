@@ -379,6 +379,13 @@
       "when": 1798600000000,
       "tag": "0053_campus_v3",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798700000000,
+      "tag": "0054_campus_v4",
+      "breakpoints": true
     }
   ]
 }

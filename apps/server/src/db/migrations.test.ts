@@ -1155,6 +1155,7 @@ describe('Campus v2 (0052)', () => {
 describe('Campus v3 (0053)', () => {
   it('depuis une base en 0052 avec un Campus v2 : niveaux gardés, Observatoire et campagnes supprimés, nouvelles tables, retour arrière', async () => {
     const dir = migrationsUpTo(53); // jusqu'à 0052
+    const upTo53 = migrationsUpTo(54); // jusqu'à 0053 (la v4 vient après)
     try {
       database = await openDatabase('pglite://memory');
       await runMigrations(database, dir);
@@ -1176,8 +1177,8 @@ describe('Campus v3 (0053)', () => {
       await db.execute(
         sql`insert into campus_runs (profile_id, equipment_id, level, rotation) values (${lea}, 'mare', 1, 2)`,
       );
-      await runMigrations(database, MIGRATIONS_DIR);
-      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      await runMigrations(database, upTo53);
+      expect((await schemaStatus(database, upTo53)).upToDate).toBe(true);
       expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
       // v2 → v3 : jardin, mare, serre gardent leur niveau et leur état ; l'Observatoire et la campagne en cours disparaissent.
       expect(
@@ -1248,6 +1249,157 @@ describe('Campus v3 (0053)', () => {
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });
+      rmSync(upTo53, { recursive: true, force: true });
     }
+  });
+});
+
+describe('Campus v4 (0054)', () => {
+  const lea = 'ffffffff-4444-4444-8444-ffffffffffff';
+  const theo = 'eeeeeeee-4444-4444-8444-eeeeeeeeeeee';
+
+  it('depuis une base en 0053 avec un Campus v3 : niveaux, voies, étoiles, remboursement jamais négatif, archive, retour arrière', async () => {
+    const dir = migrationsUpTo(54); // jusqu'à 0053
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins, diamonds) values
+        (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 100, 2),
+        (${theo}, 'Théo', '{"style":"portrait","seed":"04"}', 'alex', 7, 1),
+        ('dddddddd-4444-4444-8444-dddddddddddd', 'Sans campus', '{"style":"portrait","seed":"05"}', 'alex', 9, 1)`);
+      await db.execute(sql`insert into campus_equipment (profile_id, equipment_id, level, stars, ph_sensor) values
+        (${lea}, 'eco-jardin', 3, '{3,2,3}', false), (${lea}, 'eco-mare', 1, '{1,0,0}', true),
+        (${lea}, 'tech-eolienne', 2, '{2,1,0}', false), (${lea}, 'tech-atelier', 1, '{3,0,0}', false),
+        (${lea}, 'info-arrosage', 2, '{2,2,0}', false), (${lea}, 'maths-stade', 1, '{1,0,0}', false),
+        (${theo}, 'eco-jardin', 1, '{2,0,0}', false)`);
+      await db.execute(
+        sql`insert into campus_unlocks (profile_id, unlock_id, kind, state, stars) values (${lea}, 'eco-biodome', 'monument', 'done', 2)`,
+      );
+      await db.execute(
+        sql`insert into campus_decor (profile_id, decor_id, slot) values (${lea}, 'eco-arbre', 'eco-1'), (${lea}, 'gain-pont', null), (${lea}, 'maths-banc', null)`,
+      );
+      await db.execute(
+        sql`insert into campus_notebook (profile_id, target_id, level, score, total) values (${lea}, 'eco-jardin', 1, 4, 4)`,
+      );
+      await db.execute(sql`insert into campus_profile (profile_id, campaigns) values (${lea}, 5)`);
+      const before = rows(
+        await db.execute(
+          sql`select equipment_id, level, stars, ph_sensor from campus_equipment order by profile_id, equipment_id`,
+        ),
+      );
+
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+
+      // Niveau = meilleur niveau du quartier ; voie = celle de l'équipement le plus avancé (aucune voie à l'étape 1) ; étoiles gardées.
+      expect(
+        rows(
+          await db.execute(
+            sql`select building, level, lane, stars, lane_paid from campus_buildings where profile_id = ${lea} order by building`,
+          ),
+        ),
+      ).toEqual([
+        { building: 'energie', level: 2, lane: 'b', stars: [2, 1, 0], lane_paid: 80 },
+        { building: 'maths', level: 1, lane: null, stars: [1, 0, 0], lane_paid: 0 },
+        { building: 'nature', level: 3, lane: 'a', stars: [3, 2, 3], lane_paid: 230 },
+        { building: 'robots', level: 2, lane: 'b', stars: [2, 2, 0], lane_paid: 80 },
+      ]);
+      expect(rows(await db.execute(sql`select variant_id, best_stars from campus_collection`))).toEqual([
+        { variant_id: 'nature-a', best_stars: 8 },
+      ]);
+      // Pièces rendues : 1 000 (équipements) + 200 (monument) + 50 (décors payants) − 510 (étapes accordées) = 740 ; capteur : 3 diamants.
+      expect(
+        rows(
+          await db.execute(
+            sql`select refunded_coins, returned_diamonds from campus_migration where profile_id = ${lea}`,
+          ),
+        ),
+      ).toEqual([{ refunded_coins: 740, returned_diamonds: 3 }]);
+      expect(rows(await db.execute(sql`select coins, diamonds from profiles where id = ${lea}`))).toEqual([
+        { coins: 840, diamonds: 5 },
+      ]);
+      // Jamais négatif : une seule étape gratuite accordée, rien à rendre, solde intact.
+      expect(
+        rows(await db.execute(sql`select refunded_coins from campus_migration where profile_id = ${theo}`)),
+      ).toEqual([{ refunded_coins: 0 }]);
+      expect(rows(await db.execute(sql`select coins from profiles where id = ${theo}`))).toEqual([{ coins: 7 }]);
+      // Un profil sans Campus n'a ni trace ni archive.
+      expect(rows(await db.execute(sql`select 1 from campus_migration`))).toHaveLength(2);
+      expect(rows(await db.execute(sql`select 1 from campus_v3_archive`))).toHaveLength(2);
+      for (const old of [
+        'campus_equipment',
+        'campus_notebook',
+        'campus_runs',
+        'campus_unlocks',
+        'campus_decor',
+        'campus_profile',
+      ])
+        await expect(db.execute(sql.raw(`select 1 from ${old}`)), old).rejects.toThrow();
+
+      // Contraintes : une voie sans étape 1, un niveau hors bornes, une variante inconnue sont refusés.
+      await expect(
+        db.execute(
+          sql`insert into campus_buildings (profile_id, building, level, lane) values (${theo}, 'robots', 0, 'a')`,
+        ),
+      ).rejects.toThrow();
+      await expect(
+        db.execute(sql`insert into campus_buildings (profile_id, building, level) values (${theo}, 'robots', 4)`),
+      ).rejects.toThrow();
+      await expect(
+        db.execute(
+          sql`insert into campus_collection (profile_id, variant_id, best_stars) values (${theo}, 'robots-c', 3)`,
+        ),
+      ).rejects.toThrow();
+      await db.execute(
+        sql`insert into campus_sites (profile_id, building, step, seed) values (${theo}, 'robots', 1, 5)`,
+      );
+      await expect(
+        db.execute(sql`insert into campus_sites (profile_id, building, step, seed) values (${theo}, 'robots', 1, 6)`),
+      ).rejects.toThrow();
+
+      // Retour arrière écrit dans le fichier : tables v3 recréées depuis l'archive, pièces et diamants repris, tables v4 supprimées.
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0054_campus_v4.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((statement) => statement.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      expect(
+        rows(
+          await db.execute(
+            sql`select equipment_id, level, stars, ph_sensor from campus_equipment order by profile_id, equipment_id`,
+          ),
+        ),
+      ).toEqual(before);
+      expect(rows(await db.execute(sql`select unlock_id, state from campus_unlocks`))).toEqual([
+        { unlock_id: 'eco-biodome', state: 'done' },
+      ]);
+      expect(rows(await db.execute(sql`select count(*)::int as n from campus_decor`))).toEqual([{ n: 3 }]);
+      expect(rows(await db.execute(sql`select campaigns from campus_profile`))).toEqual([{ campaigns: 5 }]);
+      expect(rows(await db.execute(sql`select 1 from campus_notebook`))).toHaveLength(1);
+      expect(rows(await db.execute(sql`select coins, diamonds from profiles where id = ${lea}`))).toEqual([
+        { coins: 100, diamonds: 2 },
+      ]);
+      for (const created of [
+        'campus_buildings',
+        'campus_sites',
+        'campus_collection',
+        'campus_migration',
+        'campus_v3_archive',
+      ])
+        await expect(db.execute(sql.raw(`select 1 from ${created}`)), created).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('une base sans Campus v3 migre sans rien créer', async () => {
+    database = await openDatabase('pglite://memory');
+    await runMigrations(database, MIGRATIONS_DIR);
+    expect(rows(await database.db.execute(sql`select 1 from campus_buildings`))).toEqual([]);
+    expect(rows(await database.db.execute(sql`select 1 from campus_v3_archive`))).toEqual([]);
   });
 });

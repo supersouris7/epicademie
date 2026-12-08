@@ -1,35 +1,31 @@
 /**
- * Contenu et règles du Campus (docs/adr/0064, docs/contenus/campus.md) : quartiers, équipements, niveaux, prix, cartes de
- * décision des campagnes. Fonctions pures, partagées par le serveur et par les tests de bout en bout.
+ * Contenu et règles du Campus v4 (docs/adr/0066, docs/contenus/campus.md) : cinq arbres, banques de questions, prix,
+ * choix de voie, étoiles et remboursement. Fonctions pures, partagées par le serveur et par les tests de bout en bout.
  */
-export { buildCampaign, quarterOf, targetName, GENERATORS } from './campaigns.ts';
-export { DECOR, EQUIPMENT, EVENTS, MONUMENTS, PROJECTS, QUARTERS, equipmentDef } from './catalog.ts';
+export { BANK, type Question as CampusQuestionDef } from './bank/index.ts';
+export { ALL_STEPS, BUILDINGS, building, stepDef, type BuildingDef, type LaneDef, type StepDef } from './tree.ts';
 export {
-  campusState,
   CampusRefusal,
-  cardView,
-  checkDecorBuy,
-  checkFund,
-  checkRun,
-  checkSensor,
-  complete,
+  EMPTY_BUILDING,
+  answer,
+  bankOf,
+  campusState,
+  choiceOrder,
+  firstStepFree,
   initialData,
-  isFirstRun,
-  isUnlocked,
-  nextCost,
-  nextObjective,
-  openEvent,
-  placeDecor,
+  pickQuestions,
+  priceOf,
+  refundOf,
+  replay,
+  reset,
+  siteView,
   starsFor,
-  starsTotal,
-  step,
+  unlock,
+  variantId,
+  type Answered,
+  type BuildingData,
   type CampusData,
-  type Completion,
-  type EquipProgress,
-  type RunState,
-  type Unlock,
-  type UnlockState,
-  type Wallet,
+  type SiteData,
+  type Unlocked,
 } from './rules.ts';
 export { createCampusSim, CampusConflict } from './sim.ts';
-export type { Campaign, CardDef } from './model.ts';

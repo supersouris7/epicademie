@@ -271,7 +271,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const duelRewards = createDuelRewards({ db, clock, random, onFinished: finished('arene') });
   const battles = createBattlesService({ db, clock, random, onFinished: finished('boss') });
   const shop = createShopService(db);
-  const campus = createCampusService({ db, clock, random });
+  const campus = createCampusService({ db, random });
   const usage = createUsageService({ db, clock });
   const learning = createLearningService({ db, clock, timeZone: config.timeZone });
   const pedagogy = createPedagogyService({ db, clock });

@@ -26,17 +26,17 @@ src/
 
 ## Modules
 
-| Module      | Rôle                                                                                                                                                  |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accounts`  | familles, comptes parents, sessions, verrou parent, isolation (`ownership`)                                                                           |
-| `profiles`  | profils joueurs ; crédit/débit atomiques d'XP, pièces, diamant                                                                                        |
-| `training`  | parties hors boss, correction serveur, répétition espacée, coffres                                                                                    |
-| `battles`   | combats de boss (état serveur), boss vaincus, médailles, équipement                                                                                   |
-| `inventory` | objets possédés, équipement, boutique                                                                                                                 |
-| `campus`    | bâtiments à construire (pièces), campagnes de cartes de décision, étoiles, projets, événements, décors, carnet ([ADR 0065](../adr/0065-campus-v3.md)) |
-| `realtime`  | présence, messages prédéfinis, arène, Duel, salles à code (socket.io)                                                                                 |
-| `system`    | santé, disponibilité, métriques, réseau local, présence                                                                                               |
-| `telemetry` | erreurs remontées par le navigateur                                                                                                                   |
+| Module      | Rôle                                                                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `accounts`  | familles, comptes parents, sessions, verrou parent, isolation (`ownership`)                                                                                        |
+| `profiles`  | profils joueurs ; crédit/débit atomiques d'XP, pièces, diamant                                                                                                     |
+| `training`  | parties hors boss, correction serveur, répétition espacée, coffres                                                                                                 |
+| `battles`   | combats de boss (état serveur), boss vaincus, médailles, équipement                                                                                                |
+| `inventory` | objets possédés, équipement, boutique                                                                                                                              |
+| `campus`    | arbres de bâtiments (étape commune, deux voies), chantiers de trois questions, étoiles, collection, « Recommencer l'arbre » ([ADR 0066](../adr/0066-campus-v4.md)) |
+| `realtime`  | présence, messages prédéfinis, arène, Duel, salles à code (socket.io)                                                                                              |
+| `system`    | santé, disponibilité, métriques, réseau local, présence                                                                                                            |
+| `telemetry` | erreurs remontées par le navigateur                                                                                                                                |
 
 ## Duel à distance (temps réel)
 

@@ -112,14 +112,11 @@ import { AdminUsageSchema, UsageParamsSchema, UsageSettingSchema } from '../usag
 import {
   CampusAnswerResultSchema,
   CampusAnswerSchema,
-  CampusDecorActionSchema,
-  CampusFundSchema,
-  CampusIgnoreSchema,
-  CampusModuleSchema,
-  CampusNotebookSchema,
-  CampusRunSchema,
-  CampusRunStartSchema,
+  CampusBuildingRefSchema,
+  CampusReplaySchema,
+  CampusSiteOpenedSchema,
   CampusStateSchema,
+  CampusUnlockSchema,
 } from '../campus.ts';
 
 /**
@@ -926,95 +923,74 @@ export const api = {
     response: PurchaseSchema,
   }),
 
-  // ——— Campus (docs/adr/0063) ———
+  // ——— Campus v4 (docs/adr/0066) ———
   campus: endpoint({
     method: 'GET',
     path: '/profiles/:id/campus',
     tag: 'campus',
-    summary: 'Campus : quartiers, bâtiments, objectif, étoiles, décors et état du profil',
+    summary: 'Campus : cinq bâtiments, leurs arbres (étapes, voie choisie, prix, étoiles), collection et solde',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
     response: CampusStateSchema,
   }),
-  campusFund: endpoint({
+  campusUnlock: endpoint({
     method: 'POST',
-    path: '/profiles/:id/campus/fund',
+    path: '/profiles/:id/campus/unlock',
     tag: 'campus',
     summary:
-      'Construit ou améliore un bâtiment, finance un monument : prérequis et solde vérifiés, débit en une transaction',
+      'Débloque l’étape suivante d’un arbre (à l’étape 2 : choix définitif de la voie) : prix débité en une transaction, chantier ouvert ; sans effet si le chantier existe déjà',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
-    body: CampusFundSchema,
-    response: CampusStateSchema,
+    body: CampusUnlockSchema,
+    response: CampusSiteOpenedSchema,
   }),
-  campusModule: endpoint({
+  campusReplay: endpoint({
     method: 'POST',
-    path: '/profiles/:id/campus/module',
+    path: '/profiles/:id/campus/replay',
     tag: 'campus',
-    summary: 'Installe le capteur de pH sur la Station (diamants débités en une transaction)',
+    summary: 'Rejoue gratuitement une étape déjà construite (meilleures étoiles gardées)',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
-    body: CampusModuleSchema,
-    response: CampusStateSchema,
+    body: CampusReplaySchema,
+    response: CampusSiteOpenedSchema,
   }),
-  campusStart: endpoint({
+  campusSite: endpoint({
     method: 'POST',
-    path: '/profiles/:id/campus/run',
+    path: '/profiles/:id/campus/site',
     tag: 'campus',
-    summary:
-      'Lance une campagne gratuite (bâtiment, Défi, projet ou événement) : cartes tirées et gardées par le serveur',
+    summary: 'Reprend le chantier en cours d’un bâtiment, sans rien repayer',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
-    body: CampusRunStartSchema,
-    response: CampusRunSchema,
+    body: CampusBuildingRefSchema,
+    response: CampusSiteOpenedSchema,
   }),
   campusAnswer: endpoint({
     method: 'POST',
-    path: '/profiles/:id/campus/run/answer',
+    path: '/profiles/:id/campus/answer',
     tag: 'campus',
     summary:
-      'Répond à la carte en cours : conséquence d’une erreur, carte suivante ou fin de campagne (étoiles, carnet)',
+      'Répond à la question du chantier : explication, question suivante ou fin (étoiles 3/2/1, niveau, badge, collection)',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
     body: CampusAnswerSchema,
     response: CampusAnswerResultSchema,
   }),
-  campusIgnore: endpoint({
+  campusReset: endpoint({
     method: 'POST',
-    path: '/profiles/:id/campus/ignore',
+    path: '/profiles/:id/campus/reset',
     tag: 'campus',
-    summary: 'Ignore l’événement du campus en cours (sans date limite ; le suivant peut apparaître)',
+    summary:
+      'Recommence l’arbre d’un bâtiment : retour à l’étape 1, moitié des pièces de la voie rendue, badges et collection gardés',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
-    body: CampusIgnoreSchema,
+    body: CampusBuildingRefSchema,
     response: CampusStateSchema,
-  }),
-  campusDecor: endpoint({
-    method: 'POST',
-    path: '/profiles/:id/campus/decor',
-    tag: 'campus',
-    summary: 'Achète un décor du campus (pièces débitées en une transaction) ou le place sur un emplacement',
-    access: 'family',
-    status: 200,
-    params: IdParamsSchema,
-    body: CampusDecorActionSchema,
-    response: CampusStateSchema,
-  }),
-  campusNotebook: endpoint({
-    method: 'GET',
-    path: '/profiles/:id/campus/notebook',
-    tag: 'campus',
-    summary: 'Carnet de décisions du Campus : campagne, score, étoiles et phrase du carnet, le plus récent en premier',
-    access: 'family',
-    status: 200,
-    params: IdParamsSchema,
-    response: CampusNotebookSchema,
   }),
 
   // ——— Contenus : signalements, désactivations ———
