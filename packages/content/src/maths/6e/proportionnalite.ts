@@ -131,6 +131,7 @@ const reconnaitre = cinqNiveaux(
           steps: [
             `Compare le haut : de ${x} à ${2 * x}, on multiplie par 2.`,
             `Regarde le bas : le double de ${ys[0]} vaut ${2 * nth(ys, 0)}, et le tableau donne ${ys[1]}.`,
+            ...(yes ? [`Vérifie la dernière colonne : ${ys[0]} × 3 = ${3 * nth(ys, 0)}, comme dans le tableau.`] : []),
             `Conclus : **${good}**.`,
           ],
           targetSeconds: 35,
@@ -204,6 +205,9 @@ const reconnaitre = cinqNiveaux(
 );
 
 const OBJETS = ['cahiers', 'tickets', 'badges', 'carnets', 'magazines', 'porte-clés', 'affiches'] as const;
+
+/** Prix d’une différence de lots : voulu, au pluriel, et sans redonner un lot écrit dans l’énoncé. */
+const differenceLisible = (a: number, b: number, voulu: boolean) => voulu && b - a > 1 && b - a !== a;
 
 const linearite = cinqNiveaux(
   S(
@@ -279,7 +283,7 @@ const linearite = cinqNiveaux(
         };
       }
       if (level === 4) {
-        const diff = rng.int(0, 1) === 1;
+        const diff = differenceLisible(a, b, rng.int(0, 1) === 1);
         const n = diff ? b - a : 2 * a + b;
         const res = r(n * u, 100);
         return {
@@ -305,11 +309,11 @@ const linearite = cinqNiveaux(
       const times = rng.int(2, 4);
       const people = base * times + base / 2;
       const scene = rng.pick([
-        { what: 'une recette de crêpes', who: 'personnes', need: 'de farine', unit: 'g', q: 2 * rng.int(60, 180) },
-        { what: 'une recette de soupe', who: 'personnes', need: 'de carottes', unit: 'g', q: 2 * rng.int(150, 300) },
+        { what: 'une recette de crêpes', who: 'personnes', need: 'de farine', unit: 'g', q: 10 * rng.int(12, 36) },
+        { what: 'une recette de soupe', who: 'personnes', need: 'de carottes', unit: 'g', q: 10 * rng.int(30, 60) },
         { what: 'une recette de jus', who: 'verres', need: 'de sirop', unit: 'cL', q: 2 * rng.int(6, 30) },
-        { what: 'une fabrication de colliers', who: 'colliers', need: 'de fil', unit: 'cm', q: 2 * rng.int(60, 140) },
-        { what: 'une préparation de pâte à sel', who: 'enfants', need: 'de sel', unit: 'g', q: 2 * rng.int(100, 250) },
+        { what: 'une fabrication de colliers', who: 'colliers', need: 'de fil', unit: 'cm', q: 10 * rng.int(12, 28) },
+        { what: 'une préparation de pâte à sel', who: 'enfants', need: 'de sel', unit: 'g', q: 10 * rng.int(20, 50) },
       ]);
       const res = r(scene.q * times + scene.q / 2);
       return {
@@ -318,7 +322,7 @@ const linearite = cinqNiveaux(
         traps: traps(res, [
           [scene.q * times, `Cela suffit pour ${base * times} ${scene.who} seulement.`],
           [scene.q + (people - base), 'Tu as ajouté la différence. Ici, il faut multiplier, pas ajouter.'],
-          [scene.q * people, `${scene.q} ${scene.unit} servent à ${base} ${scene.who}, pas à un seul.`],
+          [scene.q * people, `${scene.q} ${scene.unit} servent pour ${base} ${scene.who}, pas pour 1.`],
         ]),
         hint: `Décompose ${people} avec des paquets de ${base} et une moitié de paquet.`,
         steps: [
@@ -388,7 +392,7 @@ const retourUnite = cinqNiveaux(
       }
       if (level === 3) {
         const res = r(b * unit);
-        const food = rng.pick(['pommes', 'poires', 'noix', 'fraises', 'carottes', 'clémentines']);
+        const food = rng.pick(['cerises', 'abricots', 'noix', 'fraises', 'framboises', 'châtaignes']);
         return {
           prompt: `${a} kg de ${food} coûtent ${a * unit} €. Le prix est proportionnel à la masse. Calcule le prix de ${b} kg.`,
           answer: num(res, '€'),
@@ -506,7 +510,7 @@ const tableau = cinqNiveaux(
         wrong.push([`${res + y1}`, 'Vérifie le nombre de fois avant de calculer.']);
         return {
           prompt: less
-            ? 'Ce tableau est proportionnel. Trouve la valeur manquante et choisis-la.'
+            ? 'Voici un tableau de proportionnalité. Choisis la valeur qui remplace « ? ».'
             : 'Les deux grandeurs sont proportionnelles. Choisis le nombre qui remplace « ? ».',
           figure: tableDe(g.q, g.p, [x1, x2], [y1, '?']),
           ...qcm(rng, less ? 4 : 3, String(res), wrong),
@@ -559,7 +563,7 @@ const tableau = cinqNiveaux(
           hint: 'La colonne complète donne le prix au kilo.',
           steps: [
             `Calcule le prix au kilo : ${euros(r(a * u, 100))} ÷ ${a} = ${euros(r(u, 100))} €.`,
-            `Cherche combien de fois ce prix entre dans ${euros(r(x * u, 100))} €.`,
+            `Cherche combien de fois ce prix entre dans ${euros(r(x * u, 100))} € : ${x} fois.`,
             `Complète avec **${x} kg**.`,
           ],
           targetSeconds: 60,
@@ -587,7 +591,7 @@ const tableau = cinqNiveaux(
           q: 'Durée (s)',
           p: 'Eau (L)',
           rate: 1,
-          step: 5,
+          step: 6,
           out: 'le volume d’eau, en L',
         },
         {

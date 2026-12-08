@@ -198,6 +198,22 @@ describe('lot ma-6e-n07', () => {
     each('m6-propor-unite', 5, (q, [a, pa, b, pb, want]) => near(q, Math.min(pa! / a!, pb! / b!) * want!));
   });
 
+  it('pas de seconde réponse juste, de réponse dans l’énoncé ni de point décimal', () => {
+    for (const q of questions('m6-frequences', 2)) {
+      if (q.answer.kind !== 'choice') throw new Error('QCM attendu');
+      const good = value(chosen(q));
+      expect(
+        q.answer.options.filter((o) => Math.abs(value(o) - good) < 1e-9),
+        q.prompt,
+      ).toHaveLength(1);
+    }
+    for (const q of questions('m6-propor-linearite', 4)) {
+      const [a, , b, , n] = nums(q.prompt);
+      expect([1, a, b], q.prompt).not.toContain(n);
+    }
+    for (const q of questions('m6-propor-tableau', 5)) expect(q.steps.join(' ')).not.toMatch(/\d\.\d/);
+  });
+
   it('tableaux', () => {
     for (const level of [1, 2, 3, 5] as const)
       each('m6-propor-tableau', level, (q, n) => {

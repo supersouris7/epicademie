@@ -134,7 +134,7 @@ const probaEntre01 = cinqNiveaux(
         { box: 'Un sac', things: 'jetons', x: 'bleu', y: 'vert', z: 'rouge' },
         { box: 'Une boîte', things: 'perles', x: 'blanc', y: 'noir', z: 'doré' },
         { box: 'Un bocal', things: 'bonbons', x: 'à la menthe', y: 'au citron', z: 'à la fraise' },
-        { box: 'Une urne', things: 'billets', x: 'gagnant', y: 'perdant', z: 'déchiré' },
+        { box: 'Un chapeau', things: 'billets', x: 'gagnant', y: 'perdant', z: 'déchiré' },
       ]);
       const left = [
         `Tirer : ${scene.z}`,
@@ -154,7 +154,7 @@ const probaEntre01 = cinqNiveaux(
           `Repère l’impossible : il n’y a rien de « ${scene.z} ». Sa probabilité est 0.`,
           `Repère le certain : on tire forcément « ${scene.x} » ou « ${scene.y} ».`,
           `Calcule pour les autres : ${a} sur ${total}, puis ${b} sur ${total}.`,
-          `Associe : **0**, **${values[1]}**, **${values[2]}** et **1**.`,
+          `Associe : ${scene.z} **0**, ${scene.x} **${values[1]}**, ${scene.y} **${values[2]}**, les deux **1**.`,
         ],
         targetSeconds: 60,
       };
@@ -280,7 +280,7 @@ const probaCalcul = cinqNiveaux(
           hint: 'Quelles couleurs conviennent quand le jeton n’est pas bleu ?',
           steps: [
             `Compte les jetons qui ne sont pas bleus : ${red} + ${green} = ${good}.`,
-            `Divise par le total : ${good} sur ${total}.`,
+            `Ramène sur 100 : ${good} sur ${total}, c’est ${(good * 100) / total} sur 100.`,
             `Écris ${percent ? 'le pourcentage' : 'le nombre à virgule'} : **${fmt(res)}${unit}**.`,
           ],
           targetSeconds: 45,
@@ -294,8 +294,8 @@ const probaCalcul = cinqNiveaux(
       const scene = rng.pick([
         { all: 'billets de tombola', one: 'un billet gagnant', ask: 'de billets gagnants' },
         { all: 'cartes à gratter', one: 'une carte gagnante', ask: 'de cartes gagnantes' },
-        { all: 'canards d’un stand de pêche', one: 'un canard marqué', ask: 'de canards marqués' },
-        { all: 'jetons d’un jeu', one: 'un jeton étoilé', ask: 'de jetons étoilés' },
+        { all: 'canards dans un stand de pêche', one: 'un canard marqué', ask: 'de canards marqués' },
+        { all: 'jetons dans une boîte', one: 'un jeton étoilé', ask: 'de jetons étoilés' },
         { all: 'œufs en chocolat', one: 'un œuf à surprise', ask: 'd’œufs à surprise' },
       ]);
       return {
@@ -352,24 +352,38 @@ const frequences = cinqNiveaux(
       }
       if (level === 2) {
         const n = rng.pick([30, 40, 50, 60, 80, 100]);
-        const k = rng.int(Math.ceil(n / 10), Math.floor(n / 4));
+        let k = rng.int(Math.ceil(n / 10), Math.floor(n / 4));
+        // La fréquence ne doit pas valoir la probabilité : deux propositions seraient justes.
+        if (6 * k === n) k += 1;
         const face = rng.int(1, 6);
         const freq = rng.int(0, 1) === 1;
         const exp = `On lance un dé équilibré ${n} fois. Le ${face} sort ${k} fois.`;
         const good = freq ? sur(k, n) : sur(1, 6);
         const other = freq ? sur(1, 6) : sur(k, n);
+        const value = freq ? r(k, n) : r(1, 6);
         return {
           prompt: `${exp} Choisis ${freq ? `la fréquence observée du ${face}` : `la probabilité d’obtenir ${face}`}.`,
-          ...qcm(rng, 4, good, [
-            [
-              other,
-              freq ? 'C’est la probabilité, calculée sans lancer.' : 'C’est la fréquence observée sur ces lancers.',
-            ],
-            [sur(k, n - k), 'En bas, il faut tous les lancers, réussites comprises.'],
-            [sur(face, n), 'Le numéro de la face n’est pas un nombre de fois.'],
-            [sur(1, k), 'Ce nombre ne compte ni les faces ni les lancers.'],
-            [sur(face, 6), 'Une seule face porte ce numéro.'],
-          ]),
+          ...qcm(
+            rng,
+            4,
+            good,
+            (
+              [
+                [
+                  freq ? r(1, 6) : r(k, n),
+                  other,
+                  freq ? 'C’est la probabilité, calculée sans lancer.' : 'C’est la fréquence observée sur ces lancers.',
+                ],
+                [r(k, n - k), sur(k, n - k), 'En bas, il faut tous les lancers, réussites comprises.'],
+                [r(face, n), sur(face, n), 'Le numéro de la face n’est pas un nombre de fois.'],
+                [r(1, k), sur(1, k), 'Ce nombre ne compte ni les faces ni les lancers.'],
+                [r(face, 6), sur(face, 6), 'Une seule face porte ce numéro.'],
+              ] as const
+            )
+              // Aucune proposition fausse ne doit avoir la valeur de la bonne.
+              .filter(([v]) => !eq(v, value))
+              .map(([, label, why]) => [label, why] as const),
+          ),
           hint: 'La fréquence utilise les lancers. La probabilité utilise les faces du dé.',
           steps: [
             freq
@@ -412,8 +426,10 @@ const frequences = cinqNiveaux(
         const n = rng.pick([20, 25, 50]);
         const counts = [0, 0, 0, 0];
         let rest = n;
+        // Effectifs proches du quart, comme avec un vrai dé équilibré.
+        const quart = Math.floor(n / 4);
         for (let i = 0; i < 3; i++) {
-          counts[i] = rng.int(2, Math.max(2, Math.floor(rest / 2)));
+          counts[i] = rng.int(quart - 2, quart + 1);
           rest -= nth(counts, i);
         }
         counts[3] = rest;
@@ -421,7 +437,7 @@ const frequences = cinqNiveaux(
         const k = nth(counts, face - 1);
         const res = r(k * 100, n);
         return {
-          prompt: `On a lancé plusieurs fois un dé à 4 faces. Le tableau donne les résultats. Calcule la fréquence du ${face}, en pourcentage.`,
+          prompt: `On a lancé plusieurs fois un dé équilibré à 4 faces. Le tableau donne les résultats. Calcule la fréquence du ${face}, en pourcentage.`,
           figure: {
             kind: 'table',
             header: true,
@@ -455,7 +471,7 @@ const frequences = cinqNiveaux(
       const res = r(gap, n);
       const scene = rng.pick([
         { obj: 'Une roue de kermesse', parts: 'secteurs égaux', verb: 'On la tourne' },
-        { obj: 'Une cible tournante', parts: 'zones égales', verb: 'On la lance' },
+        { obj: 'Une cible tournante', parts: 'zones égales', verb: 'On la fait tourner' },
         { obj: 'Une toupie', parts: 'côtés de même chance', verb: 'On la fait tourner' },
       ]);
       return {

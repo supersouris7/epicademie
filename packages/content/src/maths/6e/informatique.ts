@@ -453,7 +453,7 @@ const instructions = cinqNiveaux(
               blanks: [nombre(a), liste(['droite', 'gauche'], turn), nombre(b)],
             },
             traps: [],
-            hint: 'Tourne ta feuille pour regarder dans le même sens que le robot.',
+            hint: 'Imagine que tu regardes dans le même sens que le robot.',
             steps: [
               `Avance ${vers(cap)} jusqu’au niveau de T : ${cases(a)}.`,
               `Imagine que tu es le robot : T est à ta ${turn}.`,
@@ -469,7 +469,7 @@ const instructions = cinqNiveaux(
         const from = { x: rng.int(-4, 4), y: rng.int(-4, 4) };
         const goal = { x: rng.int(-4, 4), y: rng.int(-4, 4) };
         const legs = [key.x - from.x, key.y - from.y, goal.x - key.x, goal.y - key.y] as const;
-        if (legs.includes(0)) continue;
+        if (legs.includes(0) || same(from, goal)) continue;
         const [a, b, c, d] = legs;
         const scene = rng.pick([
           { first: 'prendre la clé C', last: 'ouvrir la porte T' },
