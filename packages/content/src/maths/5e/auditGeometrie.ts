@@ -175,7 +175,7 @@ const patrons = notion(
   ],
   sens(
     'savais-tu',
-    'Certains solides très réguliers portent le nom de solides de Platon.',
+    'En maths, on peut prolonger l’étude des solides avec les solides de Platon.',
     'Solides de Platon, formule d’Euler',
   ),
   (rng, level) => {
@@ -402,7 +402,9 @@ function angleFromCoding(rng: Rng) {
     ]),
     hint: 'La somme des trois angles vaut 180°, et le codage montre des angles égaux.',
     steps: [
-      'Repère les côtés égaux : les angles à leurs extrémités opposées sont égaux.',
+      shape === 'equilateral'
+        ? 'Repère les trois côtés égaux : les trois angles sont alors égaux.'
+        : 'Repère les côtés égaux : les angles en face de ces côtés sont égaux.',
       shape === 'equilateral'
         ? 'Divise 180 par 3, car les trois angles sont égaux.'
         : `Calcule 180 − ${shape === 'isocele' ? top : 90}, puis divise par 2.`,

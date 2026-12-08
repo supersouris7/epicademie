@@ -160,7 +160,7 @@ const tableauPoints = notion(
   ],
   sens(
     'usage',
-    'Le tableur est un outil que les élèves utilisent souvent pour étudier des données.',
+    'En maths, élèves et professeurs doivent utiliser le tableur aussi souvent que possible.',
     'propice à l’utilisation du tableur. Les professeurs et les élèves devront y avoir recours aussi fréquemment que possible',
   ),
   (rng, level) => {
@@ -177,8 +177,11 @@ const tableauPoints = notion(
         prompt: `${intro} Lis le tableau et choisis la valeur de y quand x = ${x}.`,
         figure: table(xs, ys),
         ...choice(rng, String(y), [
-          { label: String(y + slope), why: 'Tu as lu la colonne voisine.' },
-          { label: String(y + 2 * slope + 1), why: 'Reste dans la colonne de la valeur de x demandée.' },
+          { label: String(ys[i < 3 ? i + 1 : i - 1]), why: 'Tu as lu la colonne voisine.' },
+          {
+            label: String((ys[3] ?? 0) + slope),
+            why: 'Ce nombre n’est pas dans le tableau : lis la colonne demandée.',
+          },
         ]),
         hint: 'Trouve x sur la première ligne, puis descends.',
         steps: [`Cherche ${x} sur la ligne de x.`, 'Descends dans la même colonne.', `Choisis **${y}**.`],
@@ -507,6 +510,7 @@ const parametres = notion(
     }
     const input = rng.int(10, 40);
     const step = rng.int(3, 12);
+    if (step === by) return parametres.generate(rng, level);
     const target = input + times * step;
     return {
       prompt: `On répond ${input}. Le lutin doit dire ${target}. Quel nombre faut-il ajouter à chaque tour, à la place de ${by} ?`,

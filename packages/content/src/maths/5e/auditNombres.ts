@@ -252,13 +252,15 @@ const contreExemple = notion(
     if (level === 3) {
       const first = counters(claim)[0] ?? 0;
       const lure = RANGE.slice(1).find((n) => claim.concerns(n) && claim.holds(n) && n !== first) ?? first + 1;
-      const next = counters(claim)[1] ?? first + 2;
+      const next = counters(claim)[1];
       return {
         prompt: `« ${claim.text} » Écris le plus petit nombre entier positif ou nul qui prouve que c’est faux.`,
         answer: num(first),
         traps: traps(r(first), [
           [lure, whyNot(claim, lure)],
-          [next, 'C’est bien un contre-exemple, mais il en existe un plus petit.'],
+          ...(next === undefined
+            ? []
+            : [[next, 'C’est bien un contre-exemple, mais il en existe un plus petit.'] as [number, string]]),
         ]),
         hint: 'Essaie les nombres dont parle la phrase, dans l’ordre, en partant de zéro.',
         steps: [
