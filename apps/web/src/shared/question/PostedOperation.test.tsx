@@ -8,7 +8,15 @@ import { toolTabs } from './tools.ts';
 
 /** Opération posée : saisie par rang, virgule, envoi dans la réponse, état gardé puis remis à zéro. */
 
-const numeric = generate('m5-disque', 1, 1);
+/** Une question à réponse en nombre d'une notion de technique opératoire (seule à proposer l'outil). */
+const numeric = (() => {
+  for (const level of [5, 4, 3, 2, 1] as const)
+    for (let seed = 1; seed < 20; seed++) {
+      const q = generate('mcm1-multiplication-posee', level, seed);
+      if (q.answer.kind === 'number') return q;
+    }
+  throw new Error('aucune question numérique');
+})();
 
 function mount(question: Question, onSubmit = vi.fn()) {
   const ui = (key: string) => (

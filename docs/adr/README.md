@@ -77,6 +77,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0065](0065-campus-v3.md)                              | Campus v3 : quartiers, cartes de décision, étoiles, projets et événements, validés par le serveur | Remplacée par 0066  |
 | [0066](0066-campus-v4.md)                              | Campus v4 : cinq arbres à choix, chantiers de trois questions, collection, validés par le serveur | Acceptée            |
 | [0067](0067-quiz-tv.md)                                | Quiz TV : niveaux à tour de rôle, pseudo libre filtré, équipes équitables (remplace 0040)         | Acceptée            |
+| [0068](0068-outils-de-reponse.md)                      | Outils de réponse : une politique explicite par notion (poser, calculatrice, aucune)              | Acceptée            |
 
 ## Modèle
 

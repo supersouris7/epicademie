@@ -50,6 +50,8 @@ const AIRE = new RegExp(`\\baire|${UNITE}\\s?(?:\\^2|²)`);
 
 function unitsDemo(text: string, chapter: Chapter): Demo | undefined {
   if (chapter.subject !== 'maths') return undefined;
+  // Puissances : un nombre au carré ou au cube se calcule en texte (5² = 5 × 5), sans aire ni volume en dessin.
+  if (chapter.id === 'm5-puissances') return undefined;
   // Un exposant seul (5², x^3, 2^3) est une puissance, pas une unité : le schéma cm / cm² / cm³ ne s'ajoute
   // que si l'exposant suit une unité de longueur (cm², m³…) ou si le texte parle d'aire ou de volume.
   if (VOLUME.test(text)) return { kind: 'unites', focus: 'volume' };

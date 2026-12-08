@@ -21,7 +21,7 @@ async function newPlayer(page: Page): Promise<void> {
 test('poser 347 + 58 à 360×640, envoyer 405 dans la réponse, valider', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await newPlayer(page);
-  await page.goto('/partie/entrainement/m5-espace/m5-disque');
+  await page.goto('/partie/entrainement/m6-division/m6-division-decimale');
   await page.getByRole('tab', { name: 'Opération' }).click();
   const tool = page.getByRole('dialog', { name: 'Opération posée en pleine page' });
   await expect(tool).toBeVisible();

@@ -4085,4 +4085,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'L’usine où l’on fabrique du fil.',
     example: 'Les ouvrières travaillent à la filature.',
   },
+  {
+    id: 'patronat',
+    word: 'patronat',
+    forms: ['patronat'],
+    definition: 'L’ensemble des patrons, qui dirigent les entreprises.',
+    example: 'En 1936, le patronat négocie avec un syndicat.',
+  },
+  {
+    id: 'mobiliser',
+    word: 'mobiliser',
+    forms: ['mobiliser', 'mobilise', 'mobilisés', 'mobilisé'],
+    definition: 'Faire participer des personnes ou des moyens à un effort commun.',
+    example: 'La guerre mobilise les soldats et les ouvrières.',
+  },
+  {
+    id: 'annexer',
+    word: 'annexer',
+    forms: ['annexer', 'annexées', 'annexion'],
+    definition: 'Prendre un territoire pour le rattacher à son pays.',
+    example: 'En 1938, l’Allemagne peut annexer les Sudètes.',
+  },
 ];
