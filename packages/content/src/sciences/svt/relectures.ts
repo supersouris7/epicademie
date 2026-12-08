@@ -73,4 +73,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v4-tectonique-plaques', version: 1, lot: 'rp-sv-4e-01', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'v4-roches', version: 2, lot: 'rp-sv-4e-01', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'v4-histoire-terre', version: 2, lot: 'rp-sv-4e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'v4-reproduction-sexuee-asexuee', version: 2, lot: 'rp-sv-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'v4-puberte', version: 2, lot: 'rp-sv-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'v4-reproduction-humaine', version: 2, lot: 'rp-sv-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'v4-maitrise-reproduction', version: 2, lot: 'rp-sv-4e-02', date: '2026-12-08', verdict: 'ok' },
 ];

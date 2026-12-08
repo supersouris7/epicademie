@@ -44,7 +44,7 @@ export const maitriseReproduction: Skill = {
   sens: [
     {
       type: 'metier',
-      text: 'Les soignants : un contraceptif hormonal se prescrit après une consultation médicale.',
+      text: 'Les soignants : la pilule se prescrit après une consultation médicale.',
       source: 'inserm-contraception',
       citation:
         'les contraceptifs hormonaux doivent faire l’objet d’une prescription, réalisée à l’issue d’une consultation médicale',
@@ -53,8 +53,8 @@ export const maitriseReproduction: Skill = {
   lesson: {
     memo: [
       'La **contraception** évite une grossesse non souhaitée : **pilule**, **implant** ou **préservatif**.',
-      'Contre les **IST**, utilise le **préservatif** et pense au **dépistage**.',
-      'Après un rapport non protégé, agis vite avec la **contraception d’urgence**.',
+      'Contre les **IST**, il existe le **préservatif** et le **dépistage**.',
+      'Après un rapport non protégé, la **contraception d’urgence** doit être prise vite.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « fertilité, grossesse, respect de l’autre, choix raisonné de la procréation, contraception, prévention des infections sexuellement transmissibles ».`,
     sources: [
@@ -391,7 +391,7 @@ export const maitriseReproduction: Skill = {
               ['dans la vessie', 'La vessie contient l’urine.'],
               ['dans l’hypophyse', 'Cette glande est dans la tête et produit des hormones.'],
             ],
-            indice: 'C’est l’organe de la gestation.',
+            indice: 'C’est l’organe où grandit le futur enfant.',
             explication: ['Cherche l’organe de la grossesse.', 'Retiens que l’embryon y est transféré.'],
           },
         ],

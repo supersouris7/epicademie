@@ -122,10 +122,7 @@ export const puberte: Skill = {
         fausses: [
           ['oui, exactement au même anniversaire', 'Chaque personne a son propre rythme.'],
           ['oui, il est fixé à la naissance pour tous au même âge', 'L’âge varie selon les individus.'],
-          [
-            'oui, elle commence le même jour pour des élèves nés la même année',
-            'L’année de naissance ne fixe pas la puberté.',
-          ],
+          ['non, elle commence seulement à l’âge adulte', 'La puberté prépare le corps adulte : elle arrive avant.'],
         ],
         indice: 'Tout le monde grandit-il à la même vitesse ?',
         explication: [
@@ -279,7 +276,7 @@ export const puberte: Skill = {
         ],
         indice: 'Qui commande, et par quel moyen ?',
         explication: [
-          'Pars du cerveau : l’hypothalamus et l’hypophyse libèrent des hormones.',
+          'Pars du cerveau : une de ses zones et l’hypophyse libèrent des hormones.',
           'Suis ces hormones, FSH et LH, dans le sang jusqu’aux testicules.',
         ],
       },

@@ -30,7 +30,7 @@ const REPERES: Readonly<Record<Terme, string>> = {
   dissémination: 'Repère un déplacement des graines ou des spores, pas leur formation.',
 };
 
-const INDICE = 'Demande-toi s’il s’agit d’une cellule, d’un événement, d’un mode de reproduction ou d’un transport.';
+const INDICE = 'Demande-toi ce qui est décrit : une cellule, des individus, une action ou une partie de plante.';
 
 const MODES = {
   bouture: 'asexuée, par bouturage',
@@ -128,7 +128,7 @@ export const reproductionModes: Skill = {
       mode('Un bourgeon grandit sur une hydre d’eau douce puis donne une nouvelle hydre.', 'bourgeon'),
       mode('Un être vivant unicellulaire se sépare en deux nouveaux individus.', 'division'),
       mode('Un spermatozoïde et un ovule s’unissent et forment un œuf.', 'sexuee'),
-      mode('Le pollen féconde un ovule de fleur, qui devient une graine.', 'sexuee'),
+      mode('Un gamète mâle du pollen féconde un ovule de fleur, qui devient une graine.', 'sexuee'),
     ],
     rangements: [
       {
