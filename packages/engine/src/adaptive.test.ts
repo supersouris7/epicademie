@@ -40,7 +40,7 @@ describe('niveau de départ', () => {
   });
 });
 
-describe('niveau de départ et niveau déjà réussi (ADR 0068)', () => {
+describe('niveau de départ et niveau déjà réussi (ADR 0069)', () => {
   it('reprend au plus haut niveau réussi, sauf notion à retravailler', () => {
     expect(startLevel({ ...state('a', '1101101', 2), bestLevel: 3 }, 5)).toBe(3);
     expect(startLevel({ ...state('a', '1111111111', 2), bestLevel: 4 }, 5)).toBe(4);

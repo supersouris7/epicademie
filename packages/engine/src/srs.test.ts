@@ -141,7 +141,7 @@ describe('récompenser la progression', () => {
   });
 });
 
-describe('médailles par difficulté (ADR 0068)', () => {
+describe('médailles par difficulté (ADR 0069)', () => {
   const m = (level: number, max: number, unaided = false, aided = 0) =>
     medal({ best: seriesMedalScore(level, max, unaided, aided) });
 

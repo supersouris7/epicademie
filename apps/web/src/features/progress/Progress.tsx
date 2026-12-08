@@ -148,7 +148,7 @@ export function Progress({ profile }: { readonly profile: Profile }) {
   );
 }
 
-/** Comment se gagne chaque médaille de notion (le niveau de difficulté réussi, ADR 0068). */
+/** Comment se gagne chaque médaille de notion (le niveau de difficulté réussi, ADR 0069). */
 function MedalLegend() {
   return (
     <div className="text-muted text-sm font-bold">

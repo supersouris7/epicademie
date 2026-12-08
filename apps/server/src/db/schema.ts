@@ -329,7 +329,7 @@ export const skillStates = pgTable(
     maintained: integer('maintained').notNull().default(0),
     /** Meilleure série (voir `seriesScore` : 6 = sans aide) : fixe la médaille. */
     bestSeries: smallint('best_series').notNull().default(0),
-    /** Plus haut niveau de difficulté (1 à 5) auquel une série a été réussie ; 0 = inconnu (docs/adr/0068). */
+    /** Plus haut niveau de difficulté (1 à 5) auquel une série a été réussie ; 0 = inconnu (docs/adr/0069). */
     bestLevel: smallint('best_level').notNull().default(0),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

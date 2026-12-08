@@ -24,7 +24,7 @@ export interface SkillState {
    * Meilleure série sur cette notion, quelle que soit sa longueur (4 questions, ou 5 en calcul de
    * tête) : 6 = tout réussi sans aide (Diamant), 5 = tout réussi avec au plus 1 question aidée
    * (Or), 4 = une question pas encore réussie ou plusieurs aidées (Argent), 3 = deux (Bronze).
-   * Depuis l'ADR 0068, cette échelle est la médaille acquise (maximum de l'ancienne règle et de la
+   * Depuis l'ADR 0069, cette échelle est la médaille acquise (maximum de l'ancienne règle et de la
    * règle par niveau), jamais abaissée.
    */
   readonly best: number;
@@ -74,7 +74,7 @@ export const SERIES_LENGTH = 5;
 export const UNAIDED_SERIES = SERIES_LENGTH + 1;
 
 /**
- * ANCIENNE règle (avant l'ADR 0068, voir `seriesMedalScore`), gardée pour les simulations d'économie.
+ * ANCIENNE règle (avant l'ADR 0069, voir `seriesMedalScore`), gardée pour les simulations d'économie.
  * Note d'une série complète : 5 − questions pas encore réussies (une série de 4 toute réussie vaut
  * 5, comme une de 5). `solved` compte les réussites avec ou sans aide ; `unaided` (toutes justes
  * du premier coup, sans indice) donne la note Diamant. Au-delà de `MAX_AIDED_QUESTIONS` questions

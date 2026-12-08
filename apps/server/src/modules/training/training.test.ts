@@ -43,7 +43,7 @@ beforeEach(async () => {
 });
 
 /**
- * Notion déjà bien engagée au niveau `at` : la partie commence à ce niveau (ADR 0068) ; la médaille
+ * Notion déjà bien engagée au niveau `at` : la partie commence à ce niveau (ADR 0069) ; la médaille
  * acquise ne bouge pas. Les réponses suivantes se font à ce niveau.
  */
 async function prime(at: 1 | 2 | 3) {

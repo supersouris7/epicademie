@@ -1,7 +1,7 @@
 import { MEDAL_LABELS, nextMedal, type SkillState } from '@epicademie/engine';
 import { DifficultyGauge } from '../../shared/ui/game/DifficultyGauge.tsx';
 
-/** Ce qu'il reste à faire pour la médaille suivante d'une notion (ADR 0068) ; rien si elle est déjà en diamant. */
+/** Ce qu'il reste à faire pour la médaille suivante d'une notion (ADR 0069) ; rien si elle est déjà en diamant. */
 export function NextMedalLine({
   state,
   maxLevel,

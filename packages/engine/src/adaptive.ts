@@ -32,7 +32,7 @@ export function planningStatus(state: SkillState | undefined): SkillStatus {
 export function startLevel(state: SkillState | undefined, maxLevel: Level = 3): Level {
   // Notion à 5 niveaux : à consolider → 3, acquise → 4 (docs/adr/0034) ; à 3 niveaux, comme avant.
   const shift = maxLevel > 3 ? 1 : 0;
-  // Un niveau déjà réussi en série n'est pas à refaire (ADR 0068) : la notion reprend au plus haut niveau
+  // Un niveau déjà réussi en série n'est pas à refaire (ADR 0069) : la notion reprend au plus haut niveau
   // atteint, sauf si elle est à retravailler (erreurs récentes), qui repart du niveau 1.
   const reached = state?.bestLevel ?? 0;
   const level = ((): number => {

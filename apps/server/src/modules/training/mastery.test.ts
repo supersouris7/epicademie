@@ -84,7 +84,7 @@ const start = async (body: Record<string, unknown> = {}) =>
 
 /** Série de tables jouée sans faute, pas encore terminée. */
 async function perfect() {
-  // Notion engagée au niveau 3 (le Diamant se gagne à son dernier niveau, ADR 0068).
+  // Notion engagée au niveau 3 (le Diamant se gagne à son dernier niveau, ADR 0069).
   const values = { recent: [true], bestLevel: 3 };
   await t.database.db
     .insert(skillStates)

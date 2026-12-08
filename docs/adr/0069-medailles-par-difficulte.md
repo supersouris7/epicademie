@@ -1,4 +1,4 @@
-# 0068 — Médailles par difficulté (et aide)
+# 0069 — Médailles par difficulté (et aide)
 
 Statut : accepté. Complète 0037, 0042, 0044, 0050 et 0058 : la médaille d'une notion ne dépend plus seulement de la
 note de la meilleure série, mais du **niveau de difficulté** auquel une série est réussie et de l'aide demandée.
