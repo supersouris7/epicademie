@@ -80,6 +80,13 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'm6-symetrique-point',
+  'm6-axes-symetrie',
+  'm6-proprietes-symetrie',
+  'm6-solides',
+  'm6-faces-aretes',
+  'm6-lire-diagramme',
+  'm6-filtrer-tableau',
   'p4-vitesse',
   'p4-interactions',
   'p4-forces',
