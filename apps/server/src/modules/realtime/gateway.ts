@@ -12,6 +12,12 @@ import {
   DuelCreateSchema,
   DuelJoinSchema,
   DuelReadySchema,
+  QuizAnswerSchema,
+  QuizConfigurePatchSchema,
+  QuizKickSchema,
+  QuizMoveSchema,
+  QuizPauseSchema,
+  QuizSetupSchema,
   REALTIME_REFUSALS,
   RealtimeAuthSchema,
   type ArenaReward,
@@ -32,6 +38,7 @@ import type { DuelAccessDeps } from './duel-access.ts';
 import { createDuels, type Duels } from './duel.ts';
 import type { PlayerSocket, Presence, SocketData } from './presence.ts';
 import { tokenBucket } from './rate-limiter.ts';
+import { createQuiz, type Quiz } from './quiz.ts';
 import { createRooms, type Rooms, type Seat } from './rooms.ts';
 
 /**
@@ -44,7 +51,7 @@ import { createRooms, type Rooms, type Seat } from './rooms.ts';
  * - Duel à distance : parties ouvertes, salon, même question pour les deux (docs/adr/0060-duel-salon.md). Un joueur n'est occupé que par
  *   un mode à la fois.
  * - Invités sans compte : un code de salle ouverte (ou un jeton de place) suffit ; aucun
- *   gestionnaire des joueurs inscrits ne leur est branché (docs/adr/0040-duel-et-quiz-tv.md).
+ *   gestionnaire des joueurs inscrits ne leur est branché (docs/adr/0066-quiz-tv.md).
  */
 export interface RealtimeDeps {
   readonly presence: Presence;
@@ -87,24 +94,46 @@ const ACTION_BURST = 20;
 const ACTION_REFILL_MS = 250;
 
 /** Salles à code : les téléphones d'invités sont prévenus puis déconnectés quand leur place disparaît. */
-function createGatewayRooms(io: RealtimeServer, { clock, random, metrics }: RealtimeDeps) {
+function createGatewayRooms(io: RealtimeServer, { clock, random, metrics }: RealtimeDeps, hooks: { quiz?: Quiz }) {
   const dismiss = (seat: Seat, reason: QuizClosedReason) => {
     const socket = seat.connectionId ? io.sockets.sockets.get(seat.connectionId) : undefined;
     socket?.emit('quiz:closed', reason);
-    // Un joueur inscrit garde sa connexion (présence, autres modes).
-    if (!seat.profile) socket?.disconnect(true);
+    socket?.disconnect(true);
   };
   return createRooms({
     clock,
     random,
     onClosed: (room, reason) => {
+      hooks.quiz?.closed(room.code);
       io.to(tvRoom(room.familyId)).emit('quiz:closed', reason);
       for (const seat of room.seats) dismiss(seat, reason);
     },
-    onSeatRemoved: (_room, seat, reason) => dismiss(seat, reason),
+    onSeatRemoved: (room, seat, reason) => {
+      hooks.quiz?.seatRemoved(room, seat);
+      dismiss(seat, reason);
+    },
+    onChange: (room) => hooks.quiz?.roomChanged(room),
     onCountChange: (n) => metrics?.openRooms.set(n),
     onCodeFailure: () => metrics?.roomCodeFailures.inc(),
   });
+}
+
+/** Salles à code et Quiz TV : les salles préviennent le Quiz (changements, départs), le Quiz envoie les vues. */
+function createGatewayQuiz(io: RealtimeServer, deps: RealtimeDeps) {
+  const hooks: { quiz?: Quiz } = {};
+  const rooms = createGatewayRooms(io, deps, hooks);
+  const quiz = createQuiz({
+    rooms,
+    clock: deps.clock,
+    random: deps.random,
+    canPlayChapter: deps.canPlayChapter,
+    emitHost: (familyId, view) => io.to(tvRoom(familyId)).emit('quiz:host', view),
+    emitSeat: (connectionId, view) => io.sockets.sockets.get(connectionId)?.emit('quiz:seat', view),
+    refuseHost: (familyId, message) => io.to(tvRoom(familyId)).emit('quiz:refused', message),
+    refuseSeat: (connectionId, message) => io.sockets.sockets.get(connectionId)?.emit('quiz:refused', message),
+  });
+  hooks.quiz = quiz;
+  return { rooms, quiz };
 }
 
 /** Téléphone invité : il prend sa place et reçoit son jeton ; rien d'autre ne lui est ouvert. */
@@ -169,6 +198,31 @@ function bindDuel(on: ReturnType<typeof binder>, duels: Duels, profile: Profile)
   on('duel:leave', null, () => duels.leave(profile.id));
 }
 
+/** Écran de la famille : commande de la salle (aucun message d'invité ni de joueur inscrit ne passe ici). */
+function bindQuizHost(on: ReturnType<typeof binder>, quiz: Quiz, familyId: string, connectionId: string) {
+  on('quiz:open', null, () => quiz.open(familyId, connectionId));
+  on('quiz:configure', QuizConfigurePatchSchema, (msg) => quiz.configure(familyId, msg));
+  on('quiz:kick', QuizKickSchema, ({ seatId }) => quiz.kick(familyId, seatId));
+  on('quiz:move', QuizMoveSchema, ({ seatId }) => quiz.move(familyId, seatId));
+  on('quiz:start', null, () => quiz.start(familyId));
+  on('quiz:pause', QuizPauseSchema, ({ paused }) => quiz.pause(familyId, paused));
+  on('quiz:replay', null, () => quiz.replay(familyId));
+  on('quiz:close', null, () => quiz.close(familyId));
+}
+
+/** Téléphone invité : pseudo, niveau, équipe, réponse, départ. Aucune discussion, aucun texte libre autre que le pseudo. */
+function bindQuizGuest(
+  on: ReturnType<typeof binder>,
+  quiz: Quiz,
+  rooms: Rooms,
+  { code, seatId }: { readonly code: string; readonly seatId: string },
+  connectionId: string,
+) {
+  on('quiz:setup', QuizSetupSchema, (msg) => quiz.setup(code, seatId, connectionId, msg));
+  on('quiz:answer', QuizAnswerSchema, (msg) => quiz.answer(code, seatId, msg));
+  on('quiz:leave', null, () => rooms.leave(code, seatId));
+}
+
 export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
   const { presence, reporter, metrics } = deps;
   const arenas = createArenas({
@@ -213,7 +267,7 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
     onCountChange: (n) => metrics?.openDuels.set(n),
   });
   const isBusy = (id: string) => arenas.isBusy(id) || duels.isBusy(id);
-  const rooms = createGatewayRooms(io, deps);
+  const { rooms, quiz: game } = createGatewayQuiz(io, deps);
 
   /** Chaque joueur reçoit la liste de ses connectés : sa famille et ses amis actifs (jamais les autres). */
   const broadcastPresence = () => {
@@ -290,6 +344,7 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
   io.on('connection', (socket) => {
     if (socket.data.guest) {
       welcomeGuest(io, socket, rooms, metrics);
+      bindQuizGuest(binder(socket, deps), game, rooms, socket.data.guest, socket.id);
       return;
     }
     if (socket.data.tv) {
@@ -301,6 +356,7 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
         .map((id) => arenas.viewOf(id))
         .find((v) => v !== null);
       if (current) socket.emit('arena', current);
+      bindQuizHost(binder(socket, deps), game, familyId, socket.id);
       socket.on('disconnect', () => rooms.hostDisconnected(socket.id));
       return;
     }
@@ -377,6 +433,7 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
     async close(): Promise<void> {
       arenas.dispose();
       duels.dispose();
+      game.dispose();
       rooms.dispose();
       await io.close();
     },
