@@ -32,6 +32,12 @@ export interface QuizHost {
   /** Dernier refus du serveur (lancement impossible…) ou erreur de connexion. */
   readonly message: string | null;
   readonly closed: QuizClosedReason | null;
+  /** Commandes de l'hôte disponibles (faux sur une télé appairée : elle affiche seulement). */
+  readonly controls: boolean;
+  /** Nombre de télés qui affichent la salle (télécommande). */
+  readonly screens: number;
+  /** Télé appairée : libellé de l'hôte à montrer et détachement. */
+  readonly display?: { readonly label: string; readonly unlink: () => void };
   readonly send: {
     readonly configure: (patch: QuizConfigurePatch) => void;
     readonly kick: (seatId: string) => void;
@@ -40,6 +46,10 @@ export interface QuizHost {
     readonly pause: (paused: boolean) => void;
     readonly replay: () => void;
     readonly close: () => void;
+    /** L'hôte joue aussi (télé appairée requise) : sa télécommande ne reçoit plus la question. */
+    readonly plays: () => void;
+    /** Lie la télé qui affiche ce code à la salle (le libellé est montré sur la télé). */
+    readonly pair: (code: string, label: string) => void;
     /** Rouvre une salle après une fermeture. */
     readonly reopen: () => void;
   };
@@ -49,10 +59,11 @@ export interface QuizHost {
  * Connexion de l'écran de la famille au Quiz TV : ouvre (ou retrouve) la salle, reçoit la vue complète à chaque
  * changement et envoie les commandes de l'hôte. L'écran ne joue pas.
  */
-export function useQuizHost(): QuizHost {
+export function useQuizHost({ screen = true }: { readonly screen?: boolean } = {}): QuizHost {
   const [state, setState] = useState<{ view: QuizHostView | null; at: number }>({ view: null, at: 0 });
   const [message, setMessage] = useState<string | null>(null);
   const [closed, setClosed] = useState<QuizClosedReason | null>(null);
+  const [screens, setScreens] = useState(0);
   const socketRef = useRef<HostSocket | null>(null);
 
   useEffect(() => {
@@ -61,7 +72,7 @@ export function useQuizHost(): QuizHost {
     let restored = false;
     socket.on('connect', () => {
       setMessage(null);
-      socket.emit('quiz:open');
+      socket.emit('quiz:open', { screen });
     });
     socket.on('quiz:host', (view) => {
       setState({ view, at: Date.now() });
@@ -76,6 +87,7 @@ export function useQuizHost(): QuizHost {
       }
     });
     socket.on('quiz:refused', (text) => setMessage(text));
+    socket.on('tv:screens', setScreens);
     socket.on('quiz:closed', (reason) => setClosed(reason));
     socket.on('connect_error', (err) => setMessage(err.message));
     return () => {
@@ -99,13 +111,15 @@ export function useQuizHost(): QuizHost {
     pause: (paused) => emit('quiz:pause', { paused }),
     replay: () => emit('quiz:replay'),
     close: () => emit('quiz:close'),
+    plays: () => emit('quiz:plays'),
+    pair: (code, label) => emit('tv:pair', { code, label: label || undefined }),
     reopen: () => {
       setClosed(null);
       setState({ view: null, at: 0 });
-      emit('quiz:open');
+      emit('quiz:open', { screen });
     },
   };
-  return { view: state.view, receivedAt: state.at, message, closed, send };
+  return { view: state.view, receivedAt: state.at, message, closed, controls: true, screens, send };
 }
 
 /** Temps restant (ms) de la phase en cours, compté avec l'horloge de l'appareil ; figé pendant une pause. */

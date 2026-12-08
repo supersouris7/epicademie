@@ -48,7 +48,7 @@ describe('Quiz TV : écran de la famille', () => {
     localStorage.setItem('epicademie.quiz.config', JSON.stringify({ ...CONFIG, pace: 'rapide', questions: 15 }));
     const { socket, show, sent } = open();
     expect(socket.auth).toEqual({ tv: true });
-    expect(sent()).toEqual(['quiz:open']);
+    expect(sent()).toEqual([['quiz:open', { screen: true }]]);
     show(hostView());
     expect(sent()).toContainEqual(['quiz:configure', { ...CONFIG, pace: 'rapide', questions: 15 }]);
   });
@@ -272,6 +272,6 @@ describe('Quiz TV : déroulé de la partie', () => {
     expect(screen.getByRole('heading', { name: 'Partie terminée' })).toBeInTheDocument();
     expect(screen.getByText(/Rien n’a été enregistré/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
-    expect(sent().at(-1)).toBe('quiz:open');
+    expect(sent().at(-1)).toEqual(['quiz:open', { screen: true }]);
   });
 });

@@ -112,13 +112,15 @@ export function Podium({ host, view }: { readonly host: QuizHost; readonly view:
           </span>
         )}
       </div>
-      <div className="absolute right-12 bottom-[30px] flex gap-4">
-        <TvButton tone="gold" onClick={send.replay}>
-          <GameIcon id="icons-navigation-retry" size={32} />
-          Rejouer
-        </TvButton>
-        <TvButton onClick={send.close}>Terminer</TvButton>
-      </div>
+      {host.controls && (
+        <div className="absolute right-12 bottom-[30px] flex gap-4">
+          <TvButton tone="gold" onClick={send.replay}>
+            <GameIcon id="icons-navigation-retry" size={32} />
+            Rejouer
+          </TvButton>
+          <TvButton onClick={send.close}>Terminer</TvButton>
+        </div>
+      )}
     </div>
   );
 }

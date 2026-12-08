@@ -33,6 +33,35 @@ export const CODE_ATTEMPT_WINDOW_MS = 10 * 60_000;
 /** 19 consonnes : sans voyelles (aucun mot formé), sans L ni Y (lecture sur une télévision). */
 export const ROOM_CODE_ALPHABET = 'BCDFGHJKMNPQRSTVWXZ';
 export const ROOM_CODE_LENGTH = 5;
+
+// ——— Appairage d'une télé (docs/adr/0067-quiz-tv.md, section « Appairage ») ———
+
+/** Code d'appairage affiché par la télé : 24 caractères sans ambiguïté (ni 0/O, 1/I/L, 2/Z, 5/S, 8/B, 7). */
+export const TV_CODE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY3469';
+export const TV_CODE_LENGTH = 4;
+/** Durée d'un code d'appairage : la télé en affiche un nouveau ensuite. */
+export const TV_CODE_TTL_MS = 2 * 60_000;
+/** Code saisi, rendu tolérant (minuscules, espaces, tirets) : lettres du code seulement, 4 au plus. */
+export const cleanTvCode = (raw: string) =>
+  raw
+    .toUpperCase()
+    .replace(new RegExp(`[^${TV_CODE_ALPHABET}]`, 'g'), '')
+    .slice(0, TV_CODE_LENGTH);
+
+/** Authentification d'une télé : sans jeton (nouveau code) ou avec le jeton d'affichage reçu à l'appairage. */
+export const DisplayAuthSchema = z.object({ token: z.string().min(20).max(64).optional() });
+export type DisplayAuth = z.infer<typeof DisplayAuthSchema>;
+
+/** Libellé de l'hôte montré sur la télé appairée (nom d'un profil) : lettres, chiffres, espaces, tirets. */
+export const TvLabelSchema = z
+  .string()
+  .trim()
+  .max(24)
+  .regex(/^[\p{L}\p{N} '’-]*$/u);
+
+/** Hôte : saisit le code affiché par la télé. */
+export const TvPairSchema = z.object({ code: z.string().max(16), label: TvLabelSchema.optional() });
+export type TvPair = z.infer<typeof TvPairSchema>;
 export const ROOM_MAX_SEATS = 10;
 
 /** Saisie d'un code (minuscules et espaces autour tolérés). */
@@ -327,6 +356,9 @@ export type QuizKick = z.infer<typeof QuizKickSchema>;
 /** Hôte : change un joueur d'équipe d'un clic (équipe suivante). */
 export const QuizMoveSchema = z.object({ seatId: z.uuid() });
 export type QuizMove = z.infer<typeof QuizMoveSchema>;
+/** Ouverture de la salle : un écran de partie voit la question, une télécommande ne la reçoit jamais. */
+export const QuizOpenSchema = z.object({ screen: z.boolean().optional() }).optional();
+export type QuizOpen = z.infer<typeof QuizOpenSchema>;
 export const QuizPauseSchema = z.object({ paused: z.boolean() });
 export type QuizPause = z.infer<typeof QuizPauseSchema>;
 
@@ -353,7 +385,8 @@ export type QuizAnswer = z.infer<typeof QuizAnswerSchema>;
 
 export interface QuizClientEvents {
   // Écran hôte (écran de la famille).
-  'quiz:open': () => void;
+  /** `screen` : cet appareil est l'écran de la partie (il reçoit la question) ; sinon c'est une télécommande. */
+  'quiz:open': (msg?: QuizOpen) => void;
   'quiz:configure': (msg: QuizConfigurePatch) => void;
   'quiz:kick': (msg: QuizKick) => void;
   'quiz:move': (msg: QuizMove) => void;
@@ -363,6 +396,12 @@ export interface QuizClientEvents {
   /** « Rejouer » : retour au salon avec les mêmes joueurs, salle rouverte. */
   'quiz:replay': () => void;
   'quiz:close': () => void;
+  /** Hôte (connecté) : il joue aussi ; il ne reçoit plus jamais la question (une télé doit être appairée). */
+  'quiz:plays': () => void;
+  /** Hôte (connecté) : lie la télé qui affiche ce code à sa salle. */
+  'tv:pair': (msg: TvPair) => void;
+  /** Télé appairée : se détache (la seule commande d'une télé, qui ne touche qu'elle-même). */
+  'tv:unlink': () => void;
   // Téléphones (invités).
   'quiz:setup': (msg: QuizSetup) => void;
   'quiz:answer': (msg: QuizAnswer) => void;
@@ -370,6 +409,12 @@ export interface QuizClientEvents {
 }
 
 export interface QuizServerEvents {
+  /** Télé non appairée : code à afficher, valable `ttl` ms. */
+  'tv:code': (msg: { readonly code: string; readonly ttl: number }) => void;
+  /** Télé appairée : jeton d'affichage (lié à la salle, à garder en `sessionStorage`) et libellé de l'hôte. */
+  'tv:paired': (msg: { readonly token: string; readonly label: string }) => void;
+  /** Hôte : nombre de télés qui affichent sa salle. */
+  'tv:screens': (count: number) => void;
   'quiz:host': (view: QuizHostView) => void;
   'quiz:seat': (view: QuizSeatView) => void;
   /** Place obtenue ; `token` sert à la reprendre après une coupure. */

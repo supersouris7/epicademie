@@ -55,6 +55,8 @@ export interface RoomsDeps {
   readonly onClosed?: (room: Room, reason: RoomClosure) => void;
   /** Une place est libérée, salle toujours ouverte. */
   readonly onSeatRemoved?: (room: Room, seat: Seat, reason: SeatRemoval) => void;
+  /** L'écran de commande de l'hôte s'est déconnecté (salle toujours ouverte, fermée dans `ROOM_HOST_GRACE_MS`). */
+  readonly onHostAway?: (room: Room) => void;
   /** La salle a changé (arrivée, pseudo, équipe, connexion) : mettre les écrans à jour. */
   readonly onChange?: (room: Room) => void;
   readonly onCountChange?: (open: number) => void;
@@ -195,6 +197,7 @@ export function createRooms(deps: RoomsDeps) {
       for (const room of rooms.values()) {
         if (room.host !== connectionId) continue;
         room.host = null;
+        deps.onHostAway?.(snapshot(room));
         room.hostGrace = setTimeout(() => close(room.code, 'host-left'), ROOM_HOST_GRACE_MS);
       }
     },

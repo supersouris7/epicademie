@@ -80,8 +80,9 @@ const DuelSettingsPage = lazyScreen(
 );
 const Online = lazyScreen(async () => (await import('../features/realtime/Online.tsx')).Online);
 const Friends = lazyScreen(async () => (await import('../features/realtime/Friends.tsx')).Friends);
+const QuizEntry = lazyScreen(async () => (await import('../features/quiz/QuizEntry.tsx')).QuizEntry);
+const TvPage = lazyScreen(async () => (await import('../features/quiz/host/TvPage.tsx')).TvPage);
 const TvScreen = lazyScreen(async () => (await import('../features/tv/TvScreen.tsx')).TvScreen);
-const QuizHost = lazyScreen(async () => (await import('../features/quiz/host/QuizHost.tsx')).QuizHost);
 const Progress = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).Progress);
 const SubjectProgress = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).SubjectProgress);
 const Dictionary = lazyScreen(async () => (await import('../features/dictionary/Dictionary.tsx')).Dictionary);
@@ -106,7 +107,7 @@ const DailyOpening = lazy(() =>
 const PRELOAD = [
   [Hub, ProfilePicker, ModeSetup, Chapters, Notions, BossChapters, Progress, ParentHome],
   [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, Shop, Today, Settings, Dictionary],
-  [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Duel, Online, Friends, TvScreen, QuizHost],
+  [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Duel, Online, Friends, TvScreen, QuizEntry],
   [ChildReport, ParentProfiles, ParentProfileEditor, ParentSettings, Subscription, PaymentSimulator],
   [ProfileEditor, DeleteFamily, About],
 ];
@@ -236,13 +237,15 @@ export function GameApp() {
           <Route path="/mot-de-passe-oublie" element={<ForgotPasswordScreen />} />
           <Route path="/mot-de-passe/nouveau" element={<ResetPasswordScreen />} />
           <Route path="/a-propos" element={<About />} />
+          {/* Télé (navigateur sans compte) : affiche un code d'appairage, puis le Quiz TV de la famille qui l'a saisi. */}
+          <Route path="/tv" element={<TvPage />} />
           {/* Tout le reste demande un appareil connecté au compte de la famille. */}
           <Route element={<ConnectedShell profileId={profileId} />}>
             <Route path="/" element={launching ? <LaunchEntry /> : <ProfilePicker />} />
             <Route path="/parent" element={<ParentHome />} />
-            <Route path="/tv" element={<TvScreen />} />
-            {/* Quiz TV : l'appareil devient l'écran de jeu (n'importe quel compte de la famille, aucun profil). */}
-            <Route path="/quiz-tv" element={<QuizHost />} />
+            <Route path="/tv/arene" element={<TvScreen />} />
+            {/* Quiz TV : afficher sur une télé appairée (télécommande) ou utiliser cet écran (compte de la famille, aucun profil). */}
+            <Route path="/quiz-tv" element={<QuizEntry />} />
             <Route path="/parent/enfant/:profileId" element={<ChildReport />} />
             <Route path="/parent/abonnement" element={<Subscription />} />
             <Route path="/parent/abonnement/simulateur" element={<PaymentSimulator />} />

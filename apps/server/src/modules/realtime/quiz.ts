@@ -162,6 +162,18 @@ export function createQuiz(deps: QuizDeps) {
       push(found.g);
     },
 
+    /** Vue de l'écran pour une salle (télé qui se (re)connecte), ou null. */
+    viewOf(code: string): QuizHostView | null {
+      const g = games.get(code);
+      const room = rooms.get(code);
+      return g && room ? hostView(g, room, now()) : null;
+    },
+
+    /** L'écran de commande de l'hôte est parti : la partie se met en pause (le temps s'arrête). */
+    hostAway(familyId: string): void {
+      this.pause(familyId, true);
+    },
+
     close(familyId: string): void {
       const room = rooms.ofFamily(familyId);
       if (room) rooms.close(room.code);

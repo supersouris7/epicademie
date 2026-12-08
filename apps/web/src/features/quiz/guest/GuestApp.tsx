@@ -25,7 +25,7 @@ const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.le
 const BUTTON =
   'font-display focus-visible:outline-gold w-full rounded-[20px] border-4 border-[#1d1238] text-[#1d1238] shadow-[0_6px_0_#000,inset_0_3px_0_#fff6] focus-visible:outline-4 focus-visible:outline-offset-2 enabled:active:translate-y-1 disabled:bg-[#6b5aa6] disabled:text-[#2a1d55]';
 
-function Primary({
+export function Primary({
   children,
   onClick,
   disabled,
@@ -46,7 +46,7 @@ function Primary({
   );
 }
 
-function Secondary({ children, onClick }: { readonly children: ReactNode; readonly onClick: () => void }) {
+export function Secondary({ children, onClick }: { readonly children: ReactNode; readonly onClick: () => void }) {
   return (
     <button
       type="button"
@@ -84,7 +84,7 @@ function Screen({
   readonly footer?: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+    <div className="mx-auto flex min-h-[calc(100dvh-var(--quiz-top,0px))] max-w-md flex-col">
       <header className="flex h-[62px] flex-none items-center gap-2 px-3.5 pt-2">
         <div className="font-display flex-1 text-[20px] leading-tight">
           Quiz TV
@@ -574,12 +574,23 @@ const ENDED: Record<string, string> = {
 };
 
 /** Page invité : arrivée (code, pseudo, niveau), attente, manette, résultats, fin. Rien n'est conservé. */
-export function GuestApp() {
-  const guest = useGuest();
+export function GuestApp({
+  code,
+  pseudo,
+  onQuit,
+}: {
+  /** Hôte qui joue aussi : code de sa salle (aucune saisie). */
+  readonly code?: string;
+  /** Pseudo proposé d'avance (modifiable). */
+  readonly pseudo?: string;
+  /** Retour à la télécommande quand la place prend fin. */
+  readonly onQuit?: () => void;
+} = {}) {
+  const guest = useGuest(code);
   const { view } = guest;
   const remaining = useSeatRemaining(view, guest.receivedAt);
   const [draft, setDraft] = useState<{ pseudo: string; avatar: string }>(() => ({
-    pseudo: pick(GUEST_PSEUDOS),
+    pseudo: pseudo && PseudoSchema.safeParse(pseudo).success ? pseudo : pick(GUEST_PSEUDOS),
     avatar: pick(GUEST_AVATARS),
   }));
   const [step, setStep] = useState<'pseudo' | 'level'>('pseudo');
@@ -587,7 +598,13 @@ export function GuestApp() {
 
   if (guest.stage === 'ended') {
     return (
-      <Screen footer={<Secondary onClick={guest.again}>Rejoindre une autre partie</Secondary>}>
+      <Screen
+        footer={
+          <Secondary onClick={onQuit ?? guest.again}>
+            {onQuit ? 'Retour à la télécommande' : 'Rejoindre une autre partie'}
+          </Secondary>
+        }
+      >
         <Message icon="👋" title="À bientôt !" text={ENDED[guest.ended ?? 'expired']} />
       </Screen>
     );

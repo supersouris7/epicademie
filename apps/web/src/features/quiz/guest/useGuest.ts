@@ -69,8 +69,8 @@ export interface Guest {
 }
 
 /** Connexion d'un téléphone invité à la salle : sans compte, avec un jeton de place pour revenir. */
-export function useGuest(): Guest {
-  const [stage, setStage] = useState<Guest['stage']>(() => (readSession() ? 'joining' : 'code'));
+export function useGuest(auto?: string): Guest {
+  const [stage, setStage] = useState<Guest['stage']>(() => (readSession() || auto ? 'joining' : 'code'));
   const [state, setState] = useState<{ view: QuizSeatView | null; at: number }>({ view: null, at: 0 });
   const [error, setError] = useState<string | null>(null);
   const [ended, setEnded] = useState<Guest['ended']>(null);
@@ -145,10 +145,16 @@ export function useGuest(): Guest {
 
   // Rechargement : on retrouve sa place avec le jeton (l'étape « connexion » est déjà celle du départ).
   useEffect(() => {
-    const session = readSession();
+    let session = readSession();
+    // Hôte qui joue aussi : le code de sa salle est connu ; une place d'une autre salle ne sert plus.
+    if (auto && session && session.code !== auto) {
+      writeSession(null);
+      session = null;
+    }
     if (session) open(session.code);
+    else if (auto) open(auto);
     return stop;
-  }, [open, stop]);
+  }, [auto, open, stop]);
 
   const emit = <E extends keyof ClientToServerEvents>(event: E, ...args: Parameters<ClientToServerEvents[E]>) =>
     (socketRef.current?.emit as ((e: E, ...a: Parameters<ClientToServerEvents[E]>) => void) | undefined)?.(

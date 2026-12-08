@@ -5,10 +5,8 @@ import {
   QUIZ_TEAM_INFO,
   QUIZ_TEAMS,
   ROOM_MAX_SEATS,
-  SUBJECTS,
   type QuizConfig,
   type QuizHostView,
-  type QuizPace,
   type QuizPlayer,
   type SubjectId,
 } from '@epicademie/shared';
@@ -17,29 +15,8 @@ import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
 import { gradeName } from '../common.ts';
 import type { QuizHost } from './useQuizHost.ts';
 import { Qr } from './Qr.tsx';
+import { launchProblem, MAX_SUBJECTS, OPEN_SUBJECTS, PACES } from './rules.ts';
 import { TvAvatar, TvButton, TvChip, TvPanel } from './tv.tsx';
-
-const PACES: readonly { readonly id: QuizPace; readonly name: string }[] = [
-  { id: 'calme', name: 'Calme' },
-  { id: 'normal', name: 'Normal' },
-  { id: 'rapide', name: 'Rapide' },
-];
-/** Matières proposées : celles qui sont ouvertes au jeu. */
-const OPEN_SUBJECTS = SUBJECTS.filter((s) => s.available);
-/** Trois matières au plus, ou toutes d'un coup. */
-const MAX_SUBJECTS = 3;
-
-/** Le lancement est-il possible ? Sinon, pourquoi (le serveur vérifie les mêmes règles). */
-function launchProblem(view: QuizHostView): string | null {
-  const { players, config } = view;
-  if (players.length < 2) return 'Il faut au moins 2 joueurs pour lancer';
-  if (config.mode === 'teams') {
-    if (players.some((p) => p.team === null)) return 'Un joueur choisit encore son équipe…';
-    const empty = QUIZ_TEAMS.slice(0, config.teams).find((t) => !players.some((p) => p.team === t));
-    if (empty) return `L’équipe ${QUIZ_TEAM_INFO[empty].name} est vide`;
-  }
-  return null;
-}
 
 function Settings({ config, send }: { readonly config: QuizConfig; readonly send: QuizHost['send'] }) {
   const toggle = (id: SubjectId) => {
@@ -164,7 +141,7 @@ function Join({ code }: { readonly code: string }) {
   );
 }
 
-function PlayerRow({ player, onKick }: { readonly player: QuizPlayer; readonly onKick: () => void }) {
+function PlayerRow({ player, onKick }: { readonly player: QuizPlayer; readonly onKick: (() => void) | null }) {
   return (
     <li className="font-display flex h-[60px] items-center gap-3 rounded-[18px] border-4 border-[#1d1238] bg-[var(--af-violet-700)] pr-2.5 pl-2 text-[28px] shadow-[0_4px_0_#000]">
       <TvAvatar avatar={player.avatar} size={46} />
@@ -175,19 +152,29 @@ function PlayerRow({ player, onKick }: { readonly player: QuizPlayer; readonly o
           {gradeName(player.grade)}
         </span>
       )}
-      <button
-        type="button"
-        onClick={onKick}
-        aria-label={`Retirer ${player.name}`}
-        className="focus-visible:outline-gold grid h-10 w-10 place-items-center rounded-xl bg-black/20 text-[20px] hover:bg-danger focus-visible:outline-4"
-      >
-        ✕
-      </button>
+      {onKick && (
+        <button
+          type="button"
+          onClick={onKick}
+          aria-label={`Retirer ${player.name}`}
+          className="focus-visible:outline-gold grid h-10 w-10 place-items-center rounded-xl bg-black/20 text-[20px] hover:bg-danger focus-visible:outline-4"
+        >
+          ✕
+        </button>
+      )}
     </li>
   );
 }
 
-function Players({ view, send }: { readonly view: QuizHostView; readonly send: QuizHost['send'] }) {
+function Players({
+  view,
+  send,
+  controls,
+}: {
+  readonly view: QuizHostView;
+  readonly send: QuizHost['send'];
+  readonly controls: boolean;
+}) {
   const { players, config } = view;
   const teams = QUIZ_TEAMS.slice(0, config.teams);
   return (
@@ -222,6 +209,7 @@ function Players({ view, send }: { readonly view: QuizHostView; readonly send: Q
                       <li key={p.seatId}>
                         <button
                           type="button"
+                          disabled={!controls}
                           onClick={() => send.move(p.seatId)}
                           title="Changer d’équipe"
                           className="font-display focus-visible:outline-gold flex h-[64px] w-full items-center gap-2.5 rounded-[18px] border-4 border-[#1d1238] bg-[var(--af-violet-700)] px-2 text-left text-[22px] shadow-[0_4px_0_#000] focus-visible:outline-4"
@@ -256,13 +244,13 @@ function Players({ view, send }: { readonly view: QuizHostView; readonly send: Q
             {config.split === 'auto'
               ? 'Répartition automatique et équilibrée. '
               : 'Chaque joueur choisit sur son téléphone. '}
-            Clique un joueur pour le changer d’équipe.
+            {controls ? 'Clique un joueur pour le changer d’équipe.' : ''}
           </p>
         </>
       ) : (
         <ul className="flex flex-col gap-1.5" aria-live="polite">
           {players.map((p) => (
-            <PlayerRow key={p.seatId} player={p} onKick={() => send.kick(p.seatId)} />
+            <PlayerRow key={p.seatId} player={p} onKick={controls ? () => send.kick(p.seatId) : null} />
           ))}
           {Array.from({ length: Math.max(0, ROOM_MAX_SEATS - players.length) }, (_, i) => (
             <li
@@ -295,6 +283,11 @@ export function Lobby({ host, view }: { readonly host: QuizHost; readonly view: 
             Quiz TV
             <small className="text-gold mt-1 block text-[26px]">Épicadémie</small>
           </div>
+          {host.display && (
+            <p className="font-sans text-[22px] font-extrabold text-[var(--af-violet-100)]">
+              Partie de la famille {host.display.label}
+            </p>
+          )}
         </div>
         <div className="flex-1" />
         <TvButton
@@ -305,15 +298,25 @@ export function Lobby({ host, view }: { readonly host: QuizHost; readonly view: 
           <GameIcon id="icons-navigation-fullscreen" size={32} />
           Plein écran
         </TvButton>
-        <TvButton onClick={send.close}>
-          <GameIcon id="icons-navigation-close" size={32} />
-          Fermer
-        </TvButton>
+        {host.display ? (
+          <TvButton onClick={host.display.unlink}>
+            <GameIcon id="icons-navigation-close" size={32} />
+            Déconnecter cet écran
+          </TvButton>
+        ) : (
+          <TvButton onClick={send.close}>
+            <GameIcon id="icons-navigation-close" size={32} />
+            Fermer
+          </TvButton>
+        )}
       </header>
       <div className="grid h-[792px] grid-cols-[660px_470px_minmax(0,1fr)] gap-[34px] px-12">
-        <Settings config={view.config} send={send} />
+        {/* Écran en lecture seule (télé appairée) : les réglages se font sur la télécommande. */}
+        <div className="contents" {...(host.controls ? {} : { inert: true })}>
+          <Settings config={view.config} send={send} />
+        </div>
         <Join code={view.code} />
-        <Players view={view} send={send} />
+        <Players view={view} send={send} controls={host.controls} />
       </div>
       <footer className="absolute right-12 bottom-[26px] left-12 flex h-[122px] items-center gap-[30px]">
         <div
@@ -335,15 +338,17 @@ export function Lobby({ host, view }: { readonly host: QuizHost; readonly view: 
           </span>
         </div>
         <div className="flex-1" />
-        <button
-          type="button"
-          onClick={send.start}
-          disabled={problem !== null}
-          className="font-display focus-visible:outline-gold flex h-[116px] items-center gap-[18px] rounded-[30px] border-[6px] border-[#1d1238] bg-gradient-to-b from-[var(--af-orange-400)] to-[var(--af-orange-500)] px-[54px] text-[50px] text-[#1d1238] shadow-[0_9px_0_#000,inset_0_4px_0_#fff6] focus-visible:outline-4 focus-visible:outline-offset-4 enabled:active:translate-y-1.5 disabled:cursor-not-allowed disabled:bg-none disabled:bg-[#6b5aa6] disabled:text-[#2a1d55]"
-        >
-          Lancer la partie
-          <GameIcon id="icons-navigation-play" size={56} />
-        </button>
+        {host.controls && (
+          <button
+            type="button"
+            onClick={send.start}
+            disabled={problem !== null}
+            className="font-display focus-visible:outline-gold flex h-[116px] items-center gap-[18px] rounded-[30px] border-[6px] border-[#1d1238] bg-gradient-to-b from-[var(--af-orange-400)] to-[var(--af-orange-500)] px-[54px] text-[50px] text-[#1d1238] shadow-[0_9px_0_#000,inset_0_4px_0_#fff6] focus-visible:outline-4 focus-visible:outline-offset-4 enabled:active:translate-y-1.5 disabled:cursor-not-allowed disabled:bg-none disabled:bg-[#6b5aa6] disabled:text-[#2a1d55]"
+          >
+            Lancer la partie
+            <GameIcon id="icons-navigation-play" size={56} />
+          </button>
+        )}
       </footer>
     </div>
   );
