@@ -581,6 +581,11 @@ const REPRISES = [
   'v4-puberte',
   'v4-reproduction-humaine',
   'v4-maitrise-reproduction',
+  // lot rp-sv-4e-03
+  'v4-message-nerveux',
+  'v4-reflexe',
+  'v4-sommeil-ecrans',
+  'v4-substances-sante',
   // lot rp-ge-4e-03
   'g4-mers-oceans',
   'g4-etats-unis-mondialisation',
