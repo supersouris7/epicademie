@@ -40,6 +40,16 @@ describe('niveau de départ', () => {
   });
 });
 
+describe('niveau de départ et niveau déjà réussi (ADR 0068)', () => {
+  it('reprend au plus haut niveau réussi, sauf notion à retravailler', () => {
+    expect(startLevel({ ...state('a', '1101101', 2), bestLevel: 3 }, 5)).toBe(3);
+    expect(startLevel({ ...state('a', '1111111111', 2), bestLevel: 4 }, 5)).toBe(4);
+    expect(startLevel({ ...state('a', '000110', 2), bestLevel: 3 }, 5)).toBe(1);
+    expect(startLevel({ ...state('a', '1111111111', 3), bestLevel: 2 }, 3)).toBe(3);
+    expect(startLevel({ ...state('a', '1111111111', 3), bestLevel: 5 }, 3)).toBe(3);
+  });
+});
+
 describe('poids de tirage', () => {
   it('les notions fragiles passent avant les notions acquises', () => {
     const weak = skillWeight(state('a', '0001000'), today);

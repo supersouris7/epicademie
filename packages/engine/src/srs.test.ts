@@ -8,6 +8,9 @@ import {
   medal,
   newSkillState,
   scoreOn20,
+  isSeriesPassed,
+  nextMedal,
+  seriesMedalScore,
   seriesScore,
 } from './srs.ts';
 
@@ -135,5 +138,61 @@ describe('récompenser la progression', () => {
     // Une notion pas encore acquise suit la règle ordinaire.
     const silver = { ...gold, best: 4 };
     expect(applySession(silver, result, '2026-11-20', { protectAcquired: true }).stage).toBe(0);
+  });
+});
+
+describe('médailles par difficulté (ADR 0068)', () => {
+  const m = (level: number, max: number, unaided = false, aided = 0) =>
+    medal({ best: seriesMedalScore(level, max, unaided, aided) });
+
+  it('5 niveaux : 2 Bronze, 3 Argent, 4 Or, 5 sans aide Diamant', () => {
+    expect(m(1, 5, true)).toBe('aucune');
+    expect(m(2, 5, true)).toBe('bronze');
+    expect(m(3, 5, true)).toBe('argent');
+    expect(m(4, 5, true)).toBe('or'); // jamais Diamant avant le niveau 5
+    expect(m(5, 5, false, 1)).toBe('or');
+    expect(m(5, 5, true)).toBe('diamant');
+  });
+
+  it('3 niveaux : 1 Bronze, 2 Argent, 3 avec aide Or, 3 sans aide Diamant', () => {
+    expect(m(1, 3, true)).toBe('bronze');
+    expect(m(2, 3, true)).toBe('argent');
+    expect(m(3, 3, false, 1)).toBe('or');
+    expect(m(3, 3, true)).toBe('diamant');
+  });
+
+  it('trop de questions aidées : jamais plus que l’Argent', () => {
+    expect(m(5, 5, false, 3)).toBe('argent');
+    expect(m(2, 5, false, 3)).toBe('bronze');
+  });
+
+  it('une série est réussie à 80 % des questions trouvées', () => {
+    expect(isSeriesPassed(4, 5)).toBe(true);
+    expect(isSeriesPassed(3, 4)).toBe(false);
+    expect(isSeriesPassed(4, 4)).toBe(true);
+    expect(isSeriesPassed(0, 0)).toBe(false);
+  });
+
+  it('applySession garde le maximum : une médaille gagnée ne baisse jamais, le meilleur niveau non plus', () => {
+    const old = { ...newSkillState('x'), best: 6 }; // ancien Diamant (niveau inconnu)
+    const day = '2026-11-16';
+    const after = applySession(old, ok, day, { series: seriesMedalScore(2, 5, true, 0), seriesLevel: 2 });
+    expect(medal(after)).toBe('diamant');
+    expect(after.bestLevel).toBe(2);
+    const higher = applySession(after, ok, day, { series: seriesMedalScore(4, 5, true, 0), seriesLevel: 4 });
+    expect(higher.bestLevel).toBe(4);
+    expect(applySession(higher, ok, day, { series: 0, seriesLevel: 1 }).bestLevel).toBe(4);
+  });
+
+  it('prochaine médaille : niveau à réussir selon le nombre de niveaux', () => {
+    expect(nextMedal(undefined, 5)).toEqual({ medal: 'bronze', level: 2, unaided: false });
+    expect(nextMedal({ best: 3 }, 5)).toEqual({ medal: 'argent', level: 3, unaided: false });
+    expect(nextMedal({ best: 4 }, 5)).toEqual({ medal: 'or', level: 4, unaided: false });
+    expect(nextMedal({ best: 5 }, 5)).toEqual({ medal: 'diamant', level: 5, unaided: true });
+    expect(nextMedal({ best: 6 }, 5)).toBeNull();
+    expect(nextMedal(undefined, 3)).toEqual({ medal: 'bronze', level: 1, unaided: false });
+    expect(nextMedal({ best: 3 }, 3)).toEqual({ medal: 'argent', level: 2, unaided: false });
+    expect(nextMedal({ best: 4 }, 3)).toEqual({ medal: 'or', level: 3, unaided: false });
+    expect(nextMedal({ best: 5 }, 3)).toEqual({ medal: 'diamant', level: 3, unaided: true });
   });
 });
