@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../../glossaires.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
 import { getSource } from '../../sources.ts';
 import type { Level, Question, Skill } from '../../types.ts';
@@ -77,6 +78,27 @@ describe('technologie 4e : « Chaînes d’énergie et d’information »', () =
       expect(new Set(prompts).size, s.id).toBe(5);
       const pieges = new Set(LEVELS.flatMap((l) => tirages(s, l).flatMap((q) => q.traps.map((t) => t.why))));
       expect(pieges.size, s.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('repasse : aucun indice du détecteur, un sens sourcé par une citation des faits', () => {
+    for (const s of notions) {
+      expect(analyzeSkill(s, chapitre!).counts, s.id).toEqual({});
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      for (const sens of s.sens ?? [])
+        expect(
+          FAITS_CHAINES.some((f) => f.source === sens.source && f.citation === sens.citation),
+          s.id,
+        ).toBe(true);
+    }
+  });
+
+  it('constituants : la pile rechargeable est acceptée, la pile seule non', () => {
+    const questions = tirages(notion('t4-constituants'), 3).filter((q) => q.prompt.includes('rechargé'));
+    expect(questions.length).toBeGreaterThan(0);
+    for (const q of questions) {
+      expect(juste(q, 'une pile rechargeable')).toBe(true);
+      expect(juste(q, 'pile')).toBe(false);
     }
   });
 

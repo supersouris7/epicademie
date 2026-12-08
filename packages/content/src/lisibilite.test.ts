@@ -504,6 +504,10 @@ const REPRISES = [
   't5-capteurs-actionneurs',
   't5-sequence-boucle',
   't5-tester-programme',
+  't4-fonctions-energie',
+  't4-chaine-information',
+  't4-constituants',
+  't4-flux',
   'a5-will',
   'a5-be-going-to',
   'a5-be-ing-projet',
@@ -555,6 +559,10 @@ const REPRISES = [
   'v4-puberte',
   'v4-reproduction-humaine',
   'v4-maitrise-reproduction',
+  // lot rp-ge-4e-03
+  'g4-mers-oceans',
+  'g4-etats-unis-mondialisation',
+  'g4-afrique-ouest-mondialisation',
 ];
 
 describe('détecteur : catalogue', () => {
