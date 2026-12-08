@@ -1,2 +1,2 @@
-/** Campus : API publique de la fonctionnalité (l'accueil lit l'état pour afficher la bande « Campus »). */
+/** Campus : API publique de la fonctionnalité (l'accueil lit l'état ; l'écran Progrès affiche les badges gagnés). */
 export { useCampus } from './api.ts';

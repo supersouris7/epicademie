@@ -1,11 +1,12 @@
-import { CampusConflict, createCampusSim } from '@epicademie/content';
-import type { CampusDecorAction, CampusEventId, CampusTargetId, api } from '@epicademie/shared';
+import { CampusConflict, createCampusSim, type CampusData } from '@epicademie/content';
+import type { CampusAnswer, CampusBuildingId, CampusReplay, CampusUnlock, api } from '@epicademie/shared';
 
 /** Réglages du faux Campus (par défaut : pas encore ouvert, comme un joueur qui n'a pas fini de partie). */
 export interface FakeCampusOptions {
   readonly available?: boolean;
   readonly coins?: number;
-  readonly diamonds?: number;
+  /** Données de départ (arbres déjà avancés). */
+  readonly data?: CampusData;
 }
 
 type Handler = (call: { params: Record<string, string>; body: unknown }) => unknown;
@@ -15,8 +16,8 @@ type FakeFail = new (status: number, code: string, message: string) => Error;
 export function campusHandlers(options: FakeCampusOptions, Fail: FakeFail): Partial<Record<keyof typeof api, Handler>> {
   const sim = createCampusSim({
     coins: options.coins ?? 0,
-    diamonds: options.diamonds,
     available: options.available ?? false,
+    ...(options.data ? { data: options.data } : {}),
   });
   const guard =
     (run: (body: never) => unknown): Handler =>
@@ -30,12 +31,10 @@ export function campusHandlers(options: FakeCampusOptions, Fail: FakeFail): Part
     };
   return {
     campus: () => sim.state(),
-    campusFund: guard((body: { targetId: Parameters<typeof sim.fund>[0] }) => sim.fund(body.targetId)),
-    campusModule: guard(() => sim.installSensor()),
-    campusStart: guard((body: { targetId: CampusTargetId }) => sim.start(body.targetId)),
-    campusAnswer: guard((body: { position: number; choice: string }) => sim.answer(body)),
-    campusIgnore: guard((body: { eventId: CampusEventId }) => sim.ignore(body.eventId)),
-    campusDecor: guard((body: CampusDecorAction) => sim.decor(body)),
-    campusNotebook: () => sim.notebook(),
+    campusUnlock: guard((body: CampusUnlock) => sim.unlock(body)),
+    campusReplay: guard((body: CampusReplay) => sim.replay(body)),
+    campusSite: guard((body: { building: CampusBuildingId }) => sim.site(body.building)),
+    campusAnswer: guard((body: CampusAnswer) => sim.answer(body)),
+    campusReset: guard((body: { building: CampusBuildingId }) => sim.reset(body.building)),
   };
 }
