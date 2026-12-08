@@ -1124,14 +1124,6 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'geometrie',
   },
   {
-    id: 'patron',
-    word: 'patron',
-    forms: ['patron', 'patrons'],
-    definition: 'La surface d’un solide mise à plat, que l’on peut découper puis plier.',
-    example: 'Le patron d’un cube est formé de 6 carrés.',
-    family: 'geometrie',
-  },
-  {
     id: 'translation',
     word: 'translation',
     forms: ['translation', 'translations'],
