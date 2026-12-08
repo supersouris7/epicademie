@@ -43,7 +43,7 @@ export const PREUVES = {
     'La Charte des Nations unies, signée en 1945 et codifiant les grands principes des relations internationales, reconnaît explicitement le "principe de l’égalité de droits des peuples et de leur droit à disposer d’eux-mêmes"',
   ),
   tiersPopulation: onu('decolonisation')(
-    "750 millions de personnes — soit près du tiers de la population mondiale — vivaient dans des territoires qui n'étaient pas autonomes",
+    "En 1945, au moment où l'Organisation des Nations Unies était fondée, 750 millions de personnes — soit près du tiers de la population mondiale — vivaient dans des territoires qui n'étaient pas autonomes et qui dépendaient de puissances coloniales.",
   ),
   bandung: gf('la Conférence de Bandung en 1955 est la première conférence afro-asiatique'),
   tiersMonde: gf(
@@ -137,7 +137,7 @@ export const PREUVES = {
   rome: ue1945('En 1957, le traité de Rome établit la Communauté économique européenne (CEE)'),
   euratom: ue1945('la Communauté européenne de l’énergie atomique (Euratom)'),
   pac: ue1960(
-    'La première politique agricole commune confère aux pays de la CEE un contrôle conjoint de la production alimentaire.',
+    '30 juillet 1962 – Première politique agricole commune La première politique agricole commune confère aux pays de la CEE un contrôle conjoint de la production alimentaire.',
   ),
   neuf: ue1970(
     'Le Danemark, l’Irlande et le Royaume-Uni adhèrent aux Communautés européennes le 1er janvier 1973, portant le nombre de pays membres à 9.',
@@ -147,18 +147,19 @@ export const PREUVES = {
   ),
   suffrageDate: ue1970('Juin 1979 – Premières élections du Parlement européen au suffrage direct'),
   erasmus: ue1980(
-    'Le programme Erasmus est lancé pour soutenir financièrement les étudiants souhaitant étudier dans un autre pays européen.',
+    '13 juin 1987 – Lancement du programme Erasmus Le programme Erasmus est lancé pour soutenir financièrement les étudiants souhaitant étudier dans un autre pays européen.',
   ),
   maastricht: ue1990('7 février 1992 – Traité de Maastricht'),
   union: ue1990(
     'L’«Union européenne» est officiellement créée par le traité, qui entre en vigueur le 1er novembre 1993.',
   ),
   schengen: ue1990(
-    "Les voyageurs peuvent se déplacer dans l'ensemble de ces pays sans contrôle des passeports aux frontières.",
+    "26 mars 1995 – Mise en place de la libre circulation dans 7 pays L’accord de Schengen prend effet dans 7 pays: la Belgique, la France, l’Allemagne, le Luxembourg, les Pays-Bas, le Portugal et l’Espagne. Les voyageurs peuvent se déplacer dans l'ensemble de ces pays sans contrôle des passeports aux frontières.",
   ),
   euro: ue1990('1er janvier 1999 – Naissance de l’euro'),
   billets: ue2000('1er janvier 2002 – Lancement des billets et pièces en euros dans 12 pays'),
   elargissement2004: ue2000('mettant fin à la division de l’Europe après la Seconde Guerre mondiale'),
+  dixPays: ue2000('Chypre et Malte adhèrent à l’UE aux côtés de 8 pays d’Europe centrale et orientale'),
   brexit: ue2010('Le Royaume-Uni quitte l’UE le 31 janvier 2020.'),
 
   vingtSept: vp('elargissement-ue')(
