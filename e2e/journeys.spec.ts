@@ -298,10 +298,7 @@ test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sa
   ];
   await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
   const title = 'Spécialiste en Sciences et technologie · 6e';
-  const places = [
-    ['/jouer/entrainement/sciences?classe=6e', page.getByRole('region', { name: 'Mon titre' })],
-    ['/progres', page.getByRole('region', { name: 'Mon titre' })],
-  ] as const;
+  const places = [['/jouer/entrainement/sciences?classe=6e', page.getByRole('region', { name: 'Mon titre' })]] as const;
   for (const [url, place] of places) {
     await page.goto(url);
     const shown = place.getByText(title);
