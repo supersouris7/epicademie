@@ -180,8 +180,8 @@ const ajouterMinutes = (de: number, min: number) => {
 const retirerMinutes = (de: number, min: number) => {
   const apres = de % 60;
   return apres > 0 && min > apres
-    ? `Retire les ${min} min : ${apres} min jusqu’à ${Math.floor(de / 60)} h, puis ${min - apres} min.`
-    : `Retire les ${min} min à ${heure(de)}.`;
+    ? `Enlève les ${min} min : ${apres} min jusqu’à ${Math.floor(de / 60)} h, puis ${min - apres} min.`
+    : `Enlève les ${min} min à ${heure(de)}.`;
 };
 
 /** Variantes acceptées pour un horaire écrit au clavier (la première est la référence). */
