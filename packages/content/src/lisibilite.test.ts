@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'p4-vitesse',
+  'p4-interactions',
+  'p4-forces',
+  'p4-mouvement-force',
   'p4-atomes-molecules',
   'p4-formules-chimiques',
   'p4-transformation-chimique',
@@ -117,6 +121,14 @@ const REPRISES = [
   'm6-produit-decimaux',
   'm6-ordre-grandeur',
   'm6-problemes-multiplication',
+  'm6-aire-rectangle',
+  'm6-conversions-aire',
+  'm6-aire-quadrillage',
+  'm6-volume-cubes',
+  'm6-comparer-volumes',
+  'm6-convertir-durees',
+  'm6-horaires',
+  'm6-problemes-durees',
   'm6-nombre-decimal',
   'm6-arrondi-quotient',
   'm6-fraction-droite',
@@ -546,6 +558,9 @@ const REPRISES = [
   'h4-negoces-traites',
   'h4-europe-lumieres',
   'h4-revolution-empire',
+  'h4-voter-1815-1870',
+  'h4-troisieme-republique',
+  'h4-conditions-feminines',
   // lot rp-ge-5e-04
   'g5-cartes',
   'g5-foyers-population',
