@@ -168,7 +168,7 @@ const airesUrbaines: Notion = {
       choix: ['périurbains', 'polaires', 'maritimes'],
       bulles: [
         'Pense à une grande ville : son centre, puis tout ce qui l’entoure.',
-        'N’oublie pas les espaces autour de la ville, au-delà du centre.',
+        'Pense aussi aux espaces autour de la ville, au-delà du centre.',
       ],
       quote: P_DIVERSITE,
       explain: 'L’urbanisation ne concerne pas que le centre : elle gagne plusieurs types d’espaces.',
