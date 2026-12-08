@@ -146,15 +146,15 @@ de l'écran sur l'appareil lui-même ne permettait pas d'envoyer la partie sur l
 - **Appairage** : l'hôte (session famille, socket `{ tv: true }`) saisit le code (`tv:pair`) après avoir ouvert sa salle.
   Le code est consommé, la télé reçoit un **jeton d'affichage** (32 octets aléatoires) **lié à la salle**, et le libellé de
   l'hôte (nom d'un profil, filtré par schéma) qu'elle affiche en en-tête du salon (« Partie de la famille … ») pour repérer un
-  appairage non voulu. Jusqu'à 5 télés par salle (la plus ancienne est déliée au-delà).
+  appairage non voulu. Jusqu'à 5 télés par salle : au-delà, la plus ancienne est déliée et sa connexion fermée (elle ne reçoit plus la vue). « Je joue aussi » est refusé en pleine question.
 - **Droits** : la télé n'est **qu'un afficheur**. La passerelle ne lui branche **aucune commande d'hôte** (ouvrir, régler,
   lancer, retirer, pause, fermer, appairer) : ces messages sont ignorés. Seul `tv:unlink` lui est ouvert (« Déconnecter cet
   écran » : son jeton est supprimé, elle repart d'un nouveau code) et il ne touche qu'elle-même. Elle reçoit la même vue que
   l'écran hôte (`quiz:host`) : la bonne réponse n'est révélée qu'avec la révélation, comme avant. Créer une salle ou appairer
   exige une session famille authentifiée ; ni `/tv` ni `/rejoindre` ne permettent de créer ou de commander une partie.
-- **Limites des essais** : les codes faux sont comptés **par famille** (10 par 10 minutes, comme les codes de salle), puis
+- **Limites des essais** : les codes faux sont comptés **par famille et par adresse** (10 par 10 minutes, comme les codes de salle ; plusieurs comptes depuis une même adresse partagent le plafond), puis
   refus même pour le bon code. Une télé déjà appairée n'a plus de code : elle ne peut pas être appairée de nouveau tant que sa
-  salle existe. Au plus 5 codes en attente par adresse, 1 000 au total.
+  salle existe. Au plus 8 codes en attente et 8 télés connectées par adresse, 1 000 au total.
 - **Durée de vie** : le jeton disparaît avec la salle (fermeture, expiration : mêmes durées qu'avant) ; la télé est alors
   déconnectée et repart d'un code. Rechargement de la télé : le jeton, gardé en `sessionStorage`, la reconnecte à la même
   salle ; un jeton inconnu est refusé (nouveau code). Rien n'est écrit en base ni journalisé (ni code, ni jeton, ni libellé).

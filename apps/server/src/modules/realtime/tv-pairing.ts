@@ -22,7 +22,7 @@ export type ClaimResult =
 
 /** Codes en attente : au total, et par adresse. */
 const MAX_PENDING = 1_000;
-const MAX_PENDING_PER_KEY = 5;
+const MAX_PENDING_PER_KEY = 8;
 /** Télés liées à une même salle : la plus ancienne est déliée au-delà. */
 const MAX_SCREENS_PER_ROOM = 5;
 const TOKEN_BYTES = 32;
@@ -76,27 +76,29 @@ export function createPairing(deps: PairingDeps) {
     forget: dropDisplay,
 
     /** Code saisi par une famille : valable, non expiré, à usage unique. Les essais faux sont comptés par famille. */
-    claim(familyId: string, raw: string): ClaimResult {
+    claim(familyId: string, raw: string, ip: string): ClaimResult {
       purge();
-      const key = `pair:${familyId}`;
-      if (attempts.blocked(key)) return { ok: false, reason: 'tooManyAttempts' };
+      // Essais comptés par famille ET par adresse : plusieurs comptes depuis une même adresse partagent le même plafond.
+      const keys = [`pair:${familyId}`, `pair-ip:${ip}`];
+      if (keys.some((key) => attempts.blocked(key))) return { ok: false, reason: 'tooManyAttempts' };
       const code = cleanTvCode(raw);
       const found = code.length === TV_CODE_LENGTH ? pending.get(code) : undefined;
       if (!found) {
-        attempts.fail(key);
+        for (const key of keys) attempts.fail(key);
         return { ok: false, reason: 'invalid' };
       }
       pending.delete(code);
       return { ok: true, displayId: found.displayId };
     },
 
-    /** Lie une télé à une salle : jeton d'affichage imprévisible. Les plus anciens sont déliés au-delà de la limite. */
-    bind(room: string, label: string): string {
+    /** Lie une télé à une salle : jeton d'affichage imprévisible. Les plus anciens sont déliés (`evicted`) au-delà de la limite. */
+    bind(room: string, label: string): { token: string; evicted: string[] } {
       const token = newToken();
       bindings.set(token, { room, label });
       const mine = [...bindings.entries()].filter(([, b]) => b.room === room);
-      for (const [old] of mine.slice(0, Math.max(0, mine.length - MAX_SCREENS_PER_ROOM))) bindings.delete(old);
-      return token;
+      const evicted = mine.slice(0, Math.max(0, mine.length - MAX_SCREENS_PER_ROOM)).map(([old]) => old);
+      for (const old of evicted) bindings.delete(old);
+      return { token, evicted };
     },
 
     /** Salle d'un jeton d'affichage, s'il est encore lié. */

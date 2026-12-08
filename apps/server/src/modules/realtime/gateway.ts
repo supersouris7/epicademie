@@ -410,7 +410,7 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
         .find((v) => v !== null);
       if (current) socket.emit('arena', current);
       bindQuizHost(socket, binder(socket, deps), game, familyId, {
-        pair: (code, label) => tv.pair(familyId, code, label),
+        pair: (code, label) => tv.pair(familyId, code, label, socket),
         plays: (id) => tv.plays(id),
         announce: tv.announce,
       });

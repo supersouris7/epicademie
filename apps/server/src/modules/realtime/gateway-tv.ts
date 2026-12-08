@@ -20,6 +20,8 @@ export const fullRoom = (familyId: string) => `full:${familyId}`;
 /** Télés appairées à une salle : elles reçoivent la vue de l'écran, rien d'autre. */
 export const screenRoom = (code: string) => `screen:${code}`;
 
+/** Télés simultanées par adresse (plusieurs télés d'un même foyer, pas davantage). */
+const MAX_DISPLAYS_PER_IP = 8;
 /** Marge avant l'expiration d'un code : la télé en affiche un nouveau un peu avant. */
 const RENEW_MARGIN_MS = 5_000;
 
@@ -36,6 +38,10 @@ export interface GatewayTvDeps {
  * Une télé ne peut rien commander : aucune commande d'hôte ne lui est branchée, seul `tv:unlink` (elle-même) l'est.
  */
 export function createGatewayTv({ io, deps, pairing, rooms, game }: GatewayTvDeps) {
+  /** Télés connectées par adresse : plafond contre l'accumulation de connexions publiques. */
+  const perIp = new Map<string, number>();
+  const ipKey = (socket: PlayerSocket) =>
+    rateKey(clientIp(socket.handshake.address, socket.handshake.headers['x-forwarded-for'], deps.trustProxy));
   /** Renouvellement du code affiché par chaque télé en attente. */
   const codeTimers = new Map<string, NodeJS.Timeout>();
 
@@ -57,10 +63,7 @@ export function createGatewayTv({ io, deps, pairing, rooms, game }: GatewayTvDep
 
   /** Télé en attente : un code, renouvelé avant son expiration. */
   const showCode = (socket: PlayerSocket) => {
-    const key = rateKey(
-      clientIp(socket.handshake.address, socket.handshake.headers['x-forwarded-for'], deps.trustProxy),
-    );
-    const issued = pairing.issue(socket.id, key);
+    const issued = pairing.issue(socket.id, ipKey(socket));
     if (issued) socket.emit('tv:code', issued);
     else socket.emit('quiz:refused', REALTIME_REFUSALS.displayBusy);
     codeTimers.set(
@@ -86,7 +89,7 @@ export function createGatewayTv({ io, deps, pairing, rooms, game }: GatewayTvDep
     announce,
 
     /** Hôte authentifié : lie la télé qui affiche ce code à sa salle. */
-    pair(familyId: string, rawCode: string, label: string): void {
+    pair(familyId: string, rawCode: string, label: string, host: PlayerSocket): void {
       const refuse = (message: string): void => {
         io.to(tvRoom(familyId)).emit('quiz:refused', message);
       };
@@ -95,7 +98,7 @@ export function createGatewayTv({ io, deps, pairing, rooms, game }: GatewayTvDep
         refuse('Ouvre d’abord le Quiz TV, puis saisis le code de la télé.');
         return;
       }
-      const claim = pairing.claim(familyId, rawCode);
+      const claim = pairing.claim(familyId, rawCode, ipKey(host));
       if (!claim.ok) {
         refuse(
           claim.reason === 'tooManyAttempts'
@@ -110,7 +113,13 @@ export function createGatewayTv({ io, deps, pairing, rooms, game }: GatewayTvDep
         refuse('Cette télé ne répond plus : un nouveau code va s’afficher.');
         return;
       }
-      attach(display, room.code, pairing.bind(room.code, label), label);
+      const { token, evicted } = pairing.bind(room.code, label);
+      // Une télé déliée (au-delà de 5) ne reçoit plus la vue : sa socket est fermée, elle repart d'un nouveau code.
+      for (const id of io.sockets.adapter.rooms.get(screenRoom(room.code)) ?? []) {
+        const old = io.sockets.sockets.get(id);
+        if (old?.data.display?.token && evicted.includes(old.data.display.token)) old.disconnect(true);
+      }
+      attach(display, room.code, token, label);
     },
 
     /** L'hôte joue aussi : possible seulement avec une télé appairée ; sa télécommande ne reçoit plus la question. */
@@ -121,11 +130,26 @@ export function createGatewayTv({ io, deps, pairing, rooms, game }: GatewayTvDep
         io.to(tvRoom(familyId)).emit('quiz:refused', 'Pour jouer aussi, affiche d’abord la partie sur une télé.');
         return;
       }
+      if (game.viewOf(room.code)?.phase === 'question') {
+        io.to(tvRoom(familyId)).emit('quiz:refused', 'Tu pourras jouer aussi entre deux questions.');
+        return;
+      }
       pairing.markHostPlays(room.code);
     },
 
     /** Connexion d'une télé : sans jeton, en attente d'un code ; avec un jeton, liée à sa salle si elle existe encore. */
     admit(socket: PlayerSocket, token: string | undefined, next: (err?: Error) => void): void {
+      const key = ipKey(socket);
+      if ((perIp.get(key) ?? 0) >= MAX_DISPLAYS_PER_IP) {
+        next(new Error(REALTIME_REFUSALS.displayBusy));
+        return;
+      }
+      perIp.set(key, (perIp.get(key) ?? 0) + 1);
+      socket.on('disconnect', () => {
+        const left = (perIp.get(key) ?? 1) - 1;
+        if (left <= 0) perIp.delete(key);
+        else perIp.set(key, left);
+      });
       if (token === undefined) {
         socket.data.display = { room: null, label: '', token: null };
         next();

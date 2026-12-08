@@ -61,7 +61,9 @@ async function waitingTv() {
   return { tv, seen, code };
 }
 async function remote() {
-  const host = open({ tv: true }, { cookie: t.family().cookie });
+  // Adresse propre à chaque test : les essais faux sont comptés par adresse, et le compteur survit d'un test à l'autre.
+  const ip = `203.0.113.${Math.floor(Math.random() * 250) + 1}`;
+  const host = open({ tv: true }, { cookie: t.family().cookie, 'x-forwarded-for': ip });
   const seen = record(host);
   await once(host, 'connect');
   host.emit('quiz:open');
@@ -255,6 +257,89 @@ describe('appairage d’une télé', () => {
       expect(JSON.stringify(seen.events)).not.toMatch(/skillId|"seed"/);
     }
   }, 30_000);
+
+  it('plafond de télés simultanées par adresse', async () => {
+    const from = { 'x-forwarded-for': '198.51.100.9' };
+    for (let i = 0; i < 8; i++) {
+      const tv = open({ display: {} }, from);
+      await once(tv, 'tv:code');
+    }
+    expect(await refusal(open({ display: {} }, from))).toBe(REALTIME_REFUSALS.displayBusy);
+    // Une autre adresse n'est pas touchée.
+    await once(open({ display: {} }, { 'x-forwarded-for': '198.51.100.10' }), 'tv:code');
+  });
+
+  it('au-delà de 5 télés, la plus ancienne est déconnectée et ne reçoit plus la vue', async () => {
+    const { host, room } = await remote();
+    const screens: { tv: Socket; seen: ReturnType<typeof record> }[] = [];
+    for (let i = 0; i < 6; i++) {
+      const tv = open({ display: {} }, { 'x-forwarded-for': `198.51.100.${20 + i}` });
+      const seen = record(tv);
+      const { code } = await once<{ code: string }>(tv, 'tv:code');
+      host.emit('tv:pair', { code });
+      await once(tv, 'tv:paired');
+      screens.push({ tv, seen });
+    }
+    await settle();
+    expect(screens[0]?.tv.connected).toBe(false);
+    expect(screens.slice(1).every((s) => s.tv.connected)).toBe(true);
+    const before = screens[0]?.seen.count('quiz:host') ?? 0;
+    host.emit('quiz:configure', { questions: 5 });
+    await settle();
+    expect(screens[0]?.seen.count('quiz:host')).toBe(before);
+    expect(screens[5]?.seen.host()?.config.questions).toBe(5);
+    expect(room).toBeTruthy();
+  });
+
+  it('essais faux depuis une même adresse par des comptes différents : bloqués ensemble', async () => {
+    const { tv, seen, code } = await waitingTv();
+    const a = open({ tv: true }, { cookie: t.family().cookie, 'x-forwarded-for': '198.51.100.50' });
+    await once(a, 'connect');
+    a.emit('quiz:open');
+    for (let i = 0; i < 10; i++) a.emit('tv:pair', { code: 'AAAA' });
+    await settle(300);
+    const b = open({ tv: true }, { cookie: t.family().cookie, 'x-forwarded-for': '198.51.100.50' });
+    const bSeen = record(b);
+    await once(b, 'connect');
+    b.emit('quiz:open');
+    await settle();
+    b.emit('tv:pair', { code });
+    await settle();
+    expect(bSeen.last('quiz:refused')).toBe(REALTIME_REFUSALS.tooManyAttempts);
+    expect(seen.count('tv:paired')).toBe(0);
+    expect(tv.connected).toBe(true);
+  });
+
+  it('libellé de l’hôte borné : trop long ou avec balises, l’appairage est ignoré', async () => {
+    const { tv, seen, code } = await waitingTv();
+    const { host } = await remote();
+    host.emit('tv:pair', { code, label: 'x'.repeat(25) });
+    host.emit('tv:pair', { code, label: '<img src=x onerror=alert(1)>' });
+    await settle();
+    expect(seen.count('tv:paired')).toBe(0);
+    const paired = once<{ label: string }>(tv, 'tv:paired');
+    host.emit('tv:pair', { code, label: 'Léa-Rose' });
+    expect(await paired).toMatchObject({ label: 'Léa-Rose' });
+  });
+
+  it('« Je joue aussi » refusé en pleine question', async () => {
+    const { tv, code } = await waitingTv();
+    const { host, seen, room } = await remote();
+    host.emit('tv:pair', { code });
+    await once(tv, 'tv:paired');
+    for (const pseudo of ['Zoé', 'Léo']) {
+      const g = open({ guest: { code: room } });
+      await once(g, 'quiz:joined');
+      g.emit('quiz:setup', { pseudo, grade: '5e' });
+    }
+    await settle();
+    host.emit('quiz:start');
+    await settle(4500);
+    expect(seen.host()?.phase).toBe('question');
+    host.emit('quiz:plays');
+    await settle();
+    expect(seen.last('quiz:refused')).toMatch(/entre deux questions/);
+  }, 15_000);
 
   it('télécommande coupée en pleine partie : la partie se met en pause', async () => {
     const { tv, seen, code } = await waitingTv();
