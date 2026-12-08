@@ -3,6 +3,8 @@ import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
 import { validateVariants } from '../validate.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { SENS_MAX_LENGTH } from '../sens.ts';
 import { NOTIONS, SKILLS } from './dynamiques-territoriales.ts';
 import { GEOGRAPHIE_CHAPTERS } from './index.ts';
 import { PROGRAMME_C4 } from './kit.ts';
@@ -73,6 +75,30 @@ describe('géographie 3e — Dynamiques territoriales de la France', () => {
       for (const f of n.faits) expect(f.wrong.length, n.id).toBeGreaterThanOrEqual(3);
       for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
       for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('ne déclenche aucun indice du détecteur et donne un sens sourcé à chaque notion', () => {
+    for (const skill of SKILLS) {
+      const report = analyzeSkill(skill, { id: 'g3-dynamiques-territoriales', subject: 'geographie', grade: '3e' });
+      expect(report.counts, skill.id).toEqual({});
+      expect(skill.version, skill.id).toBe(2);
+      expect(skill.sens?.length, skill.id).toBeGreaterThan(0);
+      for (const s of skill.sens ?? []) {
+        expect(s.text.length, skill.id).toBeLessThanOrEqual(SENS_MAX_LENGTH);
+        expect(getSource(s.source), skill.id).toBeDefined();
+        expect(skill.lesson.sources, skill.id).toContain(s.source);
+        expect(s.citation.length, skill.id).toBeGreaterThan(15);
+      }
+    }
+  });
+
+  it('demande aussi une réponse écrite sur chaque texte, sans la souffler dans l’énoncé', () => {
+    for (const n of NOTIONS) {
+      for (const d of n.docs) expect(d.ecrire?.length, d.title).toBeGreaterThan(0);
+      for (const l of [...n.libres, ...n.docs.flatMap((d) => d.ecrire ?? [])]) {
+        for (const a of l.accepted) expect(l.q.toLowerCase(), l.q).not.toContain(a.toLowerCase());
+      }
     }
   });
 });

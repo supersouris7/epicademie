@@ -38,6 +38,7 @@ const MONTAGNE = 'geoconfluences-montagne';
 const MULTI = 'geoconfluences-multifonctionnalite';
 const AGRITOURISME = 'geoconfluences-agritourisme';
 const PRESENTIELLE = 'geoconfluences-economie-presentielle';
+const AIRES_2020 = 'insee-aires-attraction-2020';
 
 // Programme du cycle 4, géographie, classe de 3e, thème 1.
 const P_DIVERSITE =
@@ -53,6 +54,7 @@ const P_ATOUTS =
 // INSEE.
 const I_AIRE =
   'Une aire est un ensemble de communes, d’un seul tenant et sans enclave, constitué d’un pôle de population et d’emploi, et d’une couronne qui regroupe les communes dont au moins 15 % des actifs occupés travaillent dans le pôle';
+const I_NEUF = 'les 699 aires d’attraction des villes regroupent plus de neuf personnes sur dix';
 const I_COMMUNE_CENTRE = 'La commune la plus peuplée du pôle est appelée commune-centre';
 const I_REMPLACE =
   'Le zonage en aires d’attraction des villes (AAV) 2020 se substitue au zonage en aires urbaines (ZAU) de 2010';
@@ -91,7 +93,9 @@ const G_RECONVERSION =
 const G_FRICHE = 'Les friches sont des terrains qui ont perdu leur fonction, leur vocation';
 const G_TECHNOPOLE =
   'réunit, sur un site le plus souvent périurbain ou suburbain, des activités qui ont en commun de recourir à des technologies innovantes';
-const G_COMPETITIVITE = 'un réseau d’entreprises, d’unités de recherche et de formation, et d’organismes publics';
+const G_COMPETITIVITE =
+  'un réseau d’entreprises, d’unités de recherche et de formation, et d’organismes publics, associés à une échelle plus ou moins vaste qui peut aller jusqu’à celle de la région voire de plusieurs régions, et labellisé par l’État';
+const G_55 = 'il ne reste plus en 2020 que 55 pôles de compétitivité en France dont un à la Réunion';
 const G_AMONT =
   'En amont, on trouve principalement des services (banque, assurance, mécanique, soins vétérinaires…) mais aussi des industries (engrais, produits phytosanitaires) et d’autres productions agricoles transformés (granulés pour le bétail, semences…)';
 const G_AVAL =
@@ -126,10 +130,21 @@ const airesUrbaines: Notion = {
   classe: CLASSE,
   id: 'g3-aires-urbaines',
   title: 'Les aires urbaines, géographie d’une France mondialisée',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En France, plus de neuf personnes sur dix vivent dans l’aire d’attraction d’une ville (étude de 2020).',
+      source: AIRES_2020,
+      citation: I_NEUF,
+    },
+  ],
   hint: 'Pense à la ville qui attire, à ce qui l’entoure et aux déplacements entre les deux.',
   memo: [
-    'Une **aire urbaine** réunit un **pôle** (ville et banlieue, riches en emplois) et sa **couronne**, d’où des habitants viennent travailler. Depuis 2020, l’INSEE parle d’**aire d’attraction** des villes.',
-    'La **périurbanisation** et les **mobilités pendulaires** étendent ces aires ; la **métropolisation** y concentre habitants, activités et richesses. Au brevet, distingue toujours centre, banlieue et couronne.',
+    'Une **aire urbaine** réunit un **pôle**, riche en emplois, et sa **couronne** (depuis 2020 : **aire d’attraction**).',
+    'La **périurbanisation** l’étend, les **mobilités pendulaires** la relient, la **métropolisation** concentre les richesses.',
+    'Au brevet, distingue la ville-centre, la banlieue et la couronne.',
   ],
   faits: [
     {
@@ -138,8 +153,8 @@ const airesUrbaines: Notion = {
       wrong: [
         { label: 'uniquement les centres des villes', why: 'L’urbanisation touche aussi les périphéries des villes.' },
         {
-          label: 'des espaces polaires et désertiques',
-          why: 'Ces milieux ne sont pas ceux que l’urbanisation des villes décrit ici.',
+          label: 'uniquement des banlieues',
+          why: 'La banlieue n’est qu’une partie : le centre et les communes plus lointaines comptent aussi.',
         },
         {
           label: 'uniquement des espaces agricoles éloignés de toute ville',
@@ -152,6 +167,10 @@ const airesUrbaines: Notion = {
         ['périurbains', 'periurbains'],
       ],
       choix: ['périurbains', 'polaires', 'maritimes'],
+      bulles: [
+        'Pense à une grande ville : son centre, puis tout ce qui l’entoure.',
+        'Écarte les réponses qui ne citent qu’une partie, ou aucun espace de la ville.',
+      ],
       quote: P_DIVERSITE,
       explain: 'L’urbanisation ne concerne pas que le centre : elle gagne plusieurs types d’espaces.',
     },
@@ -174,6 +193,10 @@ const airesUrbaines: Notion = {
       ],
       gap: ['Depuis 2020, les aires urbaines sont remplacées par les aires d’', ' des villes.', ['attraction']],
       choix: ['attraction', 'habitation', 'administration'],
+      bulles: [
+        'Repère la date : l’INSEE, qui compte la population, a changé de découpage en 2020.',
+        'Cherche un nom qui montre qu’une ville attire les gens des communes voisines.',
+      ],
       quote: I_REMPLACE,
       explain: 'Le programme dit « aires urbaines » ; l’INSEE utilise depuis 2020 les aires d’attraction des villes.',
       src: AIRE_ATTRACTION,
@@ -201,6 +224,10 @@ const airesUrbaines: Notion = {
         ['couronne'],
       ],
       choix: ['couronne', 'frontière', 'montagne'],
+      bulles: [
+        'Imagine une ville où beaucoup de gens viennent travailler.',
+        'Distingue deux parties : le cœur qui offre des emplois, et les communes tout autour.',
+      ],
       quote: I_AIRE,
       explain: 'Le pôle offre des habitants et des emplois ; la couronne regroupe les communes qui dépendent de lui.',
       src: AIRE_ATTRACTION,
@@ -213,7 +240,15 @@ const airesUrbaines: Notion = {
         { label: 'au moins 90 %', why: 'Le seuil est bien plus bas : une partie des actifs suffit.' },
         { label: 'au moins 1 %', why: 'Un seuil aussi bas rattacherait presque toutes les communes.' },
       ],
-      gap: ['La couronne regroupe les communes dont au moins ', ' % des actifs travaillent dans le pôle.', ['15']],
+      gap: [
+        'Depuis 2020, la couronne regroupe les communes dont au moins ',
+        ' % des actifs travaillent dans le pôle.',
+        ['15', 'quinze'],
+      ],
+      bulles: [
+        'Repère l’année du découpage : 2020, et non l’ancien, de 2010.',
+        'Compare les deux seuils : 40 % autrefois, un seuil bien plus bas aujourd’hui.',
+      ],
       quote: I_AIRE,
       explain:
         'Le critère de 2020 est de 15 % des actifs occupés ; il était de 40 % avec les anciennes aires urbaines.',
@@ -229,6 +264,10 @@ const airesUrbaines: Notion = {
       ],
       gap: ['La commune la plus peuplée du pôle est la commune-', '.', ['centre']],
       choix: ['centre', 'couronne', 'frontière'],
+      bulles: [
+        'Regarde les mots clés : « la plus peuplée » et « du pôle ».',
+        'Cherche un nom qui dit que cette commune est au milieu.',
+      ],
       quote: I_COMMUNE_CENTRE,
       explain: 'Le pôle est dirigé par sa commune la plus peuplée : la commune-centre.',
       src: AIRE_ATTRACTION,
@@ -246,6 +285,10 @@ const airesUrbaines: Notion = {
       ],
       gap: ['Les trajets quotidiens domicile-travail sont des mobilités ', '.', ['pendulaires']],
       choix: ['pendulaires', 'touristiques', 'définitives'],
+      bulles: [
+        'Imagine un parent qui part le matin et rentre le soir.',
+        'Pense au balancier d’une horloge, appelé pendule : il va et revient sans cesse.',
+      ],
       quote: G_PENDULAIRE,
       explain: 'Comme un pendule, le navetteur fait l’aller-retour chaque jour : ces trajets relient couronne et pôle.',
       src: PENDULAIRE,
@@ -266,6 +309,10 @@ const airesUrbaines: Notion = {
       ],
       gap: ['La ', ' étend les surfaces artificialisées autour des agglomérations.', ['périurbanisation']],
       choix: ['périurbanisation', 'métropolisation', 'désindustrialisation'],
+      bulles: [
+        'Imagine des champs remplacés par des maisons et des routes au bord d’une ville.',
+        'Retiens que « péri » veut dire autour. Cherche le mot qui commence ainsi.',
+      ],
       quote: G_PERIURB,
       explain: 'Maisons, routes et parkings gagnent les périphéries : c’est la périurbanisation.',
       src: PERIURB,
@@ -293,6 +340,10 @@ const airesUrbaines: Notion = {
         ['automobile', 'auto'],
       ],
       choix: ['automobile', 'avion', 'agriculture'],
+      bulles: [
+        'Imagine une famille qui habite une maison avec jardin, loin de son travail.',
+        'Demande-toi comment elle fait le trajet chaque jour, et pourquoi ce logement lui plaît.',
+      ],
       quote: G_AUTO,
       explain: 'La voiture permet de parcourir chaque jour la distance entre un pavillon éloigné et l’emploi.',
       src: PERIURB,
@@ -307,6 +358,10 @@ const airesUrbaines: Notion = {
       ],
       gap: ['La ', ' concentre populations et richesses dans les plus grandes villes.', ['métropolisation']],
       choix: ['métropolisation', 'reconversion', 'déprise'],
+      bulles: [
+        'Repère l’idée de concentration : tout se regroupe dans les plus grandes villes.',
+        'Cherche un mot construit sur « métropole », qui désigne une très grande ville influente.',
+      ],
       quote: G_METROPOLISATION,
       explain: 'Dans une France mondialisée, les métropoles attirent habitants, emplois et richesses.',
       src: METROPOLISATION,
@@ -334,10 +389,16 @@ const airesUrbaines: Notion = {
         'l’unité urbaine',
         'agglomération',
         'agglomeration',
+        'une agglomération',
+        'l’agglomération',
       ],
       traps: [
         { text: 'aire urbaine', why: 'L’aire urbaine ajoutait la couronne, définie par les trajets domicile-travail.' },
         { text: 'couronne', why: 'La couronne regroupe les communes autour du pôle.' },
+      ],
+      bulles: [
+        'Repère les deux critères : des constructions proches et au moins 2 000 habitants.',
+        'Distingue ce nom de l’aire urbaine, qui ajoutait des communes liées par le travail.',
       ],
       quote: I_UNITE,
       explain:
@@ -354,10 +415,16 @@ const airesUrbaines: Notion = {
         'periurbain',
         'espace periurbain',
         'couronne périurbaine',
+        'la couronne périurbaine',
+        'un espace périurbain',
       ],
       traps: [
         { text: 'banlieue', why: 'La banlieue fait partie de l’agglomération ; l’espace cherché est au-delà.' },
         { text: 'ville-centre', why: 'La ville-centre est au cœur de l’agglomération.' },
+      ],
+      bulles: [
+        'Imagine un trajet depuis le centre d’une ville jusqu’à la campagne.',
+        'Pense à la zone traversée après la banlieue. Retiens que « péri » veut dire autour.',
       ],
       quote: G_PERI_ESPACE,
       explain: 'L’étalement urbain et la périurbanisation créent cet espace entre la ville et la campagne.',
@@ -376,6 +443,10 @@ const airesUrbaines: Notion = {
       traps: [
         { text: 'banlieue', why: 'La banlieue entoure la commune principale : ce n’est pas elle.' },
         { text: 'couronne', why: 'La couronne regroupe les communes autour du pôle.' },
+      ],
+      bulles: [
+        'Repère les mots clés : « la plus peuplée » et « pôle ».',
+        'Cherche un nom en deux parties : la première désigne une ville ou une mairie, la seconde son milieu.',
       ],
       quote: I_COMMUNE_CENTRE,
       explain: 'La commune la plus peuplée du pôle est la commune-centre.',
@@ -405,6 +476,10 @@ const airesUrbaines: Notion = {
               why: 'Les parents travaillent à Valmer : le village est sous son influence.',
             },
           ],
+          bulles: [
+            'Relis les lignes 1 et 3 : où habite Lina, où travaillent ses parents ?',
+            'Distingue le pôle, qui offre les emplois, des communes autour qui y envoient des travailleurs.',
+          ],
           quote: I_AIRE,
           explain:
             'Un village dont des actifs travaillent dans le pôle, au-delà d’un certain seuil, appartient à sa couronne.',
@@ -420,6 +495,10 @@ const airesUrbaines: Notion = {
               why: 'Ils font un trajet de travail quotidien, pas un séjour de loisir.',
             },
           ],
+          bulles: [
+            'Relis la ligne 3 : les parents partent le matin et rentrent le soir.',
+            'Pense à un aller-retour répété chaque jour, comme le balancier d’une pendule.',
+          ],
           quote: G_PENDULAIRE,
           explain: 'Aller et retour chaque jour entre domicile et travail : c’est la définition.',
           src: PENDULAIRE,
@@ -434,9 +513,43 @@ const airesUrbaines: Notion = {
             },
             { label: 'la désindustrialisation', why: 'Le texte ne parle pas d’usines qui ferment.' },
           ],
+          bulles: [
+            'Relis la ligne 4 : des maisons remplacent des champs.',
+            'Demande-toi si la ville avance ou recule. Pense au mot qui commence par « péri ».',
+          ],
           quote: G_PERIURB,
           explain: 'De nouvelles surfaces sont artificialisées en périphérie de l’agglomération.',
           src: PERIURB,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Écris le nom de l’ensemble formé par Valmer et sa banlieue, qui concentre les emplois.',
+          accepted: [
+            'pôle',
+            'le pôle',
+            'un pôle',
+            'pole',
+            'pôle d’emploi',
+            'le pôle d’emploi',
+            'pôle urbain',
+            'le pôle urbain',
+            'agglomération',
+            'l’agglomération',
+            'unité urbaine',
+            'l’unité urbaine',
+          ],
+          traps: [
+            { text: 'couronne', why: 'La couronne regroupe les communes autour, comme les villages.' },
+            { text: 'périurbain', why: 'Le périurbain est plus loin, au-delà de la ville et de sa banlieue.' },
+          ],
+          bulles: [
+            'Relis la ligne 2 : où se trouvent les emplois ?',
+            'Distingue ce cœur de l’aire des communes qui l’entourent.',
+          ],
+          quote: I_AIRE,
+          explain: 'Le cœur de l’aire concentre habitants et emplois.',
+          src: AIRE_ATTRACTION,
         },
       ],
     },
@@ -462,6 +575,10 @@ const airesUrbaines: Notion = {
               why: 'L’agglomération reste : la ville s’étend autour d’elle.',
             },
           ],
+          bulles: [
+            'Compare la ligne 1 et la ligne 2 : avant, des champs ; maintenant, des lotissements.',
+            'Retiens qu’un lotissement est un groupe de maisons. Observe où la ville s’étend.',
+          ],
           quote: G_PERIURB,
           explain: 'Des lotissements éloignés du centre montrent que les surfaces bâties s’étendent en périphérie.',
           src: PERIURB,
@@ -475,6 +592,10 @@ const airesUrbaines: Notion = {
               label: 'ils cultivent les champs autour de Brancy',
               why: 'Le texte dit qu’ils travaillent surtout à Brancy.',
             },
+          ],
+          bulles: [
+            'Relis la ligne 3 : que font ces habitants à Brancy ?',
+            'Cherche la réponse qui parle de leur emploi et de leurs trajets.',
           ],
           quote: I_AIRE,
           explain: 'Le travail dans le pôle est le critère qui relie une commune à une ville.',
@@ -490,9 +611,38 @@ const airesUrbaines: Notion = {
             },
             { label: 'le repeuplement des campagnes', why: 'Le centre de Brancy n’est pas une campagne.' },
           ],
+          bulles: [
+            'Relis la ligne 4 : des sièges d’entreprises et une université sont au centre.',
+            'Demande-toi si les activités se dispersent ou se regroupent dans la grande ville.',
+          ],
           quote: G_METROPOLISATION,
           explain: 'La métropolisation concentre les activités à forte valeur dans les grandes villes.',
           src: METROPOLISATION,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Écris le nom du processus qui sème des lotissements loin du centre de Brancy.',
+          accepted: [
+            'périurbanisation',
+            'la périurbanisation',
+            'periurbanisation',
+            'la periurbanisation',
+            'péri-urbanisation',
+            'étalement urbain',
+            'l’étalement urbain',
+          ],
+          traps: [
+            { text: 'métropolisation', why: 'Elle désigne la concentration dans les grandes villes.' },
+            { text: 'désindustrialisation', why: 'Elle désigne le recul de l’industrie.' },
+          ],
+          bulles: [
+            'Relis la ligne 2 : des maisons s’éloignent du centre le long des routes.',
+            'Pense à un mot qui commence par « péri », qui veut dire autour.',
+          ],
+          quote: G_PERIURB,
+          explain: 'La ville s’étend en périphérie.',
+          src: PERIURB,
         },
       ],
     },
@@ -518,6 +668,10 @@ const airesUrbaines: Notion = {
               why: 'Ils habitent les environs de Rochemont et vont seulement y travailler.',
             },
           ],
+          bulles: [
+            'Relis la ligne 2 : des habitants français travaillent dans le pays voisin.',
+            'Demande-toi si l’influence d’une ville s’arrête forcément à la frontière.',
+          ],
           quote: G_ETRANGER,
           explain: 'Dans une France mondialisée, les aires d’influence peuvent traverser les frontières.',
           src: ZONAGE,
@@ -528,6 +682,10 @@ const airesUrbaines: Notion = {
           wrong: [
             { label: 'isoler la région des échanges', why: 'L’aéroport et les trains relient au contraire la région.' },
             { label: 'se limiter à l’agriculture locale', why: 'Une métropole concentre des services de haut niveau.' },
+          ],
+          bulles: [
+            'Relis les lignes 3 et 4 : transports rapides et services importants.',
+            'Pense à deux rôles : diriger une région et la relier à d’autres lieux.',
           ],
           quote: G_METROPOLE,
           explain: 'Une métropole anime sa région et l’intègre au monde.',
@@ -543,8 +701,29 @@ const airesUrbaines: Notion = {
             },
             { label: 'd’une France sans villes', why: 'Le sujet porte justement sur les aires urbaines.' },
           ],
+          bulles: [
+            'Rappelle-toi le titre du programme sur les aires urbaines.',
+            'Observe les liens de Rochemont avec l’étranger, puis choisis le mot qui parle du monde.',
+          ],
           quote: P_MONDIALISEE,
           explain: 'Le programme associe les aires urbaines à la mondialisation de la France.',
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Écris le nom du processus qui concentre habitants et activités dans des villes comme Rochemont.',
+          accepted: ['métropolisation', 'la métropolisation', 'metropolisation', 'la metropolisation'],
+          traps: [
+            { text: 'périurbanisation', why: 'Elle étend la ville autour d’elle.' },
+            { text: 'reconversion', why: 'Elle change les activités d’un territoire.' },
+          ],
+          bulles: [
+            'Relis les lignes 3 et 4 : Rochemont est appelée une métropole.',
+            'Construis le nom du processus à partir de ce mot.',
+          ],
+          quote: G_METROPOLISATION,
+          explain: 'Les grandes villes concentrent les activités.',
+          src: METROPOLISATION,
         },
       ],
     },
@@ -557,10 +736,21 @@ const espacesProductifs: Notion = {
   classe: CLASSE,
   id: 'g3-espaces-productifs',
   title: 'Les espaces productifs et leurs évolutions',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En 2020, la France comptait 55 pôles de compétitivité, dont un à La Réunion.',
+      source: COMPETITIVITE,
+      citation: G_55,
+    },
+  ],
   hint: 'Demande-toi ce qu’on y produit (usines, champs, tourisme, bureaux) et ce qui change.',
   memo: [
-    'Un **espace productif** est un lieu organisé pour produire : industrie, agriculture, tourisme ou affaires. L’urbanisation et la **mondialisation** en redessinent la géographie.',
-    'La **désindustrialisation** fait reculer des activités ; la **reconversion** en développe d’autres, par exemple sur une **friche**. Les **technopôles** réunissent recherche et entreprises innovantes.',
+    'Un **espace productif** est organisé pour produire : industrie, agriculture, tourisme ou affaires.',
+    'La **désindustrialisation** fait reculer l’industrie ; la **reconversion** lance d’autres activités, parfois sur une **friche**.',
+    'La ville et la **mondialisation** changent leur carte ; les **technopôles** attirent la recherche.',
   ],
   faits: [
     {
@@ -582,6 +772,10 @@ const espacesProductifs: Notion = {
       ],
       gap: ['Un espace productif est lié à un ensemble d’activités ', ' fonctionnant en système.', ['productives']],
       choix: ['productives', 'résidentielles', 'scolaires'],
+      bulles: [
+        'Regarde le mot « productif » : il vient du verbe produire.',
+        'Pense à des usines, des champs ou des bureaux qui travaillent les uns avec les autres.',
+      ],
       quote: G_PRODUCTIF,
       explain: 'On regarde un territoire à travers ce qu’il produit et les liens entre ces activités.',
       src: PRODUCTIF,
@@ -591,11 +785,11 @@ const espacesProductifs: Notion = {
       a: 'industriels, agricoles, touristiques et d’affaires',
       wrong: [
         { label: 'uniquement des espaces agricoles', why: 'L’agriculture n’est qu’un des quatre types cités.' },
+        { label: 'uniquement des espaces industriels', why: 'L’industrie n’est qu’un des quatre types cités.' },
         {
-          label: 'uniquement des espaces désertiques et polaires',
-          why: 'Ce sont des milieux, pas des types d’espaces productifs.',
+          label: 'résidentiels, scolaires et sportifs',
+          why: 'Ces lieux ne se définissent pas par la production étudiée ici.',
         },
-        { label: 'des zones militaires et des frontières', why: 'Le programme ne les cite pas.' },
       ],
       gap: [
         'Les espaces productifs peuvent être à dominante industrielle, agricole, touristique ou d’',
@@ -603,6 +797,10 @@ const espacesProductifs: Notion = {
         ['affaires'],
       ],
       choix: ['affaires', 'habitation', 'enseignement'],
+      bulles: [
+        'Pense à quatre façons de produire ou de rendre service sur un territoire.',
+        'Compte : l’usine, la ferme, les vacances, puis les bureaux des entreprises.',
+      ],
       quote: P_MUTATIONS,
       explain: 'Le thème étudie les mutations de ces quatre grandes dominantes.',
     },
@@ -611,8 +809,8 @@ const espacesProductifs: Notion = {
       a: 'l’urbanisation et la mondialisation',
       wrong: [
         {
-          label: 'la glaciation et la sécheresse',
-          why: 'Le programme ne les cite pas comme moteurs de ces mutations.',
+          label: 'la déprise agricole et l’exode rural',
+          why: 'Ces mots parlent du recul des campagnes, pas des deux processus cités ici.',
         },
         {
           label: 'la colonisation et l’exode rural du XIXe siècle',
@@ -625,6 +823,10 @@ const espacesProductifs: Notion = {
       ],
       gap: ['Les espaces productifs sont redessinés par l’urbanisation et la ', '.', ['mondialisation']],
       choix: ['mondialisation', 'déprise', 'reconversion'],
+      bulles: [
+        'Pense à deux grands changements : les villes grandissent et les pays échangent davantage.',
+        'Cherche les deux mots qui les nomment, l’un tiré de « urbain », l’autre de « monde ».',
+      ],
       quote: P_MUTATIONS,
       explain: 'Villes et échanges mondiaux déplacent les activités et transforment les lieux de production.',
     },
@@ -638,6 +840,10 @@ const espacesProductifs: Notion = {
       ],
       gap: ['La désindustrialisation désigne le ', ' de l’activité industrielle ou de l’emploi industriel.', ['recul']],
       choix: ['recul', 'développement', 'transport'],
+      bulles: [
+        'Observe le mot : « dés », puis « industrie ».',
+        'Rappelle-toi que « dés » indique un recul, comme dans « désordre » ou « désarmer ».',
+      ],
       quote: G_DESINDUS,
       explain: 'L’industrie perd des emplois ou de la place dans l’économie.',
       src: DESINDUS,
@@ -650,14 +856,21 @@ const espacesProductifs: Notion = {
           label: 'la disparition de la concurrence entre pays',
           why: 'La concurrence s’est au contraire accrue avec l’ouverture.',
         },
-        { label: 'le retour des paysans vers la mer', why: 'Cette réponse n’a pas de lien avec l’industrie.' },
         {
-          label: 'l’arrêt de toute production dans le monde',
-          why: 'La production mondiale continue : ce sont les lieux et les emplois qui changent.',
+          label: 'la fermeture des frontières au commerce',
+          why: 'C’est l’inverse : les marchandises circulent davantage entre les pays.',
+        },
+        {
+          label: 'la hausse des surfaces cultivées',
+          why: 'Les champs n’expliquent pas la perte d’emplois dans les usines.',
         },
       ],
       gap: ['La désindustrialisation est une conséquence de l’ouverture des échanges ', '.', ['mondiaux']],
       choix: ['mondiaux', 'scolaires', 'religieux'],
+      bulles: [
+        'Imagine une usine française qui ferme, car le produit vient désormais d’un autre pays.',
+        'Cherche la réponse qui parle d’échanges entre les pays.',
+      ],
       quote: G_OUVERTURE,
       explain: 'La concurrence avec des pays aux salaires plus bas pèse sur certaines industries.',
       src: DESINDUS,
@@ -679,6 +892,10 @@ const espacesProductifs: Notion = {
         ['reconversion', 'conversion'],
       ],
       choix: ['reconversion', 'déprise', 'métropolisation'],
+      bulles: [
+        'Repère l’idée : un territoire change d’activités.',
+        'Pense à une ancienne ville minière qui accueille des bureaux. Retiens que « re » veut dire à nouveau.',
+      ],
       quote: G_RECONVERSION,
       explain: 'Un ancien bassin industriel peut se tourner vers de nouvelles activités.',
       src: RECONVERSION,
@@ -696,6 +913,10 @@ const espacesProductifs: Notion = {
       ],
       gap: ['Une friche est un terrain qui a perdu sa ', ' ou sa vocation.', ['fonction']],
       choix: ['fonction', 'frontière', 'altitude'],
+      bulles: [
+        'Imagine une usine fermée, aux vitres cassées, entourée d’herbes.',
+        'Demande-toi à quoi sert encore ce terrain.',
+      ],
       quote: G_FRICHE,
       explain: 'Une usine fermée peut laisser une friche, qu’on peut ensuite réaménager.',
       src: FRICHE,
@@ -716,6 +937,10 @@ const espacesProductifs: Notion = {
       ],
       gap: ['Un technopôle réunit des activités qui recourent à des technologies ', '.', ['innovantes']],
       choix: ['innovantes', 'anciennes', 'agricoles'],
+      bulles: [
+        'Observe le mot : « techno » rappelle la technologie.',
+        'Imagine des laboratoires et des entreprises nouvelles installés côte à côte.',
+      ],
       quote: G_TECHNOPOLE,
       explain: 'Universités, centres de recherche et entreprises y sont rapprochés, souvent en périphérie de ville.',
       src: TECHNOPOLE,
@@ -740,6 +965,10 @@ const espacesProductifs: Notion = {
         ['État'],
       ],
       choix: ['État', 'Europe', 'Océan'],
+      bulles: [
+        'Repère le mot « réseau » : plusieurs sortes d’acteurs travaillent ensemble.',
+        'Pense à ceux qui fabriquent, à ceux qui cherchent, à ceux qui forment et aux services publics.',
+      ],
       quote: G_COMPETITIVITE,
       explain: 'Ces acteurs se regroupent sur un domaine d’avenir.',
       src: COMPETITIVITE,
@@ -764,6 +993,10 @@ const espacesProductifs: Notion = {
         ['aval'],
       ],
       choix: ['aval', 'amont', 'pôle'],
+      bulles: [
+        'Imagine un fleuve : l’amont est avant, l’aval est après.',
+        'Place les champs au milieu. Cherche ce qui arrive au blé après la récolte.',
+      ],
       quote: G_AVAL,
       explain: 'La filière relie des fournisseurs, des agriculteurs, des transformateurs et des vendeurs.',
       src: AGRO,
@@ -781,6 +1014,10 @@ const espacesProductifs: Notion = {
       ],
       gap: ['Voyagistes, hébergements et restaurants répondent aux attentes du ', '.', ['touriste']],
       choix: ['touriste', 'navetteur', 'agriculteur'],
+      bulles: [
+        'Imagine tout ce dont une famille a besoin en vacances.',
+        'Pense au transport, au lit, au repas et aux visites.',
+      ],
       quote: G_TOURISTIQUE,
       explain: 'Transport, hébergement et restauration forment un véritable système productif.',
       src: INDUS_TOURISME,
@@ -808,7 +1045,11 @@ const espacesProductifs: Notion = {
     prompt: 'Remets dans l’ordre les étapes d’une filière agroalimentaire, de l’amont vers l’aval.',
     hint: 'Pense à ce qui doit exister avant de pouvoir récolter, puis après.',
     why: 'L’amont fournit l’agriculteur ; la production agricole est au centre ; l’aval transforme puis commercialise.',
-    fin: 'La première étape est',
+    fin: 'Retiens que la première étape est',
+    bulles: [
+      'Cherche d’abord ce qu’il faut à l’agriculteur avant de semer.',
+      'Range ensuite : semences et engrais, champs, transformation, puis vente.',
+    ],
     quote: G_AMONT,
     src: AGRO,
   },
@@ -820,9 +1061,12 @@ const espacesProductifs: Notion = {
         { text: 'friche', why: 'Une friche est un terrain qui a perdu sa fonction.' },
         { text: 'banlieue', why: 'La banlieue désigne des communes autour d’une ville-centre.' },
       ],
+      bulles: [
+        'Repère les indices : recherche, université et entreprises nouvelles au même endroit.',
+        'Pense à un mot qui commence comme « technologie ».',
+      ],
       quote: G_TECHNOPOLE,
-      explain:
-        'Sophia-Antipolis, près de Nice et Antibes, est un des premiers exemples en France. À ne pas confondre avec une technopole (sans accent), qui désigne une grande ville tournée vers l’innovation.',
+      explain: 'Recherche, université et entreprises innovantes y sont réunies.',
       src: TECHNOPOLE,
     },
     {
@@ -831,6 +1075,10 @@ const espacesProductifs: Notion = {
       traps: [
         { text: 'technopôle', why: 'Un technopôle réunit recherche et entreprises : il est actif.' },
         { text: 'reconversion', why: 'La reconversion est la transformation qui peut suivre l’abandon.' },
+      ],
+      bulles: [
+        'Imagine un terrain où plus personne ne travaille.',
+        'Cherche le nom de ce terrain abandonné, et non celui de sa future transformation.',
       ],
       quote: G_FRICHE,
       explain: 'La friche attend souvent un nouvel usage.',
@@ -843,6 +1091,10 @@ const espacesProductifs: Notion = {
         { text: 'reconversion', why: 'La reconversion développe de nouvelles activités après un recul.' },
         { text: 'industrialisation', why: 'L’industrialisation est le développement de l’industrie, l’inverse.' },
       ],
+      bulles: [
+        'Repère les mots « recul » et « industriel ».',
+        'Construis un mot avec « dés », qui indique un recul, devant le nom de l’activité.',
+      ],
       quote: G_DESINDUS,
       explain: 'Le préfixe « dés » signale que l’industrie recule.',
       src: DESINDUS,
@@ -852,7 +1104,7 @@ const espacesProductifs: Notion = {
     {
       title: 'Le bassin de Ferrange',
       lines: [
-        'À Ferrange, ville fictive, les hauts-fourneaux ont fermé il y a plusieurs décennies.',
+        'À Ferrange, ville fictive, les hauts-fourneaux ont fermé il y a des dizaines d’années.',
         'De vastes bâtiments sont restés vides pendant des années.',
         'Aujourd’hui, une école d’ingénieurs et des entreprises du numérique y sont installées.',
       ],
@@ -863,6 +1115,10 @@ const espacesProductifs: Notion = {
           wrong: [
             { label: 'la périurbanisation', why: 'Elle étend la ville ; le texte parle de la fermeture d’usines.' },
             { label: 'la renaissance rurale', why: 'Elle concerne le repeuplement des campagnes.' },
+          ],
+          bulles: [
+            'Relis la ligne 1 : les hauts-fourneaux, de grands fours à métal, ont fermé.',
+            'Demande-toi si l’industrie avance ou recule.',
           ],
           quote: G_DESINDUS,
           explain: 'Les emplois et l’activité industrielle reculent.',
@@ -875,6 +1131,10 @@ const espacesProductifs: Notion = {
             { label: 'des technopôles', why: 'Vides et sans activité, ils ne réunissent ni recherche ni entreprises.' },
             { label: 'des quartiers d’affaires', why: 'Aucune activité financière ne s’y concentre.' },
           ],
+          bulles: [
+            'Relis la ligne 2 : les bâtiments sont vides depuis des années.',
+            'Cherche le nom d’un terrain qui a perdu son usage.',
+          ],
           quote: G_FRICHE,
           explain: 'Ils ont perdu leur fonction.',
           src: FRICHE,
@@ -886,8 +1146,38 @@ const espacesProductifs: Notion = {
             { label: 'une désindustrialisation', why: 'La désindustrialisation est le recul qui a précédé.' },
             { label: 'une déprise agricole', why: 'Il ne s’agit pas de terres cultivées.' },
           ],
+          bulles: [
+            'Compare la ligne 1 et la ligne 3 : les activités ont changé.',
+            'Cherche le mot qui dit qu’un territoire se tourne vers autre chose.',
+          ],
           quote: G_RECONVERSION,
           explain: 'Le territoire change d’activités pour s’adapter.',
+          src: RECONVERSION,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Écris le nom du changement d’activités qu’a connu le site après la fermeture.',
+          accepted: [
+            'reconversion',
+            'la reconversion',
+            'une reconversion',
+            'conversion',
+            'la conversion',
+            'une conversion',
+            'reconversion industrielle',
+            'une reconversion industrielle',
+          ],
+          traps: [
+            { text: 'désindustrialisation', why: 'C’est le recul qui a précédé le changement.' },
+            { text: 'friche', why: 'La friche est le terrain abandonné, avant le changement.' },
+          ],
+          bulles: [
+            'Compare la ligne 2 et la ligne 3 : le site vide a repris vie.',
+            'Construis un mot avec « re », qui veut dire à nouveau.',
+          ],
+          quote: G_RECONVERSION,
+          explain: 'Le site se tourne vers d’autres activités.',
           src: RECONVERSION,
         },
       ],
@@ -907,6 +1197,10 @@ const espacesProductifs: Notion = {
             { label: 'la vente de semences', why: 'Elle intervient avant la culture : c’est l’amont.' },
             { label: 'la vente d’engrais', why: 'Les engrais sont fournis avant la production : amont.' },
           ],
+          bulles: [
+            'Repère les champs au milieu de la filière, puis lis la ligne 3.',
+            'Cherche ce qui arrive après la récolte, et non avant.',
+          ],
           quote: G_AVAL,
           explain: 'L’aval vient après la production agricole.',
           src: AGRO,
@@ -918,6 +1212,10 @@ const espacesProductifs: Notion = {
             { label: 'la plaine vit sans échanges', why: 'La récolte est vendue au loin.' },
             { label: 'l’agriculture a disparu', why: 'Les agriculteurs cultivent toujours de grandes parcelles.' },
           ],
+          bulles: [
+            'Relis la ligne 3 : où la récolte est-elle vendue ?',
+            'Pense au mot qui parle d’échanges entre tous les pays.',
+          ],
           quote: P_MUTATIONS,
           explain: 'La mondialisation redessine la géographie des espaces productifs.',
         },
@@ -928,8 +1226,29 @@ const espacesProductifs: Notion = {
             { label: 'un espace à dominante d’affaires', why: 'Le texte ne décrit ni bureaux ni finance.' },
             { label: 'un espace à dominante touristique', why: 'Aucun visiteur ni hébergement n’est cité.' },
           ],
+          bulles: [
+            'Relis les lignes 1 et 2 : que fait-on sur les grandes parcelles ?',
+            'Choisis la dominante, c’est-à-dire l’activité principale du lieu.',
+          ],
           quote: P_MUTATIONS,
           explain: 'La culture des champs organise ce territoire, avec des industries autour.',
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Écris le nom de la partie de la filière où se place la coopérative, avant les champs.',
+          accepted: ['amont', 'l’amont', 'en amont', 'à l’amont'],
+          traps: [
+            { text: 'aval', why: 'L’aval vient après la récolte.' },
+            { text: 'pôle', why: 'Le pôle est le cœur d’une aire autour d’une ville.' },
+          ],
+          bulles: [
+            'Relis la ligne 2 : semences et engrais servent avant la récolte.',
+            'Pense à un fleuve : trouve le mot pour la partie située avant.',
+          ],
+          quote: G_AMONT,
+          explain: 'Les fournisseurs interviennent avant la production.',
+          src: AGRO,
         },
       ],
     },
@@ -948,6 +1267,10 @@ const espacesProductifs: Notion = {
             { label: 'une friche', why: 'Un espace plein d’activités n’est pas abandonné.' },
             { label: 'un espace agricole', why: 'Les tours n’accueillent pas de cultures.' },
           ],
+          bulles: [
+            'Relis la ligne 1 : des tours abritent des banques et des sièges d’entreprises.',
+            'Pense au nom d’un quartier où l’on travaille dans la finance.',
+          ],
           quote: G_CBD,
           explain: 'Les activités financières à forte valeur ajoutée s’y concentrent.',
           src: CBD,
@@ -962,6 +1285,10 @@ const espacesProductifs: Notion = {
               why: 'Une station balnéaire accueille des vacanciers au bord de la mer, pas des laboratoires.',
             },
           ],
+          bulles: [
+            'Relis la ligne 2 : laboratoires, université et jeunes entreprises sont réunis.',
+            'Cherche un mot qui rappelle la technologie.',
+          ],
           quote: G_TECHNOPOLE,
           explain: 'Recherche, université et entreprises innovantes y sont réunies.',
           src: TECHNOPOLE,
@@ -973,9 +1300,39 @@ const espacesProductifs: Notion = {
             { label: 'la dominante industrielle', why: 'Aucune usine n’est citée au bord du lac.' },
             { label: 'la dominante agricole', why: 'Les hôtels n’assurent pas de production agricole.' },
           ],
+          bulles: [
+            'Relis la ligne 3 : hôtels et restaurants reçoivent des visiteurs.',
+            'Demande-toi pour quel type de séjour ces visiteurs viennent.',
+          ],
           quote: G_TOURISTIQUE,
           explain: 'Ces services répondent aux attentes des visiteurs.',
           src: INDUS_TOURISME,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Écris le nom donné au parc de la ligne 2, avec ses laboratoires et ses jeunes entreprises.',
+          accepted: [
+            'technopôle',
+            'un technopôle',
+            'le technopôle',
+            'technopole',
+            'un technopole',
+            'le technopole',
+            'parc technologique',
+            'un parc technologique',
+          ],
+          traps: [
+            { text: 'friche', why: 'Ce parc est actif : il n’est pas abandonné.' },
+            { text: 'quartier d’affaires', why: 'Le quartier d’affaires correspond aux tours des banques.' },
+          ],
+          bulles: [
+            'Relis la ligne 2 : on y cherche et on y invente.',
+            'Pense à un mot qui commence comme « technologie ».',
+          ],
+          quote: G_TECHNOPOLE,
+          explain: 'Recherche et entreprises innovantes sont réunies.',
+          src: TECHNOPOLE,
         },
       ],
     },
@@ -988,10 +1345,21 @@ const faibleDensite: Notion = {
   classe: CLASSE,
   id: 'g3-faible-densite',
   title: 'Les espaces de faible densité et leurs atouts',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'histoire',
+      text: 'L’expression « diagonale du vide » a eu du succès à l’école, mais les géographes l’ont abandonnée.',
+      source: DIAGONALE,
+      citation: G_VIDE,
+    },
+  ],
   hint: 'Pense aux espaces peu peuplés, à la variété de leurs évolutions et à ce qu’ils offrent.',
   memo: [
-    'Les espaces de **faible densité** (**espaces ruraux**, montagnes, secteurs touristiques peu urbanisés) évoluent de façons très différentes. Ce ne sont pas seulement des marges délaissées.',
-    'Certains connaissent la **déprise**, d’autres la **renaissance rurale**, avec des **néoruraux**. Leurs atouts : agriculture, tourisme, accueil de nouveaux habitants.',
+    'Les espaces de **faible densité** sont les **espaces ruraux**, les montagnes et les lieux touristiques peu urbanisés.',
+    'Certains connaissent la **déprise**, d’autres la **renaissance rurale**, avec des **néoruraux**.',
+    'Retiens leurs atouts : agriculture, tourisme et accueil de nouveaux habitants.',
   ],
   faits: [
     {
@@ -1008,6 +1376,10 @@ const faibleDensite: Notion = {
         ['montagnes'],
       ],
       choix: ['montagnes', 'centres-villes', 'ports'],
+      bulles: [
+        'Repère l’expression « faible densité » : peu d’habitants sur une grande surface.',
+        'Écarte les centres et les banlieues. Pense à la campagne et aux sommets.',
+      ],
       quote: P_FAIBLE,
       explain: 'Ces trois types d’espaces ont en commun un peuplement peu dense.',
     },
@@ -1024,6 +1396,10 @@ const faibleDensite: Notion = {
       ],
       gap: ['On étudie la diversité de leurs dynamiques et de leurs ', '.', ['atouts']],
       choix: ['atouts', 'frontières', 'langues'],
+      bulles: [
+        'Rappelle-toi que ces espaces ne changent pas tous de la même façon.',
+        'Cherche la réponse qui parle de plusieurs évolutions et de points forts, appelés atouts.',
+      ],
       quote: P_FAIBLE,
       explain: 'Ces espaces ne suivent pas tous la même trajectoire.',
     },
@@ -1047,6 +1423,10 @@ const faibleDensite: Notion = {
         ['habitants'],
       ],
       choix: ['habitants', 'usines', 'frontières'],
+      bulles: [
+        'Pense à une campagne avec des fermes, des gîtes et de nouvelles familles.',
+        'Écarte les réponses avec « tous », « aucune » ou « jamais » : elles sont trop absolues.',
+      ],
       quote: P_ATOUTS,
       explain: 'Le programme invite à voir leurs ressources et pas seulement leurs difficultés.',
     },
@@ -1060,6 +1440,10 @@ const faibleDensite: Notion = {
       ],
       gap: ['Les espaces ruraux sont peu artificialisés mais ne sont pas pour autant des espaces ', '.', ['naturels']],
       choix: ['naturels', 'urbains', 'maritimes'],
+      bulles: [
+        'Imagine un paysage de champs et de forêts exploitées, avec quelques villages.',
+        'Retiens qu’un sol artificialisé est transformé, par exemple bétonné. Cherche une réponse nuancée.',
+      ],
       quote: I_ARTIFICIEL,
       explain: 'Champs, forêts exploitées et villages montrent la marque des sociétés.',
       src: RURAL_INSEE,
@@ -1074,6 +1458,10 @@ const faibleDensite: Notion = {
       ],
       gap: ['La déprise agricole signifie le recul des surfaces ', '.', ['cultivées', 'cultivees']],
       choix: ['cultivées', 'bâties', 'touristiques'],
+      bulles: [
+        'Observe l’expression : la déprise concerne ici l’agriculture.',
+        'Imagine des champs qu’on ne laboure plus.',
+      ],
       quote: G_DEPRISE,
       explain: 'Des terres sont abandonnées ou moins exploitées.',
       src: DEPRISE,
@@ -1088,6 +1476,10 @@ const faibleDensite: Notion = {
       ],
       gap: ['Les ', ', agricoles ou urbaines, sont les paysages de la déprise.', ['friches', 'friche']],
       choix: ['friches', 'tours', 'plages'],
+      bulles: [
+        'Imagine un ancien champ que plus personne n’entretient.',
+        'Cherche le nom de ce terrain envahi par les herbes et les buissons.',
+      ],
       quote: G_PAYSAGES,
       explain: 'Les terres abandonnées se couvrent de végétation spontanée.',
       src: DEPRISE,
@@ -1102,6 +1494,10 @@ const faibleDensite: Notion = {
       ],
       gap: ['La renaissance rurale désigne le ', ' des espaces ruraux.', ['repeuplement']],
       choix: ['repeuplement', 'dépeuplement', 'bétonnage'],
+      bulles: [
+        'Observe le mot « renaissance » : naître à nouveau.',
+        'Imagine un village où des familles reviennent et où une école rouvre.',
+      ],
       quote: G_RENAISSANCE,
       explain: 'Après des décennies de baisse, la population de certaines campagnes remonte.',
       src: RENAISSANCE,
@@ -1119,6 +1515,10 @@ const faibleDensite: Notion = {
       ],
       gap: ['Les néoruraux viennent de communes ', ' et s’installent dans des communes rurales.', ['urbaines']],
       choix: ['urbaines', 'insulaires', 'montagnardes'],
+      bulles: [
+        'Observe le mot : « néo » veut dire nouveau, « rural » veut dire de la campagne.',
+        'Demande-toi d’où viennent ces nouveaux habitants.',
+      ],
       quote: G_NEORURAUX,
       explain: 'Ces arrivées contribuent au repeuplement et peuvent transformer la vie locale.',
       src: NEORURAUX,
@@ -1133,6 +1533,10 @@ const faibleDensite: Notion = {
       ],
       gap: ['En montagne, les contraintes viennent du relief et du ', '.', ['climat']],
       choix: ['climat', 'commerce', 'tramway'],
+      bulles: [
+        'Imagine la vie dans un village de montagne en janvier.',
+        'Pense à deux obstacles : la pente du terrain et le froid.',
+      ],
       quote: G_MONTAGNE,
       explain: 'Pente et froid compliquent les activités ; les sociétés s’adaptent et en tirent aussi des atouts.',
       src: MONTAGNE,
@@ -1147,13 +1551,17 @@ const faibleDensite: Notion = {
       ],
       gap: ['Le ', ' est très présent dans le rural.', ['tourisme']],
       choix: ['tourisme', 'métro', 'port'],
+      bulles: [
+        'Imagine une campagne avec des gîtes, des sentiers et des visiteurs en été.',
+        'Écarte les activités propres aux métropoles ou aux grands ports.',
+      ],
       quote: I_TOURISME,
       explain: 'Le tourisme est un atout pour de nombreux espaces ruraux.',
       src: RURAL_INSEE,
     },
   ],
   paires3: [
-    ['déprise', 'recul des habitants et des activités'],
+    ['déprise agricole', 'recul des surfaces cultivées'],
     ['renaissance rurale', 'repeuplement de campagnes'],
     ['néoruraux', 'nouveaux habitants venus de la ville'],
   ],
@@ -1184,16 +1592,24 @@ const faibleDensite: Notion = {
         },
         { text: 'touristes', why: 'Les touristes séjournent sans s’installer.' },
       ],
+      bulles: [
+        'Repère les indices : de nouveaux habitants, venus de la ville, installés à la campagne.',
+        'Construis un mot avec « néo », qui veut dire nouveau.',
+      ],
       quote: G_NEORURAUX,
       explain: '« Néo » veut dire nouveau.',
       src: NEORURAUX,
     },
     {
-      q: 'quel mot désigne le recul des surfaces cultivées et des activités dans un espace ?',
+      q: 'quel mot désigne le recul des surfaces cultivées dans un espace agricole ?',
       accepted: ['déprise', 'deprise', 'la déprise', 'déprise agricole', 'la déprise agricole'],
       traps: [
         { text: 'périurbanisation', why: 'Elle fait avancer la ville au contraire.' },
         { text: 'renaissance rurale', why: 'Elle désigne un repeuplement.' },
+      ],
+      bulles: [
+        'Imagine des champs qu’on abandonne peu à peu.',
+        'Cherche le nom du recul, et non celui du terrain abandonné.',
       ],
       quote: G_DEPRISE,
       explain: 'La déprise se lit dans les terres abandonnées.',
@@ -1205,6 +1621,10 @@ const faibleDensite: Notion = {
       traps: [
         { text: 'tourisme balnéaire', why: 'Le balnéaire concerne les bords de mer.' },
         { text: 'agriculture vivrière', why: 'L’agriculture vivrière nourrit la famille ; ce n’est pas du tourisme.' },
+      ],
+      bulles: [
+        'Imagine une ferme qui loue des chambres à des vacanciers.',
+        'Mets deux idées dans un seul mot : l’agriculture et le tourisme.',
       ],
       quote: G_AGRITOURISME,
       explain: 'Gîte à la ferme ou vente directe apportent un revenu complémentaire.',
@@ -1228,6 +1648,10 @@ const faibleDensite: Notion = {
             { label: 'la périurbanisation', why: 'Le texte ne décrit pas la ville qui avance.' },
             { label: 'la désindustrialisation', why: 'Il s’agit de terres agricoles, pas d’usines.' },
           ],
+          bulles: [
+            'Relis les lignes 1 et 2 : les champs pentus sont abandonnés aux ronces.',
+            'Cherche le mot qui désigne le recul des terres cultivées.',
+          ],
           quote: G_DEPRISE,
           explain: 'La surface cultivée recule.',
           src: DEPRISE,
@@ -1238,6 +1662,10 @@ const faibleDensite: Notion = {
           wrong: [
             { label: 'des touristes', why: 'Elles s’installent et travaillent sur place.' },
             { label: 'des navetteurs', why: 'Le texte ne mentionne aucun trajet vers une ville.' },
+          ],
+          bulles: [
+            'Relis la ligne 3 : des familles quittent la ville pour s’installer ici.',
+            'Cherche le nom des nouveaux habitants de la campagne.',
           ],
           quote: G_NEORURAUX,
           explain: 'De nouveaux habitants d’origine urbaine arrivent dans le rural.',
@@ -1253,8 +1681,37 @@ const faibleDensite: Notion = {
               why: 'La ferme développe une activité, elle n’est pas une industrie en recul.',
             },
           ],
+          bulles: [
+            'Relis la ligne 4 : la ferme loge et vend à des visiteurs.',
+            'Pense à un mot qui réunit agriculture et tourisme.',
+          ],
           quote: G_AGRITOURISME,
           explain: 'Une activité touristique s’ajoute à la production agricole.',
+          src: AGRITOURISME,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Écris le nom de l’activité de la ferme qui loge et sert des visiteurs.',
+          accepted: [
+            'agritourisme',
+            'l’agritourisme',
+            'de l’agritourisme',
+            'agrotourisme',
+            'l’agrotourisme',
+            'agro-tourisme',
+            'agri-tourisme',
+          ],
+          traps: [
+            { text: 'déprise', why: 'La ferme développe une activité au lieu de reculer.' },
+            { text: 'tourisme balnéaire', why: 'Le balnéaire concerne les bords de mer.' },
+          ],
+          bulles: [
+            'Relis la ligne 4 : une ferme reçoit des visiteurs.',
+            'Mets deux idées dans un seul mot : l’agriculture et le tourisme.',
+          ],
+          quote: G_AGRITOURISME,
+          explain: 'La ferme ajoute le tourisme à sa production.',
           src: AGRITOURISME,
         },
       ],
@@ -1275,6 +1732,10 @@ const faibleDensite: Notion = {
             { label: 'des contraintes de frontière', why: 'Aucune frontière n’est citée.' },
             { label: 'une trop forte densité urbaine', why: 'La vallée est peu urbanisée.' },
           ],
+          bulles: [
+            'Relis la ligne 1 : repère la pente et le froid.',
+            'Classe chacun : la pente concerne la forme du terrain, le froid concerne le temps.',
+          ],
           quote: G_MONTAGNE,
           explain: 'La pente relève du relief, le froid du climat.',
           src: MONTAGNE,
@@ -1285,6 +1746,10 @@ const faibleDensite: Notion = {
           wrong: [
             { label: 'la spécialisation dans une seule activité', why: 'Élevage, tourisme et artisanat coexistent.' },
             { label: 'la déprise totale', why: 'La vallée reste active toute l’année.' },
+          ],
+          bulles: [
+            'Compte les activités des lignes 2, 3 et 4.',
+            'Cherche le mot qui commence par « multi », qui veut dire plusieurs.',
           ],
           quote: G_MULTI,
           explain: 'Plusieurs fonctions se côtoient dans le même espace.',
@@ -1300,9 +1765,38 @@ const faibleDensite: Notion = {
             },
             { label: 'une économie de quartier d’affaires', why: 'La vallée n’accueille pas de sièges financiers.' },
           ],
+          bulles: [
+            'Regarde qui achète : les habitants et les visiteurs présents dans la vallée.',
+            'Cherche un mot de la même famille que « présent ».',
+          ],
           quote: G_PRESENTIELLE,
           explain: 'On produit pour les personnes présentes, habitants comme visiteurs.',
           src: PRESENTIELLE,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'La vallée sert à l’élevage, au ski et à l’artisanat. Écris le nom de ce caractère.',
+          accepted: [
+            'multifonctionnalité',
+            'la multifonctionnalité',
+            'une multifonctionnalité',
+            'multifonctionnalite',
+            'la multifonctionnalite',
+            'multi-fonctionnalité',
+            'la multi-fonctionnalité',
+          ],
+          traps: [
+            { text: 'spécialisation', why: 'La spécialisation désigne une seule activité dominante.' },
+            { text: 'déprise', why: 'La vallée reste active.' },
+          ],
+          bulles: [
+            'Compte les activités citées dans le texte.',
+            'Construis un mot avec « multi », qui veut dire plusieurs.',
+          ],
+          quote: G_MULTI,
+          explain: 'Plusieurs fonctions se côtoient.',
+          src: MULTI,
         },
       ],
     },
@@ -1322,6 +1816,10 @@ const faibleDensite: Notion = {
             { label: 'la mégalopole', why: 'Une mégalopole est un réseau très dense de grandes villes.' },
             { label: 'la diagonale du vide', why: 'Cette expression est aujourd’hui abandonnée par les géographes.' },
           ],
+          bulles: [
+            'Relis les lignes 1 et 4 : la bande est peu peuplée, mais pas vide.',
+            'Écarte l’expression que le professeur refuse.',
+          ],
           quote: G_VIDE,
           explain: 'Le mot « vide » est trompeur : ces espaces sont habités.',
           src: DIAGONALE,
@@ -1332,6 +1830,10 @@ const faibleDensite: Notion = {
           wrong: [
             { label: 'du Nord-Ouest au Sud-Est', why: 'Le texte dit Nord-Est vers Sud-Ouest.' },
             { label: 'd’est en ouest le long de la Méditerranée', why: 'La bande part du Nord-Est.' },
+          ],
+          bulles: [
+            'Relis la ligne 2 : elle donne le départ et l’arrivée.',
+            'Suis la bande avec ton doigt sur une carte de France.',
           ],
           quote: G_DIAGONALE,
           explain: 'Repère-la sur un croquis du Nord-Est vers le Sud-Ouest.',
@@ -1344,8 +1846,38 @@ const faibleDensite: Notion = {
             { label: 'toutes les autres régions sont très denses', why: 'Le texte affirme le contraire.' },
             { label: 'la bande est le seul espace rural', why: 'D’autres territoires peu peuplés existent.' },
           ],
+          bulles: [
+            'Relis la ligne 3 : le professeur précise un point sur le reste du pays.',
+            'Choisis la phrase qui dit la même chose avec d’autres mots.',
+          ],
           quote: G_AILLEURS,
           explain: 'La diagonale est une représentation simplifiée.',
+          src: DIAGONALE,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Écris le nom que les géographes donnent à cette bande, à la place de « diagonale du vide ».',
+          accepted: [
+            'diagonale des faibles densités',
+            'la diagonale des faibles densités',
+            'diagonale de faibles densités',
+            'la diagonale de faibles densités',
+            'diagonale de faible densité',
+            'la diagonale de faible densité',
+            'diagonale des faibles densites',
+            'diagonale des faibles densité',
+          ],
+          traps: [
+            { text: 'mégalopole', why: 'Une mégalopole est un réseau très dense de grandes villes.' },
+            { text: 'diagonale du vide', why: 'Cette expression est abandonnée par les géographes.' },
+          ],
+          bulles: [
+            'Relis la ligne 1 : la bande est peu peuplée.',
+            'Garde le mot « diagonale » et remplace « vide » par une idée de peuplement.',
+          ],
+          quote: G_VIDE,
+          explain: 'Le mot « vide » est trompeur.',
           src: DIAGONALE,
         },
       ],
@@ -1359,10 +1891,21 @@ const vocabulaire: Notion = {
   classe: CLASSE,
   id: 'g3-vocabulaire-territoires',
   title: 'Le vocabulaire des dynamiques territoriales',
-  hint: 'Regarde les débuts de mots (péri, dé, re, multi) et demande-toi s’il s’agit d’un lieu, d’un trajet ou d’un changement.',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'metier',
+      text: 'Les géographes préfèrent aujourd’hui parler de systèmes productifs ou d’espaces productifs.',
+      source: SECTEURS,
+      citation: G_SECTEURS,
+    },
+  ],
+  hint: 'Regarde le début du mot. Demande-toi s’il s’agit d’un lieu, d’un trajet ou d’un changement.',
   memo: [
-    'Les débuts de mots aident : « péri » veut dire autour, « dé » indique un recul, « re » une nouvelle fois ou un retour. Ainsi la **périurbanisation** étend la ville autour d’elle.',
-    'Au brevet, emploie les mots exacts : **aire d’attraction**, **mobilité pendulaire**, **reconversion**, **déprise**, **multifonctionnalité**.',
+    'Repère les débuts de mots : « péri » veut dire autour, « dé » indique un recul, « multi » plusieurs.',
+    'Au brevet, écris les mots exacts : **aire d’attraction**, **mobilité pendulaire**, **reconversion**.',
+    'Ajoute **déprise** et **multifonctionnalité** à ta liste.',
   ],
   faits: [
     {
@@ -1376,7 +1919,11 @@ const vocabulaire: Notion = {
       gap: [
         'Pour une unité urbaine, il ne doit pas y avoir de coupure de plus de ',
         ' mètres entre deux constructions.',
-        ['200'],
+        ['200', 'deux cents'],
+      ],
+      bulles: [
+        'Repère les critères : des constructions proches et au moins 2 000 habitants.',
+        'Cherche un nom qui désigne une seule zone de ville, sans les communes éloignées.',
       ],
       quote: I_200,
       explain: 'La continuité du bâti, avec le seuil de 200 mètres, définit l’unité urbaine.',
@@ -1392,6 +1939,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Les communes d’une unité urbaine qui ne sont pas villes-centres forment la ', '.', ['banlieue']],
       choix: ['banlieue', 'couronne', 'friche'],
+      bulles: [
+        'Imagine une grande ville et les communes collées contre elle.',
+        'Cherche le nom de ces communes voisines, bâties sans coupure avec la ville-centre.',
+      ],
       quote: I_BANLIEUE,
       explain: 'La banlieue complète la ville-centre dans le bâti continu.',
       src: BANLIEUE,
@@ -1406,6 +1957,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['La mobilité ', ', ou alternante, désigne les navettes domicile-travail.', ['pendulaire']],
       choix: ['pendulaire', 'agricole', 'résidentielle'],
+      bulles: [
+        'Imagine un trajet du matin et son retour le soir.',
+        'Pense au balancier d’une horloge, appelé pendule.',
+      ],
       quote: G_PENDULAIRE,
       explain: 'On parle aussi de mobilité alternante.',
       src: PENDULAIRE,
@@ -1420,6 +1975,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['La multifonctionnalité désigne un espace où différentes ', ' se côtoient.', ['fonctions']],
       choix: ['fonctions', 'frontières', 'régions'],
+      bulles: [
+        'Observe le mot : « multi » veut dire plusieurs.',
+        'Imagine un village qui produit, loge et accueille des visiteurs.',
+      ],
       quote: G_MULTI,
       explain: 'Un village peut à la fois produire, loger et accueillir des visiteurs.',
       src: MULTI,
@@ -1434,6 +1993,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['L’agritourisme est une activité de loisirs au sein d’une exploitation ', '.', ['agricole']],
       choix: ['agricole', 'minière', 'portuaire'],
+      bulles: [
+        'Observe le mot : « agri » rappelle l’agriculture.',
+        'Imagine des vacanciers qui dorment dans une ferme.',
+      ],
       quote: G_AGRITOURISME,
       explain: '« Agri » renvoie à l’agriculture.',
       src: AGRITOURISME,
@@ -1448,6 +2011,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['Les géographes parlent aujourd’hui de systèmes productifs ou d’espaces ', '.', ['productifs']],
       choix: ['productifs', 'périurbains', 'protégés'],
+      bulles: [
+        'Rappelle-toi qu’on séparait les activités en trois secteurs.',
+        'Cherche l’expression qui parle de ce que produit un territoire.',
+      ],
       quote: G_SECTEURS,
       explain: 'Les activités se mêlent trop pour les séparer en trois secteurs seulement.',
       src: SECTEURS,
@@ -1465,6 +2032,10 @@ const vocabulaire: Notion = {
       ],
       gap: ['La reconversion est la transformation des ', ' d’un territoire.', ['activités']],
       choix: ['activités', 'frontières', 'montagnes'],
+      bulles: [
+        'Observe le mot : « re » veut dire à nouveau.',
+        'Imagine une région de mines qui accueille ensuite d’autres métiers.',
+      ],
       quote: G_RECONVERSION,
       explain: '« Re » indique qu’on se tourne vers autre chose.',
       src: RECONVERSION,
@@ -1477,7 +2048,15 @@ const vocabulaire: Notion = {
         { label: 'au moins 2 %', why: 'Le seuil était bien plus élevé.' },
         { label: '100 %', why: 'Une partie des actifs suffisait.' },
       ],
-      gap: ['Avec l’ancien zonage, la couronne exigeait au moins ', ' % des actifs travaillant dans le pôle.', ['40']],
+      gap: [
+        'Avec l’ancien zonage, la couronne exigeait au moins ',
+        ' % des actifs travaillant dans le pôle.',
+        ['40', 'quarante'],
+      ],
+      bulles: [
+        'Repère le mot « ancien » : le seuil de 2020 n’est pas le bon.',
+        'Compare : l’ancien seuil était bien plus exigeant que 15 %.',
+      ],
       quote: I_ANCIENNE,
       explain: 'L’ancien seuil (40 %) est plus exigeant que celui de 2020 (15 %).',
       src: AIRE_URBAINE,
@@ -1488,10 +2067,11 @@ const vocabulaire: Notion = {
       wrong: [
         { label: 'la finance mondiale', why: 'Elle marque surtout les quartiers d’affaires.' },
         { label: 'le transport aérien international', why: 'Il n’est pas un marqueur du rural.' },
-        { label: 'la haute couture', why: 'L’INSEE ne la cite pas.' },
+        { label: 'le commerce de luxe', why: 'Il marque surtout les grandes villes, pas la campagne.' },
       ],
       gap: ['L’agriculture et l’', ' sont des marqueurs forts du rural.', ['industrie']],
-      choix: ['industrie', 'aéronautique civile', 'finance'],
+      choix: ['industrie', 'aviation', 'finance'],
+      bulles: ['Pense qu’on trouve aussi des usines à la campagne.', 'Écarte les activités typiques des métropoles.'],
       quote: I_ACTIVITES,
       explain: 'Le rural n’est pas seulement agricole : l’industrie y compte.',
       src: RURAL_INSEE,
@@ -1507,7 +2087,7 @@ const vocabulaire: Notion = {
     ['technopôle', 'site d’activités à technologies innovantes'],
     ['reconversion', 'nouvelles activités pour un territoire'],
     ['multifonctionnalité', 'plusieurs fonctions au même endroit'],
-    ['déprise', 'recul de l’occupation d’un espace'],
+    ['déprise agricole', 'recul des surfaces cultivées'],
   ],
   libres: [
     {
@@ -1517,16 +2097,24 @@ const vocabulaire: Notion = {
         { text: 'désindustrialisation', why: 'Elle désigne un recul ; le mot cherché désigne la transformation.' },
         { text: 'périurbanisation', why: 'Elle concerne l’extension des villes.' },
       ],
+      bulles: [
+        'Repère l’idée : un territoire change d’activités.',
+        'Construis un mot avec « re », qui veut dire à nouveau.',
+      ],
       quote: G_RECONVERSION,
       explain: 'La reconversion donne de nouvelles activités à un territoire.',
       src: RECONVERSION,
     },
     {
-      q: 'comment nomme-t-on le fait que différentes fonctions se côtoient dans un même espace ?',
+      q: 'comment nomme-t-on le caractère d’un espace qui sert à la fois à produire, loger et accueillir ?',
       accepted: ['multifonctionnalité', 'multifonctionnalite', 'la multifonctionnalité'],
       traps: [
         { text: 'spécialisation', why: 'La spécialisation est le contraire : une activité domine.' },
         { text: 'métropolisation', why: 'C’est la concentration dans les grandes villes.' },
+      ],
+      bulles: [
+        'Imagine un lieu qui sert en même temps à plusieurs usages.',
+        'Construis un mot avec « multi », qui veut dire plusieurs.',
       ],
       quote: G_MULTI,
       explain: '« Multi » veut dire plusieurs.',
@@ -1538,6 +2126,10 @@ const vocabulaire: Notion = {
       traps: [
         { text: 'exode rural', why: 'L’exode rural est le départ des campagnes.' },
         { text: 'déprise', why: 'La déprise est un recul.' },
+      ],
+      bulles: [
+        'Imagine des villages vidés où des familles reviennent.',
+        'Cherche une expression en deux mots : naître à nouveau, à la campagne.',
       ],
       quote: G_RENAISSANCE,
       explain: 'Le mot « renaissance » image le retour d’habitants.',
@@ -1559,9 +2151,43 @@ const vocabulaire: Notion = {
             { label: 'l’exode rural', why: 'L’exode est un départ durable, pas un aller-retour quotidien.' },
             { label: 'la reconversion', why: 'Elle concerne les activités d’un territoire.' },
           ],
+          bulles: [
+            'Relis la ligne 1 : les gens partent chaque jour, puis rentrent.',
+            'Pense au mot qui rappelle le balancier d’une pendule.',
+          ],
           quote: G_PENDULAIRE,
           explain: 'Le va-et-vient quotidien domicile-travail a un nom précis.',
           src: PENDULAIRE,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'L’élève parle de la couronne. Écris le nom de l’ensemble ville et banlieue qu’elle entoure.',
+          accepted: [
+            'pôle',
+            'le pôle',
+            'un pôle',
+            'pole',
+            'pôle d’emploi',
+            'le pôle d’emploi',
+            'pôle urbain',
+            'le pôle urbain',
+            'agglomération',
+            'l’agglomération',
+            'unité urbaine',
+            'l’unité urbaine',
+          ],
+          traps: [
+            { text: 'banlieue', why: 'La banlieue n’est qu’une partie de ce cœur.' },
+            { text: 'périurbain', why: 'Le périurbain est autour de la ville, pas en son cœur.' },
+          ],
+          bulles: [
+            'Rappelle-toi les deux parties d’une aire d’attraction.',
+            'Cherche le nom de la partie que la couronne entoure.',
+          ],
+          quote: I_AIRE,
+          explain: 'La couronne entoure le pôle.',
+          src: AIRE_ATTRACTION,
         },
       ],
     },
@@ -1579,8 +2205,40 @@ const vocabulaire: Notion = {
             { label: 'la métropolisation', why: 'Elle concerne les grandes villes.' },
             { label: 'la multifonctionnalité', why: 'La phrase décrit un abandon, pas plusieurs fonctions.' },
           ],
+          bulles: [
+            'Relis la ligne 1 : des terres ne sont plus cultivées.',
+            'Cherche le nom du recul, et non celui d’un processus de ville.',
+          ],
           quote: G_DEPRISE,
           explain: 'La surface cultivée recule.',
+          src: DEPRISE,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Écris le nom des terrains abandonnés que les ronces recouvrent.',
+          accepted: [
+            'friche',
+            'friches',
+            'une friche',
+            'des friches',
+            'les friches',
+            'friche agricole',
+            'friches agricoles',
+            'une friche agricole',
+            'des friches agricoles',
+            'les friches agricoles',
+          ],
+          traps: [
+            { text: 'déprise', why: 'La déprise est le recul ; on demande ici le nom du terrain.' },
+            { text: 'technopôle', why: 'Un technopôle est un site actif de recherche.' },
+          ],
+          bulles: [
+            'Imagine un champ que plus personne n’entretient.',
+            'Cherche le nom du terrain, et non celui du recul.',
+          ],
+          quote: G_PAYSAGES,
+          explain: 'La friche est le paysage de la déprise.',
           src: DEPRISE,
         },
       ],
@@ -1599,9 +2257,41 @@ const vocabulaire: Notion = {
             { label: 'la désindustrialisation', why: 'Elle désigne un recul de l’industrie.' },
             { label: 'la mobilité pendulaire', why: 'La phrase ne décrit aucun déplacement quotidien.' },
           ],
+          bulles: [
+            'Relis la ligne 1 : compte les usages des maisons.',
+            'Cherche un mot qui commence par « multi », qui veut dire plusieurs.',
+          ],
           quote: G_MULTI,
           explain: 'Loger, accueillir et produire sont plusieurs fonctions réunies.',
           src: MULTI,
+        },
+      ],
+      ecrire: [
+        {
+          q: 'Si des citadins s’installent dans ce village et ouvrent ces ateliers, comment les appelle-t-on ?',
+          accepted: [
+            'néoruraux',
+            'des néoruraux',
+            'les néoruraux',
+            'neoruraux',
+            'néo-ruraux',
+            'des néo-ruraux',
+            'les néo-ruraux',
+            'neo-ruraux',
+            'néorural',
+            'néo-rural',
+          ],
+          traps: [
+            { text: 'navetteurs', why: 'Les navetteurs font des trajets quotidiens vers leur travail.' },
+            { text: 'touristes', why: 'Les touristes repartent après leur séjour.' },
+          ],
+          bulles: [
+            'Repère l’indice : ils viennent de la ville pour habiter à la campagne.',
+            'Construis un mot avec « néo », qui veut dire nouveau.',
+          ],
+          quote: G_NEORURAUX,
+          explain: 'Ils viennent de la ville et s’installent à la campagne.',
+          src: NEORURAUX,
         },
       ],
     },
