@@ -181,7 +181,7 @@ const institutions: Notion = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'Lors d’un procès, un justiciable peut contester une loi devant le juge de son affaire.',
+      text: 'Dans un procès, on peut demander si la loi appliquée respecte bien la Constitution.',
       source: 'vie-publique-qpc',
       citation:
         'permet à tout justiciable de contester, devant le juge en charge de son litige, la constitutionnalité d’une disposition législative applicable à son affaire',
@@ -319,7 +319,7 @@ const institutions: Notion = {
         ),
         [
           'Cherche l’institution qui compare la loi à la Constitution.',
-          'Écarte ceux qui votent la loi ou gouvernent. Pense aux « Sages ».',
+          'Écarte ceux qui votent la loi ou gouvernent. Pense au conseil qui porte le nom de ce texte.',
         ],
         [
           'Repère le trou : il complète le nom de l’institution qui juge la loi.',
@@ -344,7 +344,7 @@ const institutions: Notion = {
     avec(
       libre(
         GARDIEN,
-        'selon la Constitution, quel élu veille à son respect ?',
+        'quel élu veille au respect de la Constitution ?',
         [
           'le président de la République',
           'président de la République',
@@ -352,6 +352,10 @@ const institutions: Notion = {
           'president de la Republique',
           'le président',
           'président',
+          'la présidente de la République',
+          'présidente de la République',
+          'le chef de l’État',
+          'chef de l’État',
         ],
         [
           ['le Premier ministre', 'Il dirige le Gouvernement ; la Constitution confie cette veille au président.'],
@@ -359,16 +363,13 @@ const institutions: Notion = {
         ],
         'Le président de la République veille au respect de la Constitution.',
       ),
-      [
-        'Cherche l’élu que l’article 5 charge de cette mission.',
-        'Pense au chef de l’État. Écarte le chef du Gouvernement.',
-      ],
+      ['Cherche l’élu placé au sommet de l’État.', 'Pense au chef de l’État. Écarte le chef du Gouvernement.'],
     ),
     avec(
       libre(
         DIRIGE,
         'qui dirige l’action du Gouvernement ?',
-        ['le Premier ministre', 'Premier ministre'],
+        ['le Premier ministre', 'Premier ministre', 'la Première ministre', 'Première ministre'],
         [
           ['le Président de la République', 'Le président nomme le Premier ministre ; c’est ce dernier qui dirige.'],
           ['le Parlement', 'Le Parlement contrôle le Gouvernement.'],
@@ -384,7 +385,17 @@ const institutions: Notion = {
       libre(
         DEMISSION,
         'après l’adoption d’une motion de censure par l’Assemblée nationale, que doit faire le Gouvernement ?',
-        ['démissionner', 'il doit démissionner', 'demissionner', 'la démission', 'démission', 'il démissionne'],
+        [
+          'démissionner',
+          'il doit démissionner',
+          'demissionner',
+          'la démission',
+          'démission',
+          'il démissionne',
+          'présenter sa démission',
+          'donner sa démission',
+          'remettre sa démission',
+        ],
         [
           ['dissoudre', 'La dissolution vise l’Assemblée et relève du président.'],
           ['voter la loi', 'C’est le rôle du Parlement.'],
@@ -480,7 +491,7 @@ const institutions: Notion = {
           ),
           [
             'Cherche qui vérifie qu’une loi respecte la Constitution.',
-            'Écarte le Gouvernement et le préfet. Pense aux « Sages ».',
+            'Écarte le Gouvernement et le préfet. Pense au conseil nommé d’après la Constitution.',
           ],
         ),
       ],
@@ -581,7 +592,7 @@ const elections: Notion = {
       fait(
         NON_OBLIGATOIRE,
         [
-          'À l’élection présidentielle ou aux municipales, qu’est-ce que voter pour un citoyen ?',
+          'Pour un citoyen, qu’est-ce que voter à l’élection présidentielle ou aux municipales ?',
           'un droit, non obligatoire',
         ],
         [
@@ -713,7 +724,7 @@ const elections: Notion = {
       libre(
         SOUVERAINETE,
         'à qui appartient la souveraineté nationale ? Au …',
-        ['peuple', 'au peuple', 'le peuple'],
+        ['peuple', 'au peuple', 'le peuple', 'peuple français', 'au peuple français', 'le peuple français'],
         [
           ['Parlement', 'Le Parlement représente le peuple, mais la souveraineté ne lui appartient pas.'],
           ['Gouvernement', 'Le Gouvernement conduit la politique, il ne possède pas la souveraineté.'],
@@ -899,7 +910,7 @@ const citoyennete: Notion = {
   title: 'La citoyenneté active : s’engager',
   hint: 'Demande-toi qui agit, pour quel but, et par quel moyen.',
   memo: [
-    'La démocratie se fait vivre par l’**engagement** : dans un parti ou un mandat, un **syndicat**, une **association**, l’humanitaire ou la démocratie scolaire.',
+    'On fait vivre la démocratie par l’**engagement** : dans un parti ou un mandat, un **syndicat**, une **association**, l’humanitaire ou la démocratie scolaire.',
     'La liberté de **manifester** permet d’exprimer ses opinions et de faire pression sur les gouvernements ; une manifestation sur la voie publique doit être déclarée.',
     'Au lycée, le **conseil de la vie lycéenne** associe les élèves aux décisions : un exemple de démocratie scolaire à citer au brevet.',
   ],
@@ -1022,7 +1033,11 @@ const citoyennete: Notion = {
             ['obtenir un vote du Parlement', 'Le Parlement n’autorise pas les manifestations une à une.'],
             ['la garder secrète', 'La manifestation doit au contraire être déclarée.'],
           ],
-          ['Pour prévenir les troubles de l’ordre public, une manifestation doit être ', '.', ['déclarée', 'declaree']],
+          [
+            'Pour prévenir les troubles de l’ordre public, une manifestation doit être ',
+            '.',
+            ['déclarée', 'declaree', 'annoncée', 'signalée'],
+          ],
           'La déclaration préalable permet d’encadrer la manifestation, qui reste une liberté.',
         ),
         [
@@ -1031,7 +1046,7 @@ const citoyennete: Notion = {
         ],
         [
           'Pense à la démarche faite avant le défilé.',
-          'Cherche le participe du verbe qui veut dire annoncer officiellement.',
+          'Cherche le mot officiel : on prévient les autorités à l’avance.',
         ],
       ),
     ),
@@ -1250,7 +1265,7 @@ const defense: Notion = {
   sens: [
     {
       type: 'metier',
-      text: 'Dans l’armée, la police, la justice ou l’éducation, des personnes s’engagent pour tous.',
+      text: 'Armée, police, justice, éducation : on peut s’engager dans ces institutions.',
       source: 'emc-2024',
       citation: INSTITUTIONS.quote,
     },
@@ -1258,9 +1273,9 @@ const defense: Notion = {
   title: 'Défense nationale et engagement dans les institutions',
   hint: 'Demande-toi qui décide pour la défense, et comment un citoyen peut s’engager.',
   memo: [
-    'Les citoyens concourent à la **défense nationale** et à la **cohésion** ; on s’engage aussi : armée, police, justice, éducation.',
-    'Le président est chef des armées ; le Premier ministre est responsable de la défense ; le **Parlement** autorise la guerre.',
-    'À l’étranger, le Parlement est informé sous trois jours ; après quatre mois, il autorise ou non la suite.',
+    'Les citoyens concourent à la **défense nationale** et à la **cohésion** de la Nation ; on s’engage aussi dans l’armée, la police, la justice, l’éducation.',
+    'Le président est chef des armées (article 15) ; le Premier ministre, responsable de la défense (article 21) ; le **Parlement** autorise la guerre (article 35).',
+    'Intervention militaire à l’étranger : le Parlement est informé sous trois jours ; après quatre mois, il autorise ou non la suite.',
   ],
   faits: [
     avec(
@@ -1475,8 +1490,13 @@ const defense: Notion = {
           'le président de la République',
           'président de la République',
           'le president de la Republique',
+          'president de la Republique',
           'le président',
           'président',
+          'la présidente de la République',
+          'présidente de la République',
+          'le chef de l’État',
+          'chef de l’État',
         ],
         [
           ['le Premier ministre', 'Il est responsable de la défense, mais le chef des armées est le président.'],
@@ -1484,7 +1504,7 @@ const defense: Notion = {
         ],
         'Le président de la République est le chef des armées.',
       ),
-      ['Cherche le chef de l’État.', 'Écarte le Premier ministre et le Parlement. Retiens l’article 15.'],
+      ['Cherche l’élu placé au sommet de l’État.', 'Écarte le Premier ministre et le Parlement. Retiens l’article 15.'],
     ),
   ],
   docs: [
