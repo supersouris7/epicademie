@@ -624,6 +624,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'Le diagramme objet-interaction d’un livre posé fait apparaître la table et la Terre.',
   ),
   terme(
+    'systeme-etudie',
+    'système étudié',
+    ['système étudié'],
+    'Objet que l’on choisit d’étudier, pour chercher les actions qu’il subit.',
+    'Pour une lampe suspendue, le système étudié est la lampe.',
+  ),
+  terme(
     'suspente',
     'suspente',
     ['suspente', 'suspentes'],

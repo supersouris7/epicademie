@@ -25,7 +25,7 @@ const duel: ArenaView = {
 
 describe('mode TV', () => {
   it('écran sans profil : attend une partie, puis affiche le duel en grand (question, joueurs)', async () => {
-    renderApp('/tv');
+    renderApp('/tv/arene');
     expect(await screen.findByText(/la partie s’affichera ici/)).toBeInTheDocument();
     const tv = sockets.find((s) => 'tv' in s.auth);
     if (!tv) throw new Error('pas de connexion TV');

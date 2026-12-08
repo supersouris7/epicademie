@@ -148,4 +148,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'h5-frise', version: 2, lot: 'rp-hi-5e-04', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'h5-acteurs-lieux', version: 2, lot: 'rp-hi-5e-04', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'h5-vocabulaire-historique', version: 2, lot: 'rp-hi-5e-04', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'h4-voter-1815-1870', version: 2, lot: 'rp-hi-4e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h4-troisieme-republique', version: 2, lot: 'rp-hi-4e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h4-conditions-feminines', version: 2, lot: 'rp-hi-4e-03', date: '2026-12-08', verdict: 'ok' },
 ];

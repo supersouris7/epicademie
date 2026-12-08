@@ -207,7 +207,9 @@ html[data-typing] {
   }
 }
 
-/* Coffre de la série gagné, pas encore ouvert : halo doré et léger balancement. */
+/* Coffre de la série gagné, pas encore ouvert : léger balancement, halo doré qui pulse et rayons qui tournent
+   lentement derrière lui. Seuls transform et opacity s'animent (aucun filtre ni ombre repeinte) ; chaque pseudo-
+   élément est sa propre couche composée (will-change). Réduire les animations : halo et rayons fixes. */
 @keyframes chest-ready-sway {
   0%,
   100% {
@@ -217,13 +219,59 @@ html[data-typing] {
     rotate: 5deg;
   }
 }
+@keyframes chest-aura-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+@keyframes chest-aura-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .chest-ready {
-  /* Halo fixe (l'ancienne pulsation animait un filtre, repeint à chaque image) ; le balancement reste. */
-  filter: drop-shadow(0 0 0.5rem var(--gold));
   animation: chest-ready-sway 1.2s ease-in-out infinite;
 }
+.chest-aura {
+  pointer-events: none;
+  position: absolute;
+  inset: -55%;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    will-change: transform, opacity;
+  }
+  /* Rayons : douze faisceaux dorés, fondus vers le bord. */
+  &::before {
+    background: repeating-conic-gradient(
+      from 0deg,
+      color-mix(in srgb, var(--gold) 75%, transparent) 0deg 10deg,
+      transparent 10deg 30deg
+    );
+    mask-image: radial-gradient(circle, #000 15%, transparent 68%);
+    opacity: 0.8;
+    animation: chest-aura-spin 9s linear infinite;
+  }
+  /* Halo central. */
+  &::after {
+    inset: 20%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--gold) 85%, transparent) 0%, transparent 70%);
+    animation: chest-aura-pulse 1.6s ease-in-out infinite;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .chest-ready {
+  .chest-ready,
+  .chest-aura::before,
+  .chest-aura::after {
     animation: none;
   }
 }

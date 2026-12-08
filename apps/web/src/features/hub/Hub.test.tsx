@@ -7,7 +7,7 @@ vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.
 
 const GROUPS: readonly [string, readonly string[]][] = [
   ['Défis', ['Contre-la-montre', 'Survie', 'Arène d’évaluation']],
-  ['En famille', ['Duels', 'Quiz TV, à venir']],
+  ['En famille', ['Duels', 'Quiz TV']],
 ];
 
 describe('accueil : deux grands modes, Défis et En famille dessous', () => {
