@@ -147,4 +147,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'h4-voter-1815-1870', version: 2, lot: 'rp-hi-4e-03', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'h4-troisieme-republique', version: 2, lot: 'rp-hi-4e-03', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'h4-conditions-feminines', version: 2, lot: 'rp-hi-4e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h3-guerre-totale', version: 2, lot: 'rp-hi-3e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h3-genocide-armeniens', version: 2, lot: 'rp-hi-3e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h3-democraties-fragilisees', version: 2, lot: 'rp-hi-3e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h3-regimes-totalitaires', version: 2, lot: 'rp-hi-3e-01', date: '2026-12-08', verdict: 'ok' },
 ];

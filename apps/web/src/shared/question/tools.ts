@@ -1,4 +1,4 @@
-import { chapterOfAnySkill, type Question, type Skill } from '@epicademie/content';
+import { calculatorAllowed, chapterOfAnySkill, toolPolicyOf, type Question, type Skill } from '@epicademie/content';
 import type { SubjectId } from '@epicademie/shared';
 import type { DockTab } from './PlayDock.tsx';
 import { conversionNeeded } from './conversion.ts';
@@ -16,11 +16,15 @@ export const calculates = (answer: Question['answer']): boolean =>
   answer.kind === 'number' || answer.kind === 'fraction';
 
 /**
- * Onglets d'une question (audit du 21/11/2026) :
+ * Onglets d'une question (audit du 21/11/2026, règle des outils du 08/12/2026, docs/adr/0068) :
  * - langues, histoire, géographie : la réponse seule (pas d'outil de calcul) ;
- * - maths et physique-chimie : brouillon ; calculatrice quand l'énoncé contient des nombres, sauf
- *   quand calculer est l'objectif de la notion (calcul mental) ; tableau de conversion quand la
- *   notion le prévoit ou que la question mêle deux unités d'une même grandeur.
+ * - maths et physique-chimie : brouillon toujours ; tableau de conversion quand la notion le prévoit
+ *   ou que la question mêle deux unités d'une même grandeur ;
+ * - chaque notion porte une politique explicite (`toolPolicy.ts`) déduite de son objectif ;
+ * - « Poser une opération » : UNIQUEMENT quand l'objectif est la technique opératoire (`poser`),
+ *   pour une réponse en nombre, et jamais avec la calculatrice ;
+ * - calculatrice : seulement quand calculer n'est pas l'objectif (`calculatrice`), ou à partir d'un niveau
+ *   pour les notions de principe (puissances : petits nombres d'abord) ; jamais pour `aucune`.
  */
 export function toolTabs(question: Question, skill: Skill | undefined, phone = false): DockTab[] {
   const subject = chapterOfAnySkill(question.skillId)?.subject;
@@ -29,11 +33,13 @@ export function toolTabs(question: Question, skill: Skill | undefined, phone = f
   const tools = skill?.tools ?? [];
   const measured = question.answer.kind === 'number' ? conversionNeeded(question.prompt, question.answer.unit) : null;
   const withNumbers = /\d/.test(question.prompt);
+  const policy = toolPolicyOf(question.skillId);
+  const posed = policy === 'poser' && question.answer.kind === 'number';
+  const calculator = withNumbers && calculatorAllowed(policy, question.level);
   return [
     'reponse',
-    ...(skill?.mental || !withNumbers ? [] : (['calculatrice'] as const)),
-    // Poser l'opération : pour une réponse en nombre, jamais quand calculer de tête est l'objectif.
-    ...(skill?.mental || !withNumbers || question.answer.kind !== 'number' ? [] : (['operation'] as const)),
+    ...(posed ? (['operation'] as const) : []),
+    ...(calculator ? (['calculatrice'] as const) : []),
     'brouillon',
     ...(tools.length > 0 || measured ? (['conversion'] as const) : []),
   ];
