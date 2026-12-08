@@ -150,4 +150,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'g4-mers-oceans', version: 2, lot: 'rp-ge-4e-03', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'g4-etats-unis-mondialisation', version: 2, lot: 'rp-ge-4e-03', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'g4-afrique-ouest-mondialisation', version: 2, lot: 'rp-ge-4e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'g4-reperes-metropoles', version: 2, lot: 'rp-ge-4e-04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'g4-reperes-flux-migratoires', version: 2, lot: 'rp-ge-4e-04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'g4-reperes-routes-maritimes', version: 2, lot: 'rp-ge-4e-04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'g4-reperes-vocabulaire', version: 2, lot: 'rp-ge-4e-04', date: '2026-12-08', verdict: 'ok' },
 ];

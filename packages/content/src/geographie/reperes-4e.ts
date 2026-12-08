@@ -30,28 +30,24 @@ const ARRIERE = 'geoconfluences-arriere-pays';
 const CHOKE = 'geoconfluences-passage-strategique';
 const INTERFACE = 'geoconfluences-interface';
 
-/** Preuve d’un fait : source du registre, citation exacte, explication et, pour l’anglais ou un tableau, résumé. */
+/** Preuve d’un fait : source du registre, citation exacte et explication. */
 interface Preuve {
   readonly quote: string;
   readonly src: string;
   readonly explain: string;
-  readonly montre?: string;
 }
-const preuve = (src: string, quote: string, explain: string, montre?: string): Preuve => ({
-  quote,
-  src,
-  explain,
-  ...(montre ? { montre } : {}),
-});
-/** Source en anglais (Nations unies) : la première bulle la résume en français. */
-const onu = (quote: string, montre: string, explain: string): Preuve =>
-  preuve(ONU, quote, explain, `Cherchons ce que disent les Nations unies (texte en anglais) : ${montre}`);
+const preuve = (src: string, quote: string, explain: string): Preuve => ({ quote, src, explain });
+/** Source en anglais (Nations unies). */
+const onu = (quote: string, explain: string): Preuve => preuve(ONU, quote, explain);
 
 type Paire = [string, string];
 const faux = (w: readonly Paire[]) => w.map(([label, why]) => ({ label, why }));
 
-/** Fait cité : question, réponse, erreurs expliquées, texte à trous, preuve. */
-const fait = (q: string, a: string, wrong: Paire[], gap: Fait['gap'], p: Preuve): Fait => ({
+type Bulles = [string, string];
+/** Preuve d’un fait, ses deux bulles guidées et, si la saisie admettrait des synonymes, la liste du trou. */
+const guide = (p: Preuve, bulles: Bulles, choix?: string[]) => ({ ...p, bulles, ...(choix ? { choix } : {}) });
+/** Fait cité : question, réponse, erreurs expliquées, texte à trous, preuve guidée. */
+const fait = (q: string, a: string, wrong: Paire[], gap: Fait['gap'], p: ReturnType<typeof guide>): Fait => ({
   q,
   a,
   wrong: faux(wrong),
@@ -59,14 +55,21 @@ const fait = (q: string, a: string, wrong: Paire[], gap: Fait['gap'], p: Preuve)
   ...p,
 });
 
-const libre = (q: string, accepted: readonly string[], pieges: Paire[], p: Preuve): Libre => ({
+const libre = (q: string, accepted: readonly string[], pieges: Paire[], p: Preuve, bulles: Bulles): Libre => ({
+  bulles,
   q,
   accepted,
   traps: pieges.map(([text, why]) => ({ text, why })),
   ...p,
 });
 
-const question = (q: string, a: string, wrong: Paire[], p: Preuve) => ({ q, a, wrong: faux(wrong), ...p });
+const question = (q: string, a: string, wrong: Paire[], p: Preuve, bulles: Bulles) => ({
+  q,
+  a,
+  wrong: faux(wrong),
+  bulles,
+  ...p,
+});
 
 /** Écritures d’un mot : avec ou sans article, avec ou sans accent. */
 const noms = (nom: string, ...articles: string[]): string[] =>
@@ -81,6 +84,7 @@ interface Lieu {
   readonly cible: string;
   readonly zone: string;
   readonly preuve: Preuve;
+  readonly bulles: Bulles;
 }
 
 const CONTINENTS = ['europe', 'asie', 'afrique', 'amerique-nord', 'amerique-sud', 'oceanie'] as const;
@@ -100,11 +104,7 @@ const carteReperes =
     const autres = rng.shuffle(zones.filter((z) => z !== l.zone));
     const why = (z: string) =>
       `Tu as choisi ${nomZone(z)} : ce n’est pas là. Repère d’abord les pays ou les mers liés à la question, puis cherche-les sur le planisphère.`;
-    const steps = [
-      l.preuve.montre ?? `Cherchons ce que dit la source : « ${l.preuve.quote} ».`,
-      l.preuve.explain,
-      `La réponse est : **${nomZone(l.zone)}**.`,
-    ];
+    const steps = [...l.bulles, `Retiens la zone : **${nomZone(l.zone)}**.`];
     if (level <= 2) {
       return {
         prompt: `Sur le planisphère, quelle zone faut-il choisir pour situer ${l.cible} ?`,
@@ -131,14 +131,12 @@ const carteReperes =
     };
   };
 
-const lieu = (cible: string, zone: string, p: Preuve): Lieu => ({ cible, zone, preuve: p });
+const lieu = (cible: string, zone: string, p: Preuve, bulles: Bulles): Lieu => ({ cible, zone, preuve: p, bulles });
 
 // ——— Notion 1 : les grandes métropoles ———
 
 const M_MONDIALES = "l'expression renvoie alors aux métropoles capables de commander l'économie mondiale";
 const M_DIX = 'Londres 10 2,7 New York 10 3,6 Paris 10 4,9';
-const M_DIX_MONTRE =
-  'Cherchons ce que montre le tableau de Géoconfluences : sur dix classements de villes mondiales, Londres, New York et Paris sont citées dix fois.';
 const M_TOKAIDO =
   'Le terme de mégalopole a ensuite été adopté pour le cœur urbain du Japon, longeant le couloir historique du Tōkaidō';
 const M_BOSWASH = "la conurbation s'étendant le long de la côte atlantique de Boston à Washington";
@@ -159,12 +157,22 @@ const M_NOTICE = 'São Paulo (São Paulo, Brésil)';
 const metropoles: Notion = {
   classe: '4e',
   id: 'g4-reperes-metropoles',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Le mot « mégalopole » a aussi été adopté pour le cœur urbain du Japon.',
+      source: MEGALOPOLE,
+      citation: M_TOKAIDO,
+    },
+  ],
   title: 'Repères : les grandes métropoles',
-  hint: 'Repense au rôle de la ville ou de l’ensemble de villes, à sa taille et à sa place dans le monde.',
+  hint: 'Demande-toi si la question porte sur la taille, le rôle ou la place d’une ville.',
   memo: [
-    'Les **villes mondiales** sont les métropoles capables de commander l’économie mondiale : Londres, New York, Paris et Tokyo sont parmi les plus citées. Une **mégapole** compte au moins 10 millions d’habitants : 33 en 2025, dont 19 en Asie, 5 en Amérique latine, 4 en Afrique, 3 en Europe et 2 en Amérique du Nord.',
-    'Une **mégalopole** est un vaste réseau de grandes villes : de Boston à Washington, au cœur du Japon (couloir du Tōkaidō) ; de Londres à Milan, on parle plutôt de dorsale européenne. Le mot a aussi été employé pour SanSan (de San Francisco à San Diego) et le Gauteng (Afrique du Sud).',
-    'Autres repères : un **hub** aérien est une plateforme de correspondance ou de regroupement des compagnies aériennes (Atlanta, Singapour, Doubaï) ; le port de Shanghai (premier pour les conteneurs) et Détroit, **ville rétrécissante**.',
+    'Regarde la taille : une **mégapole** compte au moins 10 millions d’habitants, une **mégalopole** relie plusieurs villes.',
+    'Regarde le rôle : une **ville mondiale** commande l’économie, un **hub** organise des correspondances.',
+    'Situe chaque exemple sur le planisphère : par exemple, Londres est une ville mondiale d’Europe.',
   ],
   faits: [
     fait(
@@ -176,18 +184,28 @@ const metropoles: Notion = {
         ['les capitales de tous les États', 'Toutes les capitales ne commandent pas l’économie mondiale.'],
       ],
       ['Une ville mondiale est une métropole capable de ', ' l’économie mondiale.', ['commander', 'diriger']],
-      preuve(VILLES, M_MONDIALES, 'Elles concentrent les pouvoirs centraux des entreprises.'),
+      guide(
+        preuve(VILLES, M_MONDIALES, 'Elles concentrent les pouvoirs centraux des entreprises.'),
+        [
+          'Cherche ce que fait une ville mondiale dans l’économie.',
+          'Écarte l’âge, la population seule et le titre de capitale : retiens le pouvoir économique.',
+        ],
+        ['commander', 'subir', 'quitter'],
+      ),
     ),
     fait(
       'Sur dix classements de villes mondiales rassemblés par Géoconfluences, quelles villes sont citées dix fois ?',
       'Londres, New York et Paris',
       [
-        ['Berlin, Toronto et Sydney', 'Ces trois villes n’y sont citées que trois fois.'],
-        ['Shanghai, Los Angeles et Séoul', 'Elles sont citées cinq ou quatre fois seulement.'],
-        ['Singapour, Hong Kong et Pékin', 'Elles sont citées huit ou quatre fois, pas dix.'],
+        ['Berlin, Toronto et Sydney', 'Ces trois villes manquent à plusieurs des dix classements.'],
+        ['Shanghai, Los Angeles et Séoul', 'Aucune des trois n’est citée dans les dix classements.'],
+        ['Singapour, Hong Kong et Pékin', 'Elles sont très citées, mais pas dans les dix classements.'],
       ],
       ['Londres, New York et ', ' sont citées dans les dix classements.', ['Paris']],
-      preuve(VILLES, M_DIX, 'Ces trois villes font consensus entre les classements.', M_DIX_MONTRE),
+      guide(preuve(VILLES, M_DIX, 'Ces trois villes font consensus entre les classements.'), [
+        'Compte les classements qui citent chaque ville : il y en a dix en tout.',
+        'Garde seulement les villes présentes dans les dix : Tokyo, par exemple, en manque un.',
+      ]),
     ),
     fait(
       'Quelle mégalopole s’étend de Boston à Washington ?',
@@ -198,7 +216,10 @@ const metropoles: Notion = {
         ['le Gauteng', 'Le Gauteng se trouve en Afrique du Sud.'],
       ],
       ['La Megalopolis s’étend sur la côte atlantique, de Boston à ', '.', ['Washington']],
-      preuve(MEGALOPOLE, M_BOSWASH, 'Le nom BosWash réunit les débuts de Boston et de Washington.'),
+      guide(preuve(MEGALOPOLE, M_BOSWASH, 'Le nom BosWash réunit les débuts de Boston et de Washington.'), [
+        'Repère les deux villes de la question sur la côte atlantique des États-Unis.',
+        'Assemble le début de leurs noms : Bos pour Boston, Wash pour Washington.',
+      ]),
     ),
     fait(
       'Dans quel pays la mégalopole du couloir du Tōkaidō se trouve-t-elle ?',
@@ -209,7 +230,10 @@ const metropoles: Notion = {
         ['en Afrique du Sud', 'On y cite le Gauteng, pas le Tōkaidō.'],
       ],
       ['Le cœur urbain du ', ' longe le couloir historique du Tōkaidō.', ['Japon']],
-      preuve(MEGALOPOLE, M_TOKAIDO, 'C’est la mégalopole japonaise.'),
+      guide(preuve(MEGALOPOLE, M_TOKAIDO, 'C’est la mégalopole japonaise.'), [
+        'Repère le nom du couloir : le Tōkaidō.',
+        'Retrouve son pays : ce couloir longe le cœur urbain japonais.',
+      ]),
     ),
     fait(
       'En 2025, combien de mégapoles l’ONU compte-t-elle dans le monde ?',
@@ -220,7 +244,10 @@ const metropoles: Notion = {
         ['330', 'C’est dix fois trop.'],
       ],
       ['En 2025, le monde compte ', ' mégapoles.', ['33', 'trente-trois', 'trente trois']],
-      preuve(MEGAPOLES, M_2025, 'Chacune dépasse les dix millions d’habitants.'),
+      guide(preuve(MEGAPOLES, M_2025, 'Chacune dépasse les dix millions d’habitants.'), [
+        'Cherche le total de l’ONU pour 2025, toutes régions réunies.',
+        'Additionne pour vérifier : 19 en Asie, 5, 4, 3 puis 2 ailleurs.',
+      ]),
     ),
     fait(
       'En 2025, quelle région compte le plus de mégapoles ?',
@@ -231,22 +258,31 @@ const metropoles: Notion = {
         ['l’Amérique latine', 'L’Amérique latine en compte 5.'],
       ],
       ['Sur 33 mégapoles, 19 se trouvent en ', '.', ['Asie']],
-      preuve(MEGAPOLES, M_2025, 'L’Asie en compte plus de la moitié.'),
+      guide(preuve(MEGAPOLES, M_2025, 'L’Asie en compte plus de la moitié.'), [
+        'Compare les nombres de mégapoles de chaque région en 2025.',
+        'Retiens le plus grand : 19, loin devant l’Amérique latine avec 5.',
+      ]),
     ),
     fait(
       'Que dit-on de certaines très grandes agglomérations africaines ?',
       'elles n’ont pas forcément des fonctions de métropole',
       [
         ['elles commandent toutes l’économie mondiale', 'Le nombre d’habitants ne suffit pas à commander.'],
-        ['elles ne comptent aucun habitant', 'Elles sont au contraire multimillionnaires en habitants.'],
+        [
+          'elles comptent moins d’un million d’habitants',
+          'Au contraire, elles comptent plusieurs millions d’habitants.',
+        ],
         ['elles sont toutes des villes mondiales', 'La source dit qu’elles n’ont pas forcément ces fonctions.'],
       ],
-      [
-        'Des agglomérations africaines très peuplées n’ont pas forcément de fonctions ',
-        '.',
-        ['métropolitaines', 'metropolitaines'],
-      ],
-      preuve(METROPOLE, M_AFRIQUE, 'La taille ne suffit pas à définir une métropole.'),
+      ['Des agglomérations africaines très peuplées n’ont pas forcément les fonctions d’une ', '.', ['métropole']],
+      guide(
+        preuve(METROPOLE, M_AFRIQUE, 'La taille ne suffit pas à définir une métropole.'),
+        [
+          'Distingue la taille d’une ville et son rôle dans le monde.',
+          'Remarque qu’une très grande ville ne commande pas forcément : il lui manque parfois des fonctions.',
+        ],
+        ['métropole', 'mégapole', 'campagne'],
+      ),
     ),
     fait(
       'Qu’est-ce qu’un hub aérien ?',
@@ -261,7 +297,14 @@ const metropoles: Notion = {
         ' ou de regroupement des compagnies aériennes.',
         ['correspondance', 'correspondances'],
       ],
-      preuve(HUB, M_DEF_HUB, 'Un hub est un nœud où l’on fait des correspondances.'),
+      guide(
+        preuve(HUB, M_DEF_HUB, 'Un hub est un nœud où l’on fait des correspondances.'),
+        [
+          'Pense à un aéroport où tu changes d’avion.',
+          'Retiens qu’un hub réunit des lignes et organise les correspondances.',
+        ],
+        ['correspondance', 'fabrication', 'pêche'],
+      ),
     ),
     fait(
       'Quel port est le premier pour les conteneurs ?',
@@ -269,10 +312,13 @@ const metropoles: Notion = {
       [
         ['Détroit', 'Détroit est connue pour son déclin industriel.'],
         ['Rotterdam', 'Rotterdam est un grand port d’Europe, mais pas le premier pour les conteneurs.'],
-        ['Ningbo', 'Ningbo est premier par le tonnage, pas pour les conteneurs.'],
+        ['Ningbo', 'Ningbo est un autre port chinois, pas le premier pour les conteneurs.'],
       ],
       ['Le port de ', ' est le premier pour les conteneurs.', ['Shanghai', 'Shanghaï', 'Changhaï']],
-      preuve(PORT, M_SHANGHAI, 'Les conteneurs sont de grandes boîtes de taille normalisée.'),
+      guide(preuve(PORT, M_SHANGHAI, 'Les conteneurs sont de grandes boîtes de taille normalisée.'), [
+        'Lis bien la question : elle porte sur les conteneurs, pas sur le tonnage.',
+        'Cherche le port chinois classé premier pour ces grandes boîtes de transport.',
+      ]),
     ),
     fait(
       'Qu’est-il arrivé à Détroit entre 1970 et 2000 ?',
@@ -283,7 +329,10 @@ const metropoles: Notion = {
         ['elle est devenue une ville mondiale en pleine croissance', 'La source la cite parmi les villes en déclin.'],
       ],
       ['Entre 1970 et 2000, Détroit a perdu plus de ', ' % de sa population.', ['30', 'trente']],
-      preuve(SHRINK, M_DETROIT, 'C’est un exemple de ville rétrécissante.'),
+      guide(preuve(SHRINK, M_DETROIT, 'C’est un exemple de ville rétrécissante.'), [
+        'Pense à une ville industrielle des États-Unis qui se vide.',
+        'Retiens la perte entre 1970 et 2000 : plus de 30 % des habitants.',
+      ]),
     ),
   ],
   paires3: [
@@ -303,7 +352,11 @@ const metropoles: Notion = {
     prompt: 'Range ces régions, de celle qui compte le plus de mégapoles en 2025 à celle qui en compte le moins.',
     hint: 'Une région du monde rassemble à elle seule plus de la moitié des mégapoles.',
     why: 'On range les régions selon leur nombre de mégapoles : 19, 5, 4, 3 puis 2.',
-    fin: 'La première est',
+    bulles: [
+      'Compare le nombre de mégapoles de chaque région en 2025.',
+      'Range : Asie 19, Amérique latine 5, Afrique 4, Europe 3, Amérique du Nord 2.',
+    ],
+    fin: 'Retiens la première de la liste :',
     quote: M_2025,
     src: MEGAPOLES,
   },
@@ -317,6 +370,10 @@ const metropoles: Notion = {
         ['conurbation', 'Une conurbation réunit des villes qui se touchent ; ce réseau est bien plus vaste.'],
       ],
       preuve(MEGALOPOLE, M_BOSWASH, 'C’est une mégalopole.'),
+      [
+        'Cherche un mot pour plusieurs grandes villes reliées entre elles.',
+        'Écarte la mégapole, qui désigne une seule agglomération.',
+      ],
     ),
     libre(
       'dans quel pays se trouve la métropole de São Paulo ?',
@@ -326,24 +383,30 @@ const metropoles: Notion = {
         ['Mexique', 'La notice de la BnF place São Paulo au Brésil.'],
       ],
       preuve(SAO_PAULO, M_NOTICE, 'São Paulo est au Brésil.'),
+      ['Repère le nom de la ville : São Paulo.', 'Retrouve son pays : la notice indique le Brésil.'],
     ),
     libre(
-      'quelle ville des États-Unis, longtemps liée à l’automobile et en déclin, a perdu plus de 30 % de ses habitants entre 1970 et 2000 ? (Elle commence par D.)',
+      'quelle ville des États-Unis, commençant par D, a perdu plus de 30 % de ses habitants entre 1970 et 2000 ?',
       ['Détroit', 'Detroit'],
       [
         ['Denver', 'La source cite Détroit, Cleveland, Pittsburgh et Buffalo.'],
         ['Dallas', 'La source cite Détroit, Cleveland, Pittsburgh et Buffalo.'],
       ],
       preuve(SHRINK, M_DETROIT, 'C’est Détroit.'),
+      [
+        'Repère les indices : un déclin et la première lettre D.',
+        'Pense à la ville industrielle qui a perdu plus de 30 % d’habitants.',
+      ],
     ),
     libre(
       'quel port chinois est le premier pour les conteneurs ?',
       ['Shanghai', 'Shanghaï', 'Changhaï', 'le port de Shanghai'],
       [
         ['Pékin', 'La source cite Shanghai pour les conteneurs.'],
-        ['Ningbo', 'Ningbo est premier par le tonnage, pas pour les conteneurs.'],
+        ['Ningbo', 'Ningbo est un autre port chinois, pas le premier pour les conteneurs.'],
       ],
       preuve(PORT, M_SHANGHAI, 'C’est Shanghai.'),
+      ['Lis bien la question : elle porte sur les conteneurs.', 'Cherche le port chinois classé premier pour eux.'],
     ),
     libre(
       'comment appelle-t-on l’ensemble urbain européen allant de Londres à Milan (deux mots) ?',
@@ -362,6 +425,10 @@ const metropoles: Notion = {
         'on parle plutôt désormais de la dorsale européenne',
         'La Manche et les Alpes la coupent : on évite le mot mégalopole.',
       ),
+      [
+        'Trace une ligne de Londres à Milan.',
+        'Donne à cet ensemble le nom qu’on préfère aujourd’hui à « mégalopole ».',
+      ],
     ),
   ],
   docs: [
@@ -381,6 +448,10 @@ const metropoles: Notion = {
             ['un arrière-pays', 'Un arrière-pays est la zone desservie par un port.'],
           ],
           preuve(MEGALOPOLE, M_BOSWASH, 'La suite de villes de Boston à Washington est la BosWash.'),
+          [
+            'Relis les lignes 2 et 3 : plusieurs grandes villes se suivent.',
+            'Choisis le mot qui désigne leur réseau, et non une seule ville.',
+          ],
         ),
         question(
           'Comment appelle-t-on la métropole où se trouve le siège ?',
@@ -390,6 +461,10 @@ const metropoles: Notion = {
             ['un bidonville', 'Un bidonville est un ensemble d’habitations précaires.'],
           ],
           preuve(VILLES, M_MONDIALES, 'Elle commande l’économie mondiale.'),
+          [
+            'Relis la ligne 1 : la métropole commande l’économie mondiale.',
+            'Retrouve le nom donné à ce type de métropole.',
+          ],
         ),
       ],
     },
@@ -413,6 +488,10 @@ const metropoles: Notion = {
             "démographique, par la perte de population ; économique, par la perte d'activités, de fonctions, de revenus et d'emplois",
             'Le texte réunit perte d’habitants et perte d’activités.',
           ),
+          [
+            'Relis le texte : les habitants et les emplois diminuent.',
+            'Choisis l’expression qui dit qu’une ville perd sa taille.',
+          ],
         ),
         question(
           'Quel exemple des États-Unis correspond à cette situation ?',
@@ -422,6 +501,10 @@ const metropoles: Notion = {
             ['New York', 'New York est citée parmi les villes mondiales.'],
           ],
           preuve(SHRINK, M_DETROIT, 'Détroit a perdu plus de 30 % de ses habitants entre 1970 et 2000.'),
+          [
+            'Cherche un exemple des États-Unis touché par ces pertes.',
+            'Écarte les villes connues pour leur pouvoir ou leur aéroport.',
+          ],
         ),
       ],
     },
@@ -441,6 +524,7 @@ const metropoles: Notion = {
             ['un avant-pays', 'L’avant-pays désigne les territoires atteints par des lignes.'],
           ],
           preuve(HUB, M_DEF_HUB, 'On y change d’avion : c’est un hub.'),
+          ['Relis la ligne 2 : de nombreuses lignes convergent.', 'Nomme ce nœud où l’on change d’avion.'],
         ),
         question(
           'Sur quel continent se trouve la ville du texte ?',
@@ -450,6 +534,7 @@ const metropoles: Notion = {
             ['en Asie', 'En Asie, la source cite Singapour et Doubaï.'],
           ],
           preuve(HUB, M_HUBS, 'Atlanta est en Amérique du Nord.'),
+          ['Repère la ville citée à la ligne 3.', 'Retrouve son continent : Atlanta se trouve aux États-Unis.'],
         ),
       ],
     },
@@ -462,16 +547,22 @@ const metropoles: Notion = {
           'la mégalopole qui va de Boston à Washington',
           'amerique-nord',
           preuve(MEGALOPOLE, M_BOSWASH, 'Cette côte atlantique est en Amérique du Nord.'),
+          [
+            'Repère Boston et Washington : ces villes sont aux États-Unis.',
+            'Cherche le continent des États-Unis sur le planisphère.',
+          ],
         ),
         lieu(
           'la mégalopole du couloir du Tōkaidō (Japon)',
           'asie',
           preuve(MEGALOPOLE, M_TOKAIDO, 'Le Japon est en Asie.'),
+          ['Retrouve le Japon, pays du couloir du Tōkaidō.', 'Cherche le continent du Japon, à l’est du planisphère.'],
         ),
         lieu(
           'la dorsale qui va de Londres à Milan',
           'europe',
           preuve(MEGALOPOLE, M_DORSALE, 'Londres et Milan sont en Europe.'),
+          ['Repère Londres et Milan.', 'Cherche le continent qui réunit ces deux villes.'],
         ),
       ],
       [
@@ -479,21 +570,19 @@ const metropoles: Notion = {
           'le Gauteng sud-africain',
           'afrique',
           preuve(MEGALOPOLE, M_GAUTENG, 'L’Afrique du Sud est au sud de l’Afrique.'),
+          ['Retrouve l’Afrique du Sud, pays du Gauteng.', 'Regarde son nom : il indique son continent.'],
         ),
         lieu(
           'la métropole de São Paulo',
           'amerique-sud',
-          preuve(
-            SAO_PAULO,
-            M_NOTICE,
-            'Le Brésil est en Amérique du Sud.',
-            `La notice de la Bibliothèque nationale de France est « ${M_NOTICE} ».`,
-          ),
+          preuve(SAO_PAULO, M_NOTICE, 'Le Brésil est en Amérique du Sud.'),
+          ['Retrouve le Brésil, pays de São Paulo.', 'Cherche le continent du Brésil sur le planisphère.'],
         ),
         lieu(
           'l’ensemble urbain SanSan, de San Francisco à San Diego',
           'amerique-nord',
           preuve(MEGALOPOLE, M_SANSAN, 'La Californie est en Amérique du Nord.'),
+          ['Repère San Francisco et San Diego, en Californie.', 'Cherche le continent de cet État des États-Unis.'],
         ),
       ],
     ],
@@ -522,19 +611,27 @@ const F_CORRIDOR =
 const F_REFUGIES = 'At the middle of 2024, there were close to 38 million refugees worldwide';
 const F_FEMMES = 'In 2024, just under half (48 per cent) of all international migrants worldwide were women or girls';
 
-const MONTRE_PAYS =
-  'en 2024, les États-Unis accueillaient 52,4 millions de migrants, l’Allemagne 16,8, l’Arabie saoudite 13,7, le Royaume-Uni 11,8 et la France 9,2 millions.';
-const P_PAYS = (explain: string) => onu(F_PAYS, MONTRE_PAYS, explain);
+const P_PAYS = (explain: string) => onu(F_PAYS, explain);
 
 const flux: Notion = {
   classe: '4e',
   id: 'g4-reperes-flux-migratoires',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En 2024, un peu moins de la moitié des migrants internationaux étaient des femmes ou des filles.',
+      source: ONU,
+      citation: F_FEMMES,
+    },
+  ],
   title: 'Repères : les flux migratoires',
   hint: 'Distingue la région ou le pays d’accueil, la région de départ et le couloir qui les relie.',
   memo: [
-    'En 2024, l’Europe est la région qui accueille le plus de **migrants internationaux** (94 millions), devant l’Amérique du Nord (61 millions ; pour l’ONU, surtout les États-Unis et le Canada, sans le Mexique). Premier pays d’accueil : les États-Unis (52,4 millions), puis l’Allemagne, l’Arabie saoudite, le Royaume-Uni et la France.',
-    'Près de la moitié des migrants (45 %) restent dans leur région d’origine : 74 % pour ceux nés en Europe, 64 % pour ceux nés en Afrique subsaharienne. C’est en Océanie que la part de migrants parmi les habitants est la plus forte (21 %).',
-    'Le plus grand **couloir migratoire** entre deux régions va d’Amérique latine et des Caraïbes vers l’Amérique du Nord (27 millions). L’argent envoyé par les migrants à leurs proches s’appelle les **remises**.',
+    'Un **migrant international** a changé de pays ; l’argent envoyé à ses proches forme les **remises**.',
+    'Un **couloir migratoire** relie une région de départ à une région d’arrivée, comme une grande flèche.',
+    'Regarde la date : en 2024, l’Europe est la première région d’accueil, les États-Unis le premier pays.',
   ],
   faits: [
     fait(
@@ -546,11 +643,10 @@ const flux: Notion = {
         ['il a été multiplié par dix', 'De 154 à 304 millions, on est loin de dix fois plus.'],
       ],
       ['Entre 1990 et 2024, le nombre de migrants internationaux a presque ', '.', ['doublé', 'double']],
-      onu(
-        F_1990,
-        'le nombre de migrants internationaux a presque doublé depuis 1990, où ils étaient environ 154 millions.',
-        'Ils étaient 304 millions en 2024.',
-      ),
+      guide(onu(F_1990, 'Ils étaient 304 millions en 2024.'), [
+        'Compare les deux années : environ 154 millions de migrants en 1990.',
+        'Remarque que le nombre de 2024 vaut presque deux fois celui-là.',
+      ]),
     ),
     fait(
       'En 2024, quelle région du monde accueille le plus de migrants internationaux ?',
@@ -561,11 +657,10 @@ const flux: Notion = {
         ['l’Afrique subsaharienne', 'Elle en accueille beaucoup moins que l’Europe.'],
       ],
       ['En 2024, l’', ' accueille 94 millions de migrants internationaux.', ['Europe']],
-      onu(
-        F_EUROPE,
-        'en 2024, l’Europe accueillait 94 millions de migrants internationaux, plus que toute autre région.',
-        'L’Europe est donc en tête des régions d’accueil.',
-      ),
+      guide(onu(F_EUROPE, 'L’Europe est donc en tête des régions d’accueil.'), [
+        'Compare le nombre de migrants accueillis par chaque grande région.',
+        'Retiens la région en tête : 94 millions en 2024.',
+      ]),
     ),
     fait(
       'En 2024, combien de migrants internationaux l’Amérique du Nord accueille-t-elle ?',
@@ -576,11 +671,10 @@ const flux: Notion = {
         ['304 millions', 'C’est le total mondial.'],
       ],
       ['En 2024, l’Amérique du Nord accueille ', ' millions de migrants internationaux.', ['61']],
-      onu(
-        F_AMNORD,
-        'l’Amérique du Nord vient en deuxième position avec 61 millions.',
-        'Elle est la deuxième région d’accueil.',
-      ),
+      guide(onu(F_AMNORD, 'Elle est la deuxième région d’accueil.'), [
+        'Cherche la deuxième région d’accueil, juste après l’Europe.',
+        'Écarte 94 millions, le chiffre européen, et 304 millions, le total mondial.',
+      ]),
     ),
     fait(
       'En 2024, quel pays accueille le plus de migrants internationaux ?',
@@ -591,7 +685,10 @@ const flux: Notion = {
         ['la France', 'La France est cinquième, avec 9,2 millions.'],
       ],
       ['En 2024, les migrants internationaux sont les plus nombreux aux ', '.', ['États-Unis', 'Etats-Unis']],
-      P_PAYS('Les États-Unis sont loin devant les autres pays.'),
+      guide(P_PAYS('Les États-Unis sont loin devant les autres pays.'), [
+        'Compare les pays, et non les grandes régions.',
+        'Retiens le premier : 52,4 millions de migrants en 2024.',
+      ]),
     ),
     fait(
       'Quel pays est le deuxième pays d’accueil des migrants internationaux en 2024 ?',
@@ -602,7 +699,10 @@ const flux: Notion = {
         ['la France', 'La France arrive cinquième.'],
       ],
       ['Après les États-Unis, le deuxième pays d’accueil est l’', '.', ['Allemagne']],
-      P_PAYS('L’Allemagne est deuxième, avec 16,8 millions.'),
+      guide(P_PAYS('L’Allemagne est deuxième, avec 16,8 millions.'), [
+        'Place d’abord le pays qui arrive premier, avec 52,4 millions.',
+        'Cherche ensuite le suivant : 16,8 millions de migrants.',
+      ]),
     ),
     fait(
       'En 2024, quelle part des migrants internationaux vivaient dans leur région d’origine ?',
@@ -613,11 +713,10 @@ const flux: Notion = {
         ['les trois quarts (74 %)', 'Ce taux concerne les migrants nés en Europe.'],
       ],
       ['Près de la ', ' des migrants internationaux vivaient dans leur région d’origine.', ['moitié', 'moitie']],
-      onu(
-        F_MOITIE,
-        'en 2024, près de la moitié (45 %) des migrants vivaient dans leur région d’origine.',
-        'Migrer, ce n’est pas forcément changer de continent.',
-      ),
+      guide(onu(F_MOITIE, 'Migrer, ce n’est pas forcément changer de continent.'), [
+        'Distingue les migrants qui restent dans leur région et ceux qui la quittent.',
+        'Retiens la part de ceux qui restent : 45 %, donc un peu moins d’un sur deux.',
+      ]),
     ),
     fait(
       'Quelle part des migrants nés en Europe vivaient dans un autre pays d’Europe en 2024 ?',
@@ -625,14 +724,13 @@ const flux: Notion = {
       [
         ['7 %', 'C’est dix fois trop peu.'],
         ['45 %', 'C’est la moyenne pour l’ensemble des migrants.'],
-        ['16 %', 'Ce chiffre mesure la part des migrants dans la population d’Amérique du Nord.'],
+        ['16 %', 'C’est bien trop peu : la plupart restent en Europe.'],
       ],
       ['Pour les migrants nés en Europe, ', ' % restent dans un autre pays d’Europe.', ['74']],
-      onu(
-        F_INTRA_EUROPE,
-        'l’Europe a la plus forte part de migrations à l’intérieur de la région : 74 % des migrants nés en Europe vivent dans un autre pays européen.',
-        'Les mobilités entre pays européens sont très nombreuses.',
-      ),
+      guide(onu(F_INTRA_EUROPE, 'Les mobilités entre pays européens sont très nombreuses.'), [
+        'Regarde seulement les migrants nés en Europe.',
+        'Retiens leur part restée dans un pays européen : environ trois sur quatre.',
+      ]),
     ),
     fait(
       'En 2024, où vivaient la plupart des migrants nés en Afrique subsaharienne ?',
@@ -647,10 +745,13 @@ const flux: Notion = {
         '.',
         ['région', 'region'],
       ],
-      onu(
-        F_INTRA_AFRIQUE,
-        '64 % des migrants nés en Afrique subsaharienne vivaient dans un autre pays de la région.',
-        'Les migrations ne vont pas seulement vers le Nord.',
+      guide(
+        onu(F_INTRA_AFRIQUE, 'Les migrations ne vont pas seulement vers le Nord.'),
+        [
+          'Regarde seulement les migrants nés en Afrique subsaharienne.',
+          'Retiens que 64 % vivaient dans un autre pays de cette région.',
+        ],
+        ['région', 'famille', 'ville'],
       ),
     ),
     fait(
@@ -660,16 +761,15 @@ const flux: Notion = {
         ['d’Europe vers l’Océanie', 'Ce n’est pas le plus grand couloir cité.'],
         [
           'd’Asie de l’Est et du Sud-Est vers l’Amérique du Nord',
-          'Ce couloir compte 12 millions de personnes, moins que 27.',
+          'Ce couloir est important, mais moins grand que le premier.',
         ],
-        ['d’Afrique du Nord et d’Asie de l’Ouest vers l’Europe', 'Ce couloir compte 13 millions de personnes.'],
+        ['d’Afrique du Nord et d’Asie de l’Ouest vers l’Europe', 'Ce couloir est moins grand que le premier.'],
       ],
       ['Le plus grand couloir va d’Amérique latine et des Caraïbes vers l’Amérique du ', '.', ['Nord']],
-      onu(
-        F_CORRIDOR,
-        'le plus grand couloir entre régions va d’Amérique latine et des Caraïbes vers l’Amérique du Nord : 27 millions de personnes.',
-        'C’est un flux entre deux régions voisines.',
-      ),
+      guide(onu(F_CORRIDOR, 'C’est un flux entre deux régions voisines.'), [
+        'Imagine une grande flèche entre deux régions du monde.',
+        'Choisis le plus gros flux : 27 millions de personnes.',
+      ]),
     ),
     fait(
       'Mi-2024, combien de réfugiés l’ONU comptait-elle environ dans le monde ?',
@@ -680,11 +780,10 @@ const flux: Notion = {
         ['304 millions', 'C’est le nombre de tous les migrants internationaux.'],
       ],
       ['Mi-2024, il y avait près de ', ' millions de réfugiés dans le monde.', ['38']],
-      onu(
-        F_REFUGIES,
-        'au milieu de l’année 2024, on comptait près de 38 millions de réfugiés.',
-        'Les réfugiés ne sont qu’une partie des migrants.',
-      ),
+      guide(onu(F_REFUGIES, 'Les réfugiés ne sont qu’une partie des migrants.'), [
+        'Distingue les réfugiés de l’ensemble des migrants internationaux.',
+        'Retiens leur nombre mi-2024 : près de 38 millions.',
+      ]),
     ),
     fait(
       'En 2024, quelle part des migrants internationaux sont des femmes ou des filles ?',
@@ -695,11 +794,10 @@ const flux: Notion = {
         ['21 %', 'C’est la part des migrants dans la population d’Océanie.'],
       ],
       ['En 2024, ', ' % des migrants internationaux étaient des femmes ou des filles.', ['48']],
-      onu(
-        F_FEMMES,
-        'en 2024, un peu moins de la moitié (48 %) des migrants étaient des femmes ou des filles.',
-        'La migration concerne presque autant les femmes que les hommes.',
-      ),
+      guide(onu(F_FEMMES, 'La migration concerne presque autant les femmes que les hommes.'), [
+        'Compare la part des femmes et des filles avec la moitié.',
+        'Retiens qu’elle est juste en dessous de 50 %.',
+      ]),
     ),
   ],
   paires3: [
@@ -720,20 +818,34 @@ const flux: Notion = {
       'Range ces pays, de celui qui accueille le plus de migrants internationaux en 2024 à celui qui en accueille le moins.',
     hint: 'Un pays d’Amérique du Nord est loin devant les autres.',
     why: 'On compare les effectifs : 52,4 millions, 16,8, 13,7, 11,8 puis 9,2.',
-    fin: 'Le premier est',
+    bulles: [
+      'Compare le nombre de migrants accueillis par chaque pays.',
+      'Range, en millions : États-Unis 52,4, Allemagne 16,8, Arabie saoudite 13,7, Royaume-Uni 11,8, France 9,2.',
+    ],
+    fin: 'Retiens le premier de la liste :',
     quote: F_PAYS,
     src: ONU,
-    montre: `Cherchons ce que disent les Nations unies (texte en anglais) : ${MONTRE_PAYS}`,
   },
   libres: [
     libre(
       'quel pays accueille le plus de migrants internationaux en 2024 ?',
-      ['États-Unis', 'les États-Unis', 'Etats-Unis', 'les Etats-Unis', 'USA', 'les USA', 'États-Unis d’Amérique'],
+      [
+        'États-Unis',
+        'les États-Unis',
+        'Etats-Unis',
+        'les Etats-Unis',
+        'USA',
+        'les USA',
+        'États-Unis d’Amérique',
+        'États Unis',
+        'les États Unis',
+      ],
       [
         ['Allemagne', 'L’Allemagne est deuxième.'],
         ['Canada', 'Le Canada ne fait pas partie des cinq premiers pays d’accueil.'],
       ],
       P_PAYS('Les États-Unis sont premiers.'),
+      ['Compare les pays selon le nombre de migrants accueillis.', 'Retiens celui qui dépasse 50 millions.'],
     ),
     libre(
       'quelle région du monde accueille le plus de migrants internationaux en 2024 ?',
@@ -742,20 +854,18 @@ const flux: Notion = {
         ['Asie', 'La région citée en tête, selon ce découpage de l’ONU, est l’Europe.'],
         ['Amérique du Nord', 'Elle est deuxième.'],
       ],
-      onu(F_EUROPE, 'l’Europe accueillait 94 millions de migrants en 2024.', 'C’est la première région d’accueil.'),
+      onu(F_EUROPE, 'C’est la première région d’accueil.'),
+      ['Compare les grandes régions, et non les pays.', 'Retiens celle qui accueille 94 millions de migrants.'],
     ),
     libre(
       'vers quelle région se dirigent surtout les migrants venus d’Amérique latine dans le plus grand couloir entre régions ?',
-      ['Amérique du Nord', 'l’Amérique du Nord', 'Amerique du Nord', 'l’Amerique du Nord'],
+      ['Amérique du Nord', 'l’Amérique du Nord', 'Amerique du Nord', 'l’Amerique du Nord', 'Amérique septentrionale'],
       [
         ['Europe', 'Le plus grand couloir entre régions mène vers l’Amérique du Nord.'],
         ['Océanie', 'L’Océanie n’est pas l’arrivée de ce couloir.'],
       ],
-      onu(
-        F_CORRIDOR,
-        '27 millions de personnes venues d’Amérique latine et des Caraïbes vivent en Amérique du Nord.',
-        'L’arrivée est l’Amérique du Nord.',
-      ),
+      onu(F_CORRIDOR, 'L’arrivée est l’Amérique du Nord.'),
+      ['Suis la flèche qui part d’Amérique latine.', 'Retiens son arrivée : la région voisine, au nord.'],
     ),
     libre(
       'quel est le troisième pays d’accueil de migrants internationaux en 2024 ?',
@@ -765,6 +875,10 @@ const flux: Notion = {
         ['Qatar', 'La source cite l’Arabie saoudite au troisième rang.'],
       ],
       P_PAYS('L’Arabie saoudite est troisième.'),
+      [
+        'Classe d’abord les deux premiers : États-Unis puis Allemagne.',
+        'Cherche le suivant, avec 13,7 millions de migrants.',
+      ],
     ),
     libre(
       'sur 100 migrants nés en Europe, combien vivaient dans un autre pays européen en 2024 ? (Un nombre.)',
@@ -773,7 +887,11 @@ const flux: Notion = {
         ['45', 'C’est la moyenne pour tous les migrants du monde.'],
         ['64', 'C’est le chiffre des migrants nés en Afrique subsaharienne.'],
       ],
-      onu(F_INTRA_EUROPE, '74 % des migrants nés en Europe vivent en Europe.', 'La réponse est 74.'),
+      onu(F_INTRA_EUROPE, 'La réponse est 74.'),
+      [
+        'Regarde seulement les migrants nés en Europe.',
+        'Retiens la part qui reste en Europe : environ trois sur quatre.',
+      ],
     ),
   ],
   docs: [
@@ -792,11 +910,11 @@ const flux: Notion = {
             ['non, presque tous partent en Europe', '64 % restent en Afrique subsaharienne.'],
             ['non, car ils ne quittent jamais leur pays', 'Le texte et les chiffres parlent de changement de pays.'],
           ],
-          onu(
-            F_INTRA_AFRIQUE,
-            '64 % des migrants nés en Afrique subsaharienne vivaient dans un autre pays de la région.',
-            'K. fait comme la majorité.',
-          ),
+          onu(F_INTRA_AFRIQUE, 'K. fait comme la majorité.'),
+          [
+            'Relis les lignes 1 et 2 : K. reste dans sa région.',
+            'Compare avec le chiffre de l’ONU : 64 % font de même.',
+          ],
         ),
         question(
           'Comment appelle-t-on l’argent que K. envoie à sa famille ?',
@@ -810,6 +928,7 @@ const flux: Notion = {
             'remises d’argent (rémitances)',
             'Les remises relient les régions de départ et d’arrivée.',
           ),
+          ['Relis la ligne 3 : l’argent va vers la famille.', 'Écarte les sommes payées à un État ou pour un service.'],
         ),
       ],
     },
@@ -828,11 +947,11 @@ const flux: Notion = {
             ['vers l’Europe', 'Ce n’est pas le plus grand couloir.'],
             ['vers l’Océanie', 'Ce n’est pas l’arrivée de ce couloir.'],
           ],
-          onu(
-            F_CORRIDOR,
-            '27 millions de personnes originaires d’Amérique latine et des Caraïbes vivent en Amérique du Nord.',
-            'La flèche pointe vers l’Amérique du Nord.',
-          ),
+          onu(F_CORRIDOR, 'La flèche pointe vers l’Amérique du Nord.'),
+          [
+            'Repère le départ de la flèche : Amérique latine et Caraïbes.',
+            'Retrouve l’arrivée du plus grand couloir entre régions.',
+          ],
         ),
         question(
           'Pourquoi cette flèche est-elle la plus épaisse ?',
@@ -841,11 +960,11 @@ const flux: Notion = {
             ['parce qu’elle est la plus longue', 'L’épaisseur d’une flèche montre une quantité, pas une distance.'],
             ['parce qu’elle traverse l’océan', 'La quantité représentée explique l’épaisseur.'],
           ],
-          onu(
-            F_CORRIDOR,
-            'le couloir compte 27 millions de personnes.',
-            'Plus le flux est important, plus la flèche est épaisse.',
-          ),
+          onu(F_CORRIDOR, 'Plus le flux est important, plus la flèche est épaisse.'),
+          [
+            'Rappelle-toi qu’une flèche épaisse montre une grande quantité.',
+            'Écarte la distance : retiens le nombre de personnes.',
+          ],
         ),
       ],
     },
@@ -864,24 +983,24 @@ const flux: Notion = {
             ['l’Océanie', 'L’Océanie est en tête pour la part, pas pour le nombre.'],
             ['l’Afrique subsaharienne', 'Elle compte bien moins de migrants.'],
           ],
-          onu(
-            F_EUROPE,
-            'l’Europe accueillait 94 millions de migrants en 2024.',
-            'Le nombre le plus élevé est en Europe.',
-          ),
+          onu(F_EUROPE, 'Le nombre le plus élevé est en Europe.'),
+          [
+            'Relis la ligne 2 : on compte le nombre total.',
+            'Retrouve la région qui accueille 94 millions de migrants.',
+          ],
         ),
         question(
           'Quelle région arrive en tête pour la part dans la population ?',
           'l’Océanie',
           [
-            ['l’Europe', 'En Europe, la part est de 13 % environ.'],
-            ['l’Amérique du Nord', 'En Amérique du Nord, la part est de 16 % environ.'],
+            ['l’Europe', 'L’Europe est en tête pour le nombre, pas pour la part.'],
+            ['l’Amérique du Nord', 'La région en tête pour la part est peu peuplée.'],
           ],
-          onu(
-            F_OCEANIE,
-            'en Océanie, les migrants internationaux représentaient 21 % des habitants.',
-            'Peu d’habitants au total, mais une forte part de migrants.',
-          ),
+          onu(F_OCEANIE, 'Peu d’habitants au total, mais une forte part de migrants.'),
+          [
+            'Relis la ligne 3 : on compte la part sur 100 habitants.',
+            'Cherche la région peu peuplée où cette part est la plus forte.',
+          ],
         ),
       ],
     },
@@ -890,41 +1009,41 @@ const flux: Notion = {
   carte: carteReperes(
     [
       [
-        lieu(
-          'la région qui accueille le plus de migrants internationaux',
-          'europe',
-          onu(F_EUROPE, 'l’Europe accueillait 94 millions de migrants en 2024.', 'C’est l’Europe.'),
-        ),
+        lieu('la région qui accueille le plus de migrants internationaux', 'europe', onu(F_EUROPE, 'C’est l’Europe.'), [
+          'Rappelle-toi la région en tête : 94 millions de migrants.',
+          'Cherche cette région sur le planisphère.',
+        ]),
         lieu(
           'le premier pays d’accueil de migrants, les États-Unis',
           'amerique-nord',
           P_PAYS('Les États-Unis se trouvent en Amérique du Nord.'),
+          ['Retrouve les États-Unis.', 'Cherche leur continent sur le planisphère.'],
         ),
         lieu(
           'l’Arabie saoudite, troisième pays d’accueil de migrants',
           'asie',
           P_PAYS('L’Arabie saoudite se trouve en Asie, sur la péninsule Arabique.'),
+          ['Retrouve l’Arabie saoudite, sur la péninsule Arabique.', 'Cherche le continent de cette péninsule.'],
         ),
       ],
       [
         lieu(
           'la région où la part de migrants parmi les habitants est la plus forte',
           'oceanie',
-          onu(F_OCEANIE, 'les migrants représentaient 21 % des habitants d’Océanie.', 'C’est l’Océanie.'),
+          onu(F_OCEANIE, 'C’est l’Océanie.'),
+          ['Rappelle-toi la région à 21 % de migrants.', 'Cherche ses îles dans l’océan Pacifique.'],
         ),
         lieu(
           'l’arrivée du plus grand couloir migratoire entre deux régions',
           'amerique-nord',
-          onu(
-            F_CORRIDOR,
-            '27 millions de personnes originaires d’Amérique latine et des Caraïbes vivaient en Amérique du Nord.',
-            'L’arrivée est en Amérique du Nord.',
-          ),
+          onu(F_CORRIDOR, 'L’arrivée est en Amérique du Nord.'),
+          ['Suis le couloir qui part d’Amérique latine et des Caraïbes.', 'Cherche son arrivée, au nord.'],
         ),
         lieu(
           'le deuxième pays d’accueil de migrants internationaux',
           'europe',
           P_PAYS('Le deuxième pays est l’Allemagne, en Europe.'),
+          ['Nomme d’abord le deuxième pays d’accueil : l’Allemagne.', 'Cherche son continent sur le planisphère.'],
         ),
       ],
     ],
@@ -953,29 +1072,32 @@ const R_SEGMENTS =
 const R_DETOUR =
   'le trajet Asie–Europe par le cap de Bonne Espérance plutôt que par Bab-el-Mandeb et Suez représente un détour de 3 400 milles nautiques';
 
-const tableau = (resume: string) => `Cherchons ce que montre le tableau de Géoconfluences : ${resume}`;
-const P_GIBRALTAR = preuve(
-  PPO,
-  R_GIBRALTAR,
-  'Il fait communiquer l’océan Atlantique et la mer Méditerranée.',
-  tableau('le détroit de Gibraltar fait communiquer l’Atlantique et la Méditerranée.'),
-);
+const P_GIBRALTAR = preuve(PPO, R_GIBRALTAR, 'Il fait communiquer l’océan Atlantique et la mer Méditerranée.');
 const P_PANAMA = preuve(
   PPO,
   R_PANAMA,
   'Le canal traverse une bande de terre entre la mer des Caraïbes et l’océan Pacifique.',
-  tableau('le canal de Panama relie la mer des Caraïbes à l’océan Pacifique.'),
 );
 
 const routes: Notion = {
   classe: '4e',
   id: 'g4-reperes-routes-maritimes',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Environ 80 % du commerce international, en volume, voyage par bateau.',
+      source: PPO,
+      citation: R_VOLUME,
+    },
+  ],
   title: 'Repères : les routes maritimes',
   hint: 'Imagine le trajet du navire : de quelle mer à quelle autre passe-t-il ?',
   memo: [
-    'Environ 80 % du commerce international en volume voyage par bateau, sur de longues **routes maritimes**. Les **détroits** et les canaux les fixent : Gibraltar (Atlantique et Méditerranée), Suez (Méditerranée et mer Rouge), Bab-el-Mandeb (mer Rouge et océan Indien), Panama (mer des Caraïbes et Pacifique).',
-    'Plus loin : Ormuz (golfe Persique et mer d’Oman), Malacca (océan Indien et mer de Chine méridionale), le Pas de Calais (Manche et mer du Nord). En 2023, le plus fréquenté est Malacca, devant le détroit de Taïwan, le Pas de Calais puis Gibraltar.',
-    'Pour les porte-conteneurs, le plus grand axe est **transpacifique** (46 %), devant Asie-Europe (40 %) et l’Atlantique Nord (14 %). Passer par le cap de Bonne-Espérance au lieu de Suez rallonge le trajet.',
+    'Une **route maritime** est un long trajet en mer, que les **détroits** et les canaux fixent.',
+    'Pour chaque passage, retiens les deux espaces reliés : par exemple, Gibraltar relie Atlantique et Méditerranée.',
+    'Compare aussi les trafics : en 2023, le détroit de Malacca voit passer le plus de navires.',
   ],
   faits: [
     fait(
@@ -987,7 +1109,10 @@ const routes: Notion = {
         ['100 %', 'Une partie voyage aussi par terre ou par air.'],
       ],
       ['Environ ', ' % du commerce international en volume passe par bateau.', ['80']],
-      preuve(PPO, R_VOLUME, 'La mer est la voie principale des échanges.'),
+      guide(preuve(PPO, R_VOLUME, 'La mer est la voie principale des échanges.'), [
+        'Pense aux marchandises qui voyagent loin : la plupart prennent la mer.',
+        'Retiens la part en volume, environ huit sur dix.',
+      ]),
     ),
     fait(
       'Qu’est-ce qui fixe les grandes routes maritimes ?',
@@ -998,7 +1123,10 @@ const routes: Notion = {
         ['les fuseaux horaires', 'Ils concernent l’heure, pas les trajets.'],
       ],
       ['Les détroits et les ', ' fixent les grandes routes maritimes.', ['canaux']],
-      preuve(PPO, R_FIXENT, 'Ce sont des points de passage obligé.'),
+      guide(preuve(PPO, R_FIXENT, 'Ce sont des points de passage obligé.'), [
+        'Cherche les lieux étroits où les navires sont obligés de passer.',
+        'Pense à deux types de passages : les uns naturels, les autres creusés.',
+      ]),
     ),
     fait(
       'Quelles mers le canal de Suez relie-t-il ?',
@@ -1009,7 +1137,10 @@ const routes: Notion = {
         ['le golfe Persique et la mer d’Oman', 'C’est le détroit d’Ormuz.'],
       ],
       ['Le canal de Suez relie la Méditerranée à la mer ', '.', ['Rouge']],
-      preuve(SUEZ, R_SUEZ, 'Il évite de contourner l’Afrique.'),
+      guide(preuve(SUEZ, R_SUEZ, 'Il évite de contourner l’Afrique.'), [
+        'Repère le canal de Suez entre l’Europe et l’Asie.',
+        'Retiens ses deux mers : une au nord, l’autre au sud.',
+      ]),
     ),
     fait(
       'Quel détroit ferme la mer Rouge au sud ?',
@@ -1020,7 +1151,10 @@ const routes: Notion = {
         ['le détroit de Malacca', 'Malacca se trouve en Asie du Sud-Est.'],
       ],
       ['Au sud, la mer Rouge est fermée par le détroit de ', '.', ['Bab-el-Mandeb', 'Bab el Mandeb', 'Bab el-Mandeb']],
-      preuve(MER_ROUGE, R_MER_ROUGE, 'Au nord, la mer Rouge débouche sur le canal de Suez.'),
+      guide(preuve(MER_ROUGE, R_MER_ROUGE, 'Au nord, la mer Rouge débouche sur le canal de Suez.'), [
+        'Regarde la mer Rouge : Suez est au nord.',
+        'Cherche maintenant le passage qui la ferme à l’autre bout.',
+      ]),
     ),
     fait(
       'Quels espaces le détroit de Gibraltar fait-il communiquer ?',
@@ -1031,7 +1165,10 @@ const routes: Notion = {
         ['la mer Noire et la mer Égée', 'Ce sont les détroits turcs.'],
       ],
       ['Le détroit de Gibraltar relie l’Atlantique à la mer ', '.', ['Méditerranée', 'Mediterranee']],
-      P_GIBRALTAR,
+      guide(P_GIBRALTAR, [
+        'Repère le détroit de Gibraltar, une porte de la Méditerranée.',
+        'Nomme les deux espaces de chaque côté : un océan et une mer.',
+      ]),
     ),
     fait(
       'Quels espaces le canal de Panama relie-t-il ?',
@@ -1042,7 +1179,10 @@ const routes: Notion = {
         ['la Baltique et la mer du Nord', 'Cela concerne d’autres passages, en Europe du Nord.'],
       ],
       ['Le canal de Panama relie la mer des Caraïbes à l’océan ', '.', ['Pacifique']],
-      P_PANAMA,
+      guide(P_PANAMA, [
+        'Imagine le canal de Panama, creusé à travers une bande de terre.',
+        'Nomme la mer d’un côté et l’océan de l’autre.',
+      ]),
     ),
     fait(
       'Où se trouve le détroit d’Ormuz ?',
@@ -1052,13 +1192,11 @@ const routes: Notion = {
         ['entre l’Atlantique et la Méditerranée', 'C’est Gibraltar.'],
         ['entre la mer Rouge et la Méditerranée', 'C’est le canal de Suez.'],
       ],
-      ['Le détroit d’Ormuz est entre le golfe ', ' et la mer d’Oman.', ['Persique']],
-      preuve(
-        PPO,
-        R_ORMUZ,
-        'C’est la porte du golfe Persique.',
-        tableau('le détroit d’Ormuz se trouve entre le golfe Persique et la mer d’Oman.'),
-      ),
+      ['Le détroit d’Ormuz est entre le golfe ', ' et la mer d’Oman.', ['Persique', 'Arabo-Persique']],
+      guide(preuve(PPO, R_ORMUZ, 'C’est la porte du golfe Persique.'), [
+        'Pense au golfe Persique et à sa sortie vers la mer.',
+        'Retiens que ce détroit est la porte d’un golfe.',
+      ]),
     ),
     fait(
       'Le détroit de Malacca se trouve entre quels espaces maritimes ?',
@@ -1069,18 +1207,24 @@ const routes: Notion = {
         ['la mer Rouge et la Méditerranée', 'C’est le canal de Suez.'],
       ],
       ['Le détroit de Malacca relie l’océan ', ' à la mer de Chine méridionale.', ['Indien']],
-      preuve(PPO, R_MALACCA, 'C’est un passage clé de l’Asie du Sud-Est.'),
+      guide(preuve(PPO, R_MALACCA, 'C’est un passage clé de l’Asie du Sud-Est.'), [
+        'Repère Malacca en Asie du Sud-Est.',
+        'Nomme les deux espaces qu’il relie, de l’ouest vers l’est.',
+      ]),
     ),
     fait(
       'En 2023, quel passage voit transiter le plus de navires ?',
       'le détroit de Malacca',
       [
         ['le détroit de Gibraltar', 'Gibraltar vient après, avec 53 500 navires.'],
-        ['le Pas de Calais', 'Le Pas de Calais compte 64 000 navires.'],
-        ['le détroit de Magellan', 'Magellan est marginal, avec 1 600 navires.'],
+        ['le Pas de Calais', 'Le Pas de Calais compte 64 000 navires, moins que le premier.'],
+        ['le détroit de Magellan', 'Magellan ne fait pas partie des passages les plus fréquentés.'],
       ],
       ['En 2023, le détroit le plus fréquenté est celui de ', '.', ['Malacca']],
-      preuve(PPO, R_NAVIRES, 'Malacca concentre 18,5 % des flux.'),
+      guide(preuve(PPO, R_NAVIRES, 'Malacca concentre 18,5 % des flux.'), [
+        'Compare le nombre de navires en 2023.',
+        'Retiens le premier : plus de 80 000 navires en transit.',
+      ]),
     ),
     fait(
       'Quel grand segment du transport par porte-conteneurs a le plus gros trafic ?',
@@ -1091,7 +1235,10 @@ const routes: Notion = {
         ['le segment entre l’Antarctique et l’Arctique', 'Il n’existe pas de grand segment de ce type.'],
       ],
       ['Le premier segment, Asie-Amérique du Nord, est appelé ', '.', ['transpacifique']],
-      preuve(PPO, R_SEGMENTS, 'Il représente 46 % du trafic.'),
+      guide(preuve(PPO, R_SEGMENTS, 'Il représente 46 % du trafic.'), [
+        'Compare les trois segments : 46 %, 40 % et 14 %.',
+        'Choisis le plus grand, celui qui traverse l’océan Pacifique.',
+      ]),
     ),
     fait(
       'Pour aller d’Asie en Europe, que représente le passage par le cap de Bonne-Espérance au lieu de Suez ?',
@@ -1102,7 +1249,14 @@ const routes: Notion = {
         ['un passage par le canal de Panama', 'Le cap de Bonne-Espérance est au sud de l’Afrique.'],
       ],
       ['Passer par le cap de Bonne-Espérance au lieu de Suez représente un ', '.', ['détour', 'detour']],
-      preuve(PPO, R_DETOUR, 'Un détour coûte du temps et du carburant.'),
+      guide(
+        preuve(PPO, R_DETOUR, 'Un détour coûte du temps et du carburant.'),
+        [
+          'Imagine le trajet : sans Suez, le navire contourne toute l’Afrique.',
+          'Compare les distances : ce chemin ajoute 3 400 milles nautiques (unité de distance en mer).',
+        ],
+        ['détour', 'raccourci', 'péage'],
+      ),
     ),
   ],
   paires3: [
@@ -1122,7 +1276,11 @@ const routes: Notion = {
     prompt: 'Range ces détroits, du plus fréquenté au moins fréquenté en 2023.',
     hint: 'Le premier est en Asie du Sud-Est.',
     why: 'On compare les parts des flux : 18,5 %, 18 %, 15 % puis 12,3 %.',
-    fin: 'Le plus fréquenté est',
+    bulles: [
+      'Compare la part du trafic de chaque détroit en 2023.',
+      'Range : Malacca 18,5 %, Taïwan 18 %, Pas de Calais 15 %, Gibraltar 12,3 %.',
+    ],
+    fin: 'Retiens le plus fréquenté :',
     quote: R_NAVIRES,
     src: PPO,
   },
@@ -1135,6 +1293,7 @@ const routes: Notion = {
         ['Gibraltar', 'Gibraltar est un détroit entre l’Atlantique et la Méditerranée.'],
       ],
       preuve(SUEZ, R_SUEZ, 'C’est le canal de Suez.'),
+      ['Repère les deux mers citées dans la question.', 'Cherche le passage creusé par les humains entre elles.'],
     ),
     libre(
       'quel canal permet de passer de la mer des Caraïbes à l’océan Pacifique ?',
@@ -1144,15 +1303,25 @@ const routes: Notion = {
         ['Ormuz', 'Ormuz est un détroit près du golfe Persique.'],
       ],
       P_PANAMA,
+      ['Repère la mer des Caraïbes en Amérique.', 'Cherche le canal qui traverse la bande de terre voisine.'],
     ),
     libre(
       'quel détroit fait communiquer le golfe Persique et la mer d’Oman ?',
-      ['Ormuz', 'détroit d’Ormuz', 'le détroit d’Ormuz', 'detroit d’Ormuz'],
+      [
+        'Ormuz',
+        'détroit d’Ormuz',
+        'le détroit d’Ormuz',
+        'detroit d’Ormuz',
+        'Hormuz',
+        'détroit d’Hormuz',
+        'le détroit d’Hormuz',
+      ],
       [
         ['Malacca', 'Malacca est entre l’océan Indien et la mer de Chine méridionale.'],
         ['Bab-el-Mandeb', 'Bab-el-Mandeb ferme la mer Rouge au sud.'],
       ],
-      preuve(PPO, R_ORMUZ, 'C’est le détroit d’Ormuz.', tableau('Ormuz sépare le golfe Persique de la mer d’Oman.')),
+      preuve(PPO, R_ORMUZ, 'C’est le détroit d’Ormuz.'),
+      ['Repère le golfe Persique.', 'Nomme le détroit qui sert de porte à ce golfe.'],
     ),
     libre(
       'quel passage entre la Manche et la mer du Nord est cité parmi les plus fréquentés du monde ?',
@@ -1162,6 +1331,9 @@ const routes: Notion = {
         'Pas-de-Calais',
         'le Pas-de-Calais',
         'détroit du Pas de Calais',
+        'le détroit du Pas de Calais',
+        'détroit du Pas-de-Calais',
+        'le détroit du Pas-de-Calais',
         'détroit de Douvres',
         'le détroit de Douvres',
       ],
@@ -1169,7 +1341,11 @@ const routes: Notion = {
         ['Gibraltar', 'Gibraltar est entre l’Atlantique et la Méditerranée.'],
         ['Øresund', 'L’Øresund relie la mer Baltique à la mer du Nord.'],
       ],
-      preuve(PPO, R_PDC, 'C’est le Pas de Calais.', tableau('le Pas de Calais relie la Manche à la mer du Nord.')),
+      preuve(PPO, R_PDC, 'C’est le Pas de Calais.'),
+      [
+        'Repère la Manche et la mer du Nord, citées dans la question.',
+        'Cherche le passage étroit qui mène à la mer du Nord.',
+      ],
     ),
     libre(
       'quel cap d’Afrique contourne-t-on quand on évite le canal de Suez ?',
@@ -1187,6 +1363,7 @@ const routes: Notion = {
         ['détroit de Gibraltar', 'Un détroit n’est pas un cap.'],
       ],
       preuve(PPO, R_DETOUR, 'C’est le cap de Bonne-Espérance.'),
+      ['Imagine le navire qui descend le long de l’Afrique.', 'Nomme la pointe de terre qu’il double au sud.'],
     ),
   ],
   docs: [
@@ -1206,6 +1383,7 @@ const routes: Notion = {
             ['le Pas de Calais', 'C’est un détroit entre la Manche et la mer du Nord.'],
           ],
           preuve(SUEZ, R_SUEZ, 'Le canal de Suez relie la mer Rouge à la Méditerranée.'),
+          ['Suis le navire : mer Rouge, canal, puis Méditerranée.', 'Nomme le canal placé entre ces deux mers.'],
         ),
         question(
           'Par quel détroit est-il entré dans la mer Rouge, au sud ?',
@@ -1215,6 +1393,7 @@ const routes: Notion = {
             ['le détroit d’Ormuz', 'Ormuz ouvre le golfe Persique.'],
           ],
           preuve(MER_ROUGE, R_MER_ROUGE, 'La mer Rouge est fermée au sud par Bab-el-Mandeb.'),
+          ['Reviens au début du trajet, au sud de la mer Rouge.', 'Nomme le détroit qui ferme la mer à cet endroit.'],
         ),
       ],
     },
@@ -1234,6 +1413,10 @@ const routes: Notion = {
             ['le canal de Panama est plus long à traverser', 'La route décrite contourne l’Afrique.'],
           ],
           preuve(PPO, R_DETOUR, 'Le trajet par le sud de l’Afrique est plus long.'),
+          [
+            'Relis la ligne 2 : les navires contournent l’Afrique.',
+            'Compare avec le passage par Suez : le chemin est plus long.',
+          ],
         ),
         question(
           'Comment appelle-t-on les lieux de passage obligé dont la fermeture gêne le monde entier ?',
@@ -1247,6 +1430,10 @@ const routes: Notion = {
             'Un point de passage obligé, en anglais « choke point » est un passage stratégique',
             'Ces détroits et canaux sont des passages stratégiques.',
           ),
+          [
+            'Pense à un lieu étroit que les navires doivent emprunter.',
+            'Écarte les mots qui parlent de villes ou de zones desservies.',
+          ],
         ),
       ],
     },
@@ -1266,6 +1453,10 @@ const routes: Notion = {
             ['l’océan Arctique', 'La liaison est dite transpacifique.'],
           ],
           preuve(PPO, R_SEGMENTS, 'C’est le segment transpacifique.'),
+          [
+            'Relis la ligne 2 : la première liaison part d’Asie.',
+            'Cherche l’océan situé entre l’Asie et l’Amérique du Nord.',
+          ],
         ),
         question(
           'Laquelle des trois liaisons a le trafic le plus faible ?',
@@ -1275,6 +1466,7 @@ const routes: Notion = {
             ['la liaison Asie-Europe', 'Elle est deuxième, avec 40 %.'],
           ],
           preuve(PPO, R_SEGMENTS, 'Le segment transatlantique pèse 14 %.'),
+          ['Compare les parts : 46 %, 40 % et 14 %.', 'Choisis la liaison qui a la plus petite.'],
         ),
       ],
     },
@@ -1287,30 +1479,35 @@ const routes: Notion = {
           'le plus grand axe des porte-conteneurs entre l’Asie et l’Amérique du Nord',
           'pacifique',
           preuve(PPO, R_SEGMENTS, 'Cet axe transpacifique traverse l’océan Pacifique.'),
+          ['Regarde le mot « transpacifique » : il nomme un océan.', 'Cherche cet océan entre l’Asie et l’Amérique.'],
         ),
         lieu(
           'la liaison des porte-conteneurs entre l’Amérique du Nord et l’Europe',
           'atlantique',
           preuve(PPO, R_SEGMENTS, 'Cette liaison transatlantique traverse l’océan Atlantique.'),
+          ['Imagine un navire entre l’Amérique du Nord et l’Europe.', 'Cherche l’océan qui les sépare.'],
         ),
         lieu(
           'l’océan que le détroit de Malacca relie à la mer de Chine méridionale',
           'indien',
           preuve(PPO, R_MALACCA, 'C’est l’océan Indien.'),
+          ['Repère Malacca, en Asie du Sud-Est.', 'Cherche l’océan situé à l’ouest de ce détroit.'],
         ),
       ],
       [
-        lieu('l’océan auquel le canal de Panama donne accès depuis la mer des Caraïbes', 'pacifique', P_PANAMA),
-        lieu('l’océan que le détroit de Gibraltar relie à la mer Méditerranée', 'atlantique', P_GIBRALTAR),
+        lieu('l’océan auquel le canal de Panama donne accès depuis la mer des Caraïbes', 'pacifique', P_PANAMA, [
+          'Repère Panama, en Amérique.',
+          'Cherche l’océan situé de l’autre côté du canal.',
+        ]),
+        lieu('l’océan que le détroit de Gibraltar relie à la mer Méditerranée', 'atlantique', P_GIBRALTAR, [
+          'Repère le détroit de Gibraltar, une porte de la Méditerranée.',
+          'Cherche l’océan situé à l’ouest de ce détroit.',
+        ]),
         lieu(
           'l’océan sur lequel débouche la mer Rouge par Bab-el-Mandeb',
           'indien',
-          preuve(
-            PPO,
-            'Bab-el-Mandeb mer Rouge / océan Indien',
-            'C’est l’océan Indien.',
-            tableau('le détroit de Bab-el-Mandeb relie la mer Rouge à l’océan Indien.'),
-          ),
+          preuve(PPO, 'Bab-el-Mandeb mer Rouge / océan Indien', 'C’est l’océan Indien.'),
+          ['Descends la mer Rouge vers le sud.', 'Cherche l’océan atteint après Bab-el-Mandeb.'],
         ),
       ],
     ],
@@ -1336,17 +1533,29 @@ const V_DIASPORA = "indique la dispersion d'une population";
 const V_MIGRANT = 'a person must have moved across an international border and changed his or her country of residence';
 const V_INTERFACE =
   'Une interface est une bande de contact entre deux espaces de nature différente, engendrant des échanges entre ces deux espaces';
+const V_SEMER =
+  'Le terme de diaspora vient du verbe grec speirein (semer) ou plus précisément du verbe composé diaspeirein (disséminer)';
 const V_REMISES = 'remises d’argent (rémitances)';
 
 const vocabulaire: Notion = {
   classe: '4e',
   id: 'g4-reperes-vocabulaire',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'histoire',
+      text: 'Le mot « diaspora » vient du grec et évoque l’idée de semer, de disséminer.',
+      source: DIASPORA,
+      citation: V_SEMER,
+    },
+  ],
   title: 'Le vocabulaire des repères de 4e',
   hint: 'Cherche le mot-clé : une ville, une population qui se déplace, un port ou une route en mer ?',
   memo: [
-    'Villes : une **mégapole** compte au moins 10 millions d’habitants ; une **conurbation** réunit des villes qui se sont rejointes ; une **mégalopole** est un réseau de villes encore plus vaste.',
-    'Mer : une **route maritime** relie de grands ensembles ; un **passage stratégique** (en anglais « choke point ») est un point obligé. Un port a un **arrière-pays** (sur terre) et un **avant-pays** (au-delà des mers) ; c’est une **interface** entre les deux. Un **hub** maritime redistribue les marchandises.',
-    'Migrations : un migrant international a franchi une frontière et changé de pays de résidence ; une **diaspora** est une population dispersée ; les **remises** sont l’argent envoyé au pays.',
+    'Une **conurbation** soude des villes, une **mégapole** a 10 millions d’habitants ou plus, une **mégalopole** forme un réseau.',
+    'Pour un port, sépare l’**arrière-pays**, sur le continent, et l’**avant-pays**, au bout des lignes.',
+    'Pour les personnes, pense au déplacement : par exemple, une **diaspora** vit dispersée dans plusieurs pays.',
   ],
   faits: [
     fait(
@@ -1357,8 +1566,11 @@ const vocabulaire: Notion = {
         ['une zone où aucun navire ne passe', 'C’est au contraire un trajet privilégié des navires.'],
         ['la frontière entre deux ports', 'Une frontière n’est pas un trajet.'],
       ],
-      ['Un espace marin long qui relie de grands ensembles continentaux est une route ', '.', ['maritime']],
-      preuve(PPO, V_ROUTE, 'Les navires y passent de préférence.'),
+      ['Un espace marin long qui relie de grands ensembles continentaux est une route ', '.', ['maritime', 'marine']],
+      guide(preuve(PPO, V_ROUTE, 'Les navires y passent de préférence.'), [
+        'Imagine le trajet des navires entre deux continents.',
+        'Retiens sa forme : assez étroit, très long et très fréquenté.',
+      ]),
     ),
     fait(
       'Qu’est-ce qu’un « choke point » ?',
@@ -1369,7 +1581,14 @@ const vocabulaire: Notion = {
         ['un hub aérien', 'Il s’agit d’un passage maritime, pas d’un aéroport.'],
       ],
       ['Un point de passage obligé du transport maritime est un passage ', '.', ['stratégique', 'strategique']],
-      preuve(CHOKE, V_CHOKE, 'C’est un goulet que les navires doivent emprunter.'),
+      guide(
+        preuve(CHOKE, V_CHOKE, 'C’est un goulet que les navires doivent emprunter.'),
+        [
+          'Traduis l’idée : un lieu étroit où les navires doivent passer.',
+          'Retiens qu’on ne peut pas facilement l’éviter, comme certains détroits.',
+        ],
+        ['stratégique', 'touristique', 'interdit'],
+      ),
     ),
     fait(
       'Qu’appelle-t-on l’arrière-pays d’un port ?',
@@ -1379,8 +1598,15 @@ const vocabulaire: Notion = {
         ['les fonds marins sous le port', 'L’arrière-pays est sur le continent.'],
         ['la partie du port réservée aux bateaux de plaisance', 'Le terme désigne un territoire desservi.'],
       ],
-      ['L’aire continentale que dessert un port est son ', '.', ['arrière-pays', 'arriere-pays', 'hinterland']],
-      preuve(ARRIERE, V_ARRIERE, 'Les marchandises y sont acheminées par la terre.'),
+      [
+        'L’aire continentale que dessert un port est son ',
+        '.',
+        ['arrière-pays', 'arriere-pays', 'arrière pays', 'hinterland'],
+      ],
+      guide(preuve(ARRIERE, V_ARRIERE, 'Les marchandises y sont acheminées par la terre.'), [
+        'Regarde derrière le port, vers l’intérieur des terres.',
+        'Retiens la zone que le port dessert par voie de terre.',
+      ]),
     ),
     fait(
       'Qu’appelle-t-on l’avant-pays d’un port ?',
@@ -1390,8 +1616,15 @@ const vocabulaire: Notion = {
         ['les terres agricoles proches', 'Il ne s’agit pas de l’intérieur des terres.'],
         ['la zone desservie par camion', 'La zone desservie sur le continent est l’arrière-pays.'],
       ],
-      ['Les territoires desservis par les lignes d’un port forment son ', '.', ['avant-pays', 'foreland']],
-      preuve(ARRIERE, V_AVANT, 'On y arrive par la mer ou par les airs.'),
+      [
+        'Les territoires desservis par les lignes d’un port forment son ',
+        '.',
+        ['avant-pays', 'avant pays', 'foreland'],
+      ],
+      guide(preuve(ARRIERE, V_AVANT, 'On y arrive par la mer ou par les airs.'), [
+        'Regarde devant le port, au bout des lignes régulières.',
+        'Retiens les territoires ainsi atteints, souvent très lointains.',
+      ]),
     ),
     fait(
       'Qu’est-ce qu’un port qui sert de hub maritime ?',
@@ -1402,7 +1635,10 @@ const vocabulaire: Notion = {
         ['un port loin de toute route maritime', 'Les hubs maritimes sont sur les grandes routes.'],
       ],
       ['Un port pivot qui sert de centre d’éclatement est un ', ' maritime.', ['hub']],
-      preuve(HUB, V_HUB, 'Les conteneurs y changent de navire.'),
+      guide(preuve(HUB, V_HUB, 'Les conteneurs y changent de navire.'), [
+        'Pense à un port où les marchandises changent de navire.',
+        'Retiens son rôle : il les répartit ensuite vers d’autres ports.',
+      ]),
     ),
     fait(
       'Comment appelle-t-on un ensemble de villes qui se sont rejointes en s’étendant ?',
@@ -1413,7 +1649,14 @@ const vocabulaire: Notion = {
         ['un arrière-pays', 'L’arrière-pays est la zone desservie par un port.'],
       ],
       ['Des villes rejointes par leurs périphéries forment une ', '.', ['conurbation']],
-      preuve(CONURBATION, V_CONURBATION, 'Les périphéries se touchent.'),
+      guide(
+        preuve(CONURBATION, V_CONURBATION, 'Les périphéries se touchent.'),
+        [
+          'Imagine deux villes qui grandissent jusqu’à se toucher.',
+          'Distingue ce cas d’une mégapole, définie par son nombre d’habitants.',
+        ],
+        ['conurbation', 'diaspora', 'interface'],
+      ),
     ),
     fait(
       'À partir de quelle taille parle-t-on de mégapole selon l’ONU ?',
@@ -1424,7 +1667,10 @@ const vocabulaire: Notion = {
         ['au moins 100 millions d’habitants', 'C’est dix fois trop.'],
       ],
       ['Selon l’ONU, une mégapole compte au moins ', ' millions d’habitants.', ['10', 'dix']],
-      preuve(MEGAPOLES, V_MEGAPOLE, 'Ce seuil vient de l’ONU.'),
+      guide(preuve(MEGAPOLES, V_MEGAPOLE, 'Ce seuil vient de l’ONU.'), [
+        'Cherche le seuil de population fixé par l’ONU.',
+        'Retiens ce nombre : il se compte en millions, avec deux chiffres.',
+      ]),
     ),
     fait(
       'Qu’est-ce qui distingue une mégalopole ?',
@@ -1435,7 +1681,10 @@ const vocabulaire: Notion = {
         ['un village isolé', 'La mégalopole est un ensemble très vaste.'],
       ],
       ['Une ', ' est un vaste réseau de villes reliées par de nombreux axes.', ['mégalopole', 'megalopole']],
-      preuve(MEGALOPOLE, V_MEGALOPOLE, 'Elle réunit plusieurs grandes villes.'),
+      guide(preuve(MEGALOPOLE, V_MEGALOPOLE, 'Elle réunit plusieurs grandes villes.'), [
+        'Distingue une seule ville géante et un ensemble de villes.',
+        'Retiens l’idée de réseau : plusieurs grandes villes, reliées par des transports.',
+      ]),
     ),
     fait(
       'Que désigne le mot « diaspora » ?',
@@ -1446,7 +1695,10 @@ const vocabulaire: Notion = {
         ['un canal entre deux mers', 'Le mot désigne une dispersion de personnes.'],
       ],
       ['La dispersion d’une population dans plusieurs pays forme une ', '.', ['diaspora']],
-      preuve(DIASPORA, V_DIASPORA, 'Le mot vient d’un verbe grec qui signifie semer.'),
+      guide(preuve(DIASPORA, V_DIASPORA, 'Le mot vient d’un verbe grec qui signifie semer.'), [
+        'Pense à l’origine grecque du mot, qui évoque l’idée de semer.',
+        'Retiens l’idée de personnes réparties dans plusieurs lieux.',
+      ]),
     ),
     fait(
       'Selon l’ONU, qu’est-ce qu’un migrant international ?',
@@ -1460,11 +1712,10 @@ const vocabulaire: Notion = {
         ['une personne qui vit toujours dans sa ville natale', 'Elle n’a pas changé de pays.'],
       ],
       ['Un migrant international a franchi une ', ' et changé de pays de résidence.', ['frontière', 'frontiere']],
-      onu(
-        V_MIGRANT,
-        'pour compter un migrant international, la personne doit avoir franchi une frontière et changé de pays de résidence.',
-        'La frontière et le changement de résidence sont les deux conditions.',
-      ),
+      guide(onu(V_MIGRANT, 'La frontière et le changement de résidence sont les deux conditions.'), [
+        'Vérifie deux conditions : une frontière franchie et un nouveau pays de résidence.',
+        'Écarte le simple voyage et le déménagement dans le même pays.',
+      ]),
     ),
     fait(
       'Comment appelle-t-on une bande de contact entre deux espaces différents qui échangent ?',
@@ -1475,7 +1726,10 @@ const vocabulaire: Notion = {
         ['un cap', 'Un cap est une avancée de terre dans la mer.'],
       ],
       ['Une bande de contact avec des échanges entre deux espaces est une ', '.', ['interface']],
-      preuve(INTERFACE, V_INTERFACE, 'Un littoral avec des ports en est un exemple.'),
+      guide(preuve(INTERFACE, V_INTERFACE, 'Un littoral avec des ports en est un exemple.'), [
+        'Imagine une zone où deux espaces se rencontrent, comme la terre et la mer.',
+        'Retiens qu’il s’y fait des échanges entre les deux.',
+      ]),
     ),
   ],
   paires3: [
@@ -1499,15 +1753,17 @@ const vocabulaire: Notion = {
         ['interface', 'L’interface est la bande de contact elle-même.'],
       ],
       preuve(ARRIERE, V_ARRIERE, 'C’est l’arrière-pays, ou hinterland.'),
+      ['Regarde le mot-clé : « intérieur du continent ».', 'Pense à ce qui se trouve derrière le port.'],
     ),
     libre(
       'comment s’appellent les territoires atteints par les lignes régulières qui touchent un port ?',
-      [...noms('avant-pays', 'l’', 'un '), 'foreland', 'avant pays'],
+      [...noms('avant-pays', 'l’', 'un '), 'foreland', 'avant pays', 'l’avant pays'],
       [
         ['arrière-pays', 'L’arrière-pays est la zone desservie sur le continent.'],
         ['conurbation', 'La conurbation est un ensemble de villes.'],
       ],
       preuve(ARRIERE, V_AVANT, 'C’est l’avant-pays, ou foreland.'),
+      ['Regarde le mot-clé : « lignes régulières ».', 'Pense à ce qui se trouve devant le port, au-delà des mers.'],
     ),
     libre(
       'quel mot désigne la dispersion d’une population dans plusieurs pays ?',
@@ -1517,6 +1773,7 @@ const vocabulaire: Notion = {
         ['exode rural', 'L’exode rural est le départ des campagnes vers les villes.'],
       ],
       preuve(DIASPORA, V_DIASPORA, 'C’est la diaspora.'),
+      ['Regarde le mot-clé : « dispersion ».', 'Cherche le mot venu d’un verbe grec qui signifie semer.'],
     ),
     libre(
       'comment appelle-t-on l’argent que des migrants envoient vers leur région de départ ?',
@@ -1541,6 +1798,7 @@ const vocabulaire: Notion = {
         ['salaires', 'Le salaire est l’argent gagné ; on demande l’argent envoyé.'],
       ],
       preuve(MIGRATIONS, V_REMISES, 'Ce sont les remises.'),
+      ['Suis le trajet de l’argent : du pays d’accueil vers le départ.', 'Cherche le nom précis donné à ces envois.'],
     ),
     libre(
       'quel nom donne-t-on à un vaste réseau de grandes villes reliées par de nombreux axes de transport ?',
@@ -1551,6 +1809,7 @@ const vocabulaire: Notion = {
         ['conurbation', 'La conurbation réunit des villes qui se touchent ; ce réseau est plus vaste.'],
       ],
       preuve(MEGALOPOLE, V_MEGALOPOLE, 'C’est une mégalopole.'),
+      ['Compte les villes : il y en a plusieurs, très grandes.', 'Cherche le mot pour leur vaste réseau.'],
     ),
   ],
   docs: [
@@ -1570,6 +1829,7 @@ const vocabulaire: Notion = {
             ['sa diaspora', 'La diaspora concerne des personnes dispersées.'],
           ],
           preuve(ARRIERE, V_ARRIERE, 'Les villes de l’intérieur forment l’aire de desserte continentale.'),
+          ['Relis la ligne 2 : les marchandises partent vers l’intérieur.', 'Nomme la zone située derrière le port.'],
         ),
         question(
           'Quel mot décrit le contact entre la mer et la terre, avec des échanges ?',
@@ -1579,6 +1839,10 @@ const vocabulaire: Notion = {
             ['un détroit', 'Un détroit est un passage de mer étroit.'],
           ],
           preuve(INTERFACE, V_INTERFACE, 'La mer et la terre échangent par le port.'),
+          [
+            'Relis la ligne 3 : la mer et la terre se touchent.',
+            'Cherche le mot pour une bande de contact avec des échanges.',
+          ],
         ),
       ],
     },
@@ -1602,6 +1866,10 @@ const vocabulaire: Notion = {
             'Des groupes dispersés qui conservent et développent entre eux et avec la société d’origine',
             'Dispersion et liens : c’est une diaspora.',
           ),
+          [
+            'Relis les lignes 1 et 2 : des familles dispersées restent liées.',
+            'Choisis le mot qui désigne une population dispersée.',
+          ],
         ),
         question(
           'Comment appelle-t-on l’argent envoyé chaque mois ?',
@@ -1611,6 +1879,10 @@ const vocabulaire: Notion = {
             ['les redevances', 'Une redevance paie un droit de passage ou un service.'],
           ],
           preuve(MIGRATIONS, V_REMISES, 'Ce sont les remises.'),
+          [
+            'Relis la ligne 3 : l’argent part vers la région d’origine.',
+            'Écarte l’argent payé à un État ou pour un droit.',
+          ],
         ),
       ],
     },
@@ -1626,19 +1898,21 @@ const vocabulaire: Notion = {
           'Quel terme désigne cet ensemble ?',
           'une conurbation',
           [
-            ['une route maritime', 'Une route maritime est un trajet en mer.'],
-            ['un avant-pays', 'L’avant-pays concerne un port.'],
+            ['une mégapole', 'Une mégapole se définit par 10 millions d’habitants : le texte ne le dit pas.'],
+            ['une diaspora', 'Une diaspora est une population dispersée, pas un ensemble bâti.'],
           ],
           preuve(CONURBATION, V_CONURBATION, 'Les périphéries se rejoignent : conurbation.'),
+          ['Relis la ligne 2 : les périphéries se touchent.', 'Choisis le mot pour des villes qui se sont rejointes.'],
         ),
         question(
-          'À quel ensemble plus vaste pourrait-elle appartenir si elle était reliée à d’autres grandes villes ?',
+          'Si cet ensemble est relié à d’autres grandes villes par de nombreux axes, quel réseau plus vaste forment-ils ?',
           'une mégalopole',
           [
-            ['une diaspora', 'La diaspora concerne des personnes dispersées.'],
-            ['un détroit', 'Un détroit est un passage de mer.'],
+            ['une mégapole', 'Une mégapole est une seule agglomération très peuplée.'],
+            ['une interface', 'Une interface est une bande de contact entre deux espaces différents.'],
           ],
           preuve(MEGALOPOLE, V_MEGALOPOLE, 'La mégalopole est un réseau de villes plus vaste.'),
+          ['Imagine cet ensemble relié à d’autres grandes villes.', 'Cherche le mot pour un réseau encore plus vaste.'],
         ),
       ],
     },
