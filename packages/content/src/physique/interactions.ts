@@ -243,7 +243,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     hint: 'Pour chaque effet, cherche d’abord le corps responsable, puis demande-toi s’il touche ce qui subit l’action.',
     steps: [
       'Pour chaque effet, cherche le corps qui agit.',
-      'Demande-toi s’il touche l’objet : l’air le touche, même invisible. Retiens que la Terre ou un aimant agissent sans toucher.',
+      'Regarde si ce corps touche l’objet, même s’il est invisible comme l’air. La Terre ou un aimant agissent sans toucher.',
       `Associe : ${bilan(effets.slice(0, 2))}.`,
       `Termine : ${bilan(effets.slice(2))}.`,
     ],

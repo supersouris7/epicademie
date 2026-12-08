@@ -294,12 +294,18 @@ export const forcesNotion: Skill = {
   title: 'Les forces et leur représentation',
   levels: 5,
   version: 1,
-  sens: [sensInteractions('usage', 'Le dynamomètre sert à mesurer l’intensité d’une force.', 'dynamometre')],
+  sens: [
+    sensInteractions(
+      'usage',
+      'Le dynamomètre sert à mesurer l’intensité, c’est-à-dire la valeur, d’une force.',
+      'dynamometre',
+    ),
+  ],
   lesson: {
     memo: [
-      'Une **force** modélise une action : **point d’application**, direction, sens et valeur.',
+      'Une **force** modélise une action : elle a un **point d’application**, une direction, un sens, une valeur.',
       'La valeur s’exprime en **newtons** (N) et se mesure avec un dynamomètre.',
-      'On dessine une flèche : à 1 cm pour 10 N, 30 N font 3 cm.',
+      'On la dessine par une flèche : à 1 cm pour 10 N, 30 N donnent 3 cm.',
     ],
     ...referencesInteractions(
       'modeliser-force',

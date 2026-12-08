@@ -367,7 +367,7 @@ export const vitesseCaracteres: Skill = {
     memo: [
       'La **vitesse** d’un mobile a une direction, un sens et une valeur, comme 20 m/s.',
       'La direction est la droite suivie ; le sens est le côté vers lequel on avance.',
-      'En mouvement uniforme, v = d ÷ t ; ainsi 10 m/s = 36 km/h.',
+      'En mouvement uniforme, vitesse = distance ÷ durée ; 1 m/s = 3,6 km/h, car 1 h = 3 600 s.',
     ],
     ...referencesInteractions(
       'vitesse-caracteres',

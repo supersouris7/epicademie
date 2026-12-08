@@ -297,7 +297,7 @@ export const mouvementForce: Skill = {
     memo: [
       'Une **force** peut déformer un corps ou modifier son mouvement.',
       'Le mouvement est modifié quand la vitesse change : valeur, direction ou sens.',
-      'Un corps au repos est en **équilibre** quand ses forces s’annulent, comme une lampe suspendue.',
+      'Une lampe au repos est en **équilibre** : les forces qu’elle subit s’annulent.',
     ],
     ...referencesInteractions(
       'variation',
