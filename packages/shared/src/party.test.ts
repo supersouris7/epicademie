@@ -41,6 +41,12 @@ describe('salles et Quiz TV : contrat', () => {
     expect(QuizSetupSchema.safeParse({ pseudo: 'a@b.fr' }).success).toBe(false);
   });
 
+  it('pseudo : alphabet latin seulement (accents permis), pas de lettres d’autres alphabets', () => {
+    expect(PseudoSchema.safeParse('Zoé-Léa 2').success).toBe(true);
+    expect(PseudoSchema.safeParse('\u0440ute').success).toBe(false);
+    expect(PseudoSchema.safeParse('\u0391lpha').success).toBe(false);
+  });
+
   it('réponse : un numéro de question et un choix de A à D, rien d’autre', () => {
     expect(QuizAnswerSchema.parse({ index: 3, choice: 2 })).toEqual({ index: 3, choice: 2 });
     for (const bad of [{ index: 0, choice: 0 }, { index: 3, choice: 4 }, { index: 3 }, { index: 99, choice: 1 }]) {

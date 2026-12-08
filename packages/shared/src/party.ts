@@ -78,7 +78,8 @@ export const PSEUDO_REFUSED = 'Ce pseudo n’est pas possible, essaie un autre.'
 
 /**
  * Forme d'un pseudo (le filtre des mots interdits est côté serveur seulement) : 2 à 14 caractères,
- * lettres, chiffres, espaces et tirets ; ni `@`, ni suite de 5 chiffres ou plus.
+ * lettres latines (accents compris), chiffres, espaces et tirets ; ni `@`, ni suite de 5 chiffres ou plus.
+ * Alphabet latin seulement : des lettres d'autres alphabets (ex. « р » cyrillique) contourneraient le filtre.
  */
 export const PseudoSchema = z
   .string()
@@ -88,7 +89,7 @@ export const PseudoSchema = z
       .string()
       .min(PSEUDO_MIN)
       .max(PSEUDO_MAX)
-      .regex(/^[\p{L}\p{N} -]+$/u)
+      .regex(/^[\p{Script=Latin}0-9 -]+$/u)
       .refine((s) => !/\d{5,}/.test(s)),
   );
 
