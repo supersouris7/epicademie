@@ -30,6 +30,7 @@ export default defineConfig({
         'feu.spec.ts',
         'campus.spec.ts',
         'energie.spec.ts',
+        'quiz-tv.spec.ts',
       ],
     },
   ],

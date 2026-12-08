@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { chaptersOf, getChapterOfSkill, isFreeChapter, maxLevelOf } from '@epicademie/content';
-import { classPool, commonSubjects, drawFromPool, roomGrade } from './class-pool.ts';
+import { classPool, drawFromPool, levelPools } from './class-pool.ts';
 
 const premium = () => Promise.resolve(true);
 const free = (chapterId: string) => Promise.resolve(isFreeChapter(chapterId));
 const chaptersIn = (pool: readonly string[]) => [...new Set(pool.map((id) => getChapterOfSkill(id)))];
 
-describe('questions de sa classe', () => {
+describe('réserves de questions par niveau', () => {
   it('un CM1 et un 4e reçoivent des notions de leur classe', async () => {
     for (const grade of ['cm1', '4e'] as const) {
       const pool = await classPool('maths', grade, premium);
@@ -25,10 +25,19 @@ describe('questions de sa classe', () => {
     expect(pool.length).toBeLessThan((await classPool('maths', '4e', premium)).length);
   });
 
-  it('« adulte » et classe inconnue jouent la classe de repli', async () => {
-    expect(roomGrade('adulte')).toBe('5e');
-    expect(roomGrade(null)).toBe('5e');
-    expect(await classPool('maths', 'adulte', premium)).toEqual(await classPool('maths', '5e', premium));
+  it('Adulte : son parcours ; une matière sans parcours adulte joue la classe de repli', async () => {
+    const adult = await classPool('maths', 'adulte', premium);
+    expect(adult.length).toBeGreaterThan(0);
+    expect(chaptersIn(adult).every((c) => c?.subject === 'maths')).toBe(true);
+    const pools = await levelPools(['histoire'], 'adulte', premium);
+    expect(pools.map((p) => p.subject)).toEqual(['histoire']);
+    expect(chaptersIn(pools[0]?.skills ?? []).every((c) => c?.grade === '5e')).toBe(true);
+  });
+
+  it('jamais vide : sans contenu à ce niveau, repli sur la 5e puis sur les maths', async () => {
+    expect((await levelPools(['maths', 'histoire'], 'cm1', premium)).length).toBeGreaterThan(0);
+    expect((await levelPools(['espagnol'], 'cm1', premium)).length).toBeGreaterThan(0);
+    expect(await levelPools(['maths'], '3e', () => Promise.resolve(false))).toEqual([]);
   });
 
   it('tirage reproductible par graine, niveau borné à celui de la notion', async () => {
@@ -40,16 +49,5 @@ describe('questions de sa classe', () => {
     const q = drawFromPool(pool, 42, 3);
     expect(q?.level).toBe(Math.min(3, maxLevelOf(q?.skillId ?? '')));
     expect(drawFromPool([], 42, 1)).toBeNull();
-  });
-
-  it('matières communes : chacune a des notions pour toutes les classes ; le chapitre gratuit suffit', async () => {
-    const grades = ['cm1', '4e', 'adulte'] as const;
-    const subjects = commonSubjects(grades);
-    expect(subjects).toContain('maths');
-    expect(subjects).not.toContain('francais');
-    for (const subject of subjects) {
-      for (const g of grades) expect((await classPool(subject, g, free)).length).toBeGreaterThan(0);
-    }
-    expect(commonSubjects([])).toEqual([]);
   });
 });

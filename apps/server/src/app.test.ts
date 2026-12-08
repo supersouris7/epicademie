@@ -46,6 +46,7 @@ describe('front buildé', () => {
   beforeAll(async () => {
     fs.writeFileSync(path.join(webDir, 'index.html'), 'jeu');
     fs.writeFileSync(path.join(webDir, 'admin.html'), 'console');
+    fs.writeFileSync(path.join(webDir, 'rejoindre.html'), 'invités');
     // Fichier à empreinte et ses versions compressées au build (apps/web/vite.config.ts).
     fs.mkdirSync(path.join(webDir, 'assets'));
     fs.writeFileSync(path.join(webDir, 'assets', 'app-abcd1234.js'), 'console.log(1);');
@@ -68,7 +69,16 @@ describe('front buildé', () => {
     },
   );
 
-  it.each(['/', '/hub', '/administration', '/jouer/admin'])('%s : le jeu', async (url) => {
+  it.each(['/rejoindre', '/rejoindre/', '/rejoindre?code=BCDFG', '/rejoindre.html'])(
+    '%s : la page légère des invités, jamais mise en cache',
+    async (url) => {
+      const res = await web.http.inject(url);
+      expect(res.body).toBe('invités');
+      expect(res.headers['cache-control']).toBe('no-cache');
+    },
+  );
+
+  it.each(['/', '/hub', '/administration', '/jouer/admin', '/rejoindre-nous'])('%s : le jeu', async (url) => {
     const res = await web.http.inject(url);
     expect(res.body).toBe('jeu');
     expect(res.headers['cache-control']).toBe('no-cache');
