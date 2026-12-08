@@ -126,6 +126,8 @@ export const SkillProgressSchema = z.object({
   maintained: z.number().int().nonnegative(),
   /** Meilleure série sur la notion (0 à 6) : fixe la médaille (6 Diamant, 5 Or, 4 Argent, 3 Bronze). */
   best: z.number().int().min(0).max(6),
+  /** Plus haut niveau de difficulté (1 à 5) auquel une série a été réussie ; 0 = inconnu. */
+  bestLevel: z.number().int().min(0).max(5).optional(),
   /** Jour de dernière pratique (fuseau de la famille) : le moteur espace les répétitions. */
   lastPracticed: DaySchema.nullable(),
 });
