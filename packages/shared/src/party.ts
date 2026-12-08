@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { GRADES, type Grade } from './grades.ts';
-import { ResponseSchema, type Level } from './play.ts';
+import type { Level } from './play.ts';
 import { AVATAR_IDS } from './profile.ts';
 import { SUBJECT_IDS, type SubjectId } from './subjects.ts';
 
 /**
- * Contrats des salles et du Quiz TV (docs/adr/0040-duel-et-quiz-tv.md) : un écran de la famille
- * ouvre une salle, des téléphones la rejoignent par un code (invités sans compte, ou profils).
+ * Contrats des salles et du Quiz TV (docs/adr/0067-quiz-tv.md) : un écran de la famille
+ * ouvre une salle, des téléphones la rejoignent par un code (invités sans compte, pseudo temporaire).
  * Aucune logique ici : types, schémas des messages entrants, listes fixes et durées.
  */
 
@@ -15,7 +15,9 @@ import { SUBJECT_IDS, type SubjectId } from './subjects.ts';
 /** Reconnexion : la place d'un joueur déconnecté est gardée ce temps (Duel et Quiz, ADR 0016). */
 export const MATCH_GRACE_MS = 30_000;
 /** Écran hôte déconnecté plus longtemps : la salle ferme pour tous. */
-export const ROOM_HOST_GRACE_MS = 30_000;
+export const ROOM_HOST_GRACE_MS = 60_000;
+/** Téléphone arrivé sans avoir choisi pseudo et niveau dans ce délai : sa place est libérée. */
+export const SEAT_SETUP_MS = 2 * 60_000;
 /** Salle jamais lancée : fermée au bout de ce délai. */
 export const ROOM_LOBBY_TTL_MS = 10 * 60_000;
 /** Salle sans activité : fermée au bout de ce délai. */
@@ -30,48 +32,66 @@ export const CODE_ATTEMPT_WINDOW_MS = 10 * 60_000;
 
 /** 19 consonnes : sans voyelles (aucun mot formé), sans L ni Y (lecture sur une télévision). */
 export const ROOM_CODE_ALPHABET = 'BCDFGHJKMNPQRSTVWXZ';
-export const ROOM_CODE_LENGTH = 4;
-export const ROOM_MAX_SEATS = 8;
+export const ROOM_CODE_LENGTH = 5;
+export const ROOM_MAX_SEATS = 10;
 
 /** Saisie d'un code (minuscules et espaces autour tolérés). */
 export const RoomCodeSchema = z
   .string()
   .trim()
   .toUpperCase()
-  .regex(new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`), 'Code à 4 lettres');
+  .regex(new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`), `Code à ${ROOM_CODE_LENGTH} lettres`);
 
 // ——— Invités ———
 
-/** Pseudos proposés par le serveur, jamais saisis (noms masculins : pas d'accord à gérer). */
+/** Pseudos suggérés par le téléphone (le joueur peut en taper un autre, filtré par le serveur). */
 export const GUEST_PSEUDOS = [
   'Renard bleu',
-  'Panda vert',
-  'Lynx doré',
-  'Hibou violet',
+  'Panda turbo',
+  'Hibou malin',
+  'Tigre cosmique',
+  'Loutre rapide',
+  'Koala zen',
+  'Lama ninja',
+  'Pingouin rusé',
+  'Comète',
+  'Licorne 3000',
   'Dauphin rouge',
-  'Tigre blanc',
-  'Koala orange',
   'Faucon gris',
-  'Loup argenté',
   'Castor jaune',
-  'Dragon turquoise',
-  'Phoque rose',
-  'Aigle noir',
+  'Dragon vert',
   'Hérisson bleu',
-  'Pingouin vert',
-  'Lièvre doré',
   'Colibri violet',
   'Bison rouge',
-  'Chamois blanc',
-  'Écureuil orange',
+  'Écureuil roux',
   'Narval gris',
-  'Héron argenté',
   'Poussin jaune',
-  'Caméléon turquoise',
 ] as const;
 
 /** Avatars proposés : les portraits du jeu. */
 export const GUEST_AVATARS: readonly string[] = AVATAR_IDS;
+
+export const PSEUDO_MIN = 2;
+export const PSEUDO_MAX = 14;
+/** Message unique pour tout pseudo refusé (grossier, déjà pris, mal formé) : aucun indice sur la raison. */
+export const PSEUDO_REFUSED = 'Ce pseudo n’est pas possible, essaie un autre.';
+
+/**
+ * Forme d'un pseudo (le filtre des mots interdits est côté serveur seulement) : 2 à 14 caractères,
+ * lettres latines (accents compris), chiffres, espaces et tirets ; ni `@`, ni suite de 5 chiffres ou plus.
+ * Alphabet latin seulement : des lettres d'autres alphabets (ex. « р » cyrillique) contourneraient le filtre.
+ */
+export const PseudoSchema = z
+  .string()
+  .transform((s) => s.trim().replace(/\s+/g, ' '))
+  .pipe(
+    z
+      .string()
+      .min(PSEUDO_MIN)
+      .max(PSEUDO_MAX)
+      .regex(/^[\p{Script=Latin}0-9 -]+$/u)
+      .refine((s) => !/\d{5,}/.test(s)),
+  );
 
 /**
  * Connexion temps réel d'un téléphone sans compte : le code de la salle, puis, pour retrouver sa
@@ -85,36 +105,81 @@ export const GuestAuthSchema = z.object({
 });
 export type GuestAuth = z.infer<typeof GuestAuthSchema>;
 
-// ——— Quiz TV ———
+// ——— Réglages et équipes ———
 
-export const QUIZ_QUESTIONS = 10;
-export const QUIZ_QUESTION_SECONDS = 30;
-/** Pause entre deux questions (résultat affiché). */
-export const QUIZ_REVEAL_SECONDS = 6;
+/** Rythmes : secondes pour répondre. */
+export const QUIZ_PACES = { calme: 30, normal: 20, rapide: 12 } as const;
+export type QuizPace = keyof typeof QUIZ_PACES;
+export const QUIZ_COUNTS = [5, 10, 15] as const;
 export const QUIZ_MODES = ['solo', 'teams'] as const;
 export type QuizMode = (typeof QUIZ_MODES)[number];
-export const QUIZ_TEAMS = ['bleu', 'orange'] as const;
-export type QuizTeam = (typeof QUIZ_TEAMS)[number];
+export const QUIZ_SPLITS = ['auto', 'choice'] as const;
+export type QuizSplit = (typeof QUIZ_SPLITS)[number];
+export const QUIZ_TEAM_COUNTS = [2, 3, 4] as const;
+/** Pause entre la question et le classement (résultat affiché). */
+/** Questions au plus dans une partie : 15 demandées, arrondies au multiple de 7 niveaux. */
+export const QUIZ_MAX_QUESTIONS = 21;
+export const QUIZ_REVEAL_SECONDS = 6;
+export const QUIZ_RANKING_SECONDS = 5;
+/** Annonce du niveau qui joue, avant chaque question. */
+export const QUIZ_ANNOUNCE_SECONDS = 3;
+/** Points : 500 pour une bonne réponse, jusqu'à 500 de plus selon la rapidité. */
+export const QUIZ_BASE_POINTS = 500;
+export const QUIZ_SPEED_POINTS = 500;
 
-/** Question à régénérer côté client (déterministe pour ces trois valeurs). */
+export const QUIZ_TEAMS = ['dragons', 'requins', 'lezards', 'abeilles'] as const;
+export type QuizTeam = (typeof QUIZ_TEAMS)[number];
+export const QUIZ_TEAM_INFO: Record<
+  QuizTeam,
+  { readonly name: string; readonly color: string; readonly emoji: string }
+> = {
+  dragons: { name: 'Dragons', color: '#ff7a45', emoji: '🐉' },
+  requins: { name: 'Requins', color: '#4fb3ff', emoji: '🦈' },
+  lezards: { name: 'Lézards', color: '#6ddc5c', emoji: '🦎' },
+  abeilles: { name: 'Abeilles', color: '#ffd23f', emoji: '🐝' },
+};
+
+/** Réglages de l'hôte (le niveau n'en fait plus partie : chaque joueur choisit le sien). */
+export const QuizConfigSchema = z.object({
+  subjects: z.array(z.enum(SUBJECT_IDS)).min(1).max(SUBJECT_IDS.length),
+  questions: z.union([z.literal(5), z.literal(10), z.literal(15)]),
+  pace: z.enum(['calme', 'normal', 'rapide']),
+  mode: z.enum(QUIZ_MODES),
+  teams: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+  split: z.enum(QUIZ_SPLITS),
+});
+export type QuizConfig = z.infer<typeof QuizConfigSchema>;
+export const DEFAULT_QUIZ_CONFIG: QuizConfig = {
+  subjects: ['maths', 'histoire', 'sciences'],
+  questions: 10,
+  pace: 'normal',
+  mode: 'solo',
+  teams: 2,
+  split: 'auto',
+};
+
+// ——— Quiz TV ———
+
+/** Question à régénérer côté écran de l'hôte (déterministe pour ces trois valeurs). */
 export interface QuestionRef {
   readonly skillId: string;
   readonly level: Level;
   readonly seed: number;
 }
 
-/** Salon, question en cours, résultat de la question, fin de partie. */
-export type QuizPhase = 'lobby' | 'question' | 'reveal' | 'over';
+/** Salon, annonce du niveau, question, résultat, classement, fin de partie. */
+export type QuizPhase = 'lobby' | 'announce' | 'question' | 'reveal' | 'ranking' | 'over';
 
-/** Place d'une salle telle qu'elle est présentée (invité ou profil). */
+/** Place d'une salle telle qu'elle est présentée. */
 export interface QuizIdentity {
   readonly seatId: string;
-  /** Pseudo proposé (invité) ou prénom du profil. */
+  /** Pseudo accepté (vide tant que le joueur n'en a pas choisi). */
   readonly name: string;
   /** Portrait (voir `AVATAR_IDS`). */
   readonly avatar: string;
-  readonly grade: Grade;
-  /** Équipe choisie (variante en équipes), sinon null. */
+  /** Niveau choisi en arrivant (null tant qu'il ne l'a pas fait). */
+  readonly grade: Grade | null;
+  /** Équipe (variante en équipes), sinon null. */
   readonly team: QuizTeam | null;
 }
 
@@ -123,22 +188,24 @@ export interface QuizPlayer extends QuizIdentity {
   /** Connexion perdue : « Déconnecté… ». */
   readonly away: boolean;
   readonly score: number;
-  /** A répondu à la question en cours. */
+  /** Points de la dernière question (phases `reveal` et `ranking`). */
+  readonly gain: number;
+  /** Place au classement avant la dernière question (animation des montées). */
+  readonly previousRank: number;
+  /** Peut répondre à la question en cours (son niveau est visé) et a répondu. */
   readonly answered: boolean;
-  /** Réussite de la question, connue en phase `reveal` ; sinon null. */
-  readonly correct: boolean | null;
-  /** Sa question (chacun la sienne, selon sa classe). */
-  readonly question: QuestionRef | null;
+  /** Plus longue série de bonnes réponses d'affilée. */
+  readonly bestStreak: number;
 }
 
-/** Mises en valeur de fin de partie : plus rapide, meilleure série, plus de diamants. */
-export const QUIZ_AWARDS = ['fastest', 'streak', 'diamonds'] as const;
+/** Mises en valeur de fin de partie. */
+export const QUIZ_AWARDS = ['fastest', 'streak'] as const;
 export type QuizAward = (typeof QUIZ_AWARDS)[number];
 
 export interface QuizHighlight {
   readonly award: QuizAward;
   readonly seatId: string;
-  /** Millisecondes (`fastest`), bonnes réponses d'affilée (`streak`) ou points (`diamonds`). */
+  /** Millisecondes (`fastest`) ou bonnes réponses d'affilée (`streak`). */
   readonly value: number;
 }
 
@@ -146,42 +213,106 @@ export interface QuizClock {
   /** Numéro de la question, à partir de 1. */
   readonly index: number;
   readonly total: number;
-  /** Fin de la phase en cours (horodatage ms du serveur). */
-  readonly deadline: number;
+  /** Temps restant dans la phase en cours (ms) à l'envoi : le client compte avec sa propre horloge. */
+  readonly remaining: number;
+  /** Durée de la phase (ms), pour la jauge. */
+  readonly duration: number;
+}
+
+/** Résultat d'une question, envoyé à l'écran hôte à la révélation. */
+export interface QuizReveal {
+  /** Indice de la bonne réponse (0 à 3). */
+  readonly correct: number;
+  /** Joueurs par réponse. */
+  readonly counts: readonly number[];
+  /** Explication courte. */
+  readonly explanation: string;
+}
+
+export interface QuizTeamScore {
+  readonly team: QuizTeam;
+  /** Moyenne des membres, ramenée au nombre de questions de la partie (voir `teamScore`). */
+  readonly score: number;
+  readonly previousScore: number;
+  readonly members: readonly string[];
 }
 
 /** Vue complète, envoyée à l'écran hôte seulement. */
 export interface QuizHostView {
   readonly code: string;
   readonly phase: QuizPhase;
-  readonly mode: QuizMode;
-  readonly subject: SubjectId | null;
-  /** Matières proposées à toutes les classes présentes. */
-  readonly subjects: readonly SubjectId[];
+  readonly paused: boolean;
+  readonly config: QuizConfig;
+  /** Joueurs ayant choisi pseudo et niveau (les places en cours d'arrivée ne sont pas montrées). */
   readonly players: readonly QuizPlayer[];
-  /** Null au salon et en fin de partie. */
+  /** Places occupées, arrivées en cours comprises (limite de 10). */
+  readonly seats: number;
+  /** Niveaux présents, dans l'ordre de la scolarité. */
+  readonly levels: readonly Grade[];
+  /** Nombre de questions réellement jouées (arrondi au multiple du nombre de niveaux). */
+  readonly total: number;
   readonly clock: QuizClock | null;
-  /** Scores d'équipe (moyenne des membres) ; vide en chacun pour soi. */
-  readonly teams: readonly { readonly team: QuizTeam; readonly score: number }[];
+  /** Niveau qui joue la question en cours (phases `announce` à `reveal`). */
+  readonly target: Grade | null;
+  /** Matière de la question en cours. */
+  readonly subject: SubjectId | null;
+  /** Question à afficher (phases `question` et `reveal`). */
+  readonly question: QuestionRef | null;
+  /** Joueurs du niveau visé. */
+  readonly expected: number;
+  readonly reveal: QuizReveal | null;
+  /** Scores d'équipe ; vide en chacun pour soi. */
+  readonly teams: readonly QuizTeamScore[];
   /** Renseignées en fin de partie. */
   readonly highlights: readonly QuizHighlight[];
 }
 
-/** Vue personnelle d'une manette : rien sur les autres joueurs. */
+/** Équipe proposée à un téléphone qui choisit la sienne. */
+export interface QuizTeamChoice {
+  readonly team: QuizTeam;
+  readonly members: number;
+  /** Trop pleine : 2 joueurs de plus que la plus petite. */
+  readonly full: boolean;
+}
+
+/** Vue personnelle d'un téléphone : rien sur les autres joueurs. */
 export interface QuizSeatView {
+  readonly code: string;
   readonly phase: QuizPhase;
+  /** Partie en pause : le temps restant ne s'écoule plus. */
+  readonly paused: boolean;
   readonly mode: QuizMode;
   readonly me: QuizIdentity;
-  readonly guest: boolean;
-  /** Null au salon et en fin de partie. */
+  /** Pseudo et niveau choisis : le joueur est dans la partie. */
+  readonly joined: boolean;
+  /** Au salon en « chacun choisit » : équipes disponibles. */
+  readonly teamChoices: readonly QuizTeamChoice[] | null;
   readonly clock: QuizClock | null;
-  readonly question: QuestionRef | null;
+  /** Niveau qui joue la question en cours. */
+  readonly target: Grade | null;
+  /** Son niveau est visé : la manette est active. */
+  readonly active: boolean;
+  /** Réponses possibles (4), sans les libellés sauf demande du joueur. */
+  readonly choices: number;
+  /** Libellés des réponses, seulement si le joueur les a demandés. */
+  readonly options: readonly string[] | null;
   readonly answered: boolean;
-  /** Son résultat, en phase `reveal`. */
-  readonly result: { readonly correct: boolean; readonly points: number } | null;
+  readonly answer: number | null;
+  /** Son résultat, en phase `reveal` ou `ranking`. */
+  readonly result: {
+    readonly correct: boolean;
+    readonly points: number;
+    /** Indice de la bonne réponse. */
+    readonly right: number;
+  } | null;
   readonly score: number;
+  readonly streak: number;
+  /** Sa place et celle de son équipe, quand elles sont connues. */
+  readonly rank: { readonly position: number; readonly of: number } | null;
+  readonly teamRank: { readonly position: number; readonly of: number } | null;
   /** Ses mises en valeur, en fin de partie. */
   readonly awards: readonly QuizAward[];
+  readonly labels: boolean;
 }
 
 /** Fin de la session pour un téléphone ou un écran : il vide son jeton. */
@@ -189,48 +320,50 @@ export type QuizClosedReason = 'host' | 'expired' | 'host-left' | 'kicked' | 'le
 
 // ——— Messages client → serveur (validés) ———
 
-/** Hôte (écran TV) : matière et variante. */
-export const QuizConfigureSchema = z.object({
-  subject: z.enum(SUBJECT_IDS).optional(),
-  mode: z.enum(QUIZ_MODES).optional(),
-});
-export type QuizConfigure = z.infer<typeof QuizConfigureSchema>;
+export const QuizConfigurePatchSchema = QuizConfigSchema.partial();
+export type QuizConfigurePatch = z.infer<typeof QuizConfigurePatchSchema>;
 export const QuizKickSchema = z.object({ seatId: z.uuid() });
 export type QuizKick = z.infer<typeof QuizKickSchema>;
+/** Hôte : change un joueur d'équipe d'un clic (équipe suivante). */
+export const QuizMoveSchema = z.object({ seatId: z.uuid() });
+export type QuizMove = z.infer<typeof QuizMoveSchema>;
+export const QuizPauseSchema = z.object({ paused: z.boolean() });
+export type QuizPause = z.infer<typeof QuizPauseSchema>;
 
-/** Profil inscrit : rejoindre une salle avec son code (les invités passent par `auth.guest`). */
-export const QuizJoinSchema = z.object({ code: z.string().max(16) });
-export type QuizJoin = z.infer<typeof QuizJoinSchema>;
-
-/** Manette, au salon : nouveau pseudo tiré, avatar, classe, équipe. Aucun texte libre. */
+/** Téléphone : pseudo (filtré par le serveur), avatar, niveau, équipe, libellés. Aucun autre texte libre. */
 export const QuizSetupSchema = z.object({
-  rerollPseudo: z.literal(true).optional(),
+  pseudo: PseudoSchema.optional(),
   avatar: z
     .string()
     .refine((a) => GUEST_AVATARS.includes(a), 'Avatar inconnu')
     .optional(),
   grade: z.enum(GRADES).optional(),
   team: z.enum(QUIZ_TEAMS).optional(),
+  /** Voir les réponses sur le téléphone (accessibilité) : permis à tout moment. */
+  labels: z.boolean().optional(),
 });
 export type QuizSetup = z.infer<typeof QuizSetupSchema>;
 
 export const QuizAnswerSchema = z.object({
   /** Numéro de la question répondue (une réponse en retard est ignorée). */
-  index: z.number().int().min(1).max(QUIZ_QUESTIONS),
-  response: ResponseSchema,
+  index: z.number().int().min(1).max(QUIZ_MAX_QUESTIONS),
+  choice: z.number().int().min(0).max(3),
 });
 export type QuizAnswer = z.infer<typeof QuizAnswerSchema>;
 
 export interface QuizClientEvents {
-  // Écran hôte (écran TV de la famille).
+  // Écran hôte (écran de la famille).
   'quiz:open': () => void;
-  'quiz:configure': (msg: QuizConfigure) => void;
+  'quiz:configure': (msg: QuizConfigurePatch) => void;
   'quiz:kick': (msg: QuizKick) => void;
-  /** Lance la partie, ou en relance une dans la même salle (« Rejouer »). */
+  'quiz:move': (msg: QuizMove) => void;
+  /** Lance la partie depuis le salon. */
   'quiz:start': () => void;
+  'quiz:pause': (msg: QuizPause) => void;
+  /** « Rejouer » : retour au salon avec les mêmes joueurs, salle rouverte. */
+  'quiz:replay': () => void;
   'quiz:close': () => void;
-  // Manettes (invités ou profils).
-  'quiz:join': (msg: QuizJoin) => void;
+  // Téléphones (invités).
   'quiz:setup': (msg: QuizSetup) => void;
   'quiz:answer': (msg: QuizAnswer) => void;
   'quiz:leave': () => void;
@@ -239,9 +372,17 @@ export interface QuizClientEvents {
 export interface QuizServerEvents {
   'quiz:host': (view: QuizHostView) => void;
   'quiz:seat': (view: QuizSeatView) => void;
-  /** Place obtenue ; `token` (invités) sert à la reprendre après une coupure. */
-  'quiz:joined': (msg: { readonly seatId: string; readonly token: string | null }) => void;
-  /** `quiz:join` refusé (profil) ; message à afficher tel quel. */
+  /** Place obtenue ; `token` sert à la reprendre après une coupure. */
+  'quiz:joined': (msg: { readonly seatId: string; readonly token: string }) => void;
+  /** Refus d'un réglage ou d'une action (pseudo, équipe, lancement) ; message à afficher tel quel. */
   'quiz:refused': (message: string) => void;
   'quiz:closed': (reason: QuizClosedReason) => void;
 }
+
+/** Texte enrichi (`{3/4}`, `**gras**`, `^2`) en texte simple, pour l'affichage léger d'un téléphone. */
+export const plainRich = (text: string): string =>
+  text
+    .replace(/\{([^{}/]+)\/([^{}]+)\}/g, '$1/$2')
+    .replace(/\*\*/g, '')
+    .replace(/\^2/g, '²')
+    .replace(/\^3/g, '³');

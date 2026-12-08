@@ -61,20 +61,23 @@ Dans `modules/realtime` ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)) ; règles p
 - après plus de 30 s de coupure, le serveur n'envoie plus rien au joueur : le client efface son
   duel à la reconnexion et n'affiche que l'état reçu.
 
-## Salles à code (temps réel)
+## Salles à code et Quiz TV (temps réel)
 
-Socle du Duel et du Quiz TV ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)), dans `modules/realtime` :
+Dans `modules/realtime` ([ADR 0067](../adr/0067-quiz-tv.md), socle de [0040](../adr/0040-duel-et-quiz-tv.md)) :
 
-- contrat : `packages/shared/src/duel.ts` et `party.ts` (messages, vues, durées) ;
-- `rooms.ts` : registre en mémoire (code, places, reconnexion, verrouillage, expirations, limite
-  des codes faux via `attempt-limiter.ts` et `client-ip.ts`) ; exposé par `attachRealtime`
-  (`rooms`). L'orchestrateur appelle `open`, `setup`, `start`, `touch`, `kick`, `close` et, pour un
-  profil, `joinProfile` ; il contrôle que le message vient de l'écran de la famille hôte ou de la
-  place concernée. `touch` à chaque activité de jeu, sinon la salle expire ;
-- `class-pool.ts` : notions d'une matière pour la classe de chacun, selon les chapitres que la
-  famille qui paie peut jouer ;
-- invité : `auth: { guest: { code, token? } }`. Le client joint le jeton reçu dans `quiz:joined`
-  à chaque reconnexion.
+- contrat : `packages/shared/src/party.ts` (réglages, vues de l'écran et du téléphone, messages `quiz:*`, durées) ;
+  règles pures dans `@epicademie/engine` (`quiz.ts` : niveaux à tour de rôle, points, score d'équipe, équipes) ;
+- `rooms.ts` : registre en mémoire (code de 5 lettres, 10 places, reconnexion par jeton, verrouillage, expirations,
+  équipes, pseudo filtré par `pseudo-filter.ts`, limite des codes faux via `attempt-limiter.ts` et `client-ip.ts`) ;
+  exposé par `attachRealtime` (`rooms`). `touch` à chaque activité de jeu, sinon la salle expire ;
+- `quiz.ts` : déroulé d'une partie (annonce du niveau, question, révélation, classement, podium), réponses, points,
+  pause, vues de l'écran hôte et de chaque téléphone (jamais l'énoncé ni la bonne réponse avant la révélation) ;
+- `quiz-questions.ts` et `class-pool.ts` : questions tirées au lancement, par niveau visé, dans les matières de l'hôte et
+  les chapitres que sa famille peut jouer (QCM à 4 réponses) ;
+- l'écran de la famille se connecte avec `auth: { tv: true }` (cookie de session) et commande la salle (`quiz:open`,
+  `configure`, `kick`, `move`, `start`, `pause`, `replay`, `close`) ; un téléphone invité n'a que `quiz:setup`,
+  `quiz:answer`, `quiz:leave` ;
+- invité : `auth: { guest: { code, token? } }`. Le client joint le jeton reçu dans `quiz:joined` à chaque reconnexion.
 
 ## Couches et règles
 

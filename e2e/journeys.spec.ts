@@ -370,7 +370,7 @@ async function expectHomeLayout(page: Page): Promise<void> {
   const main = (await page.getByRole('main').boundingBox())!;
   const modes = page.locator('ul[aria-label="Jouer"] button, section[aria-labelledby^="groupe-"] ul button');
   await expect(modes).toHaveCount(7);
-  await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByRole('button', { name: 'Quiz TV' })).not.toHaveAttribute('aria-disabled', 'true');
   await expect(async () => {
     const view = page.viewportSize()!;
     if (view.width > 640 || view.height <= view.width) return;
