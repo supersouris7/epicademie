@@ -113,7 +113,7 @@ function question(rng: Rng, n: NotionGuidee, level: Level): QuestionDraft {
       if (rng.int(0, 1) === 0) return match(rng, 'Associe chaque mot à ce qui lui correspond.', n.paires3);
       const f = rng.pick(n.faits);
       return {
-        prompt: `Attention aux pièges ! ${f.q}`,
+        prompt: f.q,
         ...choice(rng, f.a, f.wrong),
         hint: f.indice,
         steps: steps(f, f.a),
