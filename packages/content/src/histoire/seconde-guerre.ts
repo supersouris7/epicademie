@@ -45,7 +45,7 @@ const aneantissement: NotionGuerre = {
   ],
   sens: {
     type: 'savais-tu',
-    text: 'L’arme atomique n’a connu qu’un seul usage dans toute l’histoire.',
+    text: 'La Seconde Guerre mondiale est la seule guerre de l’histoire où l’arme atomique a servi.',
     source: P.atomique.source,
     citation: P.atomique.quote,
   },
@@ -73,7 +73,7 @@ const aneantissement: NotionGuerre = {
     },
     {
       ...P.programmeAneantissement,
-      q: 'Quelle est l’étendue de ce conflit ?',
+      q: 'Quelle est l’étendue de la Seconde Guerre mondiale ?',
       a: 'il touche la planète entière',
       wrong: [
         { label: 'il reste limité à la France', why: 'La guerre touche bien d’autres pays.' },
@@ -87,7 +87,7 @@ const aneantissement: NotionGuerre = {
       ],
       indice: 'Pense à l’URSS et au Japon, très loin de la France.',
       etapes: [
-        'Observe la carte des combats : Europe, URSS, Japon.',
+        'Pense aux lieux des combats : Europe, URSS, Japon.',
         'Demande-toi quelle étendue réunit tous ces lieux.',
       ],
     },
@@ -114,7 +114,7 @@ const aneantissement: NotionGuerre = {
       wrong: [
         { label: 'le front de l’Ouest', why: 'Cette expression vise la guerre contre l’URSS.' },
         { label: 'le front intérieur français', why: 'Le front intérieur désigne l’arrière, loin des combats.' },
-        { label: 'le front du Pacifique', why: 'Il oppose notamment au Japon, pas à l’URSS.' },
+        { label: 'le front du Pacifique', why: 'Dans le Pacifique, on combat le Japon, pas l’URSS.' },
       ],
       gap: ['Face à l’URSS, l’Allemagne combat sur le front de l’', '.', ['Est']],
       indice: 'Situe l’URSS par rapport à l’Allemagne.',
@@ -191,7 +191,7 @@ const aneantissement: NotionGuerre = {
     },
     {
       ...P.civils,
-      q: 'Qui est au cœur de ce conflit, à la fois comme acteurs et victimes ?',
+      q: 'Dans la Seconde Guerre mondiale, qui est au cœur du conflit, comme acteurs et victimes ?',
       a: 'les civils',
       wrong: [
         { label: 'les seuls généraux', why: 'Le conflit frappe toute la population.' },
@@ -327,6 +327,7 @@ const aneantissement: NotionGuerre = {
       traps: [
         { text: 'Pologne', why: 'La Pologne est envahie en 1939.' },
         { text: 'Royaume-Uni', why: 'Le Royaume-Uni est déjà en guerre depuis 1939.' },
+        { text: 'Russie', why: 'En 1941, la Russie fait partie d’un État plus grand : écris son nom.' },
       ],
       indice: 'C’est l’État communiste dirigé par Staline.',
       etapes: ['Pense au début de la guerre à l’Est.', 'Écris le nom de ce grand État.'],
@@ -463,7 +464,7 @@ const aneantissement: NotionGuerre = {
             { text: 'chimique', why: 'Il ne s’agit pas d’un gaz.' },
           ],
           indice: 'Cette arme utilise l’énergie des atomes.',
-          etapes: ['Observe la ligne 2 : une seule bombe détruit une ville.', 'Nomme le type de cette arme.'],
+          etapes: ['Observe les lignes 1 et 2 : une seule bombe dévaste une ville.', 'Nomme le type de cette arme.'],
         },
       ],
     },
@@ -499,6 +500,7 @@ const aneantissement: NotionGuerre = {
           traps: [
             { text: 'Royaume-Uni', why: 'La ligne 3 dit qu’il entre en guerre contre l’Allemagne.' },
             { text: 'France', why: 'La France entre en guerre contre l’Allemagne.' },
+            { text: 'Russie', why: 'En 1939, la Russie fait partie d’un État plus grand : écris son nom.' },
           ],
           indice: 'Staline dirige cet État.',
           etapes: ['Relis la ligne 2 : un nom de dirigeant apparaît.', 'Nomme l’État que ce dirigeant gouverne.'],
@@ -522,7 +524,7 @@ const genocide: NotionGuerre = {
   title: 'Le génocide des Juifs et des Tsiganes',
   memo: [
     'Un **génocide** est l’**extermination** organisée d’un groupe humain : les nazis en commettent un contre les Juifs et les **Tsiganes**.',
-    'La **ségrégation** s’aggrave : lois de Nuremberg, **ghettos**, massacres par les **Einsatzgruppen**, puis **centres de mise à mort**.',
+    'La violence monte : **ségrégation** (lois de Nuremberg), **ghettos**, massacres des **Einsatzgruppen**, puis **centres de mise à mort**.',
     'La **Shoah**, génocide des Juifs, fait environ 6 millions de victimes.',
   ],
   sens: {
@@ -1088,7 +1090,7 @@ const occupation: NotionGuerre = {
         '.',
         ['occupée', 'occupee', 'nord'],
       ],
-      indice: 'L’adjectif vient du nom donné à la période 1940-1944.',
+      indice: 'Des soldats allemands y sont installés.',
       etapes: ['Imagine la carte de France coupée en deux.', 'Nomme la partie où sont les soldats allemands.'],
     },
     {
@@ -1114,7 +1116,7 @@ const occupation: NotionGuerre = {
         { label: 'seulement à partir de 1945', why: 'En 1945, la France est libérée.' },
       ],
       gap: [
-        'La France fut partiellement, puis ',
+        'De 1940 à 1944, la France fut partiellement, puis ',
         ' occupée.',
         ['entièrement', 'entierement', 'totalement', 'complètement', 'completement', 'intégralement'],
       ],
@@ -1134,7 +1136,7 @@ const occupation: NotionGuerre = {
         { label: 'la censure', why: 'La censure interdit des informations.' },
       ],
       gap: ['Quand les produits manquent, on limite la part de chacun : c’est le ', '.', ['rationnement']],
-      indice: 'Le mot contient « ration », une part limitée.',
+      indice: 'Chacun reçoit seulement une petite part.',
       etapes: ['Imagine une longue file devant une boulangerie.', 'Nomme la mesure qui limite la part de chacun.'],
     },
     {
@@ -1254,7 +1256,7 @@ const occupation: NotionGuerre = {
         { text: 'collaboration', why: 'La collaboration sert l’occupant.' },
         { text: 'exode', why: 'L’exode est une fuite.' },
       ],
-      indice: 'Il vient du mot « ration ».',
+      indice: 'Chacun reçoit seulement une petite part.',
       etapes: ['Pense aux parts limitées de nourriture.', 'Écris le nom de cette mesure.'],
     },
   ],
@@ -1307,7 +1309,7 @@ const occupation: NotionGuerre = {
             { text: 'marché noir', why: 'Le marché noir vend en cachette, sans tickets.' },
             { text: 'censure', why: 'La censure concerne l’information.' },
           ],
-          indice: 'Chacun n’a droit qu’à une ration.',
+          indice: 'Chacun n’a droit qu’à une petite part.',
           etapes: ['Relis la ligne 1 : les quantités sont limitées.', 'Nomme ce système.'],
         },
         {
@@ -1440,7 +1442,7 @@ const vichy: NotionGuerre = {
     },
     {
       ...P.devise,
-      q: 'D’après le texte de juillet 1940, quels droits faut-il garantir ?',
+      q: 'D’après le texte voté en juillet 1940, quels droits la Constitution doit-elle garantir ?',
       a: 'Travail, Famille, Patrie',
       wrong: [
         {
@@ -1514,7 +1516,7 @@ const vichy: NotionGuerre = {
         { label: 'il reçoit les pleins pouvoirs', why: 'Les pleins pouvoirs vont à Pétain en juillet.' },
       ],
       gap: ['Le 18 juin 1940, le général de Gaulle parle à la BBC depuis la ville de ', '.', ['Londres']],
-      indice: 'Pense au pays où de Gaulle se rend pour continuer la guerre.',
+      indice: 'De Gaulle a quitté la France pour l’Angleterre.',
       etapes: [
         'Observe : de Gaulle quitte la France pour ne pas cesser de combattre.',
         'Distingue son message de celui de Pétain, la veille.',
@@ -1530,7 +1532,7 @@ const vichy: NotionGuerre = {
         { label: 'le Front populaire', why: 'Le Front populaire date de 1936.' },
       ],
       gap: ['En juillet 1942, la France libre devient la France ', '.', ['combattante']],
-      indice: 'Le nouvel adjectif insiste sur le combat.',
+      indice: 'Ce nouveau nom montre que la lutte armée continue.',
       etapes: [
         'Observe : de Gaulle veut montrer que la lutte continue.',
         'Cherche l’adjectif formé à partir de « combat ».',
@@ -1575,7 +1577,7 @@ const vichy: NotionGuerre = {
         { label: 'l’exode', why: 'L’exode est une fuite de population.' },
       ],
       gap: ['Les actions menées contre l’occupant forment la ', '.', ['Résistance', 'Resistance']],
-      indice: 'Le mot vient du verbe « résister ».',
+      indice: 'Ce mot désigne le refus de se soumettre et la lutte.',
       etapes: ['Pense à ceux qui refusent d’obéir à l’occupant.', 'Nomme l’ensemble de leurs actions.'],
     },
     {
@@ -1588,7 +1590,7 @@ const vichy: NotionGuerre = {
         { label: 'les Einsatzgruppen', why: 'Ce sont des groupes nazis auteurs de massacres.' },
       ],
       gap: ['À l’été 1940, de Gaulle forme les Forces françaises ', '.', ['libres']],
-      indice: 'Leur sigle est FFL.',
+      indice: 'Ces soldats refusent la défaite.',
       etapes: ['Rappelle-toi le sigle FFL.', 'Retrouve les mots que cachent ses trois lettres.'],
     },
   ],

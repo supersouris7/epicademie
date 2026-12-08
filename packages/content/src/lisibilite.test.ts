@@ -589,6 +589,11 @@ const REPRISES = [
   'g4-reperes-flux-migratoires',
   'g4-reperes-routes-maritimes',
   'g4-reperes-vocabulaire',
+  // lot rp-hi-3e-02
+  'h3-guerre-aneantissement',
+  'h3-genocide-juifs-tsiganes',
+  'h3-france-occupee',
+  'h3-vichy-resistance',
 ];
 
 describe('détecteur : catalogue', () => {
