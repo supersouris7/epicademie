@@ -57,7 +57,7 @@ const natureAngle = cinqNiveaux(
     'Angles : aigu, droit, obtus, plat',
     'Connaître et utiliser les angles ainsi que le lexique et les notations qui s’y rapportent',
     [
-      'Un **angle aigu** est sous 90°, un **angle droit** vaut 90°.',
+      'Un **angle aigu** mesure entre 0° et 90°, un **angle droit** vaut 90°.',
       'Un **angle obtus** est entre 90° et 180°, un **angle plat** vaut 180°.',
       'Un **angle nul** vaut 0° et un **angle plein** 360°.',
     ],
@@ -146,7 +146,7 @@ const natureAngle = cinqNiveaux(
       const kind = natureOf(deg);
       const cake = rng.pick(['Une tarte', 'Une pizza', 'Une galette', 'Une quiche']);
       return {
-        prompt: `${cake} est coupée en ${n} parts égales depuis le centre. On sert ensemble ${k} ${k > 1 ? 'parts voisines' : 'part'}. Écris la nature de l’angle au centre du morceau servi.`,
+        prompt: `${cake} est coupée en ${n} parts égales depuis le centre. On sert ${k > 1 ? `ensemble ${k} parts voisines` : 'seulement 1 part'}. Écris la nature de l’angle au centre du morceau servi.`,
         ...natureAnswer(kind),
         hint: 'Un tour complet fait 360°. Cherche l’angle d’une part.',
         steps: [
@@ -425,12 +425,12 @@ const trianglesParticuliers = cinqNiveaux(
       const top = 180 - 2 * base;
       const scene = rng.pick(['une échelle double', 'une tente', 'un chevalet', 'un panneau pliant', 'un tréteau']);
       return {
-        prompt: `Vu de côté, ${scene} forme avec le sol un triangle isocèle aux deux montants égaux. Dehors, un montant fait ${outside}° avec le sol prolongé. Calcule l’angle entre les deux montants.`,
+        prompt: `Vu de côté, ${scene} forme avec le sol un triangle isocèle aux deux montants égaux. Hors du triangle, un montant fait un angle de ${outside}° avec le sol. Calcule l’angle entre les deux montants.`,
         answer: num(top, '°'),
         traps: traps(r(top), [
           [base, 'C’est l’angle en bas : cherche maintenant celui du haut.'],
-          [Math.abs(180 - 2 * outside), 'Commence par l’angle intérieur, avec l’angle plat.'],
-          [180 - base, 'Les deux angles du bas comptent tous les deux.'],
+          [2 * base, 'C’est la somme des deux angles du bas : enlève-la à 180°.'],
+          [outside, 'C’est l’angle hors du triangle, pas l’angle entre les montants.'],
         ]),
         hint: 'L’angle extérieur et l’angle intérieur forment un angle plat.',
         steps: [

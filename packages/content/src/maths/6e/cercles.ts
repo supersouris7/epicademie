@@ -139,7 +139,7 @@ const milieuDistance = cinqNiveaux(
       ]);
       const res = r(d + d / 2);
       return {
-        prompt: `Sur ${scene.line}, un repère est au milieu, à ${d} dm ${scene.end}. Un second repère est au milieu entre le premier et l’autre extrémité. Calcule sa distance à partir ${scene.end}.`,
+        prompt: `Sur ${scene.line}, un repère marque le milieu, à ${d} dm ${scene.end}. Un second repère est à mi-chemin entre le premier et l’autre bout. Calcule sa distance à partir ${scene.end}.`,
         answer: num(res, 'dm'),
         traps: traps(res, [
           [d / 2, 'C’est seulement la distance entre les deux repères.'],
@@ -427,17 +427,17 @@ const mediatrice = cinqNiveaux(
         const points = flags.map((on, i) => {
           const x = rng.int(6, 12);
           const y = on ? x : x + rng.pick([-1, 1, 2]);
-          return `${String(['W', 'X', 'Y', 'Z'][i])} (${x} ; ${y})`;
+          return `${String(['W', 'X', 'Y', 'Z'][i])} : ${x} et ${y}`;
         });
         return {
-          prompt: `Voici les distances de quatre points à ${a} puis à ${b}, en cm : ${points.join(', ')}. Combien de ces points sont sur la médiatrice de [${a}${b}] ?`,
+          prompt: `Voici les distances de quatre points à ${a} puis à ${b}, en cm. ${points.join(' ; ')}. Combien de ces points sont sur la médiatrice de [${a}${b}] ?`,
           answer: num(count),
           traps: traps(r(count), [
             [4 - count, 'Tu as compté les points aux distances différentes.'],
             [4, 'Seuls les points à égale distance conviennent.'],
             [count + 1, 'Revérifie chaque couple : les deux nombres doivent être identiques.'],
           ]),
-          hint: 'Un seul test suffit pour chaque point : compare ses deux distances.',
+          hint: 'Que sais-tu des deux distances d’un point de la médiatrice ?',
           steps: [
             'Rappelle-toi : sur la médiatrice, les deux distances sont égales.',
             'Compare les deux nombres de chaque point.',
@@ -451,14 +451,14 @@ const mediatrice = cinqNiveaux(
       while (side === base) side = base / 2 + 5 * rng.int(1, 10);
       const total = base + 2 * side;
       const scene = rng.pick([
-        { who: 'Une fontaine', from: 'de l’école', and: 'de la mairie', to: 'à l’école' },
-        { who: 'Un abri', from: 'du chêne', and: 'du sapin', to: 'au chêne' },
-        { who: 'Un kiosque', from: 'de la gare', and: 'du musée', to: 'à la gare' },
-        { who: 'Une cabane', from: 'du puits', and: 'du portail', to: 'au puits' },
-        { who: 'Un robinet', from: 'de la ferme', and: 'du moulin', to: 'à la ferme' },
+        { who: 'Une fontaine', from: 'de l’école', and: 'de la mairie', between: 'la fontaine et l’école' },
+        { who: 'Un abri', from: 'du chêne', and: 'du sapin', between: 'l’abri et le chêne' },
+        { who: 'Un kiosque', from: 'de la gare', and: 'du musée', between: 'le kiosque et la gare' },
+        { who: 'Une cabane', from: 'du puits', and: 'du portail', between: 'la cabane et le puits' },
+        { who: 'Un robinet', from: 'de la ferme', and: 'du moulin', between: 'le robinet et la ferme' },
       ]);
       return {
-        prompt: `${scene.who} est à égale distance ${scene.from} et ${scene.and}, distants de ${base} m. Le circuit en trois lignes droites entre ces lieux mesure ${total} m. Calcule sa distance jusqu’${scene.to}.`,
+        prompt: `${scene.who} est à égale distance ${scene.from} et ${scene.and}. Ces deux lieux sont séparés de ${base} m. Un circuit en lignes droites relie les trois et mesure ${total} m. Calcule la distance entre ${scene.between}.`,
         answer: num(side, 'm'),
         traps: traps(r(side), [
           [total - base, 'Il reste deux côtés égaux : partage cette longueur.'],

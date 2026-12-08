@@ -105,7 +105,7 @@ describe('lot ma-6e-n05', () => {
     });
     each('m6-mediatrice', 3, (q, [ab, ma]) => expectValue(q, ab! + 2 * ma!));
     each('m6-mediatrice', 4, (q) => {
-      const pairs = [...q.prompt.matchAll(/\((\d+) ; (\d+)\)/g)];
+      const pairs = [...q.prompt.matchAll(/[WXYZ] : (\d+) et (\d+)/g)];
       expect(pairs).toHaveLength(4);
       expectValue(q, pairs.filter((p) => p[1] === p[2]).length);
     });
