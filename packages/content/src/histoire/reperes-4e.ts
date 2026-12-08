@@ -1,14 +1,26 @@
 import type { Skill } from '../types.ts';
-import { notion, type Notion } from './kit.ts';
+import { notionGuidee, type NotionGuidee } from './avant-la-france-guide.ts';
+import type { Preuve } from './kit.ts';
 import { PREUVES } from './reperes-4e-sources.ts';
 
 /**
- * 4e, « Repères de 4e » (lot hi-4e-04) : compétences « Se repérer dans le temps » et lexique spécifique du programme du
+ * 4e, « Repères de 4e » (lot hi-4e-04, repassé par rp-hi-4e-04) : compétences « Se repérer dans le temps » et lexique spécifique du programme du
  * cycle 4, appliquées aux trois thèmes d'histoire de 4e. Les repères chronologiques sont ceux des rubriques
  * « Principaux repères chronologiques à construire » des ressources Éduscol. Les textes à lire du niveau 5 sont écrits
  * pour l'exercice.
  */
 export const SOURCE = 'cycle4-2020';
+
+const PROGRAMME = 'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020), histoire, classe de quatrième';
+
+const CREDIT = 'Texte écrit pour l’exercice, d’après le programme de quatrième.';
+
+/** Repère daté de la remise en ordre (niveau 3), du plus ancien au plus récent. */
+type Repere = Preuve & { readonly label: string; readonly date: string };
+
+export interface NotionReperes extends NotionGuidee {
+  readonly frise?: readonly Repere[];
+}
 
 const { theme1: T1, theme2: T2, theme3: T3 } = PREUVES;
 
@@ -35,15 +47,29 @@ const mot = (word: string, ...articles: string[]) => [word, ...articles.map((a) 
 
 // ——— Notion 1 : les repères chronologiques ———
 
-const reperes: Notion = {
+const FRISE_REPERES: readonly Repere[] = [
+  { label: 'Le début de la parution de l’Encyclopédie', date: '1751', ...PREUVES.parution },
+  { label: 'Le début de la Révolution française', date: '1789', ...PREUVES.debutRevolution },
+  { label: 'L’arrivée de Napoléon Bonaparte au pouvoir', date: '1799', ...PREUVES.napoleon },
+  { label: 'L’adoption du suffrage universel en France', date: '1848', ...PREUVES.suffrage },
+  { label: 'La proclamation de la Troisième République', date: '1870', ...PREUVES.proclamation },
+  { label: 'La séparation des Églises et de l’État', date: '1905', ...PREUVES.separation },
+];
+
+const reperes: NotionReperes = {
   id: 'h4-reperes-chronologiques',
   title: 'Les repères chronologiques de 4e',
-  hint: 'Demande-toi d’abord à quel thème appartient le fait : le XVIIIe siècle, l’Europe et le monde au XIXe siècle ou la France du XIXe siècle.',
   memo: [
-    'Un **repère** est un fait daté qu’on retient pour situer les autres. XVIIIe siècle : essor de la traite (années 1670-années 1750), Encyclopédie (1751-1772), Révolution (1789), Napoléon au pouvoir (1799-1814/1815), apogée de la traite (fin du XVIIIe siècle).',
-    'Europe et monde : **révolution industrielle** en Angleterre (dernier tiers du XVIIIe siècle), « **Printemps des peuples** » (1848), exposition universelle de Paris (1900), seconde révolution industrielle (années 1870), seconde mondialisation et relance de la colonisation (1870-1914). France : suffrage universel masculin (1848), Troisième République (1870), école (1882), affaire Dreyfus (1894-1906), Séparation (1905).',
-    'Astuce de coach : accroche chaque date à un acteur ou à un lieu (1882, Jules Ferry). Une même année peut porter plusieurs faits : en 1848, la France adopte le suffrage universel et abolit l’esclavage dans ses colonies.',
+    'Un **repère** est un fait daté : il t’aide à situer les autres faits.',
+    'Accroche chaque date à un acteur : en 1882, Jules Ferry et l’école.',
+    'Compare les dates voisines, comme 1789 et 1799, avant de répondre.',
   ],
+  sens: {
+    type: 'usage',
+    text: 'Avec des repères datés, tu peux mettre en relation des faits d’une même période.',
+    source: 'cycle4-2020',
+    citation: 'Mettre en relation des faits d’une époque ou d’une période donnée.',
+  },
   faits: [
     {
       q: 'Quel repère du XVIIIe siècle s’étend de 1751 à 1772 ?',
@@ -58,7 +84,11 @@ const reperes: Notion = {
       ],
       gap: ['De 1751 à 1772 se déroule la parution de l’', '.', ['Encyclopédie']],
       ...PREUVES.parution,
-      explain: 'L’Encyclopédie paraît de 1751 à 1772.',
+      indice: 'Pense à une grande œuvre des Lumières, en plusieurs volumes.',
+      etapes: [
+        'Place ces années au milieu du XVIIIe siècle, avant la Révolution.',
+        'Cherche une publication longue : elle a demandé vingt et un ans.',
+      ],
     },
     {
       q: 'Quel événement débute en 1789 ?',
@@ -73,7 +103,11 @@ const reperes: Notion = {
       ],
       gap: ['En 1789 commence la ', ' française.', ['Révolution']],
       ...PREUVES.debutRevolution,
-      explain: '1789 est le repère du début de la Révolution française.',
+      indice: 'Pense au grand bouleversement qui met fin à l’Ancien Régime.',
+      etapes: [
+        'Regarde l’année : elle appartient à la fin du XVIIIe siècle.',
+        'Écarte les faits de 1870 et de 1894, qui viennent bien plus tard.',
+      ],
     },
     {
       q: 'Quel personnage est au pouvoir de 1799 à 1814/1815 ?',
@@ -85,7 +119,11 @@ const reperes: Notion = {
       ],
       gap: ['De 1799 à 1814/1815, ', ' Bonaparte est au pouvoir.', ['Napoléon']],
       ...PREUVES.napoleon,
-      explain: 'Le repère de 4e : Napoléon Bonaparte au pouvoir de 1799 à 1814/1815.',
+      indice: 'Pense à un général qui devient ensuite empereur.',
+      etapes: [
+        'Place ces années juste après la Révolution.',
+        'Cherche qui dirige la France à ce moment-là, à partir de 1799.',
+      ],
     },
     {
       q: 'Quel repère de 4e est daté des années 1670 aux années 1750 ?',
@@ -109,7 +147,11 @@ const reperes: Notion = {
         ],
       ],
       ...PREUVES.essorTraite,
-      explain: 'Des années 1670 aux années 1750 : c’est l’essor de la traite.',
+      indice: 'Pense à un commerce d’êtres humains à travers l’Atlantique.',
+      etapes: [
+        'Place ces années avant l’Encyclopédie, qui commence en 1751.',
+        'Distingue la montée de ce commerce de son sommet, à la fin du siècle.',
+      ],
     },
     {
       q: 'Quand la traite atteint-elle son apogée, d’après les repères de 4e ?',
@@ -121,7 +163,11 @@ const reperes: Notion = {
       ],
       gap: ['L’apogée de la traite se situe à la fin du ', ' siècle.', siecle('XVIII', 18)],
       ...PREUVES.apogeeTraite,
-      explain: 'L’apogée de la traite est situé à la fin du XVIIIe siècle.',
+      indice: 'Pense à un siècle d’avant la Révolution et les abolitions.',
+      etapes: [
+        'Retiens d’abord la montée, des années 1670 aux années 1750.',
+        'Cherche le sommet : il vient après la montée, avant 1801.',
+      ],
     },
     {
       q: 'Où et quand la révolution industrielle débute-t-elle ?',
@@ -143,7 +189,11 @@ const reperes: Notion = {
         ['Angleterre', 'Grande-Bretagne'],
       ],
       ...PREUVES.debutsIndustrie,
-      explain: 'La révolution industrielle débute en Angleterre au dernier tiers du XVIIIe siècle.',
+      indice: 'Pense à un pays situé de l’autre côté de la Manche.',
+      etapes: [
+        'Cherche le pays qui s’industrialise le premier.',
+        'Distingue ces débuts de la seconde phase, après 1870.',
+      ],
     },
     {
       q: 'Quel nom porte le repère de 1848 en Europe ?',
@@ -155,7 +205,11 @@ const reperes: Notion = {
       ],
       gap: ['En 1848 se produit le « Printemps des ', ' » en Europe.', ['peuples']],
       ...PREUVES.printemps,
-      explain: '1848 est le repère du « Printemps des peuples ».',
+      indice: 'Pense à une saison qui évoque un réveil des nations.',
+      etapes: [
+        'Souviens-toi : en 1848, des révoltes touchent plusieurs pays d’Europe.',
+        'Écarte la « seconde mondialisation », qui commence seulement en 1870.',
+      ],
     },
     {
       q: 'Quand la seconde révolution industrielle commence-t-elle ?',
@@ -167,7 +221,11 @@ const reperes: Notion = {
       ],
       gap: ['La seconde révolution industrielle commence dans les années ', '.', ['1870']],
       ...PREUVES.secondeRevolution,
-      explain: 'La seconde révolution industrielle débute dans les années 1870.',
+      indice: 'Pense à la phase de l’électricité et du pétrole.',
+      etapes: [
+        'Distingue-la de la première phase, née au XVIIIe siècle.',
+        'Place son début dans le dernier tiers du XIXe siècle.',
+      ],
     },
     {
       q: 'Quelles dates encadrent la « seconde mondialisation » et la relance de la colonisation ?',
@@ -179,7 +237,11 @@ const reperes: Notion = {
       ],
       gap: ['La seconde mondialisation et la relance de la colonisation vont de 1870 à ', '.', ['1914']],
       ...PREUVES.mondialisation,
-      explain: 'Éduscol date de 1870 à 1914 la seconde mondialisation et la relance de la colonisation.',
+      indice: 'Pense à la période qui précède la Première Guerre mondiale.',
+      etapes: [
+        'Cherche le début : le dernier tiers du XIXe siècle.',
+        'Cherche la fin : l’année où éclate la Première Guerre mondiale.',
+      ],
     },
     {
       q: 'Quel droit est adopté en France en 1848 ?',
@@ -191,7 +253,11 @@ const reperes: Notion = {
       ],
       gap: ['En 1848, la France adopte le suffrage ', ' masculin.', ['universel', 'universel masculin']],
       ...PREUVES.suffrage,
-      explain: '1848 : adoption du suffrage universel, réservé aux hommes.',
+      indice: 'Pense à la façon de voter obtenue en 1848.',
+      etapes: [
+        'Souviens-toi : avant 1848, seuls les plus imposés votent.',
+        'Retiens la limite : les femmes ne votent pas encore.',
+      ],
     },
     {
       q: 'Quel régime est proclamé en 1870 ?',
@@ -203,7 +269,8 @@ const reperes: Notion = {
       ],
       gap: ['En 1870 est proclamée la Troisième ', '.', ['République']],
       ...PREUVES.proclamation,
-      explain: 'La Troisième République est proclamée en 1870.',
+      indice: 'Pense au régime qui suit la défaite de l’Empire.',
+      etapes: ['Souviens-toi : le Second Empire s’effondre en 1870.', 'Cherche le régime proclamé à sa place.'],
     },
     {
       q: 'Quel repère associe-t-on à Jules Ferry en 1882 ?',
@@ -215,7 +282,11 @@ const reperes: Notion = {
       ],
       gap: ['En 1882, le repère de Jules Ferry est l’école gratuite, ', ' et obligatoire.', ['laïque', 'laique']],
       ...PREUVES.ferryEcole,
-      explain: '1882 : Jules Ferry et l’école gratuite, laïque et obligatoire.',
+      indice: 'Pense à trois qualités d’une grande loi sur l’école.',
+      etapes: [
+        'Regarde l’acteur : Jules Ferry agit pour l’école.',
+        'Retiens trois mots : gratuite, laïque, obligatoire.',
+      ],
     },
     {
       q: 'Quelle crise politique va de 1894 à 1906 ?',
@@ -227,7 +298,11 @@ const reperes: Notion = {
       ],
       gap: ['De 1894 à 1906 se déroule l’affaire ', '.', ['Dreyfus']],
       ...PREUVES.dreyfus,
-      explain: 'L’affaire Dreyfus dure de 1894 à 1906.',
+      indice: 'Pense à un capitaine accusé à tort.',
+      etapes: [
+        'Place ces années sous la Troisième République.',
+        'Cherche la crise qui divise le pays à la fin du XIXe siècle.',
+      ],
     },
   ],
   paires3: [
@@ -242,14 +317,16 @@ const reperes: Notion = {
     ['1894-1906', 'Affaire Dreyfus'],
     ['1900', 'Exposition universelle de Paris'],
   ],
-  frise: [
-    { label: 'Le début de la parution de l’Encyclopédie', date: '1751', ...PREUVES.parution },
-    { label: 'Le début de la Révolution française', date: '1789', ...PREUVES.debutRevolution },
-    { label: 'L’arrivée de Napoléon Bonaparte au pouvoir', date: '1799', ...PREUVES.napoleon },
-    { label: 'L’adoption du suffrage universel en France', date: '1848', ...PREUVES.suffrage },
-    { label: 'La proclamation de la Troisième République', date: '1870', ...PREUVES.proclamation },
-    { label: 'La séparation des Églises et de l’État', date: '1905', ...PREUVES.separation },
-  ],
+  frise: FRISE_REPERES,
+  ordre: {
+    reperes: FRISE_REPERES.map((r) => r.label),
+    indice: 'Cherche d’abord le fait du XVIIIe siècle le plus ancien.',
+    etapes: [
+      'Place d’abord les trois faits du XVIIIe siècle, de l’Encyclopédie à Bonaparte.',
+      'Range ensuite 1848, 1870 et 1905.',
+    ],
+    reponse: '1751, 1789, 1799, 1848, 1870 puis 1905',
+  },
   libres: [
     {
       q: 'En quelle année commence la Révolution française ?',
@@ -259,7 +336,11 @@ const reperes: Notion = {
         { text: '1848', why: '1848 est le suffrage universel et le « Printemps des peuples ».' },
       ],
       ...PREUVES.debutRevolution,
-      explain: 'La Révolution française débute en 1789.',
+      indice: 'Pense à la fin du XVIIIe siècle.',
+      etapes: [
+        'Retiens que la Révolution rompt avec l’Ancien Régime.',
+        'Compare avec 1799 : Bonaparte arrive au pouvoir dix ans après.',
+      ],
     },
     {
       q: 'En quelle année Napoléon Bonaparte arrive-t-il au pouvoir ?',
@@ -269,7 +350,11 @@ const reperes: Notion = {
         { text: '1804', why: '1804 est l’établissement de l’Empire : Bonaparte est déjà au pouvoir depuis 1799.' },
       ],
       ...PREUVES.napoleon,
-      explain: 'Napoléon Bonaparte est au pouvoir à partir de 1799.',
+      indice: 'Pense à la toute fin du XVIIIe siècle, avant l’Empire.',
+      etapes: [
+        'Distingue l’arrivée au pouvoir de l’Empire, établi en 1804.',
+        'Place ce fait dix ans après le début de la Révolution.',
+      ],
     },
     {
       q: 'En quelle année la Troisième République est-elle proclamée ?',
@@ -279,7 +364,8 @@ const reperes: Notion = {
         { text: '1848', why: '1848 est la naissance de la Deuxième République.' },
       ],
       ...PREUVES.proclamation,
-      explain: 'La Troisième République est proclamée en 1870.',
+      indice: 'Pense à l’année où le Second Empire s’effondre.',
+      etapes: ['Distingue la proclamation des lois de 1875.', 'Cherche l’année de la chute de Napoléon III.'],
     },
     {
       q: 'En quelle année les Églises et l’État sont-ils séparés ?',
@@ -289,7 +375,11 @@ const reperes: Notion = {
         { text: '1906', why: '1906 est la fin de l’affaire Dreyfus.' },
       ],
       ...PREUVES.separation,
-      explain: 'La séparation des Églises et de l’État date de 1905.',
+      indice: 'Pense au tout début du XXe siècle.',
+      etapes: [
+        'Distingue ce fait de la loi sur l’école, en 1882.',
+        'Place-le juste avant la fin de l’affaire Dreyfus.',
+      ],
     },
     {
       q: 'En quelle année se tient l’exposition universelle de Paris retenue comme repère ?',
@@ -299,7 +389,11 @@ const reperes: Notion = {
         { text: '1914', why: '1914 ferme la période de la seconde mondialisation.' },
       ],
       ...PREUVES.exposition,
-      explain: 'L’exposition universelle de Paris, repère de 4e, se tient en 1900.',
+      indice: 'Pense à la dernière année d’un siècle.',
+      etapes: [
+        'Place ce fait au tournant entre deux siècles.',
+        'Écarte 1914, qui ferme la « seconde mondialisation ».',
+      ],
     },
     {
       q: 'En quelle année débute l’affaire Dreyfus ?',
@@ -309,7 +403,11 @@ const reperes: Notion = {
         { text: '1898', why: '1898 est l’année de « J’accuse… ! » de Zola : l’affaire a déjà commencé.' },
       ],
       ...PREUVES.dreyfus,
-      explain: 'L’affaire Dreyfus commence en 1894.',
+      indice: 'Pense à la dernière décennie du XIXe siècle.',
+      etapes: [
+        'Distingue le début de l’affaire de sa fin, en 1906.',
+        'Place le début avant « J’accuse… ! », publié en 1898.',
+      ],
     },
   ],
   docs: [
@@ -317,37 +415,51 @@ const reperes: Notion = {
       title: 'Les dates d’un cahier',
       lines: [
         'Un élève recopie trois faits sans leurs dates.',
-        'Fait A : « des hommes de lettres et de sciences font paraître une grande Encyclopédie ».',
-        'Fait B : « la France adopte le suffrage universel et abolit l’esclavage dans ses colonies ».',
+        'Fait A : « la France adopte le suffrage universel et abolit l’esclavage dans ses colonies ».',
+        'Fait B : « une grande Encyclopédie commence à paraître ».',
         'Fait C : « un capitaine est condamné, puis la crise divise le pays ».',
       ],
       qs: [
         {
-          q: 'Quelle date faut-il écrire à côté du fait B ?',
-          a: '1848',
-          wrong: [
-            { label: '1789', why: '1789 est le début de la Révolution, avant le fait B.' },
-            { label: '1870', why: '1870 est la proclamation de la Troisième République.' },
-            { label: '1905', why: '1905 est la séparation des Églises et de l’État.' },
-          ],
           ...PREUVES.suffrage,
-          explain: 'Le suffrage universel et la seconde abolition de l’esclavage datent de 1848.',
+          q: 'Écris l’année du fait A.',
+          accepted: annee('1848'),
+          traps: [
+            { text: '1789', why: '1789 est le début de la Révolution : le suffrage universel vient plus tard.' },
+            { text: '1870', why: '1870 est la proclamation de la Troisième République.' },
+          ],
+          indice: 'Pense à l’année du « Printemps des peuples ».',
+          etapes: [
+            'Repère les deux décisions : voter et abolir l’esclavage.',
+            'Cherche l’année qui les réunit, au milieu du XIXe siècle.',
+          ],
         },
         {
-          q: 'Quel est l’ordre des trois faits, du plus ancien au plus récent ?',
-          a: 'A, B, C',
-          wrong: [
-            { label: 'B, A, C', why: 'L’Encyclopédie (à partir de 1751) précède 1848.' },
-            { label: 'A, C, B', why: 'L’affaire Dreyfus (à partir de 1894) vient après 1848.' },
-            { label: 'C, B, A', why: 'C’est l’ordre inverse du temps.' },
-          ],
           ...PREUVES.parution,
-          explain: 'L’Encyclopédie (1751), le suffrage universel (1848), puis l’affaire Dreyfus (1894).',
+          q: 'Écris l’année où commence le fait B.',
+          accepted: annee('1751'),
+          traps: [
+            { text: '1772', why: '1772 est la fin de la parution, pas son début.' },
+            { text: '1789', why: '1789 est le début de la Révolution, après la parution.' },
+          ],
+          indice: 'Pense au milieu du siècle des Lumières.',
+          etapes: ['Repère l’œuvre : elle paraît en plusieurs volumes.', 'Cherche la première année de sa parution.'],
+        },
+        {
+          ...PREUVES.dreyfus,
+          q: 'Écris l’année où commence le fait C.',
+          accepted: annee('1894'),
+          traps: [
+            { text: '1906', why: '1906 est la fin de l’affaire.' },
+            { text: '1898', why: 'En 1898, l’affaire a déjà commencé.' },
+          ],
+          indice: 'Pense à la dernière décennie du XIXe siècle.',
+          etapes: ['Pense à l’affaire du capitaine Dreyfus.', 'Distingue son début de sa fin, en 1906.'],
         },
       ],
     },
     {
-      title: 'Une exposition de fin de siècle',
+      title: 'Une grande foule à Paris',
       lines: [
         'Un guide raconte une promenade à Paris.',
         '« L’exposition universelle attire des foules. C’est la dernière année du XIXe siècle. »',
@@ -355,26 +467,58 @@ const reperes: Notion = {
       ],
       qs: [
         {
-          q: 'En quelle année la scène se passe-t-elle ?',
-          a: '1900',
-          wrong: [
-            { label: '1848', why: 'En 1848, l’affaire Dreyfus n’a pas commencé.' },
-            { label: '1870', why: 'L’affaire Dreyfus ne commence qu’en 1894.' },
-            { label: '1914', why: 'L’affaire Dreyfus se termine en 1906, avant 1914.' },
-          ],
           ...PREUVES.exposition,
-          explain: 'L’exposition universelle de Paris a lieu en 1900, pendant l’affaire Dreyfus (1894-1906).',
+          q: 'En quelle année la scène se passe-t-elle ?',
+          accepted: annee('1900'),
+          traps: [
+            { text: '1901', why: '1901 est la première année du XXe siècle.' },
+            { text: '1889', why: 'L’année 1889 n’est pas la dernière du siècle.' },
+          ],
+          indice: 'Pense qu’un siècle finit par une année en 00.',
+          etapes: [
+            'Lis la deuxième ligne : c’est la dernière année du siècle.',
+            'Applique la règle : la dernière année d’un siècle finit par 00.',
+          ],
         },
         {
-          q: 'Quel régime gouverne la France pendant cette scène ?',
-          a: 'la Troisième République',
-          wrong: [
-            { label: 'le Second Empire', why: 'Il disparaît en 1870.' },
-            { label: 'la monarchie de Juillet', why: 'Elle prend fin en 1848.' },
-            { label: 'l’Empire de Napoléon Ier', why: 'Il se termine en 1814/1815.' },
-          ],
           ...PREUVES.proclamation,
-          explain: 'Proclamée en 1870, la Troisième République gouverne la France en 1900.',
+          q: 'Quel régime gouverne la France pendant cette scène ?',
+          accepted: [
+            'Troisième République',
+            'la Troisième République',
+            'Troisieme Republique',
+            'IIIe République',
+            'la IIIe République',
+            '3e République',
+            'la 3e République',
+            '3ème République',
+            'la 3ème République',
+            'IIIème République',
+            'la IIIème République',
+          ],
+          traps: [
+            { text: 'Second Empire', why: 'Le Second Empire disparaît en 1870.' },
+            { text: 'Deuxième République', why: 'La Deuxième République précède le Second Empire.' },
+          ],
+          indice: 'Pense au régime proclamé en 1870.',
+          etapes: [
+            'Utilise la deuxième ligne pour dater la scène.',
+            'Cherche le régime en place depuis la chute du Second Empire.',
+          ],
+        },
+        {
+          ...PREUVES.dreyfus,
+          q: 'En quelle année la crise dont parle le guide se termine-t-elle ?',
+          accepted: annee('1906'),
+          traps: [
+            { text: '1894', why: '1894 est le début de l’affaire.' },
+            { text: '1905', why: '1905 est la séparation des Églises et de l’État.' },
+          ],
+          indice: 'Pense au début du XXe siècle.',
+          etapes: [
+            'Souviens-toi : l’affaire Dreyfus s’ouvre en 1894.',
+            'Cherche sa fin, juste après la loi de séparation.',
+          ],
         },
       ],
     },
@@ -383,15 +527,29 @@ const reperes: Notion = {
 
 // ——— Notion 2 : la frise ———
 
-const frise: Notion = {
+const FRISE_FRISE: readonly Repere[] = [
+  { label: 'Le Code noir', date: '1685', ...T1.codeDate },
+  { label: 'Le traité de Paris, qui fait perdre le Canada à la France', date: '1763', ...T1.traiteParis },
+  { label: 'La promulgation du Code civil', date: '1804', ...T1.codeCivil },
+  { label: 'Le début de la conquête de l’Algérie', date: '1830', ...T2.algerie },
+  { label: 'La conférence de Berlin sur le partage de l’Afrique', date: '1885', ...T2.berlin },
+  { label: 'L’exposition universelle de Paris', date: '1900', ...PREUVES.exposition },
+];
+
+const frise: NotionReperes = {
   id: 'h4-frise',
   title: 'La frise de 4e : siècles, périodes et ruptures',
-  hint: 'Calcule d’abord le siècle ou la durée à partir des années, puis compare la place sur la frise.',
   memo: [
-    'Une **frise chronologique** range les faits dans l’ordre. La 4e va de la mort de Louis XIV à l’installation de la Troisième République, avec un thème sur la France du XIXe siècle qui va jusqu’en 1914.',
-    'Un **siècle** commence par une année en 01 et finit par une année en 00 : 1800 est la dernière année du XVIIIe siècle, 1900 celle du XIXe. En 1789 commence l’**époque contemporaine** ; avant, ce sont les **Temps modernes**.',
-    'Une **rupture** est un grand changement (1789 rompt avec l’Ancien Régime) ; une **continuité** est ce qui dure malgré les changements. Une **durée** se calcule en soustrayant la première année de la dernière.',
+    'Une **frise chronologique** range les faits du plus ancien au plus récent.',
+    'Un **siècle** commence en 01 et finit en 00 : 1800 termine le XVIIIe siècle.',
+    'Repère chaque **rupture**, ce qui change, et chaque **continuité**, ce qui dure.',
   ],
+  sens: {
+    type: 'usage',
+    text: 'Une frise montre une chronologie : des faits présentés dans l’ordre où ils se succèdent.',
+    source: 'academie-chronologie',
+    citation: 'Ensemble de faits historiques présentés dans l’ordre de leur succession.',
+  },
   faits: [
     {
       q: 'D’après le programme, la période étudiée en 4e va de quel événement à quel autre ?',
@@ -406,7 +564,11 @@ const frise: Notion = {
       ],
       gap: ['La 4e va de la mort de Louis ', ' à l’installation de la Troisième République.', ['XIV', '14']],
       ...PREUVES.couvre,
-      explain: 'Le programme situe la 4e de la mort de Louis XIV à l’installation de la Troisième République.',
+      indice: 'Pense à un grand roi puis à un régime durable.',
+      etapes: [
+        'Repère le point de départ : un règne qui s’achève en 1715.',
+        'Cherche l’arrivée : le régime républicain installé après 1870.',
+      ],
     },
     {
       q: 'Dans quelle période entre-t-on avec la Révolution française de 1789 ?',
@@ -418,7 +580,11 @@ const frise: Notion = {
       ],
       gap: ['L’histoire ', ' va de 1789 à nos jours.', ['contemporaine']],
       ...PREUVES.contemporaine,
-      explain: 'Le Dictionnaire de l’Académie date l’histoire contemporaine de 1789 à nos jours.',
+      indice: 'Pense à la période qui vient après les Temps modernes.',
+      etapes: [
+        'Place 1789 comme la frontière entre deux périodes.',
+        'Cherche le nom de la période qui dure encore aujourd’hui.',
+      ],
     },
     {
       q: 'Par quel événement les Temps modernes se terminent-ils ?',
@@ -430,7 +596,11 @@ const frise: Notion = {
       ],
       gap: ['Les Temps modernes se terminent avec la ', ' française.', ['Révolution']],
       ...PREUVES.modernes,
-      explain: 'La période moderne se termine à la Révolution française.',
+      indice: 'Pense à ce qui se passe en France en 1789.',
+      etapes: [
+        'Retiens que les Temps modernes précèdent l’époque contemporaine.',
+        'Cherche le grand événement qui sépare ces deux périodes.',
+      ],
     },
     {
       q: 'L’année 1789 appartient à quel siècle ?',
@@ -442,7 +612,11 @@ const frise: Notion = {
       ],
       gap: ['L’année 1789 appartient au ', ' siècle.', siecle('XVIII', 18)],
       ...PREUVES.siecle,
-      explain: 'Un siècle dure cent ans : le XVIIIe va de 1701 à 1800, il contient 1789.',
+      indice: 'Pense qu’un siècle dure cent ans.',
+      etapes: [
+        'Observe le découpage : le XVIIIe siècle va de 1701 à 1800.',
+        'Vérifie que 1789 se trouve entre ces deux années.',
+      ],
     },
     {
       q: 'L’année 1905 appartient à quel siècle ?',
@@ -454,7 +628,11 @@ const frise: Notion = {
       ],
       gap: ['La loi de séparation de 1905 date du ', ' siècle.', siecle('XX', 20)],
       ...PREUVES.siecle,
-      explain: '1905 se place entre 1901 et 2000 : c’est le XXe siècle.',
+      indice: 'Pense que le siècle change après une année en 00.',
+      etapes: [
+        'Observe le découpage : 1900 termine un siècle.',
+        'Place 1905 après cette limite, dans le siècle suivant.',
+      ],
     },
     {
       q: 'Avec quel ensemble politique la Déclaration des droits de l’homme et du citoyen marque-t-elle une rupture ?',
@@ -466,7 +644,11 @@ const frise: Notion = {
       ],
       gap: ['Les principes de 1789 rompent avec ce qu’on appelle désormais l’Ancien ', '.', ['Régime', 'regime']],
       ...PREUVES.ruptureAncienRegime,
-      explain: 'La Déclaration proclame des principes qui rompent avec l’Ancien Régime.',
+      indice: 'Pense à la société d’avant la Révolution.',
+      etapes: [
+        'Repère le sens d’une rupture : un grand changement.',
+        'Cherche ce que la Déclaration de 1789 remplace.',
+      ],
     },
     {
       q: 'En 1848, quel changement est une rupture « brusque » ?',
@@ -478,7 +660,11 @@ const frise: Notion = {
       ],
       gap: ['En 1848, on passe du système censitaire au suffrage ', '.', ['universel', 'universel masculin']],
       ...PREUVES.ruptureVote,
-      explain: 'Le passage du système censitaire au suffrage universel est une rupture « brusque ».',
+      indice: 'Pense à la façon de voter.',
+      etapes: [
+        'Souviens-toi : avant 1848, le vote dépend d’un impôt.',
+        'Cherche ce qui remplace brusquement ce système.',
+      ],
     },
     {
       q: 'Dans le commerce international du XVIIIe siècle, quelle continuité observe-t-on ?',
@@ -497,7 +683,8 @@ const frise: Notion = {
         ['continuité', 'continuite', 'continuation', 'lignée', 'lignee', 'suite'],
       ],
       ...PREUVES.continuiteCommerce,
-      explain: 'Les circuits commerciaux se prolongent d’un siècle à l’autre : c’est une continuité.',
+      indice: 'Pense à ce qui dure d’un siècle à l’autre.',
+      etapes: ['Repère le sens d’une continuité : ce qui dure.', 'Cherche les routes déjà ouvertes au XVIIe siècle.'],
     },
     {
       q: 'Combien de régimes politiques se succèdent en France de 1815 à 1914 ?',
@@ -509,7 +696,11 @@ const frise: Notion = {
       ],
       gap: ['De 1815 à 1914, ', ' régimes différents se succèdent en France.', ['cinq', '5']],
       ...PREUVES.regimes,
-      explain: 'Restauration, monarchie de Juillet, Deuxième République, Second Empire, Troisième République.',
+      indice: 'Pense aux monarchies, aux républiques et à un empire.',
+      etapes: [
+        'Compte la Restauration, la monarchie de Juillet et la Deuxième République.',
+        'Ajoute le Second Empire et la Troisième République.',
+      ],
     },
     {
       q: 'Quel repère termine l’affaire Dreyfus, commencée en 1894 ?',
@@ -521,7 +712,8 @@ const frise: Notion = {
       ],
       gap: ['L’affaire Dreyfus va de 1894 à ', '.', ['1906']],
       ...PREUVES.dreyfus,
-      explain: 'L’affaire Dreyfus se termine en 1906.',
+      indice: 'Pense au tout début du XXe siècle.',
+      etapes: ['Retiens le début de l’affaire : 1894.', 'Cherche la fin, un an après la séparation de 1905.'],
     },
   ],
   paires3: [
@@ -536,14 +728,16 @@ const frise: Notion = {
     ['1799-1814', 'une durée de 15 ans'],
     ['1870-1914', 'une durée de 44 ans'],
   ],
-  frise: [
-    { label: 'Le Code noir', date: '1685', ...T1.codeDate },
-    { label: 'Le traité de Paris, qui fait perdre le Canada à la France', date: '1763', ...T1.traiteParis },
-    { label: 'La promulgation du Code civil', date: '1804', ...T1.codeCivil },
-    { label: 'Le début de la conquête de l’Algérie', date: '1830', ...T2.algerie },
-    { label: 'La conférence de Berlin sur le partage de l’Afrique', date: '1885', ...T2.berlin },
-    { label: 'L’exposition universelle de Paris', date: '1900', ...PREUVES.exposition },
-  ],
+  frise: FRISE_FRISE,
+  ordre: {
+    reperes: FRISE_FRISE.map((r) => r.label),
+    indice: 'Cherche d’abord le texte qui concerne les Antilles sous Louis XIV.',
+    etapes: [
+      'Place d’abord le Code noir, puis le traité de Paris et le Code civil.',
+      'Range ensuite l’Algérie, la conférence de Berlin et l’exposition universelle.',
+    ],
+    reponse: '1685, 1763, 1804, 1830, 1885 puis 1900',
+  },
   libres: [
     {
       q: 'À quel siècle appartient l’année 1800 ? (chiffres romains)',
@@ -553,7 +747,11 @@ const frise: Notion = {
         { text: 'XVIIe', why: 'Le XVIIe siècle s’achève en 1700.' },
       ],
       ...PREUVES.bornes,
-      explain: 'Un siècle finit par une année en 00 : 1800 est la dernière année du XVIIIe siècle.',
+      indice: 'Regarde les deux derniers chiffres : ils sont à zéro.',
+      etapes: [
+        'Retiens qu’un siècle commence en 01 et finit en 00.',
+        'Place 1800 : cette année termine le siècle commencé en 1701.',
+      ],
     },
     {
       q: 'À quel siècle appartient l’année 1900 ? (chiffres romains)',
@@ -563,7 +761,11 @@ const frise: Notion = {
         { text: 'XVIIIe', why: 'Le XVIIIe siècle s’achève en 1800.' },
       ],
       ...PREUVES.bornes,
-      explain: '1900 est la dernière année du XIXe siècle.',
+      indice: 'Regarde les deux derniers chiffres : ils sont à zéro.',
+      etapes: [
+        'Retiens qu’un siècle commence en 01 et finit en 00.',
+        'Place 1900 : cette année termine le siècle commencé en 1801.',
+      ],
     },
     {
       q: 'L’Encyclopédie paraît de 1751 à 1772 : combien d’années sa parution dure-t-elle ?',
@@ -573,7 +775,8 @@ const frise: Notion = {
         { text: '23', why: 'Calcule 1772 − 1751 avec soin.' },
       ],
       ...PREUVES.parution,
-      explain: '1772 − 1751 = 21 ans.',
+      indice: 'Soustrais la première année de la dernière.',
+      etapes: ['Repère les deux bornes : 1751 et 1772.', 'Calcule 1772 − 1751.'],
     },
     {
       q: 'Combien d’années séparent le début de la Révolution (1789) de l’arrivée de Napoléon Bonaparte au pouvoir (1799) ?',
@@ -583,7 +786,8 @@ const frise: Notion = {
         { text: '15', why: '15 ans séparent 1799 de 1814, pas 1789 de 1799.' },
       ],
       ...PREUVES.napoleon,
-      explain: '1799 − 1789 = 10 ans.',
+      indice: 'Soustrais la première année de la dernière.',
+      etapes: ['Repère les deux bornes : 1789 et 1799.', 'Calcule 1799 − 1789.'],
     },
     {
       q: 'L’affaire Dreyfus va de 1894 à 1906 : combien d’années dure-t-elle ?',
@@ -593,7 +797,8 @@ const frise: Notion = {
         { text: '8', why: 'Calcule 1906 − 1894.' },
       ],
       ...PREUVES.dreyfus,
-      explain: '1906 − 1894 = 12 ans.',
+      indice: 'Soustrais la première année de la dernière.',
+      etapes: ['Repère les deux bornes : 1894 et 1906.', 'Calcule 1906 − 1894.'],
     },
     {
       q: 'Combien d’années séparent la proclamation de la Troisième République (1870) de la séparation des Églises et de l’État (1905) ?',
@@ -603,95 +808,103 @@ const frise: Notion = {
         { text: '30', why: 'Calcule 1905 − 1870 sans arrondir.' },
       ],
       ...PREUVES.separation,
-      explain: '1905 − 1870 = 35 ans.',
+      indice: 'Soustrais la première année de la dernière.',
+      etapes: ['Repère les deux bornes : 1870 et 1905.', 'Calcule 1905 − 1870.'],
     },
   ],
   docs: [
     {
       title: 'La frise de la classe',
       lines: [
-        'La classe trace une frise avec trois bandes.',
-        'Bande A : de 1701 à 1800.',
-        'Bande B : de 1801 à 1900.',
-        'Bande C : de 1901 à 2000.',
-        'Un élève doit placer les étiquettes « 1789 », « 1848 » et « 1905 ».',
+        'La classe trace une frise découpée en siècles.',
+        'Chaque bande commence par une année en 01.',
+        'Un élève doit placer les étiquettes « 1789 », « 1800 » et « 1905 ».',
       ],
       qs: [
         {
-          q: 'Sur quelle bande faut-il placer l’étiquette « 1848 » ?',
-          a: 'la bande B',
-          wrong: [
-            { label: 'la bande A', why: 'La bande A s’arrête en 1800.' },
-            { label: 'la bande C', why: 'La bande C commence en 1901.' },
-            { label: 'sur aucune des trois', why: '1848 est compris dans la bande B.' },
+          ...PREUVES.bornes,
+          q: 'Écris en chiffres romains le siècle de la bande qui reçoit « 1800 ».',
+          accepted: siecle('XVIII', 18),
+          traps: [
+            { text: 'XIXe', why: 'La bande du XIXe siècle commence en 1801.' },
+            { text: 'XVIIe', why: 'La bande du XVIIe siècle s’arrête en 1700.' },
           ],
-          ...PREUVES.suffrage,
-          explain: '1848 est entre 1801 et 1900 : la bande B.',
+          indice: 'Regarde les deux derniers chiffres de cette étiquette.',
+          etapes: ['Retiens qu’une année en 00 termine un siècle.', 'Range 1800 avec les années 1701 et suivantes.'],
         },
         {
-          q: 'Quelle étiquette se place sur la bande C ?',
-          a: '1905',
-          wrong: [
-            { label: '1789', why: '1789 se place sur la bande A.' },
-            { label: '1848', why: '1848 se place sur la bande B.' },
-            { label: 'aucune des trois', why: '1905 est après 1901.' },
+          ...PREUVES.siecle,
+          q: 'Écris en chiffres romains le siècle de la bande qui reçoit « 1905 ».',
+          accepted: siecle('XX', 20),
+          traps: [
+            { text: 'XIXe', why: 'Le XIXe siècle s’achève avec l’année 1900.' },
+            { text: 'XXIe', why: 'Le XXIe siècle commence en 2001.' },
           ],
+          indice: 'Pense à la limite de l’année 1900.',
+          etapes: ['Repère la limite : 1900 termine un siècle.', 'Place 1905 dans le siècle qui commence en 1901.'],
+        },
+        {
           ...PREUVES.separation,
-          explain: '1905 est au XXe siècle, donc sur la bande C.',
-        },
-        {
-          q: 'Sur quelle bande faut-il placer l’année 1800 ?',
-          a: 'la bande A',
-          wrong: [
-            { label: 'la bande B', why: 'La bande B commence en 1801.' },
-            { label: 'la bande C', why: 'La bande C commence en 1901.' },
-            { label: 'sur aucune des trois', why: '1800 est la dernière année de la bande A.' },
+          q: 'Combien d’années séparent la plus ancienne étiquette de la plus récente ?',
+          accepted: ['116', '116 ans', '116 années', 'cent seize', 'cent seize ans'],
+          traps: [
+            { text: '105', why: '105 ans séparent 1800 de 1905 : pars de la plus ancienne étiquette.' },
+            { text: '11', why: '11 ans séparent 1789 de 1800 : va jusqu’à la plus récente.' },
           ],
-          ...PREUVES.bornes,
-          explain: 'Un siècle finit par une année en 00 : 1800 est la dernière année de la bande A.',
-        },
-        {
-          q: 'Sur quelle bande faut-il placer l’année 1900 ?',
-          a: 'la bande B',
-          wrong: [
-            { label: 'la bande A', why: 'La bande A s’arrête en 1800.' },
-            { label: 'la bande C', why: 'La bande C commence en 1901.' },
-            { label: 'sur aucune des trois', why: '1900 est la dernière année de la bande B.' },
-          ],
-          ...PREUVES.bornes,
-          explain: 'Un siècle finit par une année en 00 : 1900 est la dernière année de la bande B.',
+          indice: 'Choisis les deux années extrêmes, puis soustrais.',
+          etapes: ['Repère les extrêmes : 1789 et 1905.', 'Calcule 1905 − 1789.'],
         },
       ],
     },
     {
-      title: 'Ce qui change, ce qui continue',
+      title: 'Deux observations d’élève',
       lines: [
-        'Au XVIIIe siècle, les marchands utilisent des routes maritimes ouvertes au siècle précédent.',
-        'En 1789, des principes nouveaux sont proclamés : égalité devant la loi et souveraineté nationale.',
-        'Ces principes fondent un nouvel ordre politique.',
+        'Au XVIIIe siècle, les marchands utilisent des circuits ouverts au siècle d’avant.',
+        'En 1789, des principes nouveaux fondent un autre ordre politique.',
+        'La classe doit nommer ce qui dure et ce qui change.',
       ],
       qs: [
         {
-          q: 'Quel élément du texte montre une continuité ?',
-          a: 'les routes maritimes ouvertes au siècle précédent',
-          wrong: [
-            { label: 'l’égalité devant la loi', why: 'L’égalité devant la loi est une nouveauté de 1789.' },
-            { label: 'la souveraineté nationale', why: 'C’est un principe nouveau.' },
-            { label: 'le nouvel ordre politique', why: 'Il marque la rupture.' },
-          ],
           ...PREUVES.continuiteCommerce,
-          explain: 'Une continuité est ce qui dure : les circuits déjà ouverts continuent à servir.',
+          q: 'Quel mot, de la famille de « continuer », désigne ce que montre la première ligne ?',
+          accepted: ['continuité', 'une continuité', 'la continuité', 'continuite', 'une continuite'],
+          traps: [
+            { text: 'rupture', why: 'Une rupture est un grand changement, or ces circuits durent.' },
+            { text: 'durée', why: 'Une durée est un temps mesuré, pas un phénomène qui se prolonge.' },
+          ],
+          indice: 'Pense à ce qui se prolonge d’une époque à l’autre.',
+          etapes: [
+            'Observe la première ligne : les circuits restent les mêmes.',
+            'Cherche le contraire d’un grand changement.',
+          ],
         },
         {
-          q: 'Quel élément du texte montre une rupture ?',
-          a: 'le nouvel ordre politique fondé sur ces principes',
-          wrong: [
-            { label: 'les routes maritimes', why: 'Elles continuent : c’est une continuité.' },
-            { label: 'le siècle précédent', why: 'Un siècle n’est pas un changement.' },
-            { label: 'les marchands du XVIIIe siècle', why: 'Le texte ne les présente pas comme un changement.' },
-          ],
           ...PREUVES.ruptureAncienRegime,
-          explain: 'Le nouvel ordre politique rompt avec l’Ancien Régime : c’est une rupture.',
+          q: 'Quel mot, de la famille de « rompre », désigne le changement de la deuxième ligne ?',
+          accepted: ['rupture', 'une rupture', 'la rupture'],
+          traps: [
+            { text: 'continuité', why: 'Une continuité est ce qui dure, or tout change en 1789.' },
+            { text: 'siècle', why: 'Un siècle est une durée de cent ans, pas un changement.' },
+          ],
+          indice: 'Pense à un changement brutal, comme une corde qui casse.',
+          etapes: [
+            'Observe la deuxième ligne : un ordre nouveau apparaît.',
+            'Cherche le mot pour un grand changement.',
+          ],
+        },
+        {
+          ...PREUVES.ruptureAncienRegime,
+          q: 'Quel nom donne-t-on à l’ordre politique que ces principes remplacent ?',
+          accepted: ['Ancien Régime', 'l’Ancien Régime', "l'Ancien Régime", 'Ancien Regime', 'l’Ancien Regime'],
+          traps: [
+            { text: 'Empire', why: 'L’Empire vient après 1789.' },
+            { text: 'République', why: 'La République vient après 1789.' },
+          ],
+          indice: 'Pense à la société d’avant la Révolution.',
+          etapes: [
+            'Repère la date : les principes sont proclamés en 1789.',
+            'Cherche le nom donné à la société d’avant.',
+          ],
         },
       ],
     },
@@ -700,15 +913,29 @@ const frise: Notion = {
 
 // ——— Notion 3 : les acteurs ———
 
-const acteurs: Notion = {
+const FRISE_ACTEURS: readonly Repere[] = [
+  { label: 'Colbert crée la Compagnie des Indes orientales', date: '1664', ...T1.colbert },
+  { label: 'Montesquieu fait paraître « L’Esprit des Lois »', date: '1748', ...T1.montesquieuEsclavage },
+  { label: 'Olympe de Gouges publie sa Déclaration', date: '1791', ...T1.gouges },
+  { label: 'Bonaparte prend le pouvoir par un coup d’État', date: '1799', ...T1.brumaire },
+  { label: 'Schoelcher fait abolir l’esclavage', date: '1848', ...T2.decret },
+  { label: 'Marguerite Durand fonde « La Fronde »', date: '1897', ...T3.fronde },
+];
+
+const acteurs: NotionReperes = {
   id: 'h4-acteurs',
   title: 'Les acteurs de 4e',
-  hint: 'Cherche à quel combat, à quelle idée ou à quelle action se rattache le personnage, puis à quel siècle.',
   memo: [
-    'Un **acteur** de l’histoire est une personne ou un groupe qui agit sur son époque : pas seulement les chefs politiques. Exemple : les **quakers** fondent en 1775 la première société pour l’abolition de l’esclavage.',
-    'Retiens des couples : Diderot et D’Alembert, l’Encyclopédie ; Olympe de Gouges, les droits de la femme (1791) ; Schoelcher, l’abolition (1848) ; Jules Ferry, l’école ; Zola, la défense de Dreyfus.',
-    'Pour bien situer un acteur, ajoute toujours son action et sa date.',
+    'Un **acteur** de l’histoire est une personne ou un groupe qui agit sur son époque.',
+    'Associe chaque acteur à une action, à une date et à un siècle.',
+    'Ne retiens pas seulement les chefs : des savants, des écrivains et des femmes agissent aussi.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'En histoire, un acteur peut être un groupe entier, et pas seulement une personne.',
+    source: 'eduscol-4e-xviiie',
+    citation: 'Ces acteurs peuvent être bien sûr collectifs.',
+  },
   faits: [
     {
       q: 'Quel ministre est à l’origine de la Compagnie des Indes orientales, créée en 1664 ?',
@@ -720,7 +947,11 @@ const acteurs: Notion = {
       ],
       gap: ['La Compagnie des Indes orientales est créée en 1664 par ', '.', ['Colbert']],
       ...T1.colbert,
-      explain: 'La Compagnie des Indes orientales est créée par Colbert en 1664.',
+      indice: 'Pense à un grand ministre de Louis XIV.',
+      etapes: [
+        'Place 1664 : c’est le XVIIe siècle, sous Louis XIV.',
+        'Cherche le ministre qui développe le commerce du royaume.',
+      ],
     },
     {
       q: 'Quel auteur critique l’esclavage dans « L’Esprit des Lois » (1748) ?',
@@ -732,7 +963,8 @@ const acteurs: Notion = {
       ],
       gap: ['Dans « L’Esprit des Lois » (1748), ', ' critique l’esclavage.', ['Montesquieu']],
       ...T1.montesquieuEsclavage,
-      explain: 'Montesquieu critique l’esclavage dans L’Esprit des Lois.',
+      indice: 'Pense à un auteur des Lumières qui étudie les lois.',
+      etapes: ['Repère le titre : le livre porte sur les lois.', 'Cherche son auteur, qui y critique l’esclavage.'],
     },
     {
       q: 'Qui dirige l’Encyclopédie avec D’Alembert ?',
@@ -744,7 +976,8 @@ const acteurs: Notion = {
       ],
       gap: ['L’Encyclopédie est celle de ', ' et D’Alembert.', ['Diderot']],
       ...T1.encyclopedie,
-      explain: 'L’Encyclopédie est celle de Diderot et D’Alembert.',
+      indice: 'Pense aux auteurs de l’Encyclopédie.',
+      etapes: ['Souviens-toi : l’ouvrage est dirigé par deux hommes.', 'Cherche le compagnon de D’Alembert.'],
     },
     {
       q: 'Quel souverain de Prusse se dit « philosophe » et se réclame des Lumières ?',
@@ -756,7 +989,8 @@ const acteurs: Notion = {
       ],
       gap: ['Le souverain de Prusse qui se dit « philosophe » est ', ' II.', ['Frédéric', 'Frederic']],
       ...PREUVES.frederic,
-      explain: 'Certains souverains, comme Frédéric II de Prusse, se disent « philosophes ».',
+      indice: 'Pense à un roi de Prusse ami des Lumières.',
+      etapes: ['Repère le pays : la Prusse, et non la France.', 'Cherche le souverain qui se dit « philosophe ».'],
     },
     {
       q: 'Quel groupe fonde en 1775 la première société pour l’abolition de l’esclavage ?',
@@ -768,7 +1002,11 @@ const acteurs: Notion = {
       ],
       gap: ['En 1775, les ', ' créent la première société pour l’abolition de l’esclavage.', ['quakers']],
       ...PREUVES.quakers,
-      explain: 'Les quakers des futurs États-Unis créent la première société abolitionniste en 1775.',
+      indice: 'Pense à un groupe religieux des futurs États-Unis.',
+      etapes: [
+        'Remarque que l’acteur est ici un groupe, pas un homme seul.',
+        'Cherche ceux qui s’organisent contre l’esclavage dès 1775.',
+      ],
     },
     {
       q: 'Quelle femme publie en 1791 la Déclaration des droits de la femme et de la citoyenne ?',
@@ -784,7 +1022,8 @@ const acteurs: Notion = {
         ['Gouges'],
       ],
       ...T1.gouges,
-      explain: 'En septembre 1791, Olympe de Gouges fait paraître cette Déclaration.',
+      indice: 'Pense à une femme de la Révolution française.',
+      etapes: ['Place 1791 : la Révolution est en cours.', 'Écarte les militantes qui agissent au XIXe siècle.'],
     },
     {
       q: 'Sous quel révolutionnaire le régime de la Terreur est-il instauré ?',
@@ -796,7 +1035,8 @@ const acteurs: Notion = {
       ],
       gap: ['Le régime de la Terreur est instauré sous ', '.', ['Robespierre']],
       ...T1.terreur,
-      explain: 'Le régime de la Terreur est lié à Robespierre.',
+      indice: 'Pense à un chef de la Révolution.',
+      etapes: ['Place la Terreur pendant la Révolution française.', 'Cherche le révolutionnaire qui l’instaure.'],
     },
     {
       q: 'Quel homme politique est associé à l’abolition de l’esclavage de 1848 ?',
@@ -808,7 +1048,11 @@ const acteurs: Notion = {
       ],
       gap: ['Le décret d’abolition de 1848 doit beaucoup à Victor ', '.', ['Schoelcher', 'Schœlcher']],
       ...T2.decretSenat,
-      explain: 'Victor Schoelcher impose le décret d’abolition de l’esclavage en 1848.',
+      indice: 'Pense à un homme lié à l’abolition de 1848.',
+      etapes: [
+        'Repère le fait : un décret abolit l’esclavage en 1848.',
+        'Cherche l’homme qui réussit à imposer ce décret.',
+      ],
     },
     {
       q: 'Quel homme politique est associé, en 1882, à l’école gratuite, laïque et obligatoire ?',
@@ -820,7 +1064,8 @@ const acteurs: Notion = {
       ],
       gap: ['En 1882, l’école gratuite, laïque et obligatoire est associée à Jules ', '.', ['Ferry']],
       ...PREUVES.ferryEcole,
-      explain: '1882 : Jules Ferry et l’école gratuite, laïque et obligatoire.',
+      indice: 'Pense à un ministre de la Troisième République.',
+      etapes: ['Place 1882 sous la Troisième République.', 'Cherche le ministre lié aux lois sur l’école.'],
     },
     {
       q: 'Quel savant fait le voyage à bord du Beagle (1831-1836) puis publie une théorie sur l’origine des espèces ?',
@@ -832,7 +1077,11 @@ const acteurs: Notion = {
       ],
       gap: ['Le savant du voyage du Beagle est Charles ', '.', ['Darwin']],
       ...PREUVES.darwin,
-      explain: 'Darwin pose les bases de sa théorie lors de cette expédition.',
+      indice: 'Pense à un savant qui voyage en bateau.',
+      etapes: [
+        'Repère les indices : un voyage en bateau et les espèces.',
+        'Cherche le savant qui explique leur origine.',
+      ],
     },
     {
       q: 'Quel écrivain publie « J’accuse… ! » pour défendre le capitaine Dreyfus ?',
@@ -844,7 +1093,11 @@ const acteurs: Notion = {
       ],
       gap: ['« J’accuse… ! » est publié par Émile ', '.', ['Zola']],
       ...T3.jaccuse,
-      explain: 'Zola publie « J’accuse… ! » dans L’Aurore.',
+      indice: 'Pense à un grand romancier de la fin du XIXe siècle.',
+      etapes: [
+        'Repère l’affaire : le capitaine Dreyfus est accusé à tort.',
+        'Cherche l’écrivain qui prend publiquement sa défense.',
+      ],
     },
     {
       q: 'Quelle journaliste fonde en 1897 le quotidien « La Fronde » ?',
@@ -856,7 +1109,8 @@ const acteurs: Notion = {
       ],
       gap: ['« La Fronde » est fondé en 1897 par Marguerite ', '.', ['Durand']],
       ...T3.fronde,
-      explain: 'Marguerite Durand fonde « La Fronde » en 1897.',
+      indice: 'Pense à une journaliste de la fin du XIXe siècle.',
+      etapes: ['Place 1897 sous la Troisième République.', 'Distingue ce quotidien des journaux de 1848 et de 1881.'],
     },
   ],
   paires3: [
@@ -871,14 +1125,16 @@ const acteurs: Notion = {
     ['Eugénie Niboyet', '« La voix des femmes » en 1848'],
     ['Joseph Gallieni', 'action coloniale à Madagascar'],
   ],
-  frise: [
-    { label: 'Colbert crée la Compagnie des Indes orientales', date: '1664', ...T1.colbert },
-    { label: 'Montesquieu fait paraître « L’Esprit des Lois »', date: '1748', ...T1.montesquieuEsclavage },
-    { label: 'Olympe de Gouges publie sa Déclaration', date: '1791', ...T1.gouges },
-    { label: 'Bonaparte prend le pouvoir par un coup d’État', date: '1799', ...T1.brumaire },
-    { label: 'Schoelcher fait abolir l’esclavage', date: '1848', ...T2.decret },
-    { label: 'Marguerite Durand fonde « La Fronde »', date: '1897', ...T3.fronde },
-  ],
+  frise: FRISE_ACTEURS,
+  ordre: {
+    reperes: FRISE_ACTEURS.map((r) => r.label),
+    indice: 'Cherche d’abord l’acteur qui agit sous Louis XIV.',
+    etapes: [
+      'Place Colbert, puis Montesquieu et Olympe de Gouges.',
+      'Range ensuite Bonaparte, Schoelcher et Marguerite Durand.',
+    ],
+    reponse: '1664, 1748, 1791, 1799, 1848 puis 1897',
+  },
   libres: [
     {
       q: 'Quel ministre de Louis XVI, au début de son règne, est lui-même un philosophe des Lumières ?',
@@ -888,7 +1144,8 @@ const acteurs: Notion = {
         { text: 'Guizot', why: 'Guizot est un ministre du XIXe siècle.' },
       ],
       ...PREUVES.turgot,
-      explain: 'Turgot, principal ministre au début du règne de Louis XVI, est un philosophe des Lumières.',
+      indice: 'Pense à un ministre du XVIIIe siècle, proche des philosophes.',
+      etapes: ['Repère le règne : celui de Louis XVI.', 'Cherche le principal ministre de ses débuts.'],
     },
     {
       q: 'Quel philosophe défend Calas, puis publie le « Traité sur la tolérance » ?',
@@ -898,7 +1155,8 @@ const acteurs: Notion = {
         { text: 'Diderot', why: 'Diderot dirige l’Encyclopédie.' },
       ],
       ...T1.tolerance,
-      explain: 'Voltaire défend Calas et publie le Traité sur la tolérance.',
+      indice: 'Pense à un philosophe qui combat le fanatisme.',
+      etapes: ['Repère l’affaire Calas : un procès à réviser.', 'Cherche l’auteur qui mobilise l’opinion pour Calas.'],
     },
     {
       q: 'Quel acteur de la colonisation française agit au Maroc ?',
@@ -908,7 +1166,11 @@ const acteurs: Notion = {
         { text: 'Ferry', why: 'Jules Ferry est un ministre associé à l’école et à la colonisation.' },
       ],
       ...T2.acteurs,
-      explain: 'Hubert Lyautey agit au Maroc.',
+      indice: 'Pense aux acteurs de la colonisation.',
+      etapes: [
+        'Distingue Madagascar et le Maroc : deux acteurs différents.',
+        'Cherche celui qui est associé au Maroc.',
+      ],
     },
     {
       q: 'Quelle militante lance en 1881 le journal « La Citoyenne » pour défendre les droits des femmes ?',
@@ -919,7 +1181,8 @@ const acteurs: Notion = {
         { text: 'Eugénie Niboyet', why: 'Eugénie Niboyet crée « La voix des femmes » en 1848.' },
       ],
       ...PREUVES.auclert,
-      explain: 'Hubertine Auclert lance le journal « La Citoyenne » en 1881.',
+      indice: 'Pense à une militante du droit de vote.',
+      etapes: ['Place 1881 sous la Troisième République.', 'Cherche la femme qui fonde ce journal.'],
     },
     {
       q: 'Quel ministre de la monarchie de Juillet refuse d’élargir le droit de vote ?',
@@ -929,7 +1192,8 @@ const acteurs: Notion = {
         { text: 'Turgot', why: 'Turgot est un ministre du XVIIIe siècle.' },
       ],
       ...T3.guizot,
-      explain: 'Guizot refuse toute réforme qui étendrait le droit de suffrage.',
+      indice: 'Pense au principal ministre de Louis-Philippe.',
+      etapes: ['Repère le régime : le vote dépend alors de l’impôt.', 'Cherche le ministre qui refuse toute réforme.'],
     },
     {
       q: 'Quel neveu de Napoléon Ier est élu président de la République en décembre 1848 ?',
@@ -949,7 +1213,8 @@ const acteurs: Notion = {
         { text: 'Napoléon Bonaparte', why: 'Napoléon Bonaparte est son oncle, au début du siècle.' },
       ],
       ...T3.president,
-      explain: 'Louis-Napoléon Bonaparte est élu président en décembre 1848.',
+      indice: 'Pense au futur empereur du Second Empire.',
+      etapes: ['Repère le lien familial : il est neveu de Napoléon Ier.', 'Cherche le président élu en décembre 1848.'],
     },
   ],
   docs: [
@@ -957,63 +1222,85 @@ const acteurs: Notion = {
       title: 'Des idées contre l’esclavage',
       lines: [
         'Au XVIIIe siècle, un auteur critique l’esclavage dans un livre sur les lois.',
-        'Plus tard, une société pour l’abolition naît dans les colonies d’Amérique du Nord.',
-        'Au siècle suivant, un homme obtient enfin le décret qui abolit l’esclavage dans les colonies françaises.',
+        'En 1775, un groupe religieux d’Amérique du Nord fonde une société pour l’abolition.',
+        'En 1848, un homme obtient le décret qui abolit l’esclavage dans les colonies françaises.',
       ],
       qs: [
         {
-          q: 'Qui est l’homme dont parle la dernière phrase ?',
-          a: 'Victor Schoelcher',
-          wrong: [
-            { label: 'Montesquieu', why: 'Montesquieu est l’auteur du livre sur les lois, au XVIIIe siècle.' },
-            { label: 'Joseph Gallieni', why: 'Gallieni agit à Madagascar pendant la colonisation.' },
-            { label: 'Colbert', why: 'Colbert est un ministre du XVIIe siècle.' },
+          ...T1.montesquieuEsclavage,
+          q: 'Quel est le nom de l’auteur de la première ligne ?',
+          accepted: ['Montesquieu'],
+          traps: [
+            { text: 'Voltaire', why: 'Voltaire écrit le « Traité sur la tolérance ».' },
+            { text: 'Diderot', why: 'Diderot dirige l’Encyclopédie.' },
           ],
-          ...T2.decret,
-          explain: 'Le décret du 27 avril 1848 abolit l’esclavage : il est lié à Schoelcher.',
+          indice: 'Pense à « L’Esprit des Lois ».',
+          etapes: ['Repère le sujet du livre : les lois.', 'Cherche l’auteur des Lumières qui l’a écrit.'],
         },
         {
-          q: 'Quel type d’acteur désigne la « société pour l’abolition » ?',
-          a: 'un acteur collectif',
-          wrong: [
-            { label: 'un acteur individuel', why: 'Une société réunit plusieurs personnes.' },
-            { label: 'un lieu', why: 'Une société agit : ce n’est pas un lieu.' },
-            { label: 'une date', why: 'Une société n’est pas une date.' },
+          ...PREUVES.quakers,
+          q: 'Comment appelle-t-on les membres du groupe de la deuxième ligne ?',
+          accepted: ['quakers', 'les quakers', 'des quakers', 'quaker'],
+          traps: [
+            { text: 'philosophes', why: 'Les philosophes sont des auteurs, pas ce groupe religieux.' },
+            { text: 'négociants', why: 'Les négociants sont des commerçants en gros.' },
           ],
-          ...PREUVES.acteursCollectifs,
-          explain: 'Les acteurs peuvent être collectifs, comme les membres d’une société.',
+          indice: 'Pense à un acteur collectif des futurs États-Unis.',
+          etapes: ['Remarque que l’acteur est un groupe religieux.', 'Retrouve son nom : il commence par la lettre q.'],
+        },
+        {
+          ...T2.decretSenat,
+          q: 'Quel est le nom de l’homme de la dernière ligne ?',
+          accepted: ['Schoelcher', 'Victor Schoelcher', 'Schœlcher', 'Victor Schœlcher'],
+          traps: [
+            { text: 'Montesquieu', why: 'Montesquieu écrit au XVIIIe siècle, un siècle plus tôt.' },
+            { text: 'Gallieni', why: 'Gallieni agit à Madagascar pendant la colonisation.' },
+          ],
+          indice: 'Pense à l’abolition de 1848.',
+          etapes: ['Repère l’action : obtenir un décret.', 'Cherche l’homme politique lié à cette abolition.'],
         },
       ],
     },
     {
       title: 'Des femmes en action',
       lines: [
-        'En 1848, une femme préside un club et crée un journal intitulé « La voix des femmes ».',
-        'En 1897, une autre fonde un quotidien : « La Fronde ».',
-        'D’autres militantes réclament le droit de vote.',
+        'En 1791, une femme écrit une déclaration des droits pour les femmes.',
+        'En 1848, une autre préside un club et crée « La voix des femmes ».',
+        'En 1897, une journaliste fonde le quotidien « La Fronde ».',
       ],
       qs: [
         {
-          q: 'Qui fonde « La voix des femmes » ?',
-          a: 'Eugénie Niboyet',
-          wrong: [
-            { label: 'Marguerite Durand', why: 'Marguerite Durand fonde « La Fronde ».' },
-            { label: 'Olympe de Gouges', why: 'Elle écrit en 1791, avant 1848.' },
-            { label: 'Marie Curie', why: 'Marie Curie est une savante de la fin du siècle.' },
+          ...T1.gouges,
+          q: 'Quel est le nom de la femme de la première ligne ?',
+          accepted: ['Olympe de Gouges', 'de Gouges', 'Gouges'],
+          traps: [
+            { text: 'Eugénie Niboyet', why: 'Eugénie Niboyet agit en 1848.' },
+            { text: 'Hubertine Auclert', why: 'Hubertine Auclert milite sous la Troisième République.' },
           ],
-          ...T3.niboyet,
-          explain: 'Eugénie Niboyet préside le club des femmes et crée « La voix des femmes ».',
+          indice: 'Pense à la Révolution française.',
+          etapes: ['Place 1791 pendant la Révolution.', 'Cherche l’autrice de la Déclaration des droits de la femme.'],
         },
         {
-          q: 'Qui fonde « La Fronde » ?',
-          a: 'Marguerite Durand',
-          wrong: [
-            { label: 'Eugénie Niboyet', why: 'Elle crée « La voix des femmes » en 1848.' },
-            { label: 'Hubertine Auclert', why: 'Auclert lance « La Citoyenne » en 1881.' },
-            { label: 'Olympe de Gouges', why: 'Elle agit pendant la Révolution.' },
+          ...T3.niboyet,
+          q: 'Quel est le nom de la femme de la deuxième ligne ?',
+          accepted: ['Eugénie Niboyet', 'Niboyet', 'Eugenie Niboyet'],
+          traps: [
+            { text: 'Marguerite Durand', why: 'Marguerite Durand fonde « La Fronde » en 1897.' },
+            { text: 'Olympe de Gouges', why: 'Olympe de Gouges agit pendant la Révolution.' },
           ],
+          indice: 'Pense à l’année 1848 et à ses clubs.',
+          etapes: ['Repère le journal : « La voix des femmes ».', 'Cherche la présidente du club des femmes.'],
+        },
+        {
           ...T3.fronde,
-          explain: 'Marguerite Durand fonde « La Fronde » en 1897.',
+          q: 'Quel est le nom de la journaliste de la dernière ligne ?',
+          accepted: ['Marguerite Durand', 'Durand'],
+          traps: [
+            { text: 'Eugénie Niboyet', why: 'Eugénie Niboyet crée un journal en 1848.' },
+            { text: 'Hubertine Auclert', why: 'Hubertine Auclert lance « La Citoyenne » en 1881.' },
+          ],
+          indice: 'Pense à la fin du XIXe siècle.',
+          etapes: ['Repère le titre du quotidien : « La Fronde ».', 'Cherche la journaliste qui le fonde.'],
         },
       ],
     },
@@ -1022,15 +1309,21 @@ const acteurs: Notion = {
 
 // ——— Notion 4 : le vocabulaire historique ———
 
-const vocabulaire: Notion = {
+const vocabulaire: NotionReperes = {
   id: 'h4-vocabulaire-historique',
   title: 'Le vocabulaire historique de 4e',
-  hint: 'Cherche si le mot désigne une personne, un système, un régime, une doctrine ou un lien entre territoires.',
   memo: [
-    'Un mot précis vaut une longue explication. XVIIIe siècle : **négociant**, **armateur**, **despotisme éclairé**. Exemple : un armateur équipe des navires.',
-    'XIXe siècle : **salariat**, **socialisme**, **métropole**, **protectorat** ; et pour la France : **suffrage censitaire**, **plébiscite**, **laïcité**, **féminisme**.',
-    'Ne confonds pas des mots voisins : le suffrage censitaire réserve le vote à ceux qui paient le **cens** ; le **suffrage universel masculin** de 1848 concerne les hommes, pas les femmes. D’autres mots à connaître : commerce triangulaire, affranchi, abolitionnisme, conscription, industrialisation.',
+    'Un mot précis, comme **négociant**, remplace une longue explication.',
+    'Demande-toi s’il désigne une personne, un système, une doctrine ou un territoire.',
+    'Distingue les mots proches : un armateur équipe des navires, un négociant vend en gros.',
   ],
+  sens: {
+    type: 'histoire',
+    text: 'Le socialisme s’est développé en Europe au XIXe siècle, à la suite de la révolution industrielle.',
+    source: 'academie-socialisme',
+    citation:
+      'Doctrine, fondée sur la critique du capitalisme, qui se développa en Europe à partir du xixe siècle à la suite de la révolution industrielle, et qui visait à instaurer une société plus égalitaire',
+  },
   faits: [
     {
       q: 'Comment appelle-t-on la personne qui se livre au commerce en gros ?',
@@ -1046,7 +1339,8 @@ const vocabulaire: Notion = {
         ['négociant', 'negociant'],
       ],
       ...T1.negociant,
-      explain: 'Le négociant fait le commerce en gros.',
+      indice: 'Pense à celui qui achète et vend de grandes quantités.',
+      etapes: ['Repère l’activité : le commerce en gros.', 'Distingue ce marchand de celui qui équipe les navires.'],
     },
     {
       q: 'Comment appelle-t-on celui qui équipe un navire pour le commerce ?',
@@ -1061,7 +1355,8 @@ const vocabulaire: Notion = {
       ],
       gap: ['Celui qui équipe un navire pour le commerce est un ', '.', ['armateur']],
       ...T1.armateur,
-      explain: 'L’armateur équipe des navires.',
+      indice: 'Pense à celui qui prépare un navire avant le départ.',
+      etapes: ['Repère le verbe : équiper un navire.', 'Distingue ce métier de celui du marchand en gros.'],
     },
     {
       q: 'Quel mot désigne le commerce reliant l’Europe, l’Afrique de l’Ouest et l’Amérique ?',
@@ -1073,7 +1368,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['Le commerce reliant l’Europe, l’Afrique de l’Ouest et l’Amérique est dit ', '.', ['triangulaire']],
       ...T1.triangle,
-      explain: 'Les trois sommets forment le commerce triangulaire.',
+      indice: 'Pense à la forme dessinée sur la carte.',
+      etapes: [
+        'Compte les trois sommets : Europe, Afrique, Amérique.',
+        'Cherche l’adjectif qui vient de cette figure à trois côtés.',
+      ],
     },
     {
       q: 'Comment appelle-t-on le pouvoir d’un monarque inspiré par les Lumières, qui dit servir son peuple ?',
@@ -1089,7 +1388,11 @@ const vocabulaire: Notion = {
         ['éclairé', 'eclaire'],
       ],
       ...T1.despote,
-      explain: 'Le despotisme éclairé : un monarque qui s’inspire des Lumières.',
+      indice: 'Pense à un monarque inspiré par les Lumières.',
+      etapes: [
+        'Repère le pouvoir : un seul souverain gouverne.',
+        'Repère son inspiration : les Lumières, au service du peuple.',
+      ],
     },
     {
       q: 'Quel système électoral réserve le vote à ceux qui paient le cens ?',
@@ -1101,7 +1404,8 @@ const vocabulaire: Notion = {
       ],
       gap: ['Le suffrage où seuls votent ceux qui paient le cens est le suffrage ', '.', ['censitaire']],
       ...T3.censitaire,
-      explain: 'Le suffrage censitaire réserve le vote à ceux qui paient le cens.',
+      indice: 'Pense au mot formé sur « cens ».',
+      etapes: ['Repère la condition : il faut payer un impôt.', 'Cherche le suffrage qui porte le nom de cet impôt.'],
     },
     {
       q: 'Quel nom exact donner au suffrage de 1848, dont les femmes sont exclues ?',
@@ -1113,7 +1417,8 @@ const vocabulaire: Notion = {
       ],
       gap: ['Le « suffrage universel » de 1848 est en réalité un suffrage universel ', '.', ['masculin']],
       ...T3.masculin,
-      explain: 'En 1848, seuls les hommes votent : le suffrage universel est masculin.',
+      indice: 'Pense à ceux qui ont réellement le droit de vote.',
+      etapes: ['Souviens-toi : en 1848, les femmes ne votent pas.', 'Cherche le mot qui précise qui vote.'],
     },
     {
       q: 'Quel mot désigne la consultation directe de tout le corps électoral ?',
@@ -1129,7 +1434,11 @@ const vocabulaire: Notion = {
         ['plébiscite', 'plebiscite'],
       ],
       ...T3.plebisciteMot,
-      explain: 'Le plébiscite consulte directement le corps électoral.',
+      indice: 'Pense à un vote par oui ou par non.',
+      etapes: [
+        'Repère la méthode : on consulte directement les électeurs.',
+        'Écarte la conscription, qui concerne l’armée.',
+      ],
     },
     {
       q: 'Quel mot désigne un État considéré par rapport à ses colonies ?',
@@ -1141,7 +1450,8 @@ const vocabulaire: Notion = {
       ],
       gap: ['Un État considéré par rapport à ses colonies est la ', '.', ['métropole', 'metropole']],
       ...T2.metropole,
-      explain: 'La métropole est l’État qui possède les colonies.',
+      indice: 'Pense au pays qui possède les colonies.',
+      etapes: ['Distingue le territoire conquis de l’État qui le domine.', 'Cherche le mot qui désigne cet État.'],
     },
     {
       q: 'Comment appelle-t-on la tutelle d’un État puissant sur l’administration et les relations extérieures d’un autre ?',
@@ -1153,7 +1463,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['Un État puissant qui contrôle un autre en échange de sa protection établit un ', '.', ['protectorat']],
       ...T2.protectorat,
-      explain: 'Le protectorat est un régime de tutelle.',
+      indice: 'Pense à une protection qui s’accompagne d’un contrôle.',
+      etapes: [
+        'Repère l’échange : protéger contre le contrôle d’un État.',
+        'Distingue cette tutelle de la colonie et de la métropole.',
+      ],
     },
     {
       q: 'Quel mot désigne le régime économique où le travail est payé par un salaire ?',
@@ -1165,7 +1479,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['Le régime où le travail est rémunéré par un salaire est le ', '.', ['salariat']],
       ...T2.salariat,
-      explain: 'Le salariat rémunère le travail par un salaire.',
+      indice: 'Pense au mot formé sur « salaire ».',
+      etapes: [
+        'Repère l’échange : du travail contre une paie.',
+        'Cherche le nom du régime entier, pas celui de la paie.',
+      ],
     },
     {
       q: 'Quel mot désigne la neutralité religieuse et l’indépendance à l’égard des Églises ?',
@@ -1180,7 +1498,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['La neutralité religieuse de l’État s’appelle la ', '.', ['laïcité', 'laicite']],
       ...T3.laicite,
-      explain: 'La laïcité est la neutralité religieuse.',
+      indice: 'Pense à un mot formé sur « laïque ».',
+      etapes: [
+        'Repère l’idée : l’État ne dépend d’aucune Église.',
+        'Distingue cette neutralité de la simple tolérance.',
+      ],
     },
     {
       q: 'Quel mouvement réclame la reconnaissance ou l’extension des droits de la femme ?',
@@ -1195,7 +1517,11 @@ const vocabulaire: Notion = {
       ],
       gap: ['Le mouvement pour les droits des femmes est le ', '.', ['féminisme', 'feminisme']],
       ...T3.feminisme,
-      explain: 'Le féminisme réclame l’extension des droits de la femme.',
+      indice: 'Pense à un mouvement pour les femmes.',
+      etapes: [
+        'Repère le but : étendre les droits des femmes.',
+        'Écarte le socialisme et l’abolitionnisme, qui visent autre chose.',
+      ],
     },
   ],
   paires3: [
@@ -1219,7 +1545,11 @@ const vocabulaire: Notion = {
         { text: 'salarié', why: 'Le salarié est payé pour son travail ; il n’est pas question de servitude.' },
       ],
       ...T2.affranchi,
-      explain: 'Un affranchi est libéré de sa servitude.',
+      indice: 'Pense à une personne qui n’est plus esclave.',
+      etapes: [
+        'Repère le mot « servitude » : l’état d’un esclave ou d’un serf.',
+        'Cherche le mot formé sur le verbe qui veut dire « rendre libre ».',
+      ],
     },
     {
       q: 'Quel mot en « -isme » désigne la doctrine favorable à l’abolition de l’esclavage ?',
@@ -1229,7 +1559,8 @@ const vocabulaire: Notion = {
         { text: 'féminisme', why: 'Le féminisme concerne les droits des femmes.' },
       ],
       ...T2.abolitionnisme,
-      explain: 'C’est l’abolitionnisme.',
+      indice: 'Pense au verbe « abolir ».',
+      etapes: ['Repère le but : supprimer l’esclavage.', 'Trouve le nom de la doctrine à partir de « abolition ».'],
     },
     {
       q: 'Dans le suffrage censitaire, quel nom précis, de quatre lettres, porte l’impôt qu’il faut payer pour être électeur ?',
@@ -1239,7 +1570,8 @@ const vocabulaire: Notion = {
         { text: 'conscription', why: 'La conscription est un recrutement militaire.' },
       ],
       ...PREUVES.cens,
-      explain: 'Le cens est l’impôt qu’il faut payer pour être électeur.',
+      indice: 'Pense au mot caché dans « censitaire ».',
+      etapes: ['Repère le système : le suffrage censitaire.', 'Enlève la fin de l’adjectif pour trouver l’impôt.'],
     },
     {
       q: 'Quel mot, qui commence par « cons- », désigne le recrutement des soldats ?',
@@ -1249,7 +1581,8 @@ const vocabulaire: Notion = {
         { text: 'salariat', why: 'Le salariat concerne le travail payé.' },
       ],
       ...T3.conscriptionMot,
-      explain: 'La conscription est un recrutement.',
+      indice: 'Pense à l’armée et aux jeunes appelés.',
+      etapes: ['Repère l’action : faire entrer des hommes dans l’armée.', 'Écarte le plébiscite, qui est un vote.'],
     },
     {
       q: 'Quel mot préfère-t-on à « révolution industrielle » pour la montée de l’industrie hors d’Angleterre ?',
@@ -1259,7 +1592,11 @@ const vocabulaire: Notion = {
         { text: 'colonisation', why: 'La colonisation est la conquête de territoires.' },
       ],
       ...PREUVES.industrialisation,
-      explain: 'On parle d’industrialisation, mot plus neutre sur le rythme des changements.',
+      indice: 'Pense au mot formé sur « industrie ».',
+      etapes: [
+        'Distingue un changement brusque d’une montée progressive.',
+        'Cherche le nom qui désigne la montée de l’industrie.',
+      ],
     },
     {
       q: 'Quel mot désigne le régime économique où le travail est payé par un salaire ?',
@@ -1269,7 +1606,11 @@ const vocabulaire: Notion = {
         { text: 'socialisme', why: 'Le socialisme est une doctrine.' },
       ],
       ...T2.salariat,
-      explain: 'Le salariat rémunère le travail par un salaire.',
+      indice: 'Pense au mot formé sur « salaire ».',
+      etapes: [
+        'Repère l’échange : du travail contre une paie.',
+        'Cherche le nom du régime entier, pas celui de la paie.',
+      ],
     },
   ],
   docs: [
@@ -1277,74 +1618,111 @@ const vocabulaire: Notion = {
       title: 'Un port au XVIIIe siècle',
       lines: [
         'Dans un port atlantique, un homme équipe des navires.',
-        'Les bateaux relient l’Europe, l’Afrique de l’Ouest et l’Amérique ; des êtres humains y sont déportés en esclavage.',
+        'Ses bateaux relient l’Europe, l’Afrique de l’Ouest et l’Amérique ; des êtres humains y sont déportés en esclavage.',
         'Un autre homme vend en gros le sucre rapporté des colonies.',
       ],
       qs: [
         {
-          q: 'Comment appelle-t-on l’homme qui équipe les navires ?',
-          a: 'un armateur',
-          wrong: [
-            { label: 'un affranchi', why: 'L’affranchi est libéré de sa servitude.' },
-            { label: 'un préfet', why: 'Le préfet est un administrateur.' },
-            {
-              label: 'un négociant',
-              why: 'Le négociant vend en gros : la question porte sur celui qui équipe les navires.',
-            },
-          ],
           ...T1.armateur,
-          explain: 'Équiper un navire est le rôle de l’armateur.',
+          q: 'Quel est le métier de l’homme de la première ligne ?',
+          accepted: ['armateur', 'un armateur', 'l’armateur', "l'armateur"],
+          traps: [
+            { text: 'négociant', why: 'Le négociant vend en gros : ici, on équipe des navires.' },
+            { text: 'colon', why: 'Le colon s’installe dans un territoire conquis.' },
+          ],
+          indice: 'Pense à celui qui prépare le départ des navires.',
+          etapes: ['Repère l’action : équiper des navires.', 'Distingue-le du marchand de la dernière ligne.'],
         },
         {
-          q: 'Quel est le nom du circuit que suivent les bateaux ?',
-          a: 'le commerce triangulaire',
-          wrong: [
-            { label: 'le commerce en droiture', why: 'La droiture relie directement la colonie, sans traite.' },
-            { label: 'le cabotage', why: 'Le cabotage longe les côtes.' },
-            { label: 'la seconde mondialisation', why: 'Elle date de 1870 à 1914.' },
-          ],
           ...T1.triangle,
-          explain: 'Les trois étapes forment le commerce triangulaire.',
+          q: 'D’après la forme de leur trajet, comment appelle-t-on le commerce de ces bateaux ?',
+          accepted: ['commerce triangulaire', 'le commerce triangulaire', 'triangulaire', 'un commerce triangulaire'],
+          traps: [
+            { text: 'cabotage', why: 'Le cabotage longe les côtes.' },
+            { text: 'commerce en droiture', why: 'La droiture relie directement la colonie.' },
+          ],
+          indice: 'Pense à la forme du trajet sur la carte.',
+          etapes: ['Compte les trois sommets du trajet.', 'Nomme le commerce d’après cette forme.'],
+        },
+        {
+          ...T1.negociant,
+          q: 'Quel est le métier de l’homme de la dernière ligne ?',
+          accepted: [
+            'négociant',
+            'un négociant',
+            'le négociant',
+            'negociant',
+            'un negociant',
+            'grossiste',
+            'un grossiste',
+            'le grossiste',
+          ],
+          traps: [
+            { text: 'armateur', why: 'L’armateur équipe les navires.' },
+            { text: 'salarié', why: 'Le salarié travaille contre un salaire.' },
+          ],
+          indice: 'Pense à celui qui achète et vend de grandes quantités.',
+          etapes: ['Repère l’action : vendre en gros.', 'Distingue-le de celui qui équipe les navires.'],
         },
       ],
     },
     {
-      title: 'Des mots du XIXe siècle',
+      title: 'Trois situations du XIXe siècle',
       lines: [
-        'Un État puissant installe sa tutelle sur un autre, en échange de sa protection.',
-        'Ailleurs, des ouvriers travaillent pour un salaire.',
-        'Des penseurs veulent une société plus égalitaire, en critiquant le capitalisme.',
+        'Un État puissant contrôle un autre État, en échange de sa protection.',
+        'Dans une usine, le travail est payé par une paie régulière.',
+        'Des penseurs critiquent le capitalisme et veulent plus d’égalité.',
       ],
       qs: [
         {
-          q: 'Quel mot correspond à la première phrase ?',
-          a: 'un protectorat',
-          wrong: [
-            {
-              label: 'une métropole',
-              why: 'La métropole est l’État qui possède les colonies, pas la tutelle elle-même.',
-            },
-            { label: 'un plébiscite', why: 'C’est une consultation électorale.' },
-            { label: 'une abolition', why: 'C’est la suppression d’une loi ou d’une institution.' },
-          ],
           ...T2.protectorat,
-          explain: 'Le protectorat est un régime de tutelle en échange d’une protection.',
+          q: 'Quel mot, de la famille de « protéger », correspond à la première ligne ?',
+          accepted: ['protectorat', 'un protectorat', 'le protectorat'],
+          traps: [
+            { text: 'métropole', why: 'La métropole est l’État qui possède des colonies.' },
+            { text: 'colonie', why: 'Une colonie est un territoire conquis et dominé directement.' },
+          ],
+          indice: 'Pense à une protection qui permet un contrôle.',
+          etapes: [
+            'Repère l’échange : protection contre contrôle.',
+            'Cherche le mot de la même famille que « protéger ».',
+          ],
         },
         {
-          q: 'Quelle doctrine correspond à la dernière phrase ?',
-          a: 'le socialisme',
-          wrong: [
-            { label: 'le salariat', why: 'Le salariat est un régime de travail, pas une doctrine critique.' },
-            { label: 'le despotisme éclairé', why: 'Il concerne un monarque du XVIIIe siècle.' },
-            { label: 'l’abolitionnisme', why: 'Il vise l’abolition de l’esclavage.' },
+          ...T2.salariat,
+          q: 'Quel mot désigne le régime de travail de la deuxième ligne ?',
+          accepted: ['salariat', 'le salariat', 'un salariat'],
+          traps: [
+            { text: 'salaire', why: 'Le salaire est la paie, pas le régime tout entier.' },
+            { text: 'socialisme', why: 'Le socialisme est une doctrine.' },
           ],
+          indice: 'Pense au nom de la paie du travailleur.',
+          etapes: ['Repère l’échange : travail contre paie.', 'Trouve le nom du régime à partir de cette paie.'],
+        },
+        {
           ...T2.socialisme,
-          explain: 'Le socialisme critique le capitalisme et vise plus d’égalité.',
+          q: 'Quelle doctrine, dont le nom commence par « soc », correspond à la dernière ligne ?',
+          accepted: ['socialisme', 'le socialisme'],
+          traps: [
+            { text: 'salariat', why: 'Le salariat est un régime de travail, pas une doctrine.' },
+            { text: 'abolitionnisme', why: 'Il vise la fin de l’esclavage.' },
+          ],
+          indice: 'Pense à une doctrine née au temps des usines.',
+          etapes: [
+            'Repère les deux idées : critiquer et égaliser.',
+            'Écarte les mots qui désignent un travail ou l’esclavage.',
+          ],
         },
       ],
     },
   ],
 };
 
-export const NOTIONS: readonly Notion[] = [reperes, frise, acteurs, vocabulaire];
-export const SKILLS: readonly Skill[] = NOTIONS.map((n) => notion(n, SOURCE, 'quatrième'));
+export const NOTIONS: readonly NotionReperes[] = [reperes, frise, acteurs, vocabulaire];
+
+export const SKILLS: readonly Skill[] = NOTIONS.map((n) => {
+  const skill = notionGuidee(n, SOURCE, CREDIT, { source: PROGRAMME, version: 2 });
+  const dates = (n.frise ?? []).flatMap((r) => (r.source ? [r.source] : []));
+  const sources = [...new Set([...(skill.lesson.sources ?? []), ...dates])];
+  return { ...skill, lesson: { ...skill.lesson, sources } };
+});
