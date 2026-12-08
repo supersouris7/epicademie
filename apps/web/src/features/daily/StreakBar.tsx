@@ -54,7 +54,7 @@ function Chest({ chest: { days, granted, opened } }: { readonly chest: StreakChe
       data-testid="streak-chest"
       data-granted={granted}
       data-state={state}
-      className={`h-full w-full max-w-none object-contain select-none ${
+      className={`relative h-full w-full max-w-none object-contain select-none ${
         toOpen ? 'chest-ready' : granted ? '' : 'brightness-75 grayscale-50'
       }`}
     />
@@ -62,6 +62,7 @@ function Chest({ chest: { days, granted, opened } }: { readonly chest: StreakChe
   // Mini-coffre posé sur la barre, jamais cliquable : on l'ouvre depuis la récompense sous la barre (onglet Missions).
   return (
     <span aria-hidden className={`${CENTER} z-30 flex items-center justify-center`} style={boxOf(days)}>
+      {toOpen && <span data-testid="chest-aura" className="chest-aura" />}
       {img}
     </span>
   );
