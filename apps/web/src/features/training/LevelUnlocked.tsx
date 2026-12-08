@@ -32,7 +32,9 @@ export function LevelUnlocked({ unlock }: { readonly unlock: Unlock | null }) {
             className="cartoon bg-surface font-display flex flex-col items-center gap-2 px-5 py-3 text-2xl tracking-wide"
           >
             <span>Niveau {unlock.level} débloqué !</span>
-            <DifficultyGauge level={unlock.level} />
+            <span aria-hidden="true">
+              <DifficultyGauge level={unlock.level} />
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

@@ -44,7 +44,6 @@ describe('annonce « Niveau débloqué »', () => {
   it('s’affiche 1,5 s puis disparaît seule', () => {
     render(<LevelUnlocked unlock={{ id: 1, level: 4 }} />);
     expect(screen.getByTestId('level-unlocked')).toHaveTextContent('Niveau 4 débloqué !');
-    expect(screen.getByRole('img', { name: 'Difficulté 4 sur 5' })).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(2100);
     });
