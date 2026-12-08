@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'p4-vitesse',
+  'p4-interactions',
+  'p4-forces',
+  'p4-mouvement-force',
   'p4-atomes-molecules',
   'p4-formules-chimiques',
   'p4-transformation-chimique',

@@ -69,4 +69,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'p4-transformation-chimique', version: 2, lot: 'rp-pc-4e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'p4-combustions', version: 2, lot: 'rp-pc-4e-01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'p4-conservation-masse', version: 2, lot: 'rp-pc-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'p4-vitesse', version: 2, lot: 'rp-pc-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'p4-interactions', version: 2, lot: 'rp-pc-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'p4-forces', version: 1, lot: 'rp-pc-4e-02', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'p4-mouvement-force', version: 2, lot: 'rp-pc-4e-02', date: '2026-12-08', verdict: 'ok' },
 ];
