@@ -551,6 +551,11 @@ const REPRISES = [
   'g4-monde-migrants',
   'g4-tourisme-espaces',
   'g4-vocabulaire-mobilites',
+  // lot rp-hi-4e-04
+  'h4-reperes-chronologiques',
+  'h4-frise',
+  'h4-acteurs',
+  'h4-vocabulaire-historique',
 ];
 
 describe('détecteur : catalogue', () => {

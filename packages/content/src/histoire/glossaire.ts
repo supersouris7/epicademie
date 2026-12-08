@@ -4033,7 +4033,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'regime-politique',
     word: 'régime',
     forms: ['régime', 'régimes'],
-    definition: 'La façon dont un pays est gouverné, par exemple une monarchie ou une république.',
+    definition: 'Une organisation avec ses règles ; en politique, la façon de gouverner un pays.',
     example: 'La France change de régime en 1870.',
   },
   {

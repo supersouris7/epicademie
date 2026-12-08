@@ -28,7 +28,7 @@ const { theme1: T1, theme2: T2, theme3: T3 } = PREUVES;
 const annee = (a: string) => [a, `en ${a}`, `l’an ${a}`, `l’année ${a}`];
 
 /** Écritures acceptées d'un siècle donné en chiffres romains. */
-function siecle(roman: string, arabe: number): string[] {
+function siecle(roman: string, arabe: number, lettres: string): string[] {
   const rangs = [
     roman,
     `${roman}e`,
@@ -38,6 +38,7 @@ function siecle(roman: string, arabe: number): string[] {
     `${arabe}e`,
     `${arabe}ème`,
     `${arabe}eme`,
+    lettres,
   ];
   return [`${roman}e`, ...rangs.flatMap((r) => [`${r} siècle`, `${r} siecle`, `au ${r} siècle`]), ...rangs];
 }
@@ -161,9 +162,9 @@ const reperes: NotionReperes = {
         { label: 'au Moyen Âge', why: 'Le repère concerne le XVIIIe siècle, après le Moyen Âge.' },
         { label: 'dans les années 1670', why: 'Les années 1670 marquent le début de l’essor, pas l’apogée.' },
       ],
-      gap: ['L’apogée de la traite se situe à la fin du ', ' siècle.', siecle('XVIII', 18)],
+      gap: ['L’apogée de la traite se situe à la fin du ', ' siècle.', siecle('XVIII', 18, 'dix-huitième')],
       ...PREUVES.apogeeTraite,
-      indice: 'Pense à un siècle d’avant la Révolution et les abolitions.',
+      indice: 'Pense au siècle des Lumières.',
       etapes: [
         'Retiens d’abord la montée, des années 1670 aux années 1750.',
         'Cherche le sommet : il vient après la montée, avant 1801.',
@@ -255,7 +256,7 @@ const reperes: NotionReperes = {
       ...PREUVES.suffrage,
       indice: 'Pense à la façon de voter obtenue en 1848.',
       etapes: [
-        'Souviens-toi : avant 1848, seuls les plus imposés votent.',
+        'Souviens-toi : juste avant 1848, seuls les plus imposés votent.',
         'Retiens la limite : les femmes ne votent pas encore.',
       ],
     },
@@ -562,7 +563,11 @@ const frise: NotionReperes = {
           why: 'Le XXe siècle est étudié en 3e.',
         },
       ],
-      gap: ['La 4e va de la mort de Louis ', ' à l’installation de la Troisième République.', ['XIV', '14']],
+      gap: [
+        'La 4e va de la mort de Louis ',
+        ' à l’installation de la Troisième République.',
+        ['XIV', '14', 'quatorze'],
+      ],
       ...PREUVES.couvre,
       indice: 'Pense à un grand roi puis à un régime durable.',
       etapes: [
@@ -610,7 +615,7 @@ const frise: NotionReperes = {
         { label: 'au XIXe siècle', why: 'Le XIXe siècle ne commence qu’en 1801.' },
         { label: 'au XXe siècle', why: 'Le XXe siècle va de 1901 à 2000.' },
       ],
-      gap: ['L’année 1789 appartient au ', ' siècle.', siecle('XVIII', 18)],
+      gap: ['L’année 1789 appartient au ', ' siècle.', siecle('XVIII', 18, 'dix-huitième')],
       ...PREUVES.siecle,
       indice: 'Pense qu’un siècle dure cent ans.',
       etapes: [
@@ -626,7 +631,7 @@ const frise: NotionReperes = {
         { label: 'au XIXe siècle', why: 'Le XIXe siècle s’achève avec l’année 1900.' },
         { label: 'au XXIe siècle', why: 'Le XXIe siècle commence en 2001.' },
       ],
-      gap: ['La loi de séparation de 1905 date du ', ' siècle.', siecle('XX', 20)],
+      gap: ['La loi de séparation de 1905 date du ', ' siècle.', siecle('XX', 20, 'vingtième')],
       ...PREUVES.siecle,
       indice: 'Pense que le siècle change après une année en 00.',
       etapes: [
@@ -662,7 +667,7 @@ const frise: NotionReperes = {
       ...PREUVES.ruptureVote,
       indice: 'Pense à la façon de voter.',
       etapes: [
-        'Souviens-toi : avant 1848, le vote dépend d’un impôt.',
+        'Souviens-toi : juste avant 1848, le vote dépend d’un impôt.',
         'Cherche ce qui remplace brusquement ce système.',
       ],
     },
@@ -741,7 +746,7 @@ const frise: NotionReperes = {
   libres: [
     {
       q: 'À quel siècle appartient l’année 1800 ? (chiffres romains)',
-      accepted: siecle('XVIII', 18),
+      accepted: siecle('XVIII', 18, 'dix-huitième'),
       traps: [
         { text: 'XIXe', why: 'Le XIXe siècle commence en 1801 : 1800 est la dernière année du XVIIIe.' },
         { text: 'XVIIe', why: 'Le XVIIe siècle s’achève en 1700.' },
@@ -755,7 +760,7 @@ const frise: NotionReperes = {
     },
     {
       q: 'À quel siècle appartient l’année 1900 ? (chiffres romains)',
-      accepted: siecle('XIX', 19),
+      accepted: siecle('XIX', 19, 'dix-neuvième'),
       traps: [
         { text: 'XXe', why: 'Le XXe siècle commence en 1901.' },
         { text: 'XVIIIe', why: 'Le XVIIIe siècle s’achève en 1800.' },
@@ -817,14 +822,14 @@ const frise: NotionReperes = {
       title: 'La frise de la classe',
       lines: [
         'La classe trace une frise découpée en siècles.',
-        'Chaque bande commence par une année en 01.',
+        'Chaque bande de la frise représente un siècle.',
         'Un élève doit placer les étiquettes « 1789 », « 1800 » et « 1905 ».',
       ],
       qs: [
         {
           ...PREUVES.bornes,
           q: 'Écris en chiffres romains le siècle de la bande qui reçoit « 1800 ».',
-          accepted: siecle('XVIII', 18),
+          accepted: siecle('XVIII', 18, 'dix-huitième'),
           traps: [
             { text: 'XIXe', why: 'La bande du XIXe siècle commence en 1801.' },
             { text: 'XVIIe', why: 'La bande du XVIIe siècle s’arrête en 1700.' },
@@ -835,7 +840,7 @@ const frise: NotionReperes = {
         {
           ...PREUVES.siecle,
           q: 'Écris en chiffres romains le siècle de la bande qui reçoit « 1905 ».',
-          accepted: siecle('XX', 20),
+          accepted: siecle('XX', 20, 'vingtième'),
           traps: [
             { text: 'XIXe', why: 'Le XIXe siècle s’achève avec l’année 1900.' },
             { text: 'XXIe', why: 'Le XXIe siècle commence en 2001.' },
@@ -867,7 +872,14 @@ const frise: NotionReperes = {
         {
           ...PREUVES.continuiteCommerce,
           q: 'Quel mot, de la famille de « continuer », désigne ce que montre la première ligne ?',
-          accepted: ['continuité', 'une continuité', 'la continuité', 'continuite', 'une continuite'],
+          accepted: [
+            'continuité',
+            'une continuité',
+            'la continuité',
+            'continuation',
+            'une continuation',
+            'la continuation',
+          ],
           traps: [
             { text: 'rupture', why: 'Une rupture est un grand changement, or ces circuits durent.' },
             { text: 'durée', why: 'Une durée est un temps mesuré, pas un phénomène qui se prolonge.' },
@@ -1319,7 +1331,7 @@ const vocabulaire: NotionReperes = {
   ],
   sens: {
     type: 'histoire',
-    text: 'Le socialisme s’est développé en Europe au XIXe siècle, à la suite de la révolution industrielle.',
+    text: 'Le socialisme s’est développé en Europe à partir du XIXe siècle, après la révolution industrielle.',
     source: 'academie-socialisme',
     citation:
       'Doctrine, fondée sur la critique du capitalisme, qui se développa en Europe à partir du xixe siècle à la suite de la révolution industrielle, et qui visait à instaurer une société plus égalitaire',
@@ -1670,7 +1682,7 @@ const vocabulaire: NotionReperes = {
       title: 'Trois situations du XIXe siècle',
       lines: [
         'Un État puissant contrôle un autre État, en échange de sa protection.',
-        'Dans une usine, le travail est payé par une paie régulière.',
+        'Dans une usine, les ouvriers reçoivent une paie pour leur travail.',
         'Des penseurs critiquent le capitalisme et veulent plus d’égalité.',
       ],
       qs: [
@@ -1718,7 +1730,22 @@ const vocabulaire: NotionReperes = {
   ],
 };
 
-export const NOTIONS: readonly NotionReperes[] = [reperes, frise, acteurs, vocabulaire];
+/** Les accents ne sont pas évalués ici : chaque réponse écrite est aussi acceptée sans eux. */
+const sansAccents = (accepted: readonly string[]) => [
+  ...new Set([...accepted, ...accepted.map((a) => a.normalize('NFD').replace(/\p{M}/gu, ''))]),
+];
+
+const tolerante = <Q extends { readonly accepted: readonly string[] }>(q: Q): Q => ({
+  ...q,
+  accepted: sansAccents(q.accepted),
+});
+
+export const NOTIONS: readonly NotionReperes[] = [reperes, frise, acteurs, vocabulaire].map((n) => ({
+  ...n,
+  faits: n.faits.map((f) => ({ ...f, gap: [f.gap[0], f.gap[1], sansAccents(f.gap[2])] as const })),
+  libres: n.libres.map(tolerante),
+  docs: n.docs.map((d) => ({ ...d, qs: d.qs.map(tolerante) })),
+}));
 
 export const SKILLS: readonly Skill[] = NOTIONS.map((n) => {
   const skill = notionGuidee(n, SOURCE, CREDIT, { source: PROGRAMME, version: 2 });
