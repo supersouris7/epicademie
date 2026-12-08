@@ -23,7 +23,7 @@ import {
 import { isJoined, type Room, type Seat } from './rooms.ts';
 
 /**
- * Ce que voit chacun (docs/adr/0066-quiz-tv.md) : l'écran de la famille voit tout (pseudos, scores, la question) ;
+ * Ce que voit chacun (docs/adr/0067-quiz-tv.md) : l'écran de la famille voit tout (pseudos, scores, la question) ;
  * un téléphone ne voit que sa place, son niveau, son équipe et son résultat. La bonne réponse n'est jamais envoyée à
  * un téléphone avant la révélation, l'énoncé jamais.
  */

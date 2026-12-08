@@ -17,7 +17,7 @@ import { hostView, seatView } from './quiz-views.ts';
 import type { Room, Rooms, Seat } from './rooms.ts';
 
 /**
- * Orchestrateur du Quiz TV (docs/adr/0066-quiz-tv.md) : commandes de l'écran de la famille, réponses des téléphones,
+ * Orchestrateur du Quiz TV (docs/adr/0067-quiz-tv.md) : commandes de l'écran de la famille, réponses des téléphones,
  * lancement d'une partie dans une salle. Tout est calculé ici : le téléphone n'envoie que sa réponse, le temps est
  * mesuré à la réception, la bonne réponse ne part qu'à la révélation. Déroulé : `quiz-flow.ts` ; vues : `quiz-views.ts`.
  */

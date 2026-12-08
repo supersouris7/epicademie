@@ -51,7 +51,7 @@ import { createRooms, type Rooms, type Seat } from './rooms.ts';
  * - Duel à distance : parties ouvertes, salon, même question pour les deux (docs/adr/0060-duel-salon.md). Un joueur n'est occupé que par
  *   un mode à la fois.
  * - Invités sans compte : un code de salle ouverte (ou un jeton de place) suffit ; aucun
- *   gestionnaire des joueurs inscrits ne leur est branché (docs/adr/0066-quiz-tv.md).
+ *   gestionnaire des joueurs inscrits ne leur est branché (docs/adr/0067-quiz-tv.md).
  */
 export interface RealtimeDeps {
   readonly presence: Presence;

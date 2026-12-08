@@ -11,7 +11,7 @@ import {
 } from '@epicademie/shared';
 
 /**
- * Modèle des salles du Quiz TV (docs/adr/0066-quiz-tv.md) : places, salles, copies sans minuteurs, jetons, équipes.
+ * Modèle des salles du Quiz TV (docs/adr/0067-quiz-tv.md) : places, salles, copies sans minuteurs, jetons, équipes.
  * Rien ici n'agit sur un registre : voir `rooms.ts`.
  */
 

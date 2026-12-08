@@ -5,7 +5,7 @@ import type { Random } from '../../core/random.ts';
 import { levelPools, type CanPlay, type SubjectPool } from './class-pool.ts';
 
 /**
- * Questions d'une partie de Quiz TV (docs/adr/0066-quiz-tv.md) : tirées à l'avance, au lancement, pour chaque
+ * Questions d'une partie de Quiz TV (docs/adr/0067-quiz-tv.md) : tirées à l'avance, au lancement, pour chaque
  * niveau visé, dans les matières choisies par l'hôte et les chapitres que sa famille peut jouer. Seuls les QCM à
  * 4 réponses sans audio sont retenus (une manette n'a que quatre boutons) : c'est le niveau de difficulté 2 des
  * notions (le niveau 1 propose 3 réponses, le niveau 3 des réponses saisies). Les matières alternent d'une question

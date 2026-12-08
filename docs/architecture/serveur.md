@@ -63,7 +63,7 @@ Dans `modules/realtime` ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)) ; règles p
 
 ## Salles à code et Quiz TV (temps réel)
 
-Dans `modules/realtime` ([ADR 0066](../adr/0066-quiz-tv.md), socle de [0040](../adr/0040-duel-et-quiz-tv.md)) :
+Dans `modules/realtime` ([ADR 0067](../adr/0067-quiz-tv.md), socle de [0040](../adr/0040-duel-et-quiz-tv.md)) :
 
 - contrat : `packages/shared/src/party.ts` (réglages, vues de l'écran et du téléphone, messages `quiz:*`, durées) ;
   règles pures dans `@epicademie/engine` (`quiz.ts` : niveaux à tour de rôle, points, score d'équipe, équipes) ;

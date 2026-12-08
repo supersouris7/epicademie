@@ -1,4 +1,4 @@
-# 0066 — Quiz TV : niveaux à tour de rôle, pseudo libre filtré, équipes équitables
+# 0067 — Quiz TV : niveaux à tour de rôle, pseudo libre filtré, équipes équitables
 
 - Statut : Acceptée
 - Date : 2026-12-08

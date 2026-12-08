@@ -2,7 +2,7 @@ import { chaptersOf, createRng, maxLevelOf, type Level } from '@epicademie/conte
 import { FALLBACK_GRADE, type Grade, type QuestionRef, type SubjectId } from '@epicademie/shared';
 
 /**
- * Réserves de questions par niveau (Quiz TV, docs/adr/0066-quiz-tv.md ; le Duel n'en reprend que le tirage) : pour
+ * Réserves de questions par niveau (Quiz TV, docs/adr/0067-quiz-tv.md ; le Duel n'en reprend que le tirage) : pour
  * une matière et un niveau, les notions des chapitres que la famille qui paie peut jouer, puis un tirage
  * reproductible par graine. Fonctions pures : le droit d'accès (chapitres gratuits ou abonnement) est fourni par
  * l'appelant.

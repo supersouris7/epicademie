@@ -29,7 +29,7 @@ function Closed({ host }: { readonly host: Host }) {
 }
 
 /**
- * Écran de jeu du Quiz TV (docs/adr/0066-quiz-tv.md) : l'appareil de la famille (télé, ordinateur, tablette)
+ * Écran de jeu du Quiz TV (docs/adr/0067-quiz-tv.md) : l'appareil de la famille (télé, ordinateur, tablette)
  * affiche le salon puis la partie ; les invités jouent sur leur téléphone. L'écran ne joue pas et l'enchaînement
  * est automatique.
  */

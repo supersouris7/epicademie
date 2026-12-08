@@ -1,5 +1,5 @@
 /**
- * Filtre des pseudos du Quiz TV (docs/adr/0066-quiz-tv.md). Le pseudo s'affiche sur la télévision du salon :
+ * Filtre des pseudos du Quiz TV (docs/adr/0067-quiz-tv.md). Le pseudo s'affiche sur la télévision du salon :
  * mots grossiers ou haineux refusés après normalisation (accents, « l33t », lettres répétées, espaces et
  * séparateurs). La liste reste côté serveur : le client ne la voit pas. Filtre de bonne foi, pas une garantie :
  * l'hôte peut aussi retirer un joueur.

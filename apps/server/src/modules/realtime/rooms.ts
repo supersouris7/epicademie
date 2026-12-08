@@ -39,7 +39,7 @@ export { isJoined } from './rooms-model.ts';
 export type { EnterResult, Room, Seat, TeamRule } from './rooms-model.ts';
 
 /**
- * Salles à code (docs/adr/0066-quiz-tv.md) : ouverture par l'écran d'une famille, places d'invités, reconnexion,
+ * Salles à code (docs/adr/0067-quiz-tv.md) : ouverture par l'écran d'une famille, places d'invités, reconnexion,
  * verrouillage, expirations, limitation des codes faux, équipes. Tout vit en mémoire et disparaît à la
  * fermeture : rien n'est écrit en base, rien n'est journalisé (ni code, ni pseudo, ni jeton, ni adresse). Les
  * règles du jeu et les vues sont ailleurs (orchestrateur) ; le modèle est dans `rooms-model.ts`.

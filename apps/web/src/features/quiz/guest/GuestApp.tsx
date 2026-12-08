@@ -16,7 +16,7 @@ import { ANSWER_STYLES, avatarSrc, gradeName, LETTERS, ordinal, SHAPES, turnText
 import { codeFromLink, cleanCode, useGuest, useSeatRemaining, type Guest } from './useGuest.ts';
 
 /**
- * Page des invités du Quiz TV (`/rejoindre`, docs/adr/0066-quiz-tv.md) : un téléphone, sans compte. Page légère,
+ * Page des invités du Quiz TV (`/rejoindre`, docs/adr/0067-quiz-tv.md) : un téléphone, sans compte. Page légère,
  * chargée à part du jeu : aucun lien vers l'inscription, aucun appel à un service extérieur.
  */
 

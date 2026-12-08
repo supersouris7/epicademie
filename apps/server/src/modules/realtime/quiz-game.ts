@@ -13,7 +13,7 @@ import type { PlannedQuestion } from './quiz-questions.ts';
 import { isJoined, type Room } from './rooms.ts';
 
 /**
- * État d'une partie de Quiz TV en mémoire (docs/adr/0066-quiz-tv.md) et calculs qui en découlent (classement, scores
+ * État d'une partie de Quiz TV en mémoire (docs/adr/0067-quiz-tv.md) et calculs qui en découlent (classement, scores
  * d'équipe, mentions). Rien ici n'envoie ni ne programme quoi que ce soit : voir `quiz.ts` (déroulé) et
  * `quiz-views.ts` (ce que voit chacun).
  */

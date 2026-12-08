@@ -1,7 +1,7 @@
 import { GRADES, QUIZ_BASE_POINTS, QUIZ_SPEED_POINTS, type Grade } from '@epicademie/shared';
 
 /**
- * Règles du Quiz TV (docs/adr/0066-quiz-tv.md) : niveaux qui jouent à tour de rôle, points, score d'équipe
+ * Règles du Quiz TV (docs/adr/0067-quiz-tv.md) : niveaux qui jouent à tour de rôle, points, score d'équipe
  * équitable, équipes équilibrées. Règles pures : ni minuteur ni réseau ; le temps de réponse est mesuré par le
  * serveur.
  */

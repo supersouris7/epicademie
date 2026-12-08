@@ -10,7 +10,7 @@ import { current, joined, ranking, stateOf, type Game } from './quiz-game.ts';
 import type { Room, Rooms, Seat } from './rooms.ts';
 
 /**
- * Déroulé d'une partie de Quiz TV (docs/adr/0066-quiz-tv.md) : annonce du niveau, question, révélation, classement,
+ * Déroulé d'une partie de Quiz TV (docs/adr/0067-quiz-tv.md) : annonce du niveau, question, révélation, classement,
  * fin. Chaque étape programme la suivante ; les points, séries et temps de réponse sont calculés ici, par le serveur.
  */
 

@@ -5,7 +5,7 @@ import { AVATAR_IDS } from './profile.ts';
 import { SUBJECT_IDS, type SubjectId } from './subjects.ts';
 
 /**
- * Contrats des salles et du Quiz TV (docs/adr/0066-quiz-tv.md) : un écran de la famille
+ * Contrats des salles et du Quiz TV (docs/adr/0067-quiz-tv.md) : un écran de la famille
  * ouvre une salle, des téléphones la rejoignent par un code (invités sans compte, pseudo temporaire).
  * Aucune logique ici : types, schémas des messages entrants, listes fixes et durées.
  */
