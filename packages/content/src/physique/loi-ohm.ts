@@ -3,7 +3,7 @@ import { fmt, r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesElectricite } from './donnees-electricite.ts';
+import { referencesElectricite, sensElectricite } from './donnees-electricite.ts';
 
 // ——— La loi d'Ohm (4e) ———
 
@@ -12,7 +12,10 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Pour un conducteur ohmique, quelle relation est la loi d’Ohm ?',
       bon: 'U = R × I',
-      pourquoi: 'La tension est proportionnelle à l’intensité ; le coefficient qui les relie est la résistance R.',
+      etapes: [
+        'Retiens que la tension est proportionnelle à l’intensité.',
+        'Cherche l’écriture où la résistance R multiplie l’intensité I.',
+      ],
       faux: [
         ['U = R + I', 'La tension s’obtient en multipliant R par I, pas en les additionnant.'],
         ['U = R − I', 'La tension s’obtient en multipliant R par I, pas en les soustrayant.'],
@@ -21,7 +24,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Quelle est l’unité de la résistance électrique ?',
       bon: 'L’ohm (Ω)',
-      pourquoi: 'La résistance R s’exprime en ohms, de symbole Ω.',
+      etapes: ['Repère la grandeur demandée : la résistance R.', 'Écarte les unités de la tension et de l’intensité.'],
       faux: [
         ['L’ampère (A)', 'L’ampère est l’unité de l’intensité.'],
         ['Le volt (V)', 'Le volt est l’unité de la tension.'],
@@ -31,10 +34,43 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       question:
         'Dans un circuit en série, on garde le même générateur et on remplace la résistance par une plus grande. Que fait l’intensité ?',
       bon: 'Elle diminue',
-      pourquoi: 'La résistance s’oppose au passage du courant : plus elle est grande, moins le courant est intense.',
+      etapes: [
+        'Rappelle-toi que la résistance s’oppose au passage du courant.',
+        'Imagine un obstacle plus fort sur le chemin du courant.',
+      ],
       faux: [
         ['Elle augmente', 'Une plus grande résistance s’oppose davantage au passage du courant.'],
         ['Elle ne change pas', 'La résistance a un effet sur l’intensité.'],
+      ],
+    },
+    {
+      question: 'Quel est le symbole de l’ohm ?',
+      bon: 'Ω',
+      etapes: ['Repère le mot : l’ohm est l’unité de la résistance.', 'Cherche la lettre grecque qui le représente.'],
+      faux: [
+        ['V', 'V est le symbole du volt.'],
+        ['A', 'A est le symbole de l’ampère.'],
+      ],
+    },
+    {
+      question: 'Que traduit la résistance d’un dipôle ?',
+      bon: 'Son opposition au passage du courant',
+      etapes: ['Pense au sens courant du mot « résister ».', 'Applique ce sens au courant qui traverse le dipôle.'],
+      faux: [
+        ['La tension fournie par la pile', 'Cette tension se mesure en volts ; elle ne décrit pas le dipôle.'],
+        ['La durée de fonctionnement', 'Une durée se mesure en secondes, pas en ohms.'],
+      ],
+    },
+    {
+      question: 'Quel dipôle vérifie la loi d’Ohm ?',
+      bon: 'Un conducteur ohmique',
+      etapes: [
+        'Regarde le nom de la loi : elle porte celui d’une unité.',
+        'Cherche le dipôle dont le nom vient de cette unité.',
+      ],
+      faux: [
+        ['Un générateur', 'Le générateur fournit la tension ; la loi d’Ohm porte sur un autre dipôle.'],
+        ['Un interrupteur ouvert', 'Aucun courant ne traverse un interrupteur ouvert.'],
       ],
     },
   ] as const);
@@ -48,7 +84,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'La résistance s’oppose au passage du courant et relie la tension à l’intensité.',
-    steps: [cas.pourquoi, `Réponse : **${cas.bon}**.`],
+    steps: [...cas.etapes, `Retiens la réponse : **${cas.bon}**.`],
     targetSeconds: 30,
   };
 };
@@ -64,22 +100,38 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       prompt: 'Dans la loi d’Ohm U = R × I, associe chaque lettre à son unité.',
       answer: association(rng, paires),
       hint: 'Dis d’abord ce que désigne chaque lettre, puis pense à son appareil de mesure.',
-      steps: ['U est la tension, I l’intensité, R la résistance.', 'Réponse : **U → volt ; I → ampère ; R → ohm**.'],
+      steps: [
+        'Lis les lettres : U est la tension, I l’intensité, R la résistance.',
+        'Associe à chaque grandeur l’unité de son appareil de mesure.',
+        'Vérifie les paires : **U → volt ; I → ampère ; R → ohm**.',
+      ],
       targetSeconds: 45,
     };
   }
   const cherche = rng.pick(['U', 'I', 'R'] as const);
   const bons = { U: 'U = R × I', I: 'I = U ÷ R', R: 'R = U ÷ I' } as const;
   const faux = {
-    U: ['U = R ÷ I', 'U = I ÷ R', 'U = R + I'],
-    I: ['I = U × R', 'I = R ÷ U', 'I = U − R'],
-    R: ['R = U × I', 'R = I ÷ U', 'R = U − I'],
+    U: [
+      ['U = R ÷ I', 'La tension s’obtient en multipliant R par I, pas en divisant.'],
+      ['U = I ÷ R', 'Diviser I par R ne donne pas une tension : multiplie.'],
+      ['U = R + I', 'On n’additionne pas des ohms et des ampères.'],
+    ],
+    I: [
+      ['I = U × R', 'R multiplie déjà I : pour isoler I, divise U par R.'],
+      ['I = R ÷ U', 'Le quotient est à l’envers : c’est U qu’on divise par R.'],
+      ['I = U − R', 'On ne soustrait pas des ohms à des volts.'],
+    ],
+    R: [
+      ['R = U × I', 'I multiplie déjà R : pour isoler R, divise U par I.'],
+      ['R = I ÷ U', 'Le quotient est à l’envers : c’est U qu’on divise par I.'],
+      ['R = U − I', 'On ne soustrait pas des ampères à des volts.'],
+    ],
   } as const;
   const nom = { U: 'la tension U', I: 'l’intensité I', R: 'la résistance R' }[cherche];
   const { answer, traps: t } = choice(
     rng,
     bons[cherche],
-    faux[cherche].map((label) => ({ label, why: `Pars de U = R × I, puis isole ${nom}.` })),
+    faux[cherche].map(([label, why]) => ({ label, why })),
   );
   return {
     prompt: `Pour un conducteur ohmique, quelle écriture permet de calculer ${nom} ?`,
@@ -87,12 +139,13 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Pars de la relation entre U, R et I et cherche à laisser la grandeur seule.',
     steps: [
-      'U = R × I.',
+      'Pars de la loi d’Ohm : U = R × I.',
       {
-        U: 'La tension est déjà seule d’un côté : **U = R × I**.',
-        I: 'I est multiplié par R : on divise les deux côtés par R, donc **I = U ÷ R**.',
-        R: 'R est multiplié par I : on divise les deux côtés par I, donc **R = U ÷ I**.',
+        U: 'Regarde la tension : elle est déjà seule d’un côté.',
+        I: 'Divise les deux côtés par R pour laisser I seul.',
+        R: 'Divise les deux côtés par I pour laisser R seul.',
       }[cherche],
+      `Retiens l’écriture : **${bons[cherche]}**.`,
     ],
     targetSeconds: 45,
   };
@@ -111,7 +164,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [r(res, i), 'On ne divise pas la résistance par l’intensité pour trouver U.'],
       ]),
       hint: 'Écris la loi d’Ohm, puis remplace chaque lettre par sa valeur.',
-      steps: ['U = R × I.', `U = ${res} × ${i} = **${u} V**.`],
+      steps: [
+        'Écris la loi d’Ohm : U = R × I.',
+        `Remplace les lettres : R = ${res} Ω et I = ${i} A.`,
+        `Multiplie : U = ${res} × ${i} = **${u} V**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -124,7 +181,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       [u - res, 'La loi d’Ohm ne soustrait pas les grandeurs.'],
     ]),
     hint: 'Pars de U = R × I et isole l’intensité.',
-    steps: ['U = R × I, donc I = U ÷ R.', `I = ${u} ÷ ${res} = **${i} A**.`],
+    steps: [
+      'Écris la loi d’Ohm : U = R × I.',
+      'Cherche l’intensité seule : divise la tension par la résistance, I = U ÷ R.',
+      `Calcule : I = ${u} ÷ ${res} = **${i} A**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -145,7 +206,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [r(1, res), 'R = U ÷ I, et non I ÷ U.'],
       ]),
       hint: 'Mets l’intensité dans l’unité de la loi d’Ohm, puis isole R.',
-      steps: [`${ma} mA = ${fmt(r(ma, 1000))} A.`, 'R = U ÷ I.', `R = ${fmt(u)} ÷ ${fmt(r(ma, 1000))} = **${res} Ω**.`],
+      steps: [
+        `Convertis d’abord : ${ma} mA = ${fmt(r(ma, 1000))} A.`,
+        'Cherche R seule dans la loi d’Ohm : écris R = U ÷ I.',
+        `Calcule : R = ${fmt(u)} ÷ ${fmt(r(ma, 1000))} = **${res} Ω**.`,
+      ],
       targetSeconds: 90,
     };
   }
@@ -158,7 +223,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       [r(ma, 10), '1 A = 1 000 mA.'],
     ]),
     hint: 'Calcule d’abord I en ampères, puis change d’unité.',
-    steps: ['I = U ÷ R.', `I = ${fmt(u)} ÷ ${res} = ${fmt(r(ma, 1000))} A.`, `${fmt(r(ma, 1000))} A = **${ma} mA**.`],
+    steps: [
+      'Cherche I seule dans la loi d’Ohm : écris I = U ÷ R.',
+      `Calcule en ampères : I = ${fmt(u)} ÷ ${res} = ${fmt(r(ma, 1000))} A.`,
+      `Convertis : ${fmt(r(ma, 1000))} A = **${ma} mA**.`,
+    ],
     targetSeconds: 90,
   };
 };
@@ -195,9 +264,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Cherche d’abord la tension aux bornes de D grâce à la loi des tensions en série.',
       steps: [
-        'En série : U pile = UL + UD, donc il faut d’abord trouver UD.',
-        `UD = ${fmt(pile)} − ${lampe} = ${fmt(uR)} V.`,
-        `Loi d’Ohm : I = UD ÷ R = ${fmt(uR)} ÷ ${res} = ${fmt(r(ma, 1000))} A, soit **${ma} mA**.`,
+        'Écris la loi des tensions en série : U pile = UL + UD.',
+        `Soustrais pour trouver la tension de D : ${fmt(pile)} − ${lampe} = ${fmt(uR)} V.`,
+        `Applique la loi d’Ohm : I = ${fmt(uR)} ÷ ${res} = ${fmt(r(ma, 1000))} A.`,
+        `Convertis en milliampères : **${ma} mA**.`,
       ],
       targetSeconds: 150,
     };
@@ -236,9 +306,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Vérifie si la tension est proportionnelle à l’intensité, mesure après mesure.',
     steps: [
-      'Un conducteur ohmique a une tension proportionnelle à l’intensité : U ÷ I est constant.',
-      `Seul le dipôle ${NOMS[ohmique]} garde le même quotient, soit R = ${res} Ω.`,
-      `Réponse : **${bon}**.`,
+      'Divise chaque tension par l’intensité de la même mesure.',
+      'Cherche le dipôle dont ce quotient ne change jamais : sa tension est proportionnelle à l’intensité.',
+      `Conclus : sa résistance vaut ${res} Ω, réponds **${bon}**.`,
     ],
     targetSeconds: 150,
   };
@@ -250,12 +320,20 @@ export const loiOhm: Skill = {
   id: 'p4-loi-ohm',
   title: 'La loi d’Ohm',
   levels: 5,
-  version: 2,
+  version: 3,
   advice: 'brouillon',
+  sens: [
+    sensElectricite(
+      'savais-tu',
+      'Une résistance s’oppose au passage du courant, et cela produit un échauffement.',
+      'resistance',
+    ),
+  ],
   lesson: {
     memo: [
-      'La **résistance électrique** R, en **ohms** (Ω), mesure l’opposition au passage du courant. Un **conducteur ohmique** vérifie la loi d’Ohm : U = R × I, avec U en volts et I en ampères.',
-      'Exemple : R = 100 Ω et I = 20 mA = 0,02 A donnent U = 100 × 0,02 = 2 V. Un ohmmètre ne s’utilise jamais sur un circuit alimenté.',
+      'La **résistance électrique** R, en **ohms** (Ω), mesure l’opposition au passage du courant.',
+      'Un **conducteur ohmique** vérifie la loi d’Ohm U = R × I, avec U en volts et I en ampères.',
+      'Exemple : 100 Ω et 0,02 A donnent U = 2 V.',
     ],
     ...referencesElectricite(
       'ohm-programme',
@@ -264,7 +342,6 @@ export const loiOhm: Skill = {
       'ohm-unite',
       'ohm-bipm',
       'resistance-intensite',
-      'ohmmetre',
       'loi-mailles',
       'milli',
     ),

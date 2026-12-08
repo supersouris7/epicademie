@@ -3,17 +3,21 @@ import { fmt, r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesElectricite } from './donnees-electricite.ts';
+import { referencesElectricite, sensElectricite } from './donnees-electricite.ts';
 
 // ——— L'intensité du courant (4e) ———
 
-const DIPOLES = ['la lampe', 'le moteur', 'la résistance', 'la DEL'] as const;
+const DIPOLES = ['la lampe', 'le moteur', 'la résistance', 'la sonnette'] as const;
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   const cas = rng.pick([
     {
       question: 'Avec quel appareil mesure-t-on l’intensité d’un courant électrique ?',
       bon: 'Un ampèremètre',
+      etapes: [
+        'Repère la grandeur demandée : l’intensité du courant.',
+        'Cherche l’appareil dont le nom rappelle l’unité, l’ampère.',
+      ],
       faux: [
         ['Un voltmètre', 'Le voltmètre mesure une tension.'],
         ['Un thermomètre', 'Le thermomètre mesure une température.'],
@@ -22,6 +26,10 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Quelle est l’unité de l’intensité du courant électrique ?',
       bon: 'L’ampère (A)',
+      etapes: [
+        'Repère la grandeur demandée : l’intensité du courant.',
+        'Pense au nom de l’ampèremètre, qui contient celui de l’unité.',
+      ],
       faux: [
         ['Le volt (V)', 'Le volt est l’unité de la tension.'],
         ['La seconde (s)', 'La seconde est une unité de durée.'],
@@ -30,9 +38,46 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Comment branche-t-on un ampèremètre pour mesurer l’intensité qui traverse un moteur ?',
       bon: 'En série avec le moteur',
+      etapes: [
+        'Regarde ce qu’on mesure : le courant qui traverse le moteur.',
+        'Place donc l’appareil sur le même chemin, à la suite du moteur.',
+      ],
       faux: [
         ['En dérivation aux bornes du moteur', 'En dérivation, c’est le branchement du voltmètre.'],
         ['Sans le relier au circuit', 'Le courant à mesurer doit traverser l’appareil.'],
+      ],
+    },
+    {
+      question: 'Quel est le symbole de l’ampère ?',
+      bon: 'A',
+      etapes: [
+        'Repère le mot : l’ampère est l’unité de l’intensité.',
+        'Prends la première lettre de ce mot, en majuscule.',
+      ],
+      faux: [
+        ['V', 'V est le symbole du volt.'],
+        ['Ω', 'Ω est le symbole de l’ohm.'],
+      ],
+    },
+    {
+      question: 'Que mesure un ampèremètre ?',
+      bon: 'Une intensité',
+      etapes: ['Lis le début du nom de l’appareil : « ampère ».', 'Cherche la grandeur qui s’exprime en ampères.'],
+      faux: [
+        ['Une tension', 'La tension se mesure avec un voltmètre.'],
+        ['Une résistance', 'La résistance s’exprime en ohms.'],
+      ],
+    },
+    {
+      question: 'Un court-circuit se produit. Que fait l’intensité du courant ?',
+      bon: 'Elle augmente',
+      etapes: [
+        'Rappelle-toi qu’un court-circuit fait chauffer dangereusement les fils.',
+        'Cherche comment varie le courant qui provoque cet échauffement.',
+      ],
+      faux: [
+        ['Elle diminue', 'Les fils chauffent parce que le courant devient plus fort.'],
+        ['Elle devient nulle', 'Le courant passe toujours, et il devient même très fort.'],
       ],
     },
   ] as const);
@@ -46,7 +91,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Pense au nom de la grandeur, de son unité et de son appareil de mesure.',
-    steps: ['L’intensité se mesure en ampères avec un ampèremètre branché en série.', `Réponse : **${cas.bon}**.`],
+    steps: [...cas.etapes, `Retiens la réponse : **${cas.bon}**.`],
     targetSeconds: 25,
   };
 };
@@ -63,8 +108,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer: association(rng, trois),
     hint: 'Un appareil mesure le courant qui le traverse, l’autre compare deux points.',
     steps: [
-      'L’ampèremètre se place sur le chemin du courant ; le voltmètre se place entre les deux bornes.',
-      `Réponse : **${trois.map(([a, b]) => `${a} → ${b.toLowerCase()}`).join(' ; ')}**.`,
+      'Repère l’unité : l’ampère sert à exprimer l’intensité.',
+      `Place l’ampèremètre à la suite de ${d}, sur le même chemin.`,
+      `Place le voltmètre entre les deux bornes de ${d}.`,
+      `Vérifie les paires : **${trois.map(([a, b]) => `${a} → ${b.toLowerCase()}`).join(' ; ')}**.`,
     ],
     targetSeconds: 50,
   };
@@ -89,8 +136,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       },
       hint: 'Le courant doit traverser l’appareil ; la borne porte le symbole de l’unité mesurée.',
       steps: [
-        'L’ampèremètre est traversé par le courant à mesurer.',
-        'Réponse : en **série**, entrée par la borne **A**.',
+        `Pense au courant : il doit traverser l’ampèremètre, comme ${d}.`,
+        'Cherche la borne qui porte le symbole de l’ampère.',
+        'Complète le protocole : en **série**, entrée par la borne **A**.',
       ],
       targetSeconds: 60,
     };
@@ -119,8 +167,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Regarde le symbole de l’unité et la place de l’appareil.',
     steps: [
-      'mA signifie milliampère, un sous-multiple de l’ampère.',
-      'La grandeur mesurée est l’**intensité** du courant.',
+      'Lis l’unité affichée : mA veut dire milliampère.',
+      'Cherche la grandeur qui s’exprime en ampères.',
+      'Retiens son nom : l’**intensité** du courant.',
     ],
     targetSeconds: 40,
   };
@@ -151,8 +200,13 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Le préfixe « milli » désigne le millième de l’unité.',
       steps: [
-        '1 A = 1 000 mA.',
-        versA ? `${ma} ÷ 1 000 = **${fmt(amperes)} A**.` : `${fmt(amperes)} × 1 000 = **${ma} mA**.`,
+        'Retiens l’égalité : 1 A = 1 000 mA.',
+        versA
+          ? 'Divise par 1 000, car l’ampère est plus grand.'
+          : 'Multiplie par 1 000, car le milliampère est plus petit.',
+        versA
+          ? `Écris le résultat : ${ma} ÷ 1 000 = **${fmt(amperes)} A**.`
+          : `Écris le résultat : ${fmt(amperes)} × 1 000 = **${ma} mA**.`,
       ],
       targetSeconds: 60,
     };
@@ -169,8 +223,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer: association(rng, paires),
     hint: 'Sépare les grandeurs, l’appareil et les deux états anormaux ou coupés du circuit.',
     steps: [
-      'Chaque élément se reconnaît à son unité, à sa place ou à son effet sur le courant.',
-      `Réponse : **${paires.map(([a, b]) => `${a} → ${b.toLowerCase()}`).join(' ; ')}**.`,
+      'Associe d’abord chaque grandeur à son unité.',
+      'Repère ensuite l’appareil, puis les deux cas de circuit : court-circuit et circuit ouvert.',
+      'Vérifie les grandeurs et l’appareil : **intensité → ampères ; tension → volts ; ampèremètre → traversé**.',
+      'Termine avec les circuits : **court-circuit → fils qui chauffent ; circuit ouvert → courant coupé**.',
     ],
     targetSeconds: 80,
   };
@@ -212,9 +268,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Écris la limite et les mesures dans la même unité avant de comparer.',
     steps: [
-      `La limite vaut ${fmt(r(limite, 1000))} A, soit ${limite} mA.`,
-      'Pour la sécurité, l’intensité dans un fil ne doit pas dépasser la valeur prévue.',
-      `Seul ${trois[coupable]} dépasse la limite : **${bon}**.`,
+      `Convertis la limite : ${fmt(r(limite, 1000))} A, c’est ${limite} mA.`,
+      'Compare chaque mesure à cette limite, pour protéger le fil.',
+      `Choisis le seul appareil au-dessus de la limite : **${bon}**.`,
     ],
     targetSeconds: 100,
   };
@@ -226,11 +282,19 @@ export const intensiteNotion: Skill = {
   id: 'p4-intensite',
   title: 'L’intensité du courant',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    sensElectricite(
+      'usage',
+      'Pour la sécurité, le courant dans un fil électrique ne doit pas dépasser une intensité fixée.',
+      'limite-fil',
+    ),
+  ],
   lesson: {
     memo: [
-      'L’**intensité du courant** se note I et s’exprime en **ampères** (A). On la mesure avec un **ampèremètre** branché **en série** : le courant entre par la borne A et sort par la borne COM.',
-      'Exemple : 250 mA = 0,25 A. Un fil ne doit pas dépasser l’intensité prévue pour la sécurité, et un **court-circuit** la fait augmenter dangereusement.',
+      'L’**intensité du courant** I se mesure en **ampères** (A), avec un **ampèremètre** branché **en série**.',
+      'Le courant entre par la borne A de l’appareil et sort par la borne COM.',
+      'Exemple : 250 mA = 0,25 A, et un **court-circuit** fait augmenter dangereusement cette intensité.',
     ],
     ...referencesElectricite(
       'intensite',
