@@ -431,7 +431,8 @@ const ratio = N(
       };
     }
     if (level === 4) {
-      const k2 = rng.int(2, 6);
+      // Entre 2 et 6, toujours différent de k : jamais deux mélanges identiques.
+      const k2 = 2 + ((k - 2 + rng.int(1, 4)) % 5);
       const same = rng.int(0, 3) === 0;
       const extra = same ? 0 : rng.pick([-1, 1]);
       const a1 = p * k;
@@ -447,7 +448,6 @@ const ratio = N(
           ['Le mélange 1', 'Le mélange 2', 'Autant dans les deux']
             .filter((x) => x !== good)
             .map((label) => ({ label, why: 'Compare les rapports, pas les quantités seules.' })),
-          true,
         ),
         hint: `Calcule pour chaque mélange la quantité ${mix.aOf} par litre ${mix.bOf}.`,
         steps: [
@@ -462,14 +462,13 @@ const ratio = N(
     const t = rng.int(1, 4);
     const given = q * s * 10;
     const [dish, i1, i2, i3] = rng.pick([
-      ['pâte à crêpes', 'la farine', 'les œufs', 'le lait'],
-      ['pâte sablée', 'la farine', 'le beurre', 'le sucre'],
-      ['salade de fruits', 'les pommes', 'les poires', 'les kiwis'],
-      ['terreau', 'la terre', 'le sable', 'le compost'],
+      ['une peinture', 'la peinture bleue', 'la peinture blanche', 'la peinture jaune'],
+      ['un sachet de perles', 'les perles rouges', 'les perles bleues', 'les perles blanches'],
+      ['un terreau', 'la terre', 'le sable', 'le compost'],
     ] as const);
     const total = (p + q + t) * s * 10;
     return {
-      prompt: `Recette (${dish}) : le ratio est ${p} : ${q} : ${t} pour ${i1}, ${i2} et ${i3}. On met ${given} g pour ${i2}. Calcule la masse totale du mélange, en grammes.`,
+      prompt: `On prépare ${dish} : le ratio est ${p} : ${q} : ${t} pour ${i1}, ${i2} et ${i3}. On met ${given} g pour ${i2}. Calcule la masse totale du mélange, en grammes.`,
       answer: num(total, 'g'),
       traps: traps(r(total), [
         [(p + q) * s * 10, 'Il manque le troisième ingrédient.'],

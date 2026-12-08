@@ -163,6 +163,10 @@ const BASES = [
   { name: 'octogonale', n: 8 },
 ] as const;
 
+/** Explication du piège « nombre lu sur la base » : une pyramide n’en a qu’une. */
+const oneBaseOnly = (pyramid: boolean, ask: 'arêtes' | 'sommets') =>
+  pyramid ? `Tu as compté seulement les ${ask} de la base.` : 'Tu as compté une seule base.';
+
 const representations = N(
   'm4-representations-solides',
   'Patrons et représentations des solides',
@@ -187,7 +191,8 @@ const representations = N(
           rng,
           good,
           rng
-            .shuffle(NETS.filter((n) => n[1] !== good))
+            // Un cube est aussi un pavé droit : ce n’est pas une réponse fausse.
+            .shuffle(NETS.filter((n) => n[1] !== good && !(good === 'un cube' && n[1] === 'un pavé droit')))
             .slice(0, 2)
             .map(([parts, label]) => ({ label, why: `Son patron comporte ces pièces : ${parts}.` })),
         ),
@@ -213,7 +218,7 @@ const representations = N(
             label: String(pyramid ? base.n + 2 : base.n + 1),
             why: pyramid ? 'Une pyramide a une seule base.' : 'Un prisme a deux bases.',
           },
-          { label: String(2 * base.n), why: 'C’est un nombre d’arêtes, pas de pièces.' },
+          { label: String(2 * base.n), why: `C’est son nombre ${pyramid ? 'd’arêtes' : 'de sommets'}, pas de pièces.` },
         ]),
         hint: 'Compte les faces autour, puis les bases.',
         steps: [
@@ -235,7 +240,7 @@ const representations = N(
         traps: traps(r(good), [
           [faces, 'C’est le nombre de faces.'],
           [ask === 'arêtes' ? vertices : edges, `Tu as compté les ${ask === 'arêtes' ? 'sommets' : 'arêtes'}.`],
-          [base.n, 'Tu as compté une seule base.'],
+          [base.n, oneBaseOnly(pyramid, ask)],
         ]),
         hint: 'Compte d’abord sur la base, puis le reste du solide.',
         steps: [
@@ -275,7 +280,8 @@ const representations = N(
       };
     }
     const c = 2 * rng.int(2, 10);
-    const h = rng.int(3, 15);
+    // Les 4 triangles ne se rejoignent que si leur hauteur dépasse la moitié du côté.
+    const h = c / 2 + rng.int(1, 10);
     const area = add(r(c * c), r(2 * c * h));
     const value = c * c + 2 * c * h;
     const object = rng.pick(['une lanterne', 'une boîte cadeau', 'une maquette de pyramide', 'un toit de nichoir']);

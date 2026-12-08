@@ -578,7 +578,8 @@ const tableurEquation = N(
       const sol = rng.int(2, 8);
       const b = rng.int(1, 9);
       const d = b + (a - c) * sol;
-      const xs = Array.from({ length: 6 }, (_, i) => sol - rng.int(1, 2) + i);
+      const first = sol - rng.int(1, 2);
+      const xs = Array.from({ length: 6 }, (_, i) => first + i);
       return {
         prompt: `Écris la solution de l’équation ${linear(a, b)} = ${linear(c, d)}, à l’aide du tableau.`,
         figure: {
