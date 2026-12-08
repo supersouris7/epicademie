@@ -1643,6 +1643,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'Un candidat le saisit avant une élection.',
   ),
   t(
+    'usurpation',
+    'usurpation',
+    ['usurper'],
+    'Le fait de se faire passer pour un autre.',
+    'Un faux site qui copie un journal commet une usurpation.',
+  ),
+  t(
+    'droits-personnalite',
+    'droits de la personnalité',
+    [],
+    'Les droits attachés à chaque personne, comme le respect de sa vie privée et de son honneur.',
+    'Publier la photo d’un voisin sans son accord peut les atteindre.',
+  ),
+  t(
     'sponsorise',
     'sponsorisé',
     ['sponsorisés', 'sponsorisée', 'sponsorisées'],
