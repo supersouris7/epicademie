@@ -116,13 +116,19 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 };
 
 const CHANGEMENTS = [
-  { texte: 'Une balle de tennis frappée par une raquette repart dans l’autre sens.', quoi: 'le sens' },
+  {
+    texte: 'Une balle de tennis frappée par une raquette repart dans l’autre sens, à la même allure.',
+    quoi: 'le sens',
+  },
   { texte: 'Un ballon immobile est mis en mouvement par un tir.', quoi: 'la valeur' },
   { texte: 'Une voiture suit un virage à vitesse de valeur constante.', quoi: 'la direction' },
   { texte: 'Un train ralentit sur une voie droite.', quoi: 'la valeur' },
   { texte: 'Un patineur tourne en rond à allure régulière.', quoi: 'la direction' },
   { texte: 'Une luge prend de plus en plus de vitesse sur une pente droite.', quoi: 'la valeur' },
-  { texte: 'Une balle roule droit vers un mur, rebondit et revient par le même chemin.', quoi: 'le sens' },
+  {
+    texte: 'Une balle roule droit vers un mur, rebondit et revient par le même chemin, à la même allure.',
+    quoi: 'le sens',
+  },
 ] as const;
 
 const niveau3 = (rng: Rng): QuestionDraft => {
