@@ -1,12 +1,12 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees-nerveux.ts';
-import { generer, saisieur } from './reproduction-kit.ts';
+import { genererGuide } from './reproduction-guide.ts';
+import { saisieur } from './reproduction-kit.ts';
 
 // ——— Substances et santé : perturbations du système nerveux, dépendance, dopage ———
 
 const DEFS = {
-  addiction:
-    'la maladie marquée par une perte de contrôle face à une substance ou à un comportement, malgré les conséquences négatives',
+  addiction: 'la maladie marquée par une perte de contrôle face à une substance ou à un comportement',
   'substance psychoactive':
     'une substance qui agit sur le cerveau et modifie les perceptions, l’humeur ou le comportement',
   nicotine: 'la substance du tabac qui entraîne la dépendance',
@@ -19,14 +19,14 @@ const DEFS = {
 type Terme = keyof typeof DEFS;
 
 const REPERES: Readonly<Record<Terme, string>> = {
-  addiction: 'Repère : la personne ne parvient plus à contrôler.',
-  'substance psychoactive': 'Repère : elle modifie le fonctionnement du cerveau.',
-  nicotine: 'Repère : elle se trouve dans le tabac.',
-  tolérance: 'Repère : l’organisme réagit moins à la même quantité.',
-  sevrage: 'Repère : il s’agit d’un arrêt.',
-  dopage: 'Repère : le contexte est une compétition.',
-  'tabagisme passif': 'Repère : la personne exposée ne fume pas elle-même.',
-  craving: 'Repère : c’est une envie pressante.',
+  addiction: 'Cherche le nom de la perte de contrôle.',
+  'substance psychoactive': 'Pense à ce qui modifie le fonctionnement du cerveau.',
+  nicotine: 'Cherche une substance présente dans le tabac.',
+  tolérance: 'Pense à un corps qui réagit moins à la même quantité.',
+  sevrage: 'Cherche le nom d’un arrêt.',
+  dopage: 'Pense au contexte d’une compétition.',
+  'tabagisme passif': 'Pense à une personne qui ne fume pas elle-même.',
+  craving: 'Cherche le nom d’une envie pressante.',
 };
 
 const INDICE = 'Demande-toi s’il s’agit d’un produit, d’un effet sur l’organisme, d’une maladie ou d’un arrêt.';
@@ -37,11 +37,21 @@ export const substancesSante: Skill = {
   id: 'v4-substances-sante',
   title: 'Substances et santé',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'L’alcool allonge le temps de réaction et diminue les réflexes et la vigilance.',
+      source: 'spf-alcool-risques',
+      citation:
+        'L’alcool augmente le temps de réaction. Il diminue les réflexes, la vigilance et la résistance à la fatigue.',
+    },
+  ],
   lesson: {
     memo: [
-      'Alcool, tabac ou cannabis sont des **substances psychoactives** : ils agissent sur le cerveau ; l’alcool, par exemple, augmente le temps de réaction.',
-      'Consommer de façon répétée peut mener à l’**addiction** : on perd le contrôle. Le **dopage** consiste à prendre un produit stimulant avant une épreuve sportive.',
+      'Alcool, tabac et cannabis sont des **substances psychoactives** : ils agissent sur le cerveau.',
+      'En répéter l’usage peut mener à l’**addiction**, quand on perd le contrôle.',
+      'Le **dopage**, c’est prendre un produit stimulant avant une épreuve sportive.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « perturbations par certaines situations ou consommations (seuils, excès, dopage, limites et effets de l’entraînement) ».`,
     sources: [
@@ -55,7 +65,7 @@ export const substancesSante: Skill = {
       'cnrtl-psychotrope',
     ],
   },
-  generate: generer<Terme>({
+  generate: genererGuide<Terme>({
     defs: DEFS,
     reperes: REPERES,
     indice: INDICE,
@@ -70,7 +80,10 @@ export const substancesSante: Skill = {
           ['regarder une seule fois un film', 'Une expérience unique ne montre pas une perte de contrôle.'],
         ],
         indice: 'Cherche la perte de contrôle.',
-        explication: ['L’addiction se caractérise par une perte progressive de contrôle.'],
+        explication: [
+          'Cherche dans chaque situation si la personne peut encore s’arrêter.',
+          'Garde celle qui continue malgré les ennuis.',
+        ],
       },
       {
         prompt: 'Une addiction peut-elle exister sans consommer de produit ?',
@@ -84,32 +97,38 @@ export const substancesSante: Skill = {
           ['oui, mais seulement chez les enfants', 'Les adultes peuvent aussi être concernés.'],
         ],
         indice: 'L’addiction peut viser un comportement.',
-        explication: ['L’Inserm cite des comportements, comme les jeux de hasard et d’argent.'],
+        explication: [
+          'Pense à un comportement répété sans rien avaler.',
+          'Retiens que la perte de contrôle suffit à parler d’addiction.',
+        ],
       },
       {
         prompt: 'Après avoir consommé de l’alcool, que devient le temps de réaction ?',
         bonne: 'il augmente : on réagit moins vite',
         fausses: [
           ['il diminue : on réagit plus vite', 'L’alcool ralentit les réactions.'],
-          ['il ne change jamais', 'Les effets commencent dès le premier verre.'],
-          ['il devient nul', 'Un temps de réaction ne disparaît pas.'],
+          ['il ne change pas', 'L’alcool augmente le temps de réaction.'],
+          ['il diminue, mais la vigilance augmente', 'C’est l’inverse : la vigilance diminue.'],
         ],
         indice: 'Un temps plus long signifie une réaction plus lente.',
-        explication: ['L’alcool augmente le temps de réaction et diminue la vigilance.'],
+        explication: [
+          'Imagine un cycliste qui doit freiner après avoir bu.',
+          'Retiens qu’un temps de réaction plus long veut dire plus lent.',
+        ],
       },
       {
         prompt: 'Quelle substance du tabac entraîne la dépendance ?',
         bonne: 'la nicotine',
         fausses: [
-          [
-            'le monoxyde de carbone',
-            'C’est un gaz toxique de la fumée, mais la dépendance vient d’une autre substance.',
-          ],
-          ['les goudrons', 'Ils sont toxiques ; la dépendance vient d’une autre substance.'],
-          ['le plomb', 'C’est un métal lourd présent dans la fumée.'],
+          ['l’éthanol', 'C’est l’alcool des boissons, pas une substance du tabac.'],
+          ['la mélatonine', 'C’est une hormone liée au sommeil, produite par le corps.'],
+          ['le dioxygène', 'C’est un gaz de l’air, utile à la respiration.'],
         ],
         indice: 'Cherche la substance qui pousse à fumer de nouveau.',
-        explication: ['La nicotine est la substance qui entraîne la dépendance.'],
+        explication: [
+          'Repère la substance du tabac qui pousse à fumer encore.',
+          'Écarte les substances qui ne viennent pas du tabac.',
+        ],
       },
       {
         prompt: 'Pour un adolescent, quelle option face à l’alcool est la plus sûre selon l’Inserm ?',
@@ -120,7 +139,10 @@ export const substancesSante: Skill = {
           ['concentrer les verres sur le week-end', 'Les consommations importantes en une occasion sont risquées.'],
         ],
         indice: 'Le cerveau des adolescents est encore en maturation.',
-        explication: ['Pendant l’adolescence, l’option la plus sûre est de ne pas consommer d’alcool.'],
+        explication: [
+          'Repère l’âge : il s’agit d’un adolescent.',
+          'Cherche l’option sans aucun risque lié à l’alcool.',
+        ],
       },
     ],
     rangements: [
@@ -133,7 +155,10 @@ export const substancesSante: Skill = {
           'la personne perd le contrôle malgré les conséquences négatives',
         ],
         indice: 'Tout commence par l’effet ressenti, la perte de contrôle vient ensuite.',
-        explication: 'La répétition modifie le circuit de la récompense, puis le contrôle se perd.',
+        guide: [
+          'Commence par l’effet sur le circuit de la récompense.',
+          'Place la répétition, puis le besoin de plus, puis la perte de contrôle.',
+        ],
       },
       {
         prompt: 'Range le trajet de l’alcool et ses effets.',
@@ -144,7 +169,7 @@ export const substancesSante: Skill = {
           'le temps de réaction augmente',
         ],
         indice: 'Le produit doit atteindre le cerveau pour agir sur les réactions.',
-        explication: 'L’éthanol passe dans le sang, atteint le cerveau et modifie les réactions.',
+        guide: ['Commence par la boisson avalée.', 'Suis l’alcool dans le sang jusqu’au cerveau, puis note l’effet.'],
       },
     ],
     trous: [
@@ -156,17 +181,23 @@ export const substancesSante: Skill = {
           [['diminue', 'augmente', 'ne change pas'], 0],
         ],
         indice: 'On réagit moins vite et on est moins attentif.',
-        explication: 'Le temps de réaction s’allonge tandis que la vigilance baisse.',
+        guide: [
+          'Imagine une personne qui doit réagir vite.',
+          'Retiens que la vigilance est la capacité à rester attentif.',
+        ],
       },
       {
         prompt: 'Complète : le tabac.',
         parts: ['La ', ' du tabac entraîne la dépendance ; il n’existe pas de seuil en dessous duquel fumer est ', '.'],
         choix: [
           [['nicotine', 'mélatonine', 'salive'], 0],
-          [['sans risque', 'interdit aux adultes', 'visible'], 0],
+          [['sans risque', 'dangereux', 'interdit'], 0],
         ],
         indice: 'Pense à la substance addictive, puis au danger.',
-        explication: 'La nicotine crée la dépendance et aucune dose de tabac n’est sans risque.',
+        guide: [
+          'Pense d’abord à la substance qui rend dépendant.',
+          'Demande-toi s’il existe une petite dose sans danger.',
+        ],
       },
       {
         prompt: 'Complète : les deux tabagismes.',
@@ -180,7 +211,7 @@ export const substancesSante: Skill = {
           [['actif', 'passif', 'sportif'], 0],
         ],
         indice: 'L’un subit, l’autre agit.',
-        explication: 'La personne exposée sans fumer subit le tabagisme passif.',
+        guide: ['Repère qui respire la fumée sans fumer.', 'Repère ensuite qui fume lui-même.'],
       },
     ],
     faciles: [
@@ -197,6 +228,8 @@ export const substancesSante: Skill = {
         ['une', 'la'],
         ['nicotine', 'dopage'],
         [
+          'substance psychotrope',
+          'une substance psychotrope',
           'psychotrope',
           'un psychotrope',
           'substances psychoactives',
@@ -234,7 +267,7 @@ export const substancesSante: Skill = {
           ['c’est vrai si l’on fume dehors', 'Le tabac reste toxique.'],
         ],
         indice: 'Existe-t-il une quantité sans danger ?',
-        explication: ['Santé publique France indique qu’aucun seuil ne rend le tabac sans risque.'],
+        explication: ['Cherche s’il existe une quantité de tabac sans danger.', 'Retiens qu’aucun seuil ne protège.'],
       },
       {
         prompt: 'Pour les adultes, l’Inserm donne un repère de consommation d’alcool. Que signifie-t-il ?',
@@ -246,7 +279,8 @@ export const substancesSante: Skill = {
         ],
         indice: 'Un repère n’est pas une garantie.',
         explication: [
-          'Le repère (par exemple 10 verres standards au plus par semaine ; un verre standard contient environ 10 g d’alcool pur) vise à limiter les risques.',
+          'Lis le mot « repère » : il sert à limiter les risques.',
+          'Retiens qu’un verre standard contient 10 g d’alcool pur.',
         ],
       },
       {
@@ -259,7 +293,8 @@ export const substancesSante: Skill = {
         ],
         indice: 'Mélanger les produits n’est pas protecteur.',
         explication: [
-          'Le risque est multiplié par 15 quand les deux sont associés, contre 8,5 après une prise excessive d’alcool.',
+          'Compare les deux chiffres de l’étude : 8,5 puis 15.',
+          'Déduis l’effet quand les deux produits sont associés.',
         ],
       },
     ],
@@ -274,15 +309,16 @@ export const substancesSante: Skill = {
         questions: [
           {
             prompt: 'Pourquoi son impression ne suffit-elle pas ?',
-            bonne: 'l’alcool allonge le temps de réaction, même quand on ne s’en rend pas compte',
+            bonne: 'l’alcool allonge le temps de réaction et diminue la vigilance',
             fausses: [
-              ['les effets de l’alcool apparaissent seulement le lendemain', 'Ils commencent dès le premier verre.'],
+              ['les effets de l’alcool apparaissent seulement le lendemain', 'L’alcool passe rapidement dans le sang.'],
               ['se sentir en forme prouve que la réaction est rapide', 'Le ressenti peut tromper.'],
               ['l’alcool n’agit que sur les muscles des jambes', 'Il agit sur le cerveau.'],
             ],
             indice: 'Distingue ce qu’on ressent et ce que le corps fait.',
             explication: [
-              'Les effets commencent dès le premier verre, parfois sans que la personne en ait conscience.',
+              'Compare ce que le conducteur ressent et ce que fait l’alcool.',
+              'Retiens que l’alcool augmente le temps de réaction.',
             ],
           },
           {
@@ -295,7 +331,10 @@ export const substancesSante: Skill = {
               ['la peau', 'Elle protège et porte des récepteurs.'],
             ],
             indice: 'C’est un centre nerveux.',
-            explication: ['L’éthanol agit sur le cerveau, qui assure la vigilance.'],
+            explication: [
+              'Cherche le centre nerveux qui reçoit l’alcool par le sang.',
+              'Choisis l’organe logé dans le crâne.',
+            ],
           },
         ],
       },
@@ -316,7 +355,7 @@ export const substancesSante: Skill = {
               ['un sevrage', 'La personne ne s’arrête pas.'],
             ],
             indice: 'Aucune substance n’est citée.',
-            explication: ['La perte de contrôle et le délaissement d’autres activités évoquent une addiction.'],
+            explication: ['Relis le récit : peut-elle encore s’arrêter ?', 'Vérifie si une substance est citée.'],
           },
           {
             prompt: 'Pourquoi une personne dépendante peut-elle avoir besoin de miser ou consommer davantage ?',
@@ -327,7 +366,10 @@ export const substancesSante: Skill = {
               ['le besoin vient toujours d’un manque d’eau', 'Aucun lien avec la soif.'],
             ],
             indice: 'Pense au circuit activé par la drogue ou le jeu.',
-            explication: ['Quand l’addiction s’installe, le système de récompense devient moins sensible.'],
+            explication: [
+              'Pense au circuit du cerveau activé par le jeu.',
+              'Retiens qu’il devient moins sensible avec le temps.',
+            ],
           },
         ],
       },

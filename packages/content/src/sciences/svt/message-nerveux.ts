@@ -1,6 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees-nerveux.ts';
-import { generer, saisieur } from './reproduction-kit.ts';
+import { genererGuide } from './reproduction-guide.ts';
+import { saisieur } from './reproduction-kit.ts';
 
 // ——— Le message nerveux : récepteurs, nerfs, centres nerveux et neurones ———
 
@@ -19,15 +20,15 @@ const DEFS = {
 type Terme = keyof typeof DEFS;
 
 const REPERES: Readonly<Record<Terme, string>> = {
-  'récepteur sensoriel': 'Repère : il est le point de départ du message.',
-  neurone: 'Repère : c’est une cellule.',
-  nerf: 'Repère : c’est un « câble » fait de nombreuses fibres.',
-  'message nerveux': 'Repère : c’est ce qui circule, pas ce qui le transporte.',
-  synapse: 'Repère : elle se situe entre deux cellules nerveuses.',
-  neurotransmetteur: 'Repère : c’est une substance chimique libérée entre deux neurones.',
-  axone: 'Repère : c’est une partie d’une cellule nerveuse.',
-  cerveau: 'Repère : il se trouve dans le crâne.',
-  'moelle épinière': 'Repère : elle descend le long du dos, à l’abri des vertèbres.',
+  'récepteur sensoriel': 'Cherche ce qui se trouve au point de départ du message.',
+  neurone: 'Cherche le nom d’une cellule, et non d’un organe.',
+  nerf: 'Imagine un câble fait de nombreuses fibres, et nomme-le.',
+  'message nerveux': 'Cherche ce qui circule, et non ce qui le transporte.',
+  synapse: 'Cherche le lieu situé entre deux cellules nerveuses.',
+  neurotransmetteur: 'Cherche la molécule libérée entre deux neurones.',
+  axone: 'Cherche une partie d’une cellule nerveuse, et non la cellule entière.',
+  cerveau: 'Pense à l’organe protégé par les os du crâne.',
+  'moelle épinière': 'Suis la colonne vertébrale, le long du dos.',
 };
 
 const INDICE = 'Demande-toi s’il s’agit d’une cellule, d’un organe, d’un signal, d’une zone ou d’une molécule.';
@@ -38,11 +39,21 @@ export const messageNerveux: Skill = {
   id: 'v4-message-nerveux',
   title: 'Le message nerveux',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Une douleur n’est ressentie que lorsque le message est arrivé jusqu’au cerveau.',
+      source: 'inserm-douleur',
+      citation:
+        'L’information chemine ainsi via la moelle épinière, puis jusqu’au cerveau : c’est alors seulement que le signal est identifié et perçu comme étant douloureux.',
+    },
+  ],
   lesson: {
     memo: [
-      'Un **récepteur sensoriel** stimulé produit un **message nerveux**, de nature électrique ; un **nerf** sensitif le conduit vers les **centres nerveux** (cerveau, moelle épinière), puis un nerf moteur porte l’ordre jusqu’au muscle.',
-      'Les **neurones** se relaient : au niveau d’une **synapse**, des molécules (neurotransmetteurs) font passer le message d’une cellule à l’autre.',
+      'Un **récepteur sensoriel** stimulé produit un **message nerveux**, de nature électrique.',
+      'Par exemple, la peau l’envoie par un **nerf**, puis un autre nerf commande le muscle.',
+      'Entre deux **neurones**, la **synapse** laisse passer le message grâce à des molécules.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Message nerveux, centres nerveux, nerfs, cellules nerveuses ».`,
     sources: [
@@ -57,12 +68,11 @@ export const messageNerveux: Skill = {
       'academie-moelle',
       'cnrtl-synapse',
       'inserm-epilepsie',
-      'inserm-sclerose-plaques',
       'inserm-sla',
       'inserm-douleur',
     ],
   },
-  generate: generer<Terme>({
+  generate: genererGuide<Terme>({
     defs: DEFS,
     reperes: REPERES,
     indice: INDICE,
@@ -77,7 +87,10 @@ export const messageNerveux: Skill = {
           ['un tendon', 'Un tendon relie un muscle à un os.'],
         ],
         indice: 'Le message vient d’un organe des sens et va vers les centres.',
-        explication: ['Les nerfs sensitifs transmettent les sensations de la périphérie vers les centres nerveux.'],
+        explication: [
+          'Repère d’où vient le message : de la peau de la main.',
+          'Cherche le nerf qui apporte les sensations aux centres nerveux.',
+        ],
       },
       {
         prompt: 'Quel nerf apporte à un muscle l’ordre de se contracter ?',
@@ -88,7 +101,7 @@ export const messageNerveux: Skill = {
           ['une veine', 'Une veine ramène le sang vers le cœur.'],
         ],
         indice: 'Cherche le nerf qui commande.',
-        explication: ['Les nerfs moteurs commandent un muscle.'],
+        explication: ['Repère où va le message : vers un muscle.', 'Cherche le nerf qui commande ce muscle.'],
       },
       {
         prompt: 'De quelle nature est le message qui parcourt un nerf ?',
@@ -96,10 +109,13 @@ export const messageNerveux: Skill = {
         fausses: [
           ['sonore', 'Le son est capté par l’oreille, mais il ne parcourt pas le nerf.'],
           ['lumineuse', 'La lumière est captée par l’œil, mais elle ne parcourt pas le nerf.'],
-          ['alimentaire', 'Les aliments suivent le tube digestif.'],
+          ['sanguine', 'Le sang transporte des substances, pas le message qui parcourt le nerf.'],
         ],
-        indice: 'Pense au signal qui parcourt aussi un circuit.',
-        explication: ['L’influx nerveux est une onde de nature électrique qui parcourt le nerf.'],
+        indice: 'Pense au nom donné à l’influx : de quelle sorte d’onde s’agit-il ?',
+        explication: [
+          'Pense au signal qui parcourt le nerf, appelé influx nerveux.',
+          'Retiens que c’est une onde, comme un courant le long du nerf.',
+        ],
       },
       {
         prompt: 'Comment le message passe-t-il d’un neurone au suivant ?',
@@ -113,7 +129,10 @@ export const messageNerveux: Skill = {
           ['le message passe par un tendon', 'Un tendon relie un muscle à un os.'],
         ],
         indice: 'Une substance chimique intervient entre les deux cellules.',
-        explication: ['Au niveau de la synapse, des neurotransmetteurs transmettent le message au second neurone.'],
+        explication: [
+          'Repère la jonction entre deux neurones : la synapse.',
+          'Cherche ce qui y est libéré pour passer le message.',
+        ],
       },
       {
         prompt: 'De quoi se compose le système nerveux central ?',
@@ -124,7 +143,10 @@ export const messageNerveux: Skill = {
           ['du cerveau et du cœur', 'Le cœur est un organe de la circulation.'],
         ],
         indice: 'Les nerfs relient cette partie au reste du corps : cherche ce qu’ils rejoignent.',
-        explication: ['Le système nerveux central comprend l’encéphale et la moelle épinière.'],
+        explication: [
+          'Cherche les centres protégés par des os : le crâne et les vertèbres.',
+          'Retiens que les nerfs relient ces centres au reste du corps.',
+        ],
       },
     ],
     rangements: [
@@ -132,13 +154,16 @@ export const messageNerveux: Skill = {
         prompt: 'On touche un objet puis on le saisit exprès. Range le trajet du message nerveux.',
         suite: [
           'un récepteur de la peau est stimulé',
-          'un nerf sensitif conduit le message vers les centres nerveux',
-          'le cerveau reçoit l’information et prépare une réponse',
-          'un nerf moteur conduit l’ordre vers un muscle de la main',
+          'un nerf sensitif conduit le message',
+          'le cerveau prépare une réponse',
+          'un nerf moteur conduit l’ordre',
           'le muscle se contracte',
         ],
         indice: 'Le message part d’un récepteur et finit dans un muscle.',
-        explication: 'Le message va du récepteur aux centres nerveux, puis des centres nerveux au muscle.',
+        guide: [
+          'Suis le message du récepteur de la peau vers le cerveau.',
+          'Termine par l’ordre qui repart vers le muscle.',
+        ],
       },
       {
         prompt: 'Range la transmission du message d’un neurone au suivant.',
@@ -149,7 +174,10 @@ export const messageNerveux: Skill = {
           'le second neurone est activé',
         ],
         indice: 'La molécule agit à la jonction, après l’arrivée du message.',
-        explication: 'Le message suit l’axone, puis la synapse permet de passer au neurone suivant.',
+        guide: [
+          'Commence par le message qui parcourt le premier neurone.',
+          'Place la libération des molécules à la synapse, avant le second neurone.',
+        ],
       },
     ],
     trous: [
@@ -165,7 +193,10 @@ export const messageNerveux: Skill = {
           [['sensitifs', 'moteurs', 'digestifs'], 1],
         ],
         indice: 'Un type apporte les sensations, l’autre commande le mouvement.',
-        explication: 'Les noms indiquent le rôle : sentir ou faire bouger.',
+        guide: [
+          'Lis la phrase et repère le point de départ du message.',
+          'Pense au rôle : sentir pour un nerf, faire bouger pour l’autre.',
+        ],
       },
       {
         prompt: 'Complète : le passage du message.',
@@ -175,7 +206,10 @@ export const messageNerveux: Skill = {
           [['synapse', 'artère', 'alvéole'], 0],
         ],
         indice: 'Pense au signal dans le nerf, puis à la jonction entre deux cellules.',
-        explication: 'Le message est électrique dans le nerf et franchit les synapses.',
+        guide: [
+          'Pense d’abord au signal qui parcourt le nerf.',
+          'Cherche ensuite le nom de la jonction entre deux neurones.',
+        ],
       },
       {
         prompt: 'Complète : l’organisation du système nerveux.',
@@ -185,11 +219,19 @@ export const messageNerveux: Skill = {
           [['nerfs', 'tendons', 'vaisseaux sanguins'], 0],
         ],
         indice: 'Un centre nerveux est protégé par les vertèbres.',
-        explication: 'La moelle épinière et l’encéphale sont reliés aux organes par les nerfs.',
+        guide: [
+          'Cherche le centre nerveux logé dans la colonne vertébrale.',
+          'Pense aux « câbles » qui relient ce centre aux organes.',
+        ],
       },
     ],
     faciles: [
-      saisie('neurone', ['le', 'un'], ['nerf', 'synapse'], ['neurones', 'les neurones']),
+      saisie(
+        'neurone',
+        ['le', 'un'],
+        ['nerf', 'synapse'],
+        ['neurones', 'les neurones', 'cellule nerveuse', 'la cellule nerveuse', 'une cellule nerveuse'],
+      ),
       saisie('nerf', ['le', 'un'], ['neurone', 'axone'], ['nerfs', 'les nerfs']),
       saisie('synapse', ['la', 'une'], ['neurone', 'axone'], ['synapses', 'les synapses']),
       saisie('cerveau', ['le'], ['moelle épinière', 'nerf'], ['encéphale', 'l’encéphale', 'encephale']),
@@ -207,9 +249,14 @@ export const messageNerveux: Skill = {
         ['neurotransmetteur', 'nerf'],
         ['récepteur', 'le récepteur', 'un récepteur', 'recepteur', 'récepteurs sensoriels', 'récepteurs'],
       ),
-      saisie('neurotransmetteur', ['le', 'un'], ['synapse', 'axone'], ['neurotransmetteurs', 'les neurotransmetteurs']),
+      saisie(
+        'neurotransmetteur',
+        ['le', 'un'],
+        ['synapse', 'axone'],
+        ['neurotransmetteurs', 'les neurotransmetteurs', 'neuromédiateur', 'le neuromédiateur', 'un neuromédiateur'],
+      ),
       saisie('axone', ['l’', 'un'], ['synapse', 'nerf'], ['axones', 'les axones']),
-      saisie('moelle épinière', ['la'], ['cerveau', 'nerf'], ['moelle', 'la moelle']),
+      saisie('moelle épinière', ['la'], ['cerveau', 'nerf'], ['moelle', 'la moelle', 'moelle spinale']),
     ],
     series: [
       [
@@ -238,7 +285,8 @@ export const messageNerveux: Skill = {
         ],
         indice: 'Distingue le lieu de la brûlure et le lieu où le message est reconnu.',
         explication: [
-          'L’information chemine par la moelle épinière jusqu’au cerveau, qui l’identifie comme douloureuse.',
+          'Suis le message : peau, nerf, moelle épinière, puis cerveau.',
+          'Retiens que la douleur est reconnue seulement à l’arrivée.',
         ],
       },
       {
@@ -250,19 +298,31 @@ export const messageNerveux: Skill = {
           ['le nerf se trouve dans le crâne, le neurone dans les muscles', 'Des nerfs parcourent tout le corps.'],
         ],
         indice: 'Compare une cellule et un câble formé de nombreux fils.',
-        explication: ['Un nerf est constitué de fibres ; le neurone est la cellule élémentaire du tissu nerveux.'],
+        explication: [
+          'Compare une seule cellule et un câble formé de nombreuses fibres.',
+          'Relie chaque description au bon mot.',
+        ],
       },
       {
         prompt:
-          'Certaines fibres nerveuses sont entourées d’une gaine, la myéline. À quoi sert-elle notamment, selon l’Inserm ?',
-        bonne: 'à accélérer la propagation du message nerveux',
+          'Le nerf sensitif d’un doigt est coupé, tout le reste fonctionne. Que se passe-t-il quand on touche ce doigt ?',
+        bonne: 'on ne sent rien : le message n’atteint plus les centres nerveux',
         fausses: [
-          ['à transporter de l’oxygène jusqu’aux muscles', 'C’est le rôle du sang.'],
-          ['à fabriquer les muscles', 'La myéline entoure des fibres nerveuses.'],
-          ['à bloquer tous les messages', 'Elle les accélère au lieu de les arrêter.'],
+          ['on ne peut plus plier le doigt', 'Plier le doigt dépend d’un nerf moteur, qui est intact.'],
+          [
+            'on sent normalement, grâce au nerf moteur',
+            'Le nerf moteur commande les muscles : il n’apporte pas les sensations.',
+          ],
+          [
+            'on sent normalement, car le sang porte le message',
+            'Le sang ne remplace pas le nerf pour conduire ce message.',
+          ],
         ],
-        indice: 'Pense à la vitesse du signal.',
-        explication: ['La myéline isole les fibres et accélère la propagation de l’influx nerveux.'],
+        indice: 'Quel est le rôle du nerf qui a été coupé ?',
+        explication: [
+          'Repère le nerf coupé : il apporte les sensations aux centres nerveux.',
+          'Déduis ce qui n’arrive plus quand ce chemin est interrompu.',
+        ],
       },
     ],
     dossiers: [
@@ -286,7 +346,10 @@ export const messageNerveux: Skill = {
               ],
             ],
             indice: 'Quelle est la nature du stimulus ?',
-            explication: ['Le stimulus est la lumière : les récepteurs de l’œil le captent.'],
+            explication: [
+              'Repère le signal de départ : une lampe qui s’allume.',
+              'Cherche l’organe des sens qui capte la lumière.',
+            ],
           },
           {
             prompt: 'Pourquoi l’appui n’est-il pas instantané ?',
@@ -298,7 +361,8 @@ export const messageNerveux: Skill = {
             ],
             indice: 'Suis tout le trajet entre l’œil et la main.',
             explication: [
-              'Le message passe par les nerfs, les centres nerveux et des synapses avant d’atteindre le muscle.',
+              'Suis le message de l’œil jusqu’au doigt.',
+              'Compte les étapes : nerfs, centres nerveux, synapses, muscle.',
             ],
           },
         ],
@@ -320,7 +384,10 @@ export const messageNerveux: Skill = {
               ['aucun message sensitif n’atteint le cerveau', 'La personne perçoit le toucher.'],
             ],
             indice: 'Ce qui fonctionne encore te dit quelle voie est intacte.',
-            explication: ['La sensation arrive, mais la commande des muscles ne passe plus.'],
+            explication: [
+              'Note ce qui marche encore : la personne sent le toucher.',
+              'Déduis que le problème est sur le chemin de l’ordre.',
+            ],
           },
           {
             prompt: 'Quel élément conduit normalement l’ordre de plier les doigts jusqu’aux muscles ?',
@@ -331,7 +398,10 @@ export const messageNerveux: Skill = {
               ['un tendon', 'Un tendon relie le muscle à l’os.'],
             ],
             indice: 'Il part des centres nerveux et va vers un muscle.',
-            explication: ['Les nerfs moteurs commandent les muscles.'],
+            explication: [
+              'Repère la direction : des centres nerveux vers les doigts.',
+              'Cherche le nerf qui commande un muscle.',
+            ],
           },
         ],
       },
