@@ -484,7 +484,7 @@ function Result({
           {result.correct ? '✓' : '✗'}
         </div>
         <h1 className="font-display text-toon text-[30px]">
-          {result.correct ? 'Bonne réponse !' : view.answer === null ? 'Trop tard…' : 'Raté…'}
+          {result.correct ? 'Bonne réponse !' : view.answer === null ? 'Trop tard…' : 'Pas cette fois…'}
         </h1>
         {result.correct ? (
           <p className="font-display text-gold text-[44px] [text-shadow:0_4px_0_#1d1238]">+{result.points}</p>

@@ -214,7 +214,7 @@ describe('Quiz TV : téléphone invité', () => {
     expect(screen.queryByRole('button', { name: /^Réponse/ })).not.toBeInTheDocument();
   });
 
-  it('résultat : « Bonne réponse ! +820 » avec sa place, ou « Raté… c’était B » sans la couleur seule', async () => {
+  it('résultat : « Bonne réponse ! +820 » avec sa place, ou « Pas cette fois… c’était B » sans la couleur seule', async () => {
     const { show } = await arrive();
     const clock = { index: 2, total: 6, remaining: 5000, duration: 6000 };
     show(
@@ -240,7 +240,7 @@ describe('Quiz TV : téléphone invité', () => {
         rank: { position: 1, of: 5 },
       }),
     );
-    expect(screen.getByRole('heading', { name: 'Raté…' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Pas cette fois…' })).toBeInTheDocument();
     expect(screen.getByText(/C’était/)).toHaveTextContent('B ◆');
   });
 
