@@ -280,7 +280,7 @@ const probaCalcul = cinqNiveaux(
           hint: 'Quelles couleurs conviennent quand le jeton n’est pas bleu ?',
           steps: [
             `Compte les jetons qui ne sont pas bleus : ${red} + ${green} = ${good}.`,
-            `Ramène sur 100 : ${good} sur ${total}, c’est ${(good * 100) / total} sur 100.`,
+            `Écris sur 100 : ${good} sur ${total}, c’est ${(good * 100) / total} sur 100.`,
             `Écris ${percent ? 'le pourcentage' : 'le nombre à virgule'} : **${fmt(res)}${unit}**.`,
           ],
           targetSeconds: 45,
