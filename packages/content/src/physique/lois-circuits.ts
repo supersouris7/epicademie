@@ -372,9 +372,9 @@ export const loisCircuits: Skill = {
   ],
   lesson: {
     memo: [
-      'En série (une seule **maille**) : même intensité partout et **loi d’additivité des tensions**, comme 9 V = 4 V + 5 V.',
+      '**En série** (une seule **maille**) : même intensité partout et **loi d’additivité des tensions**, comme 9 V = 4 V + 5 V.',
       '**En dérivation** : **unicité des tensions**, chaque dipôle reçoit la même tension.',
-      'À un **nœud**, suis la **loi d’additivité des intensités** : 300 mA = 100 mA + 200 mA.',
+      'À un **nœud**, applique la **loi d’additivité des intensités** : 300 mA = 100 mA + 200 mA.',
     ],
     ...referencesElectricite(
       'exploiter',

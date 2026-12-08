@@ -71,6 +71,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Un court-circuit se produit. Que fait l’intensité du courant ?',
       bon: 'Elle augmente',
+      indice: 'Pense à ce qui arrive aux fils pendant un court-circuit.',
       etapes: [
         'Rappelle-toi qu’un court-circuit fait chauffer dangereusement les fils.',
         'Cherche comment varie le courant qui provoque cet échauffement.',
@@ -90,7 +91,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: cas.question,
     answer,
     traps: t,
-    hint: 'Pense au nom de la grandeur, de son unité et de son appareil de mesure.',
+    hint: 'indice' in cas ? cas.indice : 'Pense au nom de la grandeur, de son unité et de son appareil de mesure.',
     steps: [...cas.etapes, `Retiens la réponse : **${cas.bon}**.`],
     targetSeconds: 25,
   };
@@ -136,7 +137,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       },
       hint: 'Le courant doit traverser l’appareil ; la borne porte le symbole de l’unité mesurée.',
       steps: [
-        `Pense au courant : il doit traverser l’ampèremètre, comme ${d}.`,
+        `Pense au courant qui passe dans ${d} : il doit aussi traverser l’ampèremètre.`,
         'Cherche la borne qui porte le symbole de l’ampère.',
         'Complète le protocole : en **série**, entrée par la borne **A**.',
       ],
@@ -225,7 +226,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     steps: [
       'Associe d’abord chaque grandeur à son unité.',
       'Repère ensuite l’appareil, puis les deux cas de circuit : court-circuit et circuit ouvert.',
-      'Vérifie les grandeurs et l’appareil : **intensité → ampères ; tension → volts ; ampèremètre → traversé**.',
+      'Vérifie les grandeurs et l’appareil : **intensité → ampères ; tension → volts ; ampèremètre → traversé par le courant**.',
       'Termine avec les circuits : **court-circuit → fils qui chauffent ; circuit ouvert → courant coupé**.',
     ],
     targetSeconds: 80,
@@ -292,9 +293,9 @@ export const intensiteNotion: Skill = {
   ],
   lesson: {
     memo: [
-      'L’**intensité du courant** I se mesure en **ampères** (A), avec un **ampèremètre** branché **en série**.',
-      'Le courant entre par la borne A de l’appareil et sort par la borne COM.',
-      'Exemple : 250 mA = 0,25 A, et un **court-circuit** fait augmenter dangereusement cette intensité.',
+      'L’**intensité du courant** I se mesure en **ampères** (A), par exemple 250 mA = 0,25 A.',
+      'Branche l’**ampèremètre** **en série** : le courant entre par la borne A et sort par COM.',
+      'Un **court-circuit** fait augmenter dangereusement cette intensité.',
     ],
     ...referencesElectricite(
       'intensite',

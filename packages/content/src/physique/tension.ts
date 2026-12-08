@@ -327,8 +327,8 @@ export const tensionNotion: Skill = {
   lesson: {
     memo: [
       'La **tension électrique** U se mesure en **volts** (V), avec un **voltmètre** branché **en dérivation**.',
-      'Un appareil fonctionne normalement avec une tension proche de sa **tension nominale**.',
-      'Au-dessus, c’est une **surtension** ; en dessous, une **sous-tension** (exemple : 6 000 mV = 6 V).',
+      'Bien au-dessus de sa **tension nominale**, un appareil est en **surtension**, bien en dessous en **sous-tension**.',
+      'Exemple : une lampe « 6 V » qui reçoit 12 000 mV, soit 12 V, est en surtension.',
     ],
     ...referencesElectricite(
       'tension',

@@ -55,6 +55,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Que traduit la résistance d’un dipôle ?',
       bon: 'Son opposition au passage du courant',
+      indice: 'Imagine un passage étroit sur le chemin du courant.',
       etapes: ['Pense au sens courant du mot « résister ».', 'Applique ce sens au courant qui traverse le dipôle.'],
       faux: [
         ['La tension fournie par la pile', 'Cette tension se mesure en volts ; elle ne décrit pas le dipôle.'],
@@ -83,7 +84,8 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: cas.question,
     answer,
     traps: t,
-    hint: 'La résistance s’oppose au passage du courant et relie la tension à l’intensité.',
+    hint:
+      'indice' in cas ? cas.indice : 'La résistance s’oppose au passage du courant et relie la tension à l’intensité.',
     steps: [...cas.etapes, `Retiens la réponse : **${cas.bon}**.`],
     targetSeconds: 30,
   };
