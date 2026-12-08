@@ -181,7 +181,7 @@ const aneantissement: NotionGuerre = {
       gap: [
         'La radicalisation de la guerre à l’Est est une des causes des ',
         ' des Juifs et des Tsiganes.',
-        ['génocides', 'genocides'],
+        ['génocides', 'genocides', 'massacres', 'exterminations'],
       ],
       indice: 'Il s’agit de la destruction voulue de groupes humains.',
       etapes: [
@@ -233,7 +233,7 @@ const aneantissement: NotionGuerre = {
       gap: [
         'La guerre contre l’URSS mêle des objectifs militaires, politiques, économiques et ',
         '.',
-        ['raciaux', 'racistes'],
+        ['raciaux', 'racistes', 'idéologiques', 'ideologiques'],
       ],
       indice: 'Pense à l’idéologie nazie qui classe les êtres humains.',
       etapes: [
@@ -568,7 +568,7 @@ const genocide: NotionGuerre = {
         { label: 'les seuls prisonniers de guerre', why: 'Ce génocide vise des populations entières.' },
       ],
       gap: ['Le régime nazi commet un génocide contre les populations juive et ', '.', ['tsigane', 'tzigane', 'rom']],
-      indice: 'Ce second peuple est aussi appelé les Roms.',
+      indice: 'Ton cours le cite toujours à côté des Juifs.',
       etapes: [
         'Rappelle-toi les deux populations citées dans ton cours.',
         'Cherche celle qui accompagne la population juive.',
@@ -723,7 +723,11 @@ const genocide: NotionGuerre = {
         { label: 'armistice, paix, reconstruction', why: 'Ces mots désignent la fin d’une guerre.' },
         { label: 'départ volontaire, retour, indemnisation', why: 'Les victimes subissent des violences imposées.' },
       ],
-      gap: ['Compter et ficher une population, c’est en faire le ', '.', ['recensement']],
+      gap: [
+        'Compter et ficher une population, c’est en faire le ',
+        '.',
+        ['recensement', 'dénombrement', 'denombrement', 'fichage'],
+      ],
       indice: 'Les actions commencent par des listes et finissent dans des camps.',
       etapes: [
         'Pense à la façon dont les nazis repèrent d’abord les personnes visées.',
@@ -937,7 +941,10 @@ const genocide: NotionGuerre = {
         {
           ...P.auschwitz,
           q: 'Quel est le nom du camp évoqué à la ligne 1 ?',
-          accepted: [...mot('Auschwitz', 'le camp d’', 'camp d’'), 'Auschwitz-Birkenau'],
+          accepted: [
+            ...mot('Auschwitz', 'le camp d’', 'camp d’', 'à '),
+            ...mot('Auschwitz-Birkenau', 'le camp d’', 'camp d’', 'à '),
+          ],
           traps: [
             { text: 'Drancy', why: 'Ce n’est pas le camp découvert ce jour-là.' },
             { text: 'Rethondes', why: 'C’est un lieu d’armistice.' },
@@ -1335,9 +1342,9 @@ const occupation: NotionGuerre = {
     {
       title: 'Une France coupée en deux',
       lines: [
-        'Texte écrit pour l’exercice : en juillet 1940, un fonctionnaire quitte Bordeaux avec les ministres.',
+        'Texte écrit pour l’exercice : fin juin 1940, un fonctionnaire quitte Bordeaux avec les ministres.',
         'Il franchit la ligne qui sépare les deux parties du pays.',
-        'Le gouvernement s’installe dans une ville connue pour ses hôtels.',
+        'Début juillet, le gouvernement s’installe dans une ville connue pour ses hôtels.',
       ],
       qs: [
         {
@@ -1689,7 +1696,7 @@ const vichy: NotionGuerre = {
       lines: [
         'Texte écrit pour l’exercice : le 17 juin, à la radio, un vieux maréchal dit d’arrêter de combattre.',
         'Le 18 juin, depuis Londres, un officier français appelle à continuer la lutte.',
-        'Quelques semaines plus tard, le maréchal obtient tous les pouvoirs.',
+        'Quelques semaines plus tard, un vote permet au maréchal de tout décider seul.',
       ],
       qs: [
         {
@@ -1706,12 +1713,18 @@ const vichy: NotionGuerre = {
         {
           ...P.pouvoirs,
           q: 'Quelle expression de deux mots désigne ce que reçoit le maréchal à la ligne 3 ?',
-          accepted: ['pleins pouvoirs', 'les pleins pouvoirs', 'des pleins pouvoirs'],
+          accepted: [
+            'pleins pouvoirs',
+            'les pleins pouvoirs',
+            'des pleins pouvoirs',
+            'tous pouvoirs',
+            'tous les pouvoirs',
+          ],
           traps: [
             { text: 'suffrage universel', why: 'C’est le droit de vote.' },
             { text: 'union sacrée', why: 'C’est un appel de 1914.' },
           ],
-          indice: 'Le second mot est dans la ligne 3.',
+          indice: 'Le premier mot veut dire « entiers, complets ».',
           etapes: ['Relis la ligne 3 : le maréchal peut tout décider.', 'Complète l’expression apprise en cours.'],
         },
       ],
@@ -1726,13 +1739,13 @@ const vichy: NotionGuerre = {
       qs: [
         {
           ...P.clandestins,
-          q: 'Quel adjectif qualifie un journal comme celui de la ligne 1 ?',
+          q: 'Quel adjectif de ton cours résume « interdit et imprimé en secret » ?',
           accepted: ['clandestin', 'clandestins', 'un journal clandestin'],
           traps: [
             { text: 'officiel', why: 'Un journal officiel est autorisé.' },
             { text: 'libre', why: 'Cet adjectif ne dit pas que le journal se fait en secret.' },
           ],
-          indice: 'Il signifie « fait en secret ».',
+          indice: 'Il commence par la lettre C.',
           etapes: ['Relis la ligne 1 : le journal est interdit.', 'Cherche l’adjectif de ton cours.'],
         },
         {
@@ -1752,7 +1765,7 @@ const vichy: NotionGuerre = {
       title: 'Un village en 1943',
       lines: [
         'Texte écrit pour l’exercice : de jeunes hommes armés se cachent dans les bois pour lutter contre l’occupant.',
-        'Des Français en uniforme, envoyés par Vichy, les recherchent.',
+        'Des volontaires d’une organisation armée, créée cette année par Vichy, les recherchent.',
         'Au café, un voisin dit qu’il vaut mieux aider les Allemands.',
       ],
       qs: [
@@ -1765,7 +1778,7 @@ const vichy: NotionGuerre = {
             { text: 'France libre', why: 'La France libre combat l’occupant.' },
           ],
           indice: 'Vichy la crée cette année-là.',
-          etapes: ['Relis la ligne 2 : ces Français servent Vichy.', 'Nomme cette organisation.'],
+          etapes: ['Relis la ligne 2 : ces volontaires servent Vichy.', 'Nomme cette organisation.'],
         },
         {
           ...P.collaboration,
