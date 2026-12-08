@@ -24,6 +24,7 @@ const toSkillState = (row: SkillStateRow): SkillState => ({
   recent: row.recent,
   maintained: row.maintained,
   best: row.bestSeries,
+  bestLevel: row.bestLevel,
 });
 
 export interface NewSession {
@@ -211,6 +212,7 @@ export function trainingRepo(db: Executor) {
         recent: [...s.recent],
         maintained: s.maintained,
         bestSeries: s.best,
+        bestLevel: s.bestLevel,
         updatedAt: new Date(),
       };
       await db

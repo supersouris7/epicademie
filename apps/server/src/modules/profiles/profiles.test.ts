@@ -234,16 +234,20 @@ describe('API profils', () => {
             .filter((k) => k.id !== 'm5-tables')
             .map((k) => ({ profileId: p.id, skillId: k.id, recent: [], bestSeries: 6 })),
         );
+      // La notion jouée est déjà engagée au niveau 3 (le Diamant se gagne à son dernier niveau).
+      await lucky.database.db
+        .insert(skillStates)
+        .values({ profileId: p.id, skillId: 'm5-tables', recent: [true], bestLevel: 3 });
       // Série complète de calcul mental (5 questions), toutes justes du premier coup.
       for (let seed = 1; seed <= 5; seed++) {
-        const q = generate('m5-tables', 1, seed);
+        const q = generate('m5-tables', 3, seed);
         const text = q.answer.kind === 'number' ? q.answer.value.n.toString() : '';
         await lucky.http.inject({
           method: 'POST',
           url: `/api/v1/sessions/${id}/answers`,
           payload: {
             skillId: 'm5-tables',
-            level: 1,
+            level: 3,
             seed,
             variant: false,
             response: { kind: 'number', text },
