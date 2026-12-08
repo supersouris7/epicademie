@@ -223,7 +223,7 @@ const comparerVolumes = cinqNiveaux(
           ),
           hint: 'Ni les couches ni les cubes par couche ne suffisent seuls.',
           steps: [
-            `Multiplie pour chaque solide : ${solides.map(([c, n], i) => `${noms[i]} = ${c * n}`).join(', ')}.`,
+            `Multiplie pour chaque solide : ${solides.map(([c, n], i) => `${noms[i]} : ${c} × ${n} = ${c * n}`).join(', ')}.`,
             `Cherche le plus ${petit ? 'petit' : 'grand'} de ces nombres : ${cible}.`,
             `Réponds : **${good}**.`,
           ],

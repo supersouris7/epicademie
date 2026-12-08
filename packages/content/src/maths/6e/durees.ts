@@ -48,7 +48,7 @@ const convertirDurees = cinqNiveaux(
           prompt: `Choisis la durée égale à ${n} ${grand}.`,
           ...qcm(rng, 3, good, [
             [`${n * 100} ${petit}`, 'Les durées se comptent par 60, pas par 100.'],
-            [`${n * 30} ${petit}`, '30, c’est seulement la moitié : il en faut 60.'],
+            [`${n * 30} ${petit}`, 'Tu as compté 30 à chaque fois : il en faut 60.'],
           ]),
           hint: `Rappelle-toi combien de ${petit} contient 1 ${grand}.`,
           steps: [`Retiens que 1 ${grand} = 60 ${petit}.`, `Multiplie 60 par ${n}.`, `Écris la durée : **${good}**.`],
@@ -169,6 +169,21 @@ const convertirDurees = cinqNiveaux(
   ),
 );
 
+/** Bulle guidée : ajouter des minutes (moins d’une heure) à un horaire. */
+const ajouterMinutes = (de: number, min: number) => {
+  const avant = 60 - (de % 60);
+  return min > avant
+    ? `Ajoute les ${min} min : ${avant} min jusqu’à ${Math.floor(de / 60) + 1} h, puis ${min - avant} min.`
+    : `Ajoute les ${min} min à ${heure(de)}.`;
+};
+/** Bulle guidée : retirer des minutes (moins d’une heure) à un horaire. */
+const retirerMinutes = (de: number, min: number) => {
+  const apres = de % 60;
+  return apres > 0 && min > apres
+    ? `Retire les ${min} min : ${apres} min jusqu’à ${Math.floor(de / 60)} h, puis ${min - apres} min.`
+    : `Retire les ${min} min à ${heure(de)}.`;
+};
+
 /** Variantes acceptées pour un horaire écrit au clavier (la première est la référence). */
 const clockAnswers = (min: number) => {
   const h = Math.floor(min / 60) % 24;
@@ -205,10 +220,11 @@ const calculerHoraires = cinqNiveaux(
     'Effectuer des calculs sur des horaires et des durées',
     [
       'Un **horaire** dit quand ; une **durée** dit combien de temps.',
-      'Passe par l’heure ronde : de 9 h 50, ajoute 10 min (10 h), puis 15 min, soit 25 min en tout.',
+      'Passe par l’heure ronde : de 9 h 50 à 10 h 15, compte 10 min puis 15 min.',
     ],
     (rng, level) => {
-      const depart = (minMin: number, maxMin: number) => rng.int(7, 18) * 60 + rng.int(minMin, maxMin) * 5;
+      const depart = (minMin: number, maxMin: number, heureMin = 7) =>
+        rng.int(heureMin, 18) * 60 + rng.int(minMin, maxMin) * 5;
       const qui = rng.pick([
         'Le cours de judo',
         'La séance de lecture',
@@ -218,7 +234,7 @@ const calculerHoraires = cinqNiveaux(
       ]);
       if (level === 1) {
         const debut = depart(1, 5);
-        const dur = rng.int(1, 11 - (debut % 60) / 5) * 5;
+        const dur = rng.int(3, 11 - (debut % 60) / 5) * 5;
         const fin = debut + dur;
         const good = heure(fin);
         return {
@@ -280,15 +296,17 @@ const calculerHoraires = cinqNiveaux(
           hint: 'Ajoute d’abord les heures, puis les minutes.',
           steps: [
             `Ajoute les heures : ${heure(debut)} + ${h} h = ${heure(apres)}.`,
-            `Ajoute les ${dur % 60} min, en passant par l’heure ronde si besoin.`,
+            ajouterMinutes(apres, dur % 60),
             `Écris l’arrivée : **${heure(fin)}**.`,
           ],
           targetSeconds: 45,
         };
       }
       if (level === 4) {
-        const debut = depart(7, 11);
-        const dur = rng.int(14, 34) * 5 + 5;
+        const debut = depart(7, 11, 10);
+        let dur = rng.int(15, 35) * 5;
+        // Jamais « 2 h 00 min » : il doit rester des minutes à retirer.
+        while (dur % 60 === 0) dur = rng.int(15, 35) * 5;
         const fin = debut + dur;
         const ronde = Math.ceil(debut / 60) * 60;
         if (rng.int(0, 1) === 0) {
@@ -318,7 +336,7 @@ const calculerHoraires = cinqNiveaux(
           hint: 'Recule depuis la fin : les heures, puis les minutes.',
           steps: [
             `Recule de ${Math.floor(dur / 60)} h depuis ${heure(fin)}.`,
-            `Recule encore de ${dur % 60} min, en passant par l’heure ronde.`,
+            retirerMinutes(fin - Math.floor(dur / 60) * 60, dur % 60),
             `Écris le début : **${heure(debut)}**.`,
           ],
           targetSeconds: 60,
@@ -442,9 +460,14 @@ function dureeEnSituation(rng: Rng): QuestionDraft {
     const jours = bissextile ? 366 : 365;
     const par = rng.int(2, 9);
     const qui = rng.pick(NAMES);
-    const quoi = rng.pick(['pages d’un roman', 'minutes d’exercice', 'mots d’anglais', 'longueurs de bassin']);
+    const [verbe, quoi] = rng.pick([
+      ['lit', 'pages'],
+      ['fait', 'minutes d’exercice'],
+      ['apprend', 'mots d’anglais'],
+      ['nage', 'longueurs de bassin'],
+    ] as const);
     return {
-      prompt: `${qui} compte ${par} ${quoi} chaque jour d’une année ${bissextile ? '' : 'non '}bissextile. Calcule le total sur l’année.`,
+      prompt: `${qui} ${verbe} ${par} ${quoi} chaque jour d’une année ${bissextile ? '' : 'non '}bissextile. Calcule le total sur l’année.`,
       answer: num(par * jours),
       traps: traps(r(par * jours), [
         [par * (bissextile ? 365 : 366), 'Vérifie le nombre de jours de cette année.'],
@@ -464,7 +487,7 @@ function dureeEnSituation(rng: Rng): QuestionDraft {
   const total = millenaires * 1000 + siecles * 100;
   const objet = rng.pick(['Une poterie', 'Une statuette', 'Une pièce de monnaie', 'Une épée ancienne']);
   return {
-    prompt: `${objet} a ${millenaires} millénaire${millenaires > 1 ? 's' : ''} et ${siecles} siècles. Écris son âge en années.`,
+    prompt: `${objet} est vieille de ${millenaires} millénaire${millenaires > 1 ? 's' : ''} et ${siecles} siècles. Écris son âge en années.`,
     answer: num(total, 'ans'),
     traps: traps(r(total), [
       [millenaires * 100 + siecles * 10, 'Un siècle vaut 100 ans et un millénaire 1 000 ans.'],

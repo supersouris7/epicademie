@@ -182,4 +182,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm6-produit-decimaux', version: 2, lot: 'ma-6e-n01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'm6-ordre-grandeur', version: 2, lot: 'ma-6e-n01', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'm6-problemes-multiplication', version: 2, lot: 'ma-6e-n01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'm6-aire-rectangle', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-conversions-aire', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-aire-quadrillage', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-volume-cubes', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-comparer-volumes', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-convertir-durees', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-horaires', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm6-problemes-durees', version: 2, lot: 'ma-6e-n04', date: '2026-12-08', verdict: 'ok' },
 ];

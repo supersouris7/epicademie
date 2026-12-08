@@ -20,7 +20,7 @@ function rectangle(rng: Rng, max: number) {
 
 const RECTANGLES = ['une carte', 'une affiche', 'une couverture de cahier', 'un tapis de souris', 'une étiquette'];
 const SOLS = ['une chambre', 'un potager', 'une terrasse', 'un préau', 'une scène'];
-const CARRES = ['un carreau de carrelage', 'un sous-verre', 'un mouchoir', 'un autocollant', 'une dalle'];
+const CARRES = ['un carreau de carrelage', 'un sous-verre', 'un mouchoir', 'un autocollant', 'un carton'];
 
 const aireRectangle = cinqNiveaux(
   S(
@@ -193,7 +193,7 @@ const aireRectangle = cinqNiveaux(
       }
       const A = L * l + c * c;
       return {
-        prompt: `Un jardin a une pelouse rectangulaire de ${L} m sur ${l} m et un potager carré de ${c} m de côté. Calcule l’aire totale, en m^2.`,
+        prompt: `Un jardin a une pelouse rectangulaire de ${L} m sur ${l} m et un potager carré de ${c} m de côté. Calcule l’aire de la pelouse et du potager réunis, en m^2.`,
         answer: num(A, 'm^2'),
         traps: traps(r(A), [
           [L * l + 4 * c, 'L’aire du potager est côté × côté, pas son tour.'],
@@ -222,7 +222,7 @@ function conversionEnSituation(rng: Rng): QuestionDraft {
   if (kind === 'carres') {
     const surface = dec(rng.int(11, 59), 1);
     const n = mul(surface, r(100));
-    const objet = rng.pick(['un panneau', 'un mur', 'une porte', 'un plateau de jeu']);
+    const objet = rng.pick(['un panneau', 'un mur', 'un sol', 'un podium']);
     return {
       prompt: `Tu recouvres ${objet} de ${fmt(surface)} m^2 avec des carrés de papier de 1 dm de côté, sans découpe. Écris le nombre de carrés.`,
       answer: num(n),
@@ -492,7 +492,7 @@ const aireQuadrillage = cinqNiveaux(
       const A = W * H - w * d;
       const prix = rng.int(6, 15);
       const lieu = rng.pick([
-        { quoi: 'une terrasse', pose: 'la dalle' },
+        { quoi: 'une terrasse', pose: 'le carrelage' },
         { quoi: 'une scène', pose: 'le parquet' },
         { quoi: 'un préau', pose: 'le revêtement' },
         { quoi: 'une salle de jeux', pose: 'la moquette' },
@@ -517,7 +517,7 @@ const aireQuadrillage = cinqNiveaux(
         hint: 'Trouve d’abord combien de carreaux contient la figure.',
         steps: [
           `Compte le grand rectangle : ${W} × ${H} = ${W * H} carreaux.`,
-          `Enlève le creux : ${W * H} − ${w * d} = ${A} m^2.`,
+          `Enlève le creux de ${w} × ${d} carreaux : ${W * H} − ${w * d} = ${A} m^2.`,
           `Multiplie par le prix : ${A} × ${prix} = **${A * prix} €**.`,
         ],
         targetSeconds: 75,
