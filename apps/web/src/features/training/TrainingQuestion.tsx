@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { DifficultyGauge } from '../../shared/ui/game/DifficultyGauge.tsx';
 import { AnimatePresence, motion } from 'motion/react';
 import { type Question, type Response, type Skill } from '@epicademie/content';
 import type { Profile } from '@epicademie/shared';
@@ -101,7 +102,7 @@ const isExplaining = ({ answered }: TrainingScreen) => answered !== null && !ans
 const revealedPoint = (question: Question, explaining: boolean) =>
   explaining && question.answer.kind === 'point' ? question.answer : null;
 
-/** Notion, « question similaire » (variante) et niveau. */
+/** Notion, « question similaire » (variante) et jauge de difficulté (1 à 5). */
 function QuestionMeta({
   title,
   variant,
@@ -117,7 +118,9 @@ function QuestionMeta({
       {variant && (
         <span className="bg-accent rounded-full px-2 py-0.5 text-xs font-bold text-white">Question similaire</span>
       )}
-      <span className="text-muted ml-auto text-sm font-bold">Niveau {level}</span>
+      <span className="ml-auto">
+        <DifficultyGauge level={level} />
+      </span>
     </div>
   );
 }
