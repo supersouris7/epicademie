@@ -10,11 +10,12 @@ const quatriemeProportionnelle = S(
   'Quatrième proportionnelle',
   'Déterminer une quatrième proportionnelle',
   ['Si 3 kg coûtent 7,50 €, 5 kg coûtent 7,50 × 5 ÷ 3 = 12,50 € (produit en croix ou retour à l’unité).'],
-  (rng) => {
+  (rng, level) => {
     const a = rng.int(2, 9);
-    let b = rng.int(2, 15);
+    let b = rng.int(2, level === 1 ? 10 : 15);
     if (b === a) b++;
-    const u = r(rng.int(5, 40), rng.pick([1, 2, 4, 5, 10]));
+    // Niveau 1 : prix du kilo entier et petit ; niveau 2 : jusqu'à 30 €, avec décimales ; niveau 3 : jusqu'à 40 €.
+    const u = level === 1 ? r(rng.int(2, 12)) : r(rng.int(5, level === 2 ? 30 : 40), rng.pick([1, 2, 4, 5, 10]));
     const ya = mul(u, r(a));
     const yb = mul(u, r(b));
     return {
@@ -80,10 +81,10 @@ const partage = S(
   'Partage proportionnel, ratio',
   'Résoudre des problèmes de partage proportionnel',
   ['Partager 60 € dans le ratio 1 : 2 → 3 parts égales de 20 € ; l’un reçoit 1 part (20 €), l’autre 2 parts (40 €).'],
-  (rng) => {
+  (rng, level) => {
     const p = rng.int(1, 4);
     const q = rng.int(p + 1, 6);
-    const part = rng.int(3, 20);
+    const part = rng.int(3, level === 1 ? 10 : 20);
     const total = (p + q) * part;
     const [a, b] = distinct(rng, 2, () => rng.pick(NAMES));
     return {

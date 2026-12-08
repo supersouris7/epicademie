@@ -323,12 +323,11 @@ function associer(rng: Rng, t: TempsSimple): QuestionDraft {
   };
 }
 
-function ecrire(t: TempsSimple, { sujet: s, verbe: v }: Ligne, piege: boolean): QuestionDraft {
+function ecrire(t: TempsSimple, { sujet: s, verbe: v }: Ligne): QuestionDraft {
   const p = s.personne;
   const bon = conjugue(t, v, p);
-  const intro = piege ? `Attention au radical ! Écris ${AU[t]}` : `Écris ${AU[t]}`;
   return saisie(s, bon, piegesSimples(t, v, p), {
-    prompt: `${intro} le verbe « ${v} » : « ${s.texte} … ${FINS[v]}. »`,
+    prompt: `Écris ${AU[t]} le verbe « ${v} » : « ${s.texte} … ${FINS[v]}. »`,
     hint: INDICE[t],
     steps: [
       bulleSujet(s),
@@ -385,12 +384,12 @@ const draftSimple =
         const verbes = REGULIERS.filter(
           (v) => sujet.personne !== 'je' || avecSujet('je', conjugue(t, v, 'je')).startsWith('je '),
         );
-        return ecrire(t, { sujet, verbe: rng.pick(verbes) }, false);
+        return ecrire(t, { sujet, verbe: rng.pick(verbes) });
       }
       case 4: {
         // Une seule difficulté de plus qu'au niveau 3 : le verbe. Les groupes de noms attendent le niveau 5.
         const sujet = rng.pick(PRONOMS_SIMPLES);
-        return ecrire(t, { sujet, verbe: rng.pick(DIFFICILES[t]) }, true);
+        return ecrire(t, { sujet, verbe: rng.pick(DIFFICILES[t]) });
       }
       default:
         return texteSimple(rng, t);
@@ -508,10 +507,9 @@ function completerCompose(rng: Rng): QuestionDraft {
   };
 }
 
-function ecrireCompose({ sujet: s, verbe: v }: Ligne<SujetAccorde>, piege: boolean): QuestionDraft {
-  const intro = piege ? 'Attention, piège ! Écris au passé composé' : 'Écris au passé composé';
+function ecrireCompose({ sujet: s, verbe: v }: Ligne<SujetAccorde>): QuestionDraft {
   return saisie(s, passeCompose(v, s), piegesCompose(v, s), {
-    prompt: `${intro} le verbe « ${v} » : « ${s.texte} … ${FINS[v]}. »`,
+    prompt: `Écris au passé composé le verbe « ${v} » : « ${s.texte} … ${FINS[v]}. »`,
     hint: 'Choisis l’auxiliaire qui va avec le sujet, puis cherche le participe passé.',
     steps: [...etapesCompose(v, s), `Écris : **${phrasePositive(s, v)}**`],
   });
@@ -541,10 +539,10 @@ function composeDraft(rng: Rng, level: Level): QuestionDraft {
     case 2:
       return rng.pick([trouverPartie, completerCompose])(rng);
     case 3:
-      return ecrireCompose({ sujet: rng.pick(PRONOMS_SIMPLES), verbe: rng.pick(REGULIERS) }, false);
+      return ecrireCompose({ sujet: rng.pick(PRONOMS_SIMPLES), verbe: rng.pick(REGULIERS) });
     case 4: {
       const verbe = rng.pick(COMPOSE_IRREGULIERS);
-      return ecrireCompose({ sujet: sujetPour(rng, verbe, SANS_JE), verbe }, true);
+      return ecrireCompose({ sujet: sujetPour(rng, verbe, SANS_JE), verbe });
     }
     default: {
       const lignes = lignesComposees(rng);

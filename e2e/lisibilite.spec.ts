@@ -122,7 +122,7 @@ test('téléphone, « OK » sans réponse : coup de pouce, figure entière, bull
 }, info) => {
   test.skip(info.project.name !== 'smartphone', 'disposition du téléphone tenu droit');
   await newPlayer(page);
-  for (const path of ['m4-espace/m4-volumes-usuels', 'm6-symetrie/m6-symetrique-point']) {
+  for (const path of ['m4-espace/m4-volumes-usuels', 'm5-symetries/m5-symetrie-axiale']) {
     await openQuestion(page, path);
     await openAnswer(page);
     // Plus d'objet Indice à l'entraînement : ni sac, ni équipement.
@@ -144,7 +144,7 @@ test('téléphone, « OK » sans réponse : coup de pouce, figure entière, bull
 
 test('symétrie : on touche le quadrillage puis on valide', async ({ page }) => {
   await newPlayer(page);
-  await openQuestion(page, 'm6-symetrie/m6-symetrique-point');
+  await openQuestion(page, 'm5-symetries/m5-symetrie-axiale');
   const grid = page.getByRole('img', { name: /touche un nœud/ });
   await expect.poll(() => hiddenFigure(page)).toEqual([]);
   await grid.click();

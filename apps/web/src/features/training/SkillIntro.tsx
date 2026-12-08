@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { formatAnswer, getOpenChapter, getSkill, type Skill } from '@epicademie/content';
+import { formatAnswer, getOpenChapter, getSkill, maxLevelOf, type Skill } from '@epicademie/content';
 import { medal } from '@epicademie/engine';
 import type { Profile } from '@epicademie/shared';
 import { freshQuestion, rememberPrompt } from '../../shared/lib/recent.ts';
@@ -9,6 +9,7 @@ import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../shared/question/MathText.tsx';
 import { MemoContent } from '../../shared/question/Memo.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
+import { NextMedalLine } from './NextMedal.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { ScreenSkeleton } from '../../shared/ui/Skeleton.tsx';
@@ -45,6 +46,7 @@ export function SkillIntro({ profile }: { readonly profile: Profile }) {
         <MedalBadge medal={medal(state)} size={56} />
         <span className="font-bold">{masteryOf(state, profile.gender).label}</span>
       </div>
+      <NextMedalLine state={state} maxLevel={maxLevelOf(skill.id)} />
       <section aria-label="Le truc à retenir" className="cartoon bg-surface flex flex-col gap-3 p-4">
         <MemoContent skill={skill} />
       </section>

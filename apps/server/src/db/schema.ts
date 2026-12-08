@@ -329,12 +329,15 @@ export const skillStates = pgTable(
     maintained: integer('maintained').notNull().default(0),
     /** Meilleure série (voir `seriesScore` : 6 = sans aide) : fixe la médaille. */
     bestSeries: smallint('best_series').notNull().default(0),
+    /** Plus haut niveau de difficulté (1 à 5) auquel une série a été réussie ; 0 = inconnu (docs/adr/0069). */
+    bestLevel: smallint('best_level').notNull().default(0),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     primaryKey({ columns: [t.profileId, t.skillId] }),
     check('skill_states_stage_range', sql`${t.stage} between 0 and 3`),
     check('skill_states_best_range', sql`${t.bestSeries} between 0 and 6`),
+    check('skill_states_best_level_range', sql`${t.bestLevel} between 0 and 5`),
   ],
 );
 

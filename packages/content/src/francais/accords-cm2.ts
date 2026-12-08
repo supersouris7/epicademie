@@ -255,7 +255,7 @@ function attributDraft(rng: Rng, level: Level): QuestionDraft {
       const verbe = verbeAu(x.verbe.formes, x.nombre);
       const bon = forme(x.adjectif, x.genre, x.nombre);
       return {
-        prompt: `Attention, piège ! Écris « ${x.adjectif.base} » bien accordé : « ${x.texte} ${verbe} … . »`,
+        prompt: `Écris « ${x.adjectif.base} » bien accordé : « ${x.texte} ${verbe} … . »`,
         answer: { kind: 'text', accepted: [bon] },
         traps: textTraps([bon], piegesAttribut(x.adjectif, x.noyau, x.genre, x.nombre)),
         hint: 'Le nom juste avant le verbe n’est pas toujours le chef. Cherche le nom noyau.',

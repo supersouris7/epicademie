@@ -80,6 +80,13 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'm6-symetrique-point',
+  'm6-axes-symetrie',
+  'm6-proprietes-symetrie',
+  'm6-solides',
+  'm6-faces-aretes',
+  'm6-lire-diagramme',
+  'm6-filtrer-tableau',
   'm6-proba-0-1',
   'm6-proba-calcul',
   'm6-frequences',
@@ -107,6 +114,10 @@ const REPRISES = [
   'p4-transformation-chimique',
   'p4-combustions',
   'p4-conservation-masse',
+  'p4-tension',
+  'p4-intensite',
+  'p4-lois-circuits',
+  'p4-loi-ohm',
   'e5-pronoms-sujets',
   'e5-present-reguliers',
   'e5-present-er',
@@ -592,6 +603,11 @@ const REPRISES = [
   'v4-puberte',
   'v4-reproduction-humaine',
   'v4-maitrise-reproduction',
+  // lot rp-sv-4e-03
+  'v4-message-nerveux',
+  'v4-reflexe',
+  'v4-sommeil-ecrans',
+  'v4-substances-sante',
   // lot rp-ge-4e-03
   'g4-mers-oceans',
   'g4-etats-unis-mondialisation',
@@ -600,6 +616,10 @@ const REPRISES = [
   'g4-reperes-flux-migratoires',
   'g4-reperes-routes-maritimes',
   'g4-reperes-vocabulaire',
+  'g3-aires-urbaines',
+  'g3-espaces-productifs',
+  'g3-faible-densite',
+  'g3-vocabulaire-territoires',
 ];
 
 describe('détecteur : catalogue', () => {

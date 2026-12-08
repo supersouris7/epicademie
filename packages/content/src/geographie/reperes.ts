@@ -172,7 +172,7 @@ const METRO = zoneIds('france-departements');
 function numeroAuHasard(rng: Rng): QuestionDraft {
   const [d, ...autres] = rng.shuffle(TRAVAILLES.map(dep)).slice(0, 4) as [Departement, ...Departement[]];
   return {
-    prompt: `Attention aux pièges ! Quel département porte le numéro ${d.code} ?`,
+    prompt: `Quel département porte le numéro ${d.code} ?`,
     ...choice(
       rng,
       d.name,

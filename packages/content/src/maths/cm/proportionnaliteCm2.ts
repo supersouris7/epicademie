@@ -133,14 +133,14 @@ const GRANDEURS: readonly Grandeurs[] = [
     question: (n) => `Quelle est la masse de ${n} paquets ?`,
     quantite: (n) => `${n} paquets`,
     unite: 'g',
-    taux: [50, 100, 150, 200, 250],
+    taux: [20, 50, 100, 150],
   },
   {
-    phrase: (n, v) => `${n} tours de piste font ${v} m.`,
-    question: (n) => `Quelle distance font ${n} tours de piste ?`,
-    quantite: (n) => `${n} tours`,
+    phrase: (n, v) => `${n} longueurs de piscine font ${v} m.`,
+    question: (n) => `Quelle distance font ${n} longueurs de piscine ?`,
+    quantite: (n) => `${n} longueurs`,
     unite: 'm',
-    taux: [200, 250, 300, 400],
+    taux: [20, 25, 50],
   },
 ];
 

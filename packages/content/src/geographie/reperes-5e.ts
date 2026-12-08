@@ -123,7 +123,7 @@ const carteLieux =
     const fin = `Retiens la réponse : **${continent(lieu.zone)}**.`;
     if (level <= 2) {
       return {
-        prompt: `${level === 1 ? '' : 'Attention aux pièges ! '}Quel est ${cible(lieu)} ?`,
+        prompt: `Quel est ${cible(lieu)} ?`,
         figure: { kind: 'map', map: 'monde' },
         ...choice(
           rng,
