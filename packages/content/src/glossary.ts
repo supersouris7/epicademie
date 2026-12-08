@@ -881,6 +881,46 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: '2 baguettes coûtent 2 €, 4 baguettes coûtent 4 € : le prix est proportionnel au nombre.',
     family: 'operations',
   },
+  {
+    id: 'probabilite',
+    word: 'probabilité',
+    forms: ['probabilité', 'probabilités'],
+    definition: 'Un nombre de 0 à 1 qui dit la chance qu’un résultat arrive.',
+    example: 'Avec une pièce équilibrée, la probabilité d’obtenir pile est {1/2}.',
+    family: 'donnees',
+  },
+  {
+    id: 'frequence',
+    word: 'fréquence',
+    forms: ['fréquence', 'fréquences'],
+    definition: 'Le nombre de fois où un résultat est sorti, divisé par le nombre d’essais.',
+    example: 'Pile sort 12 fois sur 20 lancers : la fréquence est {12/20}.',
+    family: 'donnees',
+  },
+  {
+    id: 'equilibre',
+    word: 'équilibré',
+    forms: ['équilibré', 'équilibrée', 'équilibrés', 'équilibrées'],
+    definition: 'Un dé ou une pièce est équilibré quand chaque face a la même chance de sortir.',
+    example: 'Un dé équilibré à 6 faces : chaque face a une chance sur six.',
+    family: 'donnees',
+  },
+  {
+    id: 'echelle',
+    word: 'échelle',
+    forms: ['échelle', 'échelles'],
+    definition: 'La règle qui relie les longueurs d’un plan ou d’une carte aux longueurs réelles.',
+    example: 'À l’échelle {1/100}, 1 cm sur le plan vaut 100 cm en vrai.',
+    family: 'operations',
+  },
+  {
+    id: 'instruction',
+    word: 'instruction',
+    forms: ['instruction', 'instructions'],
+    definition: 'Un ordre précis qu’une personne ou une machine doit exécuter.',
+    example: '« Avancer de 2 cases » est une instruction.',
+    family: 'operations',
+  },
 ];
 
 export const glossaryEntry = (id: string) => GLOSSARY.find((g) => g.id === id);
