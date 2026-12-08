@@ -45,6 +45,8 @@ function divisionDemo(prompt: string, text: string): Demo | undefined {
 
 function unitsDemo(text: string, chapter: Chapter): Demo | undefined {
   if (chapter.subject !== 'maths') return undefined;
+  // Puissances : un nombre au carré ou au cube se calcule en texte (5² = 5 × 5), sans aire ni volume en dessin.
+  if (chapter.id === 'm5-puissances') return undefined;
   if (/volume|\^3|³|contenance/.test(text)) return { kind: 'unites', focus: 'volume' };
   if (/\baire|\^2|²/.test(text)) return { kind: 'unites', focus: 'aire' };
   if (text.includes('périmètre')) return { kind: 'unites', focus: 'longueur' };

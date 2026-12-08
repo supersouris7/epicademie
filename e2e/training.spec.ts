@@ -256,9 +256,11 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   await expect(page.getByRole('tab', { name: 'Calculatrice' })).toHaveCount(0);
   await expect(page.getByRole('note')).toHaveCount(0);
 
-  // Puissances : calculer un carré n'est pas l'objectif, la calculatrice est là.
+  // Puissances : le principe prime, petits nombres sans calculatrice au début (elle arrive au niveau 3).
   await page.goto('/partie/entrainement/m5-puissances/m5-puissances-expressions');
-  await expect(page.getByRole('tab', { name: 'Calculatrice' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Brouillon' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Calculatrice' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Opération' })).toHaveCount(0);
 
   // Priorités opératoires : l’onglet du brouillon, sans bulle de conseil.
   await page.goto('/partie/entrainement/m5-operations/m5-priorites');
