@@ -1025,6 +1025,56 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: '« Avancer de 2 cases » est une instruction.',
     family: 'operations',
   },
+  {
+    id: 'nombre-rationnel',
+    word: 'nombre rationnel',
+    forms: ['nombre rationnel', 'nombres rationnels'],
+    definition: 'Le quotient de deux entiers relatifs, avec un diviseur différent de zéro.',
+    example: '−3 ÷ 4 est un nombre rationnel : on l’écrit −{3/4}.',
+    family: 'fractions',
+  },
+  {
+    id: 'ratio',
+    word: 'ratio',
+    forms: ['ratio', 'ratios'],
+    definition: 'Une façon de comparer des quantités en parts : 2 : 3 veut dire 2 parts pour 3 parts.',
+    example: 'Avec 4 verres de sirop pour 6 verres d’eau, le ratio est 2 : 3.',
+    family: 'fractions',
+  },
+  {
+    id: 'reciproque',
+    word: 'réciproque',
+    forms: ['réciproque', 'réciproques'],
+    definition: 'La phrase obtenue en échangeant les deux parties de « si…, alors… ». Elle peut être fausse.',
+    example:
+      '« Si un nombre est pair, alors c’est un multiple de 2 » a pour réciproque « si c’est un multiple de 2, alors il est pair ».',
+    family: 'geometrie',
+  },
+  {
+    id: 'contraposee',
+    word: 'contraposée',
+    forms: ['contraposée', 'contraposées'],
+    definition:
+      'La phrase qui échange et nie les deux parties de « si…, alors… ». Elle est vraie quand la phrase de départ l’est.',
+    example: '« S’il pleut, le sol est mouillé » donne « si le sol n’est pas mouillé, il ne pleut pas ».',
+    family: 'geometrie',
+  },
+  {
+    id: 'patron',
+    word: 'patron',
+    forms: ['patron', 'patrons'],
+    definition: 'La surface d’un solide mise à plat, que l’on peut découper puis plier.',
+    example: 'Le patron d’un cube est formé de 6 carrés.',
+    family: 'geometrie',
+  },
+  {
+    id: 'translation',
+    word: 'translation',
+    forms: ['translation', 'translations'],
+    definition: 'Un glissement sans rotation : tous les points font le même déplacement.',
+    example: 'Si A glisse de 3 cases à droite, tous les points glissent de 3 cases à droite.',
+    family: 'geometrie',
+  },
 ];
 
 export const glossaryEntry = (id: string) => GLOSSARY.find((g) => g.id === id);

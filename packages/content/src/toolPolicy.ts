@@ -648,6 +648,12 @@ const AUCUNE: readonly string[] = [
   'p3-ondes',
   'p3-ultrasons',
   'p3-securite-signaux',
+  'm4-nombre-rationnel',
+  'm4-preuve-litterale',
+  'm4-translation-parallelogramme',
+  'm4-reciproque-contraposee',
+  'm4-ecrire-programme',
+  'm4-representer-graphique',
 ];
 
 /** Calcul accessoire : calculatrice proposée. */
@@ -826,6 +832,13 @@ const CALCULATRICE: readonly string[] = [
   'pcm2-vitesse',
   'p6-masse-volume',
   'p6-vitesse',
+  'm4-produire-formule',
+  'm4-equation-tableur',
+  'm4-representations-solides',
+  'm4-tableur-statistiques',
+  'm4-frequences-fluctuation',
+  'm4-ratio',
+  'm4-calculer-pourcentages',
 ];
 
 /** Notions de principe : calculatrice à partir d'un niveau. */
