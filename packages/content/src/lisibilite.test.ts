@@ -84,6 +84,13 @@ const REPRISES = [
   'p4-interactions',
   'p4-forces',
   'p4-mouvement-force',
+  'm6-milieu',
+  'm6-cercle',
+  'm6-mediatrice',
+  'm6-nature-angle',
+  'm6-somme-angles',
+  'm6-triangles-particuliers',
+  'm6-bissectrice',
   'p4-atomes-molecules',
   'p4-formules-chimiques',
   'p4-transformation-chimique',
@@ -570,10 +577,18 @@ const REPRISES = [
   'g4-monde-migrants',
   'g4-tourisme-espaces',
   'g4-vocabulaire-mobilites',
+  'v4-reproduction-sexuee-asexuee',
+  'v4-puberte',
+  'v4-reproduction-humaine',
+  'v4-maitrise-reproduction',
   // lot rp-ge-4e-03
   'g4-mers-oceans',
   'g4-etats-unis-mondialisation',
   'g4-afrique-ouest-mondialisation',
+  'g4-reperes-metropoles',
+  'g4-reperes-flux-migratoires',
+  'g4-reperes-routes-maritimes',
+  'g4-reperes-vocabulaire',
 ];
 
 describe('détecteur : catalogue', () => {

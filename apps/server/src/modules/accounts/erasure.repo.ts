@@ -4,12 +4,11 @@ import {
   accounts,
   attempts,
   bossRecords,
-  campusDecor,
-  campusEquipment,
-  campusNotebook,
-  campusProfile,
-  campusRuns,
-  campusUnlocks,
+  campusBuildings,
+  campusCollection,
+  campusMigration,
+  campusSites,
+  campusV3Archive,
   chapterRewards,
   classRewards,
   dailyQuests,
@@ -86,19 +85,18 @@ export function erasureRepo(db: Executor) {
           studiedChapters: await byProfile((i) =>
             db.select().from(studiedChapters).where(inArray(studiedChapters.profileId, i)),
           ),
-          campusEquipment: await byProfile((i) =>
-            db.select().from(campusEquipment).where(inArray(campusEquipment.profileId, i)),
+          campusBuildings: await byProfile((i) =>
+            db.select().from(campusBuildings).where(inArray(campusBuildings.profileId, i)),
           ),
-          campusNotebook: await byProfile((i) =>
-            db.select().from(campusNotebook).where(inArray(campusNotebook.profileId, i)),
+          campusSites: await byProfile((i) => db.select().from(campusSites).where(inArray(campusSites.profileId, i))),
+          campusCollection: await byProfile((i) =>
+            db.select().from(campusCollection).where(inArray(campusCollection.profileId, i)),
           ),
-          campusRuns: await byProfile((i) => db.select().from(campusRuns).where(inArray(campusRuns.profileId, i))),
-          campusUnlocks: await byProfile((i) =>
-            db.select().from(campusUnlocks).where(inArray(campusUnlocks.profileId, i)),
+          campusMigration: await byProfile((i) =>
+            db.select().from(campusMigration).where(inArray(campusMigration.profileId, i)),
           ),
-          campusDecor: await byProfile((i) => db.select().from(campusDecor).where(inArray(campusDecor.profileId, i))),
-          campusProfile: await byProfile((i) =>
-            db.select().from(campusProfile).where(inArray(campusProfile.profileId, i)),
+          campusV3Archive: await byProfile((i) =>
+            db.select().from(campusV3Archive).where(inArray(campusV3Archive.profileId, i)),
           ),
           evaluations: evals,
           evaluationCompetences:
