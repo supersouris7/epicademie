@@ -570,6 +570,10 @@ const REPRISES = [
   'g4-monde-migrants',
   'g4-tourisme-espaces',
   'g4-vocabulaire-mobilites',
+  'v4-reproduction-sexuee-asexuee',
+  'v4-puberte',
+  'v4-reproduction-humaine',
+  'v4-maitrise-reproduction',
   // lot rp-ge-4e-03
   'g4-mers-oceans',
   'g4-etats-unis-mondialisation',
