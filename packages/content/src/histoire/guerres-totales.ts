@@ -236,7 +236,7 @@ const guerre: NotionTotale = {
         { label: 'environ 100 000', why: 'Le bilan est bien plus lourd.' },
       ],
       gap: ['Le conflit fait plus de ', ' millions de morts et disparus.', ['9', 'neuf']],
-      indice: 'Le bilan est un peu inférieur à dix millions.',
+      indice: 'Le bilan d’un conflit mondial est immense.',
       etapes: [
         'Pense à un conflit mondial qui dure quatre ans.',
         'Compare : la France seule compte 1,4 million de morts et disparus.',
@@ -323,7 +323,7 @@ const guerre: NotionTotale = {
     },
     {
       ...P.armistice,
-      q: 'En quelle année est signé l’armistice à Rethondes ?',
+      q: 'En quelle année l’armistice met-il fin aux combats de la Grande Guerre ?',
       accepted: ['1918', 'en 1918', 'l’an 1918', 'l’année 1918'],
       traps: [
         { text: '1914', why: '1914 est le début de la guerre.' },
@@ -340,7 +340,7 @@ const guerre: NotionTotale = {
         { text: '1918', why: '1918 est la fin de la guerre.' },
         { text: '1939', why: '1939 est le début de la Seconde Guerre mondiale.' },
       ],
-      indice: 'Compte quatre ans avant l’armistice.',
+      indice: 'C’est l’été de l’appel à l’Union sacrée.',
       etapes: ['Rappelle-toi l’année de l’appel de Poincaré.', 'Écris l’année du début du conflit.'],
     },
   ],
@@ -470,8 +470,8 @@ const armeniens: NotionTotale = {
     'La France reconnaît ce génocide par une loi de 2001 ; au brevet, donne le lieu, la date et le contexte.',
   ],
   sens: {
-    type: 'usage',
-    text: 'Tu comprends pourquoi la France commémore chaque 24 avril le génocide arménien de 1915.',
+    type: 'savais-tu',
+    text: 'Depuis un décret de 2019, la France commémore ce génocide chaque année, le 24 avril.',
     source: P.commemoration.source,
     citation: P.commemoration.quote,
   },
@@ -503,7 +503,7 @@ const armeniens: NotionTotale = {
         { label: 'l’Italie', why: 'Les victimes ne vivaient pas en Italie.' },
       ],
       gap: ['Le génocide est commis dans l’Empire ', '.', ['ottoman', 'turc']],
-      indice: 'Sa capitale est Constantinople.',
+      indice: 'Ses autorités agissent à Constantinople.',
       etapes: [
         'Pense à la ville de Constantinople, au cœur de cet État.',
         'Cherche l’empire allié de l’Allemagne autour de cette ville.',
@@ -538,7 +538,11 @@ const armeniens: NotionTotale = {
         { label: 'le parti radical', why: 'Le parti radical est un parti français.' },
         { label: 'le parti communiste soviétique', why: 'Il dirige l’URSS, pas l’Empire ottoman.' },
       ],
-      gap: ['Les principaux ministres appartiennent au parti Union et ', '.', ['Progrès', 'Progres']],
+      gap: [
+        'Dans l’Empire ottoman, les principaux ministres appartiennent au parti Union et ',
+        '.',
+        ['Progrès', 'Progres'],
+      ],
       indice: 'Les ministres de ce parti sont appelés Jeunes-Turcs.',
       etapes: ['Pense au parti des Jeunes-Turcs.', 'Élimine les partis allemand, français et soviétique.'],
     },
@@ -572,7 +576,7 @@ const armeniens: NotionTotale = {
         { label: 'environ 30 000', why: 'Le bilan est bien plus lourd.' },
       ],
       gap: ['Le génocide provoque la mort de plus d’un ', ' de personnes.', ['million']],
-      indice: 'Le bilan est supérieur à mille fois mille.',
+      indice: 'Le bilan est immense, bien au-delà des milliers.',
       etapes: [
         'Compare : les 600 arrêtés ne sont que le début.',
         'Pense à la destruction d’une grande partie d’un peuple.',
@@ -604,7 +608,7 @@ const armeniens: NotionTotale = {
         { label: 'l’émigration choisie', why: 'Les familles ne choisissent pas de partir.' },
       ],
       gap: [
-        'Femmes, enfants et vieillards sont organisés en convois qui prennent la route de la ',
+        'Le départ forcé des familles arméniennes, organisé en convois, s’appelle la ',
         '.',
         ['déportation', 'deportation'],
       ],
@@ -694,7 +698,7 @@ const armeniens: NotionTotale = {
         { text: 'russe', why: 'La Russie est voisine ; le génocide a lieu ailleurs.' },
         { text: 'austro-hongrois', why: 'L’Autriche-Hongrie est alliée de cet empire.' },
       ],
-      indice: 'Sa capitale est alors Constantinople.',
+      indice: 'Ses autorités agissent à Constantinople.',
       etapes: ['Pense à l’empire dirigé par les Jeunes-Turcs.', 'Écris son nom.'],
     },
     {
@@ -791,7 +795,7 @@ const armeniens: NotionTotale = {
             },
             { text: 'russe', why: 'La Russie n’est pas alliée de l’Allemagne.' },
           ],
-          indice: 'Sa capitale est Constantinople.',
+          indice: 'Ses autorités agissent à Constantinople.',
           etapes: ['Relis les deux lignes : des victimes de 1915.', 'Nomme l’empire où elles vivaient.'],
         },
         {
@@ -979,8 +983,8 @@ const democraties: NotionTotale = {
         { label: 'les accords de Locarno', why: 'Les accords de Locarno datent des années 1920.' },
       ],
       gap: ['En juin 1936, patronat et CGT signent les accords ', '.', ['Matignon', 'de Matignon']],
-      indice: 'Ils portent le nom du lieu de la négociation.',
-      etapes: ['Pense à la négociation entre patrons et syndicat.', 'Cherche le nom de l’hôtel où elle se tient.'],
+      indice: 'Leur nom commence par la lettre M.',
+      etapes: ['Pense à la négociation entre patrons et syndicat.', 'Cherche le nom des accords de juin 1936.'],
     },
     {
       ...P.conges,
@@ -992,8 +996,8 @@ const democraties: NotionTotale = {
         { label: 'cinq semaines', why: 'La loi de 1936 accorde moins.' },
       ],
       gap: ['La loi de 1936 accorde ', ' jours de congés payés.', ['quinze', '15']],
-      indice: 'Cela fait environ deux semaines.',
-      etapes: ['Distingue les jours de vacances des heures de travail.', 'Compte à peu près deux semaines.'],
+      indice: 'C’est moins d’un mois.',
+      etapes: ['Distingue les jours de vacances des heures de travail.', 'Cherche une durée plus courte qu’un mois.'],
     },
     {
       ...P.quarante,
@@ -1005,8 +1009,8 @@ const democraties: NotionTotale = {
         { label: '35 heures', why: 'La loi de 1936 ne descend pas aussi bas.' },
       ],
       gap: ['La loi fixe à ', ' heures la durée du travail par semaine.', ['40', 'quarante']],
-      indice: 'Pense à cinq journées de huit heures.',
-      etapes: ['Distingue les heures de travail des jours de congés.', 'Calcule cinq journées de huit heures.'],
+      indice: 'La loi réduit le temps de travail.',
+      etapes: ['Distingue les heures de travail des jours de congés.', 'Cherche la durée fixée pour une semaine.'],
     },
     {
       ...P.antifascisme,
@@ -1038,8 +1042,11 @@ const democraties: NotionTotale = {
         '.',
         ['Tchécoslovaquie', 'Tchecoslovaquie'],
       ],
-      indice: 'Les accords de Munich parlent de ses frontières.',
-      etapes: ['Cherche l’exception parmi les pays de la région.', 'Pense au pays concerné par les accords de Munich.'],
+      indice: 'Son nom commence par la lettre T.',
+      etapes: [
+        'Cherche l’exception parmi les pays de la région.',
+        'Retrouve le seul pays de la région qui fait exception.',
+      ],
     },
   ],
   paires3: [
@@ -1080,7 +1087,7 @@ const democraties: NotionTotale = {
         { text: 'Poincaré', why: 'Poincaré préside la République en 1914.' },
         { text: 'Daladier', why: 'Daladier signe les accords de Munich en 1938 ; en 1936, ce n’est pas lui le chef.' },
       ],
-      indice: 'Son prénom est Léon.',
+      indice: 'Son gouvernement fait voter les congés payés.',
       etapes: ['Pense à celui qui préside le gouvernement en 1936.', 'Écris son nom.'],
     },
     {
@@ -1117,7 +1124,7 @@ const democraties: NotionTotale = {
         { text: 'Munich', why: 'Les accords de Munich datent de 1938.' },
         { text: 'Versailles', why: 'Le traité de Versailles date de 1919.' },
       ],
-      indice: 'Ils portent le nom d’un hôtel de Paris.',
+      indice: 'Leur nom commence par la lettre M.',
       etapes: ['Rappelle-toi le lieu de la négociation présidée par Blum.', 'Écris le nom des accords.'],
     },
     {
@@ -1139,7 +1146,7 @@ const democraties: NotionTotale = {
         { text: '1936', why: '1936 est l’année du Front populaire.' },
         { text: '1919', why: '1919 est l’année du traité de Versailles.' },
       ],
-      indice: 'C’est dix ans avant la Seconde Guerre mondiale.',
+      indice: 'C’est avant la victoire du Front populaire.',
       etapes: ['Compte dix ans avant 1939.', 'Écris l’année trouvée.'],
     },
   ],
@@ -1192,7 +1199,7 @@ const democraties: NotionTotale = {
       ],
       qs: [
         {
-          ...P.negociation,
+          ...P.matignon,
           q: 'Écris le nom des accords évoqués à la ligne 2.',
           accepted: [
             'Matignon',
@@ -1205,7 +1212,7 @@ const democraties: NotionTotale = {
             { text: 'Munich', why: 'Les accords de Munich, en 1938, concernent les Sudètes.' },
             { text: 'Versailles', why: 'Le traité de Versailles date de 1919.' },
           ],
-          indice: 'Ils portent le nom d’un hôtel.',
+          indice: 'Leur nom commence par la lettre M.',
           etapes: ['Relis la ligne 2 : patrons et syndicat s’entendent.', 'Nomme l’accord de juin 1936.'],
         },
         {
@@ -1234,18 +1241,18 @@ const democraties: NotionTotale = {
           q: 'Écris le nom de la ville qui donne son nom à ces accords.',
           accepted: ['Munich', 'accords de Munich', 'les accords de Munich'],
           traps: [
-            { text: 'Matignon', why: 'Les accords Matignon sont signés à Paris en 1936.' },
+            { text: 'Matignon', why: 'Les accords Matignon datent de 1936.' },
             { text: 'Versailles', why: 'Versailles est une ville française.' },
           ],
-          indice: 'Cette ville est dans le sud de l’Allemagne.',
+          indice: 'Son nom commence par la lettre M.',
           etapes: ['Relis les lignes 2 et 3 : la date et les Sudètes.', 'Nomme la ville des accords.'],
         },
         {
-          ...P.daladier,
-          q: 'Écris le nom du chef du gouvernement français qui signe ces accords.',
+          ...P.munich,
+          q: 'Écris le nom du dirigeant français qui signe ces accords.',
           accepted: ['Daladier', 'Édouard Daladier', 'Edouard Daladier'],
           traps: [
-            { text: 'Chamberlain', why: 'Chamberlain est le dirigeant britannique.' },
+            { text: 'Chamberlain', why: 'Chamberlain signe aussi, mais il n’est pas français.' },
             { text: 'Blum', why: 'En 1938, le signataire français n’est pas Blum.' },
           ],
           indice: 'Son nom commence par la lettre D.',
@@ -1316,7 +1323,7 @@ const totalitaires: NotionTotale = {
         { label: '1936', why: '1936 est l’année du Front populaire en France.' },
       ],
       gap: ['En ', ', Mussolini parvient au pouvoir en Italie.', ['1922']],
-      indice: 'C’est quatre ans après l’armistice.',
+      indice: 'C’est après la Grande Guerre et avant la crise de 1929.',
       etapes: ['Compare avec Hitler : Mussolini arrive au pouvoir avant lui.', 'Compte quatre ans après 1918.'],
     },
     {
@@ -1346,7 +1353,7 @@ const totalitaires: NotionTotale = {
       ],
       gap: ['Pendant la Grande Guerre, la révolution bolchevique éclate en ', '.', ['Russie']],
       indice: 'Ce pays devient ensuite l’URSS.',
-      etapes: ['Pense au pays dirigé plus tard par Staline.', 'Écris dans ta tête son nom avant l’URSS.'],
+      etapes: ['Pense au pays dirigé plus tard par Staline.', 'Retrouve le nom de ce pays avant l’URSS.'],
     },
     {
       ...P.staline1928,
@@ -1413,7 +1420,7 @@ const totalitaires: NotionTotale = {
         { label: 'Président du Conseil', why: 'Ce titre désigne le chef du gouvernement français.' },
       ],
       gap: ['À partir de 1934, Hitler adopte le titre de « ', ' ».', ['Führer', 'Fuhrer', 'Fuehrer']],
-      indice: 'C’est un mot allemand qui veut dire « guide ».',
+      indice: 'C’est un mot allemand, différent du titre italien.',
       etapes: ['Sépare le titre italien du titre allemand.', 'Cherche le mot allemand.'],
     },
     {
@@ -1425,7 +1432,11 @@ const totalitaires: NotionTotale = {
         { label: 'une politique de liberté religieuse', why: 'Les nazis persécutent les Juifs.' },
         { label: 'une politique de congés payés', why: 'Les congés payés sont une loi française.' },
       ],
-      gap: ['Les lois de Nuremberg font partie de la politique ', ' des nazis.', ['antisémite', 'antisemite']],
+      gap: [
+        'Les lois de Nuremberg font partie de la politique ',
+        ' des nazis.',
+        ['antisémite', 'antisemite', 'raciste', 'raciale'],
+      ],
       indice: 'Ces lois visent les Juifs.',
       etapes: ['Pense à la population que ces lois persécutent.', 'Cherche l’adjectif qui désigne la haine des Juifs.'],
     },
@@ -1482,7 +1493,15 @@ const totalitaires: NotionTotale = {
     {
       ...P.totalitaire,
       q: 'Comment qualifie-t-on un régime à parti unique qui veut contrôler toute la société ?',
-      accepted: ['totalitaire', 'un régime totalitaire', 'régime totalitaire', 'totalitarisme', 'un totalitarisme'],
+      accepted: [
+        'totalitaire',
+        'un régime totalitaire',
+        'régime totalitaire',
+        'totalitarisme',
+        'un totalitarisme',
+        'dictature totalitaire',
+        'une dictature totalitaire',
+      ],
       traps: [
         { text: 'démocratique', why: 'Une démocratie permet l’opposition et plusieurs partis.' },
         { text: 'parlementaire', why: 'Un régime parlementaire donne un rôle central au Parlement.' },
@@ -1524,7 +1543,7 @@ const totalitaires: NotionTotale = {
         { text: '1922', why: '1922 est l’arrivée de Mussolini.' },
         { text: '1939', why: '1939 est le début de la Seconde Guerre mondiale.' },
       ],
-      indice: 'C’est quatre ans après le début de la crise mondiale.',
+      indice: 'La crise mondiale a déjà commencé.',
       etapes: ['Compte quatre ans après 1929.', 'Écris l’année trouvée.'],
     },
     {
@@ -1535,7 +1554,7 @@ const totalitaires: NotionTotale = {
         { text: 'Duce', why: 'Duce désigne Mussolini.' },
         { text: 'Kaiser', why: 'Ce n’est pas le titre pris par Hitler en 1934.' },
       ],
-      indice: 'Le mot allemand signifie « guide ».',
+      indice: 'Ce n’est pas le titre du chef italien.',
       etapes: ['Distingue ce titre de celui de Mussolini.', 'Écris le mot allemand.'],
     },
     {
@@ -1620,7 +1639,17 @@ const totalitaires: NotionTotale = {
         {
           ...P.depression,
           q: 'Écris le nom de la doctrine du régime évoqué à la ligne 3.',
-          accepted: ['nazisme', 'le nazisme', 'nazi', 'régime nazi', 'le régime nazi', 'nazie'],
+          accepted: [
+            'nazisme',
+            'le nazisme',
+            'nazi',
+            'régime nazi',
+            'le régime nazi',
+            'nazie',
+            'national-socialisme',
+            'le national-socialisme',
+            'national socialisme',
+          ],
           traps: [
             { text: 'fascisme', why: 'Le fascisme désigne la doctrine de Mussolini, en Italie.' },
             { text: 'communisme', why: 'Le communisme est la doctrine du régime soviétique.' },
@@ -1634,12 +1663,12 @@ const totalitaires: NotionTotale = {
       title: 'Le carnet d’un voyageur',
       lines: [
         'Récit imaginé d’un voyageur en Italie, en 1930.',
-        'Le chef du pays se fait appeler d’un titre qui veut dire « guide ».',
+        'Le chef du pays se fait appeler le Duce.',
         'Sa doctrine est devenue un système politique.',
       ],
       qs: [
         {
-          ...P.duce,
+          ...P.mussolini,
           q: 'Écris le nom du chef dont parle la ligne 2.',
           accepted: ['Mussolini', 'Benito Mussolini'],
           traps: [
