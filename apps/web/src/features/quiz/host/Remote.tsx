@@ -306,7 +306,7 @@ function TvCodeStep({
  * partie ; « Je joue aussi » ajoute l'hôte comme joueur (même page, bascule simple télécommande / manette).
  */
 export function Remote({ label, back }: { readonly label: string; readonly back: () => void }) {
-  const host = useQuizHost();
+  const host = useQuizHost({ screen: false });
   const { view } = host;
   const [playing, setPlaying] = useState(false);
   const [tab, setTab] = useState<'remote' | 'pad'>('remote');

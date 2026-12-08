@@ -15,6 +15,8 @@ export type RealtimeServer = Server<ClientToServerEvents, ServerToClientEvents, 
 
 /** Diffusion de l'écran de commande d'une famille (hôte). */
 export const tvRoom = (familyId: string) => `tv:${familyId}`;
+/** Écrans de partie d'une famille (appareil « Utiliser cet écran ») : ils reçoivent la question. */
+export const fullRoom = (familyId: string) => `full:${familyId}`;
 /** Télés appairées à une salle : elles reçoivent la vue de l'écran, rien d'autre. */
 export const screenRoom = (code: string) => `screen:${code}`;
 

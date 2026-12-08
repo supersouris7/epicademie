@@ -164,8 +164,11 @@ de l'écran sur l'appareil lui-même ne permettait pas d'envoyer la partie sur l
   d'équipe des joueurs, « Lancer », pause, quitter (avec confirmation), rejouer, terminer. **« Je joue aussi »** ajoute
   l'hôte comme un invité de sa propre salle (même page, deuxième connexion avec le code de la salle ; pseudo proposé = nom du
   profil, modifiable, niveau choisi comme les invités) ; une bascule « Télécommande / Ma manette » garde les deux à un toucher.
-  Limite : la vue de l'écran, que reçoit aussi la télécommande, contient la référence de la question (comme l'écran hôte
-  d'avant) : un hôte qui joue pourrait la régénérer ; la télécommande ne l'affiche pas.
+  **La télécommande ne reçoit jamais la référence de la question** (compétence, niveau, graine : de quoi régénérer l'énoncé
+  et la bonne réponse) : l'hôte qui joue aussi ne peut pas tricher. Elle reçoit l'état utile (phase, numéro, niveau visé,
+  compte à rebours, joueurs ayant répondu) et la bonne réponse avec l'explication à la révélation seulement. Les écrans de
+  partie (télés appairées, ou l'appareil « Utiliser cet écran », qui s'annonce par `quiz:open { screen: true }`) reçoivent la
+  vue complète, comme avant.
 
 ### Page des invités et QR code
 

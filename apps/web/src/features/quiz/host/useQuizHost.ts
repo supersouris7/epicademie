@@ -57,7 +57,7 @@ export interface QuizHost {
  * Connexion de l'écran de la famille au Quiz TV : ouvre (ou retrouve) la salle, reçoit la vue complète à chaque
  * changement et envoie les commandes de l'hôte. L'écran ne joue pas.
  */
-export function useQuizHost(): QuizHost {
+export function useQuizHost({ screen = true }: { readonly screen?: boolean } = {}): QuizHost {
   const [state, setState] = useState<{ view: QuizHostView | null; at: number }>({ view: null, at: 0 });
   const [message, setMessage] = useState<string | null>(null);
   const [closed, setClosed] = useState<QuizClosedReason | null>(null);
@@ -70,7 +70,7 @@ export function useQuizHost(): QuizHost {
     let restored = false;
     socket.on('connect', () => {
       setMessage(null);
-      socket.emit('quiz:open');
+      socket.emit('quiz:open', { screen });
     });
     socket.on('quiz:host', (view) => {
       setState({ view, at: Date.now() });
@@ -113,7 +113,7 @@ export function useQuizHost(): QuizHost {
     reopen: () => {
       setClosed(null);
       setState({ view: null, at: 0 });
-      emit('quiz:open');
+      emit('quiz:open', { screen });
     },
   };
   return { view: state.view, receivedAt: state.at, message, closed, controls: true, screens, send };

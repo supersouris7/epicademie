@@ -356,6 +356,9 @@ export type QuizKick = z.infer<typeof QuizKickSchema>;
 /** Hôte : change un joueur d'équipe d'un clic (équipe suivante). */
 export const QuizMoveSchema = z.object({ seatId: z.uuid() });
 export type QuizMove = z.infer<typeof QuizMoveSchema>;
+/** Ouverture de la salle : un écran de partie voit la question, une télécommande ne la reçoit jamais. */
+export const QuizOpenSchema = z.object({ screen: z.boolean().optional() }).optional();
+export type QuizOpen = z.infer<typeof QuizOpenSchema>;
 export const QuizPauseSchema = z.object({ paused: z.boolean() });
 export type QuizPause = z.infer<typeof QuizPauseSchema>;
 
@@ -382,7 +385,8 @@ export type QuizAnswer = z.infer<typeof QuizAnswerSchema>;
 
 export interface QuizClientEvents {
   // Écran hôte (écran de la famille).
-  'quiz:open': () => void;
+  /** `screen` : cet appareil est l'écran de la partie (il reçoit la question) ; sinon c'est une télécommande. */
+  'quiz:open': (msg?: QuizOpen) => void;
   'quiz:configure': (msg: QuizConfigurePatch) => void;
   'quiz:kick': (msg: QuizKick) => void;
   'quiz:move': (msg: QuizMove) => void;

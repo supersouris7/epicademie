@@ -122,6 +122,13 @@ function playOf(g: Game, seat: Seat, p: PlayerState | undefined) {
   };
 }
 
+/**
+ * Vue de la télécommande de l'hôte : sans la référence de la question (compétence, niveau, graine), qui permettrait de
+ * régénérer l'énoncé et la bonne réponse. La question est sur l'écran de la partie ; la bonne réponse et l'explication
+ * ne viennent qu'avec `reveal`.
+ */
+export const remoteView = (view: QuizHostView): QuizHostView => ({ ...view, question: null });
+
 /** Vue personnelle d'un téléphone : rien sur les autres joueurs. */
 export function seatView(g: Game, room: Room, seat: Seat, now: number): QuizSeatView {
   const p = stateOf(g, seat.seatId);

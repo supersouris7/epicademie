@@ -130,6 +130,6 @@ describe('Quiz TV : le téléphone de l’hôte, télécommande', () => {
     act(() => host.fire('tv:screens', 1));
     act(() => host.fire('quiz:closed', 'host'));
     await user.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
-    expect(sent().at(-1)).toBe('quiz:open');
+    expect(sent().at(-1)).toEqual(['quiz:open', { screen: false }]);
   });
 });

@@ -183,6 +183,42 @@ describe('appairage d’une télé', () => {
     expect(await refusal(open({ display: { token } }))).toBe(REALTIME_REFUSALS.displayExpired);
   });
 
+  it('la télécommande ne reçoit jamais la référence de la question avant la révélation ; la télé et l’écran de partie, si', async () => {
+    const { tv, seen: tvSeen, code } = await waitingTv();
+    const { host, seen: remoteSeen, room } = await remote();
+    // L'appareil « Utiliser cet écran » (hôte qui n'est pas une télécommande) reçoit la question comme avant.
+    const screen = open({ tv: true }, { cookie: t.family().cookie });
+    const screenSeen = record(screen);
+    await once(screen, 'connect');
+    screen.emit('quiz:open', { screen: true });
+    host.emit('tv:pair', { code });
+    await once(tv, 'tv:paired');
+    for (const pseudo of ['Zoé', 'Léo']) {
+      const g = open({ guest: { code: room } });
+      await once(g, 'quiz:joined');
+      g.emit('quiz:setup', { pseudo, grade: '5e' });
+    }
+    await settle();
+    host.emit('quiz:configure', { subjects: ['histoire'], questions: 5 });
+    host.emit('quiz:start');
+    await settle(4500);
+    const views = (s: ReturnType<typeof record>) =>
+      s.events.filter(([e]) => e === 'quiz:host').map(([, v]) => v as QuizHostView);
+    expect(remoteSeen.host()?.phase).toBe('question');
+    for (const v of views(remoteSeen)) expect(v.question).toBeNull();
+    expect(JSON.stringify(remoteSeen.events)).not.toMatch(/skillId|"seed"/);
+    // L'état utile reste : phase, numéro, niveau visé, compte à rebours.
+    expect(remoteSeen.host()).toMatchObject({ target: '5e', clock: { index: 1, total: 5 } });
+    expect(tvSeen.host()?.question).toMatchObject({ skillId: expect.any(String) as string });
+    expect(screenSeen.host()?.question).toMatchObject({ skillId: expect.any(String) as string });
+    // À la révélation, la télécommande reçoit la bonne réponse et l'explication, toujours sans référence.
+    for (let i = 0; i < 60 && remoteSeen.host()?.phase !== 'reveal'; i++) await settle(500);
+    const revealed = remoteSeen.host();
+    expect(revealed?.phase).toBe('reveal');
+    expect(revealed?.reveal).toMatchObject({ correct: expect.any(Number) as number });
+    expect(JSON.stringify(remoteSeen.events)).not.toMatch(/skillId|"seed"/);
+  }, 60_000);
+
   it('télécommande coupée en pleine partie : la partie se met en pause', async () => {
     const { tv, seen, code } = await waitingTv();
     const { host, room } = await remote();

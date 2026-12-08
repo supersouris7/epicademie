@@ -61,7 +61,7 @@ async function table() {
   const tv = open({ tv: true }, { cookie: t.family().cookie });
   const host = record(tv);
   await once(tv, 'connect');
-  tv.emit('quiz:open');
+  tv.emit('quiz:open', { screen: true });
   const { code } = await once<QuizHostView>(tv, 'quiz:host');
   const phone = async (pseudo: string, grade: string, ip: string) => {
     const s = open({ guest: { code } }, { 'x-forwarded-for': ip });
