@@ -97,7 +97,16 @@ const independances: NotionMonde = {
       [
         'Après 1945, les empires coloniaux s’',
         ' rapidement.',
-        ['effondrent', 'écroulent', 'ecroulent', 'disloquent', 'désagrègent', 'effondrèrent'],
+        [
+          'effondrent',
+          'écroulent',
+          'ecroulent',
+          'disloquent',
+          'désagrègent',
+          'effondrèrent',
+          'affaiblissent',
+          'éteignent',
+        ],
       ],
       [
         'Pense à ce que deviennent leurs colonies.',
@@ -277,7 +286,7 @@ const independances: NotionMonde = {
       [
         'C’est l’année des accords d’Évian.',
         'Rappelle-toi la fin de la guerre d’Algérie.',
-        'Choisis la date qui suit les accords d’Évian.',
+        'Cherche la date juste après les accords d’Évian.',
       ],
     ),
     fait(
@@ -562,7 +571,7 @@ const guerreFroide: NotionMonde = {
       P.superpuissances,
       ['Quelles sont les deux superpuissances de la guerre froide ?', 'les États-Unis et l’URSS'],
       [
-        ['la France et le Royaume-Uni', 'Ces deux pays ne sont pas les deux superpuissances.'],
+        ['la France et le Royaume-Uni', 'Ces deux pays sortent affaiblis de la guerre mondiale.'],
         ['l’Allemagne et le Japon', 'Ces deux pays sont vaincus en 1945.'],
         ['la Chine et l’Inde', 'La guerre froide oppose d’abord Américains et Soviétiques.'],
       ],
@@ -663,7 +672,7 @@ const guerreFroide: NotionMonde = {
         ['l’ONU', 'L’ONU réunit des États du monde entier.'],
         ['la CEE', 'La CEE est une communauté économique créée en 1957.'],
       ],
-      ['Le 4 avril 1949 est créée l’Organisation du traité de l’Atlantique ', ' (OTAN).', ['Nord']],
+      ['Le 4 avril 1949 est créée une alliance militaire occidentale : l’', '.', ['OTAN', 'O.T.A.N.', 'O.T.A.N']],
       [
         'Son nom évoque un océan.',
         'Pense à une alliance entre l’Amérique et l’Europe de l’Ouest.',
@@ -882,7 +891,7 @@ const guerreFroide: NotionMonde = {
         ['1961', '1961 est l’année de sa construction.'],
         ['1991', '1991 est l’année de la disparition de l’URSS.'],
       ],
-      ['C’est avant la disparition de l’URSS.', 'Pars de la fin de l’URSS.', 'Recule de deux ans.'],
+      ['C’est avant la disparition de l’URSS.', 'Pars de la fin de l’URSS, en 1991.', 'Recule de deux ans.'],
     ),
     ecrit(
       P.otanAlliance,
@@ -1001,7 +1010,7 @@ const guerreFroide: NotionMonde = {
         ecrit(
           P.dissuasion,
           'Écris le nom de la stratégie évoquée à la ligne 3.',
-          [...mot('dissuasion', 'la '), 'dissuasion nucléaire', 'la dissuasion nucléaire'],
+          [...mot('dissuasion', 'la '), 'dissuasion nucléaire', 'la dissuasion nucléaire', 'dissuasion atomique'],
           [
             ['détente', 'La détente est la période de la ligne 2.'],
             ['non-alignement', 'Le non-alignement concerne les pays hors des blocs.'],
@@ -1561,7 +1570,11 @@ const apres1989: NotionMonde = {
         ['une armée débarque sur les côtes', 'Il s’agit d’attentats, pas d’un débarquement.'],
         ['le mur de Berlin est construit', 'Le mur est construit en 1961, en Allemagne.'],
       ],
-      ['Le 11 septembre 2001, des avions de ligne ', ' percutent des tours à New York.', ['détournés', 'detournes']],
+      [
+        'Le 11 septembre 2001, des avions de ligne ',
+        ' percutent des tours à New York.',
+        ['détournés', 'detournes', 'piratés', 'pirates'],
+      ],
       [
         'Les pilotes n’en ont plus le contrôle.',
         'Rappelle-toi ce qui frappe New York ce jour-là.',
@@ -1657,7 +1670,7 @@ const apres1989: NotionMonde = {
       [
         'La France en fait partie.',
         'Cherche la France et les autres grandes puissances du Conseil.',
-        'Vérifie chaque pays de la liste avant de choisir.',
+        'Compte ces pays un par un.',
       ],
     ),
     fait(
@@ -1691,7 +1704,7 @@ const apres1989: NotionMonde = {
       [
         'Les blocages entre les deux Grands disparaissent.',
         'Demande-toi si l’ONU peut agir plus ou moins.',
-        'Écris l’évolution du nombre de missions.',
+        'Trouve comment évolue le nombre de missions.',
       ],
     ),
     fait(

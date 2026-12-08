@@ -151,4 +151,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'h3-genocide-armeniens', version: 2, lot: 'rp-hi-3e-01', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'h3-democraties-fragilisees', version: 2, lot: 'rp-hi-3e-01', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'h3-regimes-totalitaires', version: 2, lot: 'rp-hi-3e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h3-decolonisation', version: 2, lot: 'rp-hi-3e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h3-guerre-froide', version: 2, lot: 'rp-hi-3e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h3-projet-europeen', version: 2, lot: 'rp-hi-3e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'h3-apres-1989', version: 2, lot: 'rp-hi-3e-03', date: '2026-12-08', verdict: 'ok' },
 ];
