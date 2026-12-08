@@ -5,7 +5,7 @@ import { renderApp } from '../../testing/renderApp.tsx';
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
 describe('Mes progrès : détail d’une matière', () => {
-  it('légende des médailles : une ligne par médaille, condition du diamant en clair', async () => {
+  it('légende des médailles : une ligne par médaille, niveau de difficulté à réussir en clair', async () => {
     renderApp('/progres/maths');
     const legend = await screen.findByRole('list', { name: 'Légende des médailles' });
     expect(
@@ -13,10 +13,10 @@ describe('Mes progrès : détail d’une matière', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual([
-      'Diamant : tout trouvé seul, du premier coup',
-      'Or : tout trouvé, presque sans aide (notion acquise)',
-      'Argent : presque tout trouvé, ou trouvé avec de l’aide',
-      'Bronze : il reste deux questions à trouver',
+      'Bronze : une série réussie au niveau 2',
+      'Argent : une série réussie au niveau 3',
+      'Or : une série réussie au niveau 4',
+      'Diamant : une série réussie au niveau 5, sans aucune aide',
     ]);
   });
 });
