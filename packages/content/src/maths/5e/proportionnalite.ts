@@ -115,7 +115,7 @@ const quatrieme: Skill = {
     }
     const people = 4;
     const target = level === 1 ? rng.pick([2, 8, 12]) : rng.pick([6, 10, 3]);
-    const q = rng.int(2, 9) * (level === 2 ? 20 : 25);
+    const q = level === 1 ? rng.int(2, 8) * 20 : rng.int(2, 9) * 25;
     const v = mul(r(q), r(target, people));
     const ingr = rng.pick(['g de farine', 'g de sucre', 'mL de lait']);
     return {
