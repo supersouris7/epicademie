@@ -52,7 +52,7 @@ export const messageNerveux: Skill = {
   lesson: {
     memo: [
       'Un **récepteur sensoriel** stimulé produit un **message nerveux**, de nature électrique.',
-      'Par exemple, la peau l’envoie par un **nerf**, puis un autre nerf commande le muscle.',
+      'Par exemple, un **nerf** informe le cerveau, puis un autre commande le muscle.',
       'Entre deux **neurones**, la **synapse** laisse passer le message grâce à des molécules.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Message nerveux, centres nerveux, nerfs, cellules nerveuses ».`,

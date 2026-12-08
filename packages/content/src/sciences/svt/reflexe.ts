@@ -48,7 +48,7 @@ export const reflexe: Skill = {
     memo: [
       'Un **réflexe** est une réponse involontaire et rapide à un **stimulus**.',
       'Par exemple, ta main quitte une plaque brûlante avant que tu aies mal.',
-      'Le message va du récepteur à la **moelle épinière**, puis repart vers le muscle.',
+      'Ici, le message va du récepteur à la **moelle épinière**, puis vers le muscle.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Message nerveux, centres nerveux, nerfs, cellules nerveuses ».`,
     sources: [PROGRAMME, 'academie-reflexe', 'academie-nerf', 'academie-moelle', 'cnrtl-stimulus', 'inserm-douleur'],

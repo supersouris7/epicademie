@@ -260,7 +260,7 @@ export const sommeilEcrans: Skill = {
         ],
         indice: 'Un outil non évalué ne permet pas de conclure.',
         explication: [
-          'Relis ce que l’Inserm sait de ces filtres.',
+          'Demande-toi si des scientifiques ont testé ces filtres.',
           'Retiens qu’ils n’ont pas été évalués scientifiquement.',
         ],
       },
@@ -297,7 +297,10 @@ export const sommeilEcrans: Skill = {
               ['10 heures', 'Cette durée ne correspond pas au carnet.'],
             ],
             indice: 'Compte de 23 h 30 à 6 h 30.',
-            explication: ['Compte de 23 h 30 à 6 h 30.', 'Compare ce résultat aux 9 à 10 heures recommandées.'],
+            explication: [
+              'Compte de 23 h 30 à minuit, puis de minuit à 6 h 30.',
+              'Ajoute les deux durées, puis compare aux 9 à 10 heures recommandées.',
+            ],
           },
           {
             prompt: 'Quel changement agit sur la cause la plus visible dans ce carnet ?',

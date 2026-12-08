@@ -50,7 +50,7 @@ export const substancesSante: Skill = {
   lesson: {
     memo: [
       'Alcool, tabac et cannabis sont des **substances psychoactives** : ils agissent sur le cerveau.',
-      'En répéter l’usage peut mener à l’**addiction**, quand on perd le contrôle.',
+      'Les consommer souvent peut mener à l’**addiction** : on perd le contrôle.',
       'Le **dopage**, c’est prendre un produit stimulant avant une épreuve sportive.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « perturbations par certaines situations ou consommations (seuils, excès, dopage, limites et effets de l’entraînement) ».`,
@@ -121,13 +121,13 @@ export const substancesSante: Skill = {
         bonne: 'la nicotine',
         fausses: [
           ['l’éthanol', 'C’est l’alcool des boissons, pas une substance du tabac.'],
-          ['la mélatonine', 'C’est une hormone liée au sommeil, produite par le corps.'],
-          ['le dioxygène', 'C’est un gaz de l’air, utile à la respiration.'],
+          ['le monoxyde de carbone', 'La dépendance vient d’une autre substance.'],
+          ['les goudrons', 'La dépendance vient d’une autre substance.'],
         ],
         indice: 'Cherche la substance qui pousse à fumer de nouveau.',
         explication: [
           'Repère la substance du tabac qui pousse à fumer encore.',
-          'Écarte les substances qui ne viennent pas du tabac.',
+          'Écarte les substances qui ne créent pas ce besoin.',
         ],
       },
       {
@@ -188,10 +188,10 @@ export const substancesSante: Skill = {
       },
       {
         prompt: 'Complète : le tabac.',
-        parts: ['La ', ' du tabac entraîne la dépendance ; il n’existe pas de seuil en dessous duquel fumer est ', '.'],
+        parts: ['La ', ' du tabac entraîne la dépendance ; fumer très peu est ', '.'],
         choix: [
           [['nicotine', 'mélatonine', 'salive'], 0],
-          [['sans risque', 'dangereux', 'interdit'], 0],
+          [['risqué', 'sans risque', 'sans effet'], 0],
         ],
         indice: 'Pense à la substance addictive, puis au danger.',
         guide: [
@@ -280,7 +280,7 @@ export const substancesSante: Skill = {
         indice: 'Un repère n’est pas une garantie.',
         explication: [
           'Lis le mot « repère » : il sert à limiter les risques.',
-          'Retiens qu’un verre standard contient 10 g d’alcool pur.',
+          'Retiens qu’aucune consommation d’alcool n’est sans risque.',
         ],
       },
       {
@@ -293,8 +293,8 @@ export const substancesSante: Skill = {
         ],
         indice: 'Mélanger les produits n’est pas protecteur.',
         explication: [
-          'Compare les deux chiffres de l’étude : 8,5 puis 15.',
-          'Déduis l’effet quand les deux produits sont associés.',
+          'Note le chiffre de l’étude : l’excès d’alcool multiplie le risque par 8,5.',
+          'Compare avec le cannabis en plus : le risque est multiplié par 15.',
         ],
       },
     ],
