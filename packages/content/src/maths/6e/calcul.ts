@@ -79,9 +79,9 @@ const addDecimaux = S(
         ]),
         hint: 'Pose l’opération en alignant les virgules.',
         steps: [
-          'Aligne les virgules et complète avec des zéros.',
+          `Dans ${fmt(a)} ${sign} ${fmt(b)}, aligne les virgules et complète avec des zéros.`,
           `${minus ? 'Soustrais' : 'Additionne'} rang par rang, en commençant à droite.`,
-          `Écris le résultat : **${fmt(good)}**.`,
+          `Écris le résultat : ${fmt(a)} ${sign} ${fmt(b)} = **${fmt(good)}**.`,
         ],
         targetSeconds: 35,
       };

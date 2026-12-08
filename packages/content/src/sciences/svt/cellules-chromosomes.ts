@@ -400,7 +400,7 @@ const observation: Modele = (rng) => {
     'Observation au microscope',
     [`Dans le noyau d’une cellule de peau, on compte ${n} chromosomes.`],
     {
-      prompt: 'Cette cellule peut-elle être celle d’un être humain ?',
+      prompt: 'La cellule de cette observation peut-elle être celle d’un être humain ?',
       bonne: humain ? oui : non,
       fausses: [
         humain

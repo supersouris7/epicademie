@@ -107,7 +107,7 @@ const carteReperes =
     ];
     if (level <= 2) {
       return {
-        prompt: `${level === 1 ? '' : 'Attention aux pièges ! '}Sur le planisphère, quelle zone faut-il choisir pour situer ${l.cible} ?`,
+        prompt: `Sur le planisphère, quelle zone faut-il choisir pour situer ${l.cible} ?`,
         figure: { kind: 'map', map: 'monde' },
         ...choice(
           rng,

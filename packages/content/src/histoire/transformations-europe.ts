@@ -113,7 +113,7 @@ const decouvertes: NotionTransformations = {
     },
     {
       ...P.henri,
-      q: 'Quelle côte est explorée sous l’impulsion du prince Henri le Navigateur ?',
+      q: 'Quelle côte Henri le Navigateur, prince portugais, fait-il explorer ?',
       a: 'la côte ouest de l’Afrique',
       wrong: [
         { label: 'la côte nord de l’Amérique', why: 'Henri meurt en 1460, avant que Colomb atteigne l’Amérique.' },

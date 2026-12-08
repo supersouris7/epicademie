@@ -433,7 +433,7 @@ const genocideArmeniens: Notion = {
       explain: 'La déportation vers ces déserts fait partie de l’extermination.',
     },
     {
-      q: 'Pendant le génocide des Arméniens, qui est organisé en convois sur la route de la déportation ?',
+      q: 'Pendant le génocide des Arméniens, qui le gouvernement jeune-turc envoie-t-il en convois sur la route de la déportation ?',
       a: 'des femmes, des enfants et des vieillards',
       wrong: [
         { label: 'les ministres du gouvernement', why: 'Le gouvernement jeune-turc n’est pas déporté.' },
@@ -718,7 +718,7 @@ const democraties: Notion = {
       explain: 'Léon Blum préside le gouvernement.',
     },
     {
-      q: 'Quels accords sont signés dans la nuit du 7 au 8 juin 1936 ?',
+      q: 'Quels accords le patronat et le syndicat CGT signent-ils dans la nuit du 7 au 8 juin 1936 ?',
       a: 'les accords Matignon',
       wrong: [
         { label: 'les accords de Munich', why: 'Les accords de Munich datent de septembre 1938.' },
