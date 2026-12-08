@@ -51,6 +51,8 @@ const G_MARITIMISATION =
 const G_TRAFIC =
   'le trafic maritime mondial est passé de 2,6 milliards de tonnes en 1970 à 11,07 milliards de tonnes en 2019';
 const G_BOITES = 'Les conteneurs sont des boîtes métalliques de dimensions normalisées';
+const G_MCLEAN =
+  "dont l'utilisation pour le groupage de marchandises a été imaginée en 1956 par un ancien camionneur américain, Malcolm McLean";
 const G_EPINE = 'La conteneurisation est devenue l’épine dorsale de la mondialisation';
 const G_PASSAGE = 'Ce sont principalement des détroits ou des canaux';
 const G_DETROIT_DICO = 'Espace de mer étroit entre deux terres, qui met en communication deux étendues marines';
@@ -108,12 +110,22 @@ const G_TERRES = 'les terres accaparées se trouveraient pour moitié en Afrique
 const mers: Notion = {
   classe: '4e',
   id: 'g4-mers-oceans',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'histoire',
+      text: 'En 1956, Malcolm McLean, un ancien camionneur, imagine de grouper les marchandises dans des conteneurs.',
+      source: CONTENEUR,
+      citation: G_MCLEAN,
+    },
+  ],
   title: 'Mers et océans : un monde maritimisé',
-  hint: 'Demande-toi ce qui circule sur la mer, ce qu’on y prélève et qui a le droit de le faire.',
+  hint: 'Demande-toi ce qui circule sur la mer et qui peut y prélever des ressources.',
   memo: [
-    'La **maritimisation** est le rôle croissant des mers et des océans dans le monde : le trafic maritime est passé de 2,6 à 11,07 milliards de tonnes entre 1970 et 2019, grâce notamment au **conteneur**.',
-    'Chaque État côtier exploite seul les ressources de sa **zone économique exclusive** (jusqu’à 370 km) ; au-delà commence la **haute mer**.',
-    'Détroits et canaux sont des **passages stratégiques**, et la pêche excessive (**surpêche**) menace des milieux fragiles.',
+    'La **maritimisation** : les mers comptent de plus en plus, comme le montre le trafic depuis 1970.',
+    'Un État côtier réserve les ressources de sa **zone économique exclusive** ; au-delà s’étend la **haute mer**.',
+    'Repère les **passages stratégiques**, comme les détroits, et la **surpêche**, qui menace les poissons.',
   ],
   faits: [
     {
@@ -135,6 +147,10 @@ const mers: Notion = {
       ],
       gap: ['La maritimisation est le rôle ', ' des mers et des océans dans l’organisation du monde.', ['croissant']],
       choix: ['croissant', 'secondaire', 'en recul'],
+      bulles: [
+        'Repère le mot « mer » caché dans « maritimisation ».',
+        'Demande-toi si la mer compte plus ou moins qu’avant dans les échanges.',
+      ],
       quote: G_MARITIMISATION,
       explain: 'Les mers relient les territoires : leur place dans les échanges et les stratégies grandit.',
       src: MARITIMISATION,
@@ -158,6 +174,10 @@ const mers: Notion = {
       ],
       gap: ['En 2019, le trafic maritime mondial atteint ', ' milliards de tonnes.', ['11,07']],
       choix: ['11,07', '2,6', '1,1'],
+      bulles: [
+        'Compare les deux années : 1970, puis 2019.',
+        'Pense aux navires, de plus en plus chargés. Cherche une forte hausse en milliards de tonnes.',
+      ],
       quote: G_TRAFIC,
       explain: 'Le trafic de 2019 est plus de quatre fois celui de 1970.',
       src: MARITIMISATION,
@@ -178,6 +198,10 @@ const mers: Notion = {
       ],
       gap: ['Les conteneurs sont des boîtes métalliques de dimensions ', '.', ['normalisées']],
       choix: ['normalisées', 'libres', 'différentes pour chaque navire'],
+      bulles: [
+        'Imagine les marchandises rangées sur un grand navire.',
+        'Pense à un objet qu’on déplace du bateau au camion, sans le vider.',
+      ],
       quote: G_BOITES,
       explain: 'La taille standard permet de passer du navire au train ou au camion sans vider la boîte.',
       src: CONTENEUR,
@@ -195,6 +219,10 @@ const mers: Notion = {
       ],
       gap: ['Les passages stratégiques sont principalement des détroits ou des ', '.', ['canaux']],
       choix: ['canaux', 'golfes', 'estuaires'],
+      bulles: [
+        'Cherche les endroits où la mer devient étroite.',
+        'Pense à un passage naturel entre deux terres, puis à un passage creusé.',
+      ],
       quote: G_PASSAGE,
       explain: 'Un passage étroit que les navires doivent emprunter est stratégique : le bloquer gêne le commerce.',
       src: PASSAGE,
@@ -218,6 +246,10 @@ const mers: Notion = {
       ],
       gap: ['Dans sa ZEE, l’État riverain a l’', ' de l’exploitation des ressources.', ['exclusivité']],
       choix: ['exclusivité', 'interdiction', 'obligation'],
+      bulles: [
+        'Lis le mot « exclusive » : il veut dire « réservée ».',
+        'Demande-toi à qui la mer proche d’une côte est réservée.',
+      ],
       quote: G_ZEE,
       explain: '« Exclusive » signifie réservée : l’État côtier décide qui pêche ou fore.',
       src: ZEE,
@@ -232,6 +264,10 @@ const mers: Notion = {
       ],
       gap: ['La ZEE s’étend jusqu’à ', ' milles marins de la ligne de base.', ['200']],
       choix: ['200', '20', '2 000'],
+      bulles: [
+        'Rappelle-toi que la ZEE s’étend très loin au large.',
+        'Compte en milles marins : un mille vaut presque deux kilomètres.',
+      ],
       quote: G_200,
       explain: 'Si une autre côte est plus proche, on partage en principe à mi-distance.',
       src: ZEE,
@@ -247,6 +283,10 @@ const mers: Notion = {
       ],
       gap: ['La plus vaste zone économique exclusive du monde est celle des ', '.', ['États-Unis']],
       choix: ['États-Unis', 'Pays-Bas', 'Émirats arabes unis'],
+      bulles: [
+        'Élimine d’abord les pays sans côte.',
+        'Pense aux territoires lointains : chacun apporte son propre espace de mer.',
+      ],
       quote: G_VASTE,
       explain:
         'Les territoires lointains donnent de grands espaces maritimes : 11,3 millions de km² pour les États-Unis.',
@@ -266,8 +306,12 @@ const mers: Notion = {
         },
         { label: 'la marée haute le long des plages', why: 'La haute mer n’est pas un moment de la marée.' },
       ],
-      gap: ['En théorie, la haute mer appartient à ', '.', ['aucun État']],
-      choix: ['aucun État', 'l’État côtier le plus proche', 'un seul grand État'],
+      gap: ['En théorie, la haute mer n’appartient à ', ' État.', ['aucun']],
+      choix: ['aucun', 'un seul', 'chaque'],
+      bulles: [
+        'Distingue la mer proche des côtes et la mer très lointaine.',
+        'Demande-toi quel droit les États gardent au-delà de leur zone réservée.',
+      ],
       quote: G_HAUTE,
       explain: 'Aucun État ne peut s’approprier la haute mer en théorie.',
       src: HAUTE_MER,
@@ -276,12 +320,16 @@ const mers: Notion = {
       q: 'En 2020, que dit-on des stocks de poissons suivis par la FAO (l’organisation de l’ONU pour l’alimentation et l’agriculture) ?',
       a: '34 % d’entre eux sont surexploités',
       wrong: [
-        { label: 'tous sont sous-exploités', why: 'Très peu le sont : environ 6 % en 2020.' },
+        { label: 'tous sont sous-exploités', why: 'C’est faux : environ un tiers des stocks sont même surexploités.' },
         { label: 'aucun n’est surexploité', why: 'Environ un tiers le sont.' },
         { label: '3 % d’entre eux sont surexploités', why: 'C’est environ dix fois trop peu.' },
       ],
       gap: ['En 2020, ', ' % des stocks de poissons suivis par la FAO sont surexploités.', ['34']],
       choix: ['34', '6', '50'],
+      bulles: [
+        'Rappelle-toi qu’un stock surexploité perd plus de poissons qu’il n’en renouvelle.',
+        'Écarte les réponses extrêmes. Cherche une part proche d’un tiers.',
+      ],
       quote: G_SURPECHE,
       explain: 'La surpêche prélève plus de poissons que le stock ne peut en renouveler.',
       src: STOCK,
@@ -302,6 +350,10 @@ const mers: Notion = {
       ],
       gap: ['Les mers et les océans sont des régulateurs ', '.', ['climatiques']],
       choix: ['climatiques', 'politiques', 'agricoles'],
+      bulles: [
+        'Pense à ce que la mer apporte, en plus des routes.',
+        'Cherche son effet sur le climat et ce qu’on y prélève.',
+      ],
       quote: P_ROLES,
       explain: 'Climat, pêche, autres ressources : plusieurs usages se rencontrent sur le même espace.',
     },
@@ -315,6 +367,10 @@ const mers: Notion = {
       ],
       gap: ['Les ', ' concentrent les populations et les activités au bord des mers.', ['littoraux']],
       choix: ['littoraux', 'sommets', 'glaciers'],
+      bulles: [
+        'Pense aux lieux où la terre touche la mer.',
+        'Cherche où s’installent les ports, les villes et les usines.',
+      ],
       quote: P_LITTORAUX,
       explain: 'Ports, villes et usines s’installent près des routes maritimes.',
     },
@@ -335,8 +391,12 @@ const mers: Notion = {
   consigne: {
     prompt: 'Remets ces espaces dans l’ordre, de la côte vers le large.',
     hint: 'Pars de la terre ferme, puis demande-toi quels droits l’État côtier garde quand on s’éloigne.',
-    why: 'Le littoral est au bord. Viennent les eaux territoriales (la bande de mer la plus proche, où l’État est souverain), puis la ZEE, située avant les eaux internationales (la haute mer).',
-    fin: 'Le plus proche de la terre est',
+    why: 'La ZEE se situe entre les eaux territoriales et les eaux internationales.',
+    fin: 'Retiens que l’espace le plus proche de la terre est',
+    bulles: [
+      'Pars de la terre, au bord de l’eau, puis avance vers le large.',
+      'Observe les droits de l’État : ils diminuent quand on s’éloigne de la côte.',
+    ],
     quote: 'située entre les eaux territoriales et les eaux internationales',
     src: ZEE,
   },
@@ -348,6 +408,10 @@ const mers: Notion = {
         { text: 'haute mer', why: 'La haute mer n’appartient à aucun État.' },
         { text: 'littoral', why: 'Le littoral est le contact entre terre et mer, pas une zone juridique au large.' },
       ],
+      bulles: [
+        'Repère l’indice : un État exploite seul les ressources.',
+        'Écris le sigle de cette zone, ou son nom complet.',
+      ],
       quote: G_ZEE,
       explain: 'La zone économique exclusive réserve les ressources à l’État riverain.',
       src: ZEE,
@@ -358,6 +422,10 @@ const mers: Notion = {
       traps: [
         { text: 'canal', why: 'Un canal est creusé par l’homme ; ici le passage est naturel.' },
         { text: 'isthme', why: 'Un isthme est une bande de terre, pas un passage maritime.' },
+      ],
+      bulles: [
+        'Repère les mots « naturel » et « étroit ».',
+        'Écarte le passage creusé par l’homme. Cherche le mot pour un passage naturel.',
       ],
       quote: G_DETROIT_DICO,
       explain: 'Un détroit relie deux étendues de mer ; certains sont des passages très fréquentés par les navires.',
@@ -372,6 +440,10 @@ const mers: Notion = {
           why: 'La littoralisation est la concentration des hommes et des activités près des côtes.',
         },
         { text: 'urbanisation', why: 'L’urbanisation est la croissance des villes.' },
+      ],
+      bulles: [
+        'Repère l’idée : les mers comptent de plus en plus.',
+        'Pars de l’adjectif « maritime » et trouve le nom du processus.',
       ],
       quote: G_MARITIMISATION,
       explain: 'La maritimisation met la mer au cœur des échanges et des stratégies.',
@@ -394,6 +466,7 @@ const mers: Notion = {
         { text: 'porte-conteneurs', why: 'Le porte-conteneurs est le navire qui transporte les boîtes.' },
         { text: 'cargaison', why: 'La cargaison est tout ce que transporte un navire, pas la boîte.' },
       ],
+      bulles: ['Imagine les boîtes empilées sur un grand navire.', 'Écris le nom de la boîte, pas celui du navire.'],
       quote: G_EPINE,
       explain: 'Le conteneur passe d’un mode de transport à l’autre sans être vidé.',
       src: CONTENEUR,
@@ -416,6 +489,10 @@ const mers: Notion = {
             { label: 'le filet de pêche', why: 'Aucune pêche n’est évoquée.' },
             { label: 'la haute mer', why: 'C’est un statut juridique de la mer.' },
           ],
+          bulles: [
+            'Relis la dernière ligne : les boîtes partent sans être ouvertes.',
+            'Cherche le nom de ces boîtes de même taille.',
+          ],
           quote: G_BOITES,
           explain: 'Les boîtes de même taille passent du navire au train.',
           src: CONTENEUR,
@@ -427,6 +504,10 @@ const mers: Notion = {
             { label: 'un détroit naturel', why: 'Le texte précise que le passage est creusé par l’homme.' },
             { label: 'une zone économique exclusive', why: 'La ZEE est une vaste bande de mer, pas un chenal.' },
             { label: 'un littoral touristique', why: 'Il s’agit d’une route de transport, pas d’une plage.' },
+          ],
+          bulles: [
+            'Relis la deuxième ligne : le passage est creusé par l’homme.',
+            'Distingue le détroit, naturel, du passage construit.',
           ],
           quote: G_PASSAGE,
           explain: 'Les passages stratégiques sont surtout des détroits ou des canaux.',
@@ -450,6 +531,10 @@ const mers: Notion = {
             { label: 'une mégalopole', why: 'C’est un ensemble de villes, pas un espace maritime.' },
             { label: 'un conteneur', why: 'C’est une boîte à marchandises.' },
           ],
+          bulles: [
+            'Observe les distances : 120 km et 130 km des côtes.',
+            'Compare avec les 370 km où un État réserve les ressources.',
+          ],
           quote: G_CONFLITS,
           explain: 'Le contrôle d’une ZEE est une source de conflits.',
           src: ZEE,
@@ -472,6 +557,10 @@ const mers: Notion = {
             { label: 'la désindustrialisation', why: 'Le texte parle de poissons, pas d’usines.' },
             { label: 'un nouveau canal', why: 'Aucun passage n’est creusé.' },
           ],
+          bulles: [
+            'Relis les trois lignes : les poissons deviennent rares.',
+            'Demande-toi si les pêcheurs en prennent plus que la mer n’en renouvelle.',
+          ],
           quote: G_SURPECHE,
           explain: 'On prélève plus que le stock ne peut renouveler.',
           src: STOCK,
@@ -482,6 +571,10 @@ const mers: Notion = {
           wrong: [
             { label: 'leurs ressources sont illimitées', why: 'Les prises baissent : les ressources s’épuisent.' },
             { label: 'la pêche n’a aucun effet sur eux', why: 'Le texte montre le contraire.' },
+          ],
+          bulles: [
+            'Relis la dernière ligne : les jeunes ne se reproduisent plus.',
+            'Déduis ce que ce milieu demande aux sociétés.',
           ],
           quote: P_FRAGILES,
           explain: 'Leur conservation est un problème majeur pour les sociétés.',
@@ -504,6 +597,10 @@ const mers: Notion = {
             { label: 'un massif montagneux', why: 'Le texte parle d’une côte.' },
             { label: 'un désert', why: 'Le texte décrit un espace très occupé.' },
           ],
+          bulles: [
+            'Observe où se trouvent les quais, les usines et les habitants.',
+            'Cherche le mot qui désigne le contact entre terre et mer.',
+          ],
           quote: P_LITTORAUX,
           explain: 'La proximité des routes maritimes attire les activités.',
         },
@@ -517,6 +614,10 @@ const mers: Notion = {
               why: 'La mer le relie au contraire à d’autres continents.',
             },
           ],
+          bulles: [
+            'Relis la première ligne : trois continents sont cités.',
+            'Demande-toi ce que les routes en mer permettent entre des pays éloignés.',
+          ],
           quote: P_LIGNES,
           explain: 'Les lignes de transport maritimes sont essentielles à l’économie du monde.',
         },
@@ -525,8 +626,8 @@ const mers: Notion = {
     {
       title: 'La planète bleue (note fictive)',
       lines: [
-        'L lit que l’Océan mondial couvre 70,8 % de la surface de la Terre.',
-        'L cherche ce que cela change quand on compare les mers et les terres.',
+        'Une élève lit que l’Océan mondial couvre 70,8 % de la surface de la Terre.',
+        'Elle cherche ce que cela change quand on compare les mers et les terres.',
       ],
       qs: [
         {
@@ -543,6 +644,10 @@ const mers: Notion = {
             },
             { label: 'l’océan recouvre toute la planète', why: 'Il reste 29,2 % pour les terres.' },
           ],
+          bulles: [
+            'Prends le total de la surface : 100 %.',
+            'Calcule la part des terres : 100 − 70,8. Compare ensuite les deux parts.',
+          ],
           quote: G_OCEAN,
           explain: '100 − 70,8 = 29,2 % pour les terres : l’océan couvre plus du double.',
           src: OCEAN,
@@ -557,11 +662,21 @@ const mers: Notion = {
 const etatsUnis: Notion = {
   classe: '4e',
   id: 'g4-etats-unis-mondialisation',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'La célèbre Silicon Valley se trouve près d’une université, celle de Stanford.',
+      source: TECHNOPOLE,
+      citation: G_SILICON,
+    },
+  ],
   title: 'Les États-Unis : un territoire qui s’adapte à la mondialisation',
   hint: 'Demande-toi quels espaces profitent des échanges mondiaux et lesquels sont en difficulté.',
   memo: [
-    'Puissance attractive, les États-Unis s’adaptent à la mondialisation : les **métropoles** et les **littoraux** sont les espaces les plus favorisés.',
-    'La vieille région industrielle du Nord-Est, la **Rust Belt**, a connu un déclin ; au sud, la **Sun Belt** attire habitants et activités, et la Silicon Valley est un **technopôle**.',
+    'Les États-Unis s’adaptent à la mondialisation : leurs **métropoles** et leurs littoraux en profitent le plus.',
+    'Compare la **Rust Belt**, vieille région industrielle en déclin, et la **Sun Belt**, dynamique, au sud.',
     'Les **firmes transnationales** répartissent leurs activités entre pays : des **relocalisations** transforment les territoires.',
   ],
   faits: [
@@ -584,6 +699,10 @@ const etatsUnis: Notion = {
       ],
       gap: ['La puissance états-unienne valorise surtout les métropoles et les ', '.', ['littoraux']],
       choix: ['littoraux', 'campagnes isolées', 'montagnes'],
+      bulles: [
+        'Pense aux lieux où se concentrent les richesses et les échanges.',
+        'Cherche les très grandes villes, puis le bord des océans.',
+      ],
       quote: G_SELECTIVE,
       explain: 'La mondialisation choisit ses lieux : grandes villes et façades maritimes.',
       src: CADRAGE_US,
@@ -601,6 +720,10 @@ const etatsUnis: Notion = {
       ],
       gap: ['La mondialisation est aussi une source d’', ' spatiales fortes.', ['inégalités']],
       choix: ['inégalités', 'égalités', 'ressemblances'],
+      bulles: [
+        'Compare une grande ville côtière et un village isolé.',
+        'Demande-toi si tous profitent autant des échanges.',
+      ],
       quote: G_INEGALITES,
       explain: 'Les atouts des uns accentuent l’écart avec les autres.',
       src: CADRAGE_US,
@@ -615,6 +738,10 @@ const etatsUnis: Notion = {
       ],
       gap: ['La Rust Belt est la région industrielle du ', ' des États-Unis.', ['Nord-Est']],
       choix: ['Nord-Est', 'Sud-Ouest', 'Sud'],
+      bulles: [
+        'Traduis « Rust » : la rouille, qui abîme le métal.',
+        'Cherche la région des vieilles usines et situe-la sur la carte.',
+      ],
       quote: G_RUST,
       explain:
         'On l’appelait auparavant la Manufacturing Belt. Malgré la crise, elle reste une grande région industrielle.',
@@ -630,6 +757,10 @@ const etatsUnis: Notion = {
       ],
       gap: ['Le nom Rust Belt évoque le ', ' des industries lourdes et automobiles.', ['déclin']],
       choix: ['déclin', 'succès', 'transport'],
+      bulles: [
+        'Imagine des machines en métal laissées à l’abandon.',
+        'Demande-toi ce que cela dit des anciennes usines.',
+      ],
       quote: G_DECLIN,
       explain: 'La rouille renvoie aux usines et aux machines qui ont fermé.',
       src: RUST,
@@ -644,6 +775,10 @@ const etatsUnis: Notion = {
       ],
       gap: ['La ville de ', ' est l’exemple le plus connu de rétrécissement urbain.', ['Détroit']],
       choix: ['Détroit', 'Miami', 'Atlanta'],
+      bulles: [
+        'Cherche une ville célèbre pour ses usines d’automobiles.',
+        'Écarte les villes du Sud, qui gagnent des habitants.',
+      ],
       quote: G_DETROIT,
       explain: 'La crise de l’industrie a fait fuir des emplois et des habitants.',
       src: RUST,
@@ -658,6 +793,7 @@ const etatsUnis: Notion = {
       ],
       gap: ['La ', ' est la « ceinture de soleil » du sud des États-Unis.', ['Sun Belt']],
       choix: ['Sun Belt', 'Rust Belt', 'Megalopolis'],
+      bulles: ['Traduis « Sun » : le soleil.', 'Cherche le nom de la « ceinture » au climat chaud.'],
       quote: G_SUN,
       explain: 'Climat chaud, économie dynamique et forte croissance démographique depuis les années 1970-1980.',
       src: SUN,
@@ -672,6 +808,7 @@ const etatsUnis: Notion = {
       ],
       gap: ['La Silicon Valley est au sud de ', ', près de l’université de Stanford.', ['San Francisco']],
       choix: ['San Francisco', 'Chicago', 'New York'],
+      bulles: ['Pense à la Californie, sur la côte ouest.', 'Cherche la grande ville et l’université voisines.'],
       quote: G_SILICON,
       explain: 'Université, recherche et entreprises innovantes sont réunies.',
       src: TECHNOPOLE,
@@ -686,6 +823,10 @@ const etatsUnis: Notion = {
       ],
       gap: ['Une firme transnationale est une entreprise installée dans ', ' pays.', ['plusieurs']],
       choix: ['plusieurs', 'aucun', 'un seul'],
+      bulles: [
+        'Coupe le mot « transnationale » : « trans » veut dire « à travers ».',
+        'Demande-toi combien de pays cette entreprise traverse.',
+      ],
       quote: G_FTN,
       explain: 'Elle agit à travers les frontières.',
       src: FTN,
@@ -700,9 +841,11 @@ const etatsUnis: Notion = {
       ],
       gap: ['La production est souvent placée là où la main-d’œuvre est la moins ', '.', ['chère']],
       choix: ['chère', 'nombreuse', 'jeune'],
+      bulles: [
+        'Distingue le siège, la recherche et la fabrication.',
+        'Pense à ce que l’entreprise veut économiser pour fabriquer.',
+      ],
       quote: G_SIEGE,
-      montre:
-        'Cherchons ce que dit le site de géographie Géoconfluences : le siège dans les grandes métropoles riches, la haute technologie là où la main-d’œuvre est qualifiée, la production là où elle est la moins chère.',
       explain: 'La firme répartit ses activités pour profiter des différences entre pays.',
       src: FTN,
     },
@@ -716,6 +859,10 @@ const etatsUnis: Notion = {
       ],
       gap: ['La relocalisation vise à profiter des ', ' de la nouvelle destination.', ['avantages']],
       choix: ['avantages', 'inconvénients', 'frontières fermées'],
+      bulles: [
+        'Pars du but d’une entreprise : gagner de l’argent.',
+        'Cherche ce que le nouveau lieu peut lui apporter de mieux.',
+      ],
       quote: G_RELOC,
       explain: 'Coût du travail, lois, fiscalité et nouveaux marchés guident ce choix.',
       src: RELOC,
@@ -736,6 +883,10 @@ const etatsUnis: Notion = {
       ],
       gap: ['Les États-Unis sont une grande puissance ', ' qui accueille de nombreux migrants.', ['attractive']],
       choix: ['attractive', 'isolée', 'fermée'],
+      bulles: [
+        'Repère deux idées : les États-Unis attirent et changent.',
+        'Écarte les réponses qui décrivent un pays fermé ou immobile.',
+      ],
       quote: P_US,
       explain: 'L’attractivité et l’adaptation sont les deux idées clés du sous-thème.',
     },
@@ -755,10 +906,14 @@ const etatsUnis: Notion = {
   libres: [
     {
       q: 'Comment appelle-t-on la « ceinture de la rouille », vieille grande région industrielle du Nord-Est des États-Unis ?',
-      accepted: ['Rust Belt', 'la Rust Belt', 'rustbelt', 'la rustbelt'],
+      accepted: ['Rust Belt', 'la Rust Belt', 'rustbelt', 'la rustbelt', 'rust-belt', 'la rust-belt'],
       traps: [
         { text: 'Sun Belt', why: 'La Sun Belt est le pourtour sud, ensoleillé et dynamique.' },
         { text: 'Silicon Valley', why: 'C’est un pôle de nouvelles technologies en Californie.' },
+      ],
+      bulles: [
+        'Repère l’indice « rouille » et le lieu : le Nord-Est.',
+        'Écris le nom en anglais : « ceinture » se dit « Belt ».',
       ],
       quote: G_DECLIN,
       explain: 'La rouille évoque le déclin des vieilles industries.',
@@ -766,11 +921,12 @@ const etatsUnis: Notion = {
     },
     {
       q: 'Comment appelle-t-on le pourtour sud des États-Unis, au climat chaud et à la forte croissance ?',
-      accepted: ['Sun Belt', 'la Sun Belt', 'sunbelt', 'la sunbelt'],
+      accepted: ['Sun Belt', 'la Sun Belt', 'sunbelt', 'la sunbelt', 'sun-belt', 'la sun-belt'],
       traps: [
         { text: 'Rust Belt', why: 'La Rust Belt est au Nord-Est et a connu un déclin.' },
         { text: 'Megalopolis', why: 'La Megalopolis est sur la côte atlantique du Nord-Est.' },
       ],
+      bulles: ['Repère les indices : le Sud et la chaleur.', 'Écris le nom en anglais avec le mot « soleil ».'],
       quote: G_SUN,
       explain: 'La « ceinture de soleil » regroupe les États du pourtour méridional.',
       src: SUN,
@@ -779,8 +935,12 @@ const etatsUnis: Notion = {
       q: 'Quelle ville de la Rust Belt est l’exemple le plus connu de rétrécissement urbain ?',
       accepted: ['Détroit', 'Detroit', 'la ville de Détroit'],
       traps: [
-        { text: 'Pittsburgh', why: 'Pittsburgh est citée pour sa reconversion réussie.' },
+        { text: 'Pittsburgh', why: 'Pittsburgh a réussi sa reconversion : ce n’est pas l’exemple le plus connu.' },
         { text: 'Miami', why: 'Miami est une métropole de la Sun Belt.' },
+      ],
+      bulles: [
+        'Cherche une ville de l’automobile, au Nord-Est.',
+        'Écris le nom de la ville qui a perdu tant d’habitants.',
       ],
       quote: G_DETROIT,
       explain: 'Détroit a perdu des emplois et des habitants.',
@@ -788,10 +948,26 @@ const etatsUnis: Notion = {
     },
     {
       q: 'Quel mot désigne un site réunissant des activités innovantes, des centres de recherche et des entreprises, comme la Silicon Valley ?',
-      accepted: ['technopôle', 'un technopôle', 'le technopôle', 'technopole', 'un technopole'],
+      accepted: [
+        'technopôle',
+        'un technopôle',
+        'le technopôle',
+        'technopôles',
+        'des technopôles',
+        'technopole',
+        'un technopole',
+        'le technopole',
+        'cluster',
+        'un cluster',
+        'le cluster',
+      ],
       traps: [
         { text: 'mégalopole', why: 'Une mégalopole est un vaste réseau de villes.' },
         { text: 'bidonville', why: 'Un bidonville est un quartier d’habitat précaire.' },
+      ],
+      bulles: [
+        'Repère les trois ingrédients : innovation, recherche, entreprises.',
+        'Cherche le mot qui commence comme « technologie ».',
       ],
       quote: G_TECHNO,
       explain: 'Un technopôle réunit des activités de technologies innovantes.',
@@ -815,6 +991,10 @@ const etatsUnis: Notion = {
             { label: 'la haute mer', why: 'C’est un espace marin.' },
             { label: 'la Silicon Valley', why: 'C’est un pôle de technologies en Californie.' },
           ],
+          bulles: [
+            'Relis la première ligne : des usines d’acier ferment.',
+            'Cherche le nom de la région des vieilles industries.',
+          ],
           quote: G_DECLIN,
           explain: 'Fermetures d’usines et départs d’habitants au Nord-Est.',
           src: RUST,
@@ -827,6 +1007,7 @@ const etatsUnis: Notion = {
             { label: 'la ZEE', why: 'La ZEE est un espace marin.' },
             { label: 'le Sahel', why: 'Le Sahel est en Afrique.' },
           ],
+          bulles: ['Relis la deuxième ligne : le Sud grandit vite.', 'Cherche le nom de la « ceinture » ensoleillée.'],
           quote: G_SUN,
           explain: 'Sud, dynamisme et croissance démographique.',
           src: SUN,
@@ -848,6 +1029,10 @@ const etatsUnis: Notion = {
             { label: 'une organisation intergouvernementale', why: 'Orion est une entreprise.' },
             { label: 'un technopôle', why: 'Un technopôle est un site d’activités innovantes.' },
           ],
+          bulles: [
+            'Observe les lieux d’Orion : plusieurs pays sont concernés.',
+            'Cherche le nom d’une entreprise installée à travers les frontières.',
+          ],
           quote: G_FTN,
           explain: 'Elle est installée dans plusieurs pays.',
           src: FTN,
@@ -859,6 +1044,10 @@ const etatsUnis: Notion = {
             { label: 'une littoralisation', why: 'Rien n’indique une concentration sur les côtes.' },
             { label: 'une industrialisation', why: 'Une usine ferme : l’industrie recule.' },
           ],
+          bulles: [
+            'Relis la deuxième ligne : une usine ferme au Nord-Est.',
+            'Demande-toi ce que devient l’industrie sur ce territoire.',
+          ],
           quote: G_OUVERTURE,
           explain: 'L’ouverture des échanges met les territoires en concurrence.',
           src: DESINDUS,
@@ -866,9 +1055,9 @@ const etatsUnis: Notion = {
       ],
     },
     {
-      title: 'La côte atlantique (carte lue par M)',
+      title: 'La côte atlantique (carte fictive annotée)',
       lines: [
-        'Sur sa carte, M repère de grandes villes qui se suivent de Boston jusqu’à Washington.',
+        'Sur sa carte, un élève repère de grandes villes qui se suivent de Boston jusqu’à Washington.',
         'Des autoroutes et des voies ferrées les relient entre elles.',
       ],
       qs: [
@@ -880,6 +1069,10 @@ const etatsUnis: Notion = {
             { label: 'un bidonville', why: 'Un bidonville est un quartier précaire.' },
             { label: 'une interface désertique', why: 'Il s’agit d’un ensemble de villes.' },
           ],
+          bulles: [
+            'Observe les villes : elles se suivent le long de la côte.',
+            'Cherche le nom d’un très grand ensemble de villes reliées.',
+          ],
           quote: G_BOSWASH,
           explain: 'Une conurbation réunit des villes qui finissent par se rejoindre : ici de Boston à Washington.',
           src: MEGALOPOLE,
@@ -889,7 +1082,7 @@ const etatsUnis: Notion = {
     {
       title: 'Un port d’une côte (note fictive)',
       lines: [
-        'N décrit une côte des États-Unis où s’échangent chaque jour des marchandises venues de la mer et de l’intérieur.',
+        'Un voyageur décrit une côte des États-Unis où s’échangent chaque jour des marchandises venues de la mer et de l’intérieur.',
         'Les ports, les entrepôts et les routes se concentrent sur cette bande.',
       ],
       qs: [
@@ -900,6 +1093,10 @@ const etatsUnis: Notion = {
             { label: 'une diaspora', why: 'La diaspora est une population dispersée.' },
             { label: 'une steppe', why: 'La steppe est une végétation.' },
             { label: 'un conteneur', why: 'Un conteneur est une boîte à marchandises.' },
+          ],
+          bulles: [
+            'Repère le contact entre la mer et l’intérieur des terres.',
+            'Cherche le mot pour une bande où deux espaces échangent.',
           ],
           quote: G_INTERFACE,
           explain: 'La côte met en contact deux espaces différents et engendre des échanges.',
@@ -915,12 +1112,22 @@ const etatsUnis: Notion = {
 const afrique: Notion = {
   classe: '4e',
   id: 'g4-afrique-ouest-mondialisation',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En Afrique, les ports et les corridors sont des hauts lieux de la mondialisation.',
+      source: CADRAGE_AF,
+      citation: G_PORTS,
+    },
+  ],
   title: 'L’Afrique de l’Ouest dans la mondialisation',
   hint: 'Demande-toi ce qui représente un atout pour le développement et ce qui rend la région fragile.',
   memo: [
-    'En Afrique, la mondialisation fait apparaître des potentiels mais aussi des fragilités : en Afrique de l’Ouest, des ports et des **corridors** relient les territoires au monde.',
-    'La **CEDEAO** cherche à rapprocher les États, notamment par un principe de **libre circulation**.',
-    'La région compte aussi des milieux fragiles, comme au **Sahel**, et une part d’**emploi informel**.',
+    'En Afrique de l’Ouest, regarde les atouts : des ports et des **corridors** relient les territoires au monde.',
+    'La **CEDEAO** rapproche des États, notamment grâce à la **libre circulation**.',
+    'Regarde aussi les fragilités : pluies irrégulières au **Sahel** et travail sans contrat, l’**emploi informel**.',
   ],
   faits: [
     {
@@ -936,6 +1143,10 @@ const afrique: Notion = {
       ],
       gap: ['En Afrique, les potentiels de développement mais aussi les ', ' sont manifestes.', ['fragilités']],
       choix: ['fragilités', 'certitudes', 'égalités'],
+      bulles: [
+        'Regarde les deux côtés : les atouts et les difficultés.',
+        'Écarte les réponses qui n’en gardent qu’un seul.',
+      ],
       quote: P_AFRIQUE,
       explain: 'Atouts et difficultés existent ensemble : il faut regarder les deux.',
     },
@@ -949,11 +1160,12 @@ const afrique: Notion = {
       ],
       gap: ['La CEDEAO applique un principe de libre ', '.', ['circulation']],
       choix: ['circulation', 'fermeture', 'surveillance'],
+      bulles: [
+        'Pense à des États voisins qui veulent se rapprocher.',
+        'Demande-toi ce que la libre circulation change pour leurs territoires.',
+      ],
       quote: G_CEDEAO,
-      montre:
-        'Cherchons ce que dit un dossier de Géoconfluences (2017) : la CEDEAO est sans doute l’organisation qui va le plus loin dans l’intégration des territoires, notamment par la libre circulation, même si des difficultés demeurent.',
-      explain:
-        'Circuler librement rapproche les États, malgré des difficultés : trois États du Sahel se sont mis en marge de la CEDEAO.',
+      explain: 'Circuler librement rapproche les États, même si des difficultés demeurent.',
       src: CADRAGE_AF,
     },
     {
@@ -966,6 +1178,10 @@ const afrique: Notion = {
       ],
       gap: ['Les ports et les ', ' sont des hauts lieux de la mondialisation en Afrique.', ['corridors']],
       choix: ['corridors', 'pâturages', 'villages isolés'],
+      bulles: [
+        'Pense aux lieux par où passent les marchandises.',
+        'Cherche l’entrée par la mer, puis les grands axes vers l’intérieur.',
+      ],
       quote: G_PORTS,
       explain: 'Les ports ouvrent sur la mer ; les corridors les relient à l’intérieur.',
       src: CADRAGE_AF,
@@ -980,6 +1196,10 @@ const afrique: Notion = {
       ],
       gap: ['On investit beaucoup dans les infrastructures ', ' et logistiques.', ['portuaires']],
       choix: ['portuaires', 'enneigées', 'abandonnées'],
+      bulles: [
+        'Demande-toi ce qu’il faut pour échanger avec le monde.',
+        'Cherche les grands équipements liés aux navires et au transport.',
+      ],
       quote: G_INVESTIR,
       explain: 'Des ports modernes accroissent les échanges avec le monde.',
       src: CADRAGE_AF,
@@ -994,6 +1214,10 @@ const afrique: Notion = {
       ],
       gap: ['Le projet de corridor Abidjan-Lagos repose sur des métropoles ', ' concurrentes.', ['portuaires']],
       choix: ['portuaires', 'sahariennes', 'européennes'],
+      bulles: [
+        'Pense à Abidjan et Lagos : elles sont sur la côte.',
+        'Cherche le type de grandes villes qui reçoivent des navires.',
+      ],
       quote: G_CORRIDOR,
       explain: 'Ces ports se disputent les trafics tout en gagnant à être reliés.',
       src: CADRAGE_AF,
@@ -1008,6 +1232,10 @@ const afrique: Notion = {
       ],
       gap: ['Le continent africain s’urbanise à un rythme ', '.', ['soutenu']],
       choix: ['soutenu', 'nul', 'inversé'],
+      bulles: [
+        'Observe la population des villes africaines : elle augmente.',
+        'Cherche si le mouvement est lent, arrêté ou rapide.',
+      ],
       quote: G_URBAIN,
       explain: 'La croissance des villes transforme l’organisation des territoires.',
       src: CADRAGE_AF,
@@ -1022,6 +1250,10 @@ const afrique: Notion = {
       ],
       gap: ['Au Sahel, les écosystèmes sont fragiles en raison de l’irrégularité des ', '.', ['pluies']],
       choix: ['pluies', 'marées', 'neiges'],
+      bulles: [
+        'Pense au climat du Sahel, au sud du Sahara.',
+        'Demande-toi ce qui manque ou arrive trop tard certaines années.',
+      ],
       quote: G_SAHEL,
       explain: 'Une année sèche fragilise l’agriculture et la végétation.',
       src: SAHEL,
@@ -1039,6 +1271,10 @@ const afrique: Notion = {
       ],
       gap: ['Le Sahel est soumis à des problèmes d’', ', de terrorisme et de lutte armée.', ['insécurité']],
       choix: ['insécurité', 'abondance', 'enneigement'],
+      bulles: [
+        'Distingue les problèmes de climat et les problèmes de sécurité.',
+        'Cherche ce qui menace la vie et la paix des habitants.',
+      ],
       quote: G_INSECURITE,
       explain: 'Ces tensions pèsent sur les habitants et sur le développement.',
       src: SAHEL,
@@ -1053,6 +1289,7 @@ const afrique: Notion = {
       ],
       gap: ['L’emploi informel est sans contrat de travail et sans protection ', '.', ['sociale']],
       choix: ['sociale', 'marine', 'climatique'],
+      bulles: ['Coupe le mot : « in » veut dire « pas ».', 'Pense à ce qui manque : un papier signé et des garanties.'],
       quote: G_INFORMEL,
       explain: 'Les travailleurs ont alors peu de garanties.',
       src: INFORMEL,
@@ -1067,6 +1304,10 @@ const afrique: Notion = {
       ],
       gap: ['Les terres accaparées se trouveraient pour ', ' en Afrique.', ['moitié']],
       choix: ['moitié', 'un dixième', 'aucune part'],
+      bulles: [
+        'Rappelle-toi que l’Afrique est très concernée, sans être la seule.',
+        'Écarte « aucune » et « la totalité ».',
+      ],
       quote: G_TERRES,
       explain: 'Des acteurs achètent ou louent de grandes surfaces, souvent pour l’agriculture.',
       src: TERRES,
@@ -1092,9 +1333,11 @@ const afrique: Notion = {
         { text: 'ONU', why: 'L’ONU réunit des États du monde entier.' },
         { text: 'ZEE', why: 'La ZEE est un espace marin.' },
       ],
+      bulles: [
+        'Repère les indices : l’Afrique de l’Ouest et la libre circulation.',
+        'Écris le sigle de cette organisation d’États.',
+      ],
       quote: G_CEDEAO,
-      montre:
-        'Cherchons ce que dit un dossier de Géoconfluences (2017) : la CEDEAO va loin dans l’intégration des territoires, notamment par la libre circulation.',
       explain: 'La CEDEAO réunit des États d’Afrique de l’Ouest.',
       src: CADRAGE_AF,
     },
@@ -1105,16 +1348,34 @@ const afrique: Notion = {
         { text: 'Sahara', why: 'Le Sahara est le désert au nord de cette zone.' },
         { text: 'corridor', why: 'Un corridor est un axe de transport.' },
       ],
+      bulles: [
+        'Situe le désert, puis descends vers le sud.',
+        'Écris le nom de la zone située entre désert et régions humides.',
+      ],
       quote: G_TRANSITION,
       explain: 'Le Sahel borde le Sahara au sud.',
       src: SAHEL,
     },
     {
       q: 'Comment qualifie-t-on un emploi sans contrat de travail et sans protection sociale ?',
-      accepted: ['informel', 'informelle', 'un emploi informel', 'emploi informel', 'l’emploi informel'],
+      accepted: [
+        'informel',
+        'informelle',
+        'un emploi informel',
+        'emploi informel',
+        'l’emploi informel',
+        'travail informel',
+        'un travail informel',
+        'secteur informel',
+        'le secteur informel',
+      ],
       traps: [
         { text: 'salarié', why: 'Un salarié déclaré a un contrat.' },
         { text: 'saisonnier', why: 'Un emploi saisonnier dépend de la saison, pas de l’absence de contrat.' },
+      ],
+      bulles: [
+        'Repère ce qui manque : le contrat et la protection.',
+        'Écris l’adjectif qui commence par « in », qui veut dire « pas ».',
       ],
       quote: G_INFORMEL,
       explain: 'C’est l’emploi informel.',
@@ -1122,14 +1383,16 @@ const afrique: Notion = {
     },
     {
       q: 'Quel mot désigne un grand axe de transport qui relie des ports et des territoires ?',
-      accepted: ['corridor', 'un corridor', 'le corridor', 'corridors'],
+      accepted: ['corridor', 'un corridor', 'le corridor', 'corridors', 'des corridors', 'couloir', 'un couloir'],
       traps: [
         { text: 'détroit', why: 'Un détroit est un passage maritime étroit.' },
         { text: 'bidonville', why: 'C’est un quartier précaire.' },
       ],
+      bulles: [
+        'Imagine une bande de territoire très bien reliée par des transports.',
+        'Écris le nom de ce grand axe, qui part souvent d’un port.',
+      ],
       quote: G_AXE,
-      montre:
-        'Cherchons ce que dit le site de géographie Géoconfluences : un corridor est un espace où les régions sont bien reliées par des routes de terre ou de mer.',
       explain: 'Les corridors relient les ports à l’arrière-pays (les terres situées derrière le port).',
       src: CORRIDOR,
     },
@@ -1151,6 +1414,10 @@ const afrique: Notion = {
             { label: 'une diaspora', why: 'La diaspora est une population dispersée.' },
             { label: 'une friche', why: 'Une friche est un espace abandonné.' },
           ],
+          bulles: [
+            'Observe le projet : une route et une voie ferrée.',
+            'Cherche le mot pour un grand axe de transport.',
+          ],
           quote: G_PORTS,
           explain: 'Il relie des ports et des territoires.',
           src: CADRAGE_AF,
@@ -1162,6 +1429,10 @@ const afrique: Notion = {
             { label: 'ils n’ont aucun lien et n’en auront jamais', why: 'Le projet vise à les relier.' },
             { label: 'ce sont deux villes de montagne', why: 'Ce sont des ports.' },
           ],
+          bulles: [
+            'Relis la première ligne : les deux ports visent les mêmes navires.',
+            'Relis ensuite la deuxième : un projet veut les relier.',
+          ],
           quote: G_CORRIDOR,
           explain: 'La concurrence n’empêche pas la volonté d’intégration.',
           src: CADRAGE_AF,
@@ -1171,17 +1442,21 @@ const afrique: Notion = {
     {
       title: 'Au marché (récit fictif)',
       lines: [
-        'P vend des fruits au bord de la route, tous les jours, au vu de tous.',
+        'Une vendeuse propose des fruits au bord de la route, tous les jours, au vu de tous.',
         'Elle n’a signé aucun contrat et n’a pas de protection en cas de maladie.',
       ],
       qs: [
         {
-          q: 'Comment qualifier le travail de P ?',
+          q: 'Comment qualifier le travail de cette vendeuse ?',
           a: 'un emploi informel',
           wrong: [
             { label: 'un emploi salarié protégé', why: 'Elle n’a ni contrat ni protection.' },
-            { label: 'un crime organisé', why: 'L’informel ne se confond pas avec l’illégal.' },
+            { label: 'un travail interdit par la loi', why: 'L’informel ne se confond pas avec l’illégal.' },
             { label: 'une activité touristique', why: 'Elle vend des fruits aux habitants.' },
+          ],
+          bulles: [
+            'Relis la deuxième ligne : ni contrat, ni protection.',
+            'Cherche le nom donné à ce type de travail.',
           ],
           quote: G_INFORMEL,
           explain: 'Sans contrat ni protection sociale.',
@@ -1203,6 +1478,10 @@ const afrique: Notion = {
             { label: 'une trop grande abondance d’eau chaque année', why: 'Les pluies manquent certaines années.' },
             { label: 'la concurrence entre deux ports', why: 'Le texte parle de pluies et de cultures.' },
           ],
+          bulles: [
+            'Relis la première ligne : les pluies sont tardives ou absentes.',
+            'Demande-toi ce que cela provoque pour les milieux.',
+          ],
           quote: G_SAHEL,
           explain: 'L’irrégularité des pluies fragilise le milieu.',
           src: SAHEL,
@@ -1223,6 +1502,10 @@ const afrique: Notion = {
             { label: 'la surpêche', why: 'Il s’agit de terres, pas de poissons.' },
             { label: 'la libre circulation', why: 'La libre circulation concerne les déplacements entre États.' },
             { label: 'la métropolisation', why: 'Il n’est pas question de grandes villes.' },
+          ],
+          bulles: [
+            'Repère qui obtient les terres et à quelle fin.',
+            'Cherche le nom de cette prise de grandes surfaces.',
           ],
           quote: G_TERRES,
           explain: 'De grandes surfaces passent sous le contrôle d’investisseurs.',

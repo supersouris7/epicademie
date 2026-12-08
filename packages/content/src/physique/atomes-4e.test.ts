@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
 import { createRng } from '../rng.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import type { Level, Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -68,6 +70,29 @@ describe('physique-chimie 4e : « Atomes et transformations »', () => {
       const pieges = new Set(LEVELS.flatMap((l) => tirages(s.id, l).flatMap((q) => q.traps.map((t) => t.why))));
       expect(pieges.size, s.id).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it('explications : rien pour le détecteur, dernière bulle en gras ; un sens sourcé par notion', () => {
+    const chapitre = { id: 'p4-atomes', subject: 'sciences', grade: '4e' } as const;
+    for (const s of notions) {
+      expect(analyzeSkill(s, chapitre).counts, s.id).toEqual({});
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) expect(q.steps.at(-1), q.prompt).toContain('**');
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('saisies : chaque écriture acceptée est jugée juste (formules et combustions)', () => {
+    for (const [id, level] of [
+      ['p4-formules-chimiques', 3],
+      ['p4-formules-chimiques', 5],
+      ['p4-combustions', 3],
+    ] as const)
+      for (const q of tirages(id, level)) {
+        if (q.answer.kind !== 'text') throw new Error('saisie attendue');
+        for (const text of q.answer.accepted) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+      }
   });
 
   it('atomes et formules : les décomptes sont refaits à partir des formules', () => {

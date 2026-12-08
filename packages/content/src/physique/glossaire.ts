@@ -547,6 +547,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'Dans l’air, le dioxygène est le comburant.',
   ),
   terme(
+    'toxique',
+    'toxique',
+    ['toxique', 'toxiques'],
+    'Qui agit comme un poison et peut rendre malade ou tuer.',
+    'Le monoxyde de carbone est un gaz très toxique.',
+  ),
+  terme(
+    'redistribution-atomes',
+    'redistribution des atomes',
+    ['redistribution des atomes', 'se redistribuent', 'redistribués'],
+    'Les mêmes atomes se séparent puis se lient autrement, pour former de nouvelles molécules.',
+    'Quand le carbone brûle, ses atomes et ceux du dioxygène se redistribuent.',
+  ),
+  terme(
     'conservation-masse',
     'conservation de la masse',
     ['conservation de la masse'],
@@ -608,6 +622,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     ['diagramme objet-interaction', 'diagrammes objet-interaction'],
     'Schéma qui sert à étudier un objet : il fait apparaître les corps qui sont en interaction avec lui.',
     'Le diagramme objet-interaction d’un livre posé fait apparaître la table et la Terre.',
+  ),
+  terme(
+    'systeme-etudie',
+    'système étudié',
+    ['système étudié'],
+    'Objet que l’on choisit d’étudier, pour chercher les actions qu’il subit.',
+    'Pour une lampe suspendue, le système étudié est la lampe.',
   ),
   terme(
     'suspente',
