@@ -827,6 +827,27 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'Une lampe « 6 V » qui ne reçoit que 2 V est en sous-tension.',
   ),
   terme(
+    'branche-circuit',
+    'branche',
+    ['branche', 'branches'],
+    'Portion d’un circuit comprise entre deux nœuds.',
+    'Deux lampes en dérivation sont sur deux branches.',
+  ),
+  terme(
+    'proportionnelle',
+    'proportionnelle',
+    ['proportionnelle', 'proportionnel'],
+    'Se dit d’une grandeur qui double quand l’autre double, triple quand l’autre triple.',
+    'Si 1 A correspond à 5 V, alors 2 A correspondent à 10 V.',
+  ),
+  terme(
+    'borne-com',
+    'borne COM',
+    ['borne COM'],
+    'Seconde borne d’un appareil de mesure : le courant en sort quand la valeur affichée est positive.',
+    'Sur un ampèremètre, le courant entre par la borne A et sort par la borne COM.',
+  ),
+  terme(
     'noyau-atomique',
     'noyau atomique',
     ['noyau atomique', 'noyaux atomiques'],
@@ -1077,7 +1098,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'recepteur',
     'récepteur',
     ['récepteur', 'récepteurs'],
-    'Objet ou personne qui reçoit un signal.',
+    'Objet ou personne qui reçoit un signal ; dans un circuit, dipôle alimenté par le générateur (lampe, moteur).',
     'Ton oreille est le récepteur du son d’une sonnerie.',
   ),
   terme(
