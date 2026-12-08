@@ -91,7 +91,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: cas.question,
     answer,
     traps: t,
-    hint: 'indice' in cas ? cas.indice : 'Pense au nom de la grandeur, de son unité et de son appareil de mesure.',
+    hint:
+      ('indice' in cas ? cas.indice : undefined) ??
+      'Pense au nom de la grandeur, de son unité et de son appareil de mesure.',
     steps: [...cas.etapes, `Retiens la réponse : **${cas.bon}**.`],
     targetSeconds: 25,
   };

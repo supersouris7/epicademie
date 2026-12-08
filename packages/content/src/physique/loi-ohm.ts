@@ -85,7 +85,8 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint:
-      'indice' in cas ? cas.indice : 'La résistance s’oppose au passage du courant et relie la tension à l’intensité.',
+      ('indice' in cas ? cas.indice : undefined) ??
+      'La résistance s’oppose au passage du courant et relie la tension à l’intensité.',
     steps: [...cas.etapes, `Retiens la réponse : **${cas.bon}**.`],
     targetSeconds: 30,
   };
