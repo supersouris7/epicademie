@@ -26,7 +26,7 @@ const MAIN_LABEL =
   'font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:flex-1 sm:text-3xl lg:text-4xl phone:flex-1';
 
 /** Écran des modes qui n'ouvrent pas l'écran générique de choix de matière. */
-const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene' };
+const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene', quiz: '/quiz-tv' };
 
 /**
  * Accueil : l'encadré du jour à côté des deux grands modes (au-dessus sur téléphone), puis les Défis et
