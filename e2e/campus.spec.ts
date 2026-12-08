@@ -136,6 +136,21 @@ test('smartphone 360 × 640 et 390 × 844 : tout est visible sans défilement', 
     ] as const) {
       await expect(locator, `${name} à ${size.width}×${size.height}`).toBeInViewport({ ratio: 1 });
     }
+    // Rien n'est caché derrière le bas d'écran : l'élément au centre de chaque cible est la cible elle-même.
+    for (const locator of [
+      page.getByRole('button', { name: 'Bâtiment précédent' }),
+      page.getByRole('button', { name: /bâtiment 3 sur 5/ }),
+      node(page, /Rucher/),
+      node(page, /Hôtel à insectes/),
+      dock(page),
+    ]) {
+      const covered = await locator.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return top === null || !el.contains(top);
+      });
+      expect(covered, `cible cachée à ${size.width}×${size.height}`).toBe(false);
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
     expect(overflow, `défilement vertical à ${size.width}×${size.height}`).toBeLessThanOrEqual(1);
   }

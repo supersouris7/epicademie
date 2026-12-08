@@ -24,9 +24,11 @@
   --red: var(--af-red-500);
   --red3: var(--af-red-300);
   --node: 52px;
-  --sceneH: 150px;
-  --bscale: 1.3;
+  --sceneH: 122px;
+  --bscale: 1.1;
   --per: 1;
+  /* Remonte sous la barre du haut de PageShell : un 390 × 844 tient sans défilement. */
+  margin-top: -10px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -1108,8 +1110,25 @@ button.cp-pill {
 @media (max-height: 700px) and (max-width: 699px) {
   .cp {
     --node: 42px;
-    --sceneH: 96px;
+    --sceneH: 86px;
     --bscale: 0.8;
+    /* Remonte sous la barre du haut et dans le bas de page de PageShell : tout tient dans 640 px de haut. */
+    margin-top: -16px;
+    margin-bottom: -24px;
+  }
+  .cp-track {
+    padding-bottom: 6px;
+  }
+  .cp-dock {
+    padding-bottom: 4px;
+  }
+  .cp-lnode {
+    padding-top: 1px;
+    padding-bottom: 1px;
+  }
+  .cp-rootrow {
+    padding-top: 1px;
+    padding-bottom: 1px;
   }
   .cp-loop {
     font-size: 12.5px;
@@ -1132,10 +1151,10 @@ button.cp-pill {
     bottom: 2px;
   }
   .cp-tree {
-    padding: 5px 6px 6px;
+    padding: 3px 6px 4px;
   }
   .cp-fork {
-    padding-top: 8px;
+    padding-top: 6px;
   }
   .cp-ou {
     top: 36px;
@@ -1185,8 +1204,16 @@ button.cp-pill {
     font-size: 12px;
   }
 }
+@media (min-height: 880px) and (max-width: 699px) {
+  .cp {
+    --sceneH: 150px;
+    --bscale: 1.3;
+    margin-top: 0;
+  }
+}
 @media (min-width: 700px) {
   .cp {
+    margin-top: 0;
     --per: 2;
     --node: 56px;
     --sceneH: 170px;

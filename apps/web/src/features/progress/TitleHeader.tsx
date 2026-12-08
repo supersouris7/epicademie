@@ -1,5 +1,6 @@
 import { bestClassTitle, classTierTarget, classTitle, tierRank } from '@epicademie/engine';
 import { BOSS_MEDALS, playedGrade, type MasteryReward, type Profile } from '@epicademie/shared';
+import { CampusBadges } from '../campus/index.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 
@@ -49,6 +50,7 @@ export function TitleHeader({
         ) : (
           <p className="font-bold">Titre maximum de la classe : bravo !</p>
         )}
+        <CampusBadges profileId={profile.id} />
       </div>
     </section>
   );

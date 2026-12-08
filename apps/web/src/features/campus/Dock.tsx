@@ -52,32 +52,32 @@ export function Dock({
   const previous = previousOf(b);
   const buttons: Record<Kind, ReactNode> = {
     resume: (
-      <GameButton variant="success" size="lg" className="w-full" disabled={busy} onClick={actions.onResume}>
+      <GameButton variant="success" size="md" className="w-full" disabled={busy} onClick={actions.onResume}>
         🏗️ Continuer le chantier
       </GameButton>
     ),
     replay: (
-      <GameButton variant="info" size="lg" className="w-full" disabled={busy} onClick={actions.onReplay}>
+      <GameButton variant="info" size="md" className="w-full" disabled={busy} onClick={actions.onReplay}>
         Rejouer le défi · gratuit
       </GameButton>
     ),
     choose: (
-      <GameButton variant="success" size="lg" className="w-full" onClick={actions.onChoose}>
+      <GameButton variant="success" size="md" className="w-full" onClick={actions.onChoose}>
         🔀 Choisir ma voie
       </GameButton>
     ),
     closed: (
-      <GameButton variant="surface" size="lg" className="w-full" onClick={actions.onReset}>
+      <GameButton variant="surface" size="md" className="w-full" onClick={actions.onReset}>
         🔒 Voie fermée · ↺ pour changer
       </GameButton>
     ),
     lock: (
-      <GameButton locked size="lg" className="w-full">
+      <GameButton locked size="md" className="w-full">
         {previous ? `D’abord « ${previous} »` : 'D’abord choisis ta voie'}
       </GameButton>
     ),
     buy: (
-      <GameButton variant="success" size="lg" className="w-full" disabled={busy} onClick={actions.onBuy}>
+      <GameButton variant="success" size="md" className="w-full" disabled={busy} onClick={actions.onBuy}>
         {node.price === 0 ? (
           'Débloquer · offert'
         ) : (
@@ -88,7 +88,7 @@ export function Dock({
       </GameButton>
     ),
     earn: (
-      <GameButton variant="accent" size="lg" className="w-full" onClick={actions.onEarn}>
+      <GameButton variant="accent" size="md" className="w-full" onClick={actions.onEarn}>
         ⚔️ Jouer · il te manque <Coins n={node.price - coins} />
       </GameButton>
     ),

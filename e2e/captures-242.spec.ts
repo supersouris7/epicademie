@@ -23,7 +23,9 @@ const data: CampusData = {
   collection: { 'nature-a': 8 },
 };
 
-test('captures : accueil, bâtiment, choix, chantier, recommencer, collection', async ({ browser }, info) => {
+test('captures : accueil, bâtiment, choix, chantier, recommencer, collection, badges du profil', async ({
+  browser,
+}, info) => {
   test.skip(!dir, 'captures à la demande');
   test.setTimeout(300_000);
   const page: Page = await newPlayer(browser, `Cap${Date.now() % 100000}`, {});
@@ -34,6 +36,15 @@ test('captures : accueil, bâtiment, choix, chantier, recommencer, collection', 
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${dir}/${name}-${String(++seq).padStart(2, '0')}-${label}.png` });
   };
+  const normal = page.viewportSize();
+  if (name === 'smartphone' && normal) {
+    // Petit smartphone : tout tient sans défilement.
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto('/campus');
+    await expect(page.getByRole('region', { name: /bâtiments du campus/ })).toBeVisible();
+    await shot('accueil-360x640');
+    await page.setViewportSize(normal);
+  }
   await page.goto('/campus');
   await expect(page.getByRole('region', { name: /bâtiments du campus/ })).toBeVisible();
   await shot('accueil');
@@ -76,4 +87,10 @@ test('captures : accueil, bâtiment, choix, chantier, recommencer, collection', 
   await page.getByRole('button', { name: 'Non, je garde ma voie' }).click();
   await page.getByRole('button', { name: /Collection/ }).click();
   await shot('collection');
+  await page.getByRole('button', { name: 'Fermer' }).click();
+
+  // Mes progrès : les badges gagnés au Campus apparaissent dans le bloc du titre.
+  await page.goto('/progres');
+  await expect(page.getByRole('region', { name: 'Mes badges' })).toBeVisible();
+  await shot('badges-profil');
 });

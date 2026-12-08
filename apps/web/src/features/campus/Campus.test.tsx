@@ -243,3 +243,19 @@ describe('Campus : recommencer l’arbre et collection', () => {
     expect(within(sheet).getAllByText('À découvrir')).toHaveLength(9);
   });
 });
+
+describe('Mes progrès : badges du Campus', () => {
+  it('une rangée « Mes badges » dans le bloc du titre, seulement pour les badges gagnés', async () => {
+    renderApp('/progres', { campus: { ...open, coins: 0, data: finished } });
+    const title = await screen.findByRole('region', { name: 'Mon titre' });
+    const badges = await within(title).findByRole('region', { name: 'Mes badges' });
+    expect(within(badges).getAllByRole('listitem')).toHaveLength(1);
+    expect(badges).toHaveTextContent('Main verte');
+  });
+
+  it('rien tant qu’aucun badge n’est gagné', async () => {
+    renderApp('/progres', { campus: { ...open, coins: 0, data: choosing } });
+    await screen.findByRole('region', { name: 'Mon titre' });
+    expect(screen.queryByRole('region', { name: 'Mes badges' })).not.toBeInTheDocument();
+  });
+});
