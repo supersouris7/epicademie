@@ -161,8 +161,8 @@ const dureesN5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Avance d’abord jusqu’à la minute ronde suivante.',
     steps: [
-      `Avance jusqu’à la minute ronde suivante : ${jusque} s.`,
-      `Compte ensuite jusqu’à la fin : ${Math.floor((dur - jusque) / 60)} min ${(dur - jusque) % 60} s.`,
+      `Pars de ${instant(debut)} et avance jusqu’à la minute ronde suivante : ${jusque} s.`,
+      `Compte ensuite jusqu’à ${instant(fin)} : ${Math.floor((dur - jusque) / 60)} min ${(dur - jusque) % 60} s.`,
       `Convertis en secondes et additionne : ${jusque} + ${dur - jusque} = **${dur} s**.`,
     ],
     targetSeconds: 80,
