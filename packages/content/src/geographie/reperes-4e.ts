@@ -268,7 +268,10 @@ const metropoles: Notion = {
       'elles n’ont pas forcément des fonctions de métropole',
       [
         ['elles commandent toutes l’économie mondiale', 'Le nombre d’habitants ne suffit pas à commander.'],
-        ['elles ne comptent aucun habitant', 'Elles sont au contraire multimillionnaires en habitants.'],
+        [
+          'elles comptent moins d’un million d’habitants',
+          'Au contraire, elles comptent plusieurs millions d’habitants.',
+        ],
         ['elles sont toutes des villes mondiales', 'La source dit qu’elles n’ont pas forcément ces fonctions.'],
       ],
       ['Des agglomérations africaines très peuplées n’ont pas forcément les fonctions d’une ', '.', ['métropole']],
@@ -351,7 +354,7 @@ const metropoles: Notion = {
     why: 'On range les régions selon leur nombre de mégapoles : 19, 5, 4, 3 puis 2.',
     bulles: [
       'Compare le nombre de mégapoles de chaque région en 2025.',
-      'Range du plus grand au plus petit : 19, 5, 4, 3 puis 2.',
+      'Range : Asie 19, Amérique latine 5, Afrique 4, Europe 3, Amérique du Nord 2.',
     ],
     fin: 'Retiens la première de la liste :',
     quote: M_2025,
@@ -626,9 +629,9 @@ const flux: Notion = {
   title: 'Repères : les flux migratoires',
   hint: 'Distingue la région ou le pays d’accueil, la région de départ et le couloir qui les relie.',
   memo: [
-    'Un **migrant international** a changé de pays : suis son trajet, du départ vers l’arrivée.',
+    'Un **migrant international** a changé de pays ; l’argent envoyé à ses proches forme les **remises**.',
     'Un **couloir migratoire** relie une région de départ à une région d’arrivée, comme une grande flèche.',
-    'Regarde toujours la date : par exemple, le monde comptait environ 154 millions de migrants en 1990.',
+    'Regarde la date : en 2024, l’Europe est la première région d’accueil, les États-Unis le premier pays.',
   ],
   faits: [
     fait(
@@ -817,7 +820,7 @@ const flux: Notion = {
     why: 'On compare les effectifs : 52,4 millions, 16,8, 13,7, 11,8 puis 9,2.',
     bulles: [
       'Compare le nombre de migrants accueillis par chaque pays.',
-      'Range ces millions du plus grand au plus petit : 52,4, puis 16,8, 13,7, 11,8 et 9,2.',
+      'Range, en millions : États-Unis 52,4, Allemagne 16,8, Arabie saoudite 13,7, Royaume-Uni 11,8, France 9,2.',
     ],
     fin: 'Retiens le premier de la liste :',
     quote: F_PAYS,
@@ -1094,7 +1097,7 @@ const routes: Notion = {
   memo: [
     'Une **route maritime** est un long trajet en mer, que les **détroits** et les canaux fixent.',
     'Pour chaque passage, retiens les deux espaces reliés : par exemple, Gibraltar relie Atlantique et Méditerranée.',
-    'Compare aussi les trafics : certains passages voient défiler beaucoup plus de navires que d’autres.',
+    'Compare aussi les trafics : en 2023, le détroit de Malacca voit passer le plus de navires.',
   ],
   faits: [
     fait(
@@ -1214,7 +1217,7 @@ const routes: Notion = {
       'le détroit de Malacca',
       [
         ['le détroit de Gibraltar', 'Gibraltar vient après, avec 53 500 navires.'],
-        ['le Pas de Calais', 'Le Pas de Calais compte 64 000 navires.'],
+        ['le Pas de Calais', 'Le Pas de Calais compte 64 000 navires, moins que le premier.'],
         ['le détroit de Magellan', 'Magellan ne fait pas partie des passages les plus fréquentés.'],
       ],
       ['En 2023, le détroit le plus fréquenté est celui de ', '.', ['Malacca']],
@@ -1275,7 +1278,7 @@ const routes: Notion = {
     why: 'On compare les parts des flux : 18,5 %, 18 %, 15 % puis 12,3 %.',
     bulles: [
       'Compare la part du trafic de chaque détroit en 2023.',
-      'Range du plus grand au plus petit : 18,5 %, 18 %, 15 % puis 12,3 %.',
+      'Range : Malacca 18,5 %, Taïwan 18 %, Pas de Calais 15 %, Gibraltar 12,3 %.',
     ],
     fin: 'Retiens le plus fréquenté :',
     quote: R_NAVIRES,
@@ -1304,7 +1307,15 @@ const routes: Notion = {
     ),
     libre(
       'quel détroit fait communiquer le golfe Persique et la mer d’Oman ?',
-      ['Ormuz', 'détroit d’Ormuz', 'le détroit d’Ormuz', 'detroit d’Ormuz'],
+      [
+        'Ormuz',
+        'détroit d’Ormuz',
+        'le détroit d’Ormuz',
+        'detroit d’Ormuz',
+        'Hormuz',
+        'détroit d’Hormuz',
+        'le détroit d’Hormuz',
+      ],
       [
         ['Malacca', 'Malacca est entre l’océan Indien et la mer de Chine méridionale.'],
         ['Bab-el-Mandeb', 'Bab-el-Mandeb ferme la mer Rouge au sud.'],
@@ -1542,7 +1553,7 @@ const vocabulaire: Notion = {
   title: 'Le vocabulaire des repères de 4e',
   hint: 'Cherche le mot-clé : une ville, une population qui se déplace, un port ou une route en mer ?',
   memo: [
-    'Pour les villes, distingue **conurbation**, **mégapole** et **mégalopole** selon leur forme et leur taille.',
+    'Une **conurbation** soude des villes, une **mégapole** a 10 millions d’habitants ou plus, une **mégalopole** forme un réseau.',
     'Pour un port, sépare l’**arrière-pays**, sur le continent, et l’**avant-pays**, au bout des lignes.',
     'Pour les personnes, pense au déplacement : par exemple, une **diaspora** vit dispersée dans plusieurs pays.',
   ],
@@ -1685,7 +1696,7 @@ const vocabulaire: Notion = {
       ],
       ['La dispersion d’une population dans plusieurs pays forme une ', '.', ['diaspora']],
       guide(preuve(DIASPORA, V_DIASPORA, 'Le mot vient d’un verbe grec qui signifie semer.'), [
-        'Pense au verbe grec « semer », à l’origine du mot.',
+        'Pense à l’origine grecque du mot, qui évoque l’idée de semer.',
         'Retiens l’idée de personnes réparties dans plusieurs lieux.',
       ]),
     ),
@@ -1894,7 +1905,7 @@ const vocabulaire: Notion = {
           ['Relis la ligne 2 : les périphéries se touchent.', 'Choisis le mot pour des villes qui se sont rejointes.'],
         ),
         question(
-          'À quel ensemble plus vaste pourrait-elle appartenir si elle était reliée à d’autres grandes villes ?',
+          'Si cet ensemble est relié à d’autres grandes villes par de nombreux axes, quel réseau plus vaste forment-ils ?',
           'une mégalopole',
           [
             ['une mégapole', 'Une mégapole est une seule agglomération très peuplée.'],
