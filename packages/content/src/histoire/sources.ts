@@ -1249,6 +1249,7 @@ export const SOURCES: readonly Source[] = [
   },
   { ...tlfi('totalitaire', 'totalitaire', 'totalitaire'), consultedOn: '2026-11-26' },
   { ...tlfi('fuhrer', 'führer', 'führer'), consultedOn: '2026-11-26' },
+  { ...tlfi('duce', 'duce', 'duce'), consultedOn: '2026-12-08' },
   { ...tlfi('fascisme', 'fascisme', 'fascisme'), consultedOn: '2026-11-26' },
   { ...tlfi('genocide', 'génocide', 'génocide'), consultedOn: '2026-11-26' },
   {

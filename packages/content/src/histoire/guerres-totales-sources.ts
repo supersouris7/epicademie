@@ -114,11 +114,15 @@ export const PREUVES = {
   victoire: front('A l’issue du second tour, le 3 mai 1936, la victoire est triomphale'),
   blum: front('Léon Blum préside le Gouvernement'),
   matignon: front('Dans la nuit du 7 au 8 juin sont signés les accords Matignon.'),
+  negociation: front("réunit à l'Hôtel Matignon les représentants du patronat (la CGPF) et la CGT"),
+  matignonContenu: front("Ils prévoient une revalorisation des salaires, l'exercice du droit syndical"),
   conges: front('la loi sur les congés payés accordant quinze jours de vacances aux salariés'),
   quarante: front('la loi fixant à 40 heures la durée hebdomadaire du travail'),
   munich: nazisme(
     'Le 30 septembre 1938 Hitler, Daladier, Mussolini et Chamberlain signent les accords de Munich qui prévoient l’annexion des Sudètes par l’Allemagne',
   ),
+
+  daladier: nazisme('Désigné Président du Conseil le 10 avril 1938 Édouard Daladier'),
 
   // ——— Les régimes totalitaires ———
   totalitaire: tlfi(
@@ -146,6 +150,7 @@ export const PREUVES = {
     'permet en janvier 1933 l’arrivée au pouvoir d’Adolf Hitler, qui prône une politique nationaliste, raciste et antisémite',
   ),
   fuhrer: tlfi('fuhrer', 'Titre adopté par Adolf Hitler à partir de 1934.'),
+  duce: tlfi('duce', 'pris en 1922 comme titre par B. Mussolini'),
   nuremberg: ressourceTle(
     'les étapes de la politique antisémite nazie. Dès 1933, avec la mise en place d’une politique de ségrégation à l’intérieur de l’Allemagne (boycott en 1933, lois de Nuremberg en 1935)',
   ),
