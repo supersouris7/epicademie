@@ -54,14 +54,13 @@ const P_ATOUTS =
 // INSEE.
 const I_AIRE =
   'Une aire est un ensemble de communes, d’un seul tenant et sans enclave, constitué d’un pôle de population et d’emploi, et d’une couronne qui regroupe les communes dont au moins 15 % des actifs occupés travaillent dans le pôle';
-const I_NEUF = 'les 699 aires d’attraction des villes regroupent plus de neuf personnes sur dix';
+const I_NEUF = 'En France, neuf personnes sur dix vivent dans l’aire d’attraction d’une ville';
 const I_COMMUNE_CENTRE = 'La commune la plus peuplée du pôle est appelée commune-centre';
 const I_REMPLACE =
   'Le zonage en aires d’attraction des villes (AAV) 2020 se substitue au zonage en aires urbaines (ZAU) de 2010';
 const I_ANCIENNE = 'au moins 40 % de la population résidente ayant un emploi travaille dans le pôle';
 const I_UNITE =
   'une commune ou un ensemble de communes présentant une zone de bâti continu (pas de coupure de plus de 200 mètres entre deux constructions) qui compte au moins 2 000 habitants';
-const I_200 = 'pas de coupure de plus de 200 mètres entre deux constructions';
 const I_BANLIEUE = 'Les communes qui ne sont pas villes-centres constituent la banlieue de l’unité urbaine';
 const I_TOURISME = 'Le tourisme est très présent dans le rural';
 const I_ACTIVITES = 'Les secteurs d’activité agricole et industrielle sont des marqueurs forts du rural';
@@ -135,7 +134,7 @@ const airesUrbaines: Notion = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'En France, plus de neuf personnes sur dix vivent dans l’aire d’attraction d’une ville (étude de 2020).',
+      text: 'En France, neuf personnes sur dix vivent dans l’aire d’attraction d’une ville (étude de 2020).',
       source: AIRES_2020,
       citation: I_NEUF,
     },
@@ -169,7 +168,7 @@ const airesUrbaines: Notion = {
       choix: ['périurbains', 'polaires', 'maritimes'],
       bulles: [
         'Pense à une grande ville : son centre, puis tout ce qui l’entoure.',
-        'Écarte les réponses qui ne citent qu’une partie, ou aucun espace de la ville.',
+        'N’oublie pas les espaces autour de la ville, au-delà du centre.',
       ],
       quote: P_DIVERSITE,
       explain: 'L’urbanisation ne concerne pas que le centre : elle gagne plusieurs types d’espaces.',
@@ -446,7 +445,7 @@ const airesUrbaines: Notion = {
       ],
       bulles: [
         'Repère les mots clés : « la plus peuplée » et « pôle ».',
-        'Cherche un nom en deux parties : la première désigne une ville ou une mairie, la seconde son milieu.',
+        'Cherche un nom en deux parties : la première désigne une ville, la seconde son milieu.',
       ],
       quote: I_COMMUNE_CENTRE,
       explain: 'La commune la plus peuplée du pôle est la commune-centre.',
@@ -699,7 +698,10 @@ const airesUrbaines: Notion = {
               label: 'd’une France sans lien avec le monde',
               why: 'Les liaisons internationales de Rochemont montrent l’inverse.',
             },
-            { label: 'd’une France sans villes', why: 'Le sujet porte justement sur les aires urbaines.' },
+            {
+              label: 'd’une France surtout agricole',
+              why: 'Le texte décrit des villes et leurs services, pas des champs.',
+            },
           ],
           bulles: [
             'Rappelle-toi le titre du programme sur les aires urbaines.',
@@ -866,7 +868,7 @@ const espacesProductifs: Notion = {
         },
       ],
       gap: ['La désindustrialisation est une conséquence de l’ouverture des échanges ', '.', ['mondiaux']],
-      choix: ['mondiaux', 'scolaires', 'religieux'],
+      choix: ['mondiaux', 'locaux', 'agricoles'],
       bulles: [
         'Imagine une usine française qui ferme, car le produit vient désormais d’un autre pays.',
         'Cherche la réponse qui parle d’échanges entre les pays.',
@@ -964,7 +966,7 @@ const espacesProductifs: Notion = {
         '.',
         ['État'],
       ],
-      choix: ['État', 'Europe', 'Océan'],
+      choix: ['État', 'Europe', 'université'],
       bulles: [
         'Repère le mot « réseau » : plusieurs sortes d’acteurs travaillent ensemble.',
         'Pense à ceux qui fabriquent, à ceux qui cherchent, à ceux qui forment et aux services publics.',
@@ -1056,7 +1058,15 @@ const espacesProductifs: Notion = {
   libres: [
     {
       q: 'comment appelle-t-on un site, souvent périurbain, qui réunit universités, recherche et entreprises innovantes ?',
-      accepted: ['technopôle', 'technopole', 'un technopôle', 'le technopôle', 'technopôles'],
+      accepted: [
+        'technopôle',
+        'technopole',
+        'un technopôle',
+        'le technopôle',
+        'un technopole',
+        'le technopole',
+        'technopôles',
+      ],
       traps: [
         { text: 'friche', why: 'Une friche est un terrain qui a perdu sa fonction.' },
         { text: 'banlieue', why: 'La banlieue désigne des communes autour d’une ville-centre.' },
@@ -1086,7 +1096,7 @@ const espacesProductifs: Notion = {
     },
     {
       q: 'quel mot désigne le recul de l’activité industrielle ou la destruction d’emplois industriels ?',
-      accepted: ['désindustrialisation', 'desindustrialisation', 'la désindustrialisation'],
+      accepted: ['désindustrialisation', 'desindustrialisation', 'la désindustrialisation', 'une désindustrialisation'],
       traps: [
         { text: 'reconversion', why: 'La reconversion développe de nouvelles activités après un recul.' },
         { text: 'industrialisation', why: 'L’industrialisation est le développement de l’industrie, l’inverse.' },
@@ -1425,7 +1435,7 @@ const faibleDensite: Notion = {
       choix: ['habitants', 'usines', 'frontières'],
       bulles: [
         'Pense à une campagne avec des fermes, des gîtes et de nouvelles familles.',
-        'Écarte les réponses avec « tous », « aucune » ou « jamais » : elles sont trop absolues.',
+        'Retiens que ces espaces ont des points forts, pas seulement des difficultés.',
       ],
       quote: P_ATOUTS,
       explain: 'Le programme invite à voir leurs ressources et pas seulement leurs difficultés.',
@@ -1532,7 +1542,7 @@ const faibleDensite: Notion = {
         { label: 'par la présence de la mer', why: 'La mer ne caractérise pas la montagne.' },
       ],
       gap: ['En montagne, les contraintes viennent du relief et du ', '.', ['climat']],
-      choix: ['climat', 'commerce', 'tramway'],
+      choix: ['climat', 'commerce', 'tourisme'],
       bulles: [
         'Imagine la vie dans un village de montagne en janvier.',
         'Pense à deux obstacles : la pente du terrain et le froid.',
@@ -1584,6 +1594,8 @@ const faibleDensite: Notion = {
         'les néo-ruraux',
         'des néoruraux',
         'des néo-ruraux',
+        'néorural',
+        'néo-rural',
       ],
       traps: [
         {
@@ -1602,7 +1614,15 @@ const faibleDensite: Notion = {
     },
     {
       q: 'quel mot désigne le recul des surfaces cultivées dans un espace agricole ?',
-      accepted: ['déprise', 'deprise', 'la déprise', 'déprise agricole', 'la déprise agricole'],
+      accepted: [
+        'déprise',
+        'deprise',
+        'la déprise',
+        'une déprise',
+        'déprise agricole',
+        'la déprise agricole',
+        'une déprise agricole',
+      ],
       traps: [
         { text: 'périurbanisation', why: 'Elle fait avancer la ville au contraire.' },
         { text: 'renaissance rurale', why: 'Elle désigne un repeuplement.' },
@@ -1833,7 +1853,7 @@ const faibleDensite: Notion = {
           ],
           bulles: [
             'Relis la ligne 2 : elle donne le départ et l’arrivée.',
-            'Suis la bande avec ton doigt sur une carte de France.',
+            'Imagine la carte de France : pars du départ, puis va vers l’arrivée.',
           ],
           quote: G_DIAGONALE,
           explain: 'Repère-la sur un croquis du Nord-Est vers le Sud-Ouest.',
@@ -1916,16 +1936,13 @@ const vocabulaire: Notion = {
         { label: 'la friche', why: 'La friche est un terrain qui a perdu sa fonction.' },
         { label: 'la métropolisation', why: 'C’est un processus de concentration, pas un ensemble de communes.' },
       ],
-      gap: [
-        'Pour une unité urbaine, il ne doit pas y avoir de coupure de plus de ',
-        ' mètres entre deux constructions.',
-        ['200', 'deux cents'],
-      ],
+      gap: ['Des communes au bâti continu, d’au moins 2 000 habitants, forment une unité ', '.', ['urbaine']],
+      choix: ['urbaine', 'agricole', 'touristique'],
       bulles: [
         'Repère les critères : des constructions proches et au moins 2 000 habitants.',
         'Cherche un nom qui désigne une seule zone de ville, sans les communes éloignées.',
       ],
-      quote: I_200,
+      quote: I_UNITE,
       explain: 'La continuité du bâti, avec le seuil de 200 mètres, définit l’unité urbaine.',
       src: UNITE_URBAINE,
     },
@@ -2092,7 +2109,14 @@ const vocabulaire: Notion = {
   libres: [
     {
       q: 'quel mot désigne la transformation des activités d’un territoire pour l’adapter à un nouveau contexte ?',
-      accepted: ['reconversion', 'conversion', 'la reconversion', 'la conversion'],
+      accepted: [
+        'reconversion',
+        'conversion',
+        'la reconversion',
+        'la conversion',
+        'une reconversion',
+        'une conversion',
+      ],
       traps: [
         { text: 'désindustrialisation', why: 'Elle désigne un recul ; le mot cherché désigne la transformation.' },
         { text: 'périurbanisation', why: 'Elle concerne l’extension des villes.' },
@@ -2107,7 +2131,13 @@ const vocabulaire: Notion = {
     },
     {
       q: 'comment nomme-t-on le caractère d’un espace qui sert à la fois à produire, loger et accueillir ?',
-      accepted: ['multifonctionnalité', 'multifonctionnalite', 'la multifonctionnalité'],
+      accepted: [
+        'multifonctionnalité',
+        'multifonctionnalite',
+        'la multifonctionnalité',
+        'une multifonctionnalité',
+        'multi-fonctionnalité',
+      ],
       traps: [
         { text: 'spécialisation', why: 'La spécialisation est le contraire : une activité domine.' },
         { text: 'métropolisation', why: 'C’est la concentration dans les grandes villes.' },
@@ -2122,7 +2152,7 @@ const vocabulaire: Notion = {
     },
     {
       q: 'comment appelle-t-on le repeuplement des campagnes après une période de recul ?',
-      accepted: ['renaissance rurale', 'la renaissance rurale'],
+      accepted: ['renaissance rurale', 'la renaissance rurale', 'une renaissance rurale'],
       traps: [
         { text: 'exode rural', why: 'L’exode rural est le départ des campagnes.' },
         { text: 'déprise', why: 'La déprise est un recul.' },

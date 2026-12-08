@@ -589,6 +589,10 @@ const REPRISES = [
   'g4-reperes-flux-migratoires',
   'g4-reperes-routes-maritimes',
   'g4-reperes-vocabulaire',
+  'g3-aires-urbaines',
+  'g3-espaces-productifs',
+  'g3-faible-densite',
+  'g3-vocabulaire-territoires',
 ];
 
 describe('détecteur : catalogue', () => {
