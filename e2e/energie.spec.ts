@@ -41,9 +41,13 @@ test('Entraînement : la barre de série se charge d’énergie à 5 bonnes rép
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
   const levels = [null, null, null, 'arcs', 'dense'] as const;
   for (const [i, level] of levels.entries()) {
-    const shown = page.getByText(/^Niveau \d$/);
+    const shown = page.getByRole('img', { name: /^Difficulté \d sur 5$/ });
     await expect(shown).toHaveCount(1);
-    const { answer } = generate('m5-tables', Number((await shown.innerText()).slice(-1)) as 1 | 2 | 3, 1);
+    const { answer } = generate(
+      'm5-tables',
+      Number(((await shown.getAttribute('aria-label')) ?? '').split(' ')[1]) as 1 | 2 | 3,
+      1,
+    );
     if (answer.kind !== 'number') throw new Error('réponse attendue : nombre');
     const sent = page.waitForResponse((r) => r.url().endsWith('/answers'));
     await type(page, String(answer.value.n));

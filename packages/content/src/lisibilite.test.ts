@@ -592,6 +592,10 @@ const REPRISES = [
   'g4-mers-oceans',
   'g4-etats-unis-mondialisation',
   'g4-afrique-ouest-mondialisation',
+  'g4-reperes-metropoles',
+  'g4-reperes-flux-migratoires',
+  'g4-reperes-routes-maritimes',
+  'g4-reperes-vocabulaire',
 ];
 
 describe('détecteur : catalogue', () => {
