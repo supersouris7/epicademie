@@ -807,8 +807,8 @@ const retenueNiveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Compare les deux nombres chiffre par chiffre.',
     steps: [
-      `Seul le chiffre des ${q.nom}s change : il manque ${q.quoi}.`,
-      `Le nombre manquant est **${ecrit(ajout)}**.`,
+      `Compare ${ecrit(q.n)} et ${ecrit(q.res)} : seul le chiffre des ${q.nom}s change, il manque ${q.quoi}.`,
+      `${ecrit(q.n)} ${q.op} ${q.quoi} = ${ecrit(q.res)} : le nombre manquant est **${ecrit(ajout)}**.`,
     ],
     targetSeconds: 35,
   };

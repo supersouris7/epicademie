@@ -43,10 +43,17 @@ function divisionDemo(prompt: string, text: string): Demo | undefined {
   return undefined;
 }
 
+/** Unité de longueur écrite en toutes lettres abrégées (mm, cm, dm, m, dam, hm, km). */
+const UNITE = '\\b(?:mm|cm|dm|dam|hm|km|m)';
+const VOLUME = new RegExp(`volume|contenance|${UNITE}\\s?(?:\\^3|³)`);
+const AIRE = new RegExp(`\\baire|${UNITE}\\s?(?:\\^2|²)`);
+
 function unitsDemo(text: string, chapter: Chapter): Demo | undefined {
   if (chapter.subject !== 'maths') return undefined;
-  if (/volume|\^3|³|contenance/.test(text)) return { kind: 'unites', focus: 'volume' };
-  if (/\baire|\^2|²/.test(text)) return { kind: 'unites', focus: 'aire' };
+  // Un exposant seul (5², x^3, 2^3) est une puissance, pas une unité : le schéma cm / cm² / cm³ ne s'ajoute
+  // que si l'exposant suit une unité de longueur (cm², m³…) ou si le texte parle d'aire ou de volume.
+  if (VOLUME.test(text)) return { kind: 'unites', focus: 'volume' };
+  if (AIRE.test(text)) return { kind: 'unites', focus: 'aire' };
   if (text.includes('périmètre')) return { kind: 'unites', focus: 'longueur' };
   return undefined;
 }

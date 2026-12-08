@@ -69,11 +69,12 @@ const PARTIES = [
 ] as const;
 
 const addiNiveau1 = (rng: Rng): QuestionDraft => {
-  let a = rng.int(1200, 48000);
-  let b = rng.int(1200, 48000);
+  // Niveaux 1 et 2 : nombres de trois chiffres (les grands nombres viennent aux niveaux suivants).
+  let a = rng.int(120, 480);
+  let b = rng.int(120, 480);
   while (Math.abs(a - b) === a || Math.abs(a - b) === b || a === b) {
-    a = rng.int(1200, 48000);
-    b = rng.int(1200, 48000);
+    a = rng.int(120, 480);
+    b = rng.int(120, 480);
   }
   return {
     prompt: rng.pick(PARTIES).somme(a, b),
@@ -93,8 +94,8 @@ const addiNiveau1 = (rng: Rng): QuestionDraft => {
 
 const addiNiveau2 = (rng: Rng): QuestionDraft => {
   for (;;) {
-    const a = rng.int(1200, 48000);
-    const p = rng.int(1200, 48000);
+    const a = rng.int(120, 480);
+    const p = rng.int(120, 480);
     const t = a + p;
     if (new Set([p, t + a, a, t]).size < 4) continue;
     return {
