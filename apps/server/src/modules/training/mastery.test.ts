@@ -47,7 +47,7 @@ beforeEach(async () => {
 const played = (ids: readonly string[], best: number) =>
   t.database.db
     .insert(skillStates)
-    .values(ids.map((skillId) => ({ profileId, skillId, recent: [], bestSeries: best })));
+    .values(ids.map((skillId) => ({ profileId, skillId, recent: [], bestSeries: best, bestLevel: 5 })));
 const idsOf = (chapters: typeof CHAPTERS) => chapters.flatMap((c) => c.skills.map((s) => s.id));
 const others = CALCUL.skills.map((s) => s.id).filter((id) => id !== 'm5-tables');
 
@@ -84,22 +84,22 @@ const start = async (body: Record<string, unknown> = {}) =>
 
 /** Série de tables jouée sans faute, pas encore terminée. */
 async function perfect() {
-  // Notion engagée au niveau 3 (le Diamant se gagne à son dernier niveau, ADR 0069).
-  const values = { recent: [true], bestLevel: 3 };
+  // Notion engagée au niveau 5 (le Diamant se gagne à son dernier niveau, ADR 0069).
+  const values = { recent: [true], bestLevel: 5 };
   await t.database.db
     .insert(skillStates)
     .values({ profileId, skillId: 'm5-tables', ...values })
     .onConflictDoUpdate({ target: [skillStates.profileId, skillStates.skillId], set: values });
   const id = (await start()).json<{ id: string }>().id;
   for (let seed = 1; seed <= 5; seed++) {
-    const q = generate('m5-tables', 3, seed);
+    const q = generate('m5-tables', 5, seed);
     if (q.answer.kind !== 'number') throw new Error('attendu : nombre');
     await t.http.inject({
       method: 'POST',
       url: `/api/v1/sessions/${id}/answers`,
       payload: {
         skillId: 'm5-tables',
-        level: 3,
+        level: 5,
         seed,
         variant: false,
         response: { kind: 'number', text: fmt(q.answer.value) },

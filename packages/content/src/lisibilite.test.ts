@@ -634,6 +634,19 @@ const REPRISES = [
   'g3-espaces-productifs',
   'g3-faible-densite',
   'g3-vocabulaire-territoires',
+  // lot ma-5e-n01 (m5-euclide déjà inscrit)
+  'm5-tables',
+  'm5-decomposer',
+  'm5-produits-decimaux',
+  'm5-fois-10',
+  'm5-decimaux-add',
+  'm5-priorites',
+  'm5-vocabulaire',
+  'm5-traduire',
+  'm5-distributivite',
+  'm5-multiples',
+  'm5-divisibilite',
+  'm5-division-decimal',
 ];
 
 describe('détecteur : catalogue', () => {
