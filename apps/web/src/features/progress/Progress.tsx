@@ -148,18 +148,18 @@ export function Progress({ profile }: { readonly profile: Profile }) {
   );
 }
 
-/** Comment se gagne chaque médaille de notion (sa meilleure série). */
+/** Comment se gagne chaque médaille de notion (le niveau de difficulté réussi, ADR 0069). */
 function MedalLegend() {
   return (
     <div className="text-muted text-sm font-bold">
-      <p>Ta médaille sur une notion, c’est ta meilleure série :</p>
+      <p>Ta médaille sur une notion dépend du niveau de difficulté (de 1 à 5) où tu réussis une série :</p>
       <ul className="list-disc pl-5" aria-label="Légende des médailles">
-        <li>Diamant : tout trouvé seul, du premier coup</li>
-        <li>Or : tout trouvé, presque sans aide (notion acquise)</li>
-        <li>Argent : presque tout trouvé, ou trouvé avec de l’aide</li>
-        <li>Bronze : il reste deux questions à trouver</li>
+        <li>Bronze : une série réussie au niveau 2</li>
+        <li>Argent : une série réussie au niveau 3</li>
+        <li>Or : une série réussie au niveau 4</li>
+        <li>Diamant : une série réussie au niveau 5, sans aucune aide</li>
       </ul>
-      <p>Une médaille gagnée reste à toi.</p>
+      <p>Les notions à 3 niveaux : niveau 1, 2, puis 3 (le Diamant sans aide). Une médaille gagnée reste à toi.</p>
     </div>
   );
 }

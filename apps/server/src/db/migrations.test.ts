@@ -1403,3 +1403,44 @@ describe('Campus v4 (0054)', () => {
     expect(rows(await database.db.execute(sql`select 1 from campus_v3_archive`))).toEqual([]);
   });
 });
+
+describe('Médailles par difficulté (0055)', () => {
+  const lea = 'ffffffff-5555-4555-8555-ffffffffffff';
+
+  it('les médailles acquises sont intactes (ancien Diamant, Or, Bronze) ; le niveau réussi est inconnu (0) ; retour arrière', async () => {
+    const dir = migrationsUpTo(55); // jusqu'à 0054
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(
+        sql`insert into profiles (id, name, avatar, hero) values (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex')`,
+      );
+      await db.execute(sql`insert into skill_states (profile_id, skill_id, stage, recent, best_series) values
+        (${lea}, 'm5-tables', 3, '[true]', 6), (${lea}, 'm5-fractions', 2, '[true]', 5),
+        (${lea}, 'm5-droites', 1, '[false]', 3), (${lea}, 'm5-angles', 0, '[]', 0)`);
+      const read = async () =>
+        rows(await db.execute(sql`select skill_id, best_series from skill_states order by skill_id`));
+      const before = await read();
+
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(await read()).toEqual(before);
+      expect(rows(await db.execute(sql`select distinct best_level from skill_states`))).toEqual([{ best_level: 0 }]);
+      await expect(db.execute(sql`update skill_states set best_level = 6`)).rejects.toThrow();
+
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0055_medailles_difficulte.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((statement) => statement.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      expect(await read()).toEqual(before);
+      await expect(db.execute(sql`select best_level from skill_states`)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
