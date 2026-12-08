@@ -652,6 +652,8 @@ const AUCUNE: readonly string[] = [
 
 /** Calcul accessoire : calculatrice proposée. */
 const CALCULATRICE: readonly string[] = [
+  'm5-pourcentages',
+  'm5-triangle-aire',
   'mcm1-boss-fractions-gateau',
   'mcm1-boss-fractions-billes',
   'mcm1-boss-decimaux-monnaie',
@@ -865,10 +867,8 @@ const DEPUIS: Readonly<Record<string, Level>> = {
   'm6-propor-unite': 3,
   'm5-fractions-problemes': 3,
   'm5-volumes': 3,
-  'm5-triangle-aire': 3,
   'm5-para-aire': 3,
   'm5-propor-calcul': 3,
-  'm5-pourcentages': 3,
   'm4-quatrieme-proportionnelle': 3,
   'm4-partage-proportionnel': 3,
   'm3-evolution': 3,
