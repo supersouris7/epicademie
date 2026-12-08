@@ -336,7 +336,7 @@ test('Mise en page : aucun défilement horizontal sur les écrans principaux', a
     '/parent',
     '/parent/profils',
     '/parent/reglages',
-    '/tv',
+    '/tv/arene',
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');

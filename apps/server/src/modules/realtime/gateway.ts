@@ -1,4 +1,3 @@
-import type { Server } from 'socket.io';
 import type { FastifyBaseLogger } from 'fastify';
 import { z } from 'zod';
 import {
@@ -18,6 +17,7 @@ import {
   QuizMoveSchema,
   QuizPauseSchema,
   QuizSetupSchema,
+  TvPairSchema,
   REALTIME_REFUSALS,
   RealtimeAuthSchema,
   type ArenaReward,
@@ -26,7 +26,6 @@ import {
   type GuestAuth,
   type Profile,
   type QuizClosedReason,
-  type ServerToClientEvents,
 } from '@epicademie/shared';
 import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
@@ -36,9 +35,11 @@ import { createArenas } from './arena.ts';
 import { clientIp } from './client-ip.ts';
 import type { DuelAccessDeps } from './duel-access.ts';
 import { createDuels, type Duels } from './duel.ts';
-import type { PlayerSocket, Presence, SocketData } from './presence.ts';
+import type { PlayerSocket, Presence } from './presence.ts';
 import { tokenBucket } from './rate-limiter.ts';
 import { createQuiz, type Quiz } from './quiz.ts';
+import { createGatewayTv, screenRoom, tvRoom, type RealtimeServer } from './gateway-tv.ts';
+import { createPairing, type Pairing } from './tv-pairing.ts';
 import { createRooms, type Rooms, type Seat } from './rooms.ts';
 
 /**
@@ -85,7 +86,7 @@ export interface RealtimeDeps {
   readonly trustProxy: number;
 }
 
-export type RealtimeServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
+export type { RealtimeServer } from './gateway-tv.ts';
 
 /** Messages de discussion : 5 d'affilée, puis 1 toutes les 2 s. Autres actions : 20, puis 1 / 250 ms. */
 const CHAT_BURST = 5;
@@ -94,7 +95,12 @@ const ACTION_BURST = 20;
 const ACTION_REFILL_MS = 250;
 
 /** Salles à code : les téléphones d'invités sont prévenus puis déconnectés quand leur place disparaît. */
-function createGatewayRooms(io: RealtimeServer, { clock, random, metrics }: RealtimeDeps, hooks: { quiz?: Quiz }) {
+function createGatewayRooms(
+  io: RealtimeServer,
+  { clock, random, metrics }: RealtimeDeps,
+  hooks: { quiz?: Quiz },
+  pairing: Pairing,
+) {
   const dismiss = (seat: Seat, reason: QuizClosedReason) => {
     const socket = seat.connectionId ? io.sockets.sockets.get(seat.connectionId) : undefined;
     socket?.emit('quiz:closed', reason);
@@ -105,7 +111,10 @@ function createGatewayRooms(io: RealtimeServer, { clock, random, metrics }: Real
     random,
     onClosed: (room, reason) => {
       hooks.quiz?.closed(room.code);
-      io.to(tvRoom(room.familyId)).emit('quiz:closed', reason);
+      pairing.release(room.code);
+      io.to(tvRoom(room.familyId)).to(screenRoom(room.code)).emit('quiz:closed', reason);
+      // Les télés liées sont déconnectées : leur jeton ne vaut plus rien, elles repartent d'un nouveau code.
+      io.in(screenRoom(room.code)).disconnectSockets(true);
       for (const seat of room.seats) dismiss(seat, reason);
     },
     onSeatRemoved: (room, seat, reason) => {
@@ -113,21 +122,22 @@ function createGatewayRooms(io: RealtimeServer, { clock, random, metrics }: Real
       dismiss(seat, reason);
     },
     onChange: (room) => hooks.quiz?.roomChanged(room),
+    onHostAway: (room) => hooks.quiz?.hostAway(room.familyId),
     onCountChange: (n) => metrics?.openRooms.set(n),
     onCodeFailure: () => metrics?.roomCodeFailures.inc(),
   });
 }
 
 /** Salles à code et Quiz TV : les salles préviennent le Quiz (changements, départs), le Quiz envoie les vues. */
-function createGatewayQuiz(io: RealtimeServer, deps: RealtimeDeps) {
+function createGatewayQuiz(io: RealtimeServer, deps: RealtimeDeps, pairing: Pairing) {
   const hooks: { quiz?: Quiz } = {};
-  const rooms = createGatewayRooms(io, deps, hooks);
+  const rooms = createGatewayRooms(io, deps, hooks, pairing);
   const quiz = createQuiz({
     rooms,
     clock: deps.clock,
     random: deps.random,
     canPlayChapter: deps.canPlayChapter,
-    emitHost: (familyId, view) => io.to(tvRoom(familyId)).emit('quiz:host', view),
+    emitHost: (familyId, view) => io.to(tvRoom(familyId)).to(screenRoom(view.code)).emit('quiz:host', view),
     emitSeat: (connectionId, view) => io.sockets.sockets.get(connectionId)?.emit('quiz:seat', view),
     refuseHost: (familyId, message) => io.to(tvRoom(familyId)).emit('quiz:refused', message),
     refuseSeat: (connectionId, message) => io.sockets.sockets.get(connectionId)?.emit('quiz:refused', message),
@@ -158,8 +168,6 @@ function welcomeGuest(io: RealtimeServer, socket: PlayerSocket, rooms: Rooms, me
 }
 
 const NO_MEDALS: DuelAccessDeps['medalsOf'] = () => Promise.resolve({ progress: [], disabled: new Set() });
-
-const tvRoom = (familyId: string) => `tv:${familyId}`;
 
 /** Valide le message et le débit, puis exécute ; toute erreur est journalisée, jamais fatale. */
 function binder(socket: PlayerSocket, { logger, reporter }: RealtimeDeps) {
@@ -199,8 +207,18 @@ function bindDuel(on: ReturnType<typeof binder>, duels: Duels, profile: Profile)
 }
 
 /** Écran de la famille : commande de la salle (aucun message d'invité ni de joueur inscrit ne passe ici). */
-function bindQuizHost(on: ReturnType<typeof binder>, quiz: Quiz, familyId: string, connectionId: string) {
-  on('quiz:open', null, () => quiz.open(familyId, connectionId));
+function bindQuizHost(
+  on: ReturnType<typeof binder>,
+  quiz: Quiz,
+  familyId: string,
+  connectionId: string,
+  tv: { readonly pair: (code: string, label: string) => void; readonly announce: (familyId: string) => void },
+) {
+  on('quiz:open', null, () => {
+    quiz.open(familyId, connectionId);
+    tv.announce(familyId);
+  });
+  on('tv:pair', TvPairSchema, ({ code, label }) => tv.pair(code, label ?? ''));
   on('quiz:configure', QuizConfigurePatchSchema, (msg) => quiz.configure(familyId, msg));
   on('quiz:kick', QuizKickSchema, ({ seatId }) => quiz.kick(familyId, seatId));
   on('quiz:move', QuizMoveSchema, ({ seatId }) => quiz.move(familyId, seatId));
@@ -221,6 +239,25 @@ function bindQuizGuest(
   on('quiz:setup', QuizSetupSchema, (msg) => quiz.setup(code, seatId, connectionId, msg));
   on('quiz:answer', QuizAnswerSchema, (msg) => quiz.answer(code, seatId, msg));
   on('quiz:leave', null, () => rooms.leave(code, seatId));
+}
+
+/** Écran de commande de l'hôte : session de la famille (cookie), aucun profil. */
+function admitHost(socket: PlayerSocket, deps: RealtimeDeps, next: (err?: Error) => void) {
+  deps
+    .authorizeFamily(socket.handshake.headers.cookie)
+    .then((familyId) => {
+      if (!familyId) {
+        next(new Error(REALTIME_REFUSALS.unknownProfile));
+        return;
+      }
+      socket.data.familyId = familyId;
+      socket.data.tv = true;
+      next();
+    })
+    .catch((err: unknown) => {
+      deps.reporter.capture(err, { source: 'realtime' });
+      next(new Error('Connexion impossible pour le moment'));
+    });
 }
 
 export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
@@ -267,7 +304,9 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
     onCountChange: (n) => metrics?.openDuels.set(n),
   });
   const isBusy = (id: string) => arenas.isBusy(id) || duels.isBusy(id);
-  const { rooms, quiz: game } = createGatewayQuiz(io, deps);
+  const pairing = createPairing({ clock: deps.clock, random: deps.random });
+  const { rooms, quiz: game } = createGatewayQuiz(io, deps, pairing);
+  const tv = createGatewayTv({ io, deps, pairing, rooms, game });
 
   /** Chaque joueur reçoit la liste de ses connectés : sa famille et ses amis actifs (jamais les autres). */
   const broadcastPresence = () => {
@@ -304,22 +343,12 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
       admitGuest(socket, auth.data.guest, next);
       return;
     }
+    if ('display' in auth.data) {
+      tv.admit(socket, auth.data.display.token, next);
+      return;
+    }
     if ('tv' in auth.data) {
-      deps
-        .authorizeFamily(socket.handshake.headers.cookie)
-        .then((familyId) => {
-          if (!familyId) {
-            next(new Error(REALTIME_REFUSALS.unknownProfile));
-            return;
-          }
-          socket.data.familyId = familyId;
-          socket.data.tv = true;
-          next();
-        })
-        .catch((err: unknown) => {
-          reporter.capture(err, { source: 'realtime' });
-          next(new Error('Connexion impossible pour le moment'));
-        });
+      admitHost(socket, deps, next);
       return;
     }
     deps
@@ -342,6 +371,10 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
   });
 
   io.on('connection', (socket) => {
+    if (socket.data.display) {
+      tv.connect(socket, binder(socket, deps));
+      return;
+    }
     if (socket.data.guest) {
       welcomeGuest(io, socket, rooms, metrics);
       bindQuizGuest(binder(socket, deps), game, rooms, socket.data.guest, socket.id);
@@ -356,7 +389,10 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
         .map((id) => arenas.viewOf(id))
         .find((v) => v !== null);
       if (current) socket.emit('arena', current);
-      bindQuizHost(binder(socket, deps), game, familyId, socket.id);
+      bindQuizHost(binder(socket, deps), game, familyId, socket.id, {
+        pair: (code, label) => tv.pair(familyId, code, label),
+        announce: tv.announce,
+      });
       socket.on('disconnect', () => rooms.hostDisconnected(socket.id));
       return;
     }
@@ -435,6 +471,8 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
       duels.dispose();
       game.dispose();
       rooms.dispose();
+      tv.dispose();
+      pairing.dispose();
       await io.close();
     },
   };

@@ -34,7 +34,11 @@ function Closed({ host }: { readonly host: Host }) {
  * est automatique.
  */
 export function QuizHost() {
-  const host = useQuizHost();
+  return <QuizScreen host={useQuizHost()} />;
+}
+
+/** Écran de partie (salon, annonces, questions, classement, podium), pour l'appareil de l'hôte ou pour une télé appairée. */
+export function QuizScreen({ host }: { readonly host: Host }) {
   const { view, closed, message } = host;
   const subjects = view?.config.subjects.join();
   // Le contenu des matières choisies est préparé dès le salon : la première question s'affiche sans attente.
@@ -45,7 +49,7 @@ export function QuizHost() {
   return (
     <TvStage>
       <main aria-label="Quiz TV" className="relative h-full">
-        {closed && closed !== 'kicked' ? (
+        {host.controls && closed && closed !== 'kicked' ? (
           <Closed host={host} />
         ) : !view ? (
           <div className="grid h-full place-items-center">
@@ -74,9 +78,11 @@ export function QuizHost() {
           >
             <div className="flex flex-col items-center gap-8">
               <TvTitle className="!text-[120px]">Pause</TvTitle>
-              <TvButton tone="gold" onClick={() => host.send.pause(false)} className="!h-[100px] !px-12 !text-[44px]">
-                Reprendre
-              </TvButton>
+              {host.controls && (
+                <TvButton tone="gold" onClick={() => host.send.pause(false)} className="!h-[100px] !px-12 !text-[44px]">
+                  Reprendre
+                </TvButton>
+              )}
             </div>
           </div>
         )}

@@ -125,12 +125,16 @@ export function Question({ host, view }: { readonly host: QuizHost; readonly vie
           </span>
         )}
         <div className="flex-1" />
-        <TvButton onClick={() => send.pause(!view.paused)} className="!h-[58px] !text-[22px]">
-          {view.paused ? 'Reprendre' : 'Pause'}
-        </TvButton>
-        <TvButton onClick={send.close} className="!h-[58px] !text-[22px]">
-          <GameIcon id="icons-navigation-close" size={28} /> Quitter
-        </TvButton>
+        {host.controls && (
+          <>
+            <TvButton onClick={() => send.pause(!view.paused)} className="!h-[58px] !text-[22px]">
+              {view.paused ? 'Reprendre' : 'Pause'}
+            </TvButton>
+            <TvButton onClick={send.close} className="!h-[58px] !text-[22px]">
+              <GameIcon id="icons-navigation-close" size={28} /> Quitter
+            </TvButton>
+          </>
+        )}
         {revealed && reveal ? (
           <span className="font-display bg-success h-[84px] rounded-full border-[5px] border-[#1d1238] px-8 text-[40px] leading-[74px] text-[#1d1238] shadow-[0_5px_0_#000]">
             Réponse {LETTERS[reveal.correct]} !

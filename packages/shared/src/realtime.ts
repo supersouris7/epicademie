@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { BossMedal } from './battle.ts';
 import type { DuelClientEvents, DuelServerEvents } from './duel.ts';
-import { GuestAuthSchema, type QuizClientEvents, type QuizServerEvents } from './party.ts';
+import { DisplayAuthSchema, GuestAuthSchema, type QuizClientEvents, type QuizServerEvents } from './party.ts';
 import { ContentIdSchema, ResponseSchema, type Level } from './play.ts';
 import type { AvatarConfig, HeroId } from './profile.ts';
 import type { Chest } from './items.ts';
@@ -223,6 +223,7 @@ export const RealtimeAuthSchema = z.union([
   z.object({ profileId: z.uuid() }),
   z.object({ tv: z.literal(true) }),
   z.object({ guest: GuestAuthSchema }),
+  z.object({ display: DisplayAuthSchema }),
 ]);
 
 /** Raisons de refus de connexion (message affiché tel quel). */
@@ -235,4 +236,7 @@ export const REALTIME_REFUSALS = {
   roomFull: 'La salle est complète (10 joueurs).',
   inProgress: 'Partie en cours : attends la prochaine.',
   tooManyAttempts: 'Trop d’essais. Réessaie dans quelques minutes.',
+  /** Télé : jeton d'affichage périmé (salle terminée) ou trop de télés en attente. */
+  displayExpired: 'Cette télé n’est plus liée à une partie.',
+  displayBusy: 'Trop de télés en attente. Réessaie dans un instant.',
 } as const;

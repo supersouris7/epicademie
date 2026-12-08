@@ -132,6 +132,41 @@ réponse s'arrêtent), Quitter, puis Rejouer (retour au salon, mêmes joueurs, s
 Éclair (réponse juste la plus rapide), Série (plus longue série de bonnes réponses). Aucune récompense, aucun classement
 conservé, aucune donnée de suivi (ADR 0013).
 
+### Appairage d'une télé (`/tv`) : le téléphone de l'hôte devient la télécommande
+
+Décision du client : appairage **par navigateur** (ni Chromecast ni AirPlay). Sur une tablette ou un smartphone, l'ouverture
+de l'écran sur l'appareil lui-même ne permettait pas d'envoyer la partie sur la télé.
+
+- **Télé** : la page publique `/tv` (sans connexion ; l'ancien mode TV de l'Arène est devenu `/tv/arene`) ouvre une
+  connexion `{ display: {} }`. Le serveur lui attribue un **code de 4 caractères** (`TV_CODE_ALPHABET` : 24 caractères sans
+  ambiguïté, 331 776 combinaisons), **à usage unique**, valable 2 minutes puis **renouvelé** par la télé ; rien à taper
+  (grand texte, aucune commande de télécommande requise).
+- **Entrée** : « Quiz TV » (`/quiz-tv`) propose **Afficher sur la TV** et **Utiliser cet écran** (comportement d'avant). Le
+  choix principal est la télé sur un appareil tactile (`pointer: coarse`), « cet écran » sur ordinateur.
+- **Appairage** : l'hôte (session famille, socket `{ tv: true }`) saisit le code (`tv:pair`) après avoir ouvert sa salle.
+  Le code est consommé, la télé reçoit un **jeton d'affichage** (32 octets aléatoires) **lié à la salle**, et le libellé de
+  l'hôte (nom d'un profil, filtré par schéma) qu'elle affiche en en-tête du salon (« Partie de la famille … ») pour repérer un
+  appairage non voulu. Jusqu'à 5 télés par salle (la plus ancienne est déliée au-delà).
+- **Droits** : la télé n'est **qu'un afficheur**. La passerelle ne lui branche **aucune commande d'hôte** (ouvrir, régler,
+  lancer, retirer, pause, fermer, appairer) : ces messages sont ignorés. Seul `tv:unlink` lui est ouvert (« Déconnecter cet
+  écran » : son jeton est supprimé, elle repart d'un nouveau code) et il ne touche qu'elle-même. Elle reçoit la même vue que
+  l'écran hôte (`quiz:host`) : la bonne réponse n'est révélée qu'avec la révélation, comme avant. Créer une salle ou appairer
+  exige une session famille authentifiée ; ni `/tv` ni `/rejoindre` ne permettent de créer ou de commander une partie.
+- **Limites des essais** : les codes faux sont comptés **par famille** (10 par 10 minutes, comme les codes de salle), puis
+  refus même pour le bon code. Une télé déjà appairée n'a plus de code : elle ne peut pas être appairée de nouveau tant que sa
+  salle existe. Au plus 5 codes en attente par adresse, 1 000 au total.
+- **Durée de vie** : le jeton disparaît avec la salle (fermeture, expiration : mêmes durées qu'avant) ; la télé est alors
+  déconnectée et repart d'un code. Rechargement de la télé : le jeton, gardé en `sessionStorage`, la reconnecte à la même
+  salle ; un jeton inconnu est refusé (nouveau code). Rien n'est écrit en base ni journalisé (ni code, ni jeton, ni libellé).
+- **Télécommande coupée** : si l'écran de commande de l'hôte se déconnecte, la partie se met en **pause** (si une question
+  ou un classement est en cours) ; sans retour sous 60 s, la salle expire comme avant et la télé est prévenue.
+- **Télécommande** (`Remote.tsx`, téléphone) : réglages (matières, questions, rythme, mode, équipes), retrait et changement
+  d'équipe des joueurs, « Lancer », pause, quitter (avec confirmation), rejouer, terminer. **« Je joue aussi »** ajoute
+  l'hôte comme un invité de sa propre salle (même page, deuxième connexion avec le code de la salle ; pseudo proposé = nom du
+  profil, modifiable, niveau choisi comme les invités) ; une bascule « Télécommande / Ma manette » garde les deux à un toucher.
+  Limite : la vue de l'écran, que reçoit aussi la télécommande, contient la référence de la question (comme l'écran hôte
+  d'avant) : un hôte qui joue pourrait la régénérer ; la télécommande ne l'affiche pas.
+
 ### Page des invités et QR code
 
 - `/rejoindre` est une **page à part** (`rejoindre.html`, `rejoindre-main.tsx`, comme `/admin`) : ni le jeu, ni son
@@ -148,7 +183,7 @@ conservé, aucune donnée de suivi (ADR 0013).
 ## Conséquences
 
 - Nouveaux fichiers : `packages/engine/src/quiz.ts` (règles pures), `apps/server/src/modules/realtime/{quiz,
-quiz-questions,pseudo-filter}.ts`, `apps/web/src/features/quiz/{host,guest}`, `apps/web/rejoindre.html`.
+quiz-questions,pseudo-filter,tv-pairing}.ts`, `apps/web/src/features/quiz/{host,guest}`, `apps/web/rejoindre.html`.
 - `rooms.ts` perd les places de profils inscrits (`joinProfile`) ; `class-pool.ts` : réserves par niveau avec repli.
 - Limites connues : contenu à 4 réponses inégal selon les matières et niveaux (peu de notions de maths de 5e à 3e donnent
   un QCM à 4 réponses : la partie y mêle surtout les autres matières ; des répétitions de notion sont possibles) ; le
