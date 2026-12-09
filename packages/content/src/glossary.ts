@@ -1453,6 +1453,31 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: 'Si A glisse de 3 cases à droite, tous les points glissent de 3 cases à droite.',
     family: 'geometrie',
   },
+  {
+    id: 'demi-tour',
+    word: 'demi-tour',
+    forms: ['demi-tour', 'demi-tours'],
+    definition: 'Une transformation qui envoie A sur A′ de sorte que le centre O soit le milieu de [AA′].',
+    example: 'Avec O en (0 ; 0), le demi-tour envoie A (2 ; 3) sur A′ (−2 ; −3).',
+    family: 'geometrie',
+  },
+  {
+    id: 'image',
+    word: 'image',
+    forms: ['image', 'images'],
+    definition: 'Le point ou la figure obtenu(e) après une transformation.',
+    example: 'Si une translation envoie A sur B, B est l’image de A.',
+    family: 'geometrie',
+  },
+  {
+    id: 'base',
+    word: 'base',
+    forms: ['base', 'bases'],
+    definition:
+      'La face sur laquelle repose une pyramide ou un cône. Un prisme droit et un cylindre ont deux bases identiques.',
+    example: 'La base d’un cône est un disque.',
+    family: 'geometrie',
+  },
 ];
 
 export const glossaryEntry = (id: string) => GLOSSARY.find((g) => g.id === id);
