@@ -71,7 +71,7 @@ export const simplifier = notion(
       };
     }
     if (level === 5) {
-      const k = rng.int(3, 12);
+      const k = rng.int(2, Math.max(2, Math.floor(30 / b)));
       const stories = [
         `Dans une classe de ${b * k} élèves, ${a * k} vont au collège à vélo.`,
         `Sur ${b * k} matchs de la saison, une équipe en a gagné ${a * k}.`,
@@ -666,12 +666,12 @@ export const fractionDeFraction = notion(
     }
     const [a, b] = properFrac(rng, 5);
     const [c, d] = properFrac(rng, 6);
-    const n = b * d * rng.int(1, 3);
+    const n = b * d * Math.ceil(20 / (b * d));
     const first = (n * a) / b;
     const res = (first * c) / d;
     const kind = rng.pick(['classe', 'rando', 'livre'] as const);
     const prompts = {
-      classe: `Un collège compte ${n} élèves. Les ${rawFrac(a, b)} font du sport, et ${rawFrac(c, d)} de ces sportifs choisissent le foot. Combien d’élèves font du foot ?`,
+      classe: `Une classe compte ${n} élèves. Les ${rawFrac(a, b)} font du sport, et ${rawFrac(c, d)} de ces sportifs choisissent le foot. Combien d’élèves font du foot ?`,
       rando: `Une randonnée mesure ${n} km. On en fait les ${rawFrac(a, b)} le matin, puis ${rawFrac(c, d)} de cette distance à vélo. Combien de km à vélo ?`,
       livre: `Un livre a ${n} pages. ${who} en a lu les ${rawFrac(a, b)} ; ${rawFrac(c, d)} de ces pages étaient des dessins. Combien de pages de dessins ?`,
     };

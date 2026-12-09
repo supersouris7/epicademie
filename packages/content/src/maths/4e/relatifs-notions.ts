@@ -187,7 +187,7 @@ export const quotientRelatifs = notion(
   [
     sens(
       'usage',
-      'Les relatifs décrivent la température, le temps ou l’altitude, même quand elles passent sous zéro.',
+      'Les relatifs décrivent la température, l’altitude ou le temps quand les valeurs passent sous zéro.',
       'Utiliser les nombres relatifs pour représenter des grandeurs observables qui peuvent prendre des valeurs inférieures à zéro (température, temps, altitude, etc.)',
     ),
   ],
