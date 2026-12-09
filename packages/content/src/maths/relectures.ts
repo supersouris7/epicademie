@@ -309,4 +309,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm4-diviser-fractions', version: 2, lot: 'ma-4e-n01', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm4-fraction-de-fraction', version: 2, lot: 'ma-4e-n01', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm4-expressions-fractions', version: 2, lot: 'ma-4e-n01', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-fonctions-formule', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-fonctions-graphique', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-blocs-valeur', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-blocs-boucle', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
 ];
