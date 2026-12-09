@@ -76,7 +76,7 @@ const SHAPES: readonly { text: string; correct: string; wrong: readonly Option[]
     wrong: [
       { label: '4 × c', why: '4 × c est le périmètre.' },
       { label: '2 × c', why: 'L’aire est c × c.' },
-      { label: 'c + c', why: 'L’aire se calcule par un produit.' },
+      { label: 'c^3', why: 'c^3 a un facteur de trop : l’aire est c × c.' },
     ],
   },
   {
@@ -163,7 +163,7 @@ function formulePrix(rng: Rng): QuestionDraft {
   const k = rng.int(6, 15);
   const f = rng.int(2, 5);
   return {
-    prompt: `On achète n ${p.many} à ${k} € l’unité, plus ${f} € ${p.fee}. Complète le prix total en euros.`,
+    prompt: `On achète n ${p.many} à ${k} € l’unité, plus ${f} € ${p.fee}, payés une seule fois. Complète le prix total en euros.`,
     answer: cloze(['Prix = ', ' × n + ', ''], [blank(k), blank(f)]),
     hint: 'Quel montant se répète n fois ? Lequel n’est payé qu’une fois ?',
     steps: [
@@ -331,29 +331,31 @@ function substitutionPieges(rng: Rng): QuestionDraft {
 }
 
 const MODELS = [
-  { thing: 'Une course en taxi', a: 'le nombre de kilomètres', b: 'le prix de départ', unit: '€' },
-  { thing: 'Une location de kayak', a: 'le nombre d’heures', b: 'le prix du gilet', unit: '€' },
-  { thing: 'Une impression de photos', a: 'le nombre de photos', b: 'le prix de l’envoi', unit: '€' },
+  { thing: 'Une course en taxi', one: 'd’un kilomètre', a: 'le nombre de kilomètres', b: 'le prix de départ' },
+  { thing: 'Une location de kayak', one: 'd’une heure', a: 'le nombre d’heures', b: 'le prix du gilet' },
+  { thing: 'Une impression d’affiches', one: 'd’une affiche', a: 'le nombre d’affiches', b: 'le prix de l’envoi' },
 ] as const;
 
 function substitutionContexte(rng: Rng): QuestionDraft {
   const m = rng.pick(MODELS);
-  const p = rng.int(2, 6);
-  const n = rng.int(4, 15);
+  // Prix décimal : le niveau 5 garde la difficulté du niveau 4 et ajoute le contexte.
+  const p = dec(rng.pick([15, 25, 35, 45]), 1);
+  const n = rng.int(5, 15);
   const f = rng.int(3, 9);
-  const v = p * n + f;
+  const product = mul(p, r(n));
+  const v = add(product, r(f));
   return {
-    prompt: `${m.thing} coûte p × n + f euros : p = prix d’une unité, n = ${m.a}, f = ${m.b}. Calcule le coût si p = ${p}, n = ${n} et f = ${f}.`,
-    answer: num(v, m.unit),
-    traps: traps(r(v), [
-      [p * (n + f), 'Le montant f est payé une seule fois : ne le multiplie pas.'],
-      [p + n + f, 'Le prix à l’unité se multiplie par le nombre.'],
+    prompt: `${m.thing} coûte p × n + f euros : p = prix ${m.one}, n = ${m.a}, f = ${m.b}. Calcule le coût si p = ${fmt(p)}, n = ${n} et f = ${f}.`,
+    answer: num(v, '€'),
+    traps: traps(v, [
+      [mul(p, r(n + f)), 'Le montant f est payé une seule fois : ne le multiplie pas.'],
+      [add(p, r(n + f)), 'Le prix p se multiplie par le nombre n.'],
     ]),
     hint: 'Écris la formule en remplaçant chaque lettre par son nombre.',
     steps: [
-      `Remplace les lettres : ${p} × ${n} + ${f}.`,
-      `Multiplie d’abord : ${p} × ${n} = ${p * n}.`,
-      `Ajoute : ${p * n} + ${f} = **${v} ${m.unit}**.`,
+      `Remplace les lettres : ${fmt(p)} × ${n} + ${f}.`,
+      `Multiplie d’abord : ${fmt(p)} × ${n} = ${fmt(product)}.`,
+      `Ajoute : ${fmt(product)} + ${f} = **${fmt(v)} €**.`,
     ],
     targetSeconds: 50,
   };

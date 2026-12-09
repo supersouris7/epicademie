@@ -129,6 +129,18 @@ describe('lot ma-5e-n04 : puissances', () => {
     }
   });
 
+  it('notation : une seule proposition a la bonne valeur', () => {
+    for (const q of draws('puissances-notation', 2)) {
+      if (q.answer.kind !== 'choice') throw new Error('Choix attendu');
+      const values = q.answer.options.map((o) => evaluate(o));
+      const expected = values[q.answer.correct];
+      expect(
+        values.filter((v) => v === expected),
+        q.prompt,
+      ).toHaveLength(1);
+    }
+  });
+
   it('carrés', () => {
     for (const q of draws('carres', 1)) close(q, numbers(q.prompt.split('^')[0]!)[0]! ** 2);
     for (const q of draws('carres', 2)) for (const [l, v] of pairs(q)) expect(evaluate(l)).toBe(Number(v));

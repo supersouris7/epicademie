@@ -19,8 +19,8 @@ export const SENS_N04 = {
     'un produit itéré, comme le comptage de situations répétitives',
   ),
   cote: sens(
-    'savais-tu',
-    'En 4e, tu chercheras la longueur du côté d’un carré dont tu connais l’aire.',
+    'usage',
+    'Les carrés aident à trouver la longueur du côté d’un carré dont tu connais l’aire.',
     'longueur du côté d’un carré d’aire donnée',
   ),
   grandsNombres: sens(

@@ -52,7 +52,7 @@ function stepQuestion(m: Motif, step: number) {
     steps: [
       `Compte les carreaux : ${observed(m)}.`,
       `Repère l’ajout : ${m.growth} carreaux de plus à chaque étape.`,
-      `Calcule l’étape ${step} : ${rule(m, step)} = **${v}**.`,
+      `Ajoute ${step - 1} fois ${m.growth} à l’étape 1 : ${count(m, 1)} + ${step - 1} × ${m.growth} = **${v}**.`,
     ],
   };
 }
@@ -131,7 +131,7 @@ function motifReverse(rng: Rng): QuestionDraft {
     answer: num(step),
     traps: traps(r(step), [
       [total, `${total} est un nombre de ${d.unit}, pas un numéro d’étape.`],
-      [r(total, m.growth), 'Enlève d’abord les carreaux présents au départ.'],
+      [r(total, m.growth), `Enlève d’abord les ${d.unit} du départ, puis divise.`],
       [total - m.base, 'Il reste à partager par l’ajout de chaque étape.'],
     ]),
     hint: 'Cherche la formule du motif, puis remonte le calcul à l’envers.',
@@ -152,7 +152,7 @@ export const motifs = notion(
   'Identifier des régularités et poursuivre une suite de motifs évolutive. Trouver le nombre d’éléments pour une étape donnée',
   [
     'Un **motif** évolutif grandit toujours de la même façon : compte ce qu’on ajoute à chaque étape.',
-    'Avec 3, 5, 7 carreaux, l’étape 10 en a 2 × 10 + 1 = 21.',
+    'Avec 3, 5, 7 carreaux, l’étape 10 en a 3 + 9 × 2 = 21.',
   ],
   [SENS_N04.generaliser],
   (rng, level) => {

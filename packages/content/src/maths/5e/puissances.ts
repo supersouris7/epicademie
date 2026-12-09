@@ -49,7 +49,8 @@ function notationLire(rng: Rng): QuestionDraft {
       correct,
       [
         { label: `${a} × ${e}`, why: `L’exposant ${e} compte les facteurs : on ne multiplie pas par ${e}.` },
-        { label: product(e, a > 4 ? 4 : a), why: `Le nombre répété est ${a}, pas l’exposant ${e}.` },
+        // 2 × 2 × 2 × 2 vaut 4^2 : on raccourcit ce distracteur quand a = 4.
+        { label: product(e, a === 4 ? 3 : 4), why: `Le nombre répété est ${a}, pas l’exposant ${e}.` },
         { label: product(a, 5 - e), why: `Il faut ${e} facteurs, ni plus ni moins.` },
       ],
       4,
@@ -269,7 +270,7 @@ function carresContexte(rng: Rng): QuestionDraft {
   const f = rng.pick(FRAMES);
   const a = rng.int(3, 12);
   const area = a * a;
-  const unit = f.thing.startsWith('Une affiche') ? 'dm' : 'm';
+  const unit = f.thing.startsWith('Un potager') ? 'm' : 'dm';
   return {
     prompt: `${f.thing} a une aire de ${area} ${unit}². On pose ${f.edge} tout autour. Calcule sa longueur en ${unit}.`,
     answer: num(4 * a, unit),
@@ -338,7 +339,7 @@ function prioritesSimple(rng: Rng, level: 1 | 2): QuestionDraft {
 function prioritesProduire(rng: Rng): QuestionDraft {
   const a = rng.int(2, 5);
   const b = rng.int(2, 7);
-  const c = rng.int(1, 9);
+  const c = rng.int(1, 7);
   const v = a * b * b - c;
   return {
     prompt: `Calcule ${a} × ${b}^2 − ${c}.`,

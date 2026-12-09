@@ -136,7 +136,7 @@ function natureContexte(rng: Rng): QuestionDraft {
       [
         { label: sum ? product : developed, why: `Le total est juste, mais ce n’est pas ${name(sum)}.` },
         { label: `${a}x + ${b}`, why: `Les ${b} ${lot.unit} sont donnés ${a} fois.` },
-        { label: `(x + ${a}) × ${b}`, why: `C’est le contenu d’un lot qu’on répète ${a} fois.` },
+        { label: `(x + ${a}) × ${b}`, why: `Un lot contient x + ${b} : c’est cela qu’il faut répéter ${a} fois.` },
       ],
       4,
     ),
@@ -297,7 +297,8 @@ function reduireChoisir(rng: Rng): QuestionDraft {
   const a = rng.int(2, 9);
   const c = rng.int(2, 9);
   const b = rng.int(2, 9);
-  const d = rng.int(2, 9);
+  // d ≥ 3 : avec b = c = d = 2, il ne resterait pas assez de propositions fausses.
+  const d = rng.int(3, 9);
   const correct = `${a + c}x + ${b + d}`;
   return {
     prompt: `Choisis la forme réduite de ${a}x + ${b} + ${c}x + ${d}.`,
@@ -353,7 +354,8 @@ function reduireDecimaux(rng: Rng): QuestionDraft {
 function reduireContexte(rng: Rng): QuestionDraft {
   const a = rng.int(2, 5);
   const b = rng.int(1, 9);
-  const c = rng.int(1, 9);
+  // c ≤ b : la longueur reste au moins égale à la largeur.
+  const c = rng.int(1, b);
   const thing = rng.pick(['Un jardin', 'Un enclos', 'Un terrain', 'Un préau']);
   const xs = 2 * a + 2;
   const cst = 2 * b + 2 * c;
