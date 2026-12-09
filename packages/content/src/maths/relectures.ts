@@ -299,4 +299,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm5-propor-calcul', version: 2, lot: 'ma-5e-n07', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-pourcentages', version: 2, lot: 'ma-5e-n07', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-coefficient', version: 2, lot: 'ma-5e-n07', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-fonctions-formule', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-fonctions-graphique', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-blocs-valeur', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-blocs-boucle', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
 ];
