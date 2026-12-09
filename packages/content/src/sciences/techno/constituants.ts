@@ -230,7 +230,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const n = rng.pick(A_NOMMER);
   const [bon = ''] = n.accepte;
   return {
-    prompt: `${n.description} Écris son nom.`,
+    prompt: `Voici la description d’un constituant : « ${n.description} » Écris son nom.`,
     ...saisie(n.accepte, n.erreurs),
     hint: 'Repère le verbe de la description, puis pense au constituant qui fait cela.',
     steps: [

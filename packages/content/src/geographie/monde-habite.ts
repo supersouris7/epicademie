@@ -522,7 +522,7 @@ function carteFoyers(rng: Rng, level: Level): QuestionDraft | undefined {
       prompt:
         level === 1
           ? `Sur quel continent se trouve le foyer de peuplement « **${f.nom}** » ?`
-          : `Attention aux pièges ! Sur quel continent faut-il placer le foyer « **${f.nom}** » ?`,
+          : `Sur quel continent faut-il placer le foyer « **${f.nom}** » ?`,
       figure: { kind: 'map', map: 'monde' },
       ...choice(
         rng,

@@ -50,7 +50,7 @@ const notation: Skill = {
       };
     }
     if (level === 2) {
-      const a = rng.pick([2, 3, 4, 5, 10]);
+      const a = rng.pick([2, 3, 10]);
       const v = a ** 3;
       return {
         prompt: `Calcule ${a}^3.`,
@@ -59,7 +59,7 @@ const notation: Skill = {
           [a * 3, `${a}^3 = ${a} × ${a} × ${a}, pas ${a} × 3.`],
           [a * a, `${a}^2 = ${a * a} ; le cube a un facteur ${a} de plus.`],
         ]),
-        hint: `${a}^3, c’est ${a} écrit 3 fois dans une multiplication.`,
+        hint: `${a}^3 = ${a} × ${a} × ${a} : ${a} écrit 3 fois dans une multiplication.`,
         steps: [
           `${a}^3, c’est ${a} × ${a} × ${a} (et surtout pas ${a} × 3).`,
           `On calcule deux par deux : ${a} × ${a} = ${a * a}, puis ${a * a} × ${a} = ${v}.`,
@@ -165,6 +165,7 @@ const carres: Skill = {
 const expressionsPuissances: Skill = {
   id: 'm5-puissances-expressions',
   title: 'Calculs avec des puissances',
+  mental: true,
   advice: 'brouillon',
   lesson: {
     memo: [

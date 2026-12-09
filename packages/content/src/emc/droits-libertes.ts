@@ -1624,7 +1624,7 @@ const declarations: Notion = {
         fait(
           ART16,
           [
-            'D’après l’article 16 de la DDHC, que n’a pas une société sans garantie des droits ni séparation des pouvoirs ?',
+            'D’après l’article 16 de la DDHC, que manque-t-il à une société où les droits ne sont pas garantis et où les pouvoirs ne sont pas séparés ?',
             'une Constitution',
           ],
           [

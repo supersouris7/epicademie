@@ -189,7 +189,7 @@ const byzance: NotionGuidee = {
       ],
     }),
     fait(P.pertes, {
-      q: 'Quelles régions l’empire byzantin perd-il lors de la conquête arabe ?',
+      q: 'Au VIIᵉ siècle, les Arabes conquièrent une partie de l’Empire byzantin. Quelles régions les Byzantins perdent-ils ?',
       a: 'la Syrie, l’Égypte et toute l’Afrique',
       wrong: wrong(
         ['la Chine et l’Inde', 'La Chine et l’Inde n’ont jamais fait partie de l’empire byzantin.'],
