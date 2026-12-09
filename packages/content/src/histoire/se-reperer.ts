@@ -402,7 +402,7 @@ const siecles2: Generator = (rng) => {
     .filter((o, i, all) => o.label !== toRoman(n) && all.findIndex((x) => x.label === o.label) === i)
     .slice(0, 3);
   return {
-    prompt: `Attention aux pièges ! Comment s’écrit ${n} en chiffres romains ?`,
+    prompt: `Comment s’écrit ${n} en chiffres romains ?`,
     ...choice(rng, toRoman(n), wrong),
     hint: 'Cherche la grande lettre la plus proche, puis ajoute ou enlève.',
     steps: [LETTRES, ...decoupage(n), retiens(toRoman(n))],
@@ -1280,7 +1280,7 @@ const ordre2: Generator = (rng) => {
   const autres = [oppose, ...rng.shuffle(reste).slice(0, 2)];
   const sens = apres ? 'après' : 'avant';
   return {
-    prompt: `Attention aux pièges ! Parmi ces repères, lequel arrive juste ${sens} : « ${dated(ref)} » ?`,
+    prompt: `Parmi ces repères, lequel arrive juste ${sens} : « ${dated(ref)} » ?`,
 
     ...choice(
       rng,
