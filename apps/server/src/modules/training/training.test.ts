@@ -144,17 +144,42 @@ describe('parties d’entraînement', () => {
     expect(skills[0]).toMatchObject({ skillId: 'm5-tables', stage: 1, attempts: 5, correct: 5 });
   });
 
-  it('série pas encore réussie : notion à revoir demain, variantes comptées à part', async () => {
+  it('série de 5 questions au total, variantes comprises : score sur les 5, variantes comptées à part', async () => {
     const id = await start();
-    for (let seed = 1; seed <= 5; seed++) {
-      await answer(id, seed, seed > 3);
-      if (seed <= 3) await answer(id, 100 + seed, true, true);
-    }
+    // 5 questions au total : 3 régulières ratées, les 2 premières remplacées par une variante juste.
+    await answer(id, 1, false);
+    await answer(id, 101, true, true);
+    await answer(id, 2, false);
+    await answer(id, 102, true, true);
+    await answer(id, 3, false);
     const summary = (await app.inject({ method: 'POST', url: `/api/v1/sessions/${id}/finish` })).json<SessionSummary>();
-    expect(summary.regular).toEqual({ answered: 5, correct: 2 });
-    expect(summary.variants).toEqual({ answered: 3, correct: 3 });
-    expect(summary.scoreOn20).toBe(8);
+    expect(summary.regular).toEqual({ answered: 3, correct: 0 });
+    expect(summary.variants).toEqual({ answered: 2, correct: 2 });
+    expect(summary.scoreOn20).toBe(8); // 2 justes sur les 5 questions de la série
+    expect(summary.perfect).toBe(false);
     expect(summary.skills[0]).toMatchObject({ stageAfter: 0, due: '2026-11-17' });
+  });
+
+  it('médaille sur une série de 5 questions au total, variantes comprises', async () => {
+    await prime(5);
+    const id = await start();
+    // 5 questions : 2 régulières ratées mais rattrapées au 2e essai, 2 variantes justes, 1 régulière juste.
+    await answer(id, 1, false);
+    await answer(id, 1, true, false, 2);
+    await answer(id, 101, true, true);
+    await answer(id, 2, false);
+    await answer(id, 2, true, false, 2);
+    await answer(id, 102, true, true);
+    await answer(id, 3, true);
+    const summary = await finish(id);
+    expect(summary.regular).toEqual({ answered: 3, correct: 1 });
+    expect(summary.variants).toEqual({ answered: 2, correct: 2 });
+    // 5 questions trouvées sur 5 (les 2e essais comptent) : la série est réussie, la médaille est
+    // attribuée — Argent (4) au niveau 3, plafonnée car 2 questions ont été aidées.
+    expect(summary.skills[0]).toMatchObject({ bestAfter: 4 });
+    expect((await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>()[0]).toMatchObject({
+      best: 4,
+    });
   });
 
   const hint = (id: string, seed: number, rank = 1, skillId = 'm5-tables') =>
