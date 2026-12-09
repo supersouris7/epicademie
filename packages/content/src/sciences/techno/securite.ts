@@ -1,6 +1,7 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
-import { association, formes, maj, notion, qcm, saisie } from './outils.ts';
+import { relie } from './numerique-kit.ts';
+import { association, associationNumerotee, formes, maj, notion, qcm, saisie } from './outils.ts';
 
 // ——— Règles de sécurité d'un environnement numérique et respect de la propriété intellectuelle ———
 
@@ -19,7 +20,7 @@ const REFLEXES: readonly Situation[] = [
       { label: 'la refuser pour toujours', why: 'Sans mise à jour, le logiciel garde ses faiblesses connues.' },
       { label: 'supprimer tous ses fichiers', why: 'Supprimer des fichiers ne met pas le logiciel à jour.' },
     ],
-    pourquoi: 'Les mises à jour font partie des pratiques de base de la sécurité numérique.',
+    pourquoi: 'Souviens-toi : les mises à jour sont une règle de base de la sécurité.',
   },
   {
     texte: 'Un travail important n’existe qu’en un seul exemplaire, sur une clé USB.',
@@ -31,7 +32,7 @@ const REFLEXES: readonly Situation[] = [
         why: 'Une perte peut arriver avant : il faut une copie dès maintenant.',
       },
     ],
-    pourquoi: 'Une sauvegarde est une copie qui protège les données contre leur disparition.',
+    pourquoi: 'Pense à la panne : seule une copie ailleurs protège le travail.',
   },
   {
     texte: 'Un message inconnu demande de cliquer vite sur un lien pour « sauver son compte ».',
@@ -46,7 +47,7 @@ const REFLEXES: readonly Situation[] = [
         why: 'Un mot de passe ne s’envoie jamais en réponse à un message.',
       },
     ],
-    pourquoi: 'Ce type de message trompeur (hameçonnage) cherche à obtenir des informations.',
+    pourquoi: 'Repère le piège : l’hameçonnage presse pour obtenir des informations.',
   },
   {
     texte: 'Un camarade demande ton mot de passe pour se connecter à ta place.',
@@ -58,8 +59,7 @@ const REFLEXES: readonly Situation[] = [
       },
       { label: 'l’écrire sur la table', why: 'N’importe qui pourrait alors le lire et l’utiliser.' },
     ],
-    pourquoi:
-      'Le mot de passe sert à confirmer ton identité : le partager permet à autrui de se faire passer pour toi.',
+    pourquoi: 'Souviens-toi : avec ton mot de passe, un autre peut se faire passer pour toi.',
   },
 ];
 
@@ -69,7 +69,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `${s.texte} Quel est le bon réflexe ?`,
     ...qcm(rng, s.bonne, s.fausses),
     hint: 'Demande-toi quelle action protège le mieux tes données et ton compte.',
-    steps: ['On cherche l’action qui protège les données.', s.pourquoi, `La réponse est **${s.bonne}**.`],
+    steps: ['Cherche l’action qui protège les données et le compte.', s.pourquoi, `Choisis donc : **${s.bonne}**.`],
     targetSeconds: 30,
   };
 };
@@ -78,10 +78,10 @@ type Notion = 'identification' | 'authentification' | 'sauvegarde' | 'trace num�
 const TERMES: readonly Notion[] = ['identification', 'authentification', 'sauvegarde', 'trace numérique'];
 
 const SENS: Record<Notion, string> = {
-  identification: 'indiquer qui l’on est avec des données qui désignent une seule personne',
-  authentification: 'confirmer que l’identité annoncée est bien la bonne',
-  sauvegarde: 'copier des données sur un support pour ne pas les perdre',
-  'trace numérique': 'information laissée par l’usage d’un appareil ou d’un service, comme une position géographique',
+  identification: 'dire qui l’on est',
+  authentification: 'confirmer l’identité annoncée',
+  sauvegarde: 'copier des données pour ne pas les perdre',
+  'trace numérique': 'une information laissée en utilisant un appareil',
 };
 
 const niveau2 = (rng: Rng): QuestionDraft => {
@@ -93,8 +93,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Distingue « dire qui l’on est » et « le prouver ».',
       steps: [
-        'Ces mots décrivent la sécurité et les informations laissées en ligne.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Distingue d’abord « dire qui l’on est » et « le confirmer ».',
+        'Repère ensuite les idées de copie ou d’information laissée.',
+        ...relie(paires),
       ],
       targetSeconds: 55,
     };
@@ -108,7 +109,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       TERMES.filter((x) => x !== t).map((x) => ({ label: x, why: `« ${maj(x)} » désigne : ${SENS[x]}.` })),
     ),
     hint: 'Se présenter, prouver, copier ou laisser une marque ?',
-    steps: ['On retrouve le mot à partir de sa définition.', `${maj(t)} : ${SENS[t]}.`, `La réponse est **${t}**.`],
+    steps: [
+      'Lis la définition et repère l’action décrite.',
+      `Retiens : ${t}, c’est ${SENS[t]}.`,
+      `Choisis donc : **${t}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -131,12 +136,27 @@ const SAISIES: readonly { texte: string; mot: Notion; article: 'l’' | 'la' | '
     mot: 'trace numérique',
     article: 'une',
   },
+  {
+    texte: 'Avant de réparer sa tablette, une élève copie ses photos sur un disque pour ne pas les perdre.',
+    mot: 'sauvegarde',
+    article: 'la',
+  },
+  {
+    texte: 'Après une recherche, le navigateur garde la liste des pages visitées sur l’ordinateur.',
+    mot: 'trace numérique',
+    article: 'une',
+  },
 ];
 
 const niveau3 = (rng: Rng): QuestionDraft => {
   const s = rng.pick(SAISIES);
+  const trace = s.mot === 'trace numérique';
+  // « géolocalisation » ou « historique » ne sont que des exemples de traces : on demande le nom général.
+  const consigne = trace
+    ? 'Écris en deux mots le nom général de ce genre d’information.'
+    : 'Écris le mot qui nomme cette action.';
   return {
-    prompt: `${s.texte} Écris le mot (ou le groupe de mots) du vocabulaire de la sécurité numérique qui correspond.`,
+    prompt: `${s.texte} ${consigne}`,
     ...saisie(
       [
         ...formes(s.mot, s.article),
@@ -144,13 +164,20 @@ const niveau3 = (rng: Rng): QuestionDraft => {
           ? ['traces numériques', 'des traces numériques', 'la trace numérique']
           : [`une ${s.mot}`]),
       ],
-      TERMES.filter((x) => x !== s.mot).map((x) => [x, `« ${maj(x)} » désigne : ${SENS[x]}.`] as const),
+      [
+        ...TERMES.filter((x) => x !== s.mot).map((x) => [x, `« ${maj(x)} » désigne : ${SENS[x]}.`] as const),
+        ...(trace
+          ? ['géolocalisation', 'historique'].map(
+              (x) => [x, 'C’est un exemple : écris en deux mots le nom général.'] as const,
+            )
+          : []),
+      ],
     ),
     hint: 'Cette action sert-elle à se présenter, à le prouver, à conserver ou à laisser une marque ?',
     steps: [
-      'On repère ce que fait l’action décrite.',
-      `${maj(s.mot)} : ${SENS[s.mot]}.`,
-      `La réponse est **${s.mot}**.`,
+      'Repère ce que fait l’action décrite.',
+      `Retiens : ${s.mot}, c’est ${SENS[s.mot]}.`,
+      `Écris la réponse : **${s.mot}**.`,
     ],
     targetSeconds: 40,
   };
@@ -160,51 +187,50 @@ const REGLES: readonly { texte: string; regle: string; pourquoi: string }[] = [
   {
     texte: 'Un élève recopie plusieurs pages d’un roman récent et les met en ligne sans l’accord de l’auteur.',
     regle: 'obtenir l’accord de l’auteur avant de diffuser son œuvre',
-    pourquoi: 'Mettre en ligne l’œuvre d’un autre, c’est la reproduire : il faut en principe son consentement.',
+    pourquoi: 'Pense à l’auteur : copier son œuvre demande en principe son consentement.',
   },
   {
     texte: 'Un exposé reprend des phrases d’un site en les présentant comme les siennes.',
     regle: 'ne pas présenter comme sien le travail d’autrui',
-    pourquoi:
-      'Reprendre des phrases sans dire d’où elles viennent fait croire qu’on en est l’auteur : c’est un plagiat.',
+    pourquoi: 'Repère le plagiat : l’élève fait croire qu’il a écrit ces phrases.',
   },
   {
     texte: 'Un élève utilise le mot de passe d’un camarade, trouvé par hasard, pour entrer dans son compte.',
     regle: 'pas d’accès frauduleux à un système',
-    pourquoi: 'Même trouvé par hasard, un mot de passe ne donne pas le droit d’entrer dans le compte d’autrui.',
+    pourquoi: 'Retiens : un mot de passe trouvé ne donne aucun droit d’entrer.',
   },
   {
     texte:
       'Pour suivre la navigation, un site veut enregistrer sur l’appareil des témoins de connexion non indispensables.',
     regle: 'consentement avant d’enregistrer des informations',
-    pourquoi: 'L’utilisateur doit être informé puis donner son accord avant cet enregistrement non indispensable.',
+    pourquoi: 'Vérifie l’accord : l’utilisateur est informé, puis il accepte cet enregistrement.',
   },
   {
     texte: 'Un travail de groupe n’existe qu’en un seul fichier sur un seul ordinateur.',
     regle: 'sauvegarde des données',
-    pourquoi: 'Avec un seul exemplaire, une panne suffit à tout perdre : il faut une copie sur un autre support.',
+    pourquoi: 'Pense à la panne : sans copie ailleurs, tout peut être perdu.',
   },
 ];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
   const sorte = rng.int(0, 2);
   if (sorte === 0) {
-    const cinq = rng.shuffle(REGLES);
-    const paires = cinq.map((r) => [r.texte, r.regle] as const);
+    const paires = rng.shuffle(REGLES).map((r) => [r.texte.replace(/\.$/, ''), r.regle] as const);
     return {
-      prompt: `Associe chaque situation à la règle concernée : ${paires.map((p) => p[0]).join(' ')}`,
-      answer: association(rng, paires),
-      hint: 'Pour chaque situation, repère ce qui est en jeu : une œuvre, un compte, un appareil ou un fichier.',
+      prompt: 'Lis les situations. Associe chacune à la règle concernée.',
+      ...associationNumerotee(rng, 'Situation', paires),
+      hint: 'Repère ce qui est en jeu : une œuvre, un compte, un appareil ou un fichier.',
       steps: [
-        'Chaque situation met en jeu une règle différente.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis chaque situation et cherche ce qui est menacé.',
+        'Distingue une œuvre, un compte, un appareil et un fichier.',
+        ...relie(paires.map(([, regle], i) => [`Situation ${i + 1}`, regle] as const)),
       ],
       targetSeconds: 100,
     };
   }
   if (sorte === 1) {
     const accord = rng.shuffle(['consentement', 'nom', 'prix']);
-    const qualite = rng.shuffle(['illicite', 'conseillée', 'gratuite']);
+    const qualite = rng.shuffle(['illicite', 'permise', 'gratuite']);
     return {
       prompt: 'Complète la règle du droit d’auteur (Code de la propriété intellectuelle).',
       answer: {
@@ -217,8 +243,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       },
       hint: 'L’auteur doit-il donner son accord ? Que se passe-t-il sans cet accord ?',
       steps: [
-        'L’auteur d’une œuvre a des droits sur elle du seul fait de sa création.',
-        'La réponse est : sans le **consentement** de l’auteur, la reproduction est **illicite**.',
+        'Souviens-toi : l’auteur a des droits sur son œuvre dès qu’il la crée.',
+        'Cherche ce qu’il doit donner avant toute copie : son accord.',
+        'Complète : sans le **consentement** de l’auteur, la reproduction est **illicite**.',
       ],
       targetSeconds: 50,
     };
@@ -234,7 +261,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         .map((x) => ({ label: x.regle, why: `« ${maj(x.regle)} » concerne une autre situation : ${x.texte}` })),
     ),
     hint: 'Qu’est-ce qui est menacé : le travail d’un auteur, un compte, un appareil ou des données ?',
-    steps: ['On repère ce qui est menacé.', r.pourquoi, `La réponse est **${r.regle}**.`],
+    steps: ['Cherche ce qui est menacé dans la situation.', r.pourquoi, `Choisis donc : **${r.regle}**.`],
     targetSeconds: 45,
   };
 };
@@ -271,9 +298,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Que cherche à obtenir cet expéditeur ?',
       steps: [
-        'Expéditeur inconnu, urgence, demande de mot de passe : ce sont des signes d’hameçonnage.',
-        'On ne suit pas le lien et on demande de l’aide.',
-        `La réponse est **${bonne}**.`,
+        'Repère les signes d’alerte : expéditeur inconnu, urgence, demande de mot de passe.',
+        'Pense à l’hameçonnage : écarte le lien.',
+        `Choisis donc : **${bonne}**.`,
       ],
       targetSeconds: 60,
     };
@@ -299,21 +326,31 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'À qui appartient la photo, et qui peut autoriser sa reproduction ?',
     steps: [
-      'L’auteur d’une œuvre a des droits sur elle du seul fait de sa création.',
-      'La reproduire sans son consentement est illicite.',
-      `La réponse est **${bonne}**.`,
+      'Cherche qui a créé la photo : son auteur a des droits sur elle.',
+      'Retiens : la copier sans son consentement est illicite.',
+      `Choisis donc : **${bonne}**.`,
     ],
     targetSeconds: 60,
   };
 };
 
-export const securite = notion(
+const base = notion(
   {
     id: 't5-securite-numerique',
     title: 'Règles et sécurité du numérique',
     memo: [
-      'Protège ton environnement : **mises à jour**, mot de passe gardé pour toi, **sauvegarde** des données, méfiance face au **hameçonnage**. L’**identification** dit qui tu es, l’**authentification** le confirme.',
-      'Une œuvre a un auteur : en principe, la reproduire sans son consentement est illicite (**propriété intellectuelle**). Citer ses sources évite le **plagiat**.',
+      'Protège ton compte : **mises à jour**, mot de passe secret, **sauvegarde**, méfiance face à l’**hameçonnage**.',
+      'L’**identification** dit qui tu es ; l’**authentification** le confirme.',
+      'Reproduire une œuvre demande en principe l’accord de l’auteur (**propriété intellectuelle**) ; le **plagiat** s’approprie son travail.',
+    ],
+    sens: [
+      {
+        type: 'usage',
+        text: 'Une sauvegarde, c’est copier tes données pour éviter qu’elles disparaissent.',
+        source: 'academie-sauvegarde',
+        citation:
+          'Opération par laquelle on copie des données sur un support afin de prévenir leur disparition ou leur dégradation',
+      },
     ],
     attendu:
       'Identifier des règles permettant de sécuriser un environnement numérique (bases de la cybersécurité) et des règles de respect de la propriété intellectuelle',
@@ -331,3 +368,6 @@ export const securite = notion(
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );
+
+/** Version 2 : explications, énoncés et réponses repris. */
+export const securite = { ...base, version: 2 };

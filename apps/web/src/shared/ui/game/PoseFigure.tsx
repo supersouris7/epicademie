@@ -27,11 +27,11 @@ const POSE: Record<FigureState, CombatPose> = {
 function motionOf(state: FigureState): { animate: TargetAndTransition; initial?: TargetAndTransition } {
   switch (state) {
     case 'idle':
-      // Respiration douce : le buste monte un peu en gonflant.
+      // Respiration ancrée aux pieds (origine en bas) : jamais de déplacement vertical, ils ne flottent pas.
       return {
         animate: {
-          y: ['0%', '-1%', '0%'],
-          scaleY: [1, 1.018, 1],
+          scaleY: [1, 1.025, 1],
+          scaleX: [1, 0.99, 1],
           transition: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
         },
       };
@@ -42,7 +42,7 @@ function motionOf(state: FigureState): { animate: TargetAndTransition; initial?:
     case 'attack':
       // Élan vers l'avant puis retour.
       return {
-        animate: { x: ['0%', '22%', '0%'], transition: { duration: 0.5, times: [0, 0.4, 1], ease: 'easeOut' } },
+        animate: { x: ['0%', '22%', '0%'], transition: { duration: 0.8, times: [0, 0.4, 1], ease: 'easeOut' } },
       };
     case 'hurt':
       // Recul, petit tremblement.
@@ -50,11 +50,11 @@ function motionOf(state: FigureState): { animate: TargetAndTransition; initial?:
         animate: {
           x: ['0%', '-9%', '3%', '-1.5%', '0%'],
           rotate: [0, -4, 2, 0, 0],
-          transition: { duration: 0.45, ease: 'easeOut' },
+          transition: { duration: 0.7, ease: 'easeOut' },
         },
       };
     case 'shield':
-      return { animate: { scale: [1, 1.04, 1], transition: { duration: 0.4, ease: 'easeOut' } } };
+      return { animate: { scale: [1, 1.04, 1], transition: { duration: 0.6, ease: 'easeOut' } } };
     case 'victory':
       // Petit saut, puis une pause, en boucle.
       return {

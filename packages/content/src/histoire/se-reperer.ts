@@ -257,7 +257,7 @@ const siecles2: Generator = (rng) => {
     .filter((o, i, all) => o.label !== toRoman(n) && all.findIndex((x) => x.label === o.label) === i)
     .slice(0, 3);
   return {
-    prompt: `Attention aux pièges ! Comment s’écrit ${n} en chiffres romains ?`,
+    prompt: `Comment s’écrit ${n} en chiffres romains ?`,
     ...choice(rng, toRoman(n), wrong),
     hint: 'Cherche la grande lettre la plus proche, puis ajoute ou enlève.',
     steps: [cite(PREUVES.lettres), AJOUTER, fin(toRoman(n))],
@@ -712,7 +712,7 @@ const jc2: Generator = (rng) => {
   const dates = datesMelangees(rng);
   const oldest = Math.min(...dates);
   return {
-    prompt: 'Attention aux pièges ! Quelle date est la plus ancienne ?',
+    prompt: 'Quelle date est la plus ancienne ?',
     ...choice(
       rng,
       apresJc(oldest),
@@ -962,7 +962,7 @@ const ordre2: Generator = (rng) => {
   const reste = EVENEMENTS.filter((e) => e !== ref && e !== next && e !== avant);
   const autres = [avant, ...rng.shuffle(reste).slice(0, 2)];
   return {
-    prompt: `Attention aux pièges ! Parmi ces événements, lequel arrive le premier après : « ${dated(ref)} » ?`,
+    prompt: `Parmi ces événements, lequel arrive le premier après : « ${dated(ref)} » ?`,
     ...choice(
       rng,
       dated(next),

@@ -162,7 +162,7 @@ describe('outils de réponse', () => {
     [1, true],
     [2, false],
   ] as const)('conversion au niveau %i : unités de l’énoncé repérées = %s', async (level, marked) => {
-    const { user } = tools(generate('mcm2-conversions-contenance', level, 3));
+    const { user } = tools(generate('m6-conversions-longueur', level, 3));
     await user.click(screen.getByRole('tab', { name: 'Conversion' }));
     const panel = screen.getByRole('tabpanel');
     expect(panel.querySelectorAll('th.bg-primary').length > 0).toBe(marked);

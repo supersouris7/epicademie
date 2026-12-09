@@ -33,7 +33,7 @@ const equationCarre = S(
             ? `${Math.sqrt(a)}^2 = ${a} et (${MINUS}${Math.sqrt(a)})^2 = ${a}.`
             : a === 0
               ? 'Seul 0 a pour carré 0.'
-              : 'Un carré est toujours positif : impossible.',
+              : `Un carré est toujours positif ou nul : x^2 = ${sgn(a)} est impossible.`,
           `**${n}** solution${n > 1 ? 's' : ''}.`,
         ],
         targetSeconds: 25,

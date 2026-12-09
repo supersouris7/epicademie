@@ -65,11 +65,11 @@ describe('effets d’impact', () => {
     expect(reduced.container).toBeEmptyDOMElement();
   });
 
-  it('« K.O. ! » et « En garde ! » : annonce visible tant qu’elle est demandée, sans mot de bruitage', () => {
-    const { rerender } = render(<Announce show={false}>En garde !</Announce>);
-    expect(screen.queryByText('En garde !')).not.toBeInTheDocument();
-    rerender(<Announce show>En garde !</Announce>);
-    expect(screen.getByRole('status')).toHaveTextContent('En garde !');
+  it('« K.O. ! » : annonce visible tant qu’elle est demandée, sans mot de bruitage', () => {
+    const { rerender } = render(<Announce show={false}>K.O. !</Announce>);
+    expect(screen.queryByText('K.O. !')).not.toBeInTheDocument();
+    rerender(<Announce show>K.O. !</Announce>);
+    expect(screen.getByRole('status')).toHaveTextContent('K.O. !');
     expect(screen.getByRole('status').textContent).not.toMatch(/pow|boum|bam|crac/i);
   });
 });
@@ -87,7 +87,7 @@ describe('combattant en pose fixe', () => {
   it('chaque état a sa pose (attente, attaque, touché, bouclier, victoire, K.-O.)', () => {
     const poses = {
       idle: 'attente',
-      run: 'attente',
+      run: 'course',
       attack: 'attaque',
       hurt: 'touche',
       shield: 'bouclier',

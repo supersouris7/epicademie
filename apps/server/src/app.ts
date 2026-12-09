@@ -128,6 +128,8 @@ const BODY_LIMIT = 64 * 1024;
 
 /** `/admin` et ses sous-adresses (avec ou sans paramètres). */
 const ADMIN_PATH = /^\/admin(\/|\?|$)/;
+/** `/rejoindre` : la page légère des invités du Quiz TV (rejoindre.html), sans le reste du jeu. */
+const JOIN_PATH = /^\/rejoindre(\/|\?|$)/;
 
 /** Requête telle que journalisée ; le retour du fournisseur d'identité n'y laisse ni code ni state. */
 function requestForLog(request: FastifyRequest) {
@@ -271,7 +273,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const duelRewards = createDuelRewards({ db, clock, random, onFinished: finished('arene') });
   const battles = createBattlesService({ db, clock, random, onFinished: finished('boss') });
   const shop = createShopService(db);
-  const campus = createCampusService({ db, clock, random });
+  const campus = createCampusService({ db, random });
   const usage = createUsageService({ db, clock });
   const learning = createLearningService({ db, clock, timeZone: config.timeZone });
   const pedagogy = createPedagogyService({ db, clock });
@@ -356,9 +358,12 @@ export async function buildApp(deps: AppDeps): Promise<App> {
 
 /**
  * Front buildé (production) : fichiers statiques et repli SPA (le jeu : index.html ; la console
- * `/admin` : admin.html). Les fichiers à empreinte (`-abcd1234.js`) sont mis en cache un an ; les
+ * `/admin` : admin.html ; les invités du Quiz TV : rejoindre.html). Les fichiers à empreinte (`-abcd1234.js`) sont mis en cache un an ; les
  * pages HTML jamais (nouvelle version visible immédiatement).
  */
+const pageOf = (url: string) =>
+  ADMIN_PATH.test(url) ? 'admin.html' : JOIN_PATH.test(url) ? 'rejoindre.html' : 'index.html';
+
 async function registerWeb(http: FastifyInstance, webDir: string | null): Promise<void> {
   const hasWeb = webDir !== null && fs.existsSync(path.join(webDir, 'index.html'));
   if (hasWeb) {
@@ -379,9 +384,6 @@ async function registerWeb(http: FastifyInstance, webDir: string | null): Promis
   http.setNotFoundHandler((request, reply) =>
     request.url.startsWith('/api/') || !hasWeb
       ? send(reply, request, 'NOT_FOUND', 'Route inconnue')
-      : reply
-          .type('text/html')
-          .header('cache-control', 'no-cache')
-          .sendFile(ADMIN_PATH.test(request.url) ? 'admin.html' : 'index.html'),
+      : reply.type('text/html').header('cache-control', 'no-cache').sendFile(pageOf(request.url)),
   );
 }

@@ -6,7 +6,7 @@ import { StrikeOverlay } from '../../../shared/battle/Strike.tsx';
 import { GameButton } from '../../../shared/ui/game/GameButton.tsx';
 import { Questy } from '../../../shared/ui/mascot/Questy.tsx';
 import type { BossIdentity } from '../../../design/bosses.ts';
-import { currentEnemy, enemyHead } from './enemy.ts';
+import { currentEnemy, enemyHead, summonedEnemy } from './enemy.ts';
 import { HIT_MS } from './constants.ts';
 import { onBoss, type BattleError, type BattleScreen } from './state.ts';
 
@@ -60,7 +60,8 @@ export function ActionScene({ screen: s, hero, boss }: StageProps) {
           <BattleArena
             hero={hero}
             heroState={s.heroState}
-            enemy={currentEnemy(boss, s.battle)}
+            enemy={s.summoning ? null : currentEnemy(boss, s.battle)}
+            summon={s.summoning ? summonedEnemy(boss, s) : null}
             enemyState={s.enemyState}
             // Seul le dernier coup se rejoue (sinon l'ancien tir repart avec la riposte).
             shot={s.lastHit === 'shot' ? s.shot : 0}

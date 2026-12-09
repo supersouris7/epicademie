@@ -1,6 +1,7 @@
 import { choice } from '../../build.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { references } from './donnees-6e-mouvement-energie.ts';
 import { association, maj, ordre, saisie } from './outils.ts';
 
@@ -98,7 +99,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Repère le mot-clé : mouvement, altitude, chaleur, lumière, fils, pile ou uranium.',
-    steps: ['On relie un indice à une forme d’énergie.', s.why, `C’est l’**${nom(s.forme)}**.`],
+    steps: [
+      'Repère le mot-clé de la situation.',
+      `Relie ce mot à une forme d’énergie. ${s.why}`,
+      `Choisis l’**${nom(s.forme)}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -149,7 +154,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Deux formes seulement sur les sept correspondent à des transferts.',
-      steps: [REGLE_STOCK, `Réponse : **${nom(bon)}**.`],
+      steps: [
+        'Retiens que deux formes seulement correspondent à des transferts.',
+        'Repère ces deux formes : électrique et lumineuse.',
+        `Choisis l’**${nom(bon)}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -170,7 +179,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Une ressource renouvelable ne s’épuise pas à l’échelle d’une vie humaine.',
-      steps: ['On se demande si les stocks diminuent.', bon.why, `Réponse : **${maj(bon.nom)}**.`],
+      steps: [
+        'Demande-toi si les stocks de chaque ressource diminuent.',
+        `Observe la bonne ressource. ${bon.why}`,
+        `Choisis **${bon.nom}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -190,8 +203,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer: association(rng, paires),
     hint: 'Pour chaque appareil : que reçoit-il, que donne-t-il ?',
     steps: [
-      'Chaque appareil a une forme d’énergie au départ et une à l’arrivée.',
-      `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+      'Pour chaque appareil, cherche l’énergie de départ.',
+      'Cherche ensuite ce que l’appareil donne.',
+      `Associe : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
     ],
     targetSeconds: 45,
   };
@@ -223,13 +237,13 @@ const CONVERSIONS: readonly Conversion[] = [
     why: 'La photopile produit de l’électricité à partir de l’énergie solaire.',
   },
   {
-    situation: 'Dans une lampe qui éclaire',
+    situation: 'Dans une lampe, pour éclairer une pièce',
     depart: 'electrique',
     arrivee: 'lumineuse',
     why: 'La lampe reçoit un transfert électrique et émet de la lumière.',
   },
   {
-    situation: 'Dans une centrale nucléaire qui produit de l’électricité',
+    situation: 'Dans une centrale à uranium qui alimente les prises des maisons',
     depart: 'nucleaire',
     arrivee: 'electrique',
     why: 'La centrale tire son énergie de l’uranium et fournit de l’électricité.',
@@ -257,7 +271,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ],
       },
       hint: 'Cherche d’abord ce qu’on a au départ, puis ce qu’on obtient.',
-      steps: [c.why, `Réponse : l’**${nom(c.depart)}** est convertie en **${nom(c.arrivee)}**.`],
+      steps: [
+        'Cherche l’énergie présente au départ.',
+        `Observe ensuite ce qu’on obtient. ${c.why}`,
+        `Complète : l’**${nom(c.depart)}** est convertie en **${nom(c.arrivee)}**.`,
+      ],
       targetSeconds: 40,
     };
   }
@@ -273,7 +291,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: depart ? 'Qu’a-t-on avant la conversion ?' : 'Qu’obtient-on après la conversion ?',
-    steps: [c.why, `C’est l’**${nom(bon)}**.`],
+    steps: [
+      'Sépare ce qu’on a au départ et ce qu’on obtient.',
+      `Observe la situation. ${c.why}`,
+      `Écris l’**${nom(bon)}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -294,8 +316,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, CONSEQUENCES),
       hint: 'Commence par les deux usages qui laissent un gaz ou des déchets.',
       steps: [
-        'Chaque ressource a ses propres conséquences.',
-        `Réponse : **${CONSEQUENCES.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Commence par le pétrole et l’uranium : cherche ce qu’ils laissent.',
+        'Relie ensuite le vent, le bois et les marées.',
+        'Associe : **pétrole → dioxyde de carbone ; uranium → déchets radioactifs ; vent → éolienne ; bois → forêt durable ; marées → mer**.',
       ],
       targetSeconds: 75,
     };
@@ -314,7 +337,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Les stocks de cette ressource diminuent-ils ?',
-      steps: [x.why, `La ressource est **${bon}**.`],
+      steps: [
+        'Demande-toi si le stock de cette ressource diminue.',
+        `Observe la ressource. ${x.why}`,
+        `Écris : **${bon}**.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -336,7 +363,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     hint: transfert
       ? 'C’est l’une des deux formes qui correspondent à un transfert.'
       : 'C’est une forme qui peut être stockée.',
-    steps: [s.why, `C’est l’**${nom(s.forme)}**.`],
+    steps: [
+      'Repère le mot-clé de la situation.',
+      `Relie ce mot à une forme d’énergie. ${s.why}`,
+      `Écris l’**${nom(s.forme)}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -419,7 +450,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       figure,
       answer: ordre(rng, d.chaine),
       hint: 'Commence par la ressource et termine par la forme d’énergie obtenue.',
-      steps: ['On suit l’énergie depuis la ressource.', `Ordre : **${d.chaine.join(' → ')}**.`],
+      steps: [
+        'Cherche la ressource du début.',
+        'Suis l’énergie, étape par étape, jusqu’à la fin.',
+        `Range ainsi : **${d.chaine.join(' → ')}**.`,
+      ],
       targetSeconds: 75,
     };
   }
@@ -446,7 +481,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Vérifie deux choses : les stocks, puis ce que l’utilisation rejette.',
-      steps: [d.why, `**${bon} ; ${d.consequence}**.`],
+      steps: [
+        `Demande-toi si les stocks diminuent. ${d.why}`,
+        'Cherche ensuite ce que l’utilisation rejette.',
+        `Choisis : **${bon} ; ${d.consequence}**.`,
+      ],
       targetSeconds: 75,
     };
   }
@@ -464,7 +503,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'La dernière ligne dit ce que l’on obtient.',
-    steps: ['On lit la fin de la description.', `C’est l’**${nom(d.sortie)}**.`],
+    steps: [
+      'Lis la dernière ligne de la description.',
+      'Repère ce que l’on obtient à la fin.',
+      `Écris l’**${nom(d.sortie)}**.`,
+    ],
     targetSeconds: 55,
   };
 };
@@ -475,11 +518,12 @@ export const sourcesConversions: Skill = {
   id: 'p6-sources-conversions',
   title: 'Sources et conversions d’énergie',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Tu peux stocker l’**énergie de pesanteur**, l’**énergie cinétique**, l’**énergie chimique**, l’**énergie thermique** et l’**énergie nucléaire** ; les énergies électrique et lumineuse correspondent à des **transferts d’énergie**. Exemple de **conversion d’énergie** : dans une chute, l’énergie de pesanteur est convertie en énergie cinétique.',
-      'Soleil, vent, eau et bois bien géré sont des ressources **renouvelables** ; pétrole, charbon, gaz et uranium sont des stocks qui ne se renouvellent pas à l’échelle d’une vie humaine. Brûler du pétrole ou du gaz émet du dioxyde de carbone ; l’uranium laisse des déchets radioactifs.',
+      'Les énergies de pesanteur, cinétique, chimique, thermique et nucléaire peuvent se stocker ; électrique et lumineuse sont des **transferts d’énergie**.',
+      'Soleil, vent, eau et bois bien géré sont **renouvelables** ; pétrole, charbon, gaz et uranium ne le sont pas ; brûler du pétrole émet du dioxyde de carbone ; l’uranium laisse des déchets **radioactifs**.',
+      'Exemple de **conversion d’énergie** : dans une chute, l’énergie de pesanteur est convertie en énergie cinétique.',
     ],
     ...references(
       'formes',
@@ -510,5 +554,13 @@ export const sourcesConversions: Skill = {
       'centrale-nucleaire',
     ),
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'La Terre reçoit de l’énergie du Soleil par la lumière qu’il émet.',
+      source: PROGRAMME,
+      citation: 'la Terre reçoit de l’énergie du Soleil par la lumière qu’il émet',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };

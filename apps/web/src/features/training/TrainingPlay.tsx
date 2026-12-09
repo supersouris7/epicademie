@@ -17,6 +17,8 @@ import { Results } from './TrainingResults.tsx';
 import { TrainingQuestion } from './TrainingQuestion.tsx';
 import { useTraining, type TrainingSetup } from './useTraining.ts';
 import { useTrainingHint } from './useTrainingHint.ts';
+import { LevelUnlocked } from './LevelUnlocked.tsx';
+import { useLevelUnlocked } from './useLevelUnlocked.ts';
 import { SeriesBar } from './SeriesBar.tsx';
 import { nextOnPath, skillPath } from './path.ts';
 import { useContent } from '../../shared/lib/content.ts';
@@ -58,6 +60,7 @@ function Game(setup: TrainingSetup) {
   const [paused, setPaused] = useState(false);
   const { state: s, ...act } = useTraining(setup, showToast);
   const hint = useTrainingHint(s);
+  const unlocked = useLevelUnlocked(s.current?.plan);
   const { data: disabled } = useDisabledSkills();
   const notion = setup.skills[0] ?? '';
 
@@ -121,6 +124,7 @@ function Game(setup: TrainingSetup) {
         </div>
       )}
 
+      <LevelUnlocked unlock={unlocked} />
       <TrainingQuestion
         screen={s}
         skill={skill}

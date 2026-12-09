@@ -8,6 +8,7 @@ import { CharacterSprite } from '../ui/game/CharacterSprite.tsx';
 import { PoseFigure, type FigureState } from '../ui/game/PoseFigure.tsx';
 import { TimeScale } from '../ui/game/timeScale.ts';
 import { Announce, ImpactBurst, ScreenFlash } from './ImpactFx.tsx';
+import { SUMMON_APPEAR_S, SummonFx } from './SummonFx.tsx';
 
 export type EnemyState = 'idle' | 'attack' | 'hurt' | 'ko' | 'shield';
 
@@ -48,6 +49,8 @@ interface BattleArenaProps {
   readonly hitSeconds?: number;
   /** Coup final en cours : éclair lourd, arrêt sur image plus long, « K.O. ! » et ralenti. */
   readonly finalBlow?: FinalBlow;
+  /** Mob en cours d'invocation : effet magique, puis le mob se matérialise sur sa place (à côté du boss, s'il est là). */
+  readonly summon?: ArenaEnemy | null;
   /** Dialogue : geste (pose fixe) du héros / de l'adversaire qui parle. */
   readonly heroGesture?: Gesture | null;
   readonly enemyGesture?: Gesture | null;
@@ -59,8 +62,8 @@ interface BattleArenaProps {
 const HERO_STAND = 'var(--hero)';
 const BOSS_STAND = 'var(--boss)';
 /** Arrêt sur image à l'impact (ms), et pour le coup final. */
-const HITSTOP_MS = 100;
-const HITSTOP_FINAL_MS = 170;
+const HITSTOP_MS = 160;
+const HITSTOP_FINAL_MS = 260;
 /** Durée du ralenti du coup final (ms). */
 const SLOWMO_MS = 1500;
 const SLOWMO_SCALE = 0.35;
@@ -121,7 +124,7 @@ export function BattleArena(props: BattleArenaProps) {
           }}
           initial={reduce || !heroRun ? false : { x: '-140%' }}
           animate={{ x: 0 }}
-          transition={{ duration: 0.9, ease: 'easeOut' }}
+          transition={{ duration: 1.3, ease: 'easeOut' }}
         >
           <Shadow />
           <div ref={heroRecoil} className="relative flex h-full w-full items-end justify-center">
@@ -138,13 +141,15 @@ export function BattleArena(props: BattleArenaProps) {
             enemy={enemy}
             state={enemyState}
             run={run}
-            seconds={props.entranceSeconds ?? 0.9}
+            seconds={props.entranceSeconds ?? 1.3}
+            aside={props.summon != null && enemy?.boss === true}
             gesture={props.enemyGesture ?? null}
             recoil={enemyRecoil}
             reduce={reduce === true}
           />
         </div>
 
+        {props.summon && <SummonedMob enemy={props.summon} reduce={reduce === true} />}
         <Projectiles hero={hero} shot={shot} riposte={riposte} reduce={reduce === true} delay={hitSeconds} />
         <Hits shot={shot} riposte={riposte} final={final} delay={hitSeconds} />
         {props.children}
@@ -165,6 +170,7 @@ function EnemySlot({
   gesture,
   recoil,
   reduce,
+  aside,
 }: {
   readonly enemy: ArenaEnemy | null;
   readonly state: EnemyState;
@@ -173,6 +179,8 @@ function EnemySlot({
   readonly gesture: Gesture | null;
   readonly recoil: RefObject<HTMLDivElement | null>;
   readonly reduce: boolean;
+  /** Le boss se décale pour laisser surgir le mob invoqué. */
+  readonly aside: boolean;
 }) {
   return (
     <AnimatePresence mode="wait">
@@ -181,14 +189,14 @@ function EnemySlot({
           key={enemy.key}
           className="relative flex h-full w-full items-end justify-center"
           initial={reduce || !run ? false : { x: '140%', opacity: 1 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: seconds, ease: 'easeOut' }}
+          animate={{ x: aside ? '24%' : 0, opacity: 1 }}
+          transition={{ duration: aside ? 0.6 : seconds, ease: 'easeOut' }}
           exit={
             reduce
               ? undefined
               : enemy.boss
                 ? { opacity: 0, transition: { duration: 0.5 } }
-                : { scale: 0.2, opacity: 0, rotate: 20, transition: { duration: 0.35 } }
+                : { y: '25%', scale: 0.4, opacity: 0, rotate: 25, transition: { duration: 0.5 } }
           }
         >
           <Shadow />
@@ -272,7 +280,7 @@ function useImpactEffects({
         void animateScope(
           scope.current,
           { x: [0, -7, 6, -4, 2, 0], y: [0, 4, -3, 2, 0, 0] },
-          { duration: heavy ? 0.45 : 0.3, delay: stop },
+          { duration: heavy ? 0.7 : 0.45, delay: stop },
         );
         if (target.current) {
           void animate(
@@ -281,7 +289,7 @@ function useImpactEffects({
               x: [0, target === enemyRecoil ? 28 : -28, 0],
               filter: ['brightness(1)', 'brightness(3)', 'brightness(1)'],
             },
-            { duration: 0.4, delay: stop },
+            { duration: 0.6, delay: stop },
           );
         }
         if (heavy) {
@@ -295,6 +303,35 @@ function useImpactEffects({
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [shot, riposte, reduce, final, hitSeconds, scope, animateScope, target, enemyRecoil]);
   return { scope, heroRecoil, enemyRecoil, frozen, slow, ko };
+}
+
+/** Mob invoqué : cercle runique et fumée, puis le mob se matérialise (échelle, opacité, petit rebond) sur sa place. */
+function SummonedMob({ enemy, reduce }: { readonly enemy: ArenaEnemy; readonly reduce: boolean }) {
+  return (
+    <div
+      className="absolute flex items-end justify-center"
+      data-testid="summoned-mob"
+      style={{
+        height: HERO_STAND,
+        width: HERO_STAND,
+        bottom: 'var(--ground)',
+        right: 'calc(max(100cqw / 6, var(--hero) * 0.47) - var(--hero) / 2)',
+        zIndex: 5,
+      }}
+    >
+      <SummonFx reduce={reduce} />
+      <motion.div
+        className="relative flex h-full w-full items-end justify-center"
+        style={{ originX: 0.5, originY: 1 }}
+        initial={reduce ? false : { scale: 0.2, opacity: 0 }}
+        animate={{ scale: [0.2, 1.15, 0.95, 1], opacity: [0, 1, 1, 1] }}
+        transition={{ delay: 0.5, duration: SUMMON_APPEAR_S, times: [0, 0.55, 0.8, 1], ease: 'easeOut' }}
+      >
+        <Shadow />
+        <EnemyFigure enemy={enemy} state="idle" entering={false} seconds={0} gesture={null} />
+      </motion.div>
+    </div>
+  );
 }
 
 /** Ombre au sol sous un combattant. */
@@ -335,7 +372,7 @@ function HeroShot({ hero }: { readonly hero: HeroId }) {
         data-shot="normal"
         aria-hidden
         animate={{ rotate: 720 }}
-        transition={{ duration: 0.45, ease: 'linear' }}
+        transition={{ duration: 0.8, ease: 'linear' }}
         style={{ filter: 'drop-shadow(0 0 8px #c45cff)' }}
       >
         <path
@@ -367,7 +404,7 @@ function Projectiles({
   readonly delay: number;
 }) {
   // Le projectile part au moment du geste (un peu après le début de l'animation) et arrive à l'impact.
-  const launch = Math.min(0.2, delay * 0.45);
+  const launch = Math.min(0.3, delay * 0.4);
   const flight = Math.max(0.05, delay - launch);
   return (
     <>
@@ -462,8 +499,8 @@ function HeroFigure({
 /** Poses fixes : seulement une secousse aux impacts (élan de l'attaque, coup reçu). */
 const ENEMY_MOTION: Record<EnemyState, TargetAndTransition> = {
   idle: {},
-  attack: { x: [0, -30, 0], transition: { duration: 0.4 } },
-  hurt: { x: [0, 16, -6, 0], transition: { duration: 0.45 } },
+  attack: { x: [0, -30, 0], transition: { duration: 0.65 } },
+  hurt: { x: [0, 16, -6, 0], transition: { duration: 0.7 } },
   ko: {},
   shield: {},
 };
@@ -488,19 +525,30 @@ function EnemyFigure({
   readonly gesture: Gesture | null;
 }) {
   if (enemy.actor && hasCombatPoses(enemy.actor))
-    return <CombatEnemy actor={enemy.actor} state={state} entering={entering} seconds={seconds} gesture={gesture} />;
+    return (
+      <CombatEnemy
+        actor={enemy.actor}
+        stand={enemy.boss ? BOSS_STAND : HERO_STAND}
+        state={state}
+        entering={entering}
+        seconds={seconds}
+        gesture={gesture}
+      />
+    );
   return <ImageEnemy enemy={enemy} state={state} />;
 }
 
 /** Adversaire en poses de combat (tourné vers la droite : retourné pour regarder le héros), animé en code. */
 function CombatEnemy({
   actor,
+  stand,
   state,
   entering,
   seconds,
   gesture,
 }: {
   readonly actor: string;
+  readonly stand: string;
   readonly state: EnemyState;
   readonly entering: boolean;
   readonly seconds: number;
@@ -516,7 +564,7 @@ function CombatEnemy({
   const figure = running && state === 'idle' ? 'run' : ENEMY_FIGURE[state];
   return (
     <div className="flex h-full w-full items-end justify-center" data-enemy-state={state}>
-      <PoseFigure actor={actor} state={figure} stand={BOSS_STAND} flip gesture={gesture} />
+      <PoseFigure actor={actor} state={figure} stand={stand} flip gesture={gesture} />
     </div>
   );
 }

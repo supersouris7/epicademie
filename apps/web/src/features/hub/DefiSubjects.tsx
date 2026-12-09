@@ -1,8 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { SUBJECTS, subjectLabel, type Grade, type SubjectId } from '@epicademie/shared';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
-import { LockBadge, LOCKED_IMAGE_FILTER } from '../../shared/ui/game/LockBadge.tsx';
-import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
+import { SubjectGrid, SubjectTile } from '../../shared/ui/game/SubjectTile.tsx';
 import { lockLabel } from '../defis/index.ts';
 
 type DefiId = 'chrono' | 'survie';
@@ -53,9 +52,9 @@ export function DefiSubjects({
         </div>
       </header>
 
-      <ul aria-label="Matières" className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
-        {rows.map((s, i) => {
-          const lock = lockOf(s.id);
+      <SubjectGrid label="Matières">
+        {[...rows, ...soon].map((s, i) => {
+          const lock = s.available ? lockOf(s.id) : null;
           const label = subjectLabel(s.id, grade);
           const best = bestOf(s.id);
           return (
@@ -66,53 +65,42 @@ export function DefiSubjects({
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.05 * i, type: 'spring', stiffness: 260, damping: 22 }}
             >
-              <button
-                type="button"
+              <SubjectTile
+                subject={s}
+                grade={grade}
+                locked={lock !== null}
                 onClick={() => onPick(s.id, label, true)}
-                aria-label={lock ? `${label} : ${lockLabel(lock.medals)}` : label}
-                aria-describedby={lock ? undefined : `record-${s.id}`}
-                className="cartoon bevel cartoon-press gloss relative flex h-full w-full items-center gap-3 p-3 text-left hover:brightness-110"
-                style={{ backgroundColor: `var(--subject-${s.color})` }}
-              >
-                <span aria-hidden className="relative flex shrink-0">
-                  <span className="flex" style={lock ? { filter: LOCKED_IMAGE_FILTER } : undefined}>
-                    <SubjectIcon subject={s.id} name={label} won={1} max={1} size={72} />
-                  </span>
-                  {lock && <LockBadge />}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                  <span className="font-display text-toon text-2xl tracking-wide">{label}</span>
-                  {!lock && (
-                    <>
-                      <span
-                        aria-hidden
-                        className="font-display text-toon flex items-center gap-1.5 rounded-full bg-black/25 py-0.5 pr-3 pl-1 text-base"
-                      >
-                        {best > 0 ? (
-                          <>
-                            <GameIcon id="rewards-collectibles-trophy" size={22} />
-                            Record : {best}
-                          </>
-                        ) : (
-                          <span className="px-1.5">Pose ton premier record !</span>
-                        )}
-                      </span>
-                      <span id={`record-${s.id}`} className="sr-only">
-                        {best > 0 ? `Record : ${best} points` : 'Pas encore de record'}
-                      </span>
-                    </>
-                  )}
-                </span>
-              </button>
+                ariaLabel={lock ? `${label} : ${lockLabel(lock.medals)}` : label}
+                {...(s.available && !lock
+                  ? {
+                      describedBy: `record-${s.id}`,
+                      extra: (
+                        <span id={`record-${s.id}`} className="sr-only">
+                          {best > 0 ? `Record : ${best} points` : 'Pas encore de record'}
+                        </span>
+                      ),
+                      footer: (
+                        <span
+                          aria-hidden
+                          className="font-display text-toon flex items-center gap-1.5 rounded-full bg-black/25 py-0.5 pr-3 pl-1 text-sm"
+                        >
+                          {best > 0 ? (
+                            <>
+                              <GameIcon id="rewards-collectibles-trophy" size={20} />
+                              Record : {best}
+                            </>
+                          ) : (
+                            <span className="px-1.5">Premier record à poser</span>
+                          )}
+                        </span>
+                      ),
+                    }
+                  : {})}
+              />
             </motion.li>
           );
         })}
-      </ul>
-      {soon.length > 0 && (
-        <p className="text-muted text-center text-sm font-bold">
-          Bientôt : {soon.map((s) => subjectLabel(s.id, grade)).join(', ')}
-        </p>
-      )}
+      </SubjectGrid>
     </>
   );
 }

@@ -205,3 +205,10 @@ export const FAITS_SIGNAUX: readonly Fait[] = [
 ];
 
 export const referencesSignaux = referencesDe(FAITS_SIGNAUX);
+
+/** Source et citation d'un fait, pour le « sens » d'une notion. */
+export const citationSignaux = (id: string) => {
+  const f = FAITS_SIGNAUX.find((x) => x.id === id);
+  if (!f) throw new Error(`Fait inconnu : ${id}`);
+  return { source: f.source, citation: f.citation };
+};

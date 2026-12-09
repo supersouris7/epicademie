@@ -1,6 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees-nerveux.ts';
-import { generer, saisieur } from './reproduction-kit.ts';
+import { genererGuide } from './reproduction-guide.ts';
+import { saisieur } from './reproduction-kit.ts';
 
 // ——— Le réflexe : une réponse involontaire dont le centre nerveux peut être la moelle épinière ———
 
@@ -16,13 +17,13 @@ const DEFS = {
 type Terme = keyof typeof DEFS;
 
 const REPERES: Readonly<Record<Terme, string>> = {
-  réflexe: 'Repère : on ne le décide pas.',
-  stimulus: 'Repère : c’est ce qui déclenche la réponse.',
-  'arc réflexe': 'Repère : c’est un trajet, pas un organe.',
-  'moelle épinière': 'Repère : elle est protégée par les vertèbres.',
-  effecteur: 'Repère : il agit à la fin du trajet.',
-  'nerf sensitif': 'Repère : il apporte l’information au centre.',
-  'nerf moteur': 'Repère : il porte la commande vers le muscle.',
+  réflexe: 'Cherche le nom d’une réponse qu’on ne décide pas.',
+  stimulus: 'Cherche ce qui déclenche la réponse.',
+  'arc réflexe': 'Cherche le nom d’un trajet, et non d’un organe.',
+  'moelle épinière': 'Pense au centre nerveux protégé par les vertèbres.',
+  effecteur: 'Cherche l’organe qui agit à la fin du trajet.',
+  'nerf sensitif': 'Cherche le nerf qui apporte l’information au centre.',
+  'nerf moteur': 'Cherche le nerf qui porte la commande vers le muscle.',
 };
 
 const INDICE = 'Repère s’il s’agit d’une réponse, de ce qui la déclenche, d’un trajet, d’un nerf ou d’un organe.';
@@ -33,16 +34,26 @@ export const reflexe: Skill = {
   id: 'v4-reflexe',
   title: 'Le réflexe',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Ta main peut quitter une source de chaleur avant que ton cerveau ait reconnu la douleur.',
+      source: 'inserm-douleur',
+      citation:
+        'la main a été dégagée de la source de chaleur avant même ce décryptage, grâce à un arc réflexe situé au sein de la moelle épinière.',
+    },
+  ],
   lesson: {
     memo: [
-      'Un **réflexe** est une réponse involontaire et rapide à un **stimulus** : on retire la main d’une plaque brûlante avant d’avoir perçu la douleur.',
-      'Le message suit un trajet : récepteur, nerf sensitif, centre nerveux (par exemple la **moelle épinière**), nerf moteur, muscle.',
+      'Un **réflexe** est une réponse involontaire et rapide à un **stimulus**.',
+      'Par exemple, ta main quitte une plaque brûlante avant que tu aies mal.',
+      'Ici, le message va du récepteur à la **moelle épinière**, puis vers le muscle.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Message nerveux, centres nerveux, nerfs, cellules nerveuses ».`,
     sources: [PROGRAMME, 'academie-reflexe', 'academie-nerf', 'academie-moelle', 'cnrtl-stimulus', 'inserm-douleur'],
   },
-  generate: generer<Terme>({
+  generate: genererGuide<Terme>({
     defs: DEFS,
     reperes: REPERES,
     indice: INDICE,
@@ -57,7 +68,10 @@ export const reflexe: Skill = {
           ['répondre à une question en classe', 'On réfléchit avant de répondre.'],
         ],
         indice: 'Cherche la réponse qu’on ne décide pas.',
-        explication: ['Un réflexe est involontaire, immédiat et prévisible.'],
+        explication: [
+          'Demande-toi, pour chaque action, si la personne la décide.',
+          'Garde l’action faite sans choix, tout de suite.',
+        ],
       },
       {
         prompt: 'Main sur une surface brûlante : quel événement arrive en premier ?',
@@ -68,7 +82,10 @@ export const reflexe: Skill = {
           ['le muscle attend une décision', 'La réponse ne dépend pas d’une décision.'],
         ],
         indice: 'Le trajet le plus court agit avant la perception.',
-        explication: ['La main est dégagée avant que le cerveau ait identifié la douleur.'],
+        explication: [
+          'Compare la vitesse du geste et celle de la douleur.',
+          'Retiens que le cerveau identifie la douleur après le retrait.',
+        ],
       },
       {
         prompt: 'Une main touche une surface brûlante et se retire aussitôt. Quel centre nerveux permet ce réflexe ?',
@@ -79,7 +96,10 @@ export const reflexe: Skill = {
           ['le cœur', 'Le cœur assure la circulation du sang.'],
         ],
         indice: 'Suis l’arc réflexe : où le message arrivé par le nerf sensitif passe-t-il vers le nerf moteur ?',
-        explication: ['L’arc réflexe se situe au sein de la moelle épinière.'],
+        explication: [
+          'Suis le message de la peau jusqu’au muscle du bras.',
+          'Cherche le centre situé dans la colonne vertébrale.',
+        ],
       },
       {
         prompt: 'Qu’est-ce qui distingue un réflexe d’un mouvement volontaire ?',
@@ -90,18 +110,30 @@ export const reflexe: Skill = {
           ['il dépend du choix de la personne', 'Au contraire, il est involontaire.'],
         ],
         indice: 'Pense à la volonté.',
-        explication: ['Le réflexe est involontaire, alors que le mouvement volontaire est décidé.'],
+        explication: [
+          'Compare le retrait d’une main brûlée et l’écriture de ton nom.',
+          'Cherche la différence : décide-t-on de ce geste ?',
+        ],
       },
       {
-        prompt: 'Qu’est-ce qu’un réflexe conditionné ?',
-        bonne: 'un réflexe acquis par apprentissage',
+        prompt: 'Laquelle de ces actions n’est pas un réflexe ?',
+        bonne: 'appuyer sur un interrupteur pour allumer la lampe',
         fausses: [
-          ['un réflexe présent chez tous dès la naissance', 'Le réflexe conditionné s’acquiert.'],
-          ['une décision prise après réflexion', 'Un réflexe reste involontaire.'],
-          ['une maladie des nerfs', 'C’est un mode de réponse, pas une maladie.'],
+          [
+            'retirer sa main d’une plaque brûlante avant d’avoir mal',
+            'Ce retrait se fait sans décision : c’est un réflexe.',
+          ],
+          [
+            'tendre la jambe, sans le vouloir, après un coup sous la rotule',
+            'La jambe répond sans décision : c’est un réflexe.',
+          ],
+          ['écarter sa main d’une flamme sans l’avoir décidé', 'Une réponse non décidée à la chaleur est un réflexe.'],
         ],
-        indice: 'Le mot « conditionné » évoque un entraînement ou une expérience répétée.',
-        explication: ['Les réflexes conditionnés sont acquis par apprentissage.'],
+        indice: 'Cherche le geste que la personne choisit de faire.',
+        explication: [
+          'Cherche l’action qu’on choisit de faire.',
+          'Écarte les gestes qui partent tout seuls après un stimulus.',
+        ],
       },
     ],
     rangements: [
@@ -115,7 +147,10 @@ export const reflexe: Skill = {
           'le muscle se contracte',
         ],
         indice: 'Commence par ce qui déclenche et termine par l’action.',
-        explication: 'Le trajet va du récepteur au centre nerveux, puis à l’effecteur.',
+        guide: [
+          'Commence par le stimulus et le récepteur.',
+          'Passe par le centre nerveux, puis termine par le muscle.',
+        ],
       },
       {
         prompt: 'Main sur une surface brûlante : range les événements.',
@@ -125,7 +160,10 @@ export const reflexe: Skill = {
           'le cerveau identifie la douleur',
         ],
         indice: 'Le retrait n’attend pas la perception.',
-        explication: 'La main est retirée avant que la douleur soit identifiée par le cerveau.',
+        guide: [
+          'Commence par le contact avec la surface brûlante.',
+          'Place le retrait de la main avant la douleur identifiée.',
+        ],
       },
     ],
     trous: [
@@ -137,7 +175,10 @@ export const reflexe: Skill = {
           [['prévisible', 'imprévisible', 'lente'], 0],
         ],
         indice: 'La volonté n’intervient pas, et on peut s’attendre à la réponse.',
-        explication: 'Ces caractères distinguent un réflexe d’une action choisie.',
+        guide: [
+          'Pense à une main qui se retire d’une flamme.',
+          'Demande-toi si on le décide et si on pouvait le prévoir.',
+        ],
       },
       {
         prompt: 'Complète : les nerfs de l’arc réflexe.',
@@ -151,7 +192,7 @@ export const reflexe: Skill = {
           [['sensitif', 'moteur', 'optique'], 1],
         ],
         indice: 'L’un apporte l’information, l’autre commande.',
-        explication: 'Le nerf sensitif entre dans le centre ; le nerf moteur en repart.',
+        guide: ['Repère le nerf qui arrive au centre nerveux.', 'Repère ensuite celui qui en repart vers le muscle.'],
       },
       {
         prompt: 'Complète : le retrait de la main.',
@@ -165,11 +206,19 @@ export const reflexe: Skill = {
           [['cerveau', 'muscle', 'cœur'], 0],
         ],
         indice: 'Un centre dans le dos, un autre dans la tête.',
-        explication: 'La moelle épinière permet la réponse rapide ; le cerveau identifie la douleur.',
+        guide: [
+          'Cherche le centre nerveux qui se trouve dans le dos.',
+          'Cherche ensuite le centre qui se trouve dans la tête.',
+        ],
       },
     ],
     faciles: [
-      saisie('réflexe', ['un', 'le'], ['stimulus', 'effecteur'], ['réflexes', 'un acte réflexe']),
+      saisie(
+        'réflexe',
+        ['un', 'le'],
+        ['stimulus', 'effecteur'],
+        ['réflexes', 'acte réflexe', 'un acte réflexe', 'mouvement réflexe', 'un mouvement réflexe'],
+      ),
       saisie(
         'stimulus',
         ['un', 'le'],
@@ -180,7 +229,7 @@ export const reflexe: Skill = {
     ],
     saisies: [
       saisie('arc réflexe', ['l’', 'un'], ['réflexe', 'stimulus'], ['arcs réflexes']),
-      saisie('moelle épinière', ['la'], ['arc réflexe', 'effecteur'], ['moelle', 'la moelle']),
+      saisie('moelle épinière', ['la'], ['arc réflexe', 'effecteur'], ['moelle', 'la moelle', 'moelle spinale']),
       saisie('effecteur', ['l’', 'un'], ['stimulus', 'nerf moteur'], ['organe effecteur', 'l’organe effecteur']),
       saisie(
         'nerf sensitif',
@@ -198,11 +247,11 @@ export const reflexe: Skill = {
         ['muscle', 'se contracte pour réaliser la réponse'],
       ],
       [
-        ['réflexe conditionné', 'est acquis par apprentissage'],
-        ['réflexe archaïque', 'existe chez le nouveau-né puis disparaît dans les premiers mois'],
-        ['réflexe médullaire', 'fait intervenir la moelle épinière'],
-        ['mouvement volontaire', 'est décidé par la personne'],
-        ['arc réflexe', 'désigne le trajet suivi par le message'],
+        ['réflexe', 'réponse non décidée à un stimulus'],
+        ['mouvement volontaire', 'geste décidé par la personne'],
+        ['arc réflexe', 'trajet suivi par le message'],
+        ['moelle épinière', 'centre nerveux du retrait de la main'],
+        ['cerveau', 'identifie ensuite la douleur'],
       ],
     ],
     pieges: [
@@ -218,7 +267,10 @@ export const reflexe: Skill = {
           ],
         ],
         indice: 'Relis les étapes de l’arc réflexe.',
-        explication: ['L’arc réflexe relie le récepteur à l’effecteur en passant par un centre nerveux.'],
+        explication: [
+          'Relis le trajet : récepteur, nerf, centre nerveux, nerf, muscle.',
+          'Vérifie si un centre nerveux apparaît dans ce trajet.',
+        ],
       },
       {
         prompt: 'Pourquoi la main est-elle retirée avant que la douleur soit identifiée ?',
@@ -229,18 +281,30 @@ export const reflexe: Skill = {
           ['aucun message ne part de la peau', 'Les récepteurs de la peau envoient un message.'],
         ],
         indice: 'Compare les deux trajets du message.',
-        explication: ['L’arc réflexe est situé dans la moelle épinière ; la perception vient du cerveau.'],
+        explication: [
+          'Compare les deux trajets du message : vers la moelle et vers le cerveau.',
+          'Repère lequel permet de bouger en premier.',
+        ],
       },
       {
-        prompt: 'Le réflexe de succion d’un nouveau-né est un réflexe archaïque. Que signifie « archaïque » ici ?',
-        bonne: 'il est observable chez le nouveau-né et disparaît dans les premiers mois de la vie',
+        prompt: 'Un élève dit : « J’ai eu mal, puis j’ai décidé de retirer ma main du plat brûlant. » Qu’en penser ?',
+        bonne: 'c’est faux : la main s’est retirée avant que la douleur soit identifiée',
         fausses: [
-          ['il est acquis à l’école', 'Il est présent chez le nouveau-né.'],
-          ['il apparaît à la puberté', 'Il concerne le début de la vie.'],
-          ['il est décidé par le bébé', 'Un réflexe est involontaire.'],
+          [
+            'c’est vrai : il faut avoir mal pour que la main bouge',
+            'Le retrait précède l’identification de la douleur.',
+          ],
+          ['c’est vrai : le cerveau choisit toujours avant le muscle', 'Un réflexe se fait sans décision.'],
+          [
+            'c’est faux : aucun message nerveux ne part de la main',
+            'Les récepteurs de la peau envoient bien un message.',
+          ],
         ],
-        indice: 'Pense au moment de la vie où on le voit.',
-        explication: ['Les réflexes archaïques se voient chez le nouveau-né puis disparaissent.'],
+        indice: 'Compare le moment du geste et celui de la douleur.',
+        explication: [
+          'Remets les événements dans l’ordre : retrait, puis douleur.',
+          'Déduis si la douleur a pu faire décider le geste.',
+        ],
       },
     ],
     dossiers: [
@@ -261,7 +325,10 @@ export const reflexe: Skill = {
               ['la jambe se tend sans aucun message nerveux', 'Un réflexe repose sur un message nerveux.'],
             ],
             indice: 'Relis la dernière ligne.',
-            explication: ['Involontaire et prévisible : ce sont les caractères d’un réflexe.'],
+            explication: [
+              'Relis la dernière ligne du document.',
+              'Repère deux indices : sans décision, et à chaque essai.',
+            ],
           },
           {
             prompt: 'Dans cette observation, quel est le stimulus ?',
@@ -272,7 +339,10 @@ export const reflexe: Skill = {
               ['la position assise', 'Elle ne déclenche pas la réponse à elle seule.'],
             ],
             indice: 'Cherche ce qui déclenche la réponse.',
-            explication: ['Le stimulus est l’agent qui provoque la réponse.'],
+            explication: [
+              'Cherche ce qui se passe juste avant que la jambe bouge.',
+              'Distingue ce qui déclenche et ce qui répond.',
+            ],
           },
         ],
       },
@@ -293,7 +363,10 @@ export const reflexe: Skill = {
               ['les deux : elles utilisent des muscles', 'Utiliser des muscles ne suffit pas.'],
             ],
             indice: 'Cherche la réponse sans choix.',
-            explication: ['La réponse A est involontaire et rapide.'],
+            explication: [
+              'Compare les deux durées et relis le mot « décide ».',
+              'Garde la réponse rapide et sans choix.',
+            ],
           },
           {
             prompt: 'Dans la réponse A, par quel type de nerf le message parvient-il aux muscles du bras ?',
@@ -304,7 +377,10 @@ export const reflexe: Skill = {
               ['par une artère', 'Elle transporte du sang.'],
             ],
             indice: 'Repense au sens du message : du centre vers le muscle.',
-            explication: ['Le nerf moteur conduit le message du centre nerveux vers le muscle.'],
+            explication: [
+              'Repère la direction : du centre nerveux vers le bras.',
+              'Cherche le nerf qui commande les muscles.',
+            ],
           },
         ],
       },

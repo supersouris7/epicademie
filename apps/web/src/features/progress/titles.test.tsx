@@ -19,6 +19,11 @@ describe('Mes progrès : contour et titre', () => {
     expect(mine).toHaveTextContent('Léa');
     expect(mine).toHaveTextContent('Prochain titre : Coach de 5e');
     expect(mine).not.toHaveTextContent('Virtuose');
+    // Grande barre vers le premier titre : 20 % des notions de la classe.
+    const bar = within(mine).getByRole('progressbar', { name: 'Progression vers Coach de 5e' });
+    expect(bar).toHaveAttribute('aria-valuenow', '0');
+    expect(Number(bar.getAttribute('aria-valuemax'))).toBeGreaterThan(0);
+    expect(mine).toHaveTextContent('notions médaillées pour l’obtenir');
   });
 
   it('le meilleur titre de classe donne le contour et le texte, sans choix', async () => {
@@ -26,7 +31,8 @@ describe('Mes progrès : contour et titre', () => {
     const mine = await header();
     expect(frameOf(mine)).toContain('frames/or.webp');
     expect(mine).toHaveTextContent('Maître de 5e');
-    expect(mine).not.toHaveTextContent(/Coach|Champion|Prochain/);
+    expect(mine).not.toHaveTextContent(/Coach|Champion/);
+    expect(mine).toHaveTextContent('Prochain titre : Grand maître de 5e');
     expect(within(mine).queryByRole('button')).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/ceinture|insigne/i);
   });
