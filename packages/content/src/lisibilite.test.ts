@@ -80,6 +80,16 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'm4-puissance-definition',
+  'm4-produit-puissances',
+  'm4-puissances-10',
+  'm4-racine-carree',
+  'm4-encadrer-racine',
+  'm4-developper',
+  'm4-factoriser',
+  'm4-reduire',
+  'm4-equation',
+  'm4-mise-en-equation',
   'm5-fonctions-formule',
   'm5-fonctions-graphique',
   'm5-blocs-valeur',
