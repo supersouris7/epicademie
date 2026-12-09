@@ -3,11 +3,11 @@ import type { Question } from '@epicademie/content';
 import { HintBubble, type HintAid, type HintControl } from './HintAid.tsx';
 
 /**
- * Déroulé de l'objet Indice sur la question en cours : l'équipement à toucher (dans le HUD) et la
+ * Déroulé de l'indice sur la question en cours : le bouton à toucher (dans le HUD) et la
  * bulle de Questy (sur la zone de réponse).
  */
 export interface HintAidParts {
-  /** Objet Indice à poser dans les équipements du HUD (absent : pas d'aide ici). */
+  /** Indice à poser dans les équipements du HUD (absent : pas d'aide ici). */
   readonly control: HintControl | undefined;
   /** Bulle de Questy (null : fermée). */
   readonly bubble: ReactNode;

@@ -47,7 +47,7 @@ interface QuestionToolsProps {
   readonly unknownWarning?: string;
   /** Entraînement : « OK » sans réponse reste actif et appelle ceci (coup de pouce, pas une erreur affichée). */
   readonly onBlank?: () => void;
-  /** Bulle de Questy (objet Indice, équipé dans le HUD), posée sur la zone de réponse. */
+  /** Bulle de Questy de l'indice demandé, posée sur la zone de réponse. */
   readonly bubble?: ReactNode;
 }
 
