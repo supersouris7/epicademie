@@ -499,7 +499,7 @@ const modifierProgramme = notion(
     const target = step * rng.int(4, 12);
     const times = target / step;
     return {
-      prompt: `Le programme part de 0 et répète « ajouter ${step} ». Combien de répétitions faut-il pour finir à ${target} ?`,
+      prompt: `Le programme part de 0 et répète « ajouter ${step} » un nombre de fois à trouver (noté 0 dans le bloc). Combien de répétitions faut-il pour finir à ${target} ?`,
       figure: {
         kind: 'blocks',
         program: [

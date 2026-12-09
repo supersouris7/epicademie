@@ -245,7 +245,7 @@ const partage = notion(
         steps: [
           `Additionne les heures : ${h1} + ${h2} = ${S} parts.`,
           `Calcule une part : ${total} ÷ ${S} = ${part} €.`,
-          `Multiplie par les ${h2} heures de ${b} : ${h2} × ${part} = **${share} €**.`,
+          `Multiplie par les ${h2} heure${h2 > 1 ? 's' : ''} de ${b} : ${h2} × ${part} = **${share} €**.`,
         ],
         targetSeconds: 50,
       };
