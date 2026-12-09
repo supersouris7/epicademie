@@ -141,9 +141,8 @@ describe('fractions 5e : réponses recalculées', () => {
       for (const q of draws('comparer', level)) expect(increasing(ordered(q).map(read))).toBe(true);
     }
     for (const q of draws('comparer', 5)) {
-      if (q.figure?.kind !== 'table') throw new Error('Tableau attendu');
-      const [names, parts] = q.figure.rows as [string[], string[]];
-      expect(increasing(ordered(q).map((n) => read(parts[names.indexOf(n)]!)))).toBe(true);
+      const part = (name: string) => read(new RegExp(`${name} : (\\{[^}]*\\})`).exec(q.prompt)![1]!);
+      expect(increasing(ordered(q).map(part)), q.prompt).toBe(true);
     }
   });
 

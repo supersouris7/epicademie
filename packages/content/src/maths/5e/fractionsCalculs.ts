@@ -49,10 +49,9 @@ function commonDen(a: Frac, b: Frac, minus: boolean) {
 /** Erreurs typiques : opérer aussi sur les nombres du bas, oublier de transformer, confondre les opérations. */
 function mistakes(a: Frac, b: Frac, minus: boolean): [Rational, string][] {
   const sign = minus ? -1 : 1;
-  const verb = minus ? 'soustrait' : 'additionne';
+  const rule = minus ? 'On ne soustrait pas' : 'On n’additionne pas';
   const out: [Rational, string][] = [];
-  if (a[1] + sign * b[1] !== 0)
-    out.push([r(a[0] + sign * b[0], a[1] + sign * b[1]), `On ne ${verb} pas les nombres du bas.`]);
+  if (a[1] + sign * b[1] !== 0) out.push([r(a[0] + sign * b[0], a[1] + sign * b[1]), `${rule} les nombres du bas.`]);
   if (a[1] !== b[1])
     out.push([r(a[0] + sign * b[0], Math.max(a[1], b[1])), 'Transforme d’abord les deux fractions : même bas.']);
   out.push([

@@ -49,7 +49,11 @@ function decimales12(rng: Rng, level: 1 | 2): QuestionDraft {
         3,
       ),
       hint: 'La barre de fraction veut dire « divisé par ».',
-      steps: [bar(n, d), `Partage ${n} en ${d} parts égales.`, `Choisis le résultat : **${fmt(v)}**.`],
+      steps: [
+        bar(n, d),
+        d === 1 ? 'Garde le même nombre : diviser par 1 ne change rien.' : `Partage ${n} en ${d} parts égales.`,
+        `Choisis le résultat : **${fmt(v)}**.`,
+      ],
       targetSeconds: 15,
     };
   }
@@ -92,7 +96,7 @@ function decimales3(rng: Rng): QuestionDraft {
       [r(d, n), `C’est ${n} ÷ ${d}, pas ${d} ÷ ${n}.`],
     ]),
     hint: 'La barre de fraction veut dire « divisé par ».',
-    steps: [bar(n, d), `Pose le partage de ${n} en ${d}.`, `Écris le résultat : **${fmt(v)}**.`],
+    steps: [bar(n, d), `Calcule la division de ${n} par ${d}.`, `Écris le résultat : **${fmt(v)}**.`],
     targetSeconds: 15,
   };
 }
@@ -164,7 +168,7 @@ const GAUGES = [
   ['Quatre batteries identiques sont chargées ainsi.', 'la moins chargée à la plus chargée'],
   ['Quatre gourdes identiques sont remplies ainsi.', 'la moins remplie à la plus remplie'],
   ['Quatre élèves ont fait une part du même trajet.', 'la plus petite part à la plus grande'],
-  ['Quatre puzzles identiques sont terminés en partie.', 'le moins avancé au plus avancé'],
+  ['Quatre puzzles identiques sont terminés en partie.', 'celui qui est le moins avancé à celui qui l’est le plus'],
 ] as const;
 
 function decimales5(rng: Rng): QuestionDraft {
@@ -463,7 +467,7 @@ function droite2(rng: Rng): QuestionDraft {
     hint: DROITE_HINT,
     steps: [
       `Compte les cases entre 0 et 1 : une case vaut ${rawFrac(1, d)}.`,
-      `Pars de 0 et compte ${n} cases.`,
+      `Pars de 0 et compte ${n} case${n > 1 ? 's' : ''}.`,
       `Choisis le point **${correct}**.`,
     ],
     targetSeconds: 25,
@@ -497,7 +501,8 @@ function droite34(rng: Rng, level: 3 | 4): QuestionDraft {
         : [
             `Compte les cases entre ${min} et ${min + 1} : une case vaut ${rawFrac(1, d)}.`,
             `Compte les cases entre ${min} et A : il y en a ${rest}.`,
-            `Ajoute : ${min} + ${rawFrac(rest, d)} = **${rawFrac(n, d)}**.`,
+            `Écris ${min} avec ${d} en bas : ${min} = ${rawFrac(min * d, d)}.`,
+            `Ajoute : ${rawFrac(min * d, d)} + ${rawFrac(rest, d)} = **${rawFrac(n, d)}**.`,
           ],
     targetSeconds: level === 3 ? 20 : 35,
   };

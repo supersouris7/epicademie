@@ -101,7 +101,7 @@ function egales4(rng: Rng): QuestionDraft {
 }
 
 const SAME_SHARE = [
-  ['mange', 'd’une tarte', 'Une tarte identique', 'coupée', 'parts', 'manger'],
+  ['mange', 'd’une tarte', 'Une tarte identique', 'coupée', 'parts égales', 'manger'],
   ['lit', 'd’un livre', 'Le même livre', 'découpé', 'chapitres de même longueur', 'lire'],
   ['peint', 'd’un mur', 'Un mur identique', 'partagé', 'bandes égales', 'peindre'],
   ['parcourt', 'd’une piste', 'La même piste', 'découpée', 'tronçons égaux', 'parcourir'],
@@ -271,15 +271,8 @@ function comparer5(rng: Rng): QuestionDraft {
   const den = commonDen(list);
   const shown = rng.shuffle(list.map((f, i) => [nth(names, i), f] as const));
   return {
-    prompt: `${story} Range les prénoms, ${direction}.`,
-    figure: {
-      kind: 'table',
-      header: true,
-      rows: [
-        ['Élève', ...shown.map(([n]) => n)],
-        ['Part', ...shown.map(([, f]) => show(f))],
-      ],
-    },
+    // Les parts sont dans l'énoncé : la figure « tableau » n'affiche pas l'écriture en fraction.
+    prompt: `${story} ${shown.map(([n, f]) => `${n} : ${show(f)}`).join(' ; ')}. Range les prénoms, ${direction}.`,
     answer: orderOf(rng, names),
     hint: 'Écris toutes les parts avec le même nombre en bas.',
     steps: [
@@ -397,10 +390,10 @@ function entier4(rng: Rng): QuestionDraft {
     };
   }
   return {
-    prompt: `Complète : écris ${rawFrac(n, d)} comme un entier plus une fraction plus petite que 1.`,
+    prompt: `Écris ${rawFrac(n, d)} comme un entier plus une fraction plus petite que 1.`,
     answer: {
       kind: 'cloze',
-      parts: ['Entier : ', ` ; nombre du haut de la fraction sur ${d} : `, ''],
+      parts: ['Entier : ', ` ; nombre du haut de la fraction (en bas : ${d}) : `, ''],
       blanks: [
         { mode: 'text', accepted: [String(q)] },
         { mode: 'text', accepted: [String(rest)] },
@@ -435,7 +428,7 @@ function entier5(rng: Rng): QuestionDraft {
     answer: num(answer),
     traps: traps(r(answer), [
       buy
-        ? [q, `Avec ${q}, il manque encore ${rawFrac(rest, d)} ${unit}.`]
+        ? [q, `Avec ${q} ${box}, il manque encore ${rawFrac(rest, d)} ${unit}.`]
         : [q + 1, 'Le dernier ne serait pas rempli entièrement.'],
       [n, `${n} compte des parts de ${rawFrac(1, d)}, pas des unités.`],
     ]),
