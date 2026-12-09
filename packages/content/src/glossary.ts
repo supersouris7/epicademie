@@ -328,6 +328,14 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     visual: { kind: 'fraction', parts: [{ num: 3, den: 4 }] },
     family: 'fractions',
   },
+  {
+    id: 'nombre-quotient',
+    word: 'nombre quotient',
+    forms: ['nombre quotient', 'nombres quotients'],
+    definition: 'Le résultat **exact** d’une division, que l’on peut écrire en fraction.',
+    example: '7 ÷ 3 donne le nombre quotient {7/3}, et 3 × {7/3} = 7.',
+    family: 'fractions',
+  },
   // ——— Les nombres relatifs ———
   {
     id: 'relatif',
