@@ -34,7 +34,7 @@ const problemesFractions = N(
       ] as const);
       const good = `${total} × {${p}/${q}}`;
       return {
-        prompt: `${name} a ${total} billes. Elle en donne les {${p}/${q}} à son frère. Choisis le calcul du nombre de billes données.`,
+        prompt: `${name} a ${total} billes et en donne les {${p}/${q}} à son frère. Choisis le calcul du nombre de billes données.`,
         ...choice(rng, good, [
           {
             label: `${total} ÷ {${p}/${q}}`,
@@ -76,7 +76,7 @@ const problemesFractions = N(
       const p = rng.pick([3, 5, 7]);
       const lu = (total * p) / 8;
       return {
-        prompt: `${name} a lu les {${p}/8} d’un livre de ${total} pages. Combien de pages a-t-elle lues ?`,
+        prompt: `${name} a lu les {${p}/8} d’un livre de ${total} pages. Combien de pages a lu ${name} ?`,
         answer: num(lu),
         traps: traps(r(lu), [
           [r(total / 8), `C’est {1/8} du livre : il reste à multiplier par ${p}.`],

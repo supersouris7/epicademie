@@ -341,4 +341,13 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm4-conditionnelle', version: 2, lot: 'ma-4e-n06', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm4-variable', version: 2, lot: 'ma-4e-n06', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm4-modifier-programme', version: 2, lot: 'ma-4e-n06', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-problemes-fractions', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-denominateur-commun', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-simplifier-rapport', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-analyse-synthese', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-echelle-carte', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-thales-graphique', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-resoudre-graphique', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-representations-fonction', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-tableur-stats', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
 ];
