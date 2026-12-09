@@ -30,6 +30,10 @@ export const PRESSURE_S = 10;
 /** Fin de défi sans coffre : comment gagner le prochain. */
 export const DEFI_CHEST_HINT = 'Un coffre t’attend quand tu bats ton record avec assez de bonnes réponses !';
 
+/** Record battu mais coffre du jour déjà ouvert : message neutre, sans culpabilisation. */
+export const DEFI_CHEST_SPENT =
+  'Le coffre du jour pour ce défi est déjà ouvert : tu repars avec des pièces à la place !';
+
 /** Survie : cœurs au départ. */
 export const SURVIE_HEARTS = 3;
 /** Survie : la difficulté monte toutes les 5 bonnes réponses. */

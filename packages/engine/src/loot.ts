@@ -114,10 +114,41 @@ export function defiRarity(kind: DefiKind, correct: number): ChestRarity | null 
   return reached === 0 ? null : (CHEST_RARITIES[reached - 1] ?? 'commun');
 }
 
-/** Coffre de fin de défi (null sous le score minimum). */
-export function defiChest(kind: DefiKind, correct: number, random: () => number): Chest | null {
+/** État du coffre de défi du jour pour une notion (décision du 09/12/2026, docs/adr/0019). */
+export interface DefiChestDay {
+  /** Un coffre complet a déjà été ouvert aujourd'hui sur cette notion. */
+  readonly openedToday: boolean;
+  /** La partie joue au moins une notion à revoir aujourd'hui. */
+  readonly reviewDue: boolean;
+}
+
+/** Récompense de coffre d'un défi : un coffre complet, ou ses pièces seules. */
+export interface DefiChestReward {
+  /** Coffre complet (null : pièces seules, ou score sous le minimum). */
+  readonly chest: Chest | null;
+  /** Pièces seules quand le coffre du jour est déjà ouvert (0 sinon). */
+  readonly coins: number;
+}
+
+/**
+ * Coffre d'un défi aujourd'hui : un seul coffre complet par notion et par jour — le premier, monté
+ * de `ECONOMY.defiDailyChest.reviewRise` crans s'il joue une notion à revoir ; les suivants ne
+ * donnent que les pièces du coffre (`CHEST_CONTENT`). Null sous le score minimum (`defiRarity`).
+ */
+export function defiChestOfDay(
+  kind: DefiKind,
+  correct: number,
+  random: () => number,
+  day: DefiChestDay,
+): DefiChestReward {
   const rarity = defiRarity(kind, correct);
-  return rarity ? fillChest({ floor: rarity, rise: [] }, random) : null;
+  if (!rarity) return { chest: null, coins: 0 };
+  if (day.openedToday) return { chest: null, coins: CHEST_CONTENT[rarity].coins };
+  const at = CHEST_RARITIES.indexOf(rarity);
+  const floor = day.reviewDue
+    ? (CHEST_RARITIES[Math.min(at + ECONOMY.defiDailyChest.reviewRise, CHEST_RARITIES.length - 1)] ?? rarity)
+    : rarity;
+  return { chest: fillChest({ floor, rise: [] }, random), coins: 0 };
 }
 
 /** Bonus d'XP de fin de défi : 2 par bonne réponse, au plus 60. */

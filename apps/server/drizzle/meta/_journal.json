@@ -393,6 +393,13 @@
       "when": 1798800000000,
       "tag": "0055_medailles_difficulte",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798900000000,
+      "tag": "0056_duels_victoires",
+      "breakpoints": true
     }
   ]
 }
