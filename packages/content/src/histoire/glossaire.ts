@@ -3621,6 +3621,8 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['bastille'],
     definition: 'Un lieu pris le 14 juillet 1789, pendant la Révolution.',
     example: 'La prise de la Bastille a lieu en 1789.',
+  },
+  {
     id: 'gprf',
     word: 'GPRF',
     forms: ['gprf'],
