@@ -208,6 +208,9 @@ export const profiles = pgTable(
     musicOn: boolean('music_on').notNull().default(true),
     /** Matières cochées pour le Duel (null : toutes les matières entraînées). */
     duelSubjects: jsonb('duel_subjects').$type<SubjectId[]>(),
+    /** Duels (arène) joués et gagnés : historique du profil, jamais de classement public. */
+    duelGames: integer('duel_games').notNull().default(0),
+    duelWins: integer('duel_wins').notNull().default(0),
     /** Objets équipés pour les combats de boss (3 au plus, pris dans l'inventaire). */
     equipped: jsonb('equipped').$type<ItemId[]>().notNull().default([]),
     /** Code ami (6 caractères), à donner en vrai à un copain d'une autre famille. */
@@ -218,6 +221,9 @@ export const profiles = pgTable(
     check('profiles_xp_nonnegative', sql`${t.xp} >= 0`),
     check('profiles_coins_nonnegative', sql`${t.coins} >= 0`),
     check('profiles_diamonds_nonnegative', sql`${t.diamonds} >= 0`),
+    check('profiles_duel_games_nonnegative', sql`${t.duelGames} >= 0`),
+    check('profiles_duel_wins_nonnegative', sql`${t.duelWins} >= 0`),
+    check('profiles_duel_wins_le_games', sql`${t.duelWins} <= ${t.duelGames}`),
     index('profiles_created_at_idx').on(t.createdAt),
     index('profiles_family_idx').on(t.familyId),
     uniqueIndex('profiles_friend_code_idx').on(t.friendCode),
