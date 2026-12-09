@@ -671,6 +671,18 @@ const REPRISES = [
   'm5-multiples',
   'm5-divisibilite',
   'm5-division-decimal',
+  // lot ma-5e-n04
+  'm5-puissances-notation',
+  'm5-carres',
+  'm5-puissances-expressions',
+  'm5-motifs',
+  'm5-formules',
+  'm5-substitution',
+  'm5-tester-egalite',
+  'm5-nature-litterale',
+  'm5-developper',
+  'm5-reduire',
+  'm5-equations',
 ];
 
 describe('détecteur : catalogue', () => {
