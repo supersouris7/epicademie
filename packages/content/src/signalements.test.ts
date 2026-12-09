@@ -112,7 +112,6 @@ describe('retours des joueurs', () => {
       'm5-boss-relatifs-piege-comparer',
       'm5-boss-fractions-piege-comparer',
       'm5-boss-fractions-reste',
-      'm5-fractions-problemes',
       'm5-boss-operations-cinema',
       'mcm1-boss-mental-piege',
     ]) {
@@ -120,6 +119,8 @@ describe('retours des joueurs', () => {
     }
     // Division euclidienne : portée à 5 niveaux (lot ma-5e-n01).
     expect(getAnySkill('m5-euclide')?.version).toBe(3);
+    // Fractions : notion portée à 5 niveaux (lot ma-5e-n03).
+    expect(getAnySkill('m5-fractions-problemes')?.version).toBe(3);
     // Relatifs : énoncés modifiés une seconde fois (lot ma-5e-n02).
     expect(getAnySkill('m5-relatifs-sommes')?.version).toBe(3);
     // « Estimer » (cm1) : énoncés modifiés une seconde fois (lot ma-cm1-n03).
