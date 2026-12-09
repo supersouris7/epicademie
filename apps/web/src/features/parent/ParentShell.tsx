@@ -12,7 +12,7 @@ const TABS = [
 ] as const;
 
 const SMALL_BUTTON =
-  'rounded-lg border border-[var(--outline)]/30 px-3 py-1.5 text-sm font-bold hover:bg-[var(--surface-2)]';
+  'min-h-11 rounded-lg border border-[var(--outline)]/30 px-3 py-1.5 text-sm font-bold hover:bg-[var(--surface-2)]';
 
 /**
  * Page de l'Espace parent : verrou (code PIN), en-tête, onglets toujours visibles et contenu.
@@ -71,7 +71,10 @@ export function ParentPage({
       </header>
       <main className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6">
         {unlocked && back && (
-          <Link to={back.to} className="text-accent self-start font-bold underline">
+          <Link
+            to={back.to}
+            className="text-ink flex min-h-11 items-center self-start font-bold underline underline-offset-4"
+          >
             ← {back.label}
           </Link>
         )}

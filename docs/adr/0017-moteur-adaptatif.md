@@ -30,10 +30,8 @@ répétition espacée : `srs.ts`) :
 6. **Répétition espacée** : réussite d'une série (≥ 80 %) → palier suivant, prochaine révision à
    J+2, J+5, puis tous les 30 jours une fois acquise (au plus une progression par jour) ; échec ou
    « je n'ai pas compris » → retour au palier 0, révision le lendemain.
-7. **Révisions du jour** (page de la matière) : notions déjà étudiées dont la révision est due,
-   et notions « à travailler » pas revues aujourd'hui ; priorité = jours de retard + 2 × poids de
-   l'état ; 5 au plus. Aucune pénalité liée aux jours sans connexion : le retard fait seulement
-   remonter la notion.
+7. **Aucun rappel** : le mode « Révisions du jour » est retiré ; l'échéance ne sert qu'au tirage (règle 3),
+   au niveau de départ et aux médailles, sans pastille ni message.
 8. **Choix manuel** : l'enfant peut toujours choisir une notion précise ou tout un chapitre.
 
 Données utilisées : palier, échéance, réponses récentes et jour de dernière pratique de chaque

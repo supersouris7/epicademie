@@ -5,6 +5,7 @@
  * l'Académie française et Trésor de la langue française informatisé. Les montages, les mesures et les valeurs des
  * exercices sont inventés : ce ne sont pas des faits. La puissance et l'énergie électriques sont réservées à la 3e.
  */
+import type { Sens } from '../types.ts';
 import { PROGRAMME, referencesDe, type Fait } from './donnees-matiere.ts';
 
 const fait = (id: string, source: string, citation: string): Fait => ({ id, source, citation });
@@ -154,3 +155,10 @@ export const FAITS_ELECTRICITE: readonly Fait[] = [
 ];
 
 export const referencesElectricite = referencesDe(FAITS_ELECTRICITE);
+
+/** « Sens » d’une notion, appuyé sur un des faits ci-dessus (source et citation reprises telles quelles). */
+export const sensElectricite = (type: Sens['type'], text: string, faitId: string): Sens => {
+  const f = FAITS_ELECTRICITE.find((x) => x.id === faitId);
+  if (!f) throw new Error(`fait inconnu : ${faitId}`);
+  return { type, text, source: f.source, citation: f.citation };
+};

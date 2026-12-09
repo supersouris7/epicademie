@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
 import { createRng } from '../rng.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import type { Level, Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -37,7 +39,7 @@ describe('physique-chimie 4e : « Électricité »', () => {
   it('porte les quatre notions du référentiel, à 5 niveaux ; la loi d’Ohm garde son identifiant', () => {
     expect(notions.map((s) => s.id)).toEqual(['p4-tension', 'p4-intensite', 'p4-lois-circuits', 'p4-loi-ohm']);
     for (const s of notions) expect(s.levels, s.id).toBe(5);
-    expect(notions.at(-1)?.version).toBe(2);
+    expect(notions.map((s) => s.version)).toEqual([2, 2, 2, 3]);
   });
 
   it('chaque source citée existe et porte un fait ; les mots en gras sont définis', () => {
@@ -67,6 +69,17 @@ describe('physique-chimie 4e : « Électricité »', () => {
           ).toBe(false);
       const pieges = new Set(LEVELS.flatMap((l) => tirages(s.id, l).flatMap((q) => q.traps.map((t) => t.why))));
       expect(pieges.size, s.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('repasse : rien au détecteur, un sens conforme, 6 questions au niveau 1, réponse en gras à la fin', () => {
+    for (const s of notions) {
+      const rapport = analyzeSkill(s, { id: 'p4-electricite', subject: 'sciences', grade: '4e' });
+      expect(rapport.counts, s.id).toEqual({});
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(new Set(tirages(s.id, 1).map((q) => q.prompt)).size, s.id).toBe(6);
+      for (const q of LEVELS.flatMap((l) => tirages(s.id, l))) expect(q.steps.at(-1), q.prompt).toContain('**');
     }
   });
 

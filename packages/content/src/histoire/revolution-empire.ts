@@ -36,8 +36,8 @@ const etapes: Notion = {
       a: '1789',
       wrong: [
         { label: '1804', why: '1804 est l’année où Napoléon est proclamé empereur des Français.' },
-        { label: '1492', why: 'Cette date n’est pas au programme du CM1 : l’année clé de la Révolution est 1789.' },
-        { label: '1715', why: 'Cette date n’est pas au programme du CM1 : l’année clé de la Révolution est 1789.' },
+        { label: '1492', why: 'Ce n’est pas cette date : l’année clé de la Révolution est 1789.' },
+        { label: '1715', why: 'Ce n’est pas cette date : l’année clé de la Révolution est 1789.' },
       ],
       gap: ['La Révolution commence avec l’année ', '.', ['1789']],
       quote: Q_THEME,

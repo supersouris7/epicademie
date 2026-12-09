@@ -52,4 +52,20 @@ describe('schémas d’explication', () => {
     }
     expect(found || (counts.division ?? 0) > 0).toBe(true);
   });
+
+  it('le schéma des unités (cm, cm², cm³) ne s’affiche jamais sur une puissance ou un carré (5², 2^3)', () => {
+    const horsSujet: string[] = [];
+    const mots = /\baire|volume|périmètre|contenance|\b(?:mm|cm|dm|dam|hm|km|m)\s?(?:\^[23]|[²³])/;
+    for (const { skill } of allSkillEntries()) {
+      for (const level of [1, 2, 3] as const) {
+        for (let seed = 1; seed <= 6; seed++) {
+          const q = generate(skill.id, level, seed);
+          if (q.demo?.kind !== 'unites') continue;
+          if (!mots.test(`${q.prompt} ${q.steps.join(' ')}`.toLowerCase()))
+            horsSujet.push(`${q.skillId} : ${q.prompt}`);
+        }
+      }
+    }
+    expect(horsSujet).toEqual([]);
+  });
 });

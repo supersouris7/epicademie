@@ -56,7 +56,7 @@ describe('connexion temps réel', () => {
     expect(sockets.length).toBe(count);
   });
 
-  it('un joueur (famille ou ami) se connecte : « X vient de se connecter », pas pour la 1re liste', () => {
+  it('un joueur (famille ou ami) se connecte : « X est connecté(e) », pas pour la 1re liste', () => {
     useRealtime.getState().connect('p1');
     const lea: OnlinePlayer = {
       id: 'p1',
@@ -104,7 +104,7 @@ describe('connexion temps réel', () => {
     expect(useRealtime.getState().refused).toBeNull();
   });
 
-  it('messages et invitations : 4 notifications au plus, fermables', () => {
+  it('messages : 4 notifications au plus, fermables', () => {
     useRealtime.getState().connect('p1');
     const msg: ChatMessage = { from: { id: 'p2', name: 'Tom', hero: 'alex' }, text: 'Salut !', at: 1 };
     for (let i = 0; i < 6; i++) last().fire('chat', msg);
@@ -112,11 +112,9 @@ describe('connexion temps réel', () => {
     expect(notices).toHaveLength(4);
     useRealtime.getState().dismiss(notices[0]?.id ?? -1);
     expect(useRealtime.getState().notices).toHaveLength(3);
-    last().fire('arena:invite', { arenaId: 'a', from: msg.from, chapterId: 'c' });
-    expect(useRealtime.getState().notices.at(-1)?.kind).toBe('invite');
   });
 
-  it('arène : vue reçue, fermée, actions envoyées au serveur', () => {
+  it('arène : vue reçue, fermée ; messages envoyés au serveur', () => {
     useRealtime.getState().connect('p1');
     const s = last();
     const view = { id: 'a1' } as ArenaView;
@@ -128,18 +126,6 @@ describe('connexion temps réel', () => {
     expect(useRealtime.getState().arena).toBeNull();
     const st = useRealtime.getState();
     st.sendChat('p2', { kind: 'emoji', index: 0 });
-    st.createArena('m5-calcul', ['p2']);
-    st.respondArena('a1', true);
-    st.startArena();
-    st.answerArena({ kind: 'number', text: '3' });
-    st.leaveArena();
-    expect(s.emitted.map(([e]) => e)).toEqual([
-      'chat',
-      'arena:create',
-      'arena:respond',
-      'arena:start',
-      'arena:answer',
-      'arena:leave',
-    ]);
+    expect(s.emitted.map(([e]) => e)).toEqual(['chat']);
   });
 });

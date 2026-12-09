@@ -1,0 +1,33 @@
+/*
+ * Flamme (Flame.tsx) : une seule image, droite, qui vacille depuis sa base — étirement irrégulier,
+ * sans balancement latéral ; `transform` seul (fluide sur un petit téléphone).
+ */
+@keyframes flame-flicker {
+  0% {
+    transform: scale(1, 1);
+  }
+  18% {
+    transform: scale(1.02, 1.06);
+  }
+  33% {
+    transform: scale(0.99, 0.97);
+  }
+  52% {
+    transform: scale(1.01, 1.08);
+  }
+  71% {
+    transform: scale(1, 0.99);
+  }
+  86% {
+    transform: scale(1.02, 1.04);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.flame-flicker {
+  transform-origin: 50% 92%;
+  animation: flame-flicker 1.6s ease-in-out infinite;
+  will-change: transform;
+}

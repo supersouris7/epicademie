@@ -13,7 +13,7 @@ const cutNetwork = () => vi.stubGlobal('fetch', () => new Promise<Response>(() =
 describe('navigation fluide', () => {
   it('menus préparés après l’ouverture : ils s’affichent sans réponse du serveur ni attente', async () => {
     const { user, server } = renderApp('/', { profileId: null });
-    const player = await screen.findByRole('button', { name: /Léa/ });
+    const player = await screen.findByRole('button', { name: /^Léa/ });
     await waitFor(() => expect(asked(server, /content\/disabled|disabled/)).toBe(1));
     expect(asked(server, /billing/)).toBe(0);
     await user.hover(player);
@@ -39,7 +39,7 @@ describe('navigation fluide', () => {
 
   it('Espace parent : les progrès des enfants sont demandés dès le survol du bouton', async () => {
     const { user, server } = renderApp('/', { profileId: null });
-    await screen.findByRole('button', { name: /Léa/ });
+    await screen.findByRole('button', { name: /^Léa/ });
     expect(asked(server, /learning/)).toBe(0);
     await user.hover(screen.getByRole('button', { name: /Espace parent/ }));
     await waitFor(() => expect(asked(server, /learning/)).toBe(1));
@@ -47,7 +47,7 @@ describe('navigation fluide', () => {
 
   it('Espace parent verrouillé : rien n’est demandé d’avance', async () => {
     const { user, server } = renderApp('/', { profileId: null, parent: false });
-    await screen.findByRole('button', { name: /Léa/ });
+    await screen.findByRole('button', { name: /^Léa/ });
     await user.hover(screen.getByRole('button', { name: /Espace parent/ }));
     expect(asked(server, /learning/)).toBe(0);
   });

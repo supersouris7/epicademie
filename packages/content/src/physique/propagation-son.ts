@@ -1,9 +1,9 @@
 import { choice, num, traps } from '../build.ts';
 import { fmt, r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
-import { association, maj, saisie } from '../sciences/st/outils.ts';
+import { association, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesSignaux } from './donnees-signaux.ts';
+import { citationSignaux, referencesSignaux } from './donnees-signaux.ts';
 
 // ——— Propagation du son : milieu matériel, vitesse, fréquence, risques auditifs (5e) ———
 
@@ -45,7 +45,7 @@ const qcm = (rng: Rng, c: Cas, secondes: number): QuestionDraft => {
     answer,
     traps: t,
     hint: c.indice,
-    steps: ['Un son est une vibration qui se propage dans la matière.', c.why, `Réponse : **${c.bon}**.`],
+    steps: ['Pars de l’idée clé : un son est une vibration.', `Retiens ceci. ${c.why}`, `Choisis : **${c.bon}**.`],
     targetSeconds: secondes,
   };
 };
@@ -93,11 +93,15 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     DOMAINES.filter((x) => x !== d).map((x) => ({ label: x, why: WHY_DOMAINE[x] })),
   );
   return {
-    prompt: `Une vibration a une fréquence de ${fmtHz(f)}. Pour l’oreille humaine, c’est…`,
+    prompt: `Une vibration a une fréquence de ${fmtHz(f)}. Comment la classe-t-on pour l’oreille humaine ?`,
     answer,
     traps: t,
     hint: 'Compare la fréquence aux deux repères : 20 Hz et 20 000 Hz.',
-    steps: ['L’oreille humaine perçoit environ de 20 Hz à 20 000 Hz.', WHY_DOMAINE[d], `C’est un **${d}**.`],
+    steps: [
+      'Retiens les repères : on entend d’environ 20 Hz à 20 000 Hz.',
+      `Compare ${fmtHz(f)} à ces repères. ${WHY_DOMAINE[d]}`,
+      `Réponds : **${d}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -172,9 +176,9 @@ const associerFrequences = (rng: Rng): QuestionDraft => {
     answer: association(rng, paires),
     hint: 'Les deux repères sont 20 Hz et 20 000 Hz.',
     steps: [
-      'En dessous de 20 Hz : infrason ; au-dessus de 20 000 Hz : ultrason.',
-      paires.map(([f, d]) => `${f} : ${d}`).join(' ; ') + '.',
-      'Chaque fréquence a **sa** catégorie.',
+      'Compare chaque fréquence à 20 Hz, puis à 20 000 Hz.',
+      'Classe : en dessous, infrason ; entre les deux, son audible ; au-dessus, ultrason.',
+      `Relie : ${paires.map(([f, d]) => `${f} → **${d}**`).join(' ; ')}.`,
     ],
     targetSeconds: 50,
   };
@@ -196,7 +200,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [r(VITESSE), 'C’est la distance parcourue en une seule seconde.'],
       ]),
       hint: 'Distance parcourue = distance en une seconde × nombre de secondes.',
-      steps: ['d = v × t.', `d = ${VITESSE} × ${t}.`, `Le son parcourt **${d} m**.`],
+      steps: [
+        `Repère la distance parcourue en une seconde : ${VITESSE} m.`,
+        `Multiplie par la durée : ${VITESSE} × ${t}.`,
+        `Conclus : le son parcourt **${d} m**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -211,7 +219,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [r(d - VITESSE), 'On ne soustrait pas : on divise la distance par la vitesse.'],
       ]),
       hint: 'Combien de fois la distance d’une seconde tient-elle dans la distance totale ?',
-      steps: ['t = d ÷ v.', `t = ${d} ÷ ${VITESSE}.`, `La durée est **${t} s**.`],
+      steps: [
+        `Repère la distance parcourue en une seconde : ${VITESSE} m.`,
+        `Divise la distance totale : ${d} ÷ ${VITESSE}.`,
+        `Conclus : la durée est **${t} s**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -223,26 +235,27 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       kind: 'cloze',
       parts: ['C’est un ', ' ; la fréquence s’exprime en ', '.'],
       blanks: [
-        { mode: 'text', accepted: [d] },
+        { mode: 'text', accepted: [d, d.replace('son', '-son')] },
         { mode: 'text', accepted: ['hertz', 'Hz'] },
       ],
     },
-    hint: 'Situe cette vibration par rapport à la plage entendue, puis pense à l’unité qui compte les vibrations par seconde.',
+    hint: 'Situe-la par rapport à la plage entendue. Pense ensuite à l’unité de fréquence.',
     steps: [
-      WHY_DOMAINE[d],
-      'L’unité de fréquence est le hertz, de symbole Hz.',
-      `C’est un **${d}**, mesuré en **hertz**.`,
+      'Compare avec la plage entendue : environ 20 Hz à 20 000 Hz.',
+      `Nomme la vibration. ${WHY_DOMAINE[d]}`,
+      `Écris **${d}**, puis **hertz** (symbole Hz).`,
     ],
     targetSeconds: 45,
   };
 };
 
-const TERMES: readonly (readonly [string, string])[] = [
-  ['infrason', 'vibration de fréquence trop faible pour être entendue'],
-  ['ultrason', 'vibration de fréquence supérieure à environ 20 000 Hz'],
-  ['hertz', 'unité de fréquence'],
-  ['décibel', 'unité qui exprime l’intensité d’un son'],
-  ['écho', 'répétition d’un son renvoyé par un obstacle'],
+/** Terme, définition (à associer), rappel court (explication). */
+const TERMES: readonly (readonly [string, string, string])[] = [
+  ['infrason', 'vibration de fréquence trop faible pour être entendue', 'trop faible'],
+  ['ultrason', 'vibration de fréquence supérieure à environ 20 000 Hz', 'au-dessus de 20 000 Hz'],
+  ['hertz', 'unité de fréquence', 'fréquence'],
+  ['décibel', 'unité qui exprime l’intensité d’un son', 'intensité'],
+  ['écho', 'répétition d’un son renvoyé par un obstacle', 'son renvoyé'],
 ];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
@@ -254,12 +267,15 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         .map((p) => p[0])
         .sort()
         .join(' ; ')}.`,
-      answer: association(rng, paires),
+      answer: association(
+        rng,
+        paires.map(([m, d]) => [m, d] as const),
+      ),
       hint: 'Sépare d’abord les unités des phénomènes.',
       steps: [
-        'On distingue deux unités, deux domaines de fréquence et un phénomène de réflexion.',
-        paires.map(([m, d]) => `${m} : ${d}`).join(' ; ') + '.',
-        'Chaque terme a **sa** définition.',
+        'Sépare les unités et les phénomènes.',
+        'Compare ensuite les fréquences : trop faible ou trop élevée.',
+        `Relie : ${paires.map(([m, , court]) => `**${m}** → ${court}`).join(' ; ')}.`,
       ],
       targetSeconds: 80,
     };
@@ -280,7 +296,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer,
       traps: t,
       hint: 'Est-elle sous le domaine audible ou au-dessus ?',
-      steps: [`${fmtHz(f)} est hors de la plage entendue.`, WHY_DOMAINE[d], `C’est un **${d}**.`],
+      steps: [
+        'Compare la fréquence à 20 Hz et à 20 000 Hz.',
+        `Repère de quel côté elle sort. ${WHY_DOMAINE[d]}`,
+        `Réponds : **${d}**.`,
+      ],
       targetSeconds: 40,
     };
   }
@@ -296,9 +316,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Pendant ce temps, le son va jusqu’à la falaise puis revient.',
       steps: [
-        `Le son parcourt ${VITESSE} × ${t} = ${fmt(r(VITESSE * t))} m en aller-retour.`,
-        'La falaise est à la moitié de ce trajet.',
-        `${fmt(r(VITESSE * t))} ÷ 2 = **${fmt(r(d))} m**.`,
+        'Imagine le trajet : le son va à la falaise, puis revient.',
+        `Calcule l’aller-retour : ${VITESSE} × ${t} = ${fmt(r(VITESSE * t))} m.`,
+        `Prends la moitié : ${fmt(r(VITESSE * t))} ÷ 2 = **${fmt(r(d))} m**.`,
       ],
       targetSeconds: 80,
     };
@@ -314,9 +334,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Quel signal met tout ce temps à venir : la lumière ou le son ?',
     steps: [
-      'La lumière arrive presque tout de suite ; le son met un temps mesurable.',
-      `d = v × t = ${VITESSE} × ${t}.`,
-      `L’éclair a eu lieu à environ **${d} m**.`,
+      'Retiens : la lumière de l’éclair arrive presque tout de suite.',
+      `Multiplie la durée du son : ${VITESSE} × ${t}.`,
+      `Conclus : l’éclair a eu lieu à environ **${d} m**.`,
     ],
     targetSeconds: 80,
   };
@@ -341,12 +361,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Garde seulement les fréquences comprises entre les deux repères.',
       steps: [
-        'Plage entendue : environ 20 Hz à 20 000 Hz.',
-        `Signaux audibles : ${freqs
+        'Retiens la plage entendue : environ 20 Hz à 20 000 Hz.',
+        `Garde les signaux audibles : ${freqs
           .filter((f) => domaine(f) === 'son audible')
           .map(fmtHz)
-          .join(', ')}.`,
-        `Il y en a **${nbAudibles}**.`,
+          .join(' ; ')}.`,
+        `Compte-les : il y en a **${nbAudibles}**.`,
       ],
       targetSeconds: 90,
     };
@@ -373,9 +393,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'L’ultrason descend puis remonte.',
       steps: [
-        `Trajet total : ${fmt(r(v))} × ${t} = ${fmt(r(v * t))} m.`,
-        'La profondeur est la moitié de l’aller-retour.',
-        `${fmt(r(v * t))} ÷ 2 = **${fmt(r(d))} m**.`,
+        'Imagine l’ultrason qui descend, puis remonte.',
+        `Calcule le trajet total : ${fmt(r(v))} × ${t} = ${fmt(r(v * t))} m.`,
+        `Prends la moitié : ${fmt(r(v * t))} ÷ 2 = **${fmt(r(d))} m**.`,
       ],
       targetSeconds: 110,
     };
@@ -404,9 +424,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Calcule la distance de chaque éclair, puis compare.',
     steps: [
-      `1er éclair : ${VITESSE} × ${a} = ${a * VITESSE} m.`,
-      `2e éclair : ${VITESSE} × ${b} = ${b * VITESSE} m.`,
-      `${maj('écart')} : ${a * VITESSE} − ${b * VITESSE} = **${rapproche} m**.`,
+      `Calcule la distance du 1er éclair : ${VITESSE} × ${a} = ${a * VITESSE} m.`,
+      `Calcule la distance du 2e éclair : ${VITESSE} × ${b} = ${b * VITESSE} m.`,
+      `Soustrais : ${a * VITESSE} − ${b * VITESSE} = **${rapproche} m**.`,
     ],
     targetSeconds: 120,
   };
@@ -418,12 +438,19 @@ export const propagationSon: Skill = {
   id: 'p5-propagation-son',
   title: 'La propagation du son',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'De nombreux animaux, comme les dauphins et les chauves-souris, émettent des ultrasons.',
+      ...citationSignaux('ultrason-animaux'),
+    },
+  ],
   lesson: {
     memo: [
-      'Un son est une vibration qui se propage dans un **milieu matériel** (gaz, liquide ou solide) : dans le **vide**, il ne passe pas.',
-      'Dans l’air, il parcourt environ 340 m par seconde, donc distance = vitesse × durée : un tonnerre entendu 3 s après l’éclair vient d’environ 1 km.',
-      'La **fréquence**, en **hertz** (Hz), compte les vibrations par seconde : on entend d’environ 20 à 20 000 Hz, en dessous ce sont des **infrasons**, au-dessus des **ultrasons** ; les sons trop forts peuvent abîmer l’oreille pour toujours.',
+      'Un son est une vibration qui voyage dans un **milieu matériel** ; dans le **vide**, il ne passe pas.',
+      'Dans l’air, il parcourt environ 340 m par seconde : un tonnerre entendu 3 s après l’éclair vient d’environ 1 km.',
+      'La **fréquence** se compte en **hertz** ; on entend d’environ 20 à 20 000 Hz : en dessous, des **infrasons** ; au-dessus, des **ultrasons** ; trop fort, un son abîme l’oreille.',
     ],
     ...referencesSignaux(
       'son-conditions',

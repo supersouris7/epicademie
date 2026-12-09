@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { Keyboard } from '../shared/question/tools/Keyboard.tsx';
-import { typeKey } from '../shared/question/keyboard.ts';
 import { HEROES } from '@epicademie/shared';
 import { MEDALS } from '@epicademie/engine';
 import { BossCard } from '../shared/ui/game/BossCard.tsx';
@@ -49,32 +47,9 @@ function AssetTile({ entry }: { readonly entry: ManifestEntry }) {
   );
 }
 
-function KeyboardDemo() {
-  const [text, setText] = useState('');
-  const [upper, setUpper] = useState(false);
-  return (
-    <GamePanel title="Clavier" className="flex flex-col gap-3">
-      <p className="font-display min-h-10 text-2xl" aria-label="Saisie clavier">
-        {text || '…'}
-      </p>
-      <Keyboard
-        onKey={(k) => {
-          setText((v) => typeKey(v, k, upper));
-          setUpper(false);
-        }}
-        onSubmit={() => setText('')}
-        canSubmit={text !== ''}
-        upper={upper}
-        onShift={() => setUpper((u) => !u)}
-      />
-    </GamePanel>
-  );
-}
-
 function Gallery() {
   return (
     <div className="flex flex-col gap-8">
-      <KeyboardDemo />
       <GamePanel title="Boutons" className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-3">
           {(['primary', 'accent', 'info', 'success', 'danger', 'surface'] as const).map((v) => (
@@ -138,7 +113,7 @@ function Gallery() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <RewardBadge tone="gold" icon="icons-resources-xp" value="+120" label="XP" />
           <RewardBadge icon="icons-resources-coin" value="+12" label="pièces" />
-          <RewardBadge tone="accent" icon="rewards-chests-rare" value="×1" label="coffre rare" />
+          <RewardBadge tone="accent" icon="rewards-chests-rare" value="×1" label="coffre d’argent" />
           <RewardBadge icon="rewards-collectibles-trophy" value="Record" label="battu" />
         </div>
       </GamePanel>

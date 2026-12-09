@@ -155,34 +155,6 @@ export const KINDS = {
     framing: 'effet centré, bords nets (pas de grand halo flou)',
     grid: { gen: '1024x1024', cols: 3, rows: 3 },
   },
-  // Arènes : 5 décors fournis par le client (paysage 16:9). Les autres cadrages sont tirés de la
-  // même image par `pnpm --filter @epicademie/web assets:arenas` (jamais d'étirement ; voir ARENA_VARIANTS).
-  // L'affichage prend la variante dont les proportions sont les plus proches du cadre.
-  arena: {
-    gen: '1536x1024',
-    final: [1600, 900],
-    framing: 'décor 16:9 fourni par le client, sol dégagé au centre ; image entière',
-    opaque: true,
-  },
-  arenaTall: {
-    gen: '1024x1536',
-    final: [1080, 1200],
-    framing: 'cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés',
-    opaque: true,
-  },
-  arenaWide: {
-    gen: '1536x1024',
-    final: [1920, 738],
-    framing: 'cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol',
-    opaque: true,
-  },
-  arenaPano: {
-    gen: '1536x1024',
-    final: [2640, 600],
-    framing:
-      'panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement',
-    opaque: true,
-  },
   floor: {
     gen: '1024x1024',
     final: [256, 256],

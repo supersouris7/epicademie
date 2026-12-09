@@ -4,6 +4,7 @@ import { openDatabase } from './db/client.ts';
 import { assertSchemaUpToDate, runMigrations } from './db/migrations.ts';
 import { startRealtime } from './realtime.ts';
 import { purgeUnverifiedAccounts } from './modules/accounts/index.ts';
+import { purgeDeviceCategories } from './modules/usage/index.ts';
 
 /**
  * Point d'entrée du serveur : configuration → base (vérifiée) → application → temps réel →
@@ -13,7 +14,7 @@ import { purgeUnverifiedAccounts } from './modules/accounts/index.ts';
 /** Délai maximal d'arrêt propre avant arrêt forcé. */
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
-/** Intervalle de la purge des inscriptions non validées. */
+/** Intervalle des purges (inscriptions non validées, catégories d'appareil). */
 const PURGE_INTERVAL_MS = 24 * 3600 * 1000;
 
 async function main(): Promise<void> {
@@ -39,6 +40,15 @@ async function main(): Promise<void> {
     purge();
     setInterval(purge, PURGE_INTERVAL_MS).unref();
   }
+
+  // Partout : catégorie d'appareil effacée sur les parties de plus de 13 mois.
+  const purgeDevices = (): void => {
+    purgeDeviceCategories(database.db, app.clock.now())
+      .then((cleared) => log.info({ cleared }, 'purge des catégories d’appareil'))
+      .catch((err: unknown) => app.reporter.capture(err, { source: 'process' }));
+  };
+  purgeDevices();
+  setInterval(purgeDevices, PURGE_INTERVAL_MS).unref();
 
   process.on('unhandledRejection', (reason) => app.reporter.capture(reason, { source: 'process' }));
   process.on('uncaughtException', (err) => {

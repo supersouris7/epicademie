@@ -1,6 +1,7 @@
 import {
   API_PREFIX,
   buildPath,
+  INSTALLED_APP_HEADER,
   type AnyEndpoint,
   type BodyOf,
   type ErrorBody,
@@ -46,6 +47,9 @@ type Input<E extends AnyEndpoint> = (ParamsOf<E> extends undefined
 /** L'argument est facultatif pour un point d'accès sans paramètre ni corps. */
 type Args<E extends AnyEndpoint> = object extends Input<E> ? [input?: Input<E>] : [input: Input<E>];
 
+/** Jeu ouvert comme application installée (compté dans les statistiques d'usage). */
+const isInstalledApp = () => window.matchMedia('(display-mode: standalone)').matches;
+
 export async function request<E extends AnyEndpoint>(endpoint: E, ...[input]: Args<E>): Promise<ResponseOf<E>> {
   const url = API_PREFIX + buildPath(endpoint.path, input?.params);
   const body = input?.body;
@@ -55,6 +59,7 @@ export async function request<E extends AnyEndpoint>(endpoint: E, ...[input]: Ar
       method: endpoint.method,
       headers: {
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(isInstalledApp() ? { [INSTALLED_APP_HEADER]: '1' } : {}),
         ...(input?.idempotencyKey ? { 'Idempotency-Key': input.idempotencyKey } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),

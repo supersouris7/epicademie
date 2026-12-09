@@ -76,20 +76,34 @@ const interpreter = S(
     const med = q1 + rng.int(1, 3);
     const q3 = med + rng.int(1, 4);
     const q = rng.pick([
-      { p: `Q1 = ${q1}. Quel pourcentage des valeurs est inférieur ou égal à ${q1} (au moins) ?`, a: 25, w: 50 },
+      {
+        p: `Q1 = ${q1}. Quel pourcentage des valeurs est inférieur ou égal à ${q1} (au moins) ?`,
+        n: `Q1 = ${q1}`,
+        a: 25,
+        w: 50,
+      },
       {
         p: `La médiane vaut ${med}. Quel pourcentage des valeurs est inférieur ou égal à ${med} (au moins) ?`,
+        n: `La médiane vaut ${med}`,
         a: 50,
         w: 25,
       },
-      { p: `Q3 = ${q3}. Quel pourcentage des valeurs est inférieur ou égal à ${q3} (au moins) ?`, a: 75, w: 25 },
+      {
+        p: `Q3 = ${q3}. Quel pourcentage des valeurs est inférieur ou égal à ${q3} (au moins) ?`,
+        n: `Q3 = ${q3}`,
+        a: 75,
+        w: 25,
+      },
     ]);
     return {
       prompt: q.p,
       answer: num(q.a, '%'),
       traps: traps(r(q.a), [[q.w, 'Q1 : 25 % ; médiane : 50 % ; Q3 : 75 %.']]),
       hint: 'Q1 → 25 %, médiane → 50 %, Q3 → 75 %.',
-      steps: ['Les quartiles coupent la série en 4 parts.', `Réponse : **${q.a} %**.`],
+      steps: [
+        'Les quartiles coupent la série en 4 parts : un quart des valeurs sous Q1, la moitié sous la médiane, trois quarts sous Q3.',
+        `${q.n} : au moins **${q.a} %** des valeurs sont inférieures ou égales à cette valeur.`,
+      ],
       targetSeconds: 20,
     };
   },

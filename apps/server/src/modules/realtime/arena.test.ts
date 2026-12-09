@@ -14,10 +14,11 @@ const people = ['lea', 'tom', 'ines'].map((name, i): Profile => ({
   gender: 'fille',
   birthDate: i === 2 ? '2010-01-01' : '2014-03-09',
   hero: 'alex',
+  heroChosen: true,
   grade: '5e',
   xp: 0,
   coins: 0,
-  rubies: 0,
+  diamonds: 0,
   soundOn: true,
   musicOn: true,
   createdAt: '2026-11-19T00:00:00.000Z',
@@ -34,10 +35,25 @@ const last = (id: string, event: string) =>
 
 let arenas: Arenas;
 const busy = vi.fn();
+const over = vi.fn();
+/** Temps écoulé ajouté à l'horloge de test (ms). */
+let now = 0;
+const base = fixedClock('2026-11-19');
 beforeEach(() => {
+  now = 0;
   vi.useFakeTimers();
   inbox = new Map(people.map((p) => [p.id, []]));
-  arenas = createArenas({ presence, clock: fixedClock('2026-11-19'), random: systemRandom, onBusyChange: busy });
+  arenas = createArenas({
+    presence,
+    clock: {
+      ...base,
+      now: () => new Date(base.now().getTime() + now),
+    },
+    random: systemRandom,
+    onBusyChange: busy,
+    onOver: over,
+  });
+  over.mockClear();
 });
 afterEach(() => {
   arenas.dispose();
@@ -165,6 +181,74 @@ describe('arène', () => {
     const next = arenas.viewOf(lea.id);
     expect(next?.turn).toBe(v.turn + 1);
     expect(next?.last).toMatchObject({ correct: true, targetId: other });
+  });
+
+  it.each([
+    [1000, true],
+    [30_000, false],
+  ])('réponse juste en %i ms : critique visuel %s, mêmes cœurs', (elapsed, critical) => {
+    arenas.create(lea, { chapterId: 'm5-calcul', invite: [tom.id] });
+    arenas.respond(tom.id, arenas.viewOf(lea.id)?.id ?? '', true);
+    arenas.start(lea.id);
+    const v = arenas.viewOf(lea.id);
+    if (!v) throw new Error('arène');
+    vi.advanceTimersByTime(elapsed);
+    // L'horloge de test est fixe : le temps restant se lit sur l'échéance.
+    now = elapsed;
+    arenas.answer(v.turnId ?? '', rightAnswer(v));
+    const next = arenas.viewOf(lea.id);
+    expect(next?.last).toMatchObject({ correct: true, critical });
+    expect(next?.players.map((p) => p.hearts).sort()).toEqual([2, 3]);
+  });
+
+  describe('participation (récompenses)', () => {
+    const playing = () => {
+      arenas.create(lea, { chapterId: 'h6-reperes', invite: [tom.id] });
+      arenas.respond(tom.id, arenas.viewOf(lea.id)?.id ?? '', true);
+      arenas.start(lea.id);
+    };
+    const play = () => {
+      const v = arenas.viewOf(lea.id);
+      if (!v) throw new Error('arène');
+      arenas.answer(v.turnId ?? '', rightAnswer(v));
+    };
+
+    it('partie jouée jusqu’au bout : les deux joueurs ont participé, une seule annonce', () => {
+      playing();
+      for (let i = 0; i < 30 && arenas.viewOf(lea.id)?.phase === 'playing'; i++) play();
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), [lea.id, tom.id]);
+    });
+
+    it('abandon : celui qui part n’est pas compté ; le restant gagne sans perdre de cœur', () => {
+      playing();
+      play();
+      play();
+      play(); // Léa a la main au tour suivant : c'est Tom qui joue, puis Léa part.
+      arenas.leave(lea.id);
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), [tom.id]);
+      expect(arenas.viewOf(tom.id)).toMatchObject({ phase: 'over', winnerId: tom.id });
+    });
+
+    it('déconnecté à la fin d’une partie : le retrait différé ne touche pas la partie suivante', () => {
+      playing();
+      arenas.disconnected(tom.id);
+      arenas.leave(lea.id);
+      playing();
+      over.mockClear();
+      vi.advanceTimersByTime(ARENA_GRACE_MS);
+      expect(over).not.toHaveBeenCalled();
+      expect(arenas.viewOf(tom.id)?.phase).toBe('playing');
+    });
+
+    it('départ immédiat ou temps écoulé sans jamais répondre : personne n’est compté pour rien', () => {
+      playing();
+      arenas.leave(tom.id);
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
+      over.mockClear();
+      playing();
+      vi.advanceTimersByTime(30 * 60_000);
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
+    });
   });
 
   describe('connexion perdue', () => {

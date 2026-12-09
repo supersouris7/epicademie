@@ -2,7 +2,7 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { io as connect, type Socket } from 'socket.io-client';
 import { fmt, generate } from '@epicademie/content';
-import type { ArenaInvite, ArenaView, ChatMessage, OnlinePlayer, Profile } from '@epicademie/shared';
+import type { ArenaInvite, ArenaReward, ArenaView, ChatMessage, OnlinePlayer, Profile } from '@epicademie/shared';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
 import { startRealtime } from '../../realtime.ts';
 
@@ -155,6 +155,64 @@ describe('temps réel', () => {
     }
     expect(v.phase).toBe('over');
     expect(v.winnerId).toBe(lea.id);
+  });
+
+  it('duel d’histoire : même XP pour les deux joueurs, un seul coffre par jour', async () => {
+    const lea = await profile('Léa');
+    const tom = await profile('Tom');
+    const a = join(lea.id);
+    const b = join(tom.id);
+    await once<OnlinePlayer[]>(a, 'presence', (l) => l.length === 2);
+    const duel = async () => {
+      const invited = once<ArenaInvite>(b, 'arena:invite');
+      a.emit('arena:create', { chapterId: 'h6-reperes', invite: [tom.id] });
+      const inv = await invited;
+      const ready = once<ArenaView>(a, 'arena', (v) => v.id === inv.arenaId && v.players.every((p) => p.ready));
+      b.emit('arena:respond', { arenaId: inv.arenaId, accept: true });
+      await ready;
+      const rewards = Promise.all([once<ArenaReward>(a, 'arena:reward'), once<ArenaReward>(b, 'arena:reward')]);
+      let view = once<ArenaView>(a, 'arena', (v) => v.id === inv.arenaId && v.phase === 'playing');
+      a.emit('arena:start');
+      let v = await view;
+      // Léa répond juste, Tom se trompe.
+      while (v.phase === 'playing') {
+        const q = v.question;
+        if (!q) throw new Error('pas de question');
+        const { answer } = generate(q.skillId, q.level, q.seed);
+        if (answer.kind !== 'choice') throw new Error(`réponse ${answer.kind}`);
+        const mine = v.turnId === lea.id;
+        const index = mine ? answer.correct : answer.correct === 0 ? 1 : 0;
+        const turn = v.turn;
+        view = once<ArenaView>(a, 'arena', (x) => x.turn > turn);
+        (mine ? a : b).emit('arena:answer', { response: { kind: 'choice', index } });
+        v = await view;
+      }
+      expect(v.winnerId).toBe(lea.id);
+      return rewards;
+    };
+    const totals = async () => {
+      const list = (await t.http.inject('/api/v1/profiles')).json<Profile[]>();
+      return [lea.id, tom.id].map((id) => list.find((p) => p.id === id));
+    };
+
+    const [first, second] = await duel();
+    // Gagnant et perdant : la même XP, et le coffre du jour pour chacun.
+    expect([first.xp, second.xp]).toEqual([20, 20]);
+    // Coffre de bronze au départ ; il peut monter de matière à l'ouverture (tirage du serveur).
+    expect([first.chest?.startRarity, second.chest?.startRarity]).toEqual(['commun', 'commun']);
+    // Chacun ses pièces (la matière finale de chaque coffre est tirée à part).
+    const before = await totals();
+    for (const p of before) expect(p?.xp).toBe(20);
+    expect(before.map((p) => p?.coins).sort()).toEqual([first.chest?.coins, second.chest?.coins].sort());
+
+    const again = await duel();
+    expect(again.map((r) => [r.xp, r.chest])).toEqual([
+      [20, null],
+      [20, null],
+    ]);
+    // Second duel du jour : XP seulement, pièces inchangées.
+    const after = await totals();
+    expect(after.map((p) => [p?.xp, p?.coins])).toEqual(before.map((p) => [40, p?.coins]));
   });
 
   it('ignore les messages invalides et limite le débit des messages', async () => {

@@ -87,7 +87,9 @@ describe('catalogue', () => {
     for (const c of CHAPTERS) {
       // EMC : domaine de la matière histoire, préfixe « em » (ADR 0034).
       const letter = c.domain === 'emc' ? 'em' : c.subject === 'sciences' ? sciences[c.domain] : subject[c.subject];
-      const prefix = `${letter ?? '?'}${grade[c.grade]}`;
+      // Chapitre passé au CM2 par le programme de 2026 : identifiants gardés (progression des enfants).
+      const created = c.id === 'hcm1-revolution-empire' ? 'cm1' : c.grade;
+      const prefix = `${letter ?? '?'}${grade[created]}`;
       expect(c.id.startsWith(prefix), c.id).toBe(true);
       for (const s of withBoss(c)) expect(s.id.startsWith(prefix), s.id).toBe(true);
     }
@@ -177,7 +179,11 @@ describe('matière Sciences (#76)', () => {
       'p4-atomes',
       'p4-mouvement',
       'p4-electricite',
+      'p4-signaux',
+      'p3-constitution',
+      'p3-gravitation',
       'p3-energie',
+      'p3-signaux',
     ]);
     // La SVT du CM1 à la 6e (préfixe « v ») relève du domaine « svt ».
     for (const c of chapters.filter((x) => x.id.startsWith('p'))) expect(c.domain).toBe('physique-chimie');

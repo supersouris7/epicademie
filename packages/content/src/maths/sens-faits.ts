@@ -40,8 +40,12 @@ export const NOMBRES = {
     'des éléments non manipulables (distance entre deux villes, durée d’un film, volume d’eau d’une piscine, etc.)',
   ),
   jalousies: histoire(
-    'Dans plusieurs pays, on a inventé ses façons de calculer, comme la multiplication « par jalousies ».',
+    'Dans plusieurs pays, on a inventé des façons de calculer, comme la multiplication « par jalousies ».',
     'algorithmes opératoires, développés dans plusieurs traditions mathématiques, comme la multiplication par jalousies',
+  ),
+  multiples: usage(
+    'Les multiples et les diviseurs servent ensuite à comparer et à additionner des fractions.',
+    'La connaissance des notions de diviseur et de multiple est renforcée en vue de leur utilisation lors de travaux sur les fractions (comparaison de fractions, additions et soustractions)',
   ),
   partDivision: usage(
     'La division sert à trouver la taille d’une part, ou le nombre de parts égales.',
@@ -77,18 +81,21 @@ export const FRACTIONS = {
 } as const;
 
 export const DECIMAUX = {
-  monnaie: usage('La virgule sert tous les jours avec la monnaie, pour écrire les prix.', 'problèmes sur la monnaie'),
+  monnaie: usage(
+    'Avec la monnaie, tu rencontres des nombres à virgule.',
+    'Des nombres décimaux exprimés avec une écriture à virgule sont rencontrés dès la période 1 dans le cadre de problèmes sur la monnaie',
+  ),
   mesure: usage(
     'Longueurs, masses, contenances : les décimaux mesurent quand les entiers ne suffisent plus.',
     'nombres permettent en effet de mesurer des grandeurs quand les entiers ne suffisent plus',
   ),
   stevin: histoire(
     'Simon Stevin, de Bruges, a écrit les décimaux d’une façon qui montre leur lien avec les fractions.',
-    'l’écriture des nombres décimaux utilisée par Simon Stevin de Bruges',
+    'l’écriture des nombres décimaux utilisée par Simon Stevin de Bruges pour illustrer le lien entre numération décimale et fractions décimales',
   ),
   codage: saisTu(
     'La virgule est un code pour écrire plus court une somme de fractions : dixièmes, centièmes…',
-    'un codage destiné à simplifier l’écriture du nombre',
+    'un codage conventionnel de la décomposition canonique d’un nombre écrit sous la forme d’une somme de fractions décimales : ainsi l’écriture décimale 35,78 est présentée comme un codage destiné à simplifier l’écriture du nombre',
   ),
 } as const;
 
@@ -133,7 +140,7 @@ export const ALGEBRE = {
     'codés avec un logiciel de programmation par bloc comme Scratch ou sur une feuille d’un tableur',
   ),
   motifs: usage(
-    'La règle d’une suite aide à trouver des termes très lointains, parfois avec un tableur.',
+    'Avec un tableur, on peut trouver des termes éloignés d’une suite.',
     'pour déterminer des termes éloignés',
   ),
 } as const;
@@ -161,7 +168,7 @@ export const MESURES = {
   ),
   prefixes: bipm(
     'savais-tu',
-    'Les préfixes, ces petits mots devant l’unité comme « kilo » ou « milli », vont avec toutes les unités.',
+    'Les préfixes comme « kilo » ou « milli » vont avec toutes les unités du Système international.',
     'Les préfixes peuvent être utilisés avec toutes les unités SI',
   ),
   estimer: usage(
@@ -215,7 +222,7 @@ export const GEOMETRIE = {
   ),
   raisonner: usage(
     'Raisonner en géométrie sert dans d’autres matières, et plus tard dans la vie.',
-    'facultés qui seront également un atout majeur dans sa future vie personnelle et professionnelle',
+    'essentielles dans de nombreuses autres disciplines scolaires, facultés qui seront également un atout majeur dans sa future vie personnelle et professionnelle',
   ),
   perspective: saisTu(
     'Sur un dessin en perspective, les arêtes cachées se tracent souvent en pointillés.',
@@ -246,15 +253,15 @@ export const DONNEES = {
   ),
   critique: usage(
     'Lire des données fait travailler ton esprit critique et ta façon d’argumenter.',
-    'L’interprétation de ces données sollicite',
+    'L’interprétation de ces données sollicite son esprit critique et sa capacité d’argumentation',
   ),
   disciplines: metier(
     'En géographie, en sciences et en sport, on se sert de tableaux et de graphiques.',
     'la géographie, les sciences ou l’éducation physique et sportive',
   ),
   enquete: usage(
-    'Avec les données, tu peux mener ta propre enquête : choisir une question, mesurer, ranger.',
-    'les différentes phases d’une enquête statistique',
+    'Avec les données, tu peux mener toi-même ta propre enquête, étape par étape.',
+    'en menant lui-même les différentes phases d’une enquête statistique',
   ),
 } as const;
 
@@ -266,6 +273,10 @@ export const HASARD = {
   pile: saisTu(
     'Avec une pièce équilibrée, « pile » a une chance sur deux de sortir.',
     '« obtenir pile » en lançant une pièce de monnaie',
+  ),
+  denombrer: usage(
+    'Compter toutes les possibilités permet ensuite de dire « a chances sur b ».',
+    'Ces dénombrements leur permettent de quantifier les probabilités d’évènements, sous la forme de « a chances sur b »',
   ),
   jeux: usage(
     'Pièces, dés, cartes : les probabilités disent ce qui a le plus de chances d’arriver.',

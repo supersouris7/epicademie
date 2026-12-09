@@ -1,16 +1,27 @@
-import type { Chapter, Level, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import { at, de, shuffledOther, some } from './temps.ts';
+import { FAITS } from './modaux-imperatif-faits.ts';
 
 /**
  * Anglais 6e — « Modaux et impératif » (lot an-6e-03, docs/adr/0034). Programme d'anglais du collège (arrêté du
  * 5 mai 2025) ; règles et formes : British Council (voir modaux-imperatif-faits.ts : chaque fait y porte sa source
  * et sa citation).
+ * Repasse rp-an-6e-03 : explications guidées (README §3) et « sens » (README §9).
  */
 const PROGRAMME = 'Programme d’anglais du collège (arrêté du 5 mai 2025), classe de 6e';
 const source = (detail: string, pages: string) => `${PROGRAMME} — ${detail}. Règles : British Council, ${pages}.`;
 const ABOUT = 'Écrit pour l’exercice.';
+
+/** Phrase « sens » appuyée sur la citation d’un fait déjà vérifié. */
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const fact = FAITS.find((x) => x.id === factId);
+  if (!fact) throw new Error(`fait inconnu : ${factId}`);
+  return { type, text, source: fact.sourceId, citation: fact.quote };
+};
+/** Texte cité dans une bulle, sans ponctuation finale. */
+const bare = (t: string) => t.replace(/ ?[.!?]$/, '');
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const coin = (rng: Rng) => rng.int(0, 1) === 0;
@@ -80,9 +91,9 @@ const WHY_CAN_NO = 'La phrase française dit « ne sait pas » : il faut la form
 const knows = (s: Subject, a: Ability, yes: boolean) => `${s.fr} ${yes ? 'sait' : 'ne sait pas'} ${a.fr}.`;
 const modal = (yes: boolean) => (yes ? 'can' : 'can’t');
 const canStep = (yes: boolean) =>
-  yes
-    ? 'On dit que la personne sait faire : on emploie can.'
-    : 'On dit que la personne ne sait pas faire : on emploie can’t (ou cannot).';
+  yes ? 'Choisis can : la personne sait le faire.' : 'Choisis can’t ou cannot : la personne ne sait pas le faire.';
+const readStep = (s: Subject, a: Ability, yes: boolean) => `Lis le français : « ${bare(knows(s, a, yes))} ».`;
+const CAN_KEEP = 'Garde le verbe seul après, sans to ni -s.';
 
 function canSpot(rng: Rng): QuestionDraft {
   const s = rng.pick(ONE);
@@ -97,7 +108,11 @@ function canSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Lis la phrase française : la personne sait-elle le faire, ou non ?',
-    steps: [canStep(yes), WHY_CAN_S, `Réponse : **${s.text} ${modal(yes)} ${a.base}.**`],
+    steps: [
+      readStep(s, a, yes),
+      canStep(yes),
+      `Complète, sans -s au petit mot : **${s.text} ${modal(yes)} ${a.base}.**`,
+    ],
   };
 }
 
@@ -113,19 +128,26 @@ function canSentence(rng: Rng): QuestionDraft {
     { label: say(`${modal(yes)} ${a.s}`), why: WHY_CAN_BASE },
   ]);
   return {
-    prompt: `Quelle phrase anglaise veut dire « ${knows(s, a, yes)} » ?`,
+    prompt: `Choisis la phrase anglaise qui veut dire « ${bare(knows(s, a, yes))} ».`,
     answer,
     traps,
     hint: 'Vérifie deux choses : le sens (oui ou non), puis la forme du verbe qui suit.',
-    steps: [canStep(yes), WHY_CAN_BASE, `Réponse : **${good}**`],
+    steps: [readStep(s, a, yes), canStep(yes), CAN_KEEP, `Choisis : **${good}**`],
   };
 }
 
 type Use = 'ability' | 'ask' | 'allow' | 'forbid';
+/** L’indice à repérer dans la phrase, pour chaque usage. */
+const CLUES: Readonly<Record<Use, string>> = {
+  ability: 'Repère le talent : cette phrase dit ce qu’on sait faire.',
+  ask: 'Repère la question : cette phrase demande une autorisation.',
+  allow: 'Repère « OK » ou « Yes » : cette phrase donne une autorisation.',
+  forbid: 'Repère « can’t » : cette phrase interdit.',
+};
 const USES: Readonly<Record<Use, { readonly label: string; readonly lines: readonly string[] }>> = {
   ability: {
     label: 'parler de ce qu’on sait faire',
-    lines: ['I can swim.', 'She can speak English.', 'They can play the guitar.'],
+    lines: ['I can swim very well.', 'She can speak three languages.', 'He can play the guitar very well.'],
   },
   ask: {
     label: 'demander une autorisation',
@@ -133,7 +155,7 @@ const USES: Readonly<Record<Use, { readonly label: string; readonly lines: reado
   },
   allow: {
     label: 'donner une autorisation',
-    lines: ['OK, you can go home now.', 'Yes, you can use my pen.', 'You can take photos in this room.'],
+    lines: ['OK, you can go home now.', 'Yes, you can use my pen.', 'Yes, you can take photos here.'],
   },
   forbid: {
     label: 'interdire',
@@ -147,11 +169,10 @@ function canUses(rng: Rng): QuestionDraft {
   return {
     prompt: `Associe chaque phrase à ce qu’elle sert à faire : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
-    hint: 'Cherche des indices : une question, un « you » à qui l’on répond, ou un talent ? Repère aussi la négation.',
+    hint: 'Cherche des indices : une question, un « OK », un talent ou une négation.',
     steps: [
-      'can sert à parler d’une capacité, mais aussi à demander ou donner une autorisation ; can’t peut interdire.',
-      ...rows.map(([line, use]) => `« ${line} » sert à ${use}.`),
-      `Réponse : **${rows.map(([line, use]) => `${line} = ${use}`).join(' ; ')}**`,
+      ...uses.map((u, i) => `Lis « ${bare(at(rows, i)[0])} ». ${CLUES[u]}`),
+      `Associe, dans l’ordre des phrases : **${rows.map((r) => r[1]).join(', ')}**.`,
     ],
   };
 }
@@ -165,7 +186,9 @@ function canWrite(rng: Rng): QuestionDraft {
   const s = rng.pick(ONE);
   const a = rng.pick(ABILITIES);
   const yes = coin(rng);
-  const accepted = canForms(yes).map((m) => `${m} ${a.base}`);
+  const ends = canForms(yes).map((m) => `${m} ${a.base}`);
+  // La phrase recopiée en entier est juste aussi.
+  const accepted = [...ends, ...ends.map((e) => `${s.text} ${e}`)];
   return {
     prompt: `Écris la fin de la phrase avec can ou can’t : « ${s.text} … . » (${knows(s, a, yes)}) Verbe utile : to ${a.base} = ${a.fr}.`,
     answer: { kind: 'text', accepted: ended(accepted) },
@@ -175,8 +198,8 @@ function canWrite(rng: Rng): QuestionDraft {
       { text: `${modal(yes)} ${a.s}`, why: WHY_CAN_BASE },
       yes ? { text: `cans ${a.base}`, why: WHY_CAN_S } : { text: `doesn’t can ${a.base}`, why: WHY_CAN_DO },
     ]),
-    hint: 'D’abord le petit mot qui dit « sait » ou « ne sait pas », puis le verbe sans rien lui ajouter.',
-    steps: [canStep(yes), WHY_CAN_BASE, `Réponse : **${s.text} ${at(accepted, 0)}.**`],
+    hint: 'Cherche d’abord le mot pour « sait » ou « ne sait pas ». Ajoute ensuite le verbe seul.',
+    steps: [readStep(s, a, yes), canStep(yes), CAN_KEEP, `Écris : **${s.text} ${at(ends, 0)}.**`],
   };
 }
 
@@ -201,11 +224,12 @@ function canNegative(rng: Rng): QuestionDraft {
       { text: `${s.text} not can ${a.base}`, why: 'La négation se colle après can : can’t ou cannot.' },
       { text: `${s.text} can’t to ${a.base}`, why: WHY_CAN_BASE },
     ]),
-    hint: 'Un seul élément change dans la phrase : celui qui précède le verbe.',
+    hint: 'Change un seul élément : celui qui précède le verbe.',
     steps: [
-      'can porte lui-même la négation : can’t, la forme courante, ou cannot, surtout à l’écrit.',
-      WHY_CAN_BASE,
-      `Réponse : **${at(accepted, 0)}.**`,
+      'Repère « can » dans la phrase : lui seul va changer.',
+      'Remplace-le par can’t, ou par cannot, surtout à l’écrit.',
+      CAN_KEEP,
+      `Écris : **${at(accepted, 0)}.**`,
     ],
   };
 }
@@ -215,7 +239,7 @@ function canQuestion(rng: Rng): QuestionDraft {
   const a = rng.pick(ABILITIES);
   const accepted = mids(s).map((m) => `Can ${m} ${a.base}`);
   return {
-    prompt: `Transforme en question (réponse attendue : oui ou non) : « ${s.text} can ${a.base}. »`,
+    prompt: `Transforme en question (on y répondra par oui ou non) : « ${s.text} can ${a.base}. »`,
     answer: { kind: 'text', accepted: ended(accepted, ['?']) },
     traps: endedTraps(
       mids(s).flatMap((m) => [
@@ -228,8 +252,10 @@ function canQuestion(rng: Rng): QuestionDraft {
     ),
     hint: 'Aucun mot à ajouter : change seulement l’ordre de deux éléments.',
     steps: [
-      'Avec can, la question se pose en changeant l’ordre : can passe devant le sujet.',
-      `Réponse : **${at(accepted, 0)}?**`,
+      `Repère le sujet « ${s.mid} » et le petit mot « can ».`,
+      'Place « Can » devant le sujet, sans do ni does.',
+      'Termine par un point d’interrogation, car tu poses une question.',
+      `Écris : **${at(accepted, 0)}?**`,
     ],
   };
 }
@@ -257,7 +283,7 @@ function canDocument(rng: Rng): QuestionDraft {
   const word = (yes: boolean) => (yes ? 'yes' : 'no');
   const short = values[2];
   return {
-    prompt: `Lis la fiche ${de(k.name)} (yes = sait le faire, no = ne sait pas), puis présente ${person(k)} avec can, can’t, Yes ou No. Au dernier trou, mets « play » au présent simple.`,
+    prompt: `Lis la fiche ${de(k.name)} (yes = sait le faire, no = ne sait pas), puis présente ${person(k)} avec can, can’t, Yes ou No. La question n’a pas de négation. Au dernier trou, mets « play » au présent simple.`,
     figure: {
       kind: 'document',
       title: `${k.name}’s card`,
@@ -283,18 +309,18 @@ function canDocument(rng: Rng): QuestionDraft {
       blanks: [
         { mode: 'text', accepted: canForms(values[0]) },
         { mode: 'text', accepted: canForms(values[1]) },
-        { mode: 'text', accepted: ['can'] },
+        { mode: 'text', accepted: ['Can'] },
         { mode: 'text', accepted: [short ? 'Yes' : 'No'] },
         { mode: 'text', accepted: canForms(short) },
         { mode: 'text', accepted: ['plays'] },
       ],
     },
-    hint: 'Pour chaque activité, retrouve sa ligne sur la fiche. Le dernier trou ne parle plus de capacité mais d’une habitude.',
+    hint: 'Retrouve la ligne de chaque activité. Le dernier trou parle d’une habitude.',
     steps: [
-      'La fiche indique « yes » : can ; elle indique « no » : can’t. can ne change pas avec he ou she.',
-      'Dans la question, can passe devant le sujet ; la réponse courte reprend Yes ou No, la personne, puis can ou can’t.',
-      `Une habitude se dit au présent simple : avec ${k.pronoun}, « play » prend -s.`,
-      `Réponse : **${modal(values[0])}, ${modal(values[1])}, can, ${short ? 'Yes' : 'No'}, ${modal(short)}, plays**`,
+      'Lis chaque ligne de la fiche : « yes » donne can, « no » donne can’t.',
+      'Place can devant le sujet dans la question. Réponds ensuite avec Yes ou No, puis can ou can’t.',
+      `Ajoute -s à « play » : c’est une habitude, avec ${k.pronoun}.`,
+      `Écris : **${modal(values[0])}, ${modal(values[1])}, Can, ${short ? 'Yes' : 'No'}, ${modal(short)}, plays**.`,
     ],
   };
 }
@@ -303,12 +329,12 @@ const can: Skill = {
   id: 'a6-can',
   title: 'Can et can’t : savoir et pouvoir',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**Can** dit qu’on sait faire (I can swim) ; il demande ou donne aussi une **autorisation** (Can I go? You can go).',
-      'La négation, **can’t** ou cannot, dit qu’on ne sait pas faire ou qu’on n’a pas le droit.',
-      'Après can vient la **base verbale**, sans to ni -s : He can’t ride a bike. Question : Can you swim? Yes, I can.',
+      '**Can** dit qu’on sait faire (I can swim) ou donne une **autorisation** (You can go).',
+      '**Can’t** (ou cannot) dit qu’on ne sait pas, ou qu’on n’a pas le droit.',
+      'Après can, mets la **base verbale** ; dans une question, can passe devant : Can I go?',
     ],
     source: source(
       'auxiliaires de modalité can / can’t ; autorisation et interdiction',
@@ -316,6 +342,7 @@ const can: Skill = {
     ),
     sources: ['anglais-college-2025', 'bck-can', 'bc-can-could', 'bc-permission'],
   },
+  sens: [sens('usage', 'Avec can et can’t, tu parles de ce qu’on sait faire, ou pas, aujourd’hui.', 'can-capacite')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return canSpot(rng);
     if (level === 2) return canRecognise(rng);
@@ -349,11 +376,6 @@ const BANS: readonly Rule[] = [
   rule('swim in the lake', 'swims in the lake', 'nager dans le lac'),
   rule('walk on the grass', 'walks on the grass', 'marcher sur la pelouse'),
 ];
-const PERMITS: readonly Rule[] = [
-  rule('drink water', 'drinks water', 'boire de l’eau'),
-  rule('sit here', 'sits here', 's’asseoir ici'),
-  rule('take photos', 'takes photos', 'prendre des photos'),
-];
 const mustModal = (duty: boolean) => (duty ? 'must' : 'mustn’t');
 const mustForms = (duty: boolean) => (duty ? ['must'] : ['mustn’t', 'must not']);
 const WHY_MUST_DUTY = 'Il s’agit d’une obligation (il faut le faire) : must, sans négation.';
@@ -362,11 +384,25 @@ const whyMust = (duty: boolean) => (duty ? WHY_MUST_DUTY : WHY_MUST_BAN);
 const WHY_MUST_S = 'must ne prend jamais de -s, même avec he ou she.';
 const WHY_MUST_BASE = 'Après must ou mustn’t, le verbe reste à la base verbale : sans to et sans -s.';
 const WHY_MUST_DO = 'must se passe de do et does : la négation se colle à must (mustn’t).';
+const meaningStep = (duty: boolean) =>
+  duty ? 'Repère le sens : il faut le faire.' : 'Repère le sens : il ne faut pas le faire.';
+const chooseStep = (duty: boolean) =>
+  duty ? 'Choisis must : c’est une obligation.' : 'Choisis mustn’t : c’est une interdiction.';
+const MUST_KEEP = 'Garde le verbe seul après, sans to ni -s.';
 const pickRule = (rng: Rng) => {
   const duty = coin(rng);
   return { duty, r: rng.pick(duty ? DUTIES : BANS) };
 };
 
+const NEUTRAL = ['wait here', 'stay in the classroom', 'open the window', 'use a phone', 'go out', 'sit here'] as const;
+const THIRD: Readonly<Record<(typeof NEUTRAL)[number], string>> = {
+  'wait here': 'waits here',
+  'stay in the classroom': 'stays in the classroom',
+  'open the window': 'opens the window',
+  'use a phone': 'uses a phone',
+  'go out': 'goes out',
+  'sit here': 'sits here',
+};
 function mustSpot(rng: Rng): QuestionDraft {
   const { duty, r } = pickRule(rng);
   const fr = duty ? `Tu dois ${r.fr}.` : `Tu ne dois pas ${r.fr}.`;
@@ -379,7 +415,7 @@ function mustSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'La phrase française oblige-t-elle à faire l’action, ou la défend-elle ?',
-    steps: [whyMust(duty), `Réponse : **You ${mustModal(duty)} ${r.base}.**`],
+    steps: [meaningStep(duty), chooseStep(duty), `Complète : **You ${mustModal(duty)} ${r.base}.**`],
   };
 }
 
@@ -396,30 +432,31 @@ function mustSentence(rng: Rng): QuestionDraft {
     },
   ]);
   return {
-    prompt: `Quelle phrase anglaise veut dire « ${duty ? 'Tu dois' : 'Tu ne dois pas'} ${r.fr}. » ?`,
+    prompt: `Choisis la phrase anglaise qui veut dire « ${duty ? 'Tu dois' : 'Tu ne dois pas'} ${r.fr} ».`,
     answer,
     traps,
     hint: 'Contrôle d’abord le sens (obligation ou interdiction), puis la construction.',
-    steps: [whyMust(duty), WHY_MUST_BASE, `Réponse : **${good}**`],
+    steps: [meaningStep(duty), chooseStep(duty), MUST_KEEP, `Choisis : **${good}**`],
   };
 }
 
+/** La même action trois fois : seul le petit mot permet de répondre. */
 function mustMatch(rng: Rng): QuestionDraft {
-  const duty = rng.pick(DUTIES);
-  const ban = rng.pick(BANS);
-  const allowed = rng.pick(PERMITS);
+  const action = rng.pick(NEUTRAL);
   const rows = rng.shuffle([
-    [`You must ${duty.base}.`, `obligation : ${duty.fr}`],
-    [`You mustn’t ${ban.base}.`, `interdiction : ${ban.fr}`],
-    [`You can ${allowed.base}.`, `autorisation : ${allowed.fr}`],
+    [`You must ${action}.`, 'obligation'],
+    [`You mustn’t ${action}.`, 'interdiction'],
+    [`You can ${action}.`, 'autorisation'],
   ] as (readonly [string, string])[]);
   return {
-    prompt: `Associe chaque règle à son sens : ${quoted(rows.map((r) => r[0]))}`,
+    prompt: `Associe chaque phrase à son sens : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
-    hint: 'Trois petits mots, trois sens différents : il faut, il ne faut pas, on a le droit.',
+    hint: 'Compare le petit mot après « You » : il change tout le sens.',
     steps: [
-      'must oblige, mustn’t interdit, can autorise.',
-      `Réponse : **${rows.map(([line, use]) => `${line} = ${use}`).join(' ; ')}**`,
+      'Repère « must » sans négation : il faut le faire.',
+      'Repère « mustn’t » : il ne faut pas le faire.',
+      'Repère « can » : on a le droit de le faire.',
+      `Associe, dans l’ordre des phrases : **${rows.map((r) => r[1]).join(', ')}**.`,
     ],
   };
 }
@@ -436,7 +473,9 @@ const DEBTORS = [
 function mustWrite(rng: Rng): QuestionDraft {
   const s = rng.pick(DEBTORS);
   const { duty, r } = pickRule(rng);
-  const accepted = mustForms(duty).map((m) => `${m} ${r.base}`);
+  const ends = mustForms(duty).map((m) => `${m} ${r.base}`);
+  // La règle recopiée en entier est juste aussi.
+  const accepted = [...ends, ...ends.map((e) => `${s.text} ${e}`)];
   return {
     prompt: `Écris la fin de la règle avec must ou mustn’t : « ${s.text} … . » (${duty ? s.duty : s.ban} ${r.fr}.) Expression utile : to ${r.base} = ${r.fr}.`,
     answer: { kind: 'text', accepted: ended(accepted) },
@@ -446,20 +485,11 @@ function mustWrite(rng: Rng): QuestionDraft {
       ...(s.one ? [{ text: `${mustModal(duty)} ${r.s}`, why: WHY_MUST_BASE }] : []),
       duty ? { text: `musts ${r.base}`, why: WHY_MUST_S } : { text: `don’t must ${r.base}`, why: WHY_MUST_DO },
     ]),
-    hint: 'Choisis d’abord entre obligation et interdiction, puis ajoute le verbe sans le modifier.',
-    steps: [whyMust(duty), WHY_MUST_BASE, `Réponse : **${s.text} ${at(accepted, 0)}.**`],
+    hint: 'Choisis entre obligation et interdiction. Ajoute ensuite le verbe sans le modifier.',
+    steps: [meaningStep(duty), chooseStep(duty), MUST_KEEP, `Écris : **${s.text} ${at(ends, 0)}.**`],
   };
 }
 
-const NEUTRAL = ['wait here', 'stay in the classroom', 'open the window', 'use a phone', 'go out', 'sit here'] as const;
-const THIRD: Readonly<Record<(typeof NEUTRAL)[number], string>> = {
-  'wait here': 'waits here',
-  'stay in the classroom': 'stays in the classroom',
-  'open the window': 'opens the window',
-  'use a phone': 'uses a phone',
-  'go out': 'goes out',
-  'sit here': 'sits here',
-};
 const MUST_SUBJECTS = ['You', 'He', 'She', 'They', 'Tom', 'Lisa'] as const;
 
 function mustForbid(rng: Rng): QuestionDraft {
@@ -467,7 +497,7 @@ function mustForbid(rng: Rng): QuestionDraft {
   const action = rng.pick(NEUTRAL);
   const accepted = [`${s} mustn’t ${action}`, `${s} must not ${action}`];
   return {
-    prompt: `Change cette obligation en interdiction, avec le même auxiliaire de modalité : « ${s} must ${action}. »`,
+    prompt: `Transforme cette obligation en interdiction, avec le même auxiliaire de modalité : « ${s} must ${action}. »`,
     answer: { kind: 'text', accepted: ended(accepted) },
     traps: endedTraps([
       { text: `${s} doesn’t must ${action}`, why: WHY_MUST_DO },
@@ -475,11 +505,12 @@ function mustForbid(rng: Rng): QuestionDraft {
       { text: `${s} not must ${action}`, why: 'La négation se place après must, pas avant.' },
       { text: `${s} mustn’t to ${action}`, why: WHY_MUST_BASE },
     ]),
-    hint: 'Garde le sujet et le verbe : seul l’auxiliaire devient négatif.',
+    hint: 'Garde le sujet et le verbe : seul « must » devient négatif.',
     steps: [
-      'Interdire, c’est mettre must à la forme négative : mustn’t (must not).',
-      WHY_MUST_BASE,
-      `Réponse : **${at(accepted, 0)}.**`,
+      'Repère « must » : seul ce mot va changer.',
+      'Remplace-le par mustn’t, ou par must not.',
+      'Garde le même sujet et le même verbe, sans to.',
+      `Écris : **${at(accepted, 0)}.**`,
     ],
   };
 }
@@ -501,8 +532,13 @@ function mustOther(rng: Rng): QuestionDraft {
       { text: `${s} ${m} to ${action}`, why: WHY_MUST_BASE },
       { text: `${s} ${mustModal(!duty)} ${action}`, why: whyMust(duty) },
     ]),
-    hint: 'Le sujet change : demande-toi si l’auxiliaire ou le verbe doivent changer avec lui.',
-    steps: ['Avec he ou she, must et le verbe qui le suit ne changent pas.', `Réponse : **${at(accepted, 0)}.**`],
+    hint: 'Le sujet change. Demande-toi si les mots suivants changent aussi.',
+    steps: [
+      `Remplace « I » par « ${s} ».`,
+      `Garde « ${m} » tel quel : il ne prend jamais de -s.`,
+      MUST_KEEP,
+      `Écris : **${at(accepted, 0)}.**`,
+    ],
   };
 }
 
@@ -527,7 +563,7 @@ const CLUB_BANS = clubRules(
   ['mustn’t', 'must not', 'can’t', 'cannot'],
   'Il est interdit de : une interdiction, mustn’t.',
   [
-    ['eat in class', 'Il est interdit de manger en classe.'],
+    ['eat here', 'Il est interdit de manger ici.'],
     ['run in the corridors', 'Il est interdit de courir dans les couloirs.'],
     ['use a phone here', 'Il est interdit d’utiliser un téléphone ici.'],
   ],
@@ -557,10 +593,12 @@ function mustDocument(rng: Rng): QuestionDraft {
       parts: told.map((_, i) => (i === 0 ? 'You ' : ` ${at(told, i - 1).base}. You `)).concat(` ${at(told, 3).base}.`),
       blanks: told.map((r) => ({ mode: 'text' as const, accepted: [...r.accepted] })),
     },
-    hint: 'Les phrases anglaises ne suivent pas l’ordre du règlement : retrouve d’abord la ligne qui parle de la même action.',
+    hint: 'Les phrases anglaises changent d’ordre. Retrouve d’abord la ligne de la même action.',
     steps: [
-      ...told.map((r) => `« ${r.base} » : « ${r.line} » ${r.why}`),
-      `Réponse : **${told.map((r) => at(r.accepted, 0)).join(', ')}**`,
+      `Pour « ${at(told, 0).base} », trouve la ligne « ${bare(at(told, 0).line)} ».`,
+      'Choisis must pour « Il faut », et can pour « On a le droit ».',
+      'Choisis mustn’t pour « Il est interdit ».',
+      `Écris : **${told.map((r) => at(r.accepted, 0)).join(', ')}**.`,
     ],
   };
 }
@@ -569,11 +607,12 @@ const must: Skill = {
   id: 'a6-must',
   title: 'Must et mustn’t : obligation et interdiction',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**Must** exprime une **obligation** : You must listen (tu dois écouter). **Mustn’t** exprime une **interdiction** : You mustn’t shout.',
-      'Cet **auxiliaire de modalité** ne change jamais ; la **base verbale** le suit : He must wait.',
+      '**Must** exprime une **obligation** : You must listen (tu dois écouter).',
+      '**Mustn’t** exprime une **interdiction** : You mustn’t shout.',
+      'Must, **auxiliaire de modalité**, ne change jamais : mets la **base verbale** après (He must wait).',
     ],
     source: source(
       '(A1+) auxiliaires de modalité must / mustn’t',
@@ -581,6 +620,7 @@ const must: Skill = {
     ),
     sources: ['anglais-college-2025', 'bck-must', 'bc-modals-permission'],
   },
+  sens: [sens('usage', 'Must et mustn’t servent à parler des règles et des obligations.', 'must-regles')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return mustSpot(rng);
     if (level === 2) return mustRecognise(rng);
@@ -609,15 +649,19 @@ const order = (en: string, fr: string, words: string, alt?: readonly string[]): 
 const ORDERS: readonly Order[] = [
   order('Open the window', 'Ouvre la fenêtre', 'window = fenêtre ; to open = ouvrir'),
   order('Close the door', 'Ferme la porte', 'door = porte ; to close = fermer', ['Shut the door']),
-  order('Come to the board', 'Viens au tableau', 'board = tableau ; to come = venir', ['Come up to the board']),
-  order('Sit down', 'Assieds-toi', 'to sit = s’asseoir ; down = vers le bas'),
+  order('Come to the board', 'Viens au tableau', 'board = tableau ; to come = venir', [
+    'Come up to the board',
+    'Come to the blackboard',
+    'Come to the whiteboard',
+  ]),
+  order('Sit down', 'Assieds-toi', 'to sit = s’asseoir ; down = vers le bas', ['Take a seat']),
   order('Stand up', 'Lève-toi', 'to stand = se tenir debout ; up = vers le haut', ['Get up']),
-  order('Look at the picture', 'Regarde l’image', 'picture = image ; to look at = regarder'),
+  order('Look at the picture', 'Regarde l’image', 'picture = image ; to look at = regarder', ['Look at the image']),
   order('Listen to the song', 'Écoute la chanson', 'song = chanson ; to listen to = écouter'),
   order('Help your friend', 'Aide ton ami', 'friend = ami ; to help = aider'),
   order('Take your book', 'Prends ton livre', 'book = livre ; to take = prendre'),
-  order('Come in', 'Entre', 'to come = venir ; in = dedans', ['Enter']),
-  order('Get ready', 'Prépare-toi', 'to get = devenir ; ready = prêt', ['Be ready']),
+  order('Come in', 'Entre', 'to come = venir ; in = dedans', ['Come inside', 'Enter']),
+  order('Get ready', 'Prépare-toi', 'to get = devenir ; ready = prêt', ['Be ready', 'Prepare yourself']),
 ];
 const first = (en: string) => en.split(' ')[0] ?? en;
 const rest = (en: string) => en.slice(first(en).length);
@@ -651,6 +695,7 @@ const WHY_IMP_TO = 'L’impératif s’emploie sans to.';
 const WHY_IMP_ING = 'La forme en -ing ne donne pas une consigne : il faut la base verbale.';
 const WHY_IMP_YOU = 'L’impératif s’emploie sans you : on commence par le verbe.';
 const IMP_RULE = 'À l’impératif, on commence par la base verbale, sans sujet.';
+const IMP_START = 'Commence par ce verbe, sans you ni -s.';
 
 function orderSpot(rng: Rng): QuestionDraft {
   const [good, ...others] = some(rng, ORDERS, 3) as [Order, Order, Order];
@@ -660,11 +705,15 @@ function orderSpot(rng: Rng): QuestionDraft {
     others.map((o) => ({ label: `${o.en}!`, why: `« ${o.en}! » veut dire « ${o.fr} ! ».` })),
   );
   return {
-    prompt: `Quelle consigne veut dire « ${good.fr} ! » ?`,
+    prompt: `Choisis la consigne qui veut dire « ${good.fr} ».`,
     answer,
     traps,
     hint: 'Repère le premier mot de chaque consigne : c’est lui qui dit l’action à faire.',
-    steps: [IMP_RULE, `Réponse : **${good.en}!**`],
+    steps: [
+      `Lis le français et repère l’action : « ${good.fr} ».`,
+      'Compare le premier mot, puis la suite de chaque consigne.',
+      `Choisis : **${good.en}!**`,
+    ],
   };
 }
 
@@ -673,8 +722,12 @@ function orderMatch(rng: Rng): QuestionDraft {
   return {
     prompt: `Associe chaque consigne à son sens : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
-    hint: 'Commence par la consigne que tu entends le plus souvent en classe.',
-    steps: [IMP_RULE, `Réponse : **${rows.map(([en, fr]) => `${en} = ${fr}`).join(' ; ')}**`],
+    hint: 'Commence par la consigne que tu connais le mieux.',
+    steps: [
+      'Repère le premier mot de chaque consigne : il dit l’action.',
+      'Relie d’abord les consignes connues, puis déduis la dernière.',
+      `Associe : **${rows.map(([en, fr]) => `${bare(en)} = ${bare(fr)}`).join(' ; ')}**.`,
+    ],
   };
 }
 
@@ -689,11 +742,15 @@ function orderForm(rng: Rng): QuestionDraft {
     { label: `${ING_FORMS[verb] ?? verb}${tail}!`, why: WHY_IMP_ING },
   ]);
   return {
-    prompt: `Quelle phrase donne correctement la consigne « ${o.fr} ! » ?`,
+    prompt: `Choisis la phrase correcte pour la consigne « ${o.fr} ».`,
     answer,
     traps,
     hint: 'Les propositions se ressemblent : examine la forme du premier mot.',
-    steps: [IMP_RULE, `Réponse : **${good}**`],
+    steps: [
+      'Regarde le premier mot de chaque phrase.',
+      'Élimine les débuts avec to, avec -s ou avec -ing.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -722,7 +779,7 @@ function orderWrite(rng: Rng): QuestionDraft {
       ORDER_MARKS,
     ),
     hint: 'Quel mot vient en premier quand on donne une consigne en anglais ?',
-    steps: [IMP_RULE, `Réponse : **${o.en}!**`],
+    steps: [`Prends la base verbale « ${verb.toLowerCase()} », sans to.`, IMP_START, `Écris : **${o.en}!**`],
   };
 }
 
@@ -872,8 +929,13 @@ function orderSituation(rng: Rng): QuestionDraft {
       ],
       ORDER_MARKS,
     ),
-    hint: 'Repère dans la situation ce que tu demandes, puis commence ta phrase par le verbe anglais, à la base verbale.',
-    steps: [IMP_RULE, `Ici, ${gloss}.`, `Réponse : **${good}!**`],
+    hint: 'Repère ce que tu demandes. Commence ta phrase par le verbe anglais, à la base verbale.',
+    steps: [
+      'Repère dans la situation ce que tu demandes.',
+      `Retiens ceci : ${gloss}.`,
+      'Commence par le verbe, sans you ni to.',
+      `Écris : **${good}!**`,
+    ],
   };
 }
 
@@ -913,11 +975,12 @@ function orderDocument(rng: Rng): QuestionDraft {
         .concat(` ${at(told, 3).after}. »`),
       blanks: told.map((w) => ({ mode: 'text' as const, accepted: [...w.verbs] })),
     },
-    hint: 'La fin de chaque phrase anglaise t’indique quelle note elle traduit ; cherche ensuite le verbe seul.',
+    hint: 'La fin de chaque phrase désigne une note. Cherche ensuite le verbe seul.',
     steps: [
-      IMP_RULE,
-      ...told.map((w) => `« … ${w.after} » traduit « ${w.fr} » : le verbe est « ${at(w.verbs, 0)} ».`),
-      `Réponse : **${told.map((w) => at(w.verbs, 0)).join(', ')}**`,
+      'Lis la fin de chaque phrase et retrouve sa note.',
+      `Relie chaque fin à son verbe : ${told.map((w) => `${w.after} → ${at(w.verbs, 0)}`).join(' ; ')}.`,
+      'Garde la base verbale seule, sans to ni -s.',
+      `Écris : **${told.map((w) => at(w.verbs, 0)).join(', ')}**.`,
     ],
   };
 }
@@ -926,16 +989,17 @@ const imperative: Skill = {
   id: 'a6-imperatif-affirmatif',
   title: 'L’impératif : donner une consigne',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       'L’**impératif** donne un ordre ou une **consigne** : Open the window!',
-      'On emploie la **base verbale** seule, sans you ni to : Sit down. Avec be : Be quiet!',
+      'On emploie la **base verbale** seule, sans you ni to (Sit down, Be quiet).',
       'Pour rester poli, ajoute please : Come in, please.',
     ],
     source: source('impératif, formes courantes et consignes de classe', '« Imperatives »'),
     sources: ['anglais-college-2025', 'bck-imperatives'],
   },
+  sens: [sens('usage', 'L’impératif sert à donner des ordres et des consignes.', 'imperatif-emploi')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return orderSpot(rng);
     if (level === 2) return orderRecognise(rng);
@@ -972,7 +1036,6 @@ const FORBIDDEN: readonly Ban[] = [
 ];
 const NOT_BE = FORBIDDEN.filter((b) => b.base !== 'be');
 const say = (b: Ban) => `Don’t ${b.base}${b.end}`;
-const IMP_NOT = 'L’impératif négatif se construit avec don’t, puis la base verbale.';
 const WHY_NOT_ALONE = '« not » ou « no » seuls ne suffisent pas devant le verbe : il faut don’t (do not).';
 const WHY_DOESNT = 'Une consigne s’adresse à « you », sous-entendu : don’t, jamais doesn’t.';
 const WHY_DONT_ING = 'Après don’t, le verbe reste à la base verbale, sans -ing.';
@@ -986,11 +1049,15 @@ function banSpot(rng: Rng): QuestionDraft {
     { label: `${say(other)}!`, why: `« ${say(other)}! » veut dire « ${other.fr} ! ».` },
   ]);
   return {
-    prompt: `Quelle consigne veut dire « ${b.fr} ! » ?`,
+    prompt: `Choisis la consigne qui veut dire « ${b.fr} ».`,
     answer,
     traps,
     hint: 'Il faut une interdiction : cherche la marque de la négation, puis la bonne action.',
-    steps: [IMP_NOT, `Réponse : **${good}**`],
+    steps: [
+      `Repère l’interdiction en français : « ${b.fr} ».`,
+      'Cherche la consigne avec don’t, puis la bonne action.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -1003,11 +1070,15 @@ function banForm(rng: Rng): QuestionDraft {
     { label: `Don’t ${b.ing}${b.end}!`, why: WHY_DONT_ING },
   ]);
   return {
-    prompt: `Quelle phrase dit correctement « ${b.fr} ! » ?`,
+    prompt: `Choisis la phrase correcte pour dire « ${b.fr} ».`,
     answer,
     traps,
     hint: 'Contrôle le premier mot de la phrase, puis la forme du verbe.',
-    steps: [IMP_NOT, `Réponse : **${good}**`],
+    steps: [
+      'Cherche la phrase qui commence par don’t.',
+      'Vérifie le verbe : garde la base verbale, sans -ing.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -1026,8 +1097,9 @@ function banSigns(rng: Rng): QuestionDraft {
     answer: pairs(rng, rows),
     hint: 'Sur le panneau, laisse « No » de côté : quel verbe se cache dans le mot en -ing ?',
     steps: [
-      '« No » suivi d’un verbe en -ing interdit une action, comme don’t suivi de la base verbale.',
-      `Réponse : **${rows.map(([sign, meaning]) => `${sign} = ${meaning}`).join(' ; ')}**`,
+      'Repère le verbe caché dans le mot en -ing.',
+      'Cherche la consigne avec don’t et ce même verbe.',
+      `Associe : **${rows.map(([sign, meaning]) => `${bare(sign)} = ${bare(meaning)}`).join(' ; ')}**.`,
     ],
   };
 }
@@ -1055,7 +1127,11 @@ function banWrite(rng: Rng): QuestionDraft {
       ORDER_MARKS,
     ),
     hint: 'Une consigne négative commence par le petit mot qui interdit, avant le verbe.',
-    steps: [IMP_NOT, `Réponse : **${say(b)}!**`],
+    steps: [
+      'Commence par don’t, ou do not, pour interdire.',
+      `Ajoute la base verbale « ${b.base} », sans to ni -ing.`,
+      `Écris : **${say(b)}!**`,
+    ],
   };
 }
 
@@ -1078,7 +1154,7 @@ function banOpposite(rng: Rng): QuestionDraft {
     ...('ing' in o ? [`No ${o.ing} ${o.end}`] : []),
   ];
   return {
-    prompt: `Écris la consigne contraire (une interdiction) : « ${cap(action)}! »`,
+    prompt: `Transforme cette consigne en interdiction et écris-la : « ${cap(action)}! »`,
     answer: { kind: 'text', accepted: ended(accepted, ORDER_MARKS) },
     traps: endedTraps(
       [
@@ -1091,8 +1167,14 @@ function banOpposite(rng: Rng): QuestionDraft {
       ],
       ORDER_MARKS,
     ),
-    hint: 'Ajoute ce qui interdit au bon endroit, sans changer le verbe. La règle vaut pour tous les verbes.',
-    steps: [IMP_NOT, 'La règle s’applique aussi à be.', `Réponse : **Don’t ${action}!**`],
+    hint: 'Ajoute au bon endroit ce qui interdit. La règle vaut pour tous les verbes.',
+    steps: [
+      'Garde la même action : tu veux maintenant l’interdire.',
+      o.base === 'be'
+        ? 'Place don’t devant « be » : be aussi prend don’t.'
+        : `Place don’t devant « ${o.base} », sans changer ce verbe.`,
+      `Écris : **Don’t ${action}!**`,
+    ],
   };
 }
 
@@ -1145,11 +1227,12 @@ function banDocument(rng: Rng): QuestionDraft {
       'Lis les panneaux, puis écris les consignes du professeur à l’impératif, sans reprendre « No » ni « must ».',
     figure: { kind: 'document', title: 'School signs', lines, credit: ABOUT },
     answer: { kind: 'cloze', parts, blanks: accepted.map((list) => ({ mode: 'text' as const, accepted: list })) },
-    hint: 'Compte les trous de chaque phrase : deux trous pour interdire, un seul pour obliger. Cherche la forme simple du verbe.',
+    hint: 'Compte les trous : deux pour interdire, un seul pour obliger. Cherche le verbe simple.',
     steps: [
-      '« No » + verbe en -ing interdit : le professeur dit don’t, puis la base verbale.',
-      '« You must » oblige : à l’impératif, la base verbale suffit.',
-      `Réponse : **${answers.join(', ')}**`,
+      'Lis les panneaux : « No » interdit, « You must » oblige.',
+      'Écris don’t, puis la base verbale, pour chaque interdiction.',
+      'Garde seulement la base verbale pour l’obligation.',
+      `Écris : **${answers.join(', ')}**.`,
     ],
   };
 }
@@ -1158,15 +1241,19 @@ const negativeImperative: Skill = {
   id: 'a6-imperatif-negatif',
   title: 'L’impératif négatif : interdire',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Pour interdire, mets **don’t** (do not) devant la **base verbale** : Don’t run! Avec be aussi : Don’t be late!',
-      'Cette **consigne** négative n’a pas de sujet. Sur un panneau, on lit aussi No + verbe en -ing : No cheating!',
+      'Pour interdire, mets **don’t** (do not) devant la **base verbale** : Don’t run!',
+      'Cette **consigne** n’a pas de sujet, même avec be (Don’t be late).',
+      'Sur un panneau, on lit aussi No + verbe en -ing : No cheating!',
     ],
     source: source('impératif à la forme négative et « No cheating! »', '« Imperatives »'),
     sources: ['anglais-college-2025', 'bck-imperatives'],
   },
+  sens: [
+    sens('usage', 'Pour un ordre ou une consigne à la forme négative, l’anglais emploie don’t.', 'imperatif-negation'),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return banSpot(rng);
     if (level === 2) return banRecognise(rng);

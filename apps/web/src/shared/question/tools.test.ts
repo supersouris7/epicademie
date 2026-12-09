@@ -24,14 +24,111 @@ describe('outils proposés', () => {
     if (skill) expect(tabs(skill.id)).toEqual(expect.arrayContaining(['calculatrice', 'brouillon']));
   });
   it('calculatrice partout ailleurs en maths, même pour un calcul annexe (carrés, aires…)', () => {
-    for (const id of [
-      'm5-puissances-expressions',
-      'm5-disque',
-      'm5-triangle-aire',
-      'm5-substitution',
-      'm5-pourcentages',
-    ])
+    for (const id of ['m5-disque', 'm5-triangle-aire', 'm5-pourcentages'])
       expect(tabs(id), id).toContain('calculatrice');
+  });
+});
+
+describe('règle des outils : poser, calculatrice, rien', () => {
+  const at = (id: string, level: 1 | 2 | 3 | 4 | 5, seed = 3) => toolTabs(generate(id, level, seed), getSkill(id));
+  it('poser une opération : uniquement les notions de technique opératoire, sans calculatrice', () => {
+    for (const id of [
+      'mcm1-addition-posee',
+      'mcm1-multiplication-posee',
+      'mcm1-division',
+      'mcm2-multiplication-posee',
+    ]) {
+      let numeric = 0;
+      for (const level of [1, 2, 3, 4, 5] as const)
+        for (let seed = 1; seed <= 8; seed++) {
+          const q = generate(id, level, seed);
+          const tabs = toolTabs(q, getSkill(id));
+          expect(tabs, id).not.toContain('calculatrice');
+          if (q.answer.kind === 'number') {
+            numeric++;
+            expect(tabs, id).toContain('operation');
+          } else expect(tabs, id).not.toContain('operation');
+        }
+      expect(numeric, id).toBeGreaterThan(0);
+    }
+  });
+  it('jamais « poser » ailleurs : substitution, puissances, priorités, calcul de tête, problèmes', () => {
+    for (const id of [
+      'm5-substitution',
+      'm5-puissances-notation',
+      'm5-puissances-expressions',
+      'm5-priorites',
+      'm5-pourcentages',
+      'm5-disque',
+    ])
+      for (const level of [1, 2, 3] as const) expect(at(id, level), id).not.toContain('operation');
+  });
+  it('m5-substitution (signalement 675, graine 15770558) : ni calculatrice ni poser', () => {
+    const tabs = toolTabs(generate('m5-substitution', 1, 15770558), getSkill('m5-substitution'));
+    expect(tabs).not.toContain('calculatrice');
+    expect(tabs).not.toContain('operation');
+  });
+  it('puissances : sans calculatrice aux niveaux 1 et 2, avec à partir du niveau 3', () => {
+    for (const id of ['m5-puissances-notation', 'm5-puissances-expressions']) {
+      for (const level of [1, 2] as const) expect(at(id, level), id).not.toContain('calculatrice');
+      expect(at(id, 3), id).toContain('calculatrice');
+    }
+  });
+  it('puissances (signalement 461) : au niveau 2, des petits nombres et la décomposition en indice', () => {
+    const q = generate('m5-puissances-notation', 2, 1447821381);
+    const a = Number(/(\d+)\^3/.exec(q.prompt)?.[1]);
+    expect([2, 3, 10]).toContain(a);
+    expect(q.hint).toContain(`${a} × ${a} × ${a}`);
+    expect(toolTabs(q, getSkill(q.skillId))).not.toContain('calculatrice');
+    for (let seed = 1; seed <= 40; seed++) {
+      const g = generate('m5-puissances-notation', 2, seed);
+      expect(Number(/(\d+)\^3/.exec(g.prompt)?.[1])).toBeLessThanOrEqual(10);
+    }
+  });
+  it('proportionnalité avec grands nombres : calculatrice, pas de poser', () => {
+    const id = 'm5-propor-calcul';
+    const tabs = at(id, 3);
+    expect(tabs).toContain('calculatrice');
+    expect(tabs).not.toContain('operation');
+  });
+});
+
+describe('signalement 674 : explication des puissances', () => {
+  it('« 4 + 5^2 » : explication en texte, sans dessin d’aire ou de volume', () => {
+    const q = generate('m5-puissances-expressions', 1, 207608383);
+    expect(q.prompt).toBe('Calcule 4 + 5^2.');
+    expect(q.demo).toBeUndefined();
+    expect(q.steps.join(' ')).toContain('5^2 = 5 × 5 = 25');
+    expect(q.steps.join(' ')).toContain('4 + 25 = **29**');
+  });
+});
+
+describe('signalement 673 : conquête arabe', () => {
+  it('la question est sans ambiguïté et la bonne réponse est conservée', () => {
+    const q = generate('h5-byzance-carolingiens', 2, 1380609538);
+    expect(q.prompt).toContain(
+      'Au VIIᵉ siècle, les Arabes conquièrent une partie de l’Empire byzantin. Quelles régions les Byzantins perdent-ils ?',
+    );
+    if (q.answer.kind === 'choice')
+      expect(q.answer.options[q.answer.correct]).toBe('la Syrie, l’Égypte et toute l’Afrique');
+  });
+});
+
+describe('outils sur téléphone : seulement pour une réponse qui se calcule', () => {
+  const phoneTabs = (q: ReturnType<typeof generate>) => toolTabs(q, getSkill(q.skillId), true);
+  const questions = CHAPTERS.filter((c) => c.subject === 'maths' || c.subject === 'sciences').flatMap((c) =>
+    c.skills.flatMap((s) => ([1, 2] as const).map((level) => generate(s.id, level, 3))),
+  );
+  it('QCM, texte, ordre, paires, zone, point : la réponse seule', () => {
+    const touched = questions.filter((q) => q.answer.kind !== 'number' && q.answer.kind !== 'fraction');
+    expect(touched.length).toBeGreaterThan(0);
+    for (const q of touched) expect(phoneTabs(q), `${q.skillId} (${q.answer.kind})`).toEqual(['reponse']);
+  });
+  it('nombre et fraction : les outils habituels', () => {
+    const numeric = questions.filter((q) => q.answer.kind === 'number' && /\d/.test(q.prompt));
+    expect(numeric.some((q) => phoneTabs(q).includes('brouillon'))).toBe(true);
+    for (const q of questions.filter((x) => x.answer.kind === 'number' || x.answer.kind === 'fraction'))
+      expect(phoneTabs(q)).toEqual(toolTabs(q, getSkill(q.skillId)));
   });
 });
 

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import type { HeroId } from '@epicademie/shared';
 import { assetSrc, deliveredSrc, type HeroExpression } from '../../design/assets.ts';
+import { combatHead } from '../../design/combat-poses.ts';
 
 /** Tête du héros dans le HUD du combat : son expression suit ce qui se passe (joie, colère, étourdi…). */
 export function HeroFace({
@@ -12,7 +13,10 @@ export function HeroFace({
   readonly expression: HeroExpression;
   readonly size?: number;
 }) {
-  const src = deliveredSrc(`characters-${hero}-head-${expression}`) ?? assetSrc(`characters-${hero}-portrait`);
+  const src =
+    combatHead(hero, expression) ??
+    deliveredSrc(`characters-${hero}-head-${expression}`) ??
+    assetSrc(`characters-${hero}-portrait`);
   if (!src) return null;
   return (
     <span className="relative inline-block shrink-0" style={{ width: size, height: size }} aria-hidden>

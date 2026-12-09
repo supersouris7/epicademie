@@ -32,9 +32,11 @@ export function pick<T>(list: readonly T[], random: RandomSource = Math.random):
 }
 
 /** Les héros parlent d'eux au masculin ou au féminin (accords des répliques du boss). */
-export const HERO_GENDER: Record<HeroId, 'garcon' | 'fille'> = {
+export const HERO_GENDER: Record<HeroId, 'garcon' | 'fille' | null> = {
   alex: 'garcon',
   lina: 'fille',
+  /** Pixel est neutre : accords au masculin générique, répliques sans marque de genre. */
+  pixel: null,
 };
 
 // ——— Voix des héros ———
@@ -97,7 +99,7 @@ const ALEX: Voice = {
     L('enthousiaste', 'Plasma envoyé !'),
     L('joie', 'Livraison express de bonne réponse !'),
     L('clin-oeil', 'Ça, c’est de la physique appliquée.'),
-    L('rire', 'Boum ! Théorème vérifié !'),
+    L('rire', 'Théorème vérifié !'),
   ],
   hurt: [
     L('colere', 'Hé ! Ma veste était neuve !'),
@@ -130,11 +132,11 @@ const LINA: Voice = {
     L('clin-oeil', 'Je sens que ça va être électrique…'),
   ],
   correct: [
-    L('joie', 'Zap ! Suivante !'),
+    L('joie', 'Suivante !'),
     L('enthousiaste', 'Coup de foudre pour cette réponse !'),
     L('confiant', 'Trop rapide pour toi, la question !'),
     L('clin-oeil', 'Et de une, comme l’éclair !'),
-    L('rire', 'Bzzzt ! Dans le mille !'),
+    L('rire', 'Dans le mille, comme l’éclair !'),
   ],
   streak: [
     L('rire', 'Je suis survoltée !'),
@@ -158,7 +160,7 @@ const LINA: Voice = {
   ],
   shoot: [
     L('enthousiaste', 'Éclair envoyé !'),
-    L('rire', 'Zzzap ! Prends ça !'),
+    L('rire', 'Prends ça !'),
     L('confiant', 'Haute tension, livraison immédiate !'),
     L('joie', 'Foudroyé !'),
   ],
@@ -185,7 +187,74 @@ const LINA: Voice = {
   ],
 };
 
-const VOICES: Record<HeroId, Voice> = { alex: ALEX, lina: LINA };
+/** Pixel, le chat ninja : discret, vif, répliques sans accord de genre. */
+const PIXEL: Voice = {
+  start: [
+    L('determine', 'Silence… concentration… on y va !'),
+    L('enthousiaste', 'Griffes affûtées, cerveau aussi !'),
+    L('confiant', 'Je tombe toujours sur mes pattes.'),
+    L('clin-oeil', 'Les ninjas ne révisent pas : ils maîtrisent.'),
+  ],
+  correct: [
+    L('joie', 'Miaou-bien joué !'),
+    L('clin-oeil', 'Réponse trouvée dans l’ombre.'),
+    L('confiant', 'Un ninja ne rate jamais sa cible.'),
+    L('enthousiaste', 'Chat va bien !'),
+    L('joie', 'Mission accomplie, sans un bruit.'),
+  ],
+  streak: [
+    L('rire', 'Neuf vies, zéro faute !'),
+    L('enthousiaste', 'Je file comme l’ombre !'),
+    L('confiant', 'Impossible de m’attraper.'),
+  ],
+  wrong: [
+    L('surprise', 'Hein ? Ma pelote s’est emmêlée !'),
+    L('reflexion', 'Hmm… je réfléchis dans l’ombre.'),
+    L('triste', 'Une vie de moins sur les neuf…'),
+    L('etourdi', 'Tout tourne… comme une pelote de laine.'),
+  ],
+  retried: [L('joie', 'Retombé sur mes pattes !'), L('clin-oeil', 'Deuxième essai, deuxième vie.')],
+  lastOne: [L('determine', 'Dernier bond, on y va !'), L('determine', 'On termine en silence… et en beauté.')],
+  comeback: [
+    L('confiant', 'Tu me vois ? Non ? Normal, je suis un ninja.'),
+    L('clin-oeil', 'Ta capuche est jolie. La mienne est mieux.'),
+    L('rire', 'Un sorcier contre un chat ninja : tu vas courir !'),
+    L('determine', 'Mon shuriken a repéré ton cube.'),
+    L('confiant', 'Neuf vies contre tes trois : fais le calcul.'),
+  ],
+  shoot: [
+    L('enthousiaste', 'Shuriken lancé !'),
+    L('joie', 'Livraison silencieuse de bonne réponse !'),
+    L('clin-oeil', 'Direct dans le mille.'),
+    L('rire', 'Visé, lancé, résolu !'),
+  ],
+  hurt: [
+    L('colere', 'Hé ! On ne touche pas à ma queue !'),
+    L('etourdi', 'Ça tourne… ça tourne…'),
+    L('triste', 'Aïe, une vie de moins !'),
+    L('surprise', 'Je ne l’avais pas vu venir !'),
+  ],
+  shield: [
+    L('confiant', 'Esquivé… ou presque : le bouclier m’a sauvé.'),
+    L('clin-oeil', 'Bloqué ! Les ninjas sont toujours prêts.'),
+  ],
+  bossArrives: [L('surprise', 'Il est encore plus grand de près…'), L('determine', 'Enfin le grand méchant !')],
+  rage: [
+    L('surprise', 'Il s’énerve… j’ai le poil qui se dresse !'),
+    L('determine', 'Plus il crie, plus il se trompe !'),
+  ],
+  victory: [
+    L('rire', 'Mission accomplie !'),
+    L('enthousiaste', 'Un ninja ne gagne pas : il disparaît avec la victoire !'),
+    L('affection', 'Merci Questy, quelle belle équipe !'),
+  ],
+  defeat: [
+    L('determine', 'Je reviendrai plus discret… et plus fort !'),
+    L('reflexion', 'Je retombe sur mes pattes. Prochaine fois.'),
+  ],
+};
+
+const VOICES: Record<HeroId, Voice> = { alex: ALEX, lina: LINA, pixel: PIXEL };
 
 export const heroSays = (hero: HeroId, moment: HeroMoment): HeroLine => pick(VOICES[hero][moment]);
 

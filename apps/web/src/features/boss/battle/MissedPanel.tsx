@@ -27,7 +27,7 @@ export function MissedPanel({
     <motion.div
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="cartoon flex min-h-0 flex-1 flex-col gap-2 bg-[color-mix(in_srgb,var(--danger)_12%,var(--surface))] p-3"
+      className="cartoon phone:p-2 flex min-h-0 flex-1 flex-col gap-2 bg-[color-mix(in_srgb,var(--danger)_12%,var(--surface))] p-3"
       aria-live="polite"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
@@ -54,7 +54,7 @@ export function MissedPanel({
             Le truc à retenir
           </GameButton>
         )}
-        <GameButton icon="icons-navigation-next" onClick={onNext}>
+        <GameButton size="sm" icon="icons-navigation-next" onClick={onNext}>
           {missed.next.status === 'fighting' ? 'Continuer' : 'Voir le résultat'}
         </GameButton>
       </div>

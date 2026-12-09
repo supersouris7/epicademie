@@ -1,16 +1,23 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { gradeOfSkill, type Advice, type Question, type Response, type Skill } from '@epicademie/content';
 import { MathText } from './MathText.tsx';
 import { Figure } from './figures/Figure.tsx';
 import { Brouillon, type Stroke } from './tools/Brouillon.tsx';
 import { Calculator } from './tools/Calculator.tsx';
+import { GameButton } from '../ui/game/GameButton.tsx';
+import { PostedOperation } from './tools/PostedOperation.tsx';
+import { EMPTY_OPERATION, type OperationState } from './operation.ts';
 import { ConversionTable } from './tools/ConversionTable.tsx';
 import { EMPTY_CALC, type CalcState } from './calcState.ts';
 import { conversionNeeded, emptyConversion, unitsIn, type ConversionKind, type ConversionState } from './conversion.ts';
+import { BlankAnswer } from './blankAnswer.ts';
 import { AnswerInput } from './AnswerInput.tsx';
 import { PlayDock, type DockTab } from './PlayDock.tsx';
 import { toolTabs } from './tools.ts';
-import { ConfirmDialog } from '../ui/ConfirmDialog.tsx';
+import { useHelpConfirm } from './useHelpConfirm.tsx';
+import { usePhonePortrait } from './usePhonePortrait.ts';
+import { usesPad } from './entry.ts';
+import { MenuClose, useGameMenu, type GameMenuEntries } from '../ui/game/gameMenu.tsx';
 
 const NO_UNITS: ReadonlySet<string> = new Set();
 
@@ -34,14 +41,18 @@ interface QuestionToolsProps {
   readonly attempt?: number;
   readonly picked: { x: number; y: number } | null;
   readonly onSubmit: (r: Response) => void;
-  /** Rien de saisi : le bouton OK devient « ? » (indice ; « je ne sais pas » à l'évaluation). */
+  /** Rien de saisi : le bouton OK devient « ? », « je ne sais pas » (évaluation seulement). */
   readonly onUnknown?: () => void;
   /** Message à confirmer avant le « ? » ; absent : l'aide est donnée tout de suite. */
   readonly unknownWarning?: string;
+  /** Entraînement : « OK » sans réponse reste actif et appelle ceci (coup de pouce, pas une erreur affichée). */
+  readonly onBlank?: () => void;
+  /** Bulle de Questy (objet Indice, équipé dans le HUD), posée sur la zone de réponse. */
+  readonly bubble?: ReactNode;
 }
 
 /**
- * Zone « Répondre » (pavé, clavier ou choix) et outils d'une question : calculatrice, brouillon (agrandissable en pleine page),
+ * Zone « Répondre » (pavé, champ de texte ou choix) et outils d'une question : calculatrice, brouillon (agrandissable en pleine page),
  * tableau de conversion. À monter avec une `key` propre à la question pour repartir de zéro.
  */
 export function QuestionTools({
@@ -54,14 +65,24 @@ export function QuestionTools({
   onSubmit,
   onUnknown,
   unknownWarning,
+  onBlank,
+  bubble,
 }: QuestionToolsProps) {
   // « ? » : confirmation seulement quand il consomme ou change quelque chose.
   const help = useHelpConfirm(onUnknown, unknownWarning);
-  const [tab, setTab] = useState<DockTab>('reponse');
+  const unknown = help.ask;
+  // null : l'onglet par défaut (la réponse, sauf sur téléphone si l'énoncé a besoin de la place : voir `folded`).
+  // 'closed' : l'élève a refermé l'outil ouvert (téléphone).
+  const [tab, setTab] = useState<DockTab | 'closed' | null>(null);
+  // Téléphone, réponse au pavé : repliée seulement si l'énoncé ne tient pas en entier quand elle est dépliée.
+  const [folded, setFolded] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const menu = useGameMenu();
   const [opened, setOpened] = useState<ReadonlySet<DockTab>>(new Set());
-  const [bigDraft, setBigDraft] = useState(false);
+  const [bigDraftOpen, setBigDraft] = useState(false);
   const [strokes, setStrokes] = useState<readonly Stroke[]>([]);
   const [calc, setCalc] = useState<CalcState>(EMPTY_CALC);
+  const [operation, setOperation] = useState<OperationState>(EMPTY_OPERATION);
   const [conv, setConv] = useState<ConversionState | null>(null);
   const [fill, setFill] = useState<{ value: string; nonce: number } | null>(null);
 
@@ -69,79 +90,246 @@ export function QuestionTools({
   const [seenAttempt, setSeenAttempt] = useState(attempt);
   if (attempt !== seenAttempt) {
     setSeenAttempt(attempt);
-    setTab('reponse');
+    setTab(null);
     setFill(null);
   }
 
-  const tabs = toolTabs(question, skill);
-  const activeTab = tabs.includes(tab) ? tab : 'reponse';
+  const phone = usePhonePortrait();
+  const hasMenu = phone && menu?.hasEquipment === true;
+  const dock = useDockTabs(toolTabs(question, skill, phone), usesPad(question.answer), tab, folded, hasMenu);
+  useFoldToFit(root, dock.phone && dock.typed && tab === null, setFolded);
   const selectTab = (t: DockTab) => {
-    setTab(t);
+    // Sur téléphone, retoucher l'icône de l'outil ouvert le referme.
+    // Le menu, lui, rend la place à la réponse par défaut.
+    setTab(dock.phone && dock.active === t ? (t === 'menu' ? null : 'closed') : t);
     setOpened((o) => new Set(o).add(t));
   };
-  const kind = tableKind(question);
   const sendToAnswer =
     question.answer.kind === 'number'
       ? (value: string) => {
           setFill({ value, nonce: Date.now() });
+          // La réponse s'ouvre avec la valeur : il ne reste qu'à toucher OK.
           setTab('reponse');
         }
       : undefined;
-
+  // Sur téléphone, le brouillon est toujours en pleine page (la feuille est toute l'aide qu'il apporte).
+  const bigDraft = dock.phone ? dock.active === 'brouillon' : bigDraftOpen;
+  const closeBigDraft = () => (dock.phone ? setTab(null) : setBigDraft(false));
   return (
-    <>
+    <div ref={root} className="contents">
       <PlayDock
-        tabs={tabs}
-        active={activeTab}
-        glow={advice && tabs.includes(advice) && !opened.has(advice) ? advice : undefined}
+        tabs={dock.bar}
+        active={dock.active}
+        glow={advice && dock.bar.includes(advice) && !opened.has(advice) ? advice : undefined}
         onSelect={selectTab}
+        overlay={bubble}
+        overlayInFlow={dock.phone && dock.active === null}
       >
-        <div className={activeTab === 'reponse' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
-          <AnswerInput
-            key={`${fill?.nonce ?? 0}-${attempt}`}
-            excluded={excluded}
-            question={question}
-            disabled={false}
-            onSubmit={onSubmit}
-            picked={picked}
-            initialText={fill?.value}
-            onUnknown={help.ask}
-          />
+        <div className={answerClass(question, dock)}>
+          <BlankAnswer.Provider value={onBlank ?? null}>
+            <AnswerInput
+              key={`${fill?.nonce ?? 0}-${attempt}`}
+              excluded={excluded}
+              question={question}
+              disabled={false}
+              onSubmit={onSubmit}
+              picked={picked}
+              initialText={fill?.value}
+              onUnknown={unknown}
+              compact={dock.phone && dock.active !== null}
+            />
+          </BlankAnswer.Provider>
           {/* Sur ordinateur (souris) : rappel que le clavier marche aussi. */}
           <p className="text-muted mt-1 hidden shrink-0 text-center text-xs font-bold [@media(pointer:fine)]:block">
-            {keyboardTip(question)}
+            {keyboardTip(question, unknown !== undefined)}
           </p>
         </div>
-        {activeTab === 'calculatrice' && (
-          <Calculator state={calc} onChange={setCalc} grade={gradeOfSkill(question.skillId)} onUse={sendToAnswer} />
-        )}
-        {activeTab === 'brouillon' && !bigDraft && (
-          <Brouillon strokes={strokes} onChange={setStrokes} onToggleExpand={() => setBigDraft(true)} />
-        )}
-        {activeTab === 'conversion' && (
-          <ConversionTable
-            kind={kind}
-            state={conv ?? emptyConversion(kind)}
-            onChange={setConv}
-            // Au-delà du niveau 1, repérer les unités fait partie de l’exercice.
-            highlight={question.level === 1 ? unitsIn(question.prompt) : NO_UNITS}
-            onUse={sendToAnswer}
-          />
-        )}
+        <ActiveTool
+          question={question}
+          active={dock.active}
+          phone={dock.phone}
+          bigDraft={bigDraft}
+          menu={menu}
+          strokes={strokes}
+          onStrokes={setStrokes}
+          calc={calc}
+          onCalc={setCalc}
+          operation={operation}
+          onOperation={setOperation}
+          conv={conv}
+          onConv={setConv}
+          onUse={sendToAnswer}
+          onBigDraft={() => setBigDraft(true)}
+          onCloseMenu={() => setTab(null)}
+        />
       </PlayDock>
       {help.dialog}
       {/* Brouillon pleine page : l'énoncé reste en haut, la feuille prend tout le reste. */}
+      <FullOperation
+        open={dock.phone && dock.active === 'operation'}
+        question={question}
+        state={operation}
+        onChange={setOperation}
+        onUse={sendToAnswer}
+        onClose={() => setTab(null)}
+      />
       {bigDraft && (
-        <BigDraft
-          question={question}
-          picked={picked}
-          strokes={strokes}
-          onChange={setStrokes}
-          onClose={() => setBigDraft(false)}
-        />
+        <BigDraft question={question} picked={picked} strokes={strokes} onChange={setStrokes} onClose={closeBigDraft} />
       )}
-    </>
+    </div>
   );
+}
+
+interface ActiveToolProps {
+  readonly question: Question;
+  readonly active: DockTab | null;
+  readonly phone: boolean;
+  readonly bigDraft: boolean;
+  readonly menu: GameMenuEntries | null;
+  readonly strokes: readonly Stroke[];
+  readonly onStrokes: (s: readonly Stroke[]) => void;
+  readonly calc: CalcState;
+  readonly onCalc: (s: CalcState) => void;
+  readonly operation: OperationState;
+  readonly onOperation: (s: OperationState) => void;
+  readonly conv: ConversionState | null;
+  readonly onConv: (s: ConversionState) => void;
+  readonly onUse: ((value: string) => void) | undefined;
+  readonly onBigDraft: () => void;
+  readonly onCloseMenu: () => void;
+}
+
+/** L'outil ouvert (calculatrice, brouillon, conversion, menu) ; la réponse est dans la zone au-dessus. */
+function ActiveTool(p: ActiveToolProps) {
+  const { question, phone } = p;
+  // Le brouillon et les outils occupent la hauteur utile sur téléphone, où la zone suit son contenu.
+  const sized = (t: DockTab, child: ReactNode) =>
+    phone ? <div className={`flex min-h-0 flex-col ${PHONE_TOOL_HEIGHT[t]}`}>{child}</div> : child;
+  const kind = tableKind(question);
+  switch (p.active) {
+    case 'calculatrice':
+      return sized(
+        'calculatrice',
+        <Calculator
+          state={p.calc}
+          onChange={p.onCalc}
+          grade={gradeOfSkill(question.skillId)}
+          onUse={p.onUse}
+          className={phone ? 'h-[clamp(22rem,45dvh,28rem)]' : 'h-full'}
+        />,
+      );
+    case 'operation':
+      // Sur téléphone, l'outil est en pleine page (`FullOperation`).
+      return phone || !p.onUse
+        ? null
+        : sized(
+            'operation',
+            <PostedOperation state={p.operation} onChange={p.onOperation} onUse={p.onUse} className="h-full" />,
+          );
+    case 'brouillon':
+      // Sur téléphone, la feuille est déjà en pleine page (`BigDraft`).
+      return p.bigDraft
+        ? null
+        : sized('brouillon', <Brouillon strokes={p.strokes} onChange={p.onStrokes} onToggleExpand={p.onBigDraft} />);
+    case 'menu':
+      return p.menu && sized('menu', <MenuPanel entries={p.menu} onClose={p.onCloseMenu} />);
+    case 'conversion':
+      return sized(
+        'conversion',
+        <ConversionTable
+          kind={kind}
+          state={p.conv ?? emptyConversion(kind)}
+          onChange={p.onConv}
+          // Au-delà du niveau 1, repérer les unités fait partie de l’exercice.
+          highlight={question.level === 1 ? unitsIn(question.prompt) : NO_UNITS}
+          onUse={p.onUse}
+        />,
+      );
+    default:
+      return null;
+  }
+}
+
+/** Hauteur d'un outil ouvert sur téléphone (il se réduit si la place manque). */
+const PHONE_TOOL_HEIGHT: Record<DockTab, string> = {
+  reponse: '',
+  // Calculatrice : sa propre hauteur minimale garde toutes les touches entières (voir `Calculator`).
+  calculatrice: 'shrink-0',
+  operation: '',
+  // Jamais coupé : au plus 3 équipements, en grille de 2 colonnes.
+  menu: 'shrink-0',
+  brouillon: 'h-[clamp(300px,42dvh,520px)]',
+  conversion: 'h-[clamp(300px,46dvh,420px)]',
+};
+
+/**
+ * Barre et onglet ouvert. Ailleurs que sur téléphone, la réponse est ouverte par défaut. Sur
+ * téléphone, « Réponse » n'existe que pour une réponse au pavé : elle est dépliée d'emblée, sauf si
+ * l'énoncé n'y tient pas en entier (`folded`) ; le champ de texte, comme les choix, reste affiché.
+ * L'onglet « Équipement » (icône du sac) vient en dernier, seulement s'il y a des équipements.
+ */
+function useDockTabs(
+  tabs: readonly DockTab[],
+  typed: boolean,
+  tab: DockTab | 'closed' | null,
+  folded: boolean,
+  withMenu: boolean,
+) {
+  const phone = usePhonePortrait();
+  if (!phone) {
+    const open = tab && tab !== 'closed' && tabs.includes(tab) ? tab : 'reponse';
+    return { phone, typed, active: open, bar: tabs.length > 1 ? tabs : [] };
+  }
+  const bar = [...(typed ? tabs : tabs.filter((t) => t !== 'reponse')), ...(withMenu ? (['menu'] as const) : [])];
+  const chosen = tab === 'closed' ? null : tab;
+  const fallback = typed && !folded ? 'reponse' : null;
+  const active = chosen && bar.includes(chosen) ? chosen : tab === 'closed' ? null : fallback;
+  return { phone, typed, active, bar };
+}
+
+/**
+ * Téléphone : la réponse au pavé s'ouvre d'elle-même, puis se replie si l'énoncé (ou sa figure) déborde
+ * de sa zone — il a besoin de la place. Mesuré juste après l'affichage, puis une fois les images
+ * chargées ; plus jamais ensuite (l'élève garde la main).
+ */
+function useFoldToFit(root: React.RefObject<HTMLElement | null>, enabled: boolean, setFolded: (f: boolean) => void) {
+  useLayoutEffect(() => {
+    if (!enabled) return;
+    const check = () => {
+      const panel = root.current?.closest('main')?.querySelector('[data-statement]');
+      if (!panel) return;
+      // Seules les parties qui défilent comptent (le texte de l'énoncé dépasse un peu de sa ligne sans rien cacher).
+      const scrolls = [panel, ...Array.from(panel.children)].filter((el) => getComputedStyle(el).overflowY === 'auto');
+      const overflows = scrolls.some((el) => el.scrollHeight > el.clientHeight + 1);
+      if (overflows) setFolded(true);
+    };
+    check();
+    const later = setTimeout(check, 400);
+    return () => clearTimeout(later);
+  }, [enabled, root, setFolded]);
+}
+
+/** Menu du téléphone : les équipements seuls, chacun avec son icône et son nom. */
+function MenuPanel({ entries, onClose }: { readonly entries: GameMenuEntries; readonly onClose: () => void }) {
+  return (
+    // Un équipement utilisé : le menu se referme.
+    <MenuClose.Provider value={onClose}>
+      <div className="p-0.5">{entries.equipment}</div>
+    </MenuClose.Provider>
+  );
+}
+
+/** Place de la réponse : un pavé est caché quand un outil le remplace ; choix et champ de texte restent visibles. */
+function answerClass({ answer }: Question, dock: ReturnType<typeof useDockTabs>): string {
+  if (!dock.phone) return dock.active === 'reponse' ? 'flex min-h-0 flex-1 flex-col' : 'hidden';
+  if (dock.typed) {
+    // Pavé replié ou autre outil ouvert : il reste monté (la saisie est gardée) mais invisible.
+    if (dock.active !== 'reponse') return 'hidden';
+    const height = answer.kind === 'fraction' ? 'h-[clamp(376px,48dvh,440px)]' : 'h-[clamp(300px,44dvh,400px)]';
+    return `flex min-h-0 flex-col ${height}`;
+  }
+  // Un outil ouvert : les choix gardent leur place, les réponses longues défilent.
+  return dock.active === null ? 'flex min-h-0 flex-col' : 'mb-1.5 flex max-h-[24dvh] shrink-0 flex-col overflow-y-auto';
 }
 
 /** Tableau de conversion à proposer : celui de l'unité demandée, sinon celui des unités de l'énoncé. */
@@ -182,8 +370,51 @@ function BigDraft({
   );
 }
 
+/** Opération posée en pleine page (téléphone) : l'énoncé reste en haut, l'outil prend le reste sans défiler. */
+/** Par-dessus le HUD (z-45, dont la bande se touche pour ouvrir le menu) : tout l'écran est à l'outil, la croix le ferme. */
+function FullOperation({
+  open,
+  question,
+  state,
+  onChange,
+  onUse,
+  onClose,
+}: {
+  readonly open: boolean;
+  readonly question: Question;
+  readonly state: OperationState;
+  readonly onChange: (s: OperationState) => void;
+  readonly onUse: ((value: string) => void) | undefined;
+  readonly onClose: () => void;
+}) {
+  if (!open || !onUse) return null;
+  return (
+    <div
+      className="bg-bg fixed inset-0 z-[46] flex flex-col gap-1.5 p-3"
+      role="dialog"
+      aria-label="Opération posée en pleine page"
+    >
+      <div className="flex shrink-0 items-start gap-2">
+        <h2 className="max-h-[15dvh] min-w-0 flex-1 overflow-y-auto text-base leading-snug font-bold">
+          <MathText text={question.prompt} terms />
+        </h2>
+        <GameButton
+          size="sm"
+          variant="accent"
+          className="w-11 px-0 text-2xl!"
+          onClick={onClose}
+          aria-label="Fermer l’opération"
+        >
+          ✕
+        </GameButton>
+      </div>
+      <PostedOperation state={state} onChange={onChange} onUse={onUse} className="min-h-0 flex-1" />
+    </div>
+  );
+}
+
 /** Rappel du clavier physique, selon le type de réponse. */
-function keyboardTip(question: Question): string {
+function keyboardTip(question: Question, canAsk: boolean): string {
   switch (question.answer.kind) {
     case 'choice':
       return 'Au clavier : 1, 2, 3… (ou A, B, C…) pour choisir.';
@@ -194,45 +425,6 @@ function keyboardTip(question: Question): string {
     case 'zone':
       return 'Au clavier : flèches pour passer d’une zone à l’autre, Entrée pour choisir, Entrée encore pour valider.';
     default:
-      return 'Au clavier : tape ta réponse puis Entrée (« ? » pour un indice).';
+      return `Au clavier : tape ta réponse puis Entrée${canAsk ? ' (« ? » : je ne sais pas)' : ''}.`;
   }
-}
-
-/** « ? » avec confirmation : `ask` ouvre la fenêtre, `dialog` est à afficher. */
-function useHelpConfirm(onUnknown: (() => void) | undefined, message: string | undefined) {
-  const [asking, setAsking] = useState(false);
-  return {
-    ask: onUnknown && message !== undefined ? () => setAsking(true) : onUnknown,
-    dialog:
-      asking && onUnknown && message !== undefined ? (
-        <UnknownConfirm
-          message={message}
-          onConfirm={() => {
-            setAsking(false);
-            onUnknown();
-          }}
-          onCancel={() => setAsking(false)}
-        />
-      ) : null,
-  };
-}
-
-/** Confirmation du « ? » : ce qu'il va faire (objet Indice, attaque moins forte…). */
-function UnknownConfirm(p: {
-  readonly message: string;
-  readonly onConfirm: () => void;
-  readonly onCancel: () => void;
-}) {
-  return (
-    <ConfirmDialog
-      title="Besoin d’aide ?"
-      message={p.message}
-      confirm="Oui, aide-moi"
-      cancel="Je cherche encore"
-      mood="ok"
-      positive
-      onConfirm={p.onConfirm}
-      onCancel={p.onCancel}
-    />
-  );
 }

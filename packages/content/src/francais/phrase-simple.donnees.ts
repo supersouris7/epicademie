@@ -3,6 +3,7 @@
  * l'exercice (aucun prénom). Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa
  * citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 import { lowerFirst } from './outils.ts';
 
@@ -60,6 +61,9 @@ export const FAITS_PHRASE_SIMPLE: readonly Fait[] = [
     'La fonction complément circonstanciel peut être assurée par des groupes nominaux prépositionnels (GNP), par des groupes nominaux (GN), par des adverbes ou par des propositions subordonnées.',
   ),
   gram('circ-cause', 'à cause des conditions météorologiques'),
+  gram('circ-deplace', 'il peut par ailleurs être déplacé dans la phrase'),
+  gram('objet-fixe', 'ne peut pas être déplacé en tête de phrase'),
+  gram('sujet-encadre', 'C’est ton avocate qui pourra te conseiller'),
 ];
 
 export const faitPhraseSimple = (id: string): Fait => {
@@ -72,6 +76,56 @@ export const faitPhraseSimple = (id: string): Fait => {
 export const sourcesPhraseSimple = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitPhraseSimple(id).source)]),
 ];
+
+/** « Sens » des notions : une phrase pour l’enfant, appuyée sur la citation exacte. */
+export const SENS_PHRASE_SIMPLE = {
+  constituants: {
+    type: 'usage',
+    text: 'Savoir manipuler les phrases te sert quand tu écris, améliores et révises un texte.',
+    source: PROGRAMME,
+    citation:
+      'mobiliser les manipulations syntaxiques dans les activités langagières et plus particulièrement lors de la production/amélioration/révision des écrits',
+  },
+  sujetInverse: {
+    type: 'savais-tu',
+    text: 'C’est le groupe sujet qui règle l’accord du verbe.',
+    source: GRAMMAIRE,
+    citation: 'Le groupe sujet (GS) règle l’accord du verbe',
+  },
+  codCoi: {
+    type: 'usage',
+    text: 'Étudier la langue t’aide aussi à comprendre les textes que tu lis.',
+    source: PROGRAMME,
+    citation:
+      'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes. Elle est aussi convoquée à l’occasion des lectures, notamment pour favoriser la compréhension des textes.',
+  },
+  attribut: {
+    type: 'usage',
+    text: 'Quand tu repères l’attribut du sujet, tu apprends aussi à l’accorder avec le sujet.',
+    source: PROGRAMME,
+    citation:
+      'Conjointement à la notion de la fonction d’attribut du sujet, identifier et appliquer la chaîne d’accords sujet/verbe, sujet/attribut du sujet',
+  },
+  circonstanciels: {
+    type: 'savais-tu',
+    text: 'Un complément circonstanciel peut être un groupe de mots, mais aussi un adverbe.',
+    source: GRAMMAIRE,
+    citation:
+      'La fonction complément circonstanciel peut être assurée par des groupes nominaux prépositionnels (GNP), par des groupes nominaux (GN), par des adverbes ou par des propositions subordonnées.',
+  },
+} as const satisfies Readonly<Record<string, Sens>>;
+
+/** Exemples montrés dans les mémos : aucun ne figure dans les banques de questions. */
+export const EXEMPLES_MEMO = [
+  'Le coq',
+  'Au loin sonne une cloche',
+  'Où va ce bus',
+  'Je vois les enfants',
+  'Je parle à quelqu’un',
+  'Le phare reste allumé',
+  'Je vois le phare',
+  'à cause du gel',
+] as const;
 
 export const maj = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -353,10 +407,10 @@ const tri = (action: string, temps: string, lieu: string, cause: string): Triple
 
 export const TRIPLES: readonly Triple[] = [
   tri('le match s’arrête', 'à midi', 'sur le stade', 'à cause de l’orage'),
-  tri('les enfants jouent', 'cet après-midi', 'dans le salon', 'à cause de la pluie'),
+  tri('les enfants regardent un film', 'cet après-midi', 'dans le salon', 'à cause de la pluie'),
   tri('les ouvriers réparent un toit', 'ce matin', 'dans le village', 'à cause de la tempête'),
   tri('les voitures roulent lentement', 'depuis une heure', 'sur le pont', 'à cause du brouillard'),
-  tri('les élèves mangent', 'ce jeudi', 'sous le préau', 'à cause des travaux'),
+  tri('les élèves mangent un sandwich', 'ce jeudi', 'sous le préau', 'à cause des travaux'),
   tri('le jardinier arrose les salades', 'chaque soir', 'dans le potager', 'à cause de la chaleur'),
   tri('les oiseaux se taisent', 'en fin de journée', 'dans la forêt', 'à cause du bruit'),
   tri('les promeneurs marchent vite', 'avant la nuit', 'sur le sentier', 'à cause du froid'),

@@ -75,6 +75,9 @@ export const SOURCES: readonly Source[] = [
   { ...tlfi('serie', 'série', 's%C3%A9rie'), consultedOn: '2026-11-26' },
   { ...tlfi('interrupteur', 'interrupteur', 'interrupteur'), consultedOn: '2026-11-26' },
   { ...tlfi('court-circuit', 'court-circuit', 'court-circuit'), consultedOn: '2026-11-26' },
+  { ...tlfi('graphite', 'graphite', 'graphite'), consultedOn: '2026-12-07' },
+  { ...tlfi('carbone', 'carbone', 'carbone'), consultedOn: '2026-12-07' },
+  { ...tlfi('uranium', 'uranium', 'uranium'), consultedOn: '2026-12-07' },
   // Lot pc-5e-04 : signaux et unités (grandeur : source déjà au registre).
   ...(
     [
@@ -206,6 +209,17 @@ export const SOURCES: readonly Source[] = [
       ['sous-tension', 'sous-tension', 'sous-tension'],
     ] as const
   ).map(([id, mot, chemin]) => ({ ...tlfi(id, mot, chemin), consultedOn: '2026-11-26' })),
+  // Lot pc-4e-04 : signaux (propagation, son, ultrason, infrason, sonar : sources déjà au registre).
+  ...(
+    [
+      ['lumiere', 'lumière'],
+      ['frequence', 'fréquence'],
+      ['hertz', 'hertz'],
+      ['diapason', 'diapason'],
+      ['decibel', 'décibel'],
+      ['echographie', 'échographie'],
+    ] as const
+  ).map(([id, mot]) => ({ ...academie(id, mot), consultedOn: '2026-11-29' })),
   {
     id: 'college-pc-2008',
     title:
@@ -223,4 +237,68 @@ export const SOURCES: readonly Source[] = [
     textDate: '2019-07',
     consultedOn: '2026-11-26',
   },
+  // Lot pc-3e-01 : constitution de la matière (atome, hydrogène, carbone, oxygène, azote, cuivre, noyau, programme
+  // du cycle 4 et programme de seconde : sources déjà au registre).
+  ...(
+    [
+      ['ion', 'ion'],
+      ['cation', 'cation'],
+      ['anion', 'anion'],
+      ['proton', 'proton'],
+      ['neutron', 'neutron'],
+      ['electron', 'électron'],
+      ['nucleon', 'nucléon'],
+      ['hydroxyde', 'hydroxyde'],
+      ['helium', 'hélium'],
+      ['lithium', 'lithium'],
+      ['fluor', 'fluor'],
+      ['neon', 'néon'],
+      ['sodium', 'sodium'],
+      ['magnesium', 'magnésium'],
+      ['aluminium', 'aluminium'],
+      ['silicium', 'silicium'],
+      ['phosphore', 'phosphore'],
+      ['chlore', 'chlore'],
+      ['argon', 'argon'],
+      ['potassium', 'potassium'],
+      ['calcium', 'calcium'],
+      ['fer', 'fer'],
+    ] as const
+  ).map(([id, mot]) => ({ ...academie(id, mot), consultedOn: '2026-11-30' })),
+  ...(
+    [
+      ['neutre', 'neutre', 'neutre'],
+      ['ph', 'pH', 'pH'],
+      ['basique', 'basique', 'basique'],
+      ['acidite', 'acidité', 'acidit%C3%A9'],
+      ['helium', 'hélium', 'h%C3%A9lium'],
+    ] as const
+  ).map(([id, mot, chemin]) => ({ ...tlfi(id, mot, chemin), consultedOn: '2026-11-30' })),
+  {
+    id: 'ensci-1re-2019',
+    title: 'Programme d’enseignement scientifique de première générale (BO spécial n° 1 du 22 janvier 2019)',
+    publisher: 'Ministère de l’Éducation nationale',
+    url: 'https://cache.media.education.gouv.fr/file/SP1-MEN-22-1-2019/13/4/spe573_annexe_1063134.pdf',
+    textDate: '2019-01-22',
+    consultedOn: '2026-11-30',
+  },
+  // Lot pc-3e-02 : gravitation et poids (planète : déjà au registre).
+  ...(
+    [
+      ['masse', 'masse'],
+      ['attraction', 'attraction'],
+    ] as const
+  ).map(([id, mot]) => ({ ...academie(id, mot), consultedOn: '2026-12-06' })),
+  {
+    ...academie('orbite', 'orbite'),
+    consultedOn: '2026-12-06',
+  },
+  // Lot pc-3e-03 : énergie (3e).
+  ...(
+    [
+      ['energie', 'énergie'],
+      ['puissance', 'puissance'],
+      ['joule', 'joule'],
+    ] as const
+  ).map(([id, mot]) => ({ ...academie(id, mot), consultedOn: '2026-12-06' })),
 ];

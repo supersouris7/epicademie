@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AvatarConfigSchema, HEROES } from './profile.ts';
+import { AvatarConfigSchema, ClassTierSchema, HEROES } from './profile.ts';
 
 /**
  * Amis d'autres familles (décision du 21/11/2026). Chaque joueur a un code ami, à se donner en
@@ -32,6 +32,8 @@ export const FriendSchema = z.object({
   hero: z.enum(HEROES),
   avatar: AvatarConfigSchema,
   status: z.enum(FRIEND_STATUSES),
+  /** Palier de son meilleur titre de classe (contour de l'avatar), une fois l'amitié active. */
+  classTier: ClassTierSchema.optional(),
   /** Le parent de ce joueur a déjà validé (utile tant que le statut est `parents`). */
   myParentOk: z.boolean(),
 });

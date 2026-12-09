@@ -125,11 +125,38 @@ describe('association', () => {
   });
 });
 
+describe('association : traits', () => {
+  const lines = () => Array.from(document.querySelectorAll<SVGGElement>('[data-line]'));
+
+  it('au toucher : un trait par paire faite, de la couleur de la paire, retiré avec elle', async () => {
+    show(association);
+    const user = userEvent.setup();
+    expect(lines()).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: 'C. Paris' }));
+    await user.click(screen.getByRole('button', { name: 'A. Rome' }));
+    expect(lines().map((g) => [g.dataset.from, g.dataset.to, g.dataset.line])).toEqual([
+      ['0', '2', 'pending'],
+      ['1', '0', 'pending'],
+    ]);
+    const colors = lines().map((g) => g.querySelectorAll('path')[1]?.getAttribute('stroke'));
+    expect(new Set(colors).size).toBe(2);
+    expect(screen.getByTestId('match-lines')).toHaveAttribute('aria-hidden', 'true');
+    await user.click(screen.getByRole('button', { name: 'Retirer la dernière' }));
+    expect(lines()).toHaveLength(1);
+  });
+
+  it('au clavier : chiffre puis lettre dessine le trait, comme au toucher', () => {
+    show(association);
+    for (const k of ['1', 'c']) fireEvent.keyDown(window, { key: k });
+    expect(lines().map((g) => [g.dataset.from, g.dataset.to])).toEqual([['0', '2']]);
+  });
+});
+
 describe('texte à trous', () => {
-  it('au toucher : saisie au clavier virtuel puis liste, OK passe au trou suivant', async () => {
+  it('au toucher : champ du clavier de l’appareil puis liste, OK passe au trou suivant', async () => {
     const { onSubmit } = show(trous);
     const user = userEvent.setup();
-    for (const letter of 'mangeons') await user.click(screen.getByRole('button', { name: new RegExp(`^${letter}$`) }));
+    await user.type(screen.getByRole('textbox', { name: 'Réponse du trou 1' }), 'mangeons');
     await user.click(screen.getByRole('button', { name: 'OK' })); // passe au trou 2
     await user.click(screen.getByRole('button', { name: /^restaurants$/ }));
     await user.click(screen.getByRole('button', { name: /^restaurant$/ }));
@@ -137,13 +164,45 @@ describe('texte à trous', () => {
     expect(onSubmit).toHaveBeenCalledWith({ kind: 'cloze', answers: ['mangeons', 'restaurant'] });
   });
 
-  it('au clavier physique : lettres, Entrée, chiffre de la proposition, Entrée', () => {
+  it('au clavier physique : lettres, Entrée, chiffre de la proposition, Entrée', async () => {
     const { onSubmit } = show(trous);
-    for (const k of 'mangeons') fireEvent.keyDown(window, { key: k });
-    fireEvent.keyDown(window, { key: 'Enter' });
+    await userEvent.setup().type(screen.getByRole('textbox', { name: 'Réponse du trou 1' }), 'mangeons{Enter}');
     fireEvent.keyDown(window, { key: '1' });
     fireEvent.keyDown(window, { key: 'Enter' });
     expect(onSubmit).toHaveBeenCalledWith({ kind: 'cloze', answers: ['mangeons', 'restaurant'] });
+  });
+
+  it('d’un trou écrit à l’autre, le champ garde le focus (clavier de l’appareil ouvert)', async () => {
+    const { onSubmit } = show({
+      ...base,
+      answer: {
+        kind: 'cloze',
+        parts: ['', ' et ', '.'],
+        blanks: [
+          { mode: 'text', accepted: ['pain'] },
+          { mode: 'text', accepted: ['eau'] },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    await user.type(screen.getByRole('textbox'), 'pain{Enter}');
+    expect(screen.getByRole('textbox', { name: 'Réponse du trou 2' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Trou 1 : pain' }));
+    expect(screen.getByRole('textbox', { name: 'Réponse du trou 1' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Trou 2 (vide)' }));
+    await user.keyboard('eau{Enter}');
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'cloze', answers: ['pain', 'eau'] });
+  });
+
+  it('trou en chiffres : le pavé de l’application, sans champ de texte', async () => {
+    const { onSubmit } = show({
+      ...base,
+      answer: { kind: 'cloze', parts: ['Départ à ', '.'], blanks: [{ mode: 'text', accepted: ['4:30', '4.30'] }] },
+    });
+    expect(screen.queryByRole('textbox')).toBeNull();
+    const user = userEvent.setup();
+    for (const name of ['4', ':', '3', '0', 'OK']) await user.click(screen.getByRole('button', { name }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'cloze', answers: ['4:30'] });
   });
 });
 

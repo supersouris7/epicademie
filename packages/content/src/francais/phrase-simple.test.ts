@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { generate } from '../catalog.ts';
+import { chapterOfAnySkill, generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -11,6 +13,7 @@ import {
   CIRCONSTANCES,
   CIRCONSTANCIELS,
   DEUX_OBJETS,
+  EXEMPLES_MEMO,
   FAITS_PHRASE_SIMPLE,
   INCISES,
   INVERSES_LIEU,
@@ -45,7 +48,7 @@ const choisi = (q: Question) => {
 };
 const ecrit = (q: Question) => {
   if (q.answer.kind !== 'text') throw new Error('forme inattendue');
-  return q.answer.accepted;
+  return q.answer.accepted[0] ?? '';
 };
 const trouve = <T>(items: readonly T[], test: (x: T) => boolean): T => {
   const x = items.find(test);
@@ -104,9 +107,9 @@ describe('réponses de l’analyse de la phrase', () => {
 
   it('trois groupes : le groupe écrit est celui de la phrase affichée', () => {
     for (const q of tirages('fcm2-constituants-phrase', 3))
-      expect(ecrit(q)).toEqual([gv(trouve(PHRASES, (p) => q.prompt.includes(auDebut(p))))]);
+      expect(ecrit(q)).toBe(gv(trouve(PHRASES, (p) => q.prompt.includes(auDebut(p)))));
     for (const q of tirages('fcm2-constituants-phrase', 4))
-      expect(ecrit(q)).toEqual([trouve(SUJETS_VARIES, (p) => q.prompt.includes(auDebut(p))).gs]);
+      expect(ecrit(q)).toBe(trouve(SUJETS_VARIES, (p) => q.prompt.includes(auDebut(p))).gs);
     for (const q of tirages('fcm2-constituants-phrase', 5))
       lignes(q).forEach((ligne, i) => {
         const p = trouve(banque, (x) => ligne === auDebut(x) || ligne === aLaFin(x));
@@ -128,7 +131,7 @@ describe('réponses de l’analyse de la phrase', () => {
     }
     for (const level of [3, 4] as const)
       for (const q of tirages('fcm2-sujet-inverse', level))
-        expect(ecrit(q)).toEqual([trouve(inversees, (i) => q.prompt.endsWith(i.phrase)).sujet]);
+        expect(ecrit(q)).toBe(trouve(inversees, (i) => q.prompt.endsWith(i.phrase)).sujet);
     for (const q of tirages('fcm2-sujet-inverse', 5)) {
       const attendu = lignes(q).map((l) => trouve([...inversees, ...ORDRE_HABITUEL], (i) => i.phrase === l).sujet);
       expect(trous(q)).toEqual(attendu);
@@ -160,7 +163,7 @@ describe('réponses de l’analyse de la phrase', () => {
       expect(choisi(q)).toBe(attribut ? 'un attribut du sujet' : 'un complément d’objet');
     }
     for (const q of tirages('fcm2-attribut-ou-objet', 3))
-      expect(ecrit(q)).toEqual([trouve(ATTRIBUTS, (a) => q.prompt.includes(` ${a.verbe} ${a.adj}.`)).adj]);
+      expect(ecrit(q)).toBe(trouve(ATTRIBUTS, (a) => q.prompt.includes(` ${a.verbe} ${a.adj}.`)).adj);
     for (const q of tirages('fcm2-attribut-ou-objet', 4))
       lignes(q).forEach((ligne, i) => {
         const attribut =
@@ -196,7 +199,7 @@ describe('réponses de l’analyse de la phrase', () => {
     for (const q of tirages('fcm2-circonstanciels-temps-lieu-cause', 3)) {
       const type = trouve(CIRCONSTANCES, (c) => q.prompt.includes(`circonstanciel de ${c} `));
       const t = trouve(TRIPLES, (x) => CIRCONSTANCES.every((c) => q.prompt.toLowerCase().includes(x[c])));
-      expect(ecrit(q)).toEqual([t[type]]);
+      expect(ecrit(q)).toBe(t[type]);
     }
     for (const q of tirages('fcm2-circonstanciels-temps-lieu-cause', 4)) {
       const c = trouve(CIRCONSTANCIELS, (x) => q.prompt.includes(x.phrase));
@@ -210,5 +213,66 @@ describe('réponses de l’analyse de la phrase', () => {
         expect(trous(q)[i]).toBe(t[type]);
         expect(ligne.toLowerCase()).toContain(t[type]);
       });
+  });
+});
+
+describe('repasse de la phrase simple : explications, sens et questions', () => {
+  it('le détecteur ne signale plus rien, et chaque notion en version 2 a un sens sourcé', () => {
+    for (const s of skills) {
+      const chapter = chapterOfAnySkill(s.id);
+      if (!chapter) throw new Error(`chapitre inconnu : ${s.id}`);
+      const { counts, words } = analyzeSkill(s, chapter);
+      expect({ id: s.id, counts, words }).toEqual({ id: s.id, counts: {}, words: [] });
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('3 ou 4 bulles ; la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          const fin = q.steps.at(-1) ?? '';
+          expect(fin, q.prompt).toContain('**');
+          const a = q.answer;
+          const reponses =
+            a.kind === 'text' ? [ecrit(q)] : a.kind === 'choice' ? [choisi(q)] : a.kind === 'match' ? a.left : trous(q);
+          for (const r of reponses) expect(fin.toLowerCase(), q.prompt).toContain(r.toLowerCase());
+        }
+  });
+
+  it('les exemples des mémos ne figurent dans aucune question', () => {
+    const memos = skills.flatMap((s) => s.lesson.memo).join(' ');
+    for (const exemple of EXEMPLES_MEMO) expect(memos).toContain(exemple);
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          const vu = JSON.stringify([q.prompt, q.figure, q.answer]).toLowerCase();
+          for (const exemple of EXEMPLES_MEMO) expect(vu).not.toContain(exemple.toLowerCase());
+        }
+  });
+
+  it('saisie : accents, trait d’union et point final ne bloquent pas ; « t-elle » est expliqué', () => {
+    const juste = (id: string, level: Level, attendu: string, texte: string) => {
+      const q = trouve(tirages(id, level), (x) => ecrit(x) === attendu);
+      expect(check(q, { kind: 'text', text: texte }).correct, texte).toBe(true);
+    };
+    juste('fcm2-cod-coi', 3, 'à sa sœur', 'a sa soeur.');
+    juste('fcm2-attribut-ou-objet', 3, 'brûlante', 'Brulante');
+    juste('fcm2-sujet-inverse', 4, 'tu', '-tu');
+    const q = trouve(tirages('fcm2-sujet-inverse', 4), (x) => x.prompt.includes('Chante-t-elle'));
+    const faux = check(q, { kind: 'text', text: 't-elle' });
+    expect(faux.correct).toBe(false);
+    expect(JSON.stringify(faux)).toContain('seulement le pronom');
+  });
+
+  it('le sujet encadré prend « Ce sont » au pluriel', () => {
+    const bulles = tirages('fcm2-constituants-phrase', 4).flatMap((q) => q.steps);
+    expect(bulles).toContain('Essaie : « Ce sont le chat et le lapin qui dorment ».');
+    expect(bulles).toContain('Essaie : « C’est la fille de nos voisins qui joue de la flûte ».');
+    expect(bulles).toContain('Essaie : « C’est nous qui observons les étoiles ».');
   });
 });

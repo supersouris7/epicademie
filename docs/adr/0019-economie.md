@@ -2,6 +2,7 @@
 
 - Statut : Acceptée
 - Date : 2026-11-20
+- Note : le « rubis » de cet ADR s'appelle désormais « diamant » (#192).
 
 ## Décision
 
@@ -28,6 +29,12 @@
   Contrôles : pas d'inflation (10 à 60 pièces par série), un objet vaut moins de 5 séries, un rubis
   acheté demande plus de 30 séries, pas de blocage pour un élève en difficulté, jouer plus rapporte
   plus mais pas plus par série (rapport < 2), aucun héros à vendre.
+
+- **Duels** (30/11/2026, `ECONOMY.duel`) : chaque participant (au moins une réponse, sans abandon)
+  reçoit la même XP fixe, gagnant ou non, et un coffre commun au premier duel du jour (table
+  `duel_daily_rewards`). Au-delà de 5 duels récompensés par jour et par profil
+  (`ECONOMY.duel.rewardedPerDay`), le duel reste jouable, sans XP. Le serveur seul calcule et
+  crédite. Aucun classement.
 
 ## Conséquences
 

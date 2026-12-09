@@ -4,6 +4,7 @@ import { glossaryEntry } from '@epicademie/content';
 import { ConfirmDialog } from '../ui/ConfirmDialog.tsx';
 import { clearTermReminders, remindTerm } from './termReminders.ts';
 import { TermContext } from './termContext.ts';
+import { TERM_LINK } from './termStyle.ts';
 
 /**
  * Mot du glossaire en combat de boss ou en défi : le lien reste, mais la définition se lit à
@@ -21,7 +22,7 @@ export function TermLocked({ id, children }: { readonly id: string; readonly chi
           e.stopPropagation();
           setOpen(true);
         }}
-        className="decoration-accent cursor-help underline decoration-dotted decoration-2 underline-offset-4"
+        className={TERM_LINK}
         aria-label={`${typeof children === 'string' ? children : entry.word} : que veut dire ce mot ?`}
       >
         {children}

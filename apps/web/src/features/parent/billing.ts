@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { isFreeChapter } from '@epicademie/content';
 import { api } from '@epicademie/shared';
@@ -20,7 +21,7 @@ export const useBilling = () =>
  */
 export function useChapterAccess(): (chapterId: string) => boolean {
   const { data } = useBilling();
-  return (chapterId) => data === undefined || data.premium || isFreeChapter(chapterId);
+  return useCallback((chapterId) => data === undefined || data.premium || isFreeChapter(chapterId), [data]);
 }
 
 /** « 24,99 € » */

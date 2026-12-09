@@ -122,6 +122,154 @@ describe('migrations', () => {
     }
   });
 
+  it('titres portés : depuis une base en 0043, profils intacts ; une ligne par profil ; retour arrière', async () => {
+    const dir = migrationsUpTo(44); // jusqu'à 0043
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      const upTo0044 = migrationsUpTo(45);
+      await runMigrations(database, upTo0044);
+      expect((await schemaStatus(database, upTo0044)).upToDate).toBe(true);
+      rmSync(upTo0044, { recursive: true, force: true });
+      const insert = sql`insert into title_choices (profile_id, belt_target, belt_tier)
+        values ('ffffffff-1111-4111-8111-ffffffffffff', '5e', 'or')`;
+      await db.execute(insert);
+      await expect(db.execute(insert)).rejects.toThrow();
+      // Une cible sans palier est refusée.
+      await expect(db.execute(sql`update title_choices set insignia_target = 'maths:5e'`)).rejects.toThrow();
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0044_titres_portes.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select 1 from title_choices`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('retrait des titres portés : depuis une base en 0044, titres gagnés intacts ; retour arrière', async () => {
+    const dir = migrationsUpTo(45); // jusqu'à 0044
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-2222-4222-8222-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      await db.execute(sql`insert into class_rewards (profile_id, grade, tier, chest)
+        values ('ffffffff-2222-4222-8222-ffffffffffff', '5e', 'or', '{}')`);
+      await db.execute(sql`insert into title_choices (profile_id, belt_target, belt_tier)
+        values ('ffffffff-2222-4222-8222-ffffffffffff', '5e', 'or')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      await expect(db.execute(sql`select 1 from title_choices`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select tier from class_rewards`))).toEqual([{ tier: 'or' }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0045_retrait_titres_portes.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join('\n');
+      await db.execute(sql.raw(rollback));
+      expect(rows(await db.execute(sql`select * from title_choices`))).toEqual([]);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('récompenses à récupérer : paliers existants récupérés, nouveaux à récupérer ; retour arrière', async () => {
+    const dir = migrationsUpTo(46); // jusqu'à 0045
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-3333-4333-8333-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      await db.execute(sql`insert into mastery_rewards (profile_id, kind, target, tier, chest)
+        values ('ffffffff-3333-4333-8333-ffffffffffff', 'chapitre', 'm5-calcul', 'or', '{}')`);
+      await db.execute(sql`insert into class_rewards (profile_id, grade, tier, chest)
+        values ('ffffffff-3333-4333-8333-ffffffffffff', '5e', 'or', '{}')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      for (const table of ['mastery_rewards', 'class_rewards']) {
+        const [row] = rows(
+          await db.execute(
+            sql.raw(`select (collected_at = obtained_at) as c, (title_at = obtained_at) as t from ${table}`),
+          ),
+        );
+        expect(row).toEqual({ c: true, t: true });
+      }
+      await db.execute(sql`insert into mastery_rewards (profile_id, kind, target, tier, chest)
+        values ('ffffffff-3333-4333-8333-ffffffffffff', 'chapitre', 'm5-calcul', 'bronze', '{}')`);
+      expect(rows(await db.execute(sql`select collected_at from mastery_rewards where tier = 'bronze'`))).toEqual([
+        { collected_at: null },
+      ]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0046_recompenses_a_recuperer.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select collected_at from mastery_rewards`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select tier from class_rewards`))).toEqual([{ tier: 'or' }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('monnaie rare renommée en diamant : solde conservé, retour arrière', async () => {
+    const dir = migrationsUpTo(47); // jusqu'à 0046
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins, rubies) values
+        ('ffffffff-4444-4444-8444-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40, 7)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins, diamonds from profiles`))).toEqual([{ coins: 40, diamonds: 7 }]);
+      await expect(db.execute(sql`update profiles set diamonds = -1`)).rejects.toThrow();
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0047_renomme_rubis_diamant.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      expect(rows(await db.execute(sql`select rubies from profiles`))).toEqual([{ rubies: 7 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('coffre de la série à ouvrir : coffres déjà accordés marqués ouverts, retour arrière', async () => {
+    const dir = migrationsUpTo(48); // jusqu'à 0047
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('ffffffff-5555-4555-8555-ffffffffffff', 'Léa', '{"style":"portrait","seed":"03"}', 'alex')`);
+      await db.execute(sql`insert into streak_chests (profile_id, cycle, days)
+        values ('ffffffff-5555-4555-8555-ffffffffffff', '2026-11-30', 4)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select (opened_at = granted_at) as o from streak_chests`))).toEqual([
+        { o: true },
+      ]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0048_coffre_serie_a_ouvrir.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select opened_at from streak_chests`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select days from streak_chests`))).toEqual([{ days: 4 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('élève autonome : depuis une base en 0015, comptes existants intacts (famille non autonome)', async () => {
     const dir = migrationsUpTo(16); // jusqu'à 0015
     try {
@@ -210,6 +358,60 @@ describe('migrations', () => {
     }
   });
 
+  it('records des défis : depuis une base en 0032, progression intacte ; retour arrière', async () => {
+    const dir = migrationsUpTo(33); // jusqu'à 0032
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('cccccccc-1111-4111-8111-cccccccccccc', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      await db.execute(sql`insert into defi_records (profile_id, mode, subject, grade, points)
+        values ('cccccccc-1111-4111-8111-cccccccccccc', 'chrono', 'maths', '5e', 120)`);
+      const file = readFileSync(path.join(MIGRATIONS_DIR, '0033_records_des_defis.sql'), 'utf8');
+      const rollback = file
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select 1 from defi_records`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('choix du héros : profils existants considérés comme ayant choisi, pas les nouveaux ; retour arrière', async () => {
+    const dir = migrationsUpTo(38); // jusqu'à 0037
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('dddddddd-1111-4111-8111-dddddddddddd', 'Ana', '{"style":"portrait","seed":"03"}', 'alex')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('eeeeeeee-1111-4111-8111-eeeeeeeeeeee', 'Zoé', '{"style":"portrait","seed":"04"}', 'lina')`);
+      const chosen = sql`select name, hero_chosen from profiles order by name`;
+      expect(rows(await db.execute(chosen))).toEqual([
+        { name: 'Ana', hero_chosen: true },
+        { name: 'Zoé', hero_chosen: false },
+      ]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0038_choix_heros.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(chosen)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select name from profiles`))).toHaveLength(2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('connexion par le portail : depuis une base en 0029, comptes intacts ; retour arrière', async () => {
     const dir = migrationsUpTo(30); // jusqu'à 0029
     try {
@@ -260,6 +462,277 @@ describe('migrations', () => {
       await db.execute(sql`drop table "chapter_rewards"`);
       await db.execute(sql`alter table "sessions" drop column "epreuve"`);
       expect(await db.select().from(profiles)).toHaveLength(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('médailles déjà obtenues : inscrites sans coffre ; progression intacte ; retour arrière', async () => {
+    const dir = migrationsUpTo(35); // jusqu'à 0034
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('dddddddd-1111-4111-8111-dddddddddddd', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await db.execute(sql`insert into skill_states (profile_id, skill_id, recent, best_series) values
+        ('dddddddd-1111-4111-8111-dddddddddddd', 'm5-tables', '[]', 5),
+        ('dddddddd-1111-4111-8111-dddddddddddd', 'm5-disque', '[]', 2)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const paid = sql`select skill_id, medal from medal_rewards order by medal`;
+      expect(rows(await db.execute(paid))).toEqual(
+        ['argent', 'bronze', 'or'].map((medal) => ({ skill_id: 'm5-tables', medal })),
+      );
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      await db.execute(sql`drop table "medal_rewards"`);
+      await expect(db.execute(paid)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('maîtrise : depuis une base en 0038, progression intacte, un palier unique ; retour arrière', async () => {
+    const dir = migrationsUpTo(39); // jusqu'à 0038
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await db.execute(sql`insert into skill_states (profile_id, skill_id, recent, best_series) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', 'm5-tables', '[]', 5)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      const won = sql`insert into mastery_rewards (profile_id, kind, target, tier, chest)
+        values ('ffffffff-1111-4111-8111-ffffffffffff', 'chapitre', 'm5-calcul', 'bronze', '{}')`;
+      await db.execute(won);
+      await expect(db.execute(won)).rejects.toThrow();
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0039_coffres_de_maitrise.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select * from mastery_rewards`)).rejects.toThrow();
+      expect(await db.select().from(skillStates)).toHaveLength(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('récompenses de classe : depuis une base en 0041, paliers intacts, un seul par classe ; retour arrière', async () => {
+    const dir = migrationsUpTo(42); // jusqu'à 0041
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-2222-4222-8222-ffffffffffff', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await db.execute(sql`insert into mastery_rewards (profile_id, kind, target, tier, chest)
+        values ('ffffffff-2222-4222-8222-ffffffffffff', 'matiere', 'maths:5e', 'bronze', '{}')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const won = sql`insert into class_rewards (profile_id, grade, tier, chest)
+        values ('ffffffff-2222-4222-8222-ffffffffffff', '5e', 'bronze', '{}')`;
+      await db.execute(won);
+      await expect(db.execute(won)).rejects.toThrow();
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0042_recompenses_de_classe.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select * from class_rewards`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select tier from mastery_rewards`))).toEqual([{ tier: 'bronze' }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('usages : depuis une base en 0035, parties sans catégorie, familles acceptantes ; retour arrière', async () => {
+    const dir = migrationsUpTo(36); // jusqu'à 0035
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into families (id) values ('eeeeeeee-1111-4111-8111-eeeeeeeeeeee')`);
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, family_id) values
+        ('eeeeeeee-2222-4222-8222-eeeeeeeeeeee', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex',
+         'eeeeeeee-1111-4111-8111-eeeeeeeeeeee')`);
+      await db.execute(sql`insert into sessions (profile_id, mode, subject, chapter_id)
+        values ('eeeeeeee-2222-4222-8222-eeeeeeeeeeee', 'entrainement', 'maths', 'm5-calcul')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const state = sql`select f.usage_stats, s.device_type, s.device_system, s.device_installed
+        from sessions s join profiles p on p.id = s.profile_id join families f on f.id = p.family_id`;
+      expect(rows(await db.execute(state))).toEqual([
+        { usage_stats: true, device_type: null, device_system: null, device_installed: null },
+      ]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0036_usages_appareil.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(state)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select count(*)::int as n from sessions`))).toEqual([{ n: 1 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('rendez-vous du jour : depuis une base en 0036, rien de touché ; un tirage par jour, cascade, retour arrière', async () => {
+    const dir = migrationsUpTo(37); // jusqu'à 0036
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      const draw = sql`insert into daily_quests (profile_id, day, quests) values
+        ('ffffffff-1111-4111-8111-ffffffffffff', '2026-11-30', '["seul"]')`;
+      await db.execute(draw);
+      await expect(db.execute(draw)).rejects.toThrow();
+      await db.execute(sql`delete from profiles`);
+      const count = sql`select count(*)::int as n from daily_quests`;
+      expect(rows(await db.execute(count))).toEqual([{ n: 0 }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0037_rendez_vous_du_jour.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(count)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('coffre de flamme : depuis une base en 0039, rien de touché ; un par semaine, cascade, retour arrière', async () => {
+    const dir = migrationsUpTo(40); // jusqu'à 0039
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('abababab-1111-4111-8111-abababababab', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      const open = sql`insert into fire_chests (profile_id, week) values
+        ('abababab-1111-4111-8111-abababababab', '2026-11-30')`;
+      await db.execute(open);
+      await expect(db.execute(open)).rejects.toThrow();
+      await db.execute(sql`delete from profiles`);
+      const count = sql`select count(*)::int as n from fire_chests`;
+      expect(rows(await db.execute(count))).toEqual([{ n: 0 }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0040_coffre_de_flamme.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(count)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('étapes du feu : depuis une base en 0040 ; une fois par semaine et étape, cascade et retour arrière', async () => {
+    const dir = migrationsUpTo(41); // jusqu'à 0040
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('cdcdcdcd-1111-4111-8111-cdcdcdcdcdcd', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await db.execute(sql`insert into fire_chests (profile_id, week) values
+        ('cdcdcdcd-1111-4111-8111-cdcdcdcdcdcd', '2026-11-30')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      expect(rows(await db.execute(sql`select count(*)::int as n from fire_chests`))).toEqual([{ n: 1 }]);
+      const grant = (days: number) =>
+        db.execute(sql`insert into fire_steps (profile_id, week, days) values
+          ('cdcdcdcd-1111-4111-8111-cdcdcdcdcdcd', '2026-11-30', ${days})`);
+      await grant(2);
+      await grant(7);
+      await expect(grant(2)).rejects.toThrow();
+      await db.execute(sql`delete from profiles`);
+      const count = sql`select count(*)::int as n from fire_steps`;
+      expect(rows(await db.execute(count))).toEqual([{ n: 0 }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0041_etapes_du_feu.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(count)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('série de feu : depuis une base en 0042, l’ancien feu reste acquis ; un coffre par cycle et rang, retour arrière', async () => {
+    const dir = migrationsUpTo(43); // jusqu'à 0042
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('efefefef-1111-4111-8111-efefefefefef', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex', 40)`);
+      await db.execute(sql`insert into fire_chests (profile_id, week) values
+        ('efefefef-1111-4111-8111-efefefefefef', '2026-11-30')`);
+      await db.execute(sql`insert into fire_steps (profile_id, week, days) values
+        ('efefefef-1111-4111-8111-efefefefefef', '2026-11-30', 2)`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      for (const table of ['fire_chests', 'fire_steps']) {
+        expect(rows(await db.execute(sql.raw(`select count(*)::int as n from ${table}`)))).toEqual([{ n: 1 }]);
+      }
+      const grant = (days: number) =>
+        db.execute(sql`insert into streak_chests (profile_id, cycle, days) values
+          ('efefefef-1111-4111-8111-efefefefefef', '2026-12-01', ${days})`);
+      await grant(4);
+      await grant(7);
+      await expect(grant(4)).rejects.toThrow();
+      await db.execute(sql`delete from profiles`);
+      const count = sql`select count(*)::int as n from streak_chests`;
+      expect(rows(await db.execute(count))).toEqual([{ n: 0 }]);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0043_serie_de_feu.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5));
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(count)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('récompenses de duel : depuis une base en 0031 ; une ligne par jour, cascade et retour arrière', async () => {
+    const dir = migrationsUpTo(32); // jusqu'à 0031
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', 'Léa', '{"style":"pixelbot","seed":"l"}', 'alex')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      const claim = (day: string) =>
+        db.execute(sql`insert into duel_daily_rewards (profile_id, day)
+          values ('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', ${day})`);
+      await claim('2026-11-30');
+      await expect(claim('2026-11-30')).rejects.toThrow();
+      await claim('2026-12-01');
+      const first = await db.execute(sql`select min(rewarded)::int as r from duel_daily_rewards`);
+      expect(JSON.stringify(first)).toContain('"r":1');
+      await db.execute(sql`delete from profiles`);
+      const left = await db.execute(sql`select count(*)::int as n from duel_daily_rewards`);
+      expect(JSON.stringify(left)).toContain('"n":0');
+      // Retour arrière documenté dans la migration.
+      await db.execute(sql`drop table "duel_daily_rewards"`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -372,7 +845,7 @@ describe('migrations', () => {
     }
   });
 
-  it('suppression du QG : cosmétiques achetés remboursés (pièces et rubis), tables supprimées', async () => {
+  it('suppression du QG : cosmétiques achetés remboursés (pièces et diamants), tables supprimées', async () => {
     const dir = migrationsUpTo(8); // jusqu'à 0007_qg
     try {
       database = await openDatabase('pglite://memory');
@@ -388,9 +861,9 @@ describe('migrations', () => {
 
       await runMigrations(database, MIGRATIONS_DIR);
       expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
-      const [tom] = await db.select({ coins: profiles.coins, rubies: profiles.rubies }).from(profiles);
-      // fond-nuit : 2 rubis ; cadre-feu : 300 pièces.
-      expect(tom).toEqual({ coins: 400, rubies: 3 });
+      const [tom] = await db.select({ coins: profiles.coins, diamonds: profiles.diamonds }).from(profiles);
+      // fond-nuit : 2 diamants ; cadre-feu : 300 pièces.
+      expect(tom).toEqual({ coins: 400, diamonds: 3 });
       const tables: unknown = await db.execute(
         sql`select table_name from information_schema.tables where table_name in ('hq_layouts', 'owned_cosmetics')`,
       );
@@ -592,6 +1065,381 @@ describe('rôles d’administration (0027)', () => {
       expect(JSON.stringify(await db.execute(sql`select operator, admin_sub from admin_audit`))).toContain('Marie');
     } finally {
       rmSync(after, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('Pixel : depuis une base en 0049, chaque profil le possède, le héros porté ne change pas ; retour arrière', async () => {
+    const dir = migrationsUpTo(50); // jusqu'à 0049
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        ('55555555-5555-4555-8555-555555555555', 'Jade', '{"style":"portrait","seed":"01"}', 'lina')`);
+      await db.execute(sql`insert into owned_heroes (profile_id, hero, source) values
+        ('55555555-5555-4555-8555-555555555555', 'lina', 'depart')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      const owned: unknown = await db.execute(sql`select hero, source from owned_heroes order by hero`);
+      const rows = JSON.stringify(owned);
+      expect(rows).toContain('{"hero":"lina","source":"depart"}');
+      expect(rows).toContain('{"hero":"pixel","source":"depart"}');
+      const [row] = await db.select({ hero: profiles.hero }).from(profiles);
+      expect(row?.hero).toBe('lina');
+      // Retour arrière (écrit dans le fichier) : seule la ligne ajoutée disparaît.
+      await db.execute(sql`delete from owned_heroes where hero = 'pixel' and source = 'depart'`);
+      expect(JSON.stringify(await db.execute(sql`select hero from owned_heroes`))).not.toContain('pixel');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('Campus v2 (0052)', () => {
+  it('depuis une base en 0051 avec un Campus v1 : profils intacts, v1 abandonné ; un équipement par profil ; retour arrière', async () => {
+    const dir = migrationsUpTo(52); // jusqu'à 0051
+    const to52 = migrationsUpTo(53); // jusqu'à 0052 (la suite est testée à part)
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      const lea = 'ffffffff-4444-4444-8444-ffffffffffff';
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      await db.execute(sql`insert into campus_nodes (profile_id, node_id, state) values (${lea}, 'n1', 'funded')`);
+      await db.execute(
+        sql`insert into campus_notebook (profile_id, node_id, entry_values) values (${lea}, 'n1', '{"total":12}')`,
+      );
+      await db.execute(sql`insert into campus_runs (profile_id, node_id) values (${lea}, 'n1')`);
+      await runMigrations(database, to52);
+      expect((await schemaStatus(database, to52)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      for (const table of ['campus_notebook', 'campus_runs'])
+        expect(rows(await db.execute(sql.raw(`select 1 from ${table}`))), table).toEqual([]);
+      await expect(db.execute(sql`select 1 from campus_nodes`)).rejects.toThrow();
+      // Un équipement par profil ; niveau entre 1 et 3 ; supprimer le profil efface tout.
+      const build = sql`insert into campus_equipment (profile_id, equipment_id, level) values (${lea}, 'mare', 1)`;
+      await db.execute(build);
+      await expect(db.execute(build)).rejects.toThrow();
+      await expect(
+        db.execute(sql`insert into campus_equipment (profile_id, equipment_id, level) values (${lea}, 'serre', 4)`),
+      ).rejects.toThrow();
+      await db.execute(
+        sql`insert into campus_notebook (profile_id, equipment_id, level, score, total) values (${lea}, 'mare', 1, 2, 3)`,
+      );
+      await db.execute(sql`insert into campus_runs (profile_id, equipment_id, level) values (${lea}, 'mare', 1)`);
+      await db.execute(sql`delete from profiles`);
+      for (const table of ['campus_equipment', 'campus_notebook', 'campus_runs'])
+        expect(rows(await db.execute(sql.raw(`select 1 from ${table}`))), table).toEqual([]);
+      // Retour arrière écrit dans le fichier : les tables du v1 reviennent (vides), rien d'autre ne bouge.
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        ('ffffffff-6666-4666-8666-ffffffffffff', 'Tom', '{"style":"portrait","seed":"04"}', 'alex', 55)`);
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0052_campus_universite.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((statement) => statement.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select 1 from campus_equipment`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select * from campus_nodes`))).toEqual([]);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 55 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(to52, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('Campus v3 (0053)', () => {
+  it('depuis une base en 0052 avec un Campus v2 : niveaux gardés, Observatoire et campagnes supprimés, nouvelles tables, retour arrière', async () => {
+    const dir = migrationsUpTo(53); // jusqu'à 0052
+    const upTo53 = migrationsUpTo(54); // jusqu'à 0053 (la v4 vient après)
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      const lea = 'ffffffff-4444-4444-8444-ffffffffffff';
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      for (const [id, level, tested] of [
+        ['jardin', 2, true],
+        ['mare', 1, false],
+        ['observatoire', 1, true],
+        ['serre', 1, true],
+      ] as const)
+        await db.execute(
+          sql`insert into campus_equipment (profile_id, equipment_id, level, tested) values (${lea}, ${id}, ${level}, ${tested})`,
+        );
+      await db.execute(sql`insert into campus_notebook (profile_id, equipment_id, level, score, total) values
+        (${lea}, 'mare', 1, 4, 4), (${lea}, 'jardin', 1, 2, 3), (${lea}, 'observatoire', 1, 1, 3)`);
+      await db.execute(
+        sql`insert into campus_runs (profile_id, equipment_id, level, rotation) values (${lea}, 'mare', 1, 2)`,
+      );
+      await runMigrations(database, upTo53);
+      expect((await schemaStatus(database, upTo53)).upToDate).toBe(true);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 40 }]);
+      // v2 → v3 : jardin, mare, serre gardent leur niveau et leur état ; l'Observatoire et la campagne en cours disparaissent.
+      expect(
+        rows(
+          await db.execute(sql`select equipment_id, level, tested, stars from campus_equipment order by equipment_id`),
+        ),
+      ).toEqual([
+        { equipment_id: 'eco-jardin', level: 2, tested: true, stars: [0, 0, 0] },
+        { equipment_id: 'eco-mare', level: 1, tested: false, stars: [0, 0, 0] },
+        { equipment_id: 'eco-serre', level: 1, tested: true, stars: [0, 0, 0] },
+      ]);
+      expect(
+        rows(await db.execute(sql`select target_id, stars, journal from campus_notebook order by target_id`)),
+      ).toEqual([
+        { target_id: 'eco-jardin', stars: 2, journal: null },
+        { target_id: 'eco-mare', stars: 3, journal: null },
+      ]);
+      expect(rows(await db.execute(sql`select 1 from campus_runs`))).toEqual([]);
+      // Nouvelles règles : un seul état par élément, un emplacement de décor ne porte qu'un décor, le compteur existe.
+      const unlock = sql`insert into campus_unlocks (profile_id, unlock_id, kind, state) values (${lea}, 'panne-courant', 'evenement', 'open')`;
+      await db.execute(unlock);
+      await expect(db.execute(unlock)).rejects.toThrow();
+      await expect(
+        db.execute(
+          sql`insert into campus_unlocks (profile_id, unlock_id, kind, state) values (${lea}, 'x', 'autre', 'open')`,
+        ),
+      ).rejects.toThrow();
+      await db.execute(
+        sql`insert into campus_decor (profile_id, decor_id, slot) values (${lea}, 'eco-arbre', 'eco-1')`,
+      );
+      await expect(
+        db.execute(sql`insert into campus_decor (profile_id, decor_id, slot) values (${lea}, 'eco-buisson', 'eco-1')`),
+      ).rejects.toThrow();
+      await db.execute(
+        sql`insert into campus_decor (profile_id, decor_id) values (${lea}, 'eco-buisson'), (${lea}, 'maths-banc')`,
+      );
+      await db.execute(sql`insert into campus_profile (profile_id, campaigns) values (${lea}, 3)`);
+      await db.execute(
+        sql`insert into campus_equipment (profile_id, equipment_id, level) values (${lea}, 'tech-atelier', 1)`,
+      );
+      await db.execute(sql`delete from profiles`);
+      for (const table of ['campus_equipment', 'campus_notebook', 'campus_unlocks', 'campus_decor', 'campus_profile'])
+        expect(rows(await db.execute(sql.raw(`select 1 from ${table}`))), table).toEqual([]);
+      // Retour arrière écrit dans le fichier : les tables repartent au format v2 (identifiants sans préfixe), rien d'autre ne bouge.
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 55)`);
+      await db.execute(
+        sql`insert into campus_equipment (profile_id, equipment_id, level) values (${lea}, 'eco-mare', 2), (${lea}, 'tech-atelier', 1)`,
+      );
+      await db.execute(
+        sql`insert into campus_unlocks (profile_id, unlock_id, kind, state) values (${lea}, 'panne-courant', 'evenement', 'open')`,
+      );
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0053_campus_v3.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((statement) => statement.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select 1 from campus_unlocks`)).rejects.toThrow();
+      expect(rows(await db.execute(sql`select equipment_id, level from campus_equipment`))).toEqual([
+        { equipment_id: 'mare', level: 2 },
+      ]);
+      expect(rows(await db.execute(sql`select coins from profiles`))).toEqual([{ coins: 55 }]);
+      await db.execute(
+        sql`insert into campus_runs (profile_id, equipment_id, level, rotation) values (${lea}, 'mare', 1, 0)`,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(upTo53, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('Campus v4 (0054)', () => {
+  const lea = 'ffffffff-4444-4444-8444-ffffffffffff';
+  const theo = 'eeeeeeee-4444-4444-8444-eeeeeeeeeeee';
+
+  it('depuis une base en 0053 avec un Campus v3 : niveaux, voies, étoiles, remboursement jamais négatif, archive, retour arrière', async () => {
+    const dir = migrationsUpTo(54); // jusqu'à 0053
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins, diamonds) values
+        (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 100, 2),
+        (${theo}, 'Théo', '{"style":"portrait","seed":"04"}', 'alex', 7, 1),
+        ('dddddddd-4444-4444-8444-dddddddddddd', 'Sans campus', '{"style":"portrait","seed":"05"}', 'alex', 9, 1)`);
+      await db.execute(sql`insert into campus_equipment (profile_id, equipment_id, level, stars, ph_sensor) values
+        (${lea}, 'eco-jardin', 3, '{3,2,3}', false), (${lea}, 'eco-mare', 1, '{1,0,0}', true),
+        (${lea}, 'tech-eolienne', 2, '{2,1,0}', false), (${lea}, 'tech-atelier', 1, '{3,0,0}', false),
+        (${lea}, 'info-arrosage', 2, '{2,2,0}', false), (${lea}, 'maths-stade', 1, '{1,0,0}', false),
+        (${theo}, 'eco-jardin', 1, '{2,0,0}', false)`);
+      await db.execute(
+        sql`insert into campus_unlocks (profile_id, unlock_id, kind, state, stars) values (${lea}, 'eco-biodome', 'monument', 'done', 2)`,
+      );
+      await db.execute(
+        sql`insert into campus_decor (profile_id, decor_id, slot) values (${lea}, 'eco-arbre', 'eco-1'), (${lea}, 'gain-pont', null), (${lea}, 'maths-banc', null)`,
+      );
+      await db.execute(
+        sql`insert into campus_notebook (profile_id, target_id, level, score, total) values (${lea}, 'eco-jardin', 1, 4, 4)`,
+      );
+      await db.execute(sql`insert into campus_profile (profile_id, campaigns) values (${lea}, 5)`);
+      const before = rows(
+        await db.execute(
+          sql`select equipment_id, level, stars, ph_sensor from campus_equipment order by profile_id, equipment_id`,
+        ),
+      );
+
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+
+      // Niveau = meilleur niveau du quartier ; voie = celle de l'équipement le plus avancé (aucune voie à l'étape 1) ; étoiles gardées.
+      expect(
+        rows(
+          await db.execute(
+            sql`select building, level, lane, stars, lane_paid from campus_buildings where profile_id = ${lea} order by building`,
+          ),
+        ),
+      ).toEqual([
+        { building: 'energie', level: 2, lane: 'b', stars: [2, 1, 0], lane_paid: 80 },
+        { building: 'maths', level: 1, lane: null, stars: [1, 0, 0], lane_paid: 0 },
+        { building: 'nature', level: 3, lane: 'a', stars: [3, 2, 3], lane_paid: 230 },
+        { building: 'robots', level: 2, lane: 'b', stars: [2, 2, 0], lane_paid: 80 },
+      ]);
+      expect(rows(await db.execute(sql`select variant_id, best_stars from campus_collection`))).toEqual([
+        { variant_id: 'nature-a', best_stars: 8 },
+      ]);
+      // Pièces rendues : 1 000 (équipements) + 200 (monument) + 50 (décors payants) − 510 (étapes accordées) = 740 ; capteur : 3 diamants.
+      expect(
+        rows(
+          await db.execute(
+            sql`select refunded_coins, returned_diamonds from campus_migration where profile_id = ${lea}`,
+          ),
+        ),
+      ).toEqual([{ refunded_coins: 740, returned_diamonds: 3 }]);
+      expect(rows(await db.execute(sql`select coins, diamonds from profiles where id = ${lea}`))).toEqual([
+        { coins: 840, diamonds: 5 },
+      ]);
+      // Jamais négatif : une seule étape gratuite accordée, rien à rendre, solde intact.
+      expect(
+        rows(await db.execute(sql`select refunded_coins from campus_migration where profile_id = ${theo}`)),
+      ).toEqual([{ refunded_coins: 0 }]);
+      expect(rows(await db.execute(sql`select coins from profiles where id = ${theo}`))).toEqual([{ coins: 7 }]);
+      // Un profil sans Campus n'a ni trace ni archive.
+      expect(rows(await db.execute(sql`select 1 from campus_migration`))).toHaveLength(2);
+      expect(rows(await db.execute(sql`select 1 from campus_v3_archive`))).toHaveLength(2);
+      for (const old of [
+        'campus_equipment',
+        'campus_notebook',
+        'campus_runs',
+        'campus_unlocks',
+        'campus_decor',
+        'campus_profile',
+      ])
+        await expect(db.execute(sql.raw(`select 1 from ${old}`)), old).rejects.toThrow();
+
+      // Contraintes : une voie sans étape 1, un niveau hors bornes, une variante inconnue sont refusés.
+      await expect(
+        db.execute(
+          sql`insert into campus_buildings (profile_id, building, level, lane) values (${theo}, 'robots', 0, 'a')`,
+        ),
+      ).rejects.toThrow();
+      await expect(
+        db.execute(sql`insert into campus_buildings (profile_id, building, level) values (${theo}, 'robots', 4)`),
+      ).rejects.toThrow();
+      await expect(
+        db.execute(
+          sql`insert into campus_collection (profile_id, variant_id, best_stars) values (${theo}, 'robots-c', 3)`,
+        ),
+      ).rejects.toThrow();
+      await db.execute(
+        sql`insert into campus_sites (profile_id, building, step, seed) values (${theo}, 'robots', 1, 5)`,
+      );
+      await expect(
+        db.execute(sql`insert into campus_sites (profile_id, building, step, seed) values (${theo}, 'robots', 1, 6)`),
+      ).rejects.toThrow();
+
+      // Retour arrière écrit dans le fichier : tables v3 recréées depuis l'archive, pièces et diamants repris, tables v4 supprimées.
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0054_campus_v4.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((statement) => statement.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      expect(
+        rows(
+          await db.execute(
+            sql`select equipment_id, level, stars, ph_sensor from campus_equipment order by profile_id, equipment_id`,
+          ),
+        ),
+      ).toEqual(before);
+      expect(rows(await db.execute(sql`select unlock_id, state from campus_unlocks`))).toEqual([
+        { unlock_id: 'eco-biodome', state: 'done' },
+      ]);
+      expect(rows(await db.execute(sql`select count(*)::int as n from campus_decor`))).toEqual([{ n: 3 }]);
+      expect(rows(await db.execute(sql`select campaigns from campus_profile`))).toEqual([{ campaigns: 5 }]);
+      expect(rows(await db.execute(sql`select 1 from campus_notebook`))).toHaveLength(1);
+      expect(rows(await db.execute(sql`select coins, diamonds from profiles where id = ${lea}`))).toEqual([
+        { coins: 100, diamonds: 2 },
+      ]);
+      for (const created of [
+        'campus_buildings',
+        'campus_sites',
+        'campus_collection',
+        'campus_migration',
+        'campus_v3_archive',
+      ])
+        await expect(db.execute(sql.raw(`select 1 from ${created}`)), created).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('une base sans Campus v3 migre sans rien créer', async () => {
+    database = await openDatabase('pglite://memory');
+    await runMigrations(database, MIGRATIONS_DIR);
+    expect(rows(await database.db.execute(sql`select 1 from campus_buildings`))).toEqual([]);
+    expect(rows(await database.db.execute(sql`select 1 from campus_v3_archive`))).toEqual([]);
+  });
+});
+
+describe('Médailles par difficulté (0055)', () => {
+  const lea = 'ffffffff-5555-4555-8555-ffffffffffff';
+
+  it('les médailles acquises sont intactes (ancien Diamant, Or, Bronze) ; le niveau réussi est inconnu (0) ; retour arrière', async () => {
+    const dir = migrationsUpTo(55); // jusqu'à 0054
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(
+        sql`insert into profiles (id, name, avatar, hero) values (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex')`,
+      );
+      await db.execute(sql`insert into skill_states (profile_id, skill_id, stage, recent, best_series) values
+        (${lea}, 'm5-tables', 3, '[true]', 6), (${lea}, 'm5-fractions', 2, '[true]', 5),
+        (${lea}, 'm5-droites', 1, '[false]', 3), (${lea}, 'm5-angles', 0, '[]', 0)`);
+      const read = async () =>
+        rows(await db.execute(sql`select skill_id, best_series from skill_states order by skill_id`));
+      const before = await read();
+
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      expect(await read()).toEqual(before);
+      expect(rows(await db.execute(sql`select distinct best_level from skill_states`))).toEqual([{ best_level: 0 }]);
+      await expect(db.execute(sql`update skill_states set best_level = 6`)).rejects.toThrow();
+
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0055_medailles_difficulte.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((statement) => statement.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      expect(await read()).toEqual(before);
+      await expect(db.execute(sql`select best_level from skill_states`)).rejects.toThrow();
+    } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
