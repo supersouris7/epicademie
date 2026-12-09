@@ -103,7 +103,7 @@ test('téléphone, figure haute : figure entière, touches de 44 px, indice du 2
 }, info) => {
   test.skip(info.project.name !== 'smartphone', 'disposition du téléphone tenu droit');
   await newPlayer(page);
-  await openQuestion(page, 'm4-espace/m4-volumes-usuels');
+  await openQuestion(page, 'm5-espace/m5-volumes');
   await expect.poll(() => hiddenFigure(page)).toEqual([]);
   const panel = page.getByRole('tabpanel');
   await openAnswer(page);
@@ -122,7 +122,7 @@ test('téléphone, « OK » sans réponse : coup de pouce, figure entière, bull
 }, info) => {
   test.skip(info.project.name !== 'smartphone', 'disposition du téléphone tenu droit');
   await newPlayer(page);
-  for (const path of ['m4-espace/m4-volumes-usuels', 'm5-symetries/m5-symetrie-axiale']) {
+  for (const path of ['m5-espace/m5-volumes', 'm5-symetries/m5-symetrie-axiale']) {
     await openQuestion(page, path);
     await openAnswer(page);
     // Plus d'objet Indice à l'entraînement : ni sac, ni équipement.
@@ -230,7 +230,7 @@ test('téléphone : figure agrandie sous l’énoncé', async ({ page }, info) =
   test.skip(info.project.name !== 'smartphone', 'disposition du téléphone tenu droit');
   await newPlayer(page);
 
-  await openQuestion(page, 'm4-espace/m4-volumes-usuels');
+  await openQuestion(page, 'm5-espace/m5-volumes');
   await expect.poll(() => hiddenFigure(page)).toEqual([]);
   await page.getByRole('button', { name: 'Agrandir la figure' }).click();
   const zoom = page.getByRole('dialog', { name: 'Figure agrandie' });
