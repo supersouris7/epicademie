@@ -1,6 +1,6 @@
 import { zoneName } from './cartes.ts';
 import { check, normalizeText } from './check.ts';
-import { eq, fmt, isDecimal, type Rational } from './rational.ts';
+import { eq, fmt, frac, isDecimal, type Rational } from './rational.ts';
 import type { Figure, Level, Question, Response, Trap } from './types.ts';
 
 /**
@@ -60,6 +60,92 @@ function textChecks(q: Question, fail: Check): void {
 }
 
 const validRational = (r: Rational) => Number.isSafeInteger(r.n) && Number.isSafeInteger(r.d) && r.d !== 0;
+
+/** En dessous, un texte est un caractère isolé ininteressant à vérifier seul. */
+const MIN_ANSWER_CHARS = 1;
+
+/** Texte présent dans `inText` en mot/nombre entier (pas de lettre ni de chiffre autour). */
+function containsWord(text: string, inText: string): boolean {
+  const t = normalizeText(text).replaceAll('**', '');
+  if (t.length < MIN_ANSWER_CHARS) return false;
+  const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![a-zà-öø-ÿ0-9])${escaped}(?![a-zà-öø-ÿ0-9])`).test(inText);
+}
+
+/**
+ * Marqueurs qui « donnent » la réponse : « le résultat est 42 », « 6 × 7 = 42 », « réponds oui »,
+ * « écris 3/4 ». Une simple mention en cours de méthode (« teste 10 > 20 ? », « outil de comparaison »)
+ * ne compte pas : l'indice met sur la voie, il ne déclare pas le résultat.
+ */
+const DECLARES =
+  /(?:(?:^|[\s(])(?:le\s+résultat|la\s+réponse|c'est|vaut|réponds|reponds|écris|ecris|donne|est)\s+|(?<![a-zà-öø-ÿ]\s)=\s*|\s:\s*)/;
+
+/**
+ * Fuite : l'indice déclare la réponse en fin d'indice (marqueur + réponse en dernier mot), ou l'indice
+ * n'est que la réponse. La réponse doit être absente de l'énoncé (une donnée de l'énoncé reprise dans
+ * l'indice n'est pas une fuite).
+ */
+function declaresAnswer(text: string, hint: string, prompt: string): boolean {
+  const t = normalizeText(text).replaceAll('**', '');
+  if (t.length < MIN_ANSWER_CHARS) return false;
+  if (containsWord(t, prompt)) return false;
+  const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // L'indice n'est que la réponse, ou la déclare en dernier mot : « … = 42 », « c’est 3/4. »
+  return hint === t || new RegExp(`${DECLARES.source}${escaped}\\s*[.?!]?$`, 'u').test(hint);
+}
+
+/** Formes écrites d'une réponse numérique (valeur + unité, décimale, fraction). */
+function numberForms(a: Extract<Question['answer'], { kind: 'number' | 'fraction' }>): string[] {
+  const unit = a.kind === 'number' && a.unit ? ` ${a.unit === '%' ? '%' : a.unit}` : '';
+  const values = [a.value, ...(a.kind === 'number' ? (a.accept ?? []) : [])];
+  const forms: string[] = [];
+  for (const v of values) {
+    if (isDecimal(v)) forms.push(`${fmt(v)}${unit}`);
+    forms.push(`${frac(v)}${unit}`, `${v.n}/${v.d}`);
+  }
+  return forms;
+}
+
+/**
+ * L'indice ne contient pas la réponse (contrat de `Question.hint` : « met sur la voie sans donner la
+ * réponse ») : il ne la déclare jamais en fin d'indice (« le résultat est 42 », « réponds oui »).
+ * Énumérer toutes les propositions d'un QCM n'est pas non plus une fuite. Les réponses composées
+ * (order, match, point) ne sont pas vérifiées élément par élément.
+ */
+function hintChecks(q: Question, fail: Check): void {
+  const hint = normalizeText(q.hint).replaceAll('**', '');
+  if (!hint) return;
+  const prompt = normalizeText(q.prompt);
+  const declares = (text: string) => declaresAnswer(text, hint, prompt);
+  const a = q.answer;
+  let leaked = false;
+  switch (a.kind) {
+    case 'number':
+    case 'fraction':
+      leaked = numberForms(a).some(declares);
+      break;
+    case 'choice': {
+      const right = a.options[a.correct] ?? '';
+      // Toutes les propositions citées : une énumération, pas la réponse désignée.
+      leaked = !a.options.every((o) => containsWord(o, hint)) && declares(right);
+      break;
+    }
+    case 'text':
+      leaked = a.accepted.some(declares);
+      break;
+    case 'zone': {
+      const name = zoneName(a.map, a.zone);
+      leaked = name !== undefined && declares(name);
+      break;
+    }
+    case 'cloze':
+      leaked = a.blanks.some((b) => (b.mode === 'list' ? [b.options[b.correct] ?? ''] : b.accepted).some(declares));
+      break;
+    default:
+      break;
+  }
+  if (leaked) fail('indice-reponse', `L’indice donne la réponse : « ${q.hint.slice(0, 80)} »`);
+}
 
 /** Réponses justes à saisir (forme attendue, et formes équivalentes qui doivent aussi passer). */
 function rightResponses(q: Question): Response[] {
@@ -369,6 +455,7 @@ export function validateQuestion(q: Question): ValidationIssue[] {
   const fail: Check = (code, message) =>
     issues.push({ skillId: q.skillId, level: q.level, seed: q.seed, code, message });
   textChecks(q, fail);
+  hintChecks(q, fail);
   answerChecks(q, fail);
   trapChecks(q, fail);
   figureChecks(q.figure, q, fail);
