@@ -329,6 +329,22 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'fractions',
   },
   {
+    id: 'inverse',
+    word: 'inverse',
+    forms: ['inverse', 'inverses'],
+    definition: 'L’inverse d’un nombre non nul est le nombre qui, multiplié par lui, donne **1**.',
+    example: 'L’inverse de {3/4} est {4/3}, car {3/4} × {4/3} = 1.',
+    family: 'fractions',
+  },
+  {
+    id: 'fraction-irreductible',
+    word: 'fraction irréductible',
+    forms: ['fraction irréductible', 'fractions irréductibles', 'irréductible', 'irréductibles'],
+    definition: 'Une fraction qu’on ne peut plus simplifier : le haut et le bas n’ont aucun diviseur commun, sauf 1.',
+    example: '{2/3} est irréductible ; {4/6} ne l’est pas, car 4 et 6 sont divisibles par 2.',
+    family: 'fractions',
+  },
+  {
     id: 'nombre-quotient',
     word: 'nombre quotient',
     forms: ['nombre quotient', 'nombres quotients'],
