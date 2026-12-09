@@ -414,6 +414,7 @@ const REPRISES = [
   'hcm1-heritages',
   'hcm1-mouvements',
   'hcm1-clovis-charlemagne',
+  'hcm1-ordonner-evenements',
   'hcm2-energies-machines',
   'hcm2-travail',
   'hcm2-ville-industrielle',
@@ -426,6 +427,7 @@ const REPRISES = [
   'hcm2-ordonner',
   'hcm2-durees',
   'hcm2-reperes-cycle3',
+
   'acm1-couleurs',
   'acm1-jours',
   'acm1-mois',
