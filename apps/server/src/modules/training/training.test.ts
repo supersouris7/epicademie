@@ -17,7 +17,7 @@ let t: Awaited<ReturnType<typeof createTestApp>>;
 let app: Awaited<ReturnType<typeof createTestApp>>['http'];
 let profileId: string;
 /** Niveau de difficulté auquel les tests répondent (1 pour un joueur neuf). */
-let level: 1 | 2 | 3 = 1;
+let level: 1 | 2 | 3 | 4 | 5 = 1;
 
 beforeAll(async () => {
   t = await createTestApp({ today: '2026-11-16' });
@@ -46,7 +46,7 @@ beforeEach(async () => {
  * Notion déjà bien engagée au niveau `at` : la partie commence à ce niveau (ADR 0069) ; la médaille
  * acquise ne bouge pas. Les réponses suivantes se font à ce niveau.
  */
-async function prime(at: 1 | 2 | 3) {
+async function prime(at: 1 | 2 | 3 | 4 | 5) {
   level = at;
   const values = { stage: 0, due: null, recent: [true], bestLevel: at };
   await t.database.db
@@ -117,7 +117,7 @@ describe('parties d’entraînement', () => {
   });
 
   it('série parfaite : XP, pièces, progression de la notion', async () => {
-    await prime(3);
+    await prime(5);
     const id = await start();
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
     const summary = (await app.inject({ method: 'POST', url: `/api/v1/sessions/${id}/finish` })).json<SessionSummary>();
@@ -218,7 +218,7 @@ describe('parties d’entraînement', () => {
 
   /** Série de 5 : les graines de `missed` sont fausses, rattrapées au 2e essai si `retry`. */
   const series = async (o: { missed?: number[]; retry?: boolean; hints?: number } = {}) => {
-    await prime(3);
+    await prime(5);
     const id = await start();
     for (let seed = 1; seed <= 5; seed++) {
       if (seed <= (o.hints ?? 0)) await hint(id, seed);
@@ -249,7 +249,7 @@ describe('parties d’entraînement', () => {
   });
 
   it('« Je n’ai pas compris » : jamais une erreur, la notion repasse à revoir demain', async () => {
-    await prime(3);
+    await prime(5);
     const id = await start();
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
     await app.inject({ method: 'POST', url: `/api/v1/sessions/${id}/confused`, payload: { skillId: 'm5-tables' } });
@@ -257,7 +257,7 @@ describe('parties d’entraînement', () => {
   });
 
   it('question rattrapée au 2e essai : série réussie avec aide (or) ; un diamant gagné reste', async () => {
-    await prime(3);
+    await prime(5);
     const play = async (miss: boolean) => {
       const id = await start();
       for (let seed = 1; seed <= 5; seed++) {
@@ -271,16 +271,16 @@ describe('parties d’entraînement', () => {
     expect((await play(true)).skills[0]).toMatchObject({ bestBefore: 6, bestAfter: 6 });
   });
 
-  it('médailles par difficulté : joueur neuf au niveau 1 : Bronze ; le niveau annoncé par l’appareil ne compte pas', async () => {
+  it('médailles par difficulté : joueur neuf au niveau 1 : aucune médaille ; le niveau annoncé par l’appareil ne compte pas', async () => {
     const fresh = await start();
     for (let seed = 1; seed <= 5; seed++) await answer(fresh, seed, true);
-    expect((await finish(fresh)).skills[0]).toMatchObject({ bestBefore: 0, bestAfter: 3 });
+    expect((await finish(fresh)).skills[0]).toMatchObject({ bestBefore: 0, bestAfter: 0 });
     expect((await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>()[0]).toMatchObject({
-      best: 3,
+      best: 0,
       bestLevel: 1,
     });
     // Un appareil qui annonce le niveau 3 d'emblée : rejoué côté serveur, le niveau ne peut monter que
-    // comme la série l'autorise (1, 1, puis 2) : Argent au mieux, jamais l'Or ni le Diamant.
+    // comme la série l'autorise (1, 1, puis 2) : Bronze au mieux, jamais l'Or ni le Diamant.
     await t.reset();
     const again = await app.inject({
       method: 'POST',
@@ -297,10 +297,10 @@ describe('parties d’entraînement', () => {
     level = 3;
     const cheat = await start();
     for (let seed = 1; seed <= 5; seed++) await answer(cheat, seed, true);
-    expect((await finish(cheat)).skills[0]).toMatchObject({ bestAfter: 4 });
+    expect((await finish(cheat)).skills[0]).toMatchObject({ bestAfter: 3 });
   });
 
-  it('médailles par difficulté : le niveau monte dans la série (1, 1, 2, 2, 2) : Argent, niveau 2 enregistré', async () => {
+  it('médailles par difficulté : le niveau monte dans la série (1, 1, 2, 2, 2) : Bronze, niveau 2 enregistré', async () => {
     const id = await start();
     for (const [seed, at] of [
       [1, 1],
@@ -312,9 +312,9 @@ describe('parties d’entraînement', () => {
       level = at;
       await answer(id, seed, true);
     }
-    expect((await finish(id)).skills[0]).toMatchObject({ bestAfter: 4 });
+    expect((await finish(id)).skills[0]).toMatchObject({ bestAfter: 3 });
     expect((await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>()[0]).toMatchObject({
-      best: 4,
+      best: 3,
       bestLevel: 2,
     });
   });
@@ -327,7 +327,7 @@ describe('parties d’entraînement', () => {
   });
 
   it('médailles par difficulté : une série ratée (moins de 80 %) ne donne aucune médaille', async () => {
-    await prime(3);
+    await prime(5);
     const id = await start();
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, seed <= 3);
     expect((await finish(id)).skills[0]).toMatchObject({ bestAfter: 0 });
@@ -407,10 +407,11 @@ describe('parties d’entraînement', () => {
 
   it('notion en bronze en défi : médaille inchangée, aucun coffre', async () => {
     const training = await start();
+    level = 2;
     for (const seed of [1, 2, 3, 4, 5]) await answer(training, seed, true);
-    // Série jouée au niveau 1 d'une notion à 3 niveaux : Bronze.
+    // Série montée au niveau 2 d'une notion à 5 niveaux : Bronze.
     expect((await finish(training)).skills[0]).toMatchObject({ bestAfter: 3 });
-    await prime(3);
+    await prime(5);
     // Sans record à battre : tout coffre reçu viendrait d'une médaille.
     const defi = await survive(6, { localBest: 5000 });
     expect(defi.skills[0]).toMatchObject({ bestBefore: 3, bestAfter: 3 });
@@ -443,7 +444,7 @@ describe('parties d’entraînement', () => {
   });
 
   it('les erreurs en défi ne font pas redescendre une notion acquise', async () => {
-    await prime(3);
+    await prime(5);
     const id = await start();
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
     await finish(id);
@@ -474,7 +475,7 @@ describe('parties d’entraînement', () => {
   });
 
   it('« Je n’ai pas compris » n’est pas une erreur : la notion est juste reproposée dès demain', async () => {
-    await prime(3);
+    await prime(5);
     const id = await start();
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
     const res = await app.inject({
