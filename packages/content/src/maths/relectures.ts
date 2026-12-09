@@ -281,4 +281,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm5-fractions-soustraction', version: 2, lot: 'ma-5e-n03', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-fractions-dun-nombre', version: 2, lot: 'ma-5e-n03', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-fractions-problemes', version: 3, lot: 'ma-5e-n03', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-angles-vocab', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-angles-paralleles', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-triangle-angles', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-triangle-aire', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-droites-remarquables', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-para-proprietes', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-para-aire', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-conversions-longueur-aire', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
 ];
