@@ -195,7 +195,7 @@ const euclide = notion(
           ? `Calcule le nombre de ${pack.box} ${pack.full}.`
           : ask === 'toutes'
             ? `Calcule le nombre de ${pack.box} qu’il faut pour tout placer.`
-            : `Calcule combien de ${pack.things} il manque pour remplir ${pack.one} de plus.`;
+            : `Calcule combien ${pack.things === 'œufs' ? 'd’' : 'de '}${pack.things} il manque pour remplir ${pack.one} de plus.`;
       return {
         prompt: `${intro} ${question}`,
         answer: num(value),
@@ -460,7 +460,7 @@ function batchProblem(rng: Rng, p: number): QuestionDraft {
   return {
     prompt: toOne
       ? `${fmt(p)} ${batch.many} ${batch.measure} ${fmt(total)} ${batch.unit}. Calcule ${batch.verb} pour ${batch.one} (en ${batch.unit}).`
-      : `Pour ${batch.one}, on mesure ${fmt(each)} ${batch.unit}. Calcule ${batch.verb} pour ${fmt(p)} ${batch.many} (en ${batch.unit}).`,
+      : `Pour ${batch.one}, ${batch.verb} est de ${fmt(each)} ${batch.unit}. Calcule ${batch.verb} pour ${fmt(p)} ${batch.many} (en ${batch.unit}).`,
     answer: num(value),
     traps: traps(value, [
       [mul(value, r(10)), `Vérifie le décalage : ${fmt(p)} demande ${ranks}.`],
@@ -481,7 +481,7 @@ const fois10 = notion(
   'Multiplier et diviser par 10, 100, 1 000',
   'Multiplier et diviser par 10, 100, 1 000',
   [
-    'Multiplier par 10 rend chaque chiffre dix fois plus grand : 2,5 × 10 = 25.',
+    'Multiplier par 10 donne à chaque chiffre une valeur dix fois plus grande : 2,5 × 10 = 25.',
     'Diviser par 10 fait l’inverse : 25 ÷ 10 = 2,5.',
     'Avec 100, décale de deux rangs ; avec 1 000, de trois rangs.',
   ],
@@ -515,7 +515,7 @@ const fois10 = notion(
           ? [
               `Compare ${fmt(x)} et ${fmt(result)}.`,
               `Compte le décalage des chiffres : ${ranks}.`,
-              `Écris le nombre qui correspond : **${fmt(p)}**.`,
+              `Choisis 10, 100 ou 1000 selon le nombre de rangs : **${fmt(p)}**.`,
             ]
           : [
               `Pars du résultat ${fmt(result)}.`,
@@ -558,10 +558,10 @@ const padded = (x: Rational, places: number) => {
 };
 
 const ERRANDS = [
-  ['une règle', 'un cahier'],
-  ['un pain', 'une brioche'],
-  ['un ticket de bus', 'un plan de la ville'],
-  ['une gomme', 'un classeur'],
+  ['un sandwich', 'une salade'],
+  ['un cahier', 'un classeur'],
+  ['un magazine', 'un livre de poche'],
+  ['une trousse', 'une boîte de feutres'],
 ] as const;
 
 function errandProblem(rng: Rng): QuestionDraft {
@@ -608,7 +608,7 @@ function missingTerm(rng: Rng): QuestionDraft {
           ? 'Pour compléter une addition à trou, on soustrait.'
           : 'Pour retrouver le nombre de départ, on additionne.',
       ],
-      [add(value, r(1)), 'Une retenue a été oubliée : vérifie en refaisant l’opération.'],
+      [add(value, r(1)), 'Il y a 1 de trop : vérifie les retenues en refaisant l’opération.'],
     ]),
     hint: 'Quelle opération permet de retrouver le nombre caché ?',
     steps: [
@@ -648,7 +648,7 @@ const decimauxAdd = notion(
       traps: traps(result, [
         [shifted, 'Les virgules ne sont pas alignées : place unités sous unités.'],
         [minus ? add(a, b) : sub(a, b), `Attention au signe : c’est une ${minus ? 'soustraction' : 'addition'}.`],
-        [add(result, r(1)), 'Vérifie la retenue sur les unités.'],
+        [add(result, r(1)), 'Il y a 1 de trop : vérifie les retenues.'],
       ]),
       hint: 'Aligne les virgules avant de calculer.',
       steps: [

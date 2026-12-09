@@ -19,7 +19,7 @@ export const SENS = {
   mental: sens(
     'savais-tu',
     'Même avec une calculatrice, le calcul de tête reste un grand objectif au collège.',
-    'Le calcul mental, le calcul réfléchi et le calcul posé restent des objectifs majeurs du cycle 4',
+    'l’usage de la calculatrice ne doit jamais se substituer à l’acquisition de compétences techniques fondamentales. Le calcul mental, le calcul réfléchi et le calcul posé restent des objectifs majeurs du cycle 4',
   ),
   coherence: sens(
     'usage',
@@ -38,7 +38,7 @@ export const SENS = {
   ),
   machine: sens(
     'usage',
-    'Une calculatrice a des limites : apprends à interpréter le résultat qu’elle affiche.',
+    'Une calculatrice a des limites : son résultat demande à être bien interprété.',
     'à interpréter correctement les résultats fournis par la machine et à en comprendre les limites',
   ),
   mots: sens(
@@ -49,7 +49,7 @@ export const SENS = {
   algorithme: sens(
     'savais-tu',
     'La pensée informatique aide à comprendre la place des algorithmes dans le monde actuel.',
-    'essentiels pour comprendre les enjeux contemporains liés à la place des algorithmes',
+    'La locution « pensée informatique » englobe une attitude intellectuelle et un ensemble de savoirs et savoir-faire essentiels pour comprendre les enjeux contemporains liés à la place des algorithmes',
   ),
   lettres: sens(
     'usage',

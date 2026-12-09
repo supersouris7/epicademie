@@ -223,11 +223,11 @@ function lastOperation(rng: Rng): { expr: string; kind: number; op: string } {
 
 function sentenceProblem(rng: Rng): QuestionDraft {
   const name = rng.pick(NAMES);
-  const [thing, extra] = rng.pick([
-    ['places de cinéma', 'un seau de pop-corn'],
-    ['cahiers', 'une trousse'],
-    ['tickets de manège', 'une gaufre'],
-    ['plants de fraisiers', 'un arrosoir'],
+  const [thing, one, extra] = rng.pick([
+    ['places de cinéma', 'une place de cinéma', 'un seau de pop-corn'],
+    ['cahiers', 'un cahier', 'une trousse'],
+    ['tickets de manège', 'un ticket de manège', 'une gaufre'],
+    ['plants de fraisiers', 'un plant de fraisier', 'un arrosoir'],
   ] as const);
   const [n, p, s] = [rng.int(3, 6), rng.int(2, 9), rng.int(7, 15)];
   const plus = rng.next() < 0.5;
@@ -238,7 +238,7 @@ function sentenceProblem(rng: Rng): QuestionDraft {
     : `le produit de ${n} par la somme de ${p} et ${s}`;
   const story = plus
     ? `${name} achète ${n} ${thing} à ${p} € et ${extra} à ${s} €.`
-    : `${n} amis prennent chacun un lot de ${thing} à ${p} € et ${extra} à ${s} €.`;
+    : `${n} amis achètent chacun ${one} à ${p} € et ${extra} à ${s} €.`;
   return {
     prompt: `${story} La dépense en euros est ${expr} = ${total}. Choisis la phrase qui nomme ce calcul.`,
     ...choice(rng, good, [
@@ -283,7 +283,13 @@ const vocabulaire = notion(
         prompt: `Écris le nom du calcul ${f.expr}.`,
         answer: {
           kind: 'text',
-          accepted: [word, `un${f.kind < 2 ? 'e' : ''} ${word}`, `c’est un${f.kind < 2 ? 'e' : ''} ${word}`],
+          // L'accent de « différence » n'est pas la notion travaillée.
+          accepted: [...new Set([word, word.replace('é', 'e')])].flatMap((w) => [
+            w,
+            `un${f.kind < 2 ? 'e' : ''} ${w}`,
+            `c’est un${f.kind < 2 ? 'e' : ''} ${w}`,
+            `l${f.kind < 2 ? 'a' : 'e'} ${w}`,
+          ]),
         },
         traps: RESULT_WORD.filter((w) => w !== word).map((w) => ({
           text: w,
@@ -359,23 +365,32 @@ function expressionProblem(rng: Rng): QuestionDraft {
   const [n, p, s] = [rng.int(2, 6), rng.int(3, 9), rng.int(11, 19)];
   const money = rng.pick([80, 100]);
   const kind = rng.int(0, 2);
-  const [text, good, wrong] =
+  const [text, good, wrong, how] =
     kind === 0
       ? [
           `${name} a ${money} € et achète ${n} livres à ${p} € et un sac à ${s} €. Choisis le calcul de l’argent restant.`,
           `${money} − (${n} × ${p} + ${s})`,
           [`${money} − ${n} × ${p} + ${s}`, `(${money} − ${n}) × ${p} + ${s}`, `${money} − ${n} × (${p} + ${s})`],
+          [
+            `Écris d’abord toute la dépense : ${n} × ${p} + ${s}.`,
+            'Mets-la entre parenthèses pour l’enlever en entier.',
+          ],
         ]
       : kind === 1
         ? [
             `${n} amis achètent chacun une entrée à ${p} € et un repas à ${s} €. Choisis le calcul de la dépense totale.`,
             `${n} × (${p} + ${s})`,
             [`${n} × ${p} + ${s}`, `${n} + ${p} × ${s}`, `${n} + ${p} + ${s}`],
+            [`Écris ce que paie un ami : ${p} + ${s}.`, `Mets ce prix entre parenthèses, car ${n} amis le paient.`],
           ]
         : [
             `${n} amis partagent à parts égales un repas à ${n * p} € et un cadeau à ${n * s} €. Choisis le calcul de chaque part.`,
             `(${n * p} + ${n * s}) ÷ ${n}`,
             [`${n * p} + ${n * s} ÷ ${n}`, `${n * p} ÷ ${n} + ${n * s}`, `(${n * p} + ${n * s}) × ${n}`],
+            [
+              `Écris d’abord la dépense totale : ${n * p} + ${n * s}.`,
+              'Mets-la entre parenthèses, car on partage tout.',
+            ],
           ];
   return {
     prompt: text,
@@ -388,11 +403,7 @@ function expressionProblem(rng: Rng): QuestionDraft {
       })),
     ),
     hint: 'Raconte l’histoire en étapes, puis protège par des parenthèses ce qui doit être calculé d’abord.',
-    steps: [
-      'Repère ce qu’il faut calculer en premier dans l’histoire.',
-      'Écris ce groupe, avec des parenthèses si la priorité l’exige.',
-      `Vérifie chaque quantité et choisis **${good}**.`,
-    ],
+    steps: [...how, `Termine le calcul et choisis **${good}**.`],
     targetSeconds: 50,
   };
 }
@@ -421,7 +432,13 @@ const traduire = notion(
       const ordered = first
         ? [`Choisir ${x}`, `Ajouter ${a}`, `Multiplier par ${b}`, `Soustraire ${less}`]
         : [`Choisir ${x}`, `Multiplier par ${b}`, `Soustraire ${less}`, `Multiplier par ${a}`];
-      const items = [3, 2, 0, 1].map((i) => ordered[i] ?? '');
+      const mix = rng.pick([
+        [3, 2, 0, 1],
+        [1, 3, 0, 2],
+        [2, 0, 3, 1],
+        [3, 0, 1, 2],
+      ] as const);
+      const items = mix.map((i) => ordered[i] ?? '');
       return {
         prompt: `Range les étapes du programme qui donne ${expr}.`,
         answer: { kind: 'order', items, correct: ordered.map((s) => items.indexOf(s)) },
@@ -546,7 +563,7 @@ const distributivite = notion(
   [
     'La **distributivité** permet de découper : 7 × 102 = 7 × 100 + 7 × 2.',
     'Elle marche avec une soustraction : 9 × 98 = 9 × 100 − 9 × 2.',
-    'Le premier nombre multiplie chaque morceau.',
+    'Dans l’autre sens : 3 × 53 + 3 × 47 = 3 × (53 + 47).',
   ],
   [SENS.lettres],
   (rng, level) => {
@@ -626,7 +643,7 @@ function multiplesProblem(rng: Rng): QuestionDraft {
     ] as const);
     const unit = x.startsWith('Le bus') ? 'minutes' : 'secondes';
     return {
-      prompt: `${x} toutes les ${a} ${unit} et ${y} toutes les ${b} ${unit}. Les deux démarrent ensemble. Calcule dans combien de ${unit} cela se reproduit pour la première fois.`,
+      prompt: `${x} toutes les ${a} ${unit} et ${y} toutes les ${b} ${unit}. Ils viennent de le faire en même temps. Calcule dans combien de ${unit} cela arrivera de nouveau.`,
       answer: num(value),
       traps: traps(r(value), [
         [a + b, 'Additionner les durées ne donne pas un moment commun.'],
@@ -794,7 +811,8 @@ const divisibilite = notion(
         answer: num(digit),
         traps: traps(r(digit), [
           [other % d, 'Il faut compléter la somme jusqu’au multiple suivant, pas garder ce qui dépasse.'],
-          [digit + d, 'Ce chiffre convient peut-être, mais il y en a un plus petit.'],
+          // Proposé seulement si c'est encore un chiffre (et il convient alors).
+          ...(digit + d <= 9 ? [[digit + d, 'Ce chiffre convient, mais il y en a un plus petit.'] as const] : []),
           [d, 'Ajouter le diviseur lui-même ne donne pas le plus petit chiffre.'],
         ]),
         hint: 'Additionne les chiffres connus, puis cherche ce qui manque.',
@@ -895,7 +913,7 @@ const divDecimal = notion(
     const steps = [
       `Multiplie les deux nombres par ${shift}.`,
       `Écris le nouveau calcul : ${fmt(bigDividend)} ÷ ${fmt(bigDivisor)}.`,
-      `Divise : tu trouves **${fmt(div(dividend, divisor))}**.`,
+      `Cherche combien de fois ${fmt(bigDivisor)} entre dans ${fmt(bigDividend)} : **${fmt(div(dividend, divisor))}**.`,
     ];
     const mistakes = traps(q, [
       [mul(q, r(1, shift)), `Multiplie le dividende et le diviseur par ${shift}, pas un seul.`],
