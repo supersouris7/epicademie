@@ -76,8 +76,8 @@ export interface ArenaDeps {
   readonly onCountChange?: (open: number) => void;
   /** Nouvel état diffusé (écran TV de la famille). */
   readonly onView?: (view: ArenaView, playerIds: readonly string[]) => void;
-  /** Partie terminée : les joueurs qui ont vraiment participé (à récompenser). */
-  readonly onOver?: (arenaId: string, participantIds: readonly string[]) => void;
+  /** Partie terminée : les joueurs qui ont vraiment participé (à récompenser), et le gagnant. */
+  readonly onOver?: (arenaId: string, participantIds: readonly string[], winnerId: string | null) => void;
 }
 
 type Emit = <E extends keyof ServerToClientEvents>(
@@ -280,7 +280,7 @@ export function createArenas(deps: ArenaDeps) {
     for (const t of a.away.values()) clearTimeout(t);
     a.away.clear();
     onBusyChange();
-    deps.onOver?.(a.id, participantsOf(a));
+    deps.onOver?.(a.id, participantsOf(a), a.state?.winnerId ?? null);
     a.timer = setTimeout(() => remove(a), FINISHED_ARENA_TTL_MS);
   };
 
