@@ -264,4 +264,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm5-multiples', version: 2, lot: 'ma-5e-n01', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-divisibilite', version: 2, lot: 'ma-5e-n01', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-division-decimal', version: 2, lot: 'ma-5e-n01', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-vocab', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-droite', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-comparer', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-addition', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-soustraction', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-sommes', version: 3, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-problemes', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
 ];
