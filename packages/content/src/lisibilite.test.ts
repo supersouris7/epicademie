@@ -80,6 +80,16 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'm5-effectifs-frequences',
+  'm5-moyenne',
+  'm5-diagrammes',
+  'm5-probas-vocab',
+  'm5-probas-calcul',
+  'm5-probas-frequences',
+  'm5-propor-reconnaitre',
+  'm5-propor-calcul',
+  'm5-pourcentages',
+  'm5-coefficient',
   'm5-fractions-decimales',
   'm5-fractions-quotient',
   'm5-fractions-droite',
