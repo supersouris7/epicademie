@@ -208,8 +208,8 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
   if (!phone) await page.getByRole('tab', { name: 'Répondre' }).click();
   await expect(page.getByLabel('Ta réponse')).toHaveText('78,539816');
 
-  // Tableau de conversion à remplir, unités de l'énoncé surlignées.
-  await page.goto('/partie/entrainement/m5-espace/m5-conversions-volume');
+  // Tableau de conversion à remplir, unités de l'énoncé surlignées (notion à réponse saisie dès le niveau 1).
+  await page.goto('/partie/entrainement/m5-parallelogrammes/m5-conversions-longueur-aire');
   await page.getByRole('tab', { name: 'Conversion' }).click();
   await expect(page.getByRole('tabpanel')).toContainText('dm');
   await page.getByRole('button', { name: 'Case 4' }).click();
