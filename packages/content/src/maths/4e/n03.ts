@@ -29,8 +29,8 @@ export const SENS = {
     'Comprendre l’effet d’une translation.',
   ),
   pavage: sens(
-    'histoire',
-    'Les pavages d’Escher ou de l’Alhambra permettent de voir des translations à l’œuvre.',
+    'savais-tu',
+    'Le programme de 4e cite les pavages d’Escher ou de l’Alhambra en lien avec les translations.',
     'Pavage d’Escher ou de l’Alhambra',
   ),
   conservation: sens(

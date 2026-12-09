@@ -499,7 +499,7 @@ const keep2 = (rng: Rng): QuestionDraft => {
     ])
     .slice(0, 3);
   return {
-    prompt: `Par une ${t}, une figure est déplacée. Choisis la grandeur qui change.`,
+    prompt: `Par une ${t}, une figure est déplacée. Choisis ce qui change.`,
     ...choice(
       rng,
       'La position de la figure',
