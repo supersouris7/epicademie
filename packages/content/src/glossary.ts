@@ -1529,6 +1529,15 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: 'La base d’un cône est un disque.',
     family: 'geometrie',
   },
+  {
+    id: 'tableur',
+    word: 'tableur',
+    forms: ['tableur', 'tableurs', 'feuille de calcul', 'feuilles de calcul'],
+    definition:
+      'Un programme qui range des nombres en lignes et en colonnes, et calcule tout seul (moyenne, maximum, médiane…) quand on lui donne une plage de cellules.',
+    example: '=MOYENNE(A1:A8) renvoie la moyenne des cellules de A1 à A8.',
+    family: 'donnees',
+  },
 ];
 
 export const glossaryEntry = (id: string) => GLOSSARY.find((g) => g.id === id);

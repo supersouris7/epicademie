@@ -732,6 +732,15 @@ const REPRISES = [
   'm5-multiples',
   'm5-divisibilite',
   'm5-division-decimal',
+  'm3-problemes-fractions',
+  'm3-denominateur-commun',
+  'm3-simplifier-rapport',
+  'm3-analyse-synthese',
+  'm3-echelle-carte',
+  'm3-thales-graphique',
+  'm3-resoudre-graphique',
+  'm3-representations-fonction',
+  'm3-tableur-stats',
 ];
 
 describe('détecteur : catalogue', () => {
