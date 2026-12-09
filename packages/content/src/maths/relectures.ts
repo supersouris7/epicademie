@@ -281,4 +281,13 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm5-fractions-soustraction', version: 2, lot: 'ma-5e-n03', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-fractions-dun-nombre', version: 2, lot: 'ma-5e-n03', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-fractions-problemes', version: 3, lot: 'ma-5e-n03', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-droite-decimaux', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-coordonnees', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-volumes', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-conversions-volume', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-disque', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-patron-cube', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-symetrie-axiale', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-symetrie-centrale', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-symetrie-proprietes', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
 ];
