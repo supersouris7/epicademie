@@ -71,6 +71,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     'Une flaque disparaît peu à peu au soleil : c’est l’évaporation.',
   ),
   terme(
+    'dissolution',
+    'dissolution',
+    ['dissolution', 'dissolutions'],
+    'Mélange d’un solide dans un liquide : le solide ne se voit plus.',
+    'Le sucre dans le thé : c’est une dissolution.',
+  ),
+  terme(
     'sublimation',
     'sublimation',
     ['sublimation'],
@@ -1058,5 +1065,12 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     ['onde', 'ondes'],
     'Propagation d’un signal, comme le son ou la lumière.',
     'Le son et la lumière sont des ondes.',
+  ),
+  terme(
+    'eprouvette',
+    'éprouvette',
+    ['éprouvette', 'éprouvettes'],
+    'Tube de verre gradué qui sert à mesurer le volume d’un liquide.',
+    'On lit 40 mL sur l’éprouvette, puis 80 mL quand on y plonge un objet : l’objet occupe 40 cm³.',
   ),
 ];

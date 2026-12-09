@@ -26,4 +26,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'e5-nombres-entendus', version: 1, lot: 'es-5e-06', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'e5-consignes', version: 1, lot: 'es-5e-06', date: '2026-12-06', verdict: 'ok' },
   { skillId: 'e5-reperes-culturels', version: 1, lot: 'es-5e-06', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 'e4-present-diphtongue', version: 1, lot: 'es-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-present-alternance', version: 1, lot: 'es-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-present-irreguliers', version: 2, lot: 'es-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-present-zco', version: 1, lot: 'es-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-present-orthographe', version: 1, lot: 'es-4e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-imparfait-terminaisons', version: 1, lot: 'es-4e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-imparfait-ir-ser-ver', version: 1, lot: 'es-4e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'e4-imparfait-emploi', version: 1, lot: 'es-4e-03', date: '2026-12-07', verdict: 'ok' },
 ];

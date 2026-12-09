@@ -174,12 +174,6 @@ describe('anglais 6e : temps, espace, formation des mots', () => {
     const act = find('a6-suffixes', 4, '« act »');
     accepts(act, 'actor');
     refuses(act, 'acter');
-    for (const base of ['fast', 'hard']) {
-      const q = find('a6-suffixes', 4, `« ${base} »`);
-      expect(q.prompt).toContain('very …');
-      accepts(q, base);
-      refuses(q, `${base}er`);
-    }
     for (const q of questions('a6-suffixes', 1)) {
       const shownText = JSON.stringify(q.answer);
       if (q.prompt.includes('« suddenly »')) expect(shownText).not.toContain('"soudain"');

@@ -482,4 +482,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f3-subjonctif-conjonctions', version: 1, lot: 'fr-3e-05', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-conditionnel-temps-mode', version: 1, lot: 'fr-3e-05', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-valeurs-aspect-temps', version: 1, lot: 'fr-3e-05', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-groupe-nominal-relative', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-adjectif-fonctions', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-participe-cod-relatif', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-sujet-collectif-distributif', version: 1, lot: 'fr-3e-06', date: '2026-12-07', verdict: 'ok' },
 ];

@@ -60,4 +60,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'emcm2-liberte-information', version: 2, lot: 'rp-em-cm2-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'emcm2-verifier-information', version: 2, lot: 'rp-em-cm2-02', date: '2026-11-29', verdict: 'ok' },
   { skillId: 'emcm2-sources', version: 2, lot: 'rp-em-cm2-02', date: '2026-11-29', verdict: 'ok' },
+  { skillId: 'em6-citoyennete', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em6-laicite', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em6-institutions-proximite', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'em6-droits-enfant', version: 2, lot: 'rp-em-6e-01', date: '2026-12-07', verdict: 'ok' },
 ];
