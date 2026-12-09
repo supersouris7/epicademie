@@ -159,7 +159,7 @@ const racineCarree = notion(
       };
     }
     const n = rng.int(4, 12);
-    const price = rng.pick([3, 4, 5, 6, 8]);
+    const price = rng.pick([3, 5, 6, 7, 8]);
     const c = rng.pick(ENCLOS);
     return {
       prompt: `${c.obj} a une aire de ${n * n} m^2. On entoure son bord avec ${c.what} à ${price} € le mètre. Quel est le prix à payer ?`,

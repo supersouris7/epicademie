@@ -108,7 +108,7 @@ const developper = notion(
         prompt: `${rng.pick(GROUPES)(k, b)} Choisis l’expression développée de leur dépense totale.`,
         ...choice(rng, good, [
           { label: `${k}x + ${b}`, why: `Chacun paie ${b} € : les ${k} paient ${k} × ${b} €.` },
-          { label: `x + ${k * b}`, why: `Chacun paie aussi un billet à x € : ça fait ${k}x.` },
+          { label: `x + ${k * b}`, why: `Chacun paie aussi x € : ça fait ${k}x.` },
           { label: `${k + b}x`, why: 'Les x et les nombres seuls ne s’additionnent pas.' },
         ]),
         hint: 'Écris la dépense d’une personne, puis multiplie-la par leur nombre.',
@@ -154,7 +154,7 @@ const factoriser = notion(
   [SENS.demontrer, SENS.generaliser],
   (rng, level) => {
     const k = rng.int(2, 9);
-    const a = rng.int(level === 1 ? 1 : 2, 6);
+    const a = level === 1 ? 1 : rng.int(2, 6);
     let b = rng.int(1, 9);
     while (gcd(a, b) !== 1) b++;
     const sum = (minus = false) => `${coef(k * a)} ${minus ? MINUS : '+'} ${k * b}`;
@@ -292,14 +292,14 @@ const reduire = notion(
           { label: `${a}x × ${b}x = ${a * b}x`, why: 'x × x = x^2 : le résultat est en x^2.' },
           {
             label: `${a}x + ${b} = ${a + b}x`,
-            why: `Essaie x = 2 : ${a}x + ${b} vaut ${2 * a + b}, mais ${a + b}x vaut ${2 * (a + b)}.`,
+            why: `Essaie x = 3 : ${a}x + ${b} vaut ${3 * a + b}, mais ${a + b}x vaut ${3 * (a + b)}.`,
           },
           { label: 'x × x = 2x', why: 'x × x = x^2, tandis que x + x = 2x.' },
         ]),
-        hint: 'Teste chaque égalité avec x = 2.',
+        hint: 'Teste chaque égalité avec x = 3.',
         steps: [
-          'Remplace x par 2 dans chaque égalité.',
-          `Compare les deux côtés : ${a} × 2 + ${b} × 2 = ${2 * a + 2 * b} et ${a + b} × 2 = ${2 * (a + b)}.`,
+          'Remplace x par 3 dans chaque égalité.',
+          `Compare les deux côtés : ${a} × 3 + ${b} × 3 = ${3 * a + 3 * b} et ${a + b} × 3 = ${3 * (a + b)}.`,
           `Conclus : seule l’égalité **${good}** reste vraie.`,
         ],
         targetSeconds: 30,
@@ -398,10 +398,13 @@ const reduire = notion(
 );
 
 /** Contextes « une part fixe puis un prix par unité » (équations et mise en équation). */
+/** « de » devant une consonne, « d’ » devant une voyelle ou un h muet. */
+const de = (mot: string) => (/^[aeiouyéh]/.test(mot) ? `d’${mot}` : `de ${mot}`);
+
 const FORFAITS = [
   { name: 'Un club de sport demande', fixed: 'd’inscription', per: 'par séance', unit: 'séances', who: 'Alex a payé' },
   { name: 'Un atelier de poterie demande', fixed: 'de matériel', per: 'par cours', unit: 'cours', who: 'Lina a payé' },
-  { name: 'Un loueur de vélos demande', fixed: 'de caution', per: 'par heure', unit: 'heures', who: 'Noah a payé' },
+  { name: 'Un loueur de vélos demande', fixed: 'de forfait', per: 'par heure', unit: 'heures', who: 'Noah a payé' },
   {
     name: 'Un taxi demande',
     fixed: 'de prise en charge',
@@ -593,7 +596,7 @@ const mettreEnEquation = notion(
       if (level === 2) {
         const good = `${fixed} + ${per}x = ${total}`;
         return {
-          prompt: `${intro} Choisis l’équation, x étant le nombre de ${f.unit}.`,
+          prompt: `${intro} Choisis l’équation, x étant le nombre ${de(f.unit)}.`,
           ...choice(rng, good, [
             { label: `${fixed + per}x = ${total}`, why: `Les ${fixed} € ne se paient qu’une fois, pas à chaque fois.` },
             { label: `${per} + ${fixed}x = ${total}`, why: `Les ${per} € se paient à chaque fois : c’est ${per}x.` },
@@ -601,7 +604,7 @@ const mettreEnEquation = notion(
           ]),
           hint: 'Sépare ce qu’on paie une seule fois de ce qu’on paie à chaque fois.',
           steps: [
-            `Repère l’inconnue : x est le nombre de ${f.unit}.`,
+            `Repère l’inconnue : x est le nombre ${de(f.unit)}.`,
             `Écris ce qu’on paie une fois : ${fixed}. Écris ce qu’on paie à chaque fois : ${per}x.`,
             `Conclus : le total est ${total}, donc l’équation est **${good}**.`,
           ],
@@ -609,7 +612,7 @@ const mettreEnEquation = notion(
         };
       }
       return {
-        prompt: `${intro} Combien de ${f.unit} cela fait-il ?`,
+        prompt: `${intro} Combien ${de(f.unit)} cela fait-il ?`,
         answer: num(s),
         traps: traps(r(s), [
           [r(total, per), `Les ${fixed} € payés une seule fois sont à retirer avant de diviser.`],
@@ -617,7 +620,7 @@ const mettreEnEquation = notion(
         ]),
         hint: 'Écris l’équation, puis résous-la.',
         steps: [
-          `Écris l’équation : ${fixed} + ${per}x = ${total}, x étant le nombre de ${f.unit}.`,
+          `Écris l’équation : ${fixed} + ${per}x = ${total}, x étant le nombre ${de(f.unit)}.`,
           `Soustrais ${fixed} des deux côtés : ${per}x = ${total - fixed}.`,
           `Divise par ${per} : x = **${s}** ${f.unit}.`,
         ],
@@ -628,19 +631,25 @@ const mettreEnEquation = notion(
       const x = rng.int(2, 12);
       const a = rng.int(3, 7);
       const c = rng.int(1, a - 2);
+      const cx = coef(c);
+      const droite = (d: number) =>
+        c === 1 ? `que si je lui ajoute ${d}` : `que si je le multiplie par ${c} et que j’ajoute ${d}`;
       if (rng.next() < 0.5) {
         const b = rng.int(1, 15);
         const d = (a - c) * x + b;
         return {
-          prompt: `Je pense à un nombre. Si je le multiplie par ${a} et que j’ajoute ${b}, j’obtiens la même chose que si je le multiplie par ${c} et que j’ajoute ${d}. Quel est ce nombre ?`,
+          prompt: `Je pense à un nombre. Si je le multiplie par ${a} et que j’ajoute ${b}, j’obtiens la même chose ${droite(d)}. Quel est ce nombre ?`,
           answer: num(x),
           traps: traps(r(x), [
-            [r(d - b, a + c), `On retire ${c}x des deux côtés : ${a}x ${MINUS} ${c}x = ${a - c}x.`],
+            [
+              r(d - b, a + c),
+              `On retire ${cx} des deux côtés : ${a}x ${MINUS} ${cx} = ${a - c}x, on ne les additionne pas.`,
+            ],
             [d - b, `Il faut encore diviser par ${a - c}.`],
           ]),
-          hint: `Écris ${a}x + ${b} = ${c}x + ${d}, puis rassemble les x d’un même côté.`,
+          hint: `Écris ${a}x + ${b} = ${cx} + ${d}, puis rassemble les x d’un même côté.`,
           steps: [
-            `Écris l’équation : ${a}x + ${b} = ${c}x + ${d}.`,
+            `Écris l’équation : ${a}x + ${b} = ${cx} + ${d}.`,
             `Regroupe les x à gauche et les nombres à droite : ${a - c}x = ${d - b}.`,
             `Divise par ${a - c} : x = **${x}**.`,
           ],
@@ -650,15 +659,15 @@ const mettreEnEquation = notion(
       const b = rng.int(1, (a - c) * x - 1);
       const d = (a - c) * x - b;
       return {
-        prompt: `Je pense à un nombre. Si je le multiplie par ${a} et que j’en retranche ${b}, j’obtiens la même chose que si je le multiplie par ${c} et que j’ajoute ${d}. Quel est ce nombre ?`,
+        prompt: `Je pense à un nombre. Si je le multiplie par ${a} et que j’en retranche ${b}, j’obtiens la même chose ${droite(d)}. Quel est ce nombre ?`,
         answer: num(x),
         traps: traps(r(x), [
           [r(d - b, a - c), `Le ${MINUS} ${b} passe de l’autre côté en devenant + ${b}.`],
           [r(d + b), `Il faut encore diviser par ${a - c}.`],
         ]),
-        hint: `Écris ${a}x ${MINUS} ${b} = ${c}x + ${d}, puis rassemble les x d’un même côté.`,
+        hint: `Écris ${a}x ${MINUS} ${b} = ${cx} + ${d}, puis rassemble les x d’un même côté.`,
         steps: [
-          `Écris l’équation : ${a}x ${MINUS} ${b} = ${c}x + ${d}.`,
+          `Écris l’équation : ${a}x ${MINUS} ${b} = ${cx} + ${d}.`,
           `Regroupe les x à gauche et les nombres à droite : ${a - c}x = ${d + b}.`,
           `Divise par ${a - c} : x = **${x}**.`,
         ],
