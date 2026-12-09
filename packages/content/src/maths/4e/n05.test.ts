@@ -171,6 +171,42 @@ describe('probabilités : réponses recalculées', () => {
     }
   });
 
+  it('réunion, intersection, impossible : niveaux 2 et 3 recalculés', () => {
+    const faces = [1, 2, 3, 4, 5, 6];
+    const setOf = (desc: string): number[] =>
+      faces.filter((f) => {
+        switch (desc) {
+          case 'pair':
+            return f % 2 === 0;
+          case 'impair':
+            return f % 2 === 1;
+          case 'supérieur à 3':
+            return f > 3;
+          case 'supérieur à 4':
+            return f > 4;
+          case 'inférieur à 3':
+            return f < 3;
+          case 'inférieur ou égal à 3':
+            return f <= 3;
+          case 'multiple de 3':
+            return f % 3 === 0;
+          case 'multiple de 4':
+            return f % 4 === 0;
+          default:
+            throw new Error(`description inconnue : ${desc}`);
+        }
+      });
+    for (const level of [2, 3] as const) {
+      for (const q of draws('m4-reunion-intersection', level)) {
+        const m = /A : « (.+) », B : « (.+) »/.exec(q.prompt);
+        const a = setOf(m?.[1] ?? '');
+        const b = setOf(m?.[2] ?? '');
+        const attendu = q.prompt.includes('∪') ? new Set([...a, ...b]).size : a.filter((x) => b.includes(x)).length;
+        expect(value(q), q.prompt).toBe(attendu);
+      }
+    }
+  });
+
   it('réunion, intersection, impossible : niveau 5 recalculé', () => {
     for (const q of draws('m4-reunion-intersection', 5)) {
       const [total = 0, foot = 0, basket = 0, lesDeux = 0] = ints(q.prompt);

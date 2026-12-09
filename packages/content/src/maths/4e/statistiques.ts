@@ -430,7 +430,7 @@ const valeurExtreme = notion(
     sens(
       'usage',
       'Savoir qu’une valeur extrême fausse la moyenne évite de mauvaises décisions.',
-      'de les mettre en garde sur des manipulations par des présentations trompeuses',
+      'de les éclairer pour prendre des décisions et de les mettre en garde sur des manipulations par des présentations trompeuses',
     ),
   ],
   (rng, level): QuestionDraft => {

@@ -39,7 +39,7 @@ const contraire = notion(
   [
     sens(
       'usage',
-      'La probabilité du contraire aide à calculer d’autres probabilités, comme « au moins un ».',
+      'Connaître la probabilité d’un évènement, c’est aussi connaître celle de son contraire.',
       'Calculer la probabilité d’un évènement et de l’évènement contraire.',
     ),
   ],
@@ -123,11 +123,11 @@ const contraire = notion(
     }
     const jeux = rng.pick([
       { total: 32, n: 8, nom: 'cœurs', tirer: 'un cœur' },
-      { total: 52, n: 16, nom: 'figures', tirer: 'une figure' },
+      { total: 52, n: 12, nom: 'figures', tirer: 'une figure' },
       { total: 32, n: 4, nom: 'as', tirer: 'un as' },
       { total: 52, n: 13, nom: 'cœurs', tirer: 'un cœur' },
       { total: 52, n: 4, nom: 'as', tirer: 'un as' },
-      { total: 32, n: 16, nom: 'figures', tirer: 'une figure' },
+      { total: 32, n: 12, nom: 'figures', tirer: 'une figure' },
     ] as const);
     return {
       prompt: `Un jeu de ${jeux.total} cartes contient ${jeux.n} ${jeux.nom}. Écris la probabilité de ne pas tirer ${jeux.tirer}, sous forme de fraction.`,
@@ -391,9 +391,9 @@ const vocabEnsembliste = notion(
         },
         {
           p: 'On lance un dé. A : « inférieur à 3 », B : « impair ». Combien d’issues réalisent A ∪ B ?',
-          a: 3,
-          w: 4,
-          why: 'A ∪ B : < 3 ou impair → 1, 2, 3, 5.',
+          a: 4,
+          w: 3,
+          why: 'A ∪ B : < 3 ou impair → 1, 2, 3, 5 : il y a 4 issues, pas 3.',
         },
         {
           p: 'On lance un dé. A : « multiple de 4 », B : « supérieur à 4 ». Combien d’issues réalisent A ∪ B ?',
