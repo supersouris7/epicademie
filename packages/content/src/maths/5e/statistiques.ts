@@ -312,7 +312,7 @@ const moyenne = notion(
       traps: traps(r(need), [
         [target, `${target} est la moyenne visée, pas la note à obtenir.`],
         [target * (n + 1), `${target * (n + 1)} est le total à atteindre, avant de retirer les notes déjà obtenues.`],
-        [r(knownSum, n), 'C’est la moyenne actuelle : cherche la note qui fait monter la moyenne à la valeur visée.'],
+        [r(knownSum, n), 'C’est la moyenne actuelle : cherche la note qui donne la moyenne visée.'],
       ]),
       hint: `Cherche d’abord le total des ${n + 1} notes qui donne la moyenne ${target}.`,
       steps: [

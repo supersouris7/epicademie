@@ -534,7 +534,7 @@ function pourcentagesDraft(rng: Rng, level: 1 | 2 | 3 | 4 | 5): QuestionDraft {
   const reduction = mul(r(x), r(t, 100));
   const final = sub(r(x), reduction);
   return {
-    prompt: `${capital(item.name)} coûte ${x} € avant les soldes. Il est vendu avec ${t} % de réduction. Calcule le prix à payer (en €).`,
+    prompt: `${capital(item.name)} coûte ${x} € avant les soldes. La réduction est de ${t} %. Calcule le prix à payer (en €).`,
     answer: num(final, '€'),
     traps: traps(final, [
       [reduction, 'C’est le montant de la réduction ; il reste à le retirer du prix.'],

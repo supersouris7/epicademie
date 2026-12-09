@@ -482,7 +482,7 @@ const SCALE = [
     why: 'C’est possible, mais cela n’arrive presque jamais.',
   },
   {
-    t: 'ne pas obtenir la bonne combinaison au loto',
+    t: 'ne pas gagner la tombola d’une fête avec un seul billet parmi 500',
     a: 'proche de 1',
     why: 'Perdre arrive presque toujours : la probabilité est proche de 1.',
   },
