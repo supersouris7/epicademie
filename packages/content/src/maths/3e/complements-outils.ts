@@ -5,9 +5,9 @@ import { S } from './commun.ts';
 /**
  * Outils des notions ajoutées par l’audit de la 3e (ma-3e-audit) : 5 niveaux, source et sens.
  * Programme de référence : cycle 4 en vigueur pour le brevet de la classe de 3e
- * (BOEN n° 31 du 30 juillet 2020, version Éduscol).
+ * (arrêté du 18 février 2026, BO n° 10).
  */
-const PROGRAMME = 'cycle4-2020';
+const PROGRAMME = 'maths-cycle4-2026';
 
 /** Phrase de « sens » appuyée sur un passage exact du programme du cycle 4. */
 export const sens = (type: SensType, text: string, citation: string): Sens => ({

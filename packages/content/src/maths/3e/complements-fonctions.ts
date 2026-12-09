@@ -242,7 +242,7 @@ const representationsFonction = N(
       const x = rng.int(4, 9);
       const y = a * x + b;
       return {
-        prompt: `Le graphique de f est une droite passant par (0 ; ${b}) et (2 ; ${2 * a + b}). f est linéaire. Donne f(${x}).`,
+        prompt: `Le graphique de f est une droite passant par (0 ; ${b}) et (2 ; ${2 * a + b}). f est affine. Donne f(${x}).`,
         figure: line(a, b),
         answer: num(y),
         traps: traps(r(y), [

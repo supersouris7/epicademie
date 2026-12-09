@@ -107,7 +107,7 @@ const problemesFractions = N(
       const second = mul(rest, r(p2, q2));
       const choc = sub(r(1), add(first, second));
       return {
-        prompt: `Dans une boîte de bonbons, les {${p1}/${q1}} sont au citron et les {${p2}/${q2}} à la fraise. Le reste est au chocolat. Quelle fraction de la boîte est au chocolat ?`,
+        prompt: `Dans une boîte de bonbons, les {${p1}/${q1}} sont au citron. Parmi le reste, les {${p2}/${q2}} sont à la fraise. Le reste est au chocolat. Quelle fraction de la boîte est au chocolat ?`,
         answer: { kind: 'fraction', value: choc },
         traps: traps(choc, [
           [add(first, second), 'C’est la part citron + fraise : le chocolat est le reste.'],
@@ -181,7 +181,7 @@ const denominateurCommun = N(
       ] as const);
       const l = lcm(a, b);
       return {
-        prompt: `Pour additionner {1/${a}} et {1/${b}}, choisis un dénominateur commun.`,
+        prompt: `Pour additionner {1/${a}} et {1/${b}}, choisis le plus petit dénominateur commun.`,
         ...choice(rng, String(l), [
           { label: String(a * b), why: `Ça marche, mais ${l} est plus petit.` },
           { label: String(a + b), why: 'Additionner les dénominateurs ne donne pas un dénominateur commun.' },
