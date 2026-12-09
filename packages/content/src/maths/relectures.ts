@@ -251,4 +251,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm5-formule-dependance', version: 1, lot: 'ma-5e-audit', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'm5-expression-blocs', version: 1, lot: 'ma-5e-audit', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'm5-parametres-programme', version: 1, lot: 'ma-5e-audit', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'm5-relatifs-vocab', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-droite', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-comparer', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-addition', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-soustraction', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-sommes', version: 3, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-relatifs-problemes', version: 2, lot: 'ma-5e-n02', date: '2026-12-09', verdict: 'ok' },
 ];

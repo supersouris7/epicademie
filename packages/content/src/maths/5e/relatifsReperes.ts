@@ -116,8 +116,8 @@ function vocab4(rng: Rng): QuestionDraft {
       prompt: `Écris l’opposé de la valeur absolue de ${fmt(x)}.`,
       answer: num(neg(a)),
       traps: traps(neg(a), [
-        [a, 'Tu t’es arrêté à la valeur absolue : prends ensuite son opposé.'],
-        [r(0), 'Une valeur absolue est ici différente de zéro : prends son opposé.'],
+        [a, 'C’est la valeur absolue : prends ensuite son opposé.'],
+        [r(0), 'La valeur absolue n’est pas zéro ici : prends son opposé.'],
       ]),
       hint: 'Fais les deux transformations dans le bon ordre.',
       steps: [
@@ -208,7 +208,7 @@ export const vocab = skill(
   [
     'L’**opposé** d’un nombre est à la même distance de zéro, de l’autre côté : l’opposé de −7 est 7.',
     'La **valeur absolue** est la distance à zéro : celle de −3,5 est 3,5.',
-    'Zéro est positif et négatif, mais aucun des deux **strictement**.',
+    'Zéro est positif et négatif, mais ni **strictement** positif, ni strictement négatif.',
   ],
   sens(
     'savais-tu',
@@ -222,6 +222,7 @@ export const vocab = skill(
     if (level === 4) return vocab4(rng);
     return vocab5(rng);
   },
+  { mental: true },
 );
 
 /* ——— Droite graduée ——— */
@@ -532,7 +533,9 @@ function comparer3(rng: Rng): QuestionDraft {
     steps: [
       'Sépare les négatifs et les positifs.',
       'Range les négatifs : le plus loin de zéro vient en premier.',
-      `Ajoute les positifs et écris : **${chain(sorted, '<')}**.`,
+      sorted.every(isNegative)
+        ? `Vérifie qu’il n’y a aucun positif, puis écris : **${chain(sorted, '<')}**.`
+        : `Ajoute les positifs et écris : **${chain(sorted, '<')}**.`,
     ],
     targetSeconds: 30,
   };

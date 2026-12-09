@@ -34,7 +34,12 @@ const additionTraps = (a: Rational, b: Rational): [Rational, Rich][] => {
   const same = isNegative(a) === isNegative(b);
   const s = add(a, b);
   return [
-    [neg(s), 'Le signe est faux : regarde le nombre le plus loin de zéro.'],
+    [
+      neg(s),
+      same
+        ? 'Le signe est faux : les deux nombres ont le même signe, garde-le.'
+        : 'Le signe est faux : regarde le nombre le plus loin de zéro.',
+    ],
     same
       ? [sub(abs(a), abs(b)), 'Les signes sont les mêmes : additionne les distances à zéro.']
       : [add(abs(a), abs(b)), 'Les signes sont contraires : soustrais les distances à zéro.'],
@@ -171,7 +176,7 @@ export const addition = skill(
   ],
   sens(
     'histoire',
-    'Les nombres négatifs apparaissent avec Brahmagupta, vers l’an 600.',
+    'Vers l’an 600, le savant Brahmagupta utilisait déjà des nombres négatifs.',
     'Premières apparitions des nombres négatifs avec Brahmagupta (600)',
   ),
   (rng, level) => {
@@ -422,7 +427,7 @@ function sommes5(rng: Rng): QuestionDraft {
   const s = total([start, ...moves]);
   const place = rng.pick([
     {
-      intro: `Un ascenseur part de l’étage ${fmt(start)}.`,
+      intro: `Dans un jeu vidéo, un ascenseur magique part de l’étage ${fmt(start)}.`,
       subject: 'Il',
       up: 'monte de',
       down: 'descend de',
@@ -478,7 +483,7 @@ export const sommes = skill(
   ],
   sens(
     'histoire',
-    'Au XVIIe siècle, on niait encore l’existence des nombres négatifs.',
+    'Au XVIIe siècle, l’existence des nombres négatifs était encore niée.',
     'des nombres négatifs avec Brahmagupta (600), dont l’existence était toujours niée au XVIIe siècle',
   ),
   (rng, level) => {
