@@ -6,6 +6,7 @@ import {
   getChapter,
   getChapterOfSkill,
   getSkill,
+  maxLevelOf,
   skillVersion,
 } from '@epicademie/content';
 import {
@@ -17,6 +18,8 @@ import {
   NO_HINT_ITEM,
   levelFromXp,
   newSkillState,
+  recordAnswer,
+  startTraining,
   PERFECT_BONUS,
   defiBonusXp,
   defiChest,
@@ -25,9 +28,11 @@ import {
   ECONOMY,
   referenceSecondsOf,
   type DefiKind,
+  type SkillState,
   scoreOn20,
   seriesLength,
-  seriesScore,
+  isSeriesPassed,
+  seriesMedalScore,
   xpForAnswer,
 } from '@epicademie/engine';
 import {
@@ -111,6 +116,28 @@ function currentStreak(previous: readonly FirstAttempt[]): number {
   return streak;
 }
 
+/**
+ * Niveau auquel chaque notion a été jouée, rejoué ici avec les règles d'adaptation du moteur : le niveau
+ * déclaré par l'appareil ne compte jamais au-delà de celui que la progression de la partie permettait
+ * (départ selon l'état de la notion, +1 après des réussites). Valeur : niveau de la dernière question régulière.
+ */
+function playedLevels(
+  rows: readonly FirstAttempt[],
+  states: ReadonlyMap<string, SkillState>,
+  length: number,
+): Map<string, number> {
+  const last = new Map<string, number>();
+  const skills = [...new Set(rows.map((r) => r.skillId))];
+  if (skills.length === 0) return last;
+  let t = startTraining(skills, states, length, maxLevelOf);
+  for (const r of rows) {
+    const level = Math.min(r.level, t.levels[r.skillId] ?? 1) as Level;
+    if (!r.variant) last.set(r.skillId, level);
+    t = recordAnswer(t, { skillId: r.skillId, level, seed: r.seed, variant: r.variant }, r.correct);
+  }
+  return last;
+}
+
 interface SeriesInput {
   /** Toutes les réponses, seconds essais compris. */
   readonly all: readonly FirstAttempt[];
@@ -136,25 +163,31 @@ async function updateSkills(
   const skills: SessionSkillSummary[] = [];
   const scores = new Map<string, number>();
   const states = await repo.skillStatesOf(session.profileId, [...bySkill.keys()]);
+  const levels = playedLevels(rows, states, length);
   for (const [skillId, answers] of bySkill) {
     const before = states.get(skillId) ?? newSkillState(skillId);
     const correct = answers.filter(Boolean).length;
-    // Série complète sur cette seule notion : sans aide, Diamant ; au plus 1 question aidée, Or.
     const firsts = regular.filter((r) => r.skillId === skillId);
     const defi = defiOf(session.mode) !== null;
+    // Médaille : niveau auquel la série s'est terminée (rejoué côté serveur), aide demandée.
+    const complete = firsts.length >= length && (!defi || acquired(before));
+    const solved = firsts.filter((r) => isSolved(r, all)).length;
+    const passed = complete && isSeriesPassed(solved, firsts.length);
+    const seriesLevel = passed ? (levels.get(skillId) ?? 1) : undefined;
     const series =
-      firsts.length >= length && (!defi || acquired(before))
-        ? seriesScore(
-            firsts.filter((r) => isSolved(r, all)).length,
-            firsts.length,
+      seriesLevel === undefined
+        ? undefined
+        : seriesMedalScore(
+            seriesLevel,
+            maxLevelOf(skillId),
             firsts.every((r) => r.correct && !r.hinted),
             firsts.filter((r) => isAided(r, all)).length,
-          )
-        : undefined;
+          );
     const after = applySession(before, { answered: answers.length, correct }, day, {
       answers,
       reviewSoon: session.confused.includes(skillId),
       series,
+      seriesLevel,
       protectAcquired: defi,
     });
     if (series !== undefined) scores.set(skillId, series);

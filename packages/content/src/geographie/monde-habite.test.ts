@@ -67,4 +67,18 @@ describe('géographie 6e — Le monde habité', () => {
       for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
     }
   });
+
+  it('explique chaque question en 3 bulles guidées et donne un sens sourcé à chaque notion', () => {
+    for (const n of NOTIONS) {
+      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)];
+      for (const f of all) expect(f.bulles, `${n.id} : ${f.q}`).toHaveLength(2);
+      expect(n.guide, n.id).toBe(true);
+      expect(n.sens?.length, n.id).toBeGreaterThan(0);
+      for (const s of n.sens ?? []) {
+        expect(s.text.length, n.id).toBeLessThanOrEqual(120);
+        expect(getSource(s.source), n.id).toBeDefined();
+        expect(s.citation.trim().length, n.id).toBeGreaterThan(20);
+      }
+    }
+  });
 });

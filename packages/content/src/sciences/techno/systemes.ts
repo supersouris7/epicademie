@@ -22,6 +22,20 @@ export const ROLE_INFORMATION: Readonly<Record<FonctionInformation, string>> = {
 /** « de » devant un groupe nominal indéfini : « d’une barrière ». */
 export const de = (nom: string) => (nom.startsWith('un') ? `d’${nom}` : `de ${nom}`);
 
+/**
+ * Dernière(s) bulle(s) d'une association : la réponse en gras. Au-delà de trois paires, elle tient en deux bulles
+ * pour rester lisible.
+ */
+export const reponsePaires = (paires: readonly (readonly [string, string])[]): string[] => {
+  const liste = (p: typeof paires) => `**${p.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**`;
+  return paires.length > 3
+    ? [
+        `Relie d’abord ces paires : ${liste(paires.slice(0, 2))}.`,
+        `Relie ensuite le reste : ${liste(paires.slice(2))}.`,
+      ]
+    : [`Relie enfin : ${liste(paires)}.`];
+};
+
 export interface SystemeEnergie {
   readonly nom: string;
   readonly action: string;

@@ -28,6 +28,17 @@ const adminPage: Plugin = {
   },
 };
 
+/** `/rejoindre` (page légère des invités du Quiz TV) : rejoindre.html, en développement comme en production. */
+const joinPage: Plugin = {
+  name: 'page-rejoindre',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      if (/^\/rejoindre(\/|\?|$)/.test(req.url ?? '')) req.url = '/rejoindre.html';
+      next();
+    });
+  },
+};
+
 /**
  * Versions compressées (`.br` et `.gz`) des fichiers texte du build : le serveur les envoie telles quelles
  * (`preCompressed`), sans compresser à chaque requête ni dépendre d'un proxy (le contenu pèse plusieurs Mo).
@@ -70,9 +81,13 @@ const lazyContent = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), adminPage, precompress()],
+  plugins: [react(), tailwindcss(), adminPage, joinPage, precompress()],
   resolve: { alias: process.env.VITEST ? [] : [lazyContent] },
-  build: { rolldownOptions: { input: { index: page('./index.html'), admin: page('./admin.html') } } },
+  build: {
+    rolldownOptions: {
+      input: { index: page('./index.html'), admin: page('./admin.html'), rejoindre: page('./rejoindre.html') },
+    },
+  },
   define: { __ASSET_VERSION__: JSON.stringify(assetVersion) },
   server: {
     port: 5173,

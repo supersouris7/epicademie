@@ -132,6 +132,13 @@ describe('accueil : carte du jour', () => {
     expect(within(region).getByTestId('coffre-serie-7')).toHaveTextContent(/^Coffre du 7e jour$/);
   });
 
+  it('seul un coffre gagné à ouvrir a son halo animé', async () => {
+    renderApp('/jour', { daily: makeDaily('2026-12-12', { streak: makeStreak(5, [4]) }) });
+    const region = await fire();
+    expect(within(region).getAllByTestId('chest-aura')).toHaveLength(1);
+    expect(within(region).getByTestId('chest-aura').nextElementSibling).toHaveAttribute('data-state', 'ready');
+  });
+
   it('un coffre gagné pas encore ouvert est dit « à ouvrir »', async () => {
     renderApp('/jour', { daily: makeDaily('2026-12-12', { streak: makeStreak(5, [4]) }) });
     const tile = within(await fire()).getByTestId('coffre-serie-4');
@@ -142,7 +149,7 @@ describe('accueil : carte du jour', () => {
   it('une mission mène au jeu qui la remplit', async () => {
     const { user } = renderApp('/jour');
     await user.click(within(await quests()).getByRole('button', { name: /Affronte un boss/ }));
-    expect(await screen.findByRole('heading', { name: /Mode Histoire/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Histoire$/ })).toBeInTheDocument();
   });
 
   it('deux missions sur trois : deux cases cochées, avancement, pas encore de bouton', async () => {

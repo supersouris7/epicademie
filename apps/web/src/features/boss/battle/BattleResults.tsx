@@ -8,6 +8,7 @@ import { GameRecap } from '../../training/index.ts';
 import { characterSrc } from '../../../design/assets.ts';
 import { HeroFace } from '../../../shared/battle/HeroFace.tsx';
 import { bossPoseId } from '../../../design/bosses.ts';
+import { hasCombatPoses, poseImage } from '../../../design/combat-poses.ts';
 import { CharacterSprite } from '../../../shared/ui/game/CharacterSprite.tsx';
 import { BOSS_MEDAL_ICONS, bossOf } from '../../../design/bosses.ts';
 import { RELICS } from '../../../design/relics.ts';
@@ -100,7 +101,9 @@ export function BattleResults({
   const location = useLocation();
   const boss = bossOf(chapter);
   const weak = summary.weakSkill ? getSkill(summary.weakSkill) : undefined;
-  const bossPose = characterSrc(bossPoseId(boss.id, summary.won ? 'defeat' : 'victory'));
+  const bossPose = hasCombatPoses(boss.id)
+    ? (poseImage(boss.id, summary.won ? 'ko' : 'victoire')?.src ?? null)
+    : characterSrc(bossPoseId(boss.id, summary.won ? 'defeat' : 'victory'));
   const trainTo = weak
     ? `/partie/entrainement/${chapter.id}/${weak.id}`
     : `/jouer/entrainement/${chapter.subject}/${chapter.id}`;
@@ -123,7 +126,14 @@ export function BattleResults({
           ) : (
             <HeroFace hero={hero} expression="determine" size={80} />
           )}
-          {bossPose && <img src={bossPose} alt="" aria-hidden className="h-[90px] w-[90px] object-contain" />}
+          {bossPose && (
+            <img
+              src={bossPose}
+              alt=""
+              aria-hidden
+              className={`h-[90px] w-[90px] object-contain${hasCombatPoses(boss.id) ? ' -scale-x-100' : ''}`}
+            />
+          )}
         </div>
       }
       value={String(summary.damage)}

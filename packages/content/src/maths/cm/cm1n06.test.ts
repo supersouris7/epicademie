@@ -67,8 +67,9 @@ describe('lot ma-cm1-n06', () => {
       'mcm1-propor-identifier',
       'mcm1-propor-fois-plus',
     ]);
-    expect(skillLevels(skill(CM2, 'mcm2-propor-additivite'))).toBe(3);
-    for (const id of IDS) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(3);
+    // Portées à 5 niveaux par le lot ma-cm2-n06.
+    expect(skillLevels(skill(CM2, 'mcm2-propor-additivite'))).toBe(5);
+    for (const id of IDS) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(5);
   });
 });
 

@@ -42,7 +42,7 @@ const EXPERIENCES: readonly Experience[] = [
   { texte: 'On lance un dé à 4 faces numérotées de 1 à 4.', issues: ['1', '2', '3', '4'], impossible: '0' },
 ];
 
-const issesN1 = (rng: Rng): QuestionDraft => {
+export const issesN1 = (rng: Rng): QuestionDraft => {
   const e = rng.pick(EXPERIENCES);
   const complete = liste(e.issues);
   const manque = e.issues.length > 2 ? liste(e.issues.slice(0, -1)) : at(e.issues, 0);
@@ -182,7 +182,7 @@ const issesN5 = (rng: Rng): QuestionDraft => {
     hint: 'On note la couleur : combien de couleurs différentes vois-tu ?',
     steps: [
       'Relis ce que l’on note : la couleur du secteur.',
-      'Compte les couleurs différentes, sans compter les secteurs.',
+      `Compte les couleurs différentes (${couleurs.join(', ')}), sans compter les ${total} secteurs.`,
       `Écris le nombre d’issues : **${k}**.`,
     ],
     targetSeconds: 45,
@@ -231,7 +231,7 @@ const chancesN1 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Regarde les couleurs qui sont dans le sac.',
     steps: [
-      'Lis ce que contient le sac.',
+      `Lis ce que contient le sac : ${sac}.`,
       `Demande-toi : tirer ${o.un} ${accord(but ?? 'rouge', o.f)}, ça arrive à coup sûr, parfois ou jamais ?`,
       `Choisis le mot : **${MOT[type].toLowerCase()}**.`,
     ],
@@ -303,8 +303,8 @@ const chancesN3 = (rng: Rng): QuestionDraft => {
     answer: { kind: 'text', accepted: motsAcceptes(type, n, m) },
     hint: 'Le mot dit si ça arrive à coup sûr, parfois ou jamais.',
     steps: [
-      'Lis ce que contient le sac, couleur par couleur.',
-      'Demande-toi : cette couleur est-elle toujours là, parfois là ou jamais là ?',
+      `Lis ce que contient le sac, couleur par couleur : ${sac}.`,
+      `Demande-toi : la couleur ${accord(but ?? 'rouge', o.f)} est-elle toujours là, parfois là ou jamais là ?`,
       `Écris le mot : **${type}**.`,
     ],
     targetSeconds: 25,
@@ -354,8 +354,8 @@ const chancesN5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Pour que ce soit certain, il ne doit rester que la bonne couleur.',
     steps: [
-      'Repère la couleur à garder, puis les deux autres couleurs.',
-      'Additionne les nombres des deux couleurs à retirer.',
+      `Garde les ${o.pl} ${n1}s, puis repère les deux autres couleurs : ${n2} (${b}) et ${n3} (${c}).`,
+      `Additionne les ${o.pl} à retirer : ${b} + ${c}.`,
       `Écris le nombre à retirer : **${b + c}**.`,
     ],
     targetSeconds: 50,
@@ -364,7 +364,7 @@ const chancesN5 = (rng: Rng): QuestionDraft => {
 
 // ——— Comparer des chances ———
 
-const comparerN1 = (rng: Rng): QuestionDraft => {
+export const comparerN1 = (rng: Rng): QuestionDraft => {
   const o = rng.pick(OBJETS);
   const [c1, c2] = rng.shuffle(COUL);
   const a = rng.int(6, 10);
@@ -382,8 +382,8 @@ const comparerN1 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Quelle couleur a le plus d’objets dans le sac ?',
     steps: [
-      'Lis le nombre d’objets de chaque couleur.',
-      'Compare les deux nombres : le plus grand donne le plus de chances.',
+      `Lis le nombre d’objets de chaque couleur : ${n1} ${c1 ?? 'rouge'} et ${n2} ${c2 ?? 'bleu'}.`,
+      `Compare ${n1} et ${n2} : le plus grand nombre donne le plus de chances.`,
       `Choisis la couleur : **${bon}**.`,
     ],
     targetSeconds: 20,

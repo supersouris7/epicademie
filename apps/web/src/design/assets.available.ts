@@ -74,6 +74,7 @@ export const AVAILABLE: readonly string[] = [
   "icons/subjects/boss-physique.webp",
   "icons/subjects/boss-histoire.webp",
   "icons/subjects/boss-geographie.webp",
+  "icons/modes/campus.webp",
   "icons/modes/entrainement.webp",
   "icons/modes/boss.webp",
   "icons/modes/chrono.webp",
