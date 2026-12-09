@@ -125,8 +125,9 @@ test('téléphone, « OK » sans réponse : coup de pouce, figure entière, bull
   for (const path of ['m5-espace/m5-volumes', 'm5-symetries/m5-symetrie-axiale']) {
     await openQuestion(page, path);
     await openAnswer(page);
-    // Plus d'objet Indice à l'entraînement : ni sac, ni équipement.
+    // Pas d'objet Indice à l'entraînement : ni sac, ni équipement (quota « Indices : 3 restants » à part).
     await expect(page.getByRole('tab', { name: 'Équipement' })).toHaveCount(0);
+    await expect(page.getByText('Indices : 3 restants')).toBeVisible();
     const ok = page.getByRole('button', { name: 'OK', exact: true });
     await expect(ok).toBeEnabled();
     await ok.click();

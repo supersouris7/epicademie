@@ -1,7 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate } from '@epicademie/content';
-import { interfaceText } from '../../testing/interfaceText.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 import { FakeError, makeProfile, type FakeApi } from '../../testing/fakeApi.ts';
 import * as sound from '../../shared/lib/sound.ts';
@@ -206,11 +205,12 @@ describe('combat de boss', () => {
     enable.mockRestore();
   });
 
-  const USE = (n: number) => `Utiliser un Indice, il t’en reste ${n}`;
   const items = (server: ReturnType<typeof renderApp>['server']) =>
     server.calls.filter((c) => c.path.endsWith('/items'));
+  const freeHints = (server: ReturnType<typeof renderApp>['server']) =>
+    server.calls.filter((c) => c.path.endsWith('/hint'));
 
-  it('Indice équipé : un toucher, sans confirmation ; rouvrir est gratuit ; le 2e est renforcé', async () => {
+  it('indice gratuit d’abord (3 par combat, −30 % d’XP) ; l’objet Indice renforce ensuite, sans perte d’XP', async () => {
     const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 2 } });
     server.overview.equipped = ['indice', 'indice'];
     await skipIntro(user);
@@ -219,7 +219,8 @@ describe('combat de boss', () => {
     expect(
       within(screen.getByRole('region', { name: 'Réponse et outils' })).queryByRole('button', { name: /Indice/ }),
     ).not.toBeInTheDocument();
-    await user.click(equipment().getAllByRole('button', { name: USE(2) })[0]!);
+    // Le bouton d'indice gratuit est en tête de l'équipement (3 restants, puis 2 objets équipés).
+    await user.click(equipment().getByRole('button', { name: 'Indice gratuit, 3 restants' }));
     expect(await screen.findByText('Indice :')).toBeInTheDocument();
     const bubble = document.querySelector<HTMLElement>('[data-hint-bubble]');
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -227,27 +228,31 @@ describe('combat de boss', () => {
     expect(bubble).not.toHaveTextContent('Indice renforcé');
     // Hors du bloc de l'énoncé.
     expect(screen.getByRole('heading', { level: 1 }).closest('section')).not.toContainElement(bubble);
-    expect(items(server)).toHaveLength(1);
+    // L'indice gratuit ne consomme aucun objet : appel /hint, pas /items.
+    expect(freeHints(server)).toHaveLength(1);
+    expect(items(server)).toHaveLength(0);
     await user.click(screen.getByRole('button', { name: 'Fermer' }));
-    await user.click(screen.getByRole('button', { name: 'Revoir l’indice' }));
-    expect(items(server)).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: 'Utiliser un autre Indice, il t’en reste 1' }));
+    // Rouvrir la bulle est gratuit (deux objets Indice équipés : deux cases « Revoir l’indice »).
+    await user.click(screen.getAllByRole('button', { name: 'Revoir l’indice' })[0]!);
+    expect(freeHints(server)).toHaveLength(1);
+    // Sur la même question, l'objet Indice renforce (2e rang) et en consomme un.
+    await user.click(screen.getByRole('button', { name: /Utiliser un autre Indice, il t’en reste \d+/ }));
     expect(await screen.findByText('Indice renforcé :')).toBeInTheDocument();
-    expect(items(server)).toHaveLength(2);
+    expect(items(server)).toHaveLength(1);
     expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
-    expect(interfaceText()).not.toMatch(/XP|moitié|coût|restant|moins forte|diamant/i);
   });
 
-  it('dernier Indice pris : sa case permet de le relire, sans rien consommer', async () => {
+  it('indice pris : la bulle se rouvre sans rien consommer de plus', async () => {
     const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 1 } });
     server.overview.equipped = ['indice'];
     await skipIntro(user);
-    await user.click(screen.getByRole('button', { name: USE(1) }));
+    await user.click(screen.getByRole('button', { name: 'Indice gratuit, 3 restants' }));
     expect(await screen.findByText('Indice :')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Fermer' }));
     await user.click(screen.getByRole('button', { name: 'Revoir l’indice' }));
     expect(screen.getByText('Indice :')).toBeInTheDocument();
-    expect(items(server)).toHaveLength(1);
+    expect(freeHints(server)).toHaveLength(1);
+    expect(items(server)).toHaveLength(0);
   });
 
   it('dégâts sans « CRITIQUE », combo visible dès 2, bilan de combat', async () => {
@@ -281,7 +286,7 @@ describe('combat de boss', () => {
     expect(stats).toHaveTextContent('Combo max');
   });
 
-  it('après un Indice : tir normal, sans « CRITIQUE »', async () => {
+  it('après un indice gratuit : −30 % d’XP (−7), sans « CRITIQUE » ; après l’objet Indice : pleine XP (−10)', async () => {
     const play = vi.spyOn(sound, 'playSound');
     const { user, server } = renderApp(PATH, {
       fakeTimers: true,
@@ -290,12 +295,26 @@ describe('combat de boss', () => {
     });
     server.overview.equipped = ['indice'];
     await skipIntro(user);
-    await user.click(screen.getByRole('button', { name: USE(1) }));
+    // 1er indice : gratuit (−30 % d'XP).
+    await user.click(screen.getByRole('button', { name: 'Indice gratuit, 3 restants' }));
     await screen.findByText('Indice :');
     await user.click(screen.getByRole('button', { name: 'Fermer' }));
     await answer(user, server);
     await wait(600);
-    const scene = screen.getByTestId('battle-scene');
+    let scene = screen.getByTestId('battle-scene');
+    expect(scene).toHaveTextContent('−7');
+    expect(scene).not.toHaveTextContent('CRITIQUE');
+    // Question suivante : indice gratuit, puis objet Indice sur la même question (renforcé).
+    await wait(5000);
+    await user.click(screen.getByRole('button', { name: /Indice gratuit, \d+ restants/ }));
+    expect(await screen.findByText('Indice :')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Utiliser un autre Indice/ }));
+    expect(await screen.findByText('Indice renforcé :')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await answer(user, server);
+    await wait(600);
+    scene = screen.getByTestId('battle-scene');
+    // Objet Indice : pas de perte d'XP (10), toujours pas de critique.
     expect(scene).toHaveTextContent('−10');
     expect(scene).not.toHaveTextContent('CRITIQUE');
     expect(scene.querySelector('[data-shot="critical"]')).toBeNull();
@@ -309,11 +328,12 @@ describe('combat de boss', () => {
     expect(enable).toHaveBeenLastCalledWith(soundOn);
   });
 
-  it('sans Indice équipé : même avec un stock, aucune aide à toucher', async () => {
+  it('sans objet équipé : l’indice gratuit du combat est disponible (3), le stock du sac ne sert pas', async () => {
     const { user, server } = renderApp(PATH, { fakeTimers: true, inventory: { bouclier: 0, soin: 0, indice: 3 } });
     await skipIntro(user);
-    expect(screen.queryByRole('button', { name: /Indice|Je ne sais pas/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Indice gratuit, 3 restants' })).toBeInTheDocument();
     expect(items(server)).toHaveLength(0);
+    expect(freeHints(server)).toHaveLength(0);
   });
 
   it('pause : le boss garde ses vies, on peut reprendre', async () => {

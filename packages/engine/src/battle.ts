@@ -13,6 +13,7 @@ import {
   type Level,
   type Strike,
 } from '@epicademie/shared';
+import { FREE_HINTS_PER_BATTLE, FREE_HINT_XP_RATIO } from './help.ts';
 
 /**
  * Combat de boss (docs/SPEC.md §6.2 bis) : 4 mobs (questions du chapitre, niveau 1 puis 2), puis le boss
@@ -40,10 +41,14 @@ export interface BattleState {
   /** Ordre de passage des notions pour les mobs (mélangé une fois). */
   readonly order: readonly string[];
   readonly shield: boolean;
-  /** 1er objet Indice utilisé sur la question en cours. */
+  /** Indice affiché sur la question en cours (gratuit ou objet). */
   readonly hintShown: boolean;
-  /** 2e objet Indice : indice renforcé affiché pour la question en cours. */
+  /** Indice renforcé affiché pour la question en cours (objet Indice, sans perte d'XP). */
   readonly strongHint: boolean;
+  /** L'indice affiché vient du quota gratuit (−30 % d'XP) ; false si c'est un objet. */
+  readonly hintFree: boolean;
+  /** Indices gratuits restants pour ce combat (3 au départ, ADR 0070). */
+  readonly freeHints: number;
   readonly itemsUsed: number;
   /** Bonnes réponses d'affilée (0 après une erreur, même arrêtée par le bouclier). */
   readonly combo: number;
@@ -140,6 +145,8 @@ export function createBattle(
     shield: false,
     hintShown: false,
     strongHint: false,
+    hintFree: false,
+    freeHints: FREE_HINTS_PER_BATTLE,
     itemsUsed: 0,
     combo: 0,
     maxCombo: 0,
@@ -157,19 +164,31 @@ export function createBattle(
 
 /** Barème du combat (docs/adr/0046) : dégâts d'un coup, égaux à son XP. */
 export const HIT_DAMAGE = 10;
-/** Coup critique : trouvé seul du premier coup, sans objet Indice sur la question. */
+/** Coup critique : trouvé seul du premier coup, sans aucun indice sur la question. */
 export const CRITICAL_DAMAGE = 15;
 /** Supplément par coup à partir de la 3e bonne réponse d'affilée. */
 export const COMBO_BONUS = 5;
 export const COMBO_BONUS_FROM = 3;
 
-/** Coup d'une bonne réponse, après `comboBefore` réussites d'affilée ; `hinted` : objet Indice utilisé. */
-export function strikeFor(comboBefore: number, hinted: boolean): Strike {
+/** Aide sur la question en cours : aucune, l'indice gratuit (−30 % d'XP), ou l'objet Indice (renforcé). */
+export type BattleHintKind = 'none' | 'free' | 'item';
+
+/**
+ * Coup d'une bonne réponse, après `comboBefore` réussites d'affilée. Indice gratuit : −30 % d'XP
+ * (arrondi) et pas de critique ; objet Indice : indice renforcé, pleine XP mais pas de critique
+ * (ADR 0070).
+ */
+export function strikeFor(comboBefore: number, hint: BattleHintKind): Strike {
   const combo = comboBefore + 1;
-  const critical = !hinted;
-  const damage = (critical ? CRITICAL_DAMAGE : HIT_DAMAGE) + (combo >= COMBO_BONUS_FROM ? COMBO_BONUS : 0);
+  const critical = hint === 'none';
+  const base = hint === 'free' ? Math.round(HIT_DAMAGE * FREE_HINT_XP_RATIO) : critical ? CRITICAL_DAMAGE : HIT_DAMAGE;
+  const damage = base + (combo >= COMBO_BONUS_FROM ? COMBO_BONUS : 0);
   return { damage, critical, combo };
 }
+
+/** Indice actuellement affiché sur la question en cours. */
+export const hintKindOf = (s: Pick<BattleState, 'hintShown' | 'hintFree'>): BattleHintKind =>
+  !s.hintShown ? 'none' : s.hintFree ? 'free' : 'item';
 
 /** Compteurs du bilan après une réponse ; une erreur éteint la flamme (0 dégât). */
 const tally = (s: BattleState, strike: Strike | null) => ({
@@ -205,7 +224,7 @@ export function answerBattle(
       outcome = 'riposte';
     }
   }
-  const strike = correct ? strikeFor(s.combo, s.hintShown) : null;
+  const strike = correct ? strikeFor(s.combo, hintKindOf(s)) : null;
   // Un mob ne tombe que sur une bonne réponse : après une erreur, il reste et pose une autre question.
   const mobsDefeated = onMob && correct ? s.mobsDefeated + 1 : s.mobsDefeated;
   const bossLives = !onMob && correct ? s.bossLives - 1 : s.bossLives;
@@ -220,6 +239,7 @@ export function answerBattle(
     turn: s.turn + 1,
     hintShown: false,
     strongHint: false,
+    hintFree: false,
     answered: s.answered + 1,
     correct: s.correct + (correct ? 1 : 0),
     misses: correct ? s.misses : [...s.misses, q.skillId],
@@ -246,11 +266,31 @@ export function applyItem(s: BattleState, item: ItemId): BattleState {
   const refusal = itemRefusal(s, item);
   if (refusal) throw new Error(refusal);
   const slot = s.equipped.indexOf(item);
-  const used = { ...s, itemsUsed: s.itemsUsed + 1, equipped: s.equipped.filter((_, i) => i !== slot) };
+  const used = { ...s, itemsUsed: s.itemsUsed + 1, equipped: s.equipped.filter((_, i) => i !== slot), hintFree: false };
   if (item === 'soin') return { ...used, hearts: s.hearts + 1 };
   if (item === 'bouclier') return { ...used, shield: true };
-  // Indice : le 1er montre l'indice, le 2e sur la même question le renforce.
+  // Objet Indice : le 1er montre l'indice, le 2e sur la même question le renforce (sans perte d'XP).
   return { ...used, hintShown: true, strongHint: s.hintShown };
+}
+
+/**
+ * Indice gratuit du combat (ADR 0070) : un par question, 3 par combat au plus, −30 % d'XP sur le
+ * coup. Refusé (null) si plus de quota ou si un indice est déjà affiché sur la question.
+ */
+export function freeHintRefusal(
+  s: Pick<BattleState, 'status' | 'question' | 'hintShown' | 'freeHints'>,
+): string | null {
+  if (s.status !== 'fighting' || !s.question) return 'Le combat est terminé';
+  if (s.hintShown) return 'L’indice est déjà affiché pour cette question';
+  if (s.freeHints <= 0) return 'Plus d’indice gratuit ce combat';
+  return null;
+}
+
+/** Prend l'indice gratuit sur la question en cours (le serveur vérifie le quota). */
+export function applyFreeHint(s: BattleState): BattleState {
+  const refusal = freeHintRefusal(s);
+  if (refusal) throw new Error(refusal);
+  return { ...s, hintShown: true, hintFree: true, freeHints: s.freeHints - 1 };
 }
 
 /** Notion la plus souvent à renforcer (la plus récente en cas d'égalité), parmi les notions d'entraînement. */

@@ -240,7 +240,9 @@ export async function expectHudMenuCard(page: Page, buttons: number): Promise<vo
  */
 async function expectPhoneMenu(page: Page, { flag, equipment }: { flag: boolean; equipment: boolean }): Promise<void> {
   const hud = page.locator('[data-hud]');
-  await expect(hud.getByRole('button')).toHaveCount(1);
+  // Le burger, plus à l'entraînement le bouton d'indice de la série (quota affiché dans le HUD).
+  const hintButton = hud.getByRole('button', { name: /indice/i });
+  await expect(hud.getByRole('button')).toHaveCount(1 + (await hintButton.count()));
   await expect(page.getByRole('button', { name: /^Quitter/ })).toHaveCount(0);
   const width = page.viewportSize()!.width;
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

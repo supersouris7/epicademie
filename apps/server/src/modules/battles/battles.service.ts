@@ -1,14 +1,18 @@
 import { battlePools, check, generate, getChapter, getSkill, skillVersion } from '@epicademie/content';
 import {
   answerBattle,
+  applyFreeHint,
   applyItem,
   BATTLE_FIRST_WIN_COINS,
   battleXp,
   bossChest,
   coinsForXp,
   createBattle,
+  FREE_HINTS_PER_BATTLE,
+  freeHintRefusal,
   itemRefusal,
   levelFromXp,
+  NO_FREE_HINT_LEFT,
   weakestSkill,
   type BattleDice,
   type BattleState,
@@ -74,7 +78,7 @@ const view = (id: string, chapterId: string, s: BattleState, inventory: Inventor
   shield: s.shield,
   hintShown: s.hintShown,
   strongHint: s.strongHint,
-  hintsAsked: 0,
+  hintsAsked: FREE_HINTS_PER_BATTLE - s.freeHints,
   weakAttack: false,
   itemsUsed: s.itemsUsed,
   combo: s.combo,
@@ -278,6 +282,22 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
         const next = applyItem(state, item);
         await trainingRepo(tx).updateSession(id, { battle: storeBattle(next) });
         return view(id, session.chapterId, next, await items.read(session.profileId));
+      });
+    },
+
+    /**
+     * Indice gratuit du combat (ADR 0070) : 3 par combat, 1 par question, −30 % d'XP sur le coup
+     * (le coût est appliqué au tir, pas ici). Au-delà du quota : 409, il faut un objet Indice
+     * équipé. Le serveur tient le compte (`freeHints`), jamais le client.
+     */
+    hint(id: string): Promise<BattleView> {
+      return withBattle(id, async ({ tx, session, state }) => {
+        if (session.finishedAt) throw conflict('Combat terminé');
+        const refusal = freeHintRefusal(state);
+        if (refusal) throw conflict(refusal === 'Plus d’indice gratuit ce combat' ? NO_FREE_HINT_LEFT : refusal);
+        const next = applyFreeHint(state);
+        await trainingRepo(tx).updateSession(id, { battle: storeBattle(next) });
+        return view(id, session.chapterId, next, await inventoryRepo(tx).read(session.profileId));
       });
     },
 

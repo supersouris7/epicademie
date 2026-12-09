@@ -12,6 +12,9 @@ export const answerBattle = (id: string, answer: BattleAnswer) =>
 export const sendBattleItem = (id: string, item: ItemId) =>
   request(api.useBattleItem, { params: { id }, body: { item } });
 
+/** Indice gratuit du combat (3 par combat, −30 % d’XP) ; au-delà, l’objet Indice (ADR 0070). */
+export const battleHint = (id: string) => request(api.battleHint, { params: { id } });
+
 export const finishBattle = (id: string) => request(api.finishBattle, { params: { id } });
 
 /** Achat : une clé par appui, pour qu'une requête rejouée ne débite jamais deux fois. */

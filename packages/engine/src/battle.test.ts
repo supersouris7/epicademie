@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { BATTLE_MOBS } from '@epicademie/shared';
 import {
   answerBattle,
+  applyFreeHint,
   applyItem,
   battleXp,
   bossStage,
   createBattle,
+  freeHintRefusal,
   itemRefusal,
   mobLevel,
+  strikeFor,
   weakestSkill,
   type BattleDice,
   type BattleState,
@@ -42,18 +45,45 @@ describe('combat de boss', () => {
     expect(battleXp(s)).toBe(15 * 7 + 5 * 5);
   });
 
-  it('objet Indice : indice puis renforcé, un tir normal ensuite', () => {
+  it('objet Indice : indice puis renforcé, un tir normal (pleine XP) ensuite', () => {
     const d = dice();
     const s = createBattle(pools, d, [], ['indice', 'indice', 'indice']);
     const first = applyItem(s, 'indice');
-    expect(first).toMatchObject({ hintShown: true, strongHint: false, itemsUsed: 1 });
+    expect(first).toMatchObject({ hintShown: true, strongHint: false, hintFree: false, itemsUsed: 1 });
     const second = applyItem(first, 'indice');
     expect(second).toMatchObject({ hintShown: true, strongHint: true, itemsUsed: 2, equipped: ['indice'] });
     expect(itemRefusal(second, 'indice')).toMatch(/déjà affiché/);
     const hit = answerBattle(second, pools, true, d);
-    expect(hit.state).toMatchObject({ hintShown: false, strongHint: false, mobsDefeated: 1 });
+    expect(hit.state).toMatchObject({ hintShown: false, strongHint: false, hintFree: false, mobsDefeated: 1 });
     expect(hit.strike).toEqual({ damage: 10, critical: false, combo: 1 });
     expect(battleXp(hit.state)).toBe(10);
+  });
+
+  it('indice gratuit : 3 par combat, 1 par question, −30 % d’XP, pas de critique', () => {
+    const d = dice();
+    let s = createBattle(pools, d);
+    expect(s.freeHints).toBe(3);
+    s = applyFreeHint(s);
+    expect(s).toMatchObject({ hintShown: true, hintFree: true, freeHints: 2 });
+    // Un seul indice gratuit par question.
+    expect(freeHintRefusal(s)).toMatch(/déjà affiché/);
+    const hit = answerBattle(s, pools, true, d);
+    // 10 − 30 % = 7, pas de critique.
+    expect(hit.strike).toEqual({ damage: 7, critical: false, combo: 1 });
+    expect(hit.state).toMatchObject({ hintShown: false, hintFree: false, freeHints: 2 });
+    // 2e et 3e indices gratuits sur les questions suivantes, puis le 4e est refusé.
+    let t = answerBattle(applyFreeHint(hit.state), pools, true, d).state;
+    t = answerBattle(applyFreeHint(t), pools, true, d).state;
+    expect(t.freeHints).toBe(0);
+    expect(freeHintRefusal(t)).toMatch(/Plus d’indice gratuit/);
+    expect(() => applyFreeHint(t)).toThrow(/Plus d’indice gratuit/);
+  });
+
+  it('barème des coups selon l’aide (arrondi, combo à part)', () => {
+    expect(strikeFor(0, 'none')).toEqual({ damage: 15, critical: true, combo: 1 });
+    expect(strikeFor(0, 'free')).toEqual({ damage: 7, critical: false, combo: 1 });
+    expect(strikeFor(0, 'item')).toEqual({ damage: 10, critical: false, combo: 1 });
+    expect(strikeFor(2, 'free')).toEqual({ damage: 12, critical: false, combo: 3 });
   });
 
   it('chaque notion du chapitre passe avant qu’une autre revienne', () => {

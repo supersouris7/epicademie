@@ -4,7 +4,7 @@ import type { BattleView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
 import { skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
-import { expectHud, expectSceneUnderHud, isPhonePortrait, quitFromPause } from './hudChecks.ts';
+import { expectHud, expectSceneUnderHud, quitFromPause } from './hudChecks.ts';
 import { mockMedals, unmockMedals } from './medals.ts';
 
 /**
@@ -25,8 +25,9 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   await newPlayer(page);
 
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
-  // Plus d'objet Indice (ni équipement) à l'entraînement.
+  // Pas d'équipement à l'entraînement (l'indice est le quota de la série, affiché à part).
   await expect(page.getByLabel('Objets équipés')).toHaveCount(0);
+  await expect(page.getByText('Indices : 3 restants')).toBeVisible();
   await expectHud(page);
   await quitFromPause(page, 'Quitter la série');
   await expect(page).toHaveURL(/\/hub$/);
@@ -39,8 +40,8 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
   await skipDialogue(page);
   await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
-  // Sans objet équipé, le téléphone n'a pas d'onglet sac ; ailleurs, les 3 emplacements s'affichent.
-  await expectHud(page, { equipment: !isPhonePortrait(page) });
+  // L'indice gratuit du combat (3, ADR 0070) est dans l'équipement : onglet sac même au téléphone.
+  await expectHud(page, { equipment: true });
   // Pendant un coup (juste ou faux), la scène et ses répliques restent sous le HUD.
   const asked = ((await (await started).json()) as BattleView).question!;
   if (generate(asked.skillId, asked.level, asked.seed).answer.kind === 'choice') {

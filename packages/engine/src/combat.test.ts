@@ -30,12 +30,14 @@ function dice(): BattleDice {
 }
 
 describe('coup', () => {
-  it('10, 15 en critique, +5 à partir de la 3e bonne réponse d’affilée', () => {
-    expect(strikeFor(0, true)).toEqual({ damage: 10, critical: false, combo: 1 });
-    expect(strikeFor(0, false)).toEqual({ damage: 15, critical: true, combo: 1 });
-    expect(strikeFor(1, false)).toEqual({ damage: 15, critical: true, combo: 2 });
-    expect(strikeFor(2, false)).toEqual({ damage: 20, critical: true, combo: 3 });
-    expect(strikeFor(6, true)).toEqual({ damage: 15, critical: false, combo: 7 });
+  it('10 avec aide, 15 en critique, +5 à partir de la 3e bonne réponse d’affilée', () => {
+    expect(strikeFor(0, 'item')).toEqual({ damage: 10, critical: false, combo: 1 });
+    expect(strikeFor(0, 'none')).toEqual({ damage: 15, critical: true, combo: 1 });
+    expect(strikeFor(1, 'none')).toEqual({ damage: 15, critical: true, combo: 2 });
+    expect(strikeFor(2, 'none')).toEqual({ damage: 20, critical: true, combo: 3 });
+    expect(strikeFor(6, 'item')).toEqual({ damage: 15, critical: false, combo: 7 });
+    // Indice gratuit : −30 % d'XP (10 → 7).
+    expect(strikeFor(0, 'free')).toEqual({ damage: 7, critical: false, combo: 1 });
   });
 
   it('critique impossible après un Indice (même renforcé) ; le combo est conservé', () => {

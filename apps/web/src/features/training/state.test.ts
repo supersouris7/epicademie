@@ -87,11 +87,13 @@ describe('réponses', () => {
     expect(isFirstAttempt(s)).toBe(false);
   });
 
-  it('indice : rang et stock suivent le serveur, sans réduire l’XP ; effacé à la question suivante', () => {
+  it('indice : quota et rang suivent le serveur ; 50 % d’XP, combo remis à zéro ; effacé à la question suivante', () => {
     const hinted = reducer({ ...playing(), streak: 6 }, { type: 'hinted', level: 1, remaining: 2 });
     expect(hinted).toMatchObject({ hintLevel: 1, hints: 2 });
     const s = reducer(hinted, answer(ok));
-    expect(s.answered?.xp).toBe(reducer({ ...playing(), streak: 6 }, answer(ok)).answered?.xp);
+    // Indice demandé : moitié d'XP (5 au lieu de 10) et série (combo) remise à zéro (ADR 0070).
+    expect(s.answered).toMatchObject({ correct: true, xp: 5, streak: 0 });
+    expect(s.streak).toBe(0);
     const next = reducer(s, { type: 'drawn', current: playing().current!, lastOne: false });
     expect(next).toMatchObject({ hintLevel: 0, hints: 2 });
   });

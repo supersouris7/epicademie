@@ -97,13 +97,15 @@ export function Results({
 
 /** Gains de la série : XP, pièces, niveau. */
 function SeriesFacts({ summary, single }: { readonly summary: SessionSummary; readonly single: boolean }) {
-  const { xpGained, coinsGained, levelAfter, levelBefore, perfect } = summary;
+  const { xpGained, coinsGained, levelAfter, levelBefore, perfect, autonomous } = summary;
   return (
     <>
       {/* Série sans rien à compter : pas de « +0 ». */}
       {(!single || xpGained > 0) && (
         <EndFact icon="icons-resources-xp" big={`+${xpGained}`} text={perfect ? 'XP, bonus sans-faute' : 'XP'} />
       )}
+      {/* « Série autonome » : aucun indice utilisé, +5 XP (ADR 0070). */}
+      {autonomous && <EndFact icon="icons-status-correct" big="+5" text="XP · série autonome, sans aucun indice !" />}
       {coinsGained > 0 && <EndFact icon="icons-resources-coin" big={`+${coinsGained}`} text="pièces" />}
       {levelAfter > levelBefore && <EndFact accent big={`Niveau ${levelAfter}`} text="atteint !" />}
     </>

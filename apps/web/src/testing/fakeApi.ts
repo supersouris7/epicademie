@@ -2,18 +2,25 @@ import { battlePools, check, generate, type Level } from '@epicademie/content';
 import { campusHandlers, type FakeCampusOptions } from './fakeCampus.ts';
 import {
   answerBattle,
+  applyFreeHint,
   applyItem,
   badgeProgress,
   battleXp,
   createBattle,
   cyclePosition,
   addDays,
+  FREE_HINTS_PER_BATTLE,
+  freeHintRefusal,
+  HINTS_PER_QUESTION,
+  HINTS_PER_SERIES,
+  NO_FREE_HINT_LEFT,
+  NO_HINTS_LEFT,
   questProgress,
   weekDays,
   weekOf,
   itemRefusal,
-  NO_HINT_ITEM,
   levelFromXp,
+  trainingXp,
   type BattleDice,
   type BattleState,
 } from '@epicademie/engine';
@@ -252,7 +259,7 @@ const view = (id: string, b: Battle, inventory: Inventory): BattleView => ({
   shield: b.state.shield,
   hintShown: b.state.hintShown,
   strongHint: b.state.strongHint,
-  hintsAsked: 0,
+  hintsAsked: FREE_HINTS_PER_BATTLE - b.state.freeHints,
   weakAttack: false,
   itemsUsed: b.state.itemsUsed,
   combo: b.state.combo,
@@ -703,6 +710,18 @@ function battleHandlers(ctx: {
       b.state = applyItem(b.state, item);
       return view(params.id ?? '', b, overview.inventory);
     },
+    battleHint: ({ params }) => {
+      const b = battleOf(params.id);
+      const refusal = freeHintRefusal(b.state);
+      if (refusal)
+        throw new FakeError(
+          409,
+          'CONFLICT',
+          refusal === 'Plus d’indice gratuit ce combat' ? NO_FREE_HINT_LEFT : refusal,
+        );
+      b.state = applyFreeHint(b.state);
+      return view(params.id ?? '', b, overview.inventory);
+    },
     finishBattle: ({ params }) => {
       const b = battleOf(params.id);
       if (b.finished) throw new FakeError(409, 'CONFLICT', 'Combat déjà terminé');
@@ -833,22 +852,63 @@ export function makeStreak(days: number, pending: readonly number[] = []): Daily
   };
 }
 
-/** Indices d'entraînement du faux serveur : l'objet est pris dans le sac, comme sur le vrai. */
-function hintHandlers(overview: { inventory: Inventory }): Partial<Record<keyof typeof api, Handler>> {
-  /** Rang obtenu par question. */
-  const taken = new Map<string, number>();
+/** Parties d'entraînement du faux serveur : création (quota de 3 indices), réponses, indices (ADR 0070). */
+function sessionHandlers(
+  sessions: Map<string, { answered: number; correct: number; hintKeys: string[] }>,
+  uuid: () => string,
+): Partial<Record<keyof typeof api, Handler>> {
+  return {
+    startSession: () => {
+      const id = uuid();
+      sessions.set(id, { answered: 0, correct: 0, hintKeys: [] });
+      return { id, hints: HINTS_PER_SERIES };
+    },
+    answerSession: ({ params, body }) => {
+      const a = body as {
+        skillId: string;
+        level: Level;
+        seed: number;
+        variant: boolean;
+        response: Parameters<typeof check>[1];
+        attempt?: number;
+      };
+      const result = check(generate(a.skillId, a.level, a.seed), a.response);
+      const s = sessions.get(params.id ?? '');
+      const attempt = (a.attempt ?? 1) as 1 | 2;
+      // Seule la 1re réponse compte au score (le second essai est « avec aide »).
+      if (s && !result.invalid && attempt !== 2) {
+        s.answered++;
+        if (result.correct) s.correct++;
+      }
+      // Indice demandé avant de répondre : 50 % d'XP (ADR 0070).
+      const hinted = s?.hintKeys.includes(`${a.skillId}:${a.level}:${a.seed}`) ?? false;
+      return {
+        correct: result.correct,
+        invalid: result.invalid === true,
+        xp: trainingXp({ correct: result.correct, variant: a.variant, attempt, hinted }),
+      };
+    },
+    ...hintHandlers(sessions),
+  };
+}
+
+/** Indices d'entraînement du faux serveur : quota de 3 par série, 1 par question (comme le vrai, ADR 0070). */
+function hintHandlers(
+  sessions: Map<string, { answered: number; correct: number; hintKeys: string[] }>,
+): Partial<Record<keyof typeof api, Handler>> {
   return {
     takeHint: ({ params, body }) => {
       const q = body as { skillId: string; level: Level; seed: number; rank?: number };
-      const key = `${params.id ?? ''}:${q.skillId}:${q.level}:${q.seed}`;
-      const level = taken.get(key) ?? 0;
+      const key = `${q.skillId}:${q.level}:${q.seed}`;
+      const s = sessions.get(params.id ?? '');
+      if (!s) throw new FakeError(404, 'NOT_FOUND', 'Partie introuvable');
+      const level = s.hintKeys.filter((k) => k === key).length;
       const rank = q.rank ?? 1;
-      const stock = overview.inventory.indice;
-      if (rank <= level) return { remaining: stock, level };
-      if (stock <= 0) throw new FakeError(409, 'CONFLICT', NO_HINT_ITEM);
-      taken.set(key, rank);
-      overview.inventory = { ...overview.inventory, indice: stock - 1 };
-      return { remaining: stock - 1, level: rank };
+      if (rank <= level) return { remaining: HINTS_PER_SERIES - s.hintKeys.length, level: Math.max(level, 1) };
+      if (level >= HINTS_PER_QUESTION) throw new FakeError(409, 'CONFLICT', 'Un seul indice par question');
+      if (s.hintKeys.length >= HINTS_PER_SERIES) throw new FakeError(409, 'CONFLICT', NO_HINTS_LEFT);
+      s.hintKeys.push(key);
+      return { remaining: HINTS_PER_SERIES - s.hintKeys.length, level: rank };
     },
   };
 }
@@ -858,7 +918,7 @@ const NO_CHEST = { chest: null, chests: [] };
 
 export function createFakeApi(options: FakeApiOptions = {}) {
   const profiles = new Map((options.profiles ?? [makeProfile()]).map((p) => [p.id, p]));
-  const sessions = new Map<string, { answered: number; correct: number }>();
+  const sessions = new Map<string, { answered: number; correct: number; hintKeys: string[] }>();
   const battles = new Map<string, Battle>();
   const overview: { -readonly [K in keyof BossOverview]: BossOverview[K] } = {
     records: [],
@@ -911,24 +971,8 @@ export function createFakeApi(options: FakeApiOptions = {}) {
       return null;
     },
     ...progressHandlers(options),
-    startSession: () => {
-      const id = uuid();
-      sessions.set(id, { answered: 0, correct: 0 });
-      return { id, hints: overview.inventory.indice };
-    },
-    ...hintHandlers(overview),
+    ...sessionHandlers(sessions, uuid),
     ...masteryHandlers(options),
-    answerSession: ({ params, body }) => {
-      const a = body as { skillId: string; level: Level; seed: number; response: Parameters<typeof check>[1] };
-      const result = check(generate(a.skillId, a.level, a.seed), a.response);
-      const s = sessions.get(params.id ?? '');
-      // Seule la 1re réponse compte au score (le second essai est « avec aide »).
-      if (s && !result.invalid && (body as { attempt?: number }).attempt !== 2) {
-        s.answered++;
-        if (result.correct) s.correct++;
-      }
-      return { correct: result.correct, invalid: result.invalid === true, xp: result.correct ? 10 : 0 };
-    },
     chapterTrophies: () =>
       (options.trophies ?? []).map((chapterId) => ({ chapterId, obtainedAt: '2026-11-20T10:00:00.000Z' })),
     markConfused: () => null,

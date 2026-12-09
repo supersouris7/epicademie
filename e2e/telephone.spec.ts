@@ -44,8 +44,9 @@ test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD 
   for (const t of await page.getByRole('tab').all()) {
     expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
   }
-  // Entraînement : plus d'Indice ni d'onglet sac.
+  // Entraînement : pas d'onglet sac (l'indice est le quota de la série, dans l'en-tête).
   await expect(tab('Équipement')).toHaveCount(0);
+  await expect(page.getByText('Indices : 3 restants')).toBeVisible();
   await expect(page.getByRole('button', { name: 'OK' })).toBeEnabled();
   await tab('Répondre').click();
   await expect(key).toBeHidden();
@@ -141,14 +142,18 @@ test('combat : équipements dans le sac, signalement et Pause dans le menu du HU
   await expect(page.locator('[data-hud]').getByRole('button')).toHaveCount(1);
   await page.getByRole('tab', { name: 'Équipement' }).click();
   const items = page.getByRole('tabpanel').getByLabel('Objets équipés').getByRole('button');
-  await expect(items).toHaveCount(2);
-  await expect(items.first()).toContainText('Bouclier');
+  // Indice gratuit en tête (ADR 0070), puis les 2 objets équipés.
+  await expect(items).toHaveCount(3);
+  await expect(items.first()).toContainText('Indice gratuit');
+  await expect(items.nth(1)).toContainText('Bouclier');
   await expectEquipmentFullyVisible(page);
   await page.getByRole('tab', { name: 'Équipement' }).click();
   await expectHud(page, { equipment: true });
 });
 
-test('combat sans équipement : pas d’onglet sac, menu du HUD seul', async ({ page }) => {
+test('combat sans objet équipé : l’onglet équipement ne montre que l’indice gratuit (3, ADR 0070)', async ({
+  page,
+}) => {
   await newPlayer(page);
   await page.route('**/api/v1/battles', async (route) => {
     const response = await route.fetch();
@@ -158,7 +163,14 @@ test('combat sans équipement : pas d’onglet sac, menu du HUD seul', async ({ 
   await page.goto('/partie/boss/m5-relatifs');
   await skipDialogue(page);
   await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole('tab', { name: 'Équipement' })).toHaveCount(0);
+  // L'indice gratuit du combat tient dans l'équipement même sans objet : l'onglet sac s'affiche.
+  const tab = page.getByRole('tab', { name: 'Équipement' });
+  await expect(tab).toBeVisible();
+  await tab.click();
+  const items = page.getByRole('tabpanel').getByLabel('Objets équipés').getByRole('button');
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toContainText('Indice gratuit');
+  await tab.click();
   await openGameMenu(page);
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Signaler cette question' })).toBeVisible();

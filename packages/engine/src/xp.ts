@@ -1,3 +1,5 @@
+import { HINT_XP_RATIO } from './help.ts';
+
 /** Barème d'XP et de pièces (voir docs/SPEC.md §7). */
 export const XP_PER_CORRECT = 10;
 export const XP_PER_VARIANT = 5;
@@ -36,17 +38,22 @@ export function xpForAnswer(a: AnswerXpInput): number {
 }
 
 /**
- * Entraînement (docs/adr/0044) : 10 par question trouvée du premier coup (avec ou sans Indice),
- * 5 rattrapée au 2e essai ; ni vitesse ni série. Bonus de sans-faute à part (`PERFECT_BONUS`).
+ * Entraînement (ADR 0044, règle d'aide unique ADR 0070) : 10 par question trouvée du premier coup,
+ * 5 rattrapée au 2e essai ; ni vitesse ni série (le combo est remis à zéro). Un indice demandé avant
+ * de répondre coûte 50 % de l'XP de la question (arrondi). Bonus de sans-faute à part
+ * (`PERFECT_BONUS`) et bonus « Série autonome » (`AUTONOMOUS_BONUS_XP`, help.ts).
  */
 export function trainingXp(a: {
   readonly correct: boolean;
   readonly variant: boolean;
   readonly attempt: 1 | 2;
+  /** Indice demandé avant de répondre à cette question (50 % d'XP, arrondi). */
+  readonly hinted?: boolean;
 }): number {
   if (!a.correct) return 0;
   if (a.attempt === 2) return XP_PER_CAUGHT_UP;
-  return a.variant ? XP_PER_VARIANT : XP_PER_CORRECT;
+  if (a.variant) return XP_PER_VARIANT;
+  return a.hinted ? Math.round(XP_PER_CORRECT * HINT_XP_RATIO) : XP_PER_CORRECT;
 }
 
 /** Pièces tirées de l'XP : combats, défis et évaluation (pas l'Entraînement, payé en coffres). */

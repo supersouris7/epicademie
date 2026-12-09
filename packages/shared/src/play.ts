@@ -56,7 +56,7 @@ export type SessionCreate = z.infer<typeof SessionCreateSchema>;
 
 export const SessionCreatedSchema = z.object({
   id: z.uuid(),
-  /** Objets Indice dans le sac au début de la partie. */
+  /** Indices restants pour la série (quota de 3, tenu par le serveur ; ADR 0070). */
   hints: z.number().int().nonnegative(),
 });
 export type SessionCreated = z.infer<typeof SessionCreatedSchema>;
@@ -71,26 +71,26 @@ export const AnswerSubmitSchema = z.object({
   durationMs: z.number().int().nonnegative().max(3_600_000),
   /**
    * 1 : première réponse (compte pour le score et la progression) ; 2 : second essai après
-   * l'indice (enregistré comme « réussite avec aide », sans XP ; compte pour la médaille d'or).
+   * l'erreur (Entraînement seul, enregistré comme « réussite avec aide » ; refusé ailleurs, 409).
    */
   attempt: z.union([z.literal(1), z.literal(2)]).default(1),
 });
 export type AnswerSubmit = z.infer<typeof AnswerSubmitSchema>;
 
-/** Objet Indice utilisé avant de répondre à cette question (consommé par le serveur). */
+/** Indice demandé avant de répondre à cette question (compté par le serveur, jamais cru sur parole). */
 export const HintRequestSchema = z.object({
   skillId: ContentIdSchema,
   level: LevelSchema,
   seed: z.number().int().nonnegative(),
   /**
-   * 1 : l'indice ; 2 : l'indice renforcé. Redemander un rang déjà pris ne consomme rien (double
-   * appui, réseau qui renvoie).
+   * 1 : l'indice (seul rang possible à l'Entraînement : 1 par question, 3 par série). Redemander
+   * un rang déjà pris ne consomme rien (double appui, réseau qui renvoie).
    */
   rank: z.union([z.literal(1), z.literal(2)]).default(1),
 });
 export type HintRequest = z.infer<typeof HintRequestSchema>;
 
-/** `remaining` : objets Indice restant dans le sac ; `level` : indices pris pour la question. */
+/** `remaining` : indices restants pour la série (quota) ; `level` : indices pris pour la question. */
 export const HintResultSchema = z.object({
   remaining: z.number().int().nonnegative(),
   level: z.number().int().min(1).max(2),
@@ -189,6 +189,8 @@ export const SessionSummarySchema = z.object({
   xpGained: z.number().int().nonnegative(),
   coinsGained: z.number().int().nonnegative(),
   perfect: z.boolean(),
+  /** « Série autonome » : série terminée sans aucun indice, bonus d'XP inclus (ADR 0070). */
+  autonomous: z.boolean().optional(),
   levelBefore: z.number().int().positive(),
   levelAfter: z.number().int().positive(),
   skills: z.array(SessionSkillSummarySchema).readonly(),

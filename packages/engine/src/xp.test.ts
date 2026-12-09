@@ -18,6 +18,12 @@ describe('XP', () => {
     expect(trainingXp({ correct: true, variant: true, attempt: 1 })).toBe(5);
     expect(trainingXp({ correct: false, variant: false, attempt: 2 })).toBe(0);
   });
+  it('Entraînement : un indice demandé avant de répondre divise l’XP par 2 (arrondi)', () => {
+    expect(trainingXp({ correct: true, variant: false, attempt: 1, hinted: true })).toBe(5);
+    expect(trainingXp({ correct: true, variant: false, attempt: 1, hinted: false })).toBe(10);
+    // Le 2e essai reste à 5 XP, avec ou sans indice demandé avant.
+    expect(trainingXp({ correct: true, variant: false, attempt: 2, hinted: true })).toBe(5);
+  });
   it('XP par réponse (défis)', () => {
     expect(xpForAnswer({ correct: false, variant: false, durationMs: 1000, targetSeconds: 10, streak: 0 })).toBe(0);
     expect(xpForAnswer({ correct: true, variant: false, durationMs: 1000, targetSeconds: 10, streak: 1 })).toBe(15);

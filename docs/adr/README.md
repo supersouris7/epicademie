@@ -79,6 +79,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0067](0067-quiz-tv.md)                                | Quiz TV : niveaux à tour de rôle, pseudo libre filtré, équipes équitables (remplace 0040)               | Acceptée            |
 | [0068](0068-outils-de-reponse.md)                      | Outils de réponse : une politique explicite par notion (poser, calculatrice, aucune)                    | Acceptée            |
 | [0069](0069-medailles-par-difficulte.md)               | Médailles par difficulté réussie (bronze niv. 2 … diamant niv. 5 sans aide), médailles acquises gardées | Acceptée            |
+| [0070](0070-aide-unique.md)                            | Règle d'aide unique : 3 indices par série à 50 % d'XP, 3 gratuits par combat (−30 %), calcul serveur    | Acceptée            |
 
 ## Modèle
 
