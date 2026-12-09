@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'p5-trajectoire',
+  'p5-referentiel',
+  'p5-mouvement-uniforme',
+  'p5-vitesse-moyenne',
   'm4-puissance-definition',
   'm4-produit-puissances',
   'm4-puissances-10',
@@ -410,6 +414,7 @@ const REPRISES = [
   'hcm1-heritages',
   'hcm1-mouvements',
   'hcm1-clovis-charlemagne',
+  'hcm1-ordonner-evenements',
   'hcm2-energies-machines',
   'hcm2-travail',
   'hcm2-ville-industrielle',
@@ -422,6 +427,7 @@ const REPRISES = [
   'hcm2-ordonner',
   'hcm2-durees',
   'hcm2-reperes-cycle3',
+
   'acm1-couleurs',
   'acm1-jours',
   'acm1-mois',
