@@ -434,7 +434,9 @@ function areaOnce(rng: Rng, level: Level): QuestionDraft {
     ];
     return {
       prompt:
-        level === 1 ? 'Choisis l’aire de ce triangle.' : 'Parmi les valeurs proposées, choisis l’aire de ce triangle.',
+        level === 1
+          ? 'Choisis l’aire de ce triangle (en cm^2).'
+          : 'Parmi les valeurs proposées, choisis l’aire de ce triangle (en cm^2).',
       ...common,
       ...pickChoice(rng, `${fmt(a)} cm^2`, a, wrong, level === 1 ? 3 : 4),
     };
