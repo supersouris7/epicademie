@@ -303,4 +303,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm5-fonctions-graphique', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-blocs-valeur', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-blocs-boucle', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm4-pythagore-hypotenuse', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm4-pythagore-cote', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm4-pythagore-reciproque', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm4-droite-milieux', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm4-cercle-circonscrit', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm4-diagonales', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm4-proprietes-parallelogramme', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
 ];

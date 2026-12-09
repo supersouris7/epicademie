@@ -404,7 +404,8 @@ const reciproque = notion(
     const [a, b, c] = rng.pick(TRIPLES);
     const k = rng.int(1, 3);
     const right = rng.int(0, 1) === 1;
-    const big = right ? c * k : c * k + rng.int(1, 2);
+    // Inégalité triangulaire stricte : a·k + b·k > big, donc l'ajout est borné par k·(a+b−c) − 1.
+    const big = right ? c * k : c * k + rng.int(1, k * (a + b - c) - 1);
     const sides = rng.shuffle([a * k, b * k, big]);
     const s = `${sides[0]} cm, ${sides[1]} cm et ${sides[2]} cm`;
     const ctx = rng.pick([
