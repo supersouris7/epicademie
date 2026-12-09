@@ -77,7 +77,7 @@ describe('accueil et choix du jeu', () => {
     // Même présentation que le Mode Histoire : accroche sur la bannière, sans encadré d'explication.
     expect(await screen.findByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeInTheDocument();
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Notions acquises en Maths|Maths/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^(Notions acquises en Maths|Maths)$/ })).toBeInTheDocument();
   });
 
   it('entraînement : matières, chapitres de la classe, notions', async () => {
