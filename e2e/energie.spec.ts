@@ -78,7 +78,7 @@ async function drawTables(page: Page, seed: number, action: () => Promise<void>)
   // Le retour sur la réponse dure 350 ms avant la question suivante.
   await page.waitForTimeout(700);
   await page.evaluate(() => (Math.random = (window as unknown as { random: () => number }).random));
-  const asked = ([1, 2, 3] as const).map((level) => generate('m5-tables', level, seed));
+  const asked = ([1, 2, 3, 4, 5] as const).map((level) => generate('m5-tables', level, seed));
   const shown = (await page.getByRole('main').getByRole('heading', { level: 1 }).innerText()).trim();
   const question = asked.find((q) => q.prompt === shown);
   if (question?.answer.kind !== 'number') throw new Error(`question inattendue : ${shown}`);

@@ -111,7 +111,7 @@ describe('couverture du catalogue', () => {
 });
 
 // Nombre de notions à 3 niveaux restantes (abaissé par chaque lot de migration).
-const HISTORIQUES_MAX = 181;
+const HISTORIQUES_MAX = 168;
 
 describe('aperçu de relecture', () => {
   it('une notion : 5 niveaux × 3 graines avec énoncé, réponse, pièges, indice, étapes et sources', () => {

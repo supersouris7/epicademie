@@ -107,7 +107,6 @@ describe('retours des joueurs', () => {
 
   it('notions dont les énoncés changent : version relevée', () => {
     for (const id of [
-      'm5-euclide',
       'm6-fraction-quotient',
       'm6-boss-fractions-gateau',
       'm5-relatifs-sommes',
@@ -120,6 +119,8 @@ describe('retours des joueurs', () => {
     ]) {
       expect(getAnySkill(id)?.version, id).toBe(2);
     }
+    // Division euclidienne : portée à 5 niveaux (lot ma-5e-n01).
+    expect(getAnySkill('m5-euclide')?.version).toBe(3);
     // « Estimer » (cm1) : énoncés modifiés une seconde fois (lot ma-cm1-n03).
     expect(getAnySkill('mcm1-estimer')?.version).toBe(3);
   });
