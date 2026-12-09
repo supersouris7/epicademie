@@ -61,6 +61,12 @@ export const ECONOMY = {
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,
   /**
+   * Défis : un seul coffre complet par notion et par jour (décision du 09/12/2026) ; les parties
+   * suivantes ne donnent que les pièces du coffre. Le premier coffre du jour joué sur une notion
+   * à revoir monte de ce nombre de crans de rareté.
+   */
+  defiDailyChest: { reviewRise: 1 } as const,
+  /**
    * Duels : la même récompense pour chaque participant, gagnant ou non ; un coffre seulement au
    * premier duel du jour. Au-delà de `rewardedPerDay` duels dans la journée, on joue sans XP.
    */
