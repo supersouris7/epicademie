@@ -1421,6 +1421,41 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'operations',
   },
   {
+    id: 'quatrieme-proportionnelle',
+    word: 'quatrième proportionnelle',
+    forms: ['quatrième proportionnelle'],
+    definition:
+      'Dans une situation de proportionnalité, le nombre manquant : si 3 kg coûtent 7,50 €, la quatrième proportionnelle donne le prix de 5 kg.',
+    example: '3 kg coûtent 7,50 € : 5 kg coûtent 7,50 × 5 ÷ 3 = 12,50 €.',
+    family: 'operations',
+  },
+  {
+    id: 'coefficient-multiplicateur',
+    word: 'coefficient multiplicateur',
+    forms: ['coefficient multiplicateur'],
+    definition:
+      'Le nombre par lequel on multiplie un prix pour appliquer un pourcentage : augmenter de t % se fait avec 1 + t/100, diminuer avec 1 − t/100.',
+    example: '+20 % : on multiplie par 1,2 ; −20 % : on multiplie par 0,8.',
+    family: 'fractions',
+  },
+  {
+    id: 'programme-de-calcul',
+    word: 'programme de calcul',
+    forms: ['programme de calcul', 'programmes de calcul'],
+    definition: 'Une suite d’opérations à faire dans l’ordre sur un nombre choisi au départ.',
+    example: '« Multiplier par 3 puis ajouter 4 » avec 5 donne 3 × 5 + 4 = 19.',
+    family: 'operations',
+  },
+  {
+    id: 'condition',
+    word: 'condition',
+    forms: ['condition', 'conditions'],
+    definition:
+      'Un test « si … alors … sinon … » : le programme exécute le premier bloc si la condition est vraie, le second sinon.',
+    example: '« Si le score >= 10 » : avec un score de 12, le bloc « alors » s’exécute.',
+    family: 'algebre',
+  },
+  {
     id: 'prix-unitaire',
     word: 'prix unitaire',
     forms: ['prix unitaire', 'prix unitaires'],
@@ -1574,6 +1609,15 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
       'La face sur laquelle repose une pyramide ou un cône. Un prisme droit et un cylindre ont deux bases identiques.',
     example: 'La base d’un cône est un disque.',
     family: 'geometrie',
+  },
+  {
+    id: 'tableur',
+    word: 'tableur',
+    forms: ['tableur', 'tableurs', 'feuille de calcul', 'feuilles de calcul'],
+    definition:
+      'Un programme qui range des nombres en lignes et en colonnes, et calcule tout seul (moyenne, maximum, médiane…) quand on lui donne une plage de cellules.',
+    example: '=MOYENNE(A1:A8) renvoie la moyenne des cellules de A1 à A8.',
+    family: 'donnees',
   },
 ];
 

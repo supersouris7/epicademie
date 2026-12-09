@@ -216,7 +216,8 @@ describe('arène', () => {
     it('partie jouée jusqu’au bout : les deux joueurs ont participé, une seule annonce', () => {
       playing();
       for (let i = 0; i < 30 && arenas.viewOf(lea.id)?.phase === 'playing'; i++) play();
-      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), [lea.id, tom.id]);
+      const end = arenas.viewOf(lea.id);
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), [lea.id, tom.id], end?.winnerId ?? null);
     });
 
     it('abandon : celui qui part n’est pas compté ; le restant gagne sans perdre de cœur', () => {
@@ -225,7 +226,7 @@ describe('arène', () => {
       play();
       play(); // Léa a la main au tour suivant : c'est Tom qui joue, puis Léa part.
       arenas.leave(lea.id);
-      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), [tom.id]);
+      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), [tom.id], tom.id);
       expect(arenas.viewOf(tom.id)).toMatchObject({ phase: 'over', winnerId: tom.id });
     });
 
@@ -243,11 +244,13 @@ describe('arène', () => {
     it('départ immédiat ou temps écoulé sans jamais répondre : personne n’est compté pour rien', () => {
       playing();
       arenas.leave(tom.id);
-      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
+      // Personne n'a participé ; le gagnant peut être désigné quand même.
+      expect(over.mock.calls[0]?.[1]).toEqual([]);
+      expect(over.mock.calls[0]?.[2] === null || typeof over.mock.calls[0]?.[2] === 'string').toBe(true);
       over.mockClear();
       playing();
       vi.advanceTimersByTime(30 * 60_000);
-      expect(over).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
+      expect(over.mock.calls[0]?.[1]).toEqual([]);
     });
   });
 

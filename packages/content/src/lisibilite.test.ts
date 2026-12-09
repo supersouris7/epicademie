@@ -80,6 +80,10 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'p5-trajectoire',
+  'p5-referentiel',
+  'p5-mouvement-uniforme',
+  'p5-vitesse-moyenne',
   'm4-puissance-definition',
   'm4-produit-puissances',
   'm4-puissances-10',
@@ -246,6 +250,17 @@ const REPRISES = [
   'm4-proba-contraire',
   'm4-deux-epreuves',
   'm4-reunion-intersection',
+  'm4-quatrieme-proportionnelle',
+  'm4-coefficient-multiplicateur',
+  'm4-partage-proportionnel',
+  'm4-grandeurs-quotients',
+  'm4-programme-calcul',
+  'm4-remonter-programme',
+  'm4-formule',
+  'm4-lire-graphique',
+  'm4-conditionnelle',
+  'm4-variable',
+  'm4-modifier-programme',
   'm6-enquete',
   'a5-preterit-regulier',
   'a5-preterit',
@@ -417,6 +432,7 @@ const REPRISES = [
   'hcm1-heritages',
   'hcm1-mouvements',
   'hcm1-clovis-charlemagne',
+  'hcm1-ordonner-evenements',
   'hcm2-energies-machines',
   'hcm2-travail',
   'hcm2-ville-industrielle',
@@ -429,6 +445,7 @@ const REPRISES = [
   'hcm2-ordonner',
   'hcm2-durees',
   'hcm2-reperes-cycle3',
+
   'acm1-couleurs',
   'acm1-jours',
   'acm1-mois',
@@ -696,6 +713,11 @@ const REPRISES = [
   'g4-mers-oceans',
   'g4-etats-unis-mondialisation',
   'g4-afrique-ouest-mondialisation',
+  // lot rp-hi-4e-04
+  'h4-reperes-chronologiques',
+  'h4-frise',
+  'h4-acteurs',
+  'h4-vocabulaire-historique',
   'g4-reperes-metropoles',
   'g4-reperes-flux-migratoires',
   'g4-reperes-routes-maritimes',
@@ -717,6 +739,15 @@ const REPRISES = [
   'm5-multiples',
   'm5-divisibilite',
   'm5-division-decimal',
+  'm3-problemes-fractions',
+  'm3-denominateur-commun',
+  'm3-simplifier-rapport',
+  'm3-analyse-synthese',
+  'm3-echelle-carte',
+  'm3-thales-graphique',
+  'm3-resoudre-graphique',
+  'm3-representations-fonction',
+  'm3-tableur-stats',
 ];
 
 describe('détecteur : catalogue', () => {
