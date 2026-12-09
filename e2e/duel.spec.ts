@@ -197,8 +197,10 @@ test('Duel d’histoire de bout en bout : matière choisie, chapitres d’histoi
   await lea.getByRole('button', { name: 'Histoire', exact: true }).click();
   const historyTitles = new Set(chaptersOf('histoire').map((c) => c.title));
   const chapters = lea.getByRole('list', { name: /Chapitres de Histoire/ });
-  await expect(chapters.getByRole('listitem').first()).toBeVisible();
-  expect(historyTitles.has((await chapters.getByRole('listitem').first().textContent()) ?? '')).toBe(true);
+  const firstChapter = chapters.getByRole('listitem').first();
+  await expect(firstChapter).toBeVisible();
+  const firstTitle = await firstChapter.locator('span').first().textContent();
+  expect(historyTitles.has(firstTitle ?? '')).toBe(true);
   await lea.getByRole('button', { name: 'Crée une partie' }).click();
   await expect(lea.getByText('Ta partie est ouverte')).toBeVisible();
 
