@@ -60,7 +60,7 @@ const simplifierRapport = N(
       return {
         prompt: `Simplifie {${m}x}/{${n}x} (x non nul). Choisis le résultat.`,
         ...choice(rng, `{${m / g}/${n / g}}`, [
-          { label: `{${n / g}/${m / g}}`, why: 'Le rapport est à l’envers : 6/9 ne vaut pas 9/6.' },
+          { label: `{${n / g}/${m / g}}`, why: `Le rapport est à l’envers : {${m}/${n}} ne vaut pas {${n}/${m}}.` },
           { label: `{${m / g}x/${n / g}}`, why: 'Le x s’en va : il est en facteur en haut et en bas.' },
         ]),
         hint: 'Le x est en haut et en bas : il se simplifie.',
