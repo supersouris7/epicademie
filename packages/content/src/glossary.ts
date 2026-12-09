@@ -348,6 +348,22 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     visual: { kind: 'droite', values: [-4, 4] },
     family: 'relatifs',
   },
+  {
+    id: 'strictement',
+    word: 'strictement',
+    forms: ['strictement', 'strictement positif', 'strictement négatif'],
+    definition: 'Sans compter l’égalité : strictement positif veut dire plus grand que zéro, et différent de zéro.',
+    example: '2 est strictement positif ; 0 est positif, mais pas strictement.',
+    family: 'relatifs',
+  },
+  {
+    id: 'ecart',
+    word: 'écart',
+    forms: ['écart', 'écarts'],
+    definition: 'La distance entre deux valeurs : la plus grande moins la plus petite.',
+    example: 'L’écart entre −2 °C et 5 °C est 7 °C.',
+    family: 'relatifs',
+  },
   // ——— Les équations ———
   {
     id: 'valeur-absolue',
