@@ -289,4 +289,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm5-para-proprietes', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-para-aire', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-conversions-longueur-aire', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-fonctions-formule', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-fonctions-graphique', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-blocs-valeur', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-blocs-boucle', version: 2, lot: 'ma-5e-n08', date: '2026-12-09', verdict: 'ok' },
 ];

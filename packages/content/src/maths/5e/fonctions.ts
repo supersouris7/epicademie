@@ -166,10 +166,11 @@ const formule = notion(
     }
     if (level === 3) {
       const f = rng.pick(FORMS);
-      const v = x(2, 12);
+      // Pour x^2, x = 2 donnerait 2 × x et x + 2 comme réponse juste : on part de 3.
+      const v = x(f.v === 'x' ? 3 : 2, 12);
       const out = f.f(v);
       return {
-        prompt: `${f.what} est donné par ${f.txt}. Calcule la valeur pour ${f.v} = ${v}.`,
+        prompt: `${f.what} se calcule avec ${f.txt}. Calcule la valeur pour ${f.v} = ${v}.`,
         answer: num(out),
         traps: traps(
           r(out),
@@ -253,6 +254,8 @@ interface Situation {
   readonly highest: string;
   readonly lowest: string;
   readonly range: string;
+  /** Plafond réaliste des valeurs (le pouls d’un coureur ne dépasse pas 190). */
+  readonly max?: number;
 }
 
 const SITUATIONS: readonly Situation[] = [
@@ -297,6 +300,7 @@ const SITUATIONS: readonly Situation[] = [
     highest: 'Après combien de minutes le pouls du coureur était-il le plus élevé ?',
     lowest: 'Après combien de minutes le pouls du coureur était-il le plus bas ?',
     range: 'Quel est l’écart entre le pouls le plus élevé et le pouls le plus bas du coureur ?',
+    max: 190,
   },
 ];
 
@@ -315,7 +319,7 @@ function series(rng: Rng): Series {
       return { x, y };
     });
     const ys = points.map((p) => p.y);
-    if (new Set(ys).size === ys.length && ys.every((v) => v > 0)) return { s, points };
+    if (new Set(ys).size === ys.length && ys.every((v) => v > 0 && v <= (s.max ?? Infinity))) return { s, points };
   }
 }
 

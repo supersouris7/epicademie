@@ -1188,6 +1188,14 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'algebre',
   },
   {
+    id: 'lutin',
+    word: 'lutin',
+    forms: ['lutin', 'lutins'],
+    definition: 'Le petit personnage du programme : c’est lui qui dit le résultat.',
+    example: 'Le bloc « dire a » fait dire la valeur de a par le lutin.',
+    family: 'algebre',
+  },
+  {
     id: 'parametre',
     word: 'paramètre',
     forms: ['paramètre', 'paramètres'],

@@ -190,7 +190,7 @@ const LOOPS = [
       `Un jeu commence à ${s} points. À chaque manche, on gagne ${a} points, puis on en perd ${b} de pénalité.`,
   },
   {
-    variable: 'reservoir',
+    variable: 'réservoir',
     unit: 'L',
     story: (s: number, a: number, b: number) =>
       `Un réservoir contient ${s} L. Chaque heure, on verse ${a} L, puis on en retire ${b} L.`,
@@ -324,7 +324,7 @@ const boucle = notion(
     const n = rng.int(3, 8);
     const out = start + n * (a - b);
     return {
-      prompt: `${sit.story(start, a, b)} Le programme répète ces deux étapes ${n} fois. Combien (${sit.unit}) le lutin dit-il à la fin ?`,
+      prompt: `${sit.story(start, a, b)} Le programme répète ces deux étapes ${n} fois. Que dit le lutin à la fin (en ${sit.unit}) ?`,
       figure: {
         kind: 'blocks',
         program: [
