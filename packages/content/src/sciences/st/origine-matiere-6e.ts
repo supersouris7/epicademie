@@ -53,6 +53,22 @@ const CHAINES: readonly Chaine[] = [
 const repas = (nom: string) => `mange ${nom === 'le chêne' ? 'les feuilles du chêne' : nom}`;
 const PRODUCTION = 'fabrique sa matière sans manger';
 
+/** Écritures acceptées du rôle du végétal à la base d'une chaîne. */
+const ROLE = ecritures(
+  'producteur primaire',
+  'un producteur primaire',
+  'le producteur primaire',
+  'producteurs primaires',
+  'productrice primaire',
+  'une productrice primaire',
+  'la productrice primaire',
+  'production primaire',
+  'la production primaire',
+  'producteur',
+  'un producteur',
+  'le producteur',
+);
+
 const phrases = (c: Chaine) => {
   const [a = '', b = ''] = c.suite;
   return [`${maj(a)} ${repas(c.base.nom)}.`, `${maj(b)} ${repas(a)}.`];
@@ -156,20 +172,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const p = rng.pick(CHAINES).base;
     return ecrit({
       prompt: `Dans une chaîne alimentaire, ${p.nom} fabrique sa matière à la base. Écris le nom de ce rôle.`,
-      accepte: ecritures(
-        'producteur primaire',
-        'un producteur primaire',
-        'le producteur primaire',
-        'producteurs primaires',
-        'productrice primaire',
-        'une productrice primaire',
-        'la productrice primaire',
-        'production primaire',
-        'la production primaire',
-        'producteur',
-        'un producteur',
-        'le producteur',
-      ),
+      accepte: ROLE,
       faux: [
         ['consommateur', 'Un consommateur mange d’autres êtres vivants : ce végétal ne mange personne.'],
         ['décomposeur', 'Un décomposeur transforme des restes d’êtres morts.'],
@@ -206,14 +209,20 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
   if (t === 0) {
     const chaine = rng.pick(LONGUES);
-    const [debut = '', ...mangeurs] = chaine;
-    const base = [HERBE, BLE, CHENE, TREFLE].find((p) => p.nom === debut) ?? HERBE;
+    const [, ...mangeurs] = chaine;
     const lignes = rng.shuffle(mangeurs.map((n, i) => `${maj(n)} ${repas(chaine[i] ?? '')}.`));
     return ecrit({
-      prompt: `${lignes.join(' ')} Écris le nom du producteur primaire.`,
-      accepte: base.accepte,
-      faux: mangeurs.map((n): Faux => [n, `${maj(n)} mange un autre être vivant : ce n’est pas le départ.`]),
-      hint: 'Cherche celui qui ne mange personne.',
+      prompt: `${lignes.join(' ')} Écris le rôle de celui qui ne mange personne dans cette chaîne.`,
+      accepte: ROLE,
+      faux: [
+        ...mangeurs.map((n): Faux => [
+          n,
+          `${maj(n)} mange un autre être vivant : ce n’est pas lui qui produit la matière au départ.`,
+        ]),
+        ['consommateur', 'Un consommateur mange d’autres êtres vivants.'],
+        ['décomposeur', 'Un décomposeur transforme des restes d’êtres morts.'],
+      ],
+      hint: 'Cherche le seul être de la chaîne qui ne mange personne.',
       pas: [
         'Observe : chaque animal cité mange un autre être vivant.',
         'Retiens : seul le végétal fabrique sa matière sans manger, au départ de la chaîne.',
@@ -348,6 +357,7 @@ export const origineMatiere = notion({
     'La matière d’un mangeur remonte donc, maillon après maillon, jusqu’à un végétal.',
   ],
   faits: ['production-primaire', 'animaux-matiere', 'autotrophe', 'heterotrophe', 'photosynthese'],
+  version: 2,
   sens: [
     {
       type: 'savais-tu',
