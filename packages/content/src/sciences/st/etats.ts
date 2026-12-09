@@ -187,7 +187,7 @@ export const etats: Skill = {
         ETATS.filter((e) => e !== p.etat).map((e) => [e, p.why] as const),
       );
       return {
-        prompt: `Attention, piège ! Écris l’état de la matière : ${p.item}.`,
+        prompt: `Écris l’état de la matière : ${p.item}.`,
         answer,
         traps,
         hint: 'Observe de très près : un grain, une goutte ou un gaz ?',

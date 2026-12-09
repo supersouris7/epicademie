@@ -54,6 +54,25 @@ describe('contrastes AA du thème', () => {
       expect(ratio(sem(t), sem(fond)), `${t} / ${fond}`).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('figure « blocs » : texte foncé lisible (4,5:1) sur chaque couleur de bloc', () => {
+    const blocks = read('../shared/question/figures/Blocks.tsx');
+    const colors = [...blocks.matchAll(/(?:\w+: |bg-\[)'?(#[0-9a-f]{6})/g)].map((m) => m[1]!);
+    expect(colors.length).toBeGreaterThanOrEqual(8);
+    for (const color of colors) expect(ratio(raw('ink'), color), color).toBeGreaterThanOrEqual(4.5);
+    expect(blocks).not.toMatch(/text-white/);
+  });
+
+  it('carte : terres, repères et contours contrastent (4,5:1) avec la mer et les terres', () => {
+    expect(ratio(raw('cream-200'), raw('violet-800'))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(raw('ink'), raw('cream-200'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('libellés : la plus petite taille de texte vaut 14 px, et tout grandit sur grand écran', () => {
+    const index = read('../index.css');
+    expect(index).toContain('--text-xs: 0.875rem;');
+    expect(index).toMatch(/min-width: 1600px[^{]*\{\s*:root \{\s*font-size: 21px/);
+  });
+
   it('les textes restent lisibles sur le halo le plus clair du fond', () => {
     for (const t of ['text', 'text-muted']) expect(ratio(sem(t), halo), t).toBeGreaterThanOrEqual(4.5);
   });

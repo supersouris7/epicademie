@@ -305,7 +305,7 @@ const periodes2: Generator = (rng) => {
   }
   const { periode, year } = anneeAuHasard(rng);
   return {
-    prompt: `Attention aux pièges ! Dans quelle période se place l’année ${year} ?`,
+    prompt: `Dans quelle période se place l’année ${year} ?`,
     ...choice(
       rng,
       periode.le,
@@ -604,7 +604,7 @@ const ordre2: Generator = (rng) => {
   const autres = [avant, ...rng.shuffle(reste).slice(0, 2)];
   const mot = apres ? 'après' : 'avant';
   return {
-    prompt: `Attention aux pièges ! Parmi ces choix, quel fait arrive juste ${mot} celui-ci : « ${date(ref)} » ?`,
+    prompt: `Parmi ces choix, quel fait arrive juste ${mot} celui-ci : « ${date(ref)} » ?`,
     ...choice(
       rng,
       date(bon),
@@ -805,7 +805,7 @@ const durees2: Generator = (rng) => {
     [gap + 2, 'Deux ans de trop : vérifie les unités.'],
   ] as const;
   return {
-    prompt: `Attention aux pièges ! Combien d’années séparent ${a.t} (${a.court}) et ${b.t} (${b.court}) ?`,
+    prompt: `Combien d’années séparent ${a.t} (${a.court}) et ${b.t} (${b.court}) ?`,
     ...choice(
       rng,
       `${gap} ans`,
@@ -1000,7 +1000,7 @@ const reperes2: Generator = (rng) => {
   const r = rng.pick(DATES);
   const autres = rng.shuffle(autresReperes(r, 2)).slice(0, 3);
   return {
-    prompt: `Attention aux pièges ! Que se passe-t-il en ${r.t} ?`,
+    prompt: `Que se passe-t-il en ${r.t} ?`,
     ...choice(
       rng,
       r.label,

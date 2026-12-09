@@ -1,5 +1,5 @@
 /**
- * Clavier physique des parties (pavé, calculatrice, clavier de lettres) : les touches ne vont au
+ * Clavier physique des parties (pavé, calculatrice, choix) : les touches ne vont au
  * jeu que si l'enfant n'écrit pas ailleurs. Ignorées quand le focus est dans un champ de saisie
  * (texte, zone de texte, liste, contenu modifiable) ou qu'une boîte de dialogue modale est ouverte
  * (signalement, mot de passe parent, pause…).

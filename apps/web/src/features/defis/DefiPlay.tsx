@@ -1,36 +1,43 @@
+import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useNavigate, useParams } from 'react-router';
 import { getAnySkill, getChapterOfSkill } from '@epicademie/content';
-import { SUBJECT_IDS, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
+import {
+  SUBJECT_IDS,
+  subjectLabel,
+  playedGrade,
+  type Profile,
+  type SessionSummary,
+  type SubjectId,
+} from '@epicademie/shared';
+import type { DefiAccess } from '@epicademie/engine';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { playSound } from '../../shared/lib/sound.ts';
+import { CriticalLabel } from '../../shared/battle/Strike.tsx';
 import type { HeroExpression } from '../../design/assets.ts';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
-import { DOCK_HEIGHT } from '../../shared/question/tools.ts';
+import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
-import { Questy } from '../../shared/ui/mascot/Questy.tsx';
-import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
-import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
-import { comboOf, DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
+import { DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
 import { DefiHud } from './DefiHud.tsx';
-import { GameControls } from '../../shared/ui/game/GameControls.tsx';
+import { Countdown, DefiIntro } from './DefiIntro.tsx';
+import { GameHud } from '../../shared/ui/game/GameHud.tsx';
+import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
+import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { useDefi, type DefiMiss, type Feedback } from './useDefi.ts';
-import { RecapScreen } from '../training/index.ts';
+import { LockProgress } from './DefiLock.tsx';
+import { lockLabel, lockMessage, trainingPath } from './lockText.ts';
+import { GameRecap } from '../training/index.ts';
+import { EndFact, EndScreen } from '../../shared/ui/game/EndScreen.tsx';
+import type { CelebrationEffect } from '../../shared/ui/Celebration.tsx';
+import { useContent } from '../../shared/lib/content.ts';
 
 const TITLES: Record<DefiId, string> = { chrono: 'Contre-la-montre', survie: 'Survie' };
-const RULES: Record<DefiId, string> = {
-  chrono:
-    '60 secondes, et chaque bonne réponse te rend du temps : un peu pour une question rapide, jusqu’à +10 s pour un problème long. Pas encore la bonne réponse ? Tu perds 5 s et la série repart. Plus la question est difficile et plus tu réponds vite, plus tu marques de points ; enchaîne les bonnes réponses pour un COMBO jusqu’à ×5.',
-  survie:
-    '3 cœurs. Pas encore la bonne réponse ? Tu perds un cœur et la série repart. Ça devient plus dur toutes les 5 bonnes réponses. Plus la question est difficile et plus tu réponds vite, plus tu marques de points ; enchaîne les bonnes réponses pour un COMBO jusqu’à ×5.',
-};
-
 const countPoints = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
 
 /** Nombre qui défile jusqu'à sa nouvelle valeur (immédiat avec « réduire les animations »). */
@@ -55,6 +62,30 @@ function useCountUp(target: number, reduce: boolean | null): number {
   return reduce ? target : shown;
 }
 
+/** Décompte 3-2-1-GO par-dessus l'écran de jeu : le temps reste figé (et la question masquée) jusqu'au GO. */
+function useStartCountdown(d: ReturnType<typeof useDefi>) {
+  const reduce = useReducedMotion();
+  const [counting, setCounting] = useState(false);
+  return {
+    counting,
+    start: () => {
+      if (!reduce) {
+        d.setPaused(true);
+        setCounting(true);
+      }
+      void d.start();
+    },
+    done: () => {
+      setCounting(false);
+      d.setPaused(false);
+    },
+  };
+}
+
+function StartCountdown({ counting, done }: { readonly counting: boolean; readonly done: () => void }) {
+  return counting ? <Countdown onDone={done} /> : null;
+}
+
 /** Battement sonore sur les 10 dernières secondes : de plus en plus rapide (respecte le réglage du son). */
 function useHeartbeat(on: boolean, secondsLeft: number) {
   const period = secondsLeft > 6 ? 1000 : secondsLeft > 3 ? 600 : 350;
@@ -67,9 +98,9 @@ function useHeartbeat(on: boolean, secondsLeft: number) {
 }
 
 /**
- * Défis (Contre-la-montre, Survie) : questions des chapitres accessibles de sa classe dans la
- * matière déjà réussies (or ou diamant), sans indice ni second essai, enchaînées vite
- * (docs/adr/0026-defis.md). Mode facultatif : rien ne l'exige pour progresser.
+ * Défis (Contre-la-montre, Survie) : questions des notions médaillées de la matière, une fois
+ * celle-ci débloquée (docs/adr/0048-defis-verrouilles.md), sans indice ni second essai, enchaînées
+ * vite. Mode facultatif : rien ne l'exige pour progresser.
  */
 export function DefiPlay({ profile }: { readonly profile: Profile }) {
   const params = useParams();
@@ -77,48 +108,56 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
   const subject: SubjectId = (SUBJECT_IDS as readonly string[]).includes(params.subject ?? '')
     ? (params.subject as SubjectId)
     : 'maths';
+  useContent(subject);
   const [toast, showToast] = useToast(2500);
   const d = useDefi(profile, kind, subject, showToast);
+  const countdown = useStartCountdown(d);
   const reduce = useReducedMotion();
   const points = useCountUp(d.score.points, reduce);
   const pressure = d.phase === 'playing' && kind === 'chrono' && d.secondsLeft <= PRESSURE_S;
-  useHeartbeat(pressure, d.secondsLeft);
+  useHeartbeat(pressure && !d.paused, d.secondsLeft);
 
   if (d.phase === 'intro') {
     return (
-      <PageShell title={TITLES[kind]} back={`/jouer/${kind}`}>
-        <Intro kind={kind} best={d.best} available={d.available} loading={d.loading} onStart={() => void d.start()} />
+      <PageShell title={TITLES[kind]} hideTitle back={`/jouer/${kind}`}>
+        <DefiIntro
+          kind={kind}
+          subjectName={subjectLabel(subject, playedGrade(profile.grade))}
+          best={d.best}
+          unlocked={d.access.unlocked}
+          loading={d.loading}
+          locked={
+            <Locked
+              subject={subject}
+              subjectName={subjectLabel(subject, playedGrade(profile.grade))}
+              access={d.access}
+            />
+          }
+          onStart={countdown.start}
+        />
         {toast}
       </PageShell>
     );
   }
   if (d.phase !== 'playing') {
     return (
-      <PageShell title={TITLES[kind]} back={`/jouer/${kind}`}>
-        <Results
-          profile={profile}
-          {...finalScore(d.summary, d.score.points, d.previousBest)}
-          summary={d.summary}
-          misses={d.misses}
-          saving={d.phase === 'finishing'}
-        />
-      </PageShell>
+      <Results
+        profile={profile}
+        {...finalScore(d.summary, d.score.points, d.previousBest)}
+        summary={d.summary}
+        misses={d.misses}
+        saving={d.phase === 'finishing'}
+      />
     );
   }
   const urgent = pressure || (kind === 'survie' && d.score.hearts === 1);
-  const combo = comboOf(d.score.streak);
   const expression = heroExpression(kind, d, urgent);
-  const shake = shakes(reduce, pressure, d.flash);
+  const shake = !d.paused && shakes(reduce, pressure, d.flash);
   return (
-    <>
-      {/* Hors du conteneur secoué : les boutons ne bougent pas. */}
-      <GameControls onQuit={d.stop} />
-      <motion.div
-        animate={shake ? { x: [0, -2, 2, -1, 1, 0] } : { x: 0 }}
-        transition={shake ? { duration: pressure ? 0.5 : 0.3, repeat: pressure ? Infinity : 0 } : { duration: 0 }}
-        className="mx-auto flex h-dvh max-w-6xl flex-col gap-2 px-3 py-3 sm:px-4"
-      >
-        <FlashOverlay flash={d.flash} reduce={reduce} />
+    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-2 px-3 py-3 sm:px-4">
+      <FlashOverlay flash={d.flash} reduce={reduce} />
+      {/* Hors du conteneur secoué : le HUD ne bouge pas. */}
+      <DefiPausableHud game={d}>
         <DefiHud
           kind={kind}
           hero={profile.hero}
@@ -127,7 +166,7 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
           totalPoints={d.score.points}
           correct={d.score.correct}
           best={Math.max(d.previousBest, d.score.points)}
-          combo={combo}
+          streak={d.score.streak}
           hearts={d.score.hearts}
           leftMs={d.leftMs}
           seconds={d.secondsLeft}
@@ -135,6 +174,13 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
           flash={d.flash}
           reduce={reduce}
         />
+      </DefiPausableHud>
+      <motion.div
+        animate={shake ? { x: [0, -2, 2, -1, 1, 0] } : { x: 0 }}
+        transition={shake ? { duration: pressure ? 0.5 : 0.3, repeat: pressure ? Infinity : 0 } : { duration: 0 }}
+        // En pause, la question est masquée : le temps figé ne sert pas à chercher la réponse.
+        className={`flex min-h-0 flex-1 flex-col gap-2 ${d.paused ? 'invisible' : ''}`}
+      >
         <FeedbackLine kind={kind} flash={d.flash} reduce={reduce} />
         {d.question && (
           <motion.main
@@ -142,16 +188,13 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
             initial={reduce ? false : { x: 24, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.15 }}
-            className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] flex min-h-0 flex-1 flex-col gap-3"
+            className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3"
           >
-            <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-              <h1 className="text-2xl leading-snug font-bold sm:text-3xl">
-                <MathText text={d.question.prompt} terms />
-              </h1>
+            <StatementPanel question={d.question} className={statementSize(d.question)}>
               {d.question.figure && <Figure figure={d.question.figure} maxHeight="var(--figure-max)" />}
-            </section>
+            </StatementPanel>
             <section
-              className={`side:h-[min(100%,520px)] side:self-center flex ${DOCK_HEIGHT} min-h-0 shrink-0 flex-col`}
+              className={`side:h-[min(100%,32.5rem)]! side:self-center flex ${dockSize()} min-h-0 min-w-0 flex-col`}
             >
               <QuestionTools
                 key={`${d.question.skillId}-${d.question.seed}`}
@@ -163,8 +206,42 @@ export function DefiPlay({ profile }: { readonly profile: Profile }) {
             </section>
           </motion.main>
         )}
-        {toast}
       </motion.div>
+      <StartCountdown {...countdown} />
+      {toast}
+    </div>
+  );
+}
+
+/** HUD du défi avec son menu Pause : le temps est figé tant qu'une fenêtre est ouverte. */
+function DefiPausableHud({
+  game,
+  children,
+}: {
+  readonly game: ReturnType<typeof useDefi>;
+  readonly children: React.ReactNode;
+}) {
+  const [menu, setMenu] = useState(false);
+  const pause = (on: boolean) => {
+    setMenu(on);
+    game.setPaused(on);
+  };
+  return (
+    <>
+      <GameHud
+        onPause={() => pause(true)}
+        report={game.question && <ReportButton question={game.question} onOpenChange={game.setPaused} />}
+      >
+        {children}
+      </GameHud>
+      {menu && (
+        <PauseMenu
+          message="Le temps est arrêté pendant la pause. Si tu quittes, le défi s’arrête là : tes points sont comptés."
+          quit="Quitter le défi"
+          onQuit={game.stop}
+          onResume={() => pause(false)}
+        />
+      )}
     </>
   );
 }
@@ -198,7 +275,7 @@ const shakes = (reduce: boolean | null, pressure: boolean, flash: Feedback | nul
 /** Retour instantané : points gagnés, ou coût de l'erreur. */
 function FeedbackLine(p: { readonly kind: DefiId; readonly flash: Feedback | null; readonly reduce: boolean | null }) {
   const f = p.flash;
-  const wrong = p.kind === 'survie' ? 'Oups ! −1 cœur, la série repart' : 'Oups ! −5 s, la série repart';
+  const wrong = p.kind === 'survie' ? 'Pas encore ! −1 cœur, la série repart' : 'Pas encore ! −5 s, la série repart';
   return (
     <div className="h-8" aria-live="polite">
       {f && (
@@ -209,7 +286,14 @@ function FeedbackLine(p: { readonly kind: DefiId; readonly flash: Feedback | nul
           animate={{ y: 0, opacity: 1 }}
           className={`font-display text-center text-xl tracking-wide ${f.correct ? 'text-success' : 'text-danger'}`}
         >
-          {f.correct ? `Bonne réponse ! +${f.gained}` : wrong}
+          {f.correct ? (
+            <>
+              {f.critical ? <CriticalLabel /> : 'Juste !'} +{f.gained}
+              {f.combo > 1 && ` (points ×${f.combo})`}
+            </>
+          ) : (
+            wrong
+          )}
         </motion.p>
       )}
     </div>
@@ -236,42 +320,33 @@ function FlashOverlay({ flash, reduce }: { readonly flash: Feedback | null; read
   );
 }
 
-function Intro(p: {
-  readonly kind: DefiId;
-  readonly best: number;
-  readonly available: boolean;
-  readonly loading: boolean;
-  readonly onStart: () => void;
-}) {
+/** Matière pas encore débloquée : progression, ce qu'il reste à gagner et le chemin pour le faire. */
+function Locked(p: { readonly subject: SubjectId; readonly subjectName: string; readonly access: DefiAccess }) {
   const navigate = useNavigate();
   return (
-    <>
-      <div className="flex items-center gap-3">
-        <Questy mood={p.kind === 'chrono' ? 'wow' : 'cool'} size={100} />
-        <SpeechBubble>{RULES[p.kind]}</SpeechBubble>
-      </div>
-      {p.best > 0 && <p className="font-bold">Record à battre : {countPoints(p.best)}.</p>}
-      {p.loading ? (
-        <p>Chargement…</p>
-      ) : p.available ? (
-        <GameButton size="lg" icon="icons-navigation-play" onClick={p.onStart} className="self-center">
-          C’est parti !
-        </GameButton>
-      ) : (
-        <div className="flex flex-col items-center gap-3 text-center">
-          <p className="font-bold">
-            Les défis se jouent sur les notions que tu as réussies : gagne une médaille d’or ou de diamant à
-            l’Entraînement, puis reviens battre ton record !
-          </p>
-          <GameButton icon="icons-navigation-lesson" onClick={() => void navigate('/jouer/entrainement')}>
-            M’entraîner
-          </GameButton>
-        </div>
-      )}
-    </>
+    <div className="flex flex-col items-center gap-3 text-center">
+      <p>
+        <span aria-hidden>
+          <LockProgress />
+        </span>
+        <span className="sr-only">
+          {p.subjectName} : {lockLabel(p.access.medals)}
+        </span>
+      </p>
+      <p className="font-bold">{lockMessage(p.access.missing, p.subjectName)}</p>
+      <GameButton icon="icons-navigation-lesson" onClick={() => void navigate(trainingPath(p.subject))}>
+        M’entraîner
+      </GameButton>
+    </div>
   );
 }
 
+/** Fête de fin de défi : confettis pour un record ou des points, rien (encouragement) sinon. */
+function defiEffects(points: number, record: boolean): readonly CelebrationEffect[] {
+  return record || points > 0 ? ['confetti'] : [];
+}
+
+/** Fin de défi : UN écran (points en vedette, record, gains) ; questions à revoir et coffre à la demande. */
 function Results(p: {
   readonly profile: Profile;
   readonly points: number;
@@ -283,62 +358,48 @@ function Results(p: {
 }) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const [recap, setRecap] = useState(false);
-  const [review, setReview] = useState(false);
   const shown = useCountUp(p.points, reduce);
-  if (recap && p.summary) {
-    return (
-      <RecapScreen profileId={p.profile.id} rows={p.summary.skills}>
-        <GameButton onClick={() => window.location.reload()}>Rejouer</GameButton>
-        <GameButton variant="surface" onClick={() => void navigate('/hub')}>
-          Accueil
-        </GameButton>
-      </RecapScreen>
-    );
-  }
+  const { summary } = p;
+  const chests = summary?.chests ?? [];
+  const coins = summary ? chests.reduce((sum, c) => sum + c.coins, summary.coinsGained) : 0;
+  const caption = p.record
+    ? 'Nouveau record personnel !'
+    : p.best > 0
+      ? `Record à battre : ${countPoints(p.best)}`
+      : 'Ton premier record t’attend !';
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <HeroFace hero={p.profile.hero} expression={p.record ? 'enthousiaste' : 'joie'} size={110} />
-      <h1 className="font-display text-toon text-4xl tracking-wide">{countPoints(shown)}</h1>
-      <PersonalRecord points={p.points} best={p.best} record={p.record} />
-      {p.summary && (
-        <p className="flex items-center gap-2 text-lg font-bold">
-          +{p.summary.xpGained} XP · +{p.summary.coinsGained + (p.summary.chest?.coins ?? 0)}
-          <GameIcon id="icons-resources-coin" size={22} label="pièces" />
-        </p>
-      )}
-      {p.saving && <p>Enregistrement…</p>}
-      {p.summary && <DefiChest chest={p.summary.chest} />}
-      {p.misses.length > 0 && (
-        <GameButton variant="surface" onClick={() => setReview((r) => !r)} aria-expanded={review}>
-          Questions à revoir ({p.misses.length})
-        </GameButton>
-      )}
-      {review && <MissList misses={p.misses} />}
-      {p.summary ? (
-        <GameButton size="lg" icon="icons-navigation-next" onClick={() => setRecap(true)}>
-          Suite
-        </GameButton>
-      ) : (
-        !p.saving && (
-          <div className="flex flex-wrap justify-center gap-2">
-            <GameButton onClick={() => window.location.reload()}>Rejouer</GameButton>
-            <GameButton variant="surface" onClick={() => void navigate('/hub')}>
-              Accueil
-            </GameButton>
-          </div>
+    <EndScreen
+      effects={defiEffects(p.points, p.record)}
+      title={p.record ? 'Nouveau record !' : p.points > 0 ? 'Défi terminé !' : 'On s’y remet !'}
+      caption={caption}
+      hero={<HeroFace hero={p.profile.hero} expression={p.record ? 'enthousiaste' : 'joie'} size={100} />}
+      value={String(shown)}
+      unit={p.points === 1 ? 'point' : 'points'}
+      facts={
+        summary ? (
+          <>
+            <EndFact icon="icons-resources-xp" big={`+${summary.xpGained}`} text="XP" />
+            {coins > 0 && <EndFact icon="icons-resources-coin" big={`+${coins}`} text="pièces" />}
+          </>
+        ) : (
+          p.saving && <li className="text-lg font-bold">Enregistrement…</li>
         )
-      )}
-    </div>
-  );
-}
-
-/** Coffre d'un nouveau record, sinon comment gagner le prochain. */
-function DefiChest({ chest }: { readonly chest: SessionSummary['chest'] }) {
-  return chest ? (
-    <ChestReveal chest={chest} />
-  ) : (
-    <p className="cartoon bg-surface-2 p-3 font-bold">{DEFI_CHEST_HINT}</p>
+      }
+      chests={chests}
+      details={{
+        label: p.misses.length > 0 ? `Questions à revoir (${p.misses.length})` : 'Voir mon récap',
+        content: (
+          <>
+            <PersonalRecord points={p.points} best={p.best} record={p.record} />
+            {chests.length === 0 && <p className="cartoon bg-surface-2 p-3 font-bold">{DEFI_CHEST_HINT}</p>}
+            {p.misses.length > 0 && <MissList misses={p.misses} />}
+            {summary && <GameRecap profileId={p.profile.id} rows={summary.skills} />}
+          </>
+        ),
+      }}
+      primary={{ label: 'Rejouer', icon: 'icons-navigation-retry', onClick: () => window.location.reload() }}
+      secondary={{ label: 'Accueil', icon: 'icons-navigation-home', onClick: () => void navigate('/hub') }}
+    />
   );
 }
 

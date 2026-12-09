@@ -1,3 +1,4 @@
+import type { Level } from '@epicademie/content';
 import type { Shootout, ShootoutSide } from '@epicademie/engine';
 import {
   DUEL_LIVES,
@@ -10,19 +11,21 @@ import {
 } from '@epicademie/shared';
 
 /**
- * État d'un Duel en mémoire et vue envoyée à chaque joueur (docs/adr/0040) : chacun voit sa
- * question et son bilan, jamais ceux de l'adversaire.
+ * État d'un Duel en mémoire et vue envoyée à chaque joueur (docs/adr/0040, docs/adr/0060) : la question est
+ * commune ; chacun voit son bilan, jamais celui de l'adversaire.
  */
 export interface DuelPlayer {
   readonly profile: Profile;
   /** Sa famille : elle décide des chapitres joués. */
   readonly familyId: string;
-  /** Notions de sa classe (remplies au lancement). */
-  pool: readonly string[];
-  /** Numéro de sa question en cours. */
-  seq: number;
-  question: DuelQuestion | null;
-  timer?: NodeJS.Timeout;
+  /** Matières qu'il a cochées en rejoignant ou en ouvrant (le serveur ne garde que les débloquées). */
+  asked: readonly SubjectId[];
+  /** Salon : il est prêt. */
+  ready: boolean;
+  /** Il a répondu faux à la question en cours (il ne peut plus y répondre). */
+  answered: boolean;
+  /** Dates (ms) de ses derniers messages de salon : anti-spam. */
+  chatAt: number[];
   /** Déconnecté : délai avant qu'il quitte le duel. */
   away?: NodeJS.Timeout;
   /** Parti : il ne reçoit plus rien. */
@@ -32,16 +35,30 @@ export interface DuelPlayer {
 
 export interface Duel {
   readonly id: string;
-  readonly subject: SubjectId;
-  /** Le joueur qui défie, puis l'invité. */
+  /**
+   * Matières du duel : cochées par l'hôte (et débloquées pour lui) jusqu'au départ, puis communes
+   * aux deux joueurs (elles servent aussi à la revanche).
+   */
+  subjects: readonly SubjectId[];
+  /** Le joueur qui a ouvert la partie, puis celui qui l'a rejointe. */
   readonly players: readonly [DuelPlayer, DuelPlayer];
-  /** Null tant que la partie n'a pas commencé (invitation en attente). */
+  /** Null tant que la partie n'a pas commencé (salon). */
   game: Shootout | null;
-  /** Invitation acceptée : les questions se préparent. */
+  /** Les deux sont prêts : les questions se préparent. */
   starting: boolean;
+  /** Notions communes aux deux joueurs (remplies au lancement). */
+  pool: readonly string[];
+  /** Niveau des questions par notion : celui du plus faible des deux joueurs (rempli au lancement). */
+  levels: ReadonlyMap<string, Level>;
+  /** Numéro de la dernière question posée. */
+  seq: number;
+  /** Question en cours, la même pour les deux joueurs. */
+  question: DuelQuestion | null;
+  /** Minuteur de la question en cours (temps écoulé, ou pause après un tir dévié). */
+  questionTimer?: NodeJS.Timeout;
   /** Fin de la manche ou de la pause. */
   deadline: number | null;
-  /** Expiration de l'invitation, manche, pause ou effacement, selon le moment. */
+  /** Expiration du salon, manche, pause ou effacement, selon le moment. */
   timer?: NodeJS.Timeout;
   end: DuelView['end'];
   rematchDeadline: number | null;
@@ -50,9 +67,10 @@ export interface Duel {
 export const duelPlayer = (profile: Profile, familyId: string): DuelPlayer => ({
   profile,
   familyId,
-  pool: [],
-  seq: 0,
-  question: null,
+  asked: [],
+  ready: false,
+  answered: false,
+  chatAt: [],
   gone: false,
   rematch: false,
 });
@@ -100,13 +118,16 @@ function rematchView(d: Duel, me: ShootoutSide) {
 export function duelView(d: Duel, me: ShootoutSide): DuelView {
   return {
     id: d.id,
-    subject: d.subject,
+    subjects: d.game ? d.subjects : [],
     phase: d.game?.phase ?? 'lobby',
     you: fighterView(d, me),
     opponent: fighterView(d, me === 0 ? 1 : 0),
     round: d.game?.round ?? 1,
     deadline: d.deadline,
-    question: d.players[me].question,
+    question: d.question,
+    answered: d.players[me].answered,
+    host: me === 0,
+    ready: d.game ? null : { you: d.players[me].ready, opponent: d.players[me === 0 ? 1 : 0].ready },
     ...outcomeView(d.game, me),
     end: d.end,
     summary: summaryView(d.game, me),

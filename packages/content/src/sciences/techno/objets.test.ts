@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../../glossaires.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import type { Level, Question, Skill } from '../../types.ts';
 import { validateVariants } from '../../validate.ts';
@@ -69,6 +71,15 @@ describe('technologie 5e : « Objets et systèmes techniques »', () => {
       expect(new Set(prompts).size, s.id).toBe(5);
       const pieges = new Set(LEVELS.flatMap((l) => tirages(s, l).flatMap((q) => q.traps.map((t) => t.why))));
       expect(pieges.size, s.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('repasse : aucun indice du détecteur et un sens conforme par notion', () => {
+    for (const s of notions) {
+      if (!chapitre) break;
+      expect(analyzeSkill(s, chapitre).counts, s.id).toEqual({});
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
     }
   });
 

@@ -32,7 +32,7 @@ import {
 
 /** Seuils des anomalies, volontairement larges : on signale l'impossible, pas l'excellent. */
 export const ANOMALY_THRESHOLDS = {
-  /** Une série rapporte au plus ≈ 110 pièces (XP + coffre épique + doublon de héros). */
+  /** Pièces enregistrées sur la partie, hors coffres (aucune à l'Entraînement). */
   sessionCoins: 300,
   seriesPerDay: 40,
   /** Réponses en moins de 1,5 s : au moins 60 % sur au moins 20 réponses en 7 jours. */
@@ -41,7 +41,7 @@ export const ANOMALY_THRESHOLDS = {
   fastPercent: 60,
   fastMinAnswers: 20,
   coins: 50_000,
-  rubies: 200,
+  diamonds: 200,
 } as const;
 
 const DAY_MS = 86_400_000;
@@ -245,9 +245,9 @@ export function createInsightsService({ db, clock }: { db: Db; clock: Clock }) {
           )
           .limit(100),
         db
-          .select({ id: profiles.id, coins: profiles.coins, rubies: profiles.rubies })
+          .select({ id: profiles.id, coins: profiles.coins, diamonds: profiles.diamonds })
           .from(profiles)
-          .where(or(gt(profiles.coins, t.coins), gt(profiles.rubies, t.rubies)))
+          .where(or(gt(profiles.coins, t.coins), gt(profiles.diamonds, t.diamonds)))
           .limit(100),
       ]);
       return [
@@ -272,7 +272,7 @@ export function createInsightsService({ db, clock }: { db: Db; clock: Clock }) {
         ...wallets.map((w) => ({
           rule: 'solde-hors-norme' as const,
           profileId: w.id,
-          detail: `${w.coins} pièces, ${w.rubies} rubis`,
+          detail: `${w.coins} pièces, ${w.diamonds} diamants`,
           at: null,
         })),
       ];

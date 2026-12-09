@@ -1,7 +1,7 @@
-import type { Chapter, Level, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
-import { ROWS, WH, rowOf, type Row, type Subject, type WhWord } from './pronoms-faits.ts';
+import { FAITS, ROWS, WH, rowOf, type Row, type Subject, type WhWord } from './pronoms-faits.ts';
 import { at, shuffledOther, some } from './temps.ts';
 
 /**
@@ -12,6 +12,29 @@ import { at, shuffledOther, some } from './temps.ts';
 const PROGRAMME = 'Programme d’anglais du collège (arrêté du 5 mai 2025), classe de 6e';
 const source = (detail: string, pages: string) => `${PROGRAMME} — ${detail}. Formes : British Council, ${pages}.`;
 const ABOUT = 'Écrit pour l’exercice.';
+
+/** Phrase « sens » appuyée sur la citation d’un fait déjà vérifié (README §9). */
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const fact = FAITS.find((x) => x.id === factId);
+  if (!fact) throw new Error(`fait inconnu : ${factId}`);
+  return { type, text, source: fact.sourceId, citation: fact.quote };
+};
+/** Bulle qui dit quoi retenir. */
+const retiens = (t: string) => `Retiens : ${t}`;
+/** Qui ou quoi désigne chaque pronom, en peu de mots (bulles d’explication). */
+const SHORT: Readonly<Record<Subject, string>> = {
+  I: 'moi, qui parle',
+  you: 'toi ou vous, à qui je parle',
+  he: 'un homme ou un garçon',
+  she: 'une femme ou une fille',
+  it: 'une chose',
+  we: 'moi et d’autres personnes',
+  they: 'plusieurs personnes ou choses',
+};
+/** Une même saisie ne se répète pas dans une bulle. */
+const uniqueBy = <T>(list: readonly T[], key: (t: T) => string): T[] => [
+  ...new Map(list.map((t) => [key(t), t])).values(),
+];
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const coin = (rng: Rng) => rng.int(0, 1) === 0;
@@ -81,7 +104,7 @@ const GROUPS: readonly Group[] = [
   ...group('you', 'you and your brother', 'you and your friends'),
   ...group('they', 'my parents', 'the books', 'my cousins', 'the girls'),
 ];
-const SUBJECT_RULE = 'Un pronom sujet remplace le groupe qui fait l’action : on cherche de qui ou de quoi on parle.';
+const SUBJECT_RULE = 'Regarde le groupe qui fait l’action : demande-toi de qui ou de quoi on parle.';
 const subjectOptions = (rng: Rng, right: Subject, n: number) =>
   some(
     rng,
@@ -97,7 +120,7 @@ function subjectSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Demande-toi : combien sont-ils, et la personne qui parle en fait-elle partie ?',
-    steps: [SUBJECT_RULE, WHY_SUBJECT[g.pro], `Réponse : **${g.pro}**`],
+    steps: [SUBJECT_RULE, retiens(WHY_SUBJECT[g.pro]), `Choisis **${g.pro}** pour « ${g.en} ».`],
   };
 }
 
@@ -126,7 +149,7 @@ function subjectReplace(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Compte les personnes ou les choses, puis vérifie si « I » ou « you » apparaît dans le groupe.',
-    steps: [SUBJECT_RULE, WHY_SUBJECT[pro], `Réponse : **${cap(pro)} ${rest}**`],
+    steps: [SUBJECT_RULE, retiens(WHY_SUBJECT[pro]), `Choisis **${cap(pro)}** : ${cap(pro)} ${rest}`],
   };
 }
 
@@ -139,8 +162,8 @@ function subjectMatch(rng: Rng): QuestionDraft {
     hint: 'Commence par les groupes qui désignent une seule personne ou une seule chose.',
     steps: [
       SUBJECT_RULE,
-      ...rows.map(([en, p]) => `« ${en} » : ${WHY_SUBJECT[p]}`),
-      `Réponse : **${rows.map(([en, p]) => `${en} = ${p}`).join(' ; ')}**`,
+      retiens(rows.map(([, p]) => `« ${p} » = ${SHORT[p]}`).join(' ; ')),
+      `Associe : **${rows.map(([en, p]) => `${en} = ${p}`).join(' ; ')}**`,
     ],
   };
 }
@@ -165,7 +188,7 @@ function subjectWrite(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: ended([pro, `${pro} ${rest.slice(0, -1)}`]) },
     traps: subjectTraps(pro),
     hint: 'Homme, femme, chose ou groupe ? Un groupe contient-il la personne qui parle, ou celle à qui l’on parle ?',
-    steps: [SUBJECT_RULE, WHY_SUBJECT[pro], `Réponse : **${cap(pro)} ${rest}**`],
+    steps: [SUBJECT_RULE, retiens(WHY_SUBJECT[pro]), `Écris **${cap(pro)} ${rest}**`],
   };
 }
 
@@ -223,7 +246,11 @@ function subjectContext(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: ended([s.pro]) },
     traps: subjectTraps(s.pro),
     hint: 'Une phrase anglaise a toujours un sujet. Cherche de qui ou de quoi parle la phrase.',
-    steps: ['En anglais, le verbe ne reste jamais sans sujet.', s.why, `Réponse : **${cap(s.pro)} ${s.rest}**`],
+    steps: [
+      'Regarde le verbe : en anglais, il ne reste jamais sans sujet.',
+      retiens(s.why),
+      `Écris **${cap(s.pro)} ${s.rest}**`,
+    ],
   };
 }
 
@@ -266,9 +293,14 @@ function subjectDocument(rng: Rng): QuestionDraft {
     answer: gaps(rows.map((r) => [r.before, cap(r.pro), r.after] as const)),
     hint: 'Pour chaque trou, relis la phrase juste avant : qui ou quoi vient d’être présenté ?',
     steps: [
-      '« This is… » et « That is… » présentent ; le pronom sujet reprend ensuite sans répéter.',
-      ...rows.map((r) => `« ${r.before.trim()} » : ${WHY_SUBJECT[r.pro]}`),
-      `Réponse : **${answers.join(', ')}**`,
+      'Lis chaque légende : « This is… » présente, puis le pronom sujet reprend sans répéter le nom.',
+      'Regarde la phrase juste avant le trou : demande-toi qui ou quoi vient d’être présenté.',
+      retiens(
+        uniqueBy(rows, (r) => r.pro)
+          .map((r) => `« ${r.pro} » = ${SHORT[r.pro]}`)
+          .join(' ; '),
+      ),
+      `Complète dans l’ordre : **${answers.join(', ')}**`,
     ],
   };
 }
@@ -281,11 +313,12 @@ const subjectPronouns: Skill = {
   lesson: {
     memo: [
       'Le **pronom sujet** remplace celui qui fait l’action : My sister is here → She is here. Les sept : I, you, he, she, it, we, they.',
-      'En anglais, une phrase a un **sujet**, sauf pour donner un ordre. Météo, heure : on met it : It is raining.',
+      'Une phrase anglaise a toujours un **sujet** (sauf un ordre) : pour la météo ou l’heure, on met it.',
     ],
     source: source('pronoms personnels sujets et tournures « This is… »', '« Personal pronouns »'),
     sources: ['anglais-college-2025', 'bc-personal-pronouns', 'bc-it-there'],
   },
+  sens: [sens('usage', 'Avec « it », tu peux parler de la météo : « It’s raining ».', 'it-meteo')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return subjectSpot(rng);
     if (level === 2) return subjectRecognise(rng);
@@ -296,11 +329,16 @@ const subjectPronouns: Skill = {
 };
 
 // ——— 2. pronoms compléments ———
-const WHY_OBJECT_FORM = (r: Row) => `Le pronom complément qui correspond à « ${r.subject} » est « ${r.object} ».`;
+const WHY_OBJECT_FORM = (r: Row) =>
+  retiens(
+    r.subject === r.object
+      ? `« ${r.object} » garde la même forme après le verbe.`
+      : `« ${r.subject} » devient « ${r.object} » après le verbe.`,
+  );
 const WHY_IS_SUBJECT = 'C’est un pronom sujet : après un verbe ou une préposition, il faut le pronom complément.';
 const WHY_IS_DET = 'C’est un déterminant possessif : il doit être suivi d’un nom.';
 const whyOtherObject = (r: Row) => `« ${r.object} » correspond à « ${r.subject} » : ${r.who}.`;
-const OBJECT_RULE = 'Après un verbe ou une préposition, le pronom prend sa forme de complément.';
+const OBJECT_RULE = 'Observe la place du pronom : après un verbe ou une préposition, il prend sa forme de complément.';
 
 function objectSpot(rng: Rng): QuestionDraft {
   const r = rowOf(rng.pick(CHANGING));
@@ -314,7 +352,7 @@ function objectSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Pense à la forme employée après « Can you help…? ».',
-    steps: [OBJECT_RULE, WHY_OBJECT_FORM(r), `Réponse : **${r.object}**`],
+    steps: [OBJECT_RULE, WHY_OBJECT_FORM(r), `Choisis **${r.object}**.`],
   };
 }
 
@@ -346,7 +384,7 @@ const TARGETS: readonly Target[] = [
   target('my friend and me', 'Can you help ', ', please?', 'we'),
   target('Ben and me', 'The teacher is looking at ', '.', 'we'),
 ];
-const objectStep = (t: Target) => `« ${t.group} » correspond à « ${rowOf(t.pro).subject} ».`;
+const objectStep = (t: Target) => `Cherche le pronom sujet : « ${t.group} » correspond à « ${rowOf(t.pro).subject} ».`;
 
 function objectChoice(rng: Rng): QuestionDraft {
   const t = rng.pick(TARGETS);
@@ -370,7 +408,7 @@ function objectChoice(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Trouve d’abord le pronom sujet du groupe, puis sa forme après le verbe.',
-    steps: [OBJECT_RULE, objectStep(t), `Réponse : **${t.before}${r.object}${t.after}**`],
+    steps: [OBJECT_RULE, objectStep(t), `Choisis **${t.before}${r.object}${t.after}**`],
   };
 }
 
@@ -380,7 +418,11 @@ function objectMatch(rng: Rng): QuestionDraft {
     prompt: `Associe chaque pronom sujet à son pronom complément : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Essaie chaque forme dans « Can you help …? » : de qui parle-t-on ?',
-    steps: [OBJECT_RULE, `Réponse : **${rows.map(([s, o]) => `${s} = ${o}`).join(' ; ')}**`],
+    steps: [
+      OBJECT_RULE,
+      `Essaie chaque pronom après « Can you help… » : ${rows.map(([s, o]) => `« ${s} » devient « ${o} »`).join(' ; ')}.`,
+      `Associe : **${rows.map(([s, o]) => `${s} = ${o}`).join(' ; ')}**`,
+    ],
   };
 }
 
@@ -403,7 +445,7 @@ function objectWrite(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: ended([r.object]) },
     traps: objectTraps(t.pro),
     hint: 'Homme, femme, chose ou groupe ? Le groupe contient-il la personne qui parle ?',
-    steps: [OBJECT_RULE, objectStep(t), `Réponse : **${t.before}${r.object}${t.after}**`],
+    steps: [OBJECT_RULE, objectStep(t), `Écris **${t.before}${r.object}${t.after}**`],
   };
 }
 
@@ -434,7 +476,7 @@ function objectContext(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: ended([r.object]) },
     traps: objectTraps(pro),
     hint: 'De qui ou de quoi parle la 1re phrase ? Observe ensuite la place du trou : avant ou après le verbe ?',
-    steps: [OBJECT_RULE, why, WHY_OBJECT_FORM(r), `Réponse : **${before} ${r.object}${after}**`],
+    steps: [OBJECT_RULE, `Lis la 1re phrase : ${why}`, WHY_OBJECT_FORM(r), `Écris **${before} ${r.object}${after}**`],
   };
 }
 
@@ -502,10 +544,10 @@ function objectDocument(rng: Rng): QuestionDraft {
     answer: blanks,
     hint: 'Repère la place du nom remplacé : avant le verbe, il fait l’action ; après, il la reçoit.',
     steps: [
-      'Avant le verbe : pronom sujet. Après le verbe ou une préposition : pronom complément.',
-      ...rows.map((r) => r.why),
-      `Dernière phrase : « ${subjectLine.words[0]} » fait l’action, « ${subjectLine.words[1]} » la reçoit.`,
-      `Réponse : **${answers.join(', ')}**`,
+      'Regarde la place du nom : avant le verbe, pronom sujet ; après le verbe ou une préposition, pronom complément.',
+      `Remplace : ${rows.map((r) => r.why.replace(/\.$/, '')).join(' ; ')}.`,
+      `Observe la dernière phrase : « ${subjectLine.words[0]} » fait l’action, « ${subjectLine.words[1]} » la reçoit.`,
+      `Complète dans l’ordre : **${answers.join(', ')}**`,
     ],
   };
 }
@@ -523,6 +565,13 @@ const objectPronouns: Skill = {
     source: source('pronoms personnels compléments', '« Personal pronouns »'),
     sources: ['anglais-college-2025', 'bc-personal-pronouns'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Après une préposition, tu emploies un pronom complément : « She is waiting for me ».',
+      'complement-apres-preposition',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return objectSpot(rng);
     if (level === 2) return objectRecognise(rng);
@@ -533,7 +582,7 @@ const objectPronouns: Skill = {
 };
 
 // ——— 3. déterminants possessifs ———
-const DET_RULE = 'Le déterminant possessif se choisit d’après le possesseur, pas d’après la chose possédée.';
+const DET_RULE = 'Cherche le possesseur : le déterminant possessif suit celui qui possède, pas la chose possédée.';
 const whyDet = (r: Row) => `« ${r.det} » correspond à « ${r.subject} » : ${r.who}.`;
 
 function detSpot(rng: Rng): QuestionDraft {
@@ -552,8 +601,8 @@ function detSpot(rng: Rng): QuestionDraft {
     prompt: `Quel déterminant possessif correspond à « ${r.subject} » ?`,
     answer,
     traps,
-    hint: `Demande-toi qui désigne « ${r.subject} », puis cherche le mot qui dit que la chose est à lui, à elle ou à eux.`,
-    steps: [DET_RULE, whyDet(r), `Réponse : **${r.det}**`],
+    hint: `Demande-toi qui désigne « ${r.subject} », puis cherche le mot qui dit à qui est la chose.`,
+    steps: [DET_RULE, retiens(whyDet(r)), `Choisis **${r.det}**.`],
   };
 }
 
@@ -601,7 +650,7 @@ function detChoice(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Qui possède ? Cherche le possesseur dans la première phrase.',
-    steps: [DET_RULE, whyDet(r), `Réponse : **${cap(r.det)} ${o.rest}**`],
+    steps: [DET_RULE, retiens(whyDet(r)), `Choisis **${cap(r.det)} ${o.rest}**`],
   };
 }
 const WHY_IS_SUBJECT_BEFORE_NOUN = 'C’est un pronom sujet : devant un nom possédé, il faut un déterminant possessif.';
@@ -612,7 +661,11 @@ function detMatch(rng: Rng): QuestionDraft {
     prompt: `Associe chaque pronom sujet à son déterminant possessif : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Commence par ceux que tu connais le mieux : pour chacun, imagine un objet qui lui appartient.',
-    steps: [DET_RULE, `Réponse : **${rows.map(([s, d]) => `${s} = ${d}`).join(' ; ')}**`],
+    steps: [
+      DET_RULE,
+      'Imagine un objet pour chaque pronom : « my bag » est à moi, « his bag » est à lui.',
+      `Associe : **${rows.map(([s, d]) => `${s} = ${d}`).join(' ; ')}**`,
+    ],
   };
 }
 
@@ -642,7 +695,7 @@ function detWrite(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: [r.det] },
     traps: detTraps(o.pro),
     hint: 'Remplace le possesseur par un pronom sujet, puis cherche le déterminant qui va avec.',
-    steps: [DET_RULE, whyDet(r), `Réponse : **${cap(r.det)} ${o.rest}**`],
+    steps: [DET_RULE, retiens(whyDet(r)), `Écris **${cap(r.det)} ${o.rest}**`],
   };
 }
 
@@ -671,9 +724,9 @@ function detBody(rng: Rng): QuestionDraft {
     traps: detTraps(pro),
     hint: 'Trouve le sujet : qui parle, à qui l’on parle, un homme, une femme, une chose ou un groupe ?',
     steps: [
-      'Pour une partie du corps, la famille ou ce qui est à soi, l’anglais emploie un déterminant possessif.',
-      whyDet(r),
-      `Réponse : **${before} ${r.det} ${after}**`,
+      'Cherche le sujet : l’anglais met un déterminant possessif pour le corps, la famille et ce qui est à soi.',
+      retiens(whyDet(r)),
+      `Écris **${before} ${r.det} ${after}**`,
     ],
   };
 }
@@ -705,8 +758,13 @@ function detDocument(rng: Rng): QuestionDraft {
     hint: 'Pour chaque objet, retrouve sa ligne dans le message : qui a cet objet ?',
     steps: [
       DET_RULE,
-      ...rows.map((r) => `« ${r.line} » : ${whyDet(rowOf(r.pro))}`),
-      `Réponse : **${answers.join(', ')}**`,
+      'Relis le message de Sam : cherche qui possède chaque objet.',
+      retiens(
+        uniqueBy(rows, (r) => r.pro)
+          .map((r) => `« ${rowOf(r.pro).det} » = ${SHORT[r.pro]}`)
+          .join(' ; '),
+      ),
+      `Complète dans l’ordre : **${answers.join(', ')}**`,
     ],
   };
 }
@@ -719,11 +777,18 @@ const possessiveDeterminers: Skill = {
   lesson: {
     memo: [
       'Le **déterminant possessif** se place devant un nom : my bag, her brother. Les formes : my, your, his, her, its, our, their.',
-      'On le choisit selon le **possesseur** : le frère de Lisa → her brother. Attention : **its** n’a pas d’apostrophe.',
+      'On le choisit selon le **possesseur** : le frère de Lisa → her brother (**its** n’a pas d’apostrophe).',
     ],
     source: source('déterminant possessif', '« Possessives: adjectives »'),
     sources: ['anglais-college-2025', 'bc-possessives-adjectives'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Pour parler de ta famille et de tes amis, tu emploies un déterminant possessif.',
+      'determinant-famille',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return detSpot(rng);
     if (level === 2) return detRecognise(rng);
@@ -740,7 +805,7 @@ const pronounOf = (p: Subject): string => {
   if (!word) throw new Error(`pas de pronom possessif pour ${p}`);
   return word;
 };
-const POSS_RULE = 'Le pronom possessif remplace le déterminant et le nom : il reste seul.';
+const POSS_RULE = 'Cherche le nom répété : le pronom possessif remplace le déterminant et le nom, il reste seul.';
 const whyPronoun = (p: Subject) => {
   const { det, pronounFr } = rowOf(p);
   const word = pronounOf(p);
@@ -768,7 +833,7 @@ function possSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche la forme qui ressemble au déterminant et qui peut rester seule.',
-    steps: [POSS_RULE, whyPronoun(p), `Réponse : **${pronounOf(p)}**`],
+    steps: [POSS_RULE, retiens(whyPronoun(p)), `Choisis **${pronounOf(p)}**.`],
   };
 }
 
@@ -797,7 +862,7 @@ function possChoice(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Après « is », aucun nom ne suit : quelle forme peut rester seule ?',
-    steps: [POSS_RULE, whyPronoun(p), `Réponse : **The ${item} is ${good}.**`],
+    steps: [POSS_RULE, retiens(whyPronoun(p)), `Choisis **The ${item} is ${good}.**`],
   };
 }
 
@@ -809,7 +874,11 @@ function possMatch(rng: Rng): QuestionDraft {
     prompt: `Associe chaque groupe au pronom possessif qui le remplace : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Observe le premier mot de chaque groupe : le pronom lui ressemble.',
-    steps: [POSS_RULE, `Réponse : **${rows.map(([g, p]) => `${g} = ${p}`).join(' ; ')}**`],
+    steps: [
+      POSS_RULE,
+      'Observe le premier mot de chaque groupe : le pronom possessif lui ressemble.',
+      `Associe : **${rows.map(([g, p]) => `${g} = ${p}`).join(' ; ')}**`,
+    ],
   };
 }
 
@@ -835,11 +904,11 @@ function possWrite(rng: Rng): QuestionDraft {
   const item = rng.pick(ITEMS);
   const det = rowOf(p).det;
   return {
-    prompt: `Réécris avec un pronom possessif : « This is ${det} ${item}. » → « This ${item} is … . »`,
+    prompt: `Écris avec un pronom possessif : « This is ${det} ${item}. » → « This ${item} is … . »`,
     answer: { kind: 'text', accepted: ended([pronounOf(p)]) },
     traps: possTraps(p),
     hint: 'Le nom a déjà été dit : trouve la forme possessive qui s’emploie sans lui.',
-    steps: [POSS_RULE, whyPronoun(p), `Réponse : **This ${item} is ${pronounOf(p)}.**`],
+    steps: [POSS_RULE, retiens(whyPronoun(p)), `Écris **This ${item} is ${pronounOf(p)}.**`],
   };
 }
 
@@ -867,7 +936,7 @@ function possRepeat(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: ended([good]) },
     traps: possTraps(p),
     hint: 'Garde le même possesseur, mais fais disparaître le nom.',
-    steps: [POSS_RULE, whyPronoun(p), `Réponse : **${cap(good)} ${rest}**`],
+    steps: [POSS_RULE, retiens(whyPronoun(p)), `Écris **${cap(good)} ${rest}**`],
   };
 }
 
@@ -902,8 +971,17 @@ function possDocument(rng: Rng): QuestionDraft {
     hint: 'Trouve la couleur dans la lettre, puis demande-toi comment Sam, face à Max, désigne ce propriétaire.',
     steps: [
       POSS_RULE,
-      ...asked.map((r) => `« ${r.line} » : ${whyPronoun(r.pro)}`),
-      `Réponse : **${answers.join(', ')}**`,
+      'Trouve la couleur dans la lettre : demande-toi qui possède cet objet, du point de vue de Sam.',
+      retiens(
+        uniqueBy(asked, (r) => r.pro)
+          .map((r) =>
+            rowOf(r.pro).det === pronounOf(r.pro)
+              ? `« ${pronounOf(r.pro)} » reste « ${pronounOf(r.pro)} »`
+              : `« ${rowOf(r.pro).det} » devient « ${pronounOf(r.pro)} »`,
+          )
+          .join(' ; '),
+      ),
+      `Complète dans l’ordre : **${answers.join(', ')}**`,
     ],
   };
 }
@@ -921,6 +999,7 @@ const possessivePronouns: Skill = {
     source: source('(A1+) pronoms possessifs', '« Possessives: pronouns »'),
     sources: ['anglais-college-2025', 'bc-possessives-pronouns'],
   },
+  sens: [sens('usage', 'Tu peux dire « Mine is brown » au lieu de « My coat is brown ».', 'possessif-exemple')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return possSpot(rng);
     if (level === 2) return possRecognise(rng);
@@ -938,7 +1017,7 @@ const wh = (en: WhWord) => {
 };
 const whyWh = (en: WhWord) => `« ${en} » veut dire « ${wh(en).fr} » : on demande ${wh(en).asks}.`;
 const otherWh = (en: WhWord) => WH.filter((w) => w.en !== en);
-const WH_RULE = 'Le mot interrogatif ouvre la question et annonce le genre de réponse attendu.';
+const WH_RULE = 'Regarde le mot qui ouvre la question : il annonce le genre de réponse attendu.';
 
 interface Exchange {
   readonly wh: WhWord;
@@ -987,7 +1066,7 @@ function whMeaning(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Retrouve une question de classe qui commence par ce mot : que répond-on ?',
-      steps: [WH_RULE, whyWh(w.en), `Réponse : **${w.fr}**`],
+      steps: [WH_RULE, retiens(whyWh(w.en)), `Choisis **${w.fr}**.`],
     };
   }
   const { answer, traps } = choice(
@@ -1000,7 +1079,7 @@ function whMeaning(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Traduis chaque proposition en français avant de choisir.',
-    steps: [WH_RULE, whyWh(w.en), `Réponse : **${w.en}**`],
+    steps: [WH_RULE, retiens(whyWh(w.en)), `Choisis **${w.en}**.`],
   };
 }
 
@@ -1020,7 +1099,11 @@ function whAnswer(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Le premier mot de la question dit quel genre d’information chercher.',
-    steps: [whyWh(good.wh), `Réponse : **${good.reply}**`],
+    steps: [
+      `Lis la question : le premier mot est « ${good.wh} ».`,
+      retiens(whyWh(good.wh)),
+      `Choisis **${good.reply}**`,
+    ],
   };
 }
 
@@ -1030,7 +1113,11 @@ function whMatch(rng: Rng): QuestionDraft {
     prompt: `Associe chaque question à sa réponse : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Compare les premiers mots : personne, chose, lieu, moment, raison ou manière ?',
-    steps: [WH_RULE, `Réponse : **${rows.map(([q, a]) => `${q} ${a}`).join(' ; ')}**`],
+    steps: [
+      WH_RULE,
+      'Compare les premiers mots : personne, chose, lieu, moment, raison ou manière ?',
+      `Associe : **${rows.map(([q, a]) => `${q.split(' ')[0]} → ${a.replace(/\.$/, '')}`).join(' ; ')}**`,
+    ],
   };
 }
 
@@ -1049,7 +1136,11 @@ function whWrite(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: [e.wh] },
     traps: whTraps(e.wh),
     hint: 'En français, que cherche-t-on à savoir ? Choisis le mot anglais correspondant.',
-    steps: [whyWh(e.wh), `Réponse : **${question(e)}**`],
+    steps: [
+      'Lis la question en français : cherche ce qu’elle demande.',
+      retiens(whyWh(e.wh)),
+      `Écris **${question(e)}**`,
+    ],
   };
 }
 
@@ -1072,9 +1163,9 @@ function whFromReply(rng: Rng): QuestionDraft {
     traps: whTraps(e.wh),
     hint: 'Que donne la réponse : une personne, une chose, un lieu, un moment, une raison ou une autre précision ?',
     steps: [
-      `La réponse « ${e.reply} » indique ce que la question demande.`,
-      e.why ?? whyWh(e.wh),
-      `Réponse : **${question(e)}**`,
+      `Lis la réponse « ${e.reply} » : elle indique ce que la question demande.`,
+      retiens(e.why ?? whyWh(e.wh)),
+      `Écris **${question(e)}**`,
     ],
   };
 }
@@ -1111,8 +1202,14 @@ function whInterview(rng: Rng): QuestionDraft {
     answer: gaps(asked.map((a) => [`Line ${a.line}: « `, a.f.wh, ` ${a.f.rest} »`] as const)),
     hint: 'Va à la ligne indiquée : quelle information nouvelle donne-t-elle ?',
     steps: [
-      ...asked.map((a) => `Ligne ${a.line}, « ${a.said} » : ${whyWh(a.f.wh)}`),
-      `Réponse : **${asked.map((a) => a.f.wh).join(', ')}**`,
+      'Va à la ligne indiquée : cherche l’information qu’elle donne.',
+      'Associe cette information au genre de réponse : personne, chose, lieu, moment, raison ou manière.',
+      retiens(
+        uniqueBy(asked, (a) => a.f.wh)
+          .map((a) => `« ${a.f.wh} » = ${wh(a.f.wh).asks}`)
+          .join(' ; '),
+      ),
+      `Complète dans l’ordre : **${asked.map((a) => a.f.wh).join(', ')}**`,
     ],
   };
 }
@@ -1130,6 +1227,7 @@ const whQuestions: Skill = {
     source: source('mots interrogatifs usuels', '« Questions and negatives »'),
     sources: ['anglais-college-2025', 'bc-questions-negatives'],
   },
+  sens: [sens('usage', 'Pour demander l’âge de quelqu’un, tu dis « How old are you? ».', 'wh-how-old-6e')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return whMeaning(rng);
     if (level === 2) return whRecognise(rng);

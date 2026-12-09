@@ -2,12 +2,13 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { generate, type Question } from '@epicademie/content';
 import { renderApp } from '../../testing/renderApp.tsx';
+import { passDelay } from '../../testing/passDelay.ts';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
 const PATH = '/partie/entrainement/m5-calcul/m5-tables';
-/** Touche de validation : « OK », ou « ? » (« Je ne sais pas : un indice ») tant que rien n'est saisi. */
-const ANSWER_KEY = /^(OK|Je ne sais pas : un indice)$/;
+/** Touche de validation : « OK » (grisée tant que rien n'est saisi). */
+const ANSWER_KEY = 'OK';
 
 /** Saisit un nombre au pavé et valide. */
 async function answer(user: ReturnType<typeof renderApp>['user'], text: string) {
@@ -43,11 +44,14 @@ describe('partie d’entraînement', () => {
     expect(server.calls.some((c) => c.path.endsWith('/finish'))).toBe(false);
   });
 
-  it('« Quitter » : confirmation, puis retour au menu principal', async () => {
+  it('quitter par la Pause : confirmation, puis retour au menu principal', async () => {
     const { user } = renderApp(PATH);
     await screen.findByRole('button', { name: ANSWER_KEY });
-    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+    expect(screen.queryByRole('button', { name: 'Quitter' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    await user.click(screen.getByRole('button', { name: 'Quitter la série' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Quitter la série ?' });
+    await passDelay();
     await user.click(within(dialog).getByRole('button', { name: 'Quitter la série' }));
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toBeInTheDocument();
     // La partie quittée est marquée pour cet onglet : les tests suivants repartent à neuf.
@@ -87,36 +91,37 @@ describe('partie d’entraînement', () => {
     expect(await screen.findByText(/On s’accroche/)).toBeInTheDocument();
   });
 
-  it('indice : coût annoncé, compteur lu, envoyé au serveur ; pas d’explication avant la réponse', async () => {
-    const { user, server } = renderApp(PATH);
+  const STOCK = { bouclier: 2, soin: 2, indice: 3 };
+  const bubble = () => document.querySelector<HTMLElement>('[data-hint-bubble]');
+  const sent = (server: ReturnType<typeof renderApp>['server']) =>
+    server.calls
+      .filter((c) => c.path.endsWith('/answers'))
+      .map((c) => c.body as { attempt: number; response: unknown });
+
+  it('plus d’objet Indice à l’entraînement, même avec des Indices au sac : ni bouton, ni équipement', async () => {
+    const { server } = renderApp(PATH, { inventory: STOCK });
     await screen.findByRole('button', { name: ANSWER_KEY });
-    const hints = () => server.calls.filter((c) => c.path.endsWith('/hints'));
-    expect(screen.queryByRole('button', { name: 'Explique-moi' })).not.toBeInTheDocument();
-    expect(screen.getByText(/moitié moins d’XP, sans bonus/)).toBeInTheDocument();
-    expect(screen.getByText('Indices : 3 restants')).toHaveAttribute('aria-live', 'polite');
-    // « ? » : le coût d'abord, puis l'indice, sans réponse envoyée.
-    await user.click(screen.getByRole('button', { name: 'Je ne sais pas : un indice' }));
-    const dialog = screen.getByRole('alertdialog', { name: 'Besoin d’aide ?' });
-    expect(dialog).toHaveTextContent('moitié moins d’XP');
-    expect(hints()).toHaveLength(0);
-    await user.click(within(dialog).getByRole('button', { name: 'Oui, aide-moi' }));
-    expect(await screen.findByText('Indice :')).toBeInTheDocument();
-    expect(screen.getByText('Indices : 2 restants')).toBeInTheDocument();
-    expect(hints()).toHaveLength(1);
-    expect(server.calls.some((c) => c.path.endsWith('/answers'))).toBe(false);
+    expect(screen.queryByRole('button', { name: /Indice/ })).not.toBeInTheDocument();
+    expect(document.querySelector('[aria-label="Objets équipés"]')).toBeNull();
+    expect(server.calls.some((c) => c.path.endsWith('/hints'))).toBe(false);
   });
 
-  it('Épreuve du chapitre : aucune aide, pas de correction entre les questions', async () => {
-    const { user, server } = renderApp('/partie/entrainement/m5-calcul/epreuve');
-    await screen.findByRole('button', { name: 'OK' });
-    expect(screen.getByText(/Pas d’aide pendant l’épreuve/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Un indice' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Je ne sais pas : un indice' })).not.toBeInTheDocument();
-    // Répond (quel que soit le type de question tiré au pavé) : on passe à la suite sans correction.
-    await user.keyboard('-1{Enter}');
-    await waitFor(() => expect(server.calls.filter((c) => c.path.endsWith('/answers'))).toHaveLength(1));
-    expect(screen.queryByText(/Essaie encore/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Explication de Questy' })).not.toBeInTheDocument();
+  it('« OK » sans réponse : actif, coup de pouce sans erreur annoncée, tentative ratée, pas de double envoi', async () => {
+    const { user, server } = renderApp(PATH);
+    const ok = await screen.findByRole('button', { name: ANSWER_KEY });
+    expect(ok).toBeEnabled();
+    await user.click(ok);
+    expect(await screen.findByText('Pas de souci, voici un coup de pouce !')).toBeInTheDocument();
+    expect(bubble()).not.toBeNull();
+    expect(screen.queryByText(/Pas encore|faux|raté/i)).not.toBeInTheDocument();
+    // Double toucher : le 2e essai n'est pas brûlé.
+    await user.click(screen.getByRole('button', { name: ANSWER_KEY }));
+    expect(sent(server)).toEqual([expect.objectContaining({ attempt: 1, response: { kind: 'unknown' } })]);
+    // Puis la vraie réponse au 2e essai.
+    await passDelay();
+    await answer(user, rightAnswer(lastQuestion(server)));
+    expect(await screen.findByText('Bien rattrapé !')).toBeInTheDocument();
+    expect(sent(server).map((a) => a.attempt)).toEqual([1, 2]);
   });
 
   it('serveur injoignable au démarrage : message et retour à l’accueil', async () => {
@@ -130,50 +135,42 @@ describe('partie d’entraînement', () => {
     expect(within(document.body).getByRole('button', { name: /Retour à l’accueil/ })).toBeInTheDocument();
   });
 
-  it('révisions du jour : proposées sur la page de la matière, série sur les notions dues', async () => {
-    const recent = Array.from({ length: 10 }, () => true);
-    const { user, server } = renderApp('/jouer/entrainement/maths', {
+  it('ancienne adresse de l’Épreuve : retour au chemin du chapitre, aucune partie lancée', async () => {
+    const { server } = renderApp('/partie/entrainement/m5-calcul/epreuve');
+    expect(await screen.findByRole('list', { name: 'Chemin des notions' })).toBeInTheDocument();
+    expect(screen.queryByText(/Épreuve du chapitre/)).not.toBeInTheDocument();
+    expect(server.calls.some((c) => c.path === '/sessions')).toBe(false);
+  });
+});
+
+describe('fin de séance : sans « à quoi ça sert »', () => {
+  it('après une réussite : pas de phrase de sens (retirée, client 06/12)', { timeout: 90_000 }, async () => {
+    const summary = (correct: number) => ({
+      regular: { answered: 5, correct },
+      variants: { answered: 0, correct: 0 },
+      scoreOn20: 4 * correct,
+      xpGained: 0,
+      coinsGained: 0,
+      perfect: false,
+      levelBefore: 1,
+      levelAfter: 1,
+      chest: null,
+      chests: [],
       skills: [
-        // Due depuis une semaine : à réviser.
         {
-          skillId: 'm5-tables',
-          stage: 2,
-          due: '2026-01-01',
-          attempts: 10,
-          correct: 10,
-          recent,
-          maintained: 0,
-          best: 5,
-          lastPracticed: '2025-12-25',
+          skillId: 'm6-rang',
+          answered: 4,
+          correct,
+          stageBefore: 0,
+          stageAfter: 1,
+          bestBefore: 0,
+          bestAfter: 0,
+          due: null,
         },
       ],
     });
-    await user.click(await screen.findByRole('button', { name: /Révisions du jour/ }));
-    await screen.findByRole('progressbar', { name: 'Progression de la série' });
-    const started = server.calls.find((c) => c.path === '/sessions');
-    expect(started?.body).toMatchObject({ chapterId: 'revisions', subject: 'maths', skillId: 'm5-tables' });
-  });
-
-  it('pas de révision due : pas de bouton, et l’adresse directe ramène à la matière', async () => {
-    renderApp('/partie/entrainement/revisions/maths', { skills: [] });
-    expect(await screen.findByRole('heading', { name: /Entraînement · Maths/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Révisions du jour/ })).not.toBeInTheDocument();
-  });
-
-  it('Épreuve du chapitre : bouton expliqué, série de 10 questions, démarrée comme épreuve', async () => {
-    const { user, server } = renderApp('/jouer/entrainement/maths/m5-calcul');
-    const exam = await screen.findByRole('button', { name: /Épreuve du chapitre/ });
-    expect(exam).toHaveTextContent('Réussis 80 % pour valider le chapitre et gagner son coffre');
-    expect(screen.queryByText(/Tout le chapitre/)).not.toBeInTheDocument();
-    await user.click(exam);
-    await screen.findByRole('progressbar', { name: 'Progression de la série' });
-    const started = server.calls.find((c) => c.path === '/sessions');
-    expect(started?.body).toMatchObject({ chapterId: 'm5-calcul', skillId: null, epreuve: true });
-  });
-
-  it('Épreuve pas encore réussie : pas de coffre, conseil sur la notion à renforcer', { timeout: 90_000 }, async () => {
-    const { user, server } = renderApp('/partie/entrainement/m5-calcul/epreuve', {
-      epreuve: { passed: false, weakestSkillId: 'm5-tables' },
+    const { user, server } = renderApp(PATH, {
+      setup: (s) => s.override('finishSession', () => summary(3)),
     });
     await screen.findByRole('button', { name: ANSWER_KEY });
     const finished = () => server.calls.some((c) => c.path.endsWith('/finish'));
@@ -186,76 +183,14 @@ describe('partie d’entraînement', () => {
       const ok = await screen.findByRole('button', { name: ANSWER_KEY }, { timeout: 4000 }).catch(() => null);
       if (!ok) continue;
       await answer(user, '-1');
-      // Pas de correction : la question suivante (nouveau pavé) arrive toute seule.
-      await waitFor(() => expect(ok).not.toBeInTheDocument());
+      if (await screen.findByText(/Essaie encore !/).catch(() => null)) await answer(user, '-1');
+      await waitFor(() => expect(screen.queryByRole('button', { name: ANSWER_KEY })).not.toBeInTheDocument());
     }
-    expect(finished()).toBe(true);
-    // Étape valorisée avant le seuil, avec ce qu'il reste à faire.
-    expect(await screen.findByText('Premier pas fait !')).toBeInTheDocument();
-    expect(screen.getByText(/son coffre est à toi\. Encore \d+ bonnes réponses et tu y es/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Suite' }));
-    expect(await screen.findByText(/c’est ta notion à renforcer/)).toBeInTheDocument();
-    // La correction pas à pas vient après l'épreuve.
-    expect(screen.getAllByRole('list', { name: 'Correction pas à pas' }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /S’entraîner sur cette notion/ })).toBeInTheDocument();
+    // Notion réussie : le récap s'ouvre à la demande, sans phrase de sens.
+    await user.click(await screen.findByRole('button', { name: 'Voir mon récap' }));
+    expect(screen.queryByText(/Avec un boulier ou un abaque/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/^(À quoi ça sert|Le sais-tu \?|Qui s’en sert|Un peu d’histoire)$/),
+    ).not.toBeInTheDocument();
   });
-});
-
-describe('fin de séance : sens et « Je me sens capable ? »', () => {
-  it(
-    'après une réussite : une phrase de sens ; puis 3 smileys, envoyés avec la séance',
-    { timeout: 90_000 },
-    async () => {
-      const summary = (correct: number) => ({
-        regular: { answered: 5, correct },
-        variants: { answered: 0, correct: 0 },
-        scoreOn20: 4 * correct,
-        xpGained: 0,
-        coinsGained: 0,
-        perfect: false,
-        levelBefore: 1,
-        levelAfter: 1,
-        chest: null,
-        skills: ['m6-rang', 'm6-arrondir'].map((skillId, i) => ({
-          skillId,
-          answered: 4,
-          correct: i === 0 ? correct : 0,
-          stageBefore: 0,
-          stageAfter: 1,
-          bestBefore: 0,
-          bestAfter: 0,
-          due: null,
-        })),
-      });
-      const { user, server } = renderApp(PATH, {
-        setup: (s) => s.override('finishSession', () => summary(3)),
-      });
-      await screen.findByRole('button', { name: ANSWER_KEY });
-      const finished = () => server.calls.some((c) => c.path.endsWith('/finish'));
-      for (let i = 0; i < 80 && !finished(); i++) {
-        const step = screen.queryByRole('button', { name: /^Suivant|^Continuer$|Oui, j’essaie/ });
-        if (step) {
-          await user.click(step);
-          continue;
-        }
-        const ok = await screen.findByRole('button', { name: ANSWER_KEY }, { timeout: 4000 }).catch(() => null);
-        if (!ok) continue;
-        await answer(user, '-1');
-        if (await screen.findByText(/Essaie encore !/).catch(() => null)) await answer(user, '-1');
-        await waitFor(() => expect(screen.queryByRole('button', { name: ANSWER_KEY })).not.toBeInTheDocument());
-      }
-      // Une seule notion réussie : une seule phrase.
-      expect(await screen.findByText(/Avec un boulier ou un abaque/)).toBeInTheDocument();
-      expect(screen.getAllByText(/^(À quoi ça sert|Le sais-tu \?|Qui s’en sert|Un peu d’histoire)$/)).toHaveLength(1);
-      await user.click(screen.getByRole('button', { name: 'Suite' }));
-      const question = await screen.findByRole('group', { name: 'Je me sens capable ?' });
-      const smileys = within(question).getAllByRole('button');
-      expect(smileys.map((b) => b.textContent)).toEqual(['😕Pas encore', '🙂Un peu', '😄Oui']);
-      expect(question).toHaveTextContent('Tes parents verront tes réponses.');
-      await user.click(within(question).getByRole('button', { name: 'Oui' }));
-      expect(await within(question).findByText('Merci, c’est noté !')).toBeInTheDocument();
-      expect(within(question).getByRole('button', { name: 'Oui' })).toHaveAttribute('aria-pressed', 'true');
-      expect(server.feelings).toEqual([3]);
-    },
-  );
 });

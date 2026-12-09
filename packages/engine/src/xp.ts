@@ -1,6 +1,8 @@
 /** Barème d'XP et de pièces (voir docs/SPEC.md §7). */
 export const XP_PER_CORRECT = 10;
 export const XP_PER_VARIANT = 5;
+/** Entraînement : question trouvée au 2e essai. */
+export const XP_PER_CAUGHT_UP = 5;
 export const MAX_SPEED_BONUS = 5;
 export const PERFECT_BONUS = 20;
 
@@ -25,16 +27,27 @@ export interface AnswerXpInput {
   readonly targetSeconds: number;
   /** Nombre de bonnes réponses consécutives, celle-ci comprise. */
   readonly streak: number;
-  /** Indice pris avant de répondre : moitié de l'XP, sans combo ni bonus de vitesse. */
-  readonly hinted?: boolean;
 }
 
 export function xpForAnswer(a: AnswerXpInput): number {
   if (!a.correct) return 0;
-  const base = a.variant ? XP_PER_VARIANT : XP_PER_CORRECT;
-  if (a.hinted) return Math.round(base / 2);
-  if (a.variant) return base;
+  if (a.variant) return XP_PER_VARIANT;
   return Math.round((XP_PER_CORRECT + speedBonus(a.durationMs, a.targetSeconds)) * comboMultiplier(a.streak));
 }
 
+/**
+ * Entraînement (docs/adr/0044) : 10 par question trouvée du premier coup (avec ou sans Indice),
+ * 5 rattrapée au 2e essai ; ni vitesse ni série. Bonus de sans-faute à part (`PERFECT_BONUS`).
+ */
+export function trainingXp(a: {
+  readonly correct: boolean;
+  readonly variant: boolean;
+  readonly attempt: 1 | 2;
+}): number {
+  if (!a.correct) return 0;
+  if (a.attempt === 2) return XP_PER_CAUGHT_UP;
+  return a.variant ? XP_PER_VARIANT : XP_PER_CORRECT;
+}
+
+/** Pièces tirées de l'XP : combats, défis et évaluation (pas l'Entraînement, payé en coffres). */
 export const coinsForXp = (xp: number) => Math.floor(xp / 10);

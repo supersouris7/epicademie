@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { check, getChapter, getChapterOfSkill, getSkill, maxLevelOf, type Response } from '@epicademie/content';
+import { check, getChapter, getSkill, maxLevelOf, type Response } from '@epicademie/content';
 import {
-  EPREUVE_LENGTH,
   isFinished,
   nextQuestion,
   regularCount,
@@ -12,16 +11,7 @@ import {
 } from '@epicademie/engine';
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { ApiError } from '../../shared/api/client.ts';
-import {
-  chapterTrophiesKey,
-  finishSession,
-  journeyKey,
-  markConfused,
-  skillsKey,
-  startSession,
-  submitAnswer,
-  takeHint,
-} from './api.ts';
+import { finishSession, journeyKey, markConfused, masteryKey, skillsKey, startSession, submitAnswer } from './api.ts';
 import { localToday, randomSeed } from '../../shared/lib/dates.ts';
 import { heroSays } from '../../shared/lib/dialogue.ts';
 import { freshQuestion, recentPrompts, rememberPrompt } from '../../shared/lib/recent.ts';
@@ -45,38 +35,25 @@ const nextSeed = () => randomSeed() % 2_000_000_000;
 export interface TrainingSetup {
   readonly profile: Profile;
   readonly chapterId: string;
-  /** Notions de la série (une seule, ou tout le chapitre). */
+  /** Notions de la série. */
   readonly skills: readonly string[];
-  /** Progression du joueur par notion (niveau de départ, notions à revoir, dernière pratique). */
+  /** Progression du joueur par notion (niveau de départ, échéances, dernière pratique). */
   readonly states: ReadonlyMap<string, SkillProgress>;
-  /** Page où revenir en quittant la série (liste des notions, ou matière pour les révisions). */
+  /** Page où revenir en quittant la série (liste des notions). */
   readonly exitTo: string;
-  /** Épreuve du chapitre : série mélangée plus longue, validée côté serveur à 80 %. */
-  readonly epreuve?: boolean;
 }
 
-export function useTraining(
-  { profile, chapterId, skills, states, epreuve = false }: TrainingSetup,
-  notify: (message: string) => void,
-) {
+export function useTraining({ profile, chapterId, skills, states }: TrainingSetup, notify: (message: string) => void) {
   const qc = useQueryClient();
-  const chapter = getChapter(chapterId);
   const today = localToday();
-  // Révisions : plusieurs chapitres ; la matière est celle de la 1re notion.
-  const subject = (chapter ?? getChapterOfSkill(skills[0] ?? ''))?.subject ?? 'maths';
+  const subject = getChapter(chapterId)?.subject ?? 'maths';
   // Dernier jour de pratique de chaque notion : le moteur espace les répétitions.
   const lastPracticed = useMemo(() => new Map([...states.values()].map((s) => [s.skillId, s.lastPracticed])), [states]);
   const reducer = useMemo(() => createTrainingReducer((moment) => heroSays(profile.hero, moment)), [profile.hero]);
   const [state, dispatch] = useReducer(reducer, undefined, () =>
     initialTrainingScreen(
-      startTraining(
-        [...skills],
-        states,
-        epreuve ? EPREUVE_LENGTH : seriesLength(skills.every((id) => getSkill(id)?.mental === true)),
-        maxLevelOf,
-      ),
+      startTraining([...skills], states, seriesLength(skills.every((id) => getSkill(id)?.mental === true)), maxLevelOf),
       heroSays(profile.hero, 'start'),
-      epreuve,
     ),
   );
   // Dernier état affiché, lu par les actions (qui suivent un rendu).
@@ -133,14 +110,12 @@ export function useTraining(
     startSession({
       profileId: profile.id,
       mode: 'entrainement',
-      // Révisions : plusieurs chapitres ; la matière est celle de la 1re notion.
       subject,
       chapterId,
-      skillId: !epreuve && skills.length === 1 ? (skills[0] ?? null) : null,
-      ...(epreuve && { epreuve: true }),
+      skillId: skills.length === 1 ? (skills[0] ?? null) : null,
     })
-      .then(({ id }) => {
-        dispatch({ type: 'started', sessionId: id });
+      .then(({ id, hints }) => {
+        dispatch({ type: 'started', sessionId: id, hints });
         draw(latest.current.training);
       })
       .catch((err: unknown) =>
@@ -153,23 +128,24 @@ export function useTraining(
               : 'Impossible de démarrer la partie. Le serveur est-il joignable ?',
         }),
       );
-  }, [subject, chapterId, draw, profile.id, skills, epreuve]);
+  }, [subject, chapterId, draw, profile.id, skills]);
 
-  /** Indice demandé au serveur, pas encore accordé : la réponse attend. */
-  const hinting = useRef(false);
+  /** Dernière réponse envoyée : un « OK » sans réponse tapé juste après (double toucher) est ignoré. */
+  const lastSent = useRef(-Infinity);
 
   const submit = (response: Response) => {
     const s = latest.current;
     const { current, sessionId } = s;
-    if (!current || s.answered || !sessionId || hinting.current) return;
+    if (!current || s.answered || !sessionId) return;
     const result = check(current.question, response);
     if (result.invalid) {
       notify('Écris un nombre valide (ex. 3,5 ou −2).');
       return;
     }
     const durationMs = Math.round(performance.now() - shownAt.current);
-    // À l'Épreuve, le son ne dit pas si c'est juste.
-    playSound(epreuve ? 'click' : answerSound(s, result.correct));
+    lastSent.current = performance.now();
+    // « OK » sans réponse : pas de son d'erreur, c'est un coup de pouce.
+    if (response.kind !== 'unknown') playSound(answerSound(s, result.correct));
     dispatch({ type: 'answered', result, response, durationMs });
     // Le second essai (après l'indice) est aussi enregistré : « réussite avec aide » au suivi.
     const attempt = isFirstAttempt(s) ? 1 : 2;
@@ -187,22 +163,13 @@ export function useTraining(
     );
   };
 
-  /** Indice : compté par le serveur, affiché seulement une fois accordé. */
-  const askHint = async () => {
-    const { current, sessionId, answered, retry, hinted, hintsLeft } = latest.current;
-    if (!current || !sessionId || answered || retry || hinted || hintsLeft <= 0 || hinting.current) return;
-    hinting.current = true;
-    const { skillId, level, seed } = current.plan;
-    try {
-      const { remaining } = await takeHint(sessionId, { skillId, level, seed });
-      dispatch({ type: 'hinted', remaining });
-    } catch (err) {
-      notify(
-        err instanceof ApiError && err.status !== 0 ? err.message : 'Indice indisponible (problème de connexion).',
-      );
-    } finally {
-      hinting.current = false;
-    }
+  /**
+   * « OK » sans réponse : tentative ratée (« je ne sais pas », sans récompense), présentée comme un coup de pouce.
+   * Ignoré juste après une réponse (double toucher) : il ne doit pas brûler le 2e essai.
+   */
+  const blank = () => {
+    if (performance.now() - lastSent.current < 1000) return;
+    submit({ kind: 'unknown' });
   };
 
   /**
@@ -231,22 +198,13 @@ export function useTraining(
       void qc.invalidateQueries({ queryKey: skillsKey(profile.id) });
       void qc.invalidateQueries({ queryKey: journeyKey(profile.id) });
       void qc.invalidateQueries({ queryKey: ['profiles'] });
-      if (summary.epreuve) void qc.invalidateQueries({ queryKey: chapterTrophiesKey(profile.id) });
+      void qc.invalidateQueries({ queryKey: masteryKey(profile.id) });
     } catch {
       dispatch({ type: 'failed', error: 'Impossible d’enregistrer la fin de partie.' });
     }
   };
 
-  // Épreuve : pas de correction entre les questions, on enchaîne (sans question similaire).
-  const advance = useRef(next);
-  useLayoutEffect(() => {
-    advance.current = next;
-  });
-  useEffect(() => {
-    if (epreuve && state.answered) void advance.current(true);
-  }, [epreuve, state.answered]);
-
-  /** « Je n'ai pas compris » : signalé une fois par notion (la notion repassera à revoir). */
+  /** « Je n'ai pas compris » : signalé une fois par notion (la notion sera reprise plus tôt). */
   const reportConfused = () => {
     const { current, sessionId } = latest.current;
     if (!current || !sessionId) return;
@@ -260,7 +218,7 @@ export function useTraining(
     state,
     submit,
     next: (skipSimilar?: boolean) => void next(skipSimilar),
-    askHint: () => void askHint(),
+    blank,
     reportConfused,
     pick: (point: { readonly x: number; readonly y: number } | null) => dispatch({ type: 'picked', point }),
   };

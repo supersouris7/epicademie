@@ -9,7 +9,8 @@ import { exactDecimal } from './outils.ts';
 /**
  * Lot d'audit du CM1 (ma-cm1-audit) : notions du programme (BO n°16 du 17 avril 2025, CM1) absentes des
  * chapitres existants. Chacune a 5 niveaux (grille de docs/contenus/README.md §1) et cite sa source du registre.
- * Réservées au CM1 : le CM2 a ses propres bornes (lot d'audit du CM2).
+ * Le CM2 reprend les notions communes avec ses propres bornes (nombres jusqu'à 999 999 999, dénominateurs jusqu'à 60)
+ * et en ajoute d'autres (complementsCm2.ts).
  */
 const PROGRAMME = 'maths-cycle3-2025';
 
@@ -21,13 +22,16 @@ const RANGS = [
   { un: 'millier', plus: 'milliers', v: 1000 },
   { un: 'dizaine de mille', plus: 'dizaines de mille', v: 10_000 },
   { un: 'centaine de mille', plus: 'centaines de mille', v: 100_000 },
+  { un: 'million', plus: 'millions', v: 1_000_000 },
+  { un: 'dizaine de millions', plus: 'dizaines de millions', v: 10_000_000 },
+  { un: 'centaine de millions', plus: 'centaines de millions', v: 100_000_000 },
 ] as const;
 
 const rang = (i: number) => RANGS[i] ?? RANGS[0];
 /** Montant en euros avec deux décimales (« 5,50 »). */
 const euros = (x: Rational) => toNumber(x).toFixed(2).replace('.', ',');
 /** « Une dizaine » / « Un millier » (début de phrase). */
-const une = (x: (typeof RANGS)[number]) => `${x.un === 'millier' ? 'Un' : 'Une'} ${x.un}`;
+const une = (x: (typeof RANGS)[number]) => `${x.un === 'millier' || x.un === 'million' ? 'Un' : 'Une'} ${x.un}`;
 /** « de dizaines » / « d’unités ». */
 const de = (w: string) => (/^[aeiouyéè]/.test(w) ? `d’${w}` : `de ${w}`);
 
@@ -35,7 +39,7 @@ const de = (w: string) => (/^[aeiouyéè]/.test(w) ? `d’${w}` : `de ${w}`);
 const paquets = (unit: number) => (unit === 10 ? 'dizaines' : 'centaines');
 
 export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string, readonly Skill[]>> {
-  if (g !== 'cm1') return {};
+  const cm2 = g === 'cm2';
 
   /** Notion à 5 niveaux : ajoute la source du programme et le niveau maximal. */
   const N: typeof S = (sid, title, objective, memo, generate, options) => {
@@ -55,8 +59,9 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
       'Dans 3 400, compte 34 centaines : 3 milliers en donnent 30, plus 4.',
     ],
     (rng, level) => {
+      const top = cm2 ? 8 : 5;
       if (level === 1) {
-        const i = rng.int(1, 5);
+        const i = rng.int(1, top);
         const low = rang(i - 1);
         return {
           prompt: `${une(rang(i))}, c’est combien ${de(low.plus)} ?`,
@@ -75,7 +80,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
       }
       if (level === 2) {
         const down = rng.int(2, 3);
-        const i = rng.int(down, 5);
+        const i = rng.int(down, top);
         const low = rang(i - down);
         const good = 10 ** down;
         return {
@@ -104,7 +109,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
       }
       if (level === 3) {
         const j = rng.int(1, 3);
-        const n = rng.int(1100, 99_999);
+        const n = rng.int(1100, cm2 ? 99_999_999 : 99_999);
         const v = rang(j).v;
         const total = Math.floor(n / v);
         const digit = total % 10;
@@ -128,24 +133,32 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
         const a = rng.int(1, 9);
         const b = rng.int(10, 19);
         const c = rng.int(1, 9);
-        const good = a * 1000 + b * 100 + c;
+        // CM2 : millions + milliers ; CM1 : milliers + centaines.
+        const [hi, lo] = cm2 ? [1_000_000, 1000] : [1000, 100];
+        const [hiNom, loNom] = cm2 ? ['millions', 'milliers'] : ['milliers', 'centaines'];
+        const good = a * hi + b * lo + c;
         return {
-          prompt: `Écris en chiffres : ${a} milliers + ${b} centaines + ${c} unités.`,
+          prompt: `Écris en chiffres : ${a} ${hiNom} + ${b} ${loNom} + ${c} unités.`,
           answer: num(good),
           traps: traps(r(good), [
-            [a * 1000 + b * 10 + c, `${b} centaines, c’est ${big(b * 100)} (pas ${b * 10}).`],
-            [a + b + c, 'Chaque rang a sa valeur : un millier vaut 1 000, une centaine vaut 100.'],
+            [a * hi + (b * lo) / 10 + c, `${b} ${loNom}, c’est ${big(b * lo)} (pas ${big((b * lo) / 10)}).`],
+            [
+              a + b + c,
+              cm2
+                ? 'Chaque rang a sa valeur : un million vaut 1 000 000, un millier vaut 1 000.'
+                : 'Chaque rang a sa valeur : un millier vaut 1 000, une centaine vaut 100.',
+            ],
           ]),
           hint: 'Calcule la valeur de chaque paquet, puis ajoute.',
           steps: [
-            `Calcule les milliers : ${a} × 1 000 = ${big(a * 1000)}.`,
-            `Calcule les centaines : ${b} × 100 = ${big(b * 100)}.`,
-            `Ajoute le tout : ${big(a * 1000)} + ${big(b * 100)} + ${c} = **${big(good)}**.`,
+            `Calcule les ${hiNom} : ${a} × ${big(hi)} = ${big(a * hi)}.`,
+            `Calcule les ${loNom} : ${b} × ${big(lo)} = ${big(b * lo)}.`,
+            `Ajoute le tout : ${big(a * hi)} + ${big(b * lo)} + ${c} = **${big(good)}**.`,
           ],
           targetSeconds: 35,
         };
       }
-      const n = rng.int(10_000, 99_999);
+      const n = rng.int(10_000, cm2 ? 9_999_999 : 99_999);
       if (rng.int(0, 1) === 0) {
         const good = Math.floor(n / 100);
         return {
@@ -202,7 +215,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           : level === 3
             ? rng.int(3, 12)
             : level === 4
-              ? rng.int(11, 20)
+              ? rng.int(11, cm2 ? 60 : 20)
               : rng.pick([4, 5, 10]);
       const k = level === 1 ? rng.int(1, 2) : level === 2 ? rng.int(1, 4) : level === 5 ? rng.int(2, 3) : rng.int(1, 9);
       const rest = rng.int(1, d - 1);
@@ -678,7 +691,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
     ],
     (rng, level) => {
       const a = rng.int(3, 9);
-      const t = rng.int(1, 4);
+      const t = rng.int(1, cm2 ? 7 : 4);
       const u = rng.int(2, 9);
       const b = t * 10 + u;
       if (level === 1) {
@@ -743,7 +756,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
         };
       }
       if (level === 4) {
-        const b2 = rng.int(12, 49);
+        const b2 = rng.int(12, cm2 ? 99 : 49);
         const pick = b2 % 10 === 0 ? b2 + 1 : b2;
         return {
           prompt: `Calcule ${a} × ${pick}.`,
@@ -762,7 +775,7 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
           targetSeconds: 25,
         };
       }
-      const pq = distinct(rng, 2, () => rng.int(10, 19));
+      const pq = distinct(rng, 2, () => rng.int(10, cm2 ? 29 : 19));
       const [p, q] = [pq[0] ?? 12, pq[1] ?? 15];
       const rows = rng.int(3, 9);
       return {
@@ -904,6 +917,13 @@ export function buildComplements({ S, id, g }: Contexte): Readonly<Record<string
   /** Version à incrémenter quand les énoncés ou les réponses changent (nouvelle relecture). */
   const version = (skill: Skill, n: number): Skill => ({ ...skill, version: n });
 
+  if (cm2) {
+    return {
+      nombres: [unitesNumeration],
+      fractions: [encadrerFraction, fractionDroite],
+      'calcul-mental': [distributivite],
+    };
+  }
   return {
     nombres: [unitesNumeration],
     fractions: [version(encadrerFraction, 2), version(fractionDroite, 2)],

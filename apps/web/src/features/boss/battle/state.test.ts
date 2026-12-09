@@ -5,6 +5,7 @@ import {
   bossEnrages,
   createBattleReducer,
   initialBattleScreen,
+  mobSucceeds,
   onBoss,
   type BattleEvent,
   type BattleScreen,
@@ -34,6 +35,7 @@ const view = (over: Partial<BattleView> = {}): BattleView => ({
   hintsAsked: 0,
   weakAttack: false,
   itemsUsed: 0,
+  combo: 0,
   equipped: [],
   question: { skillId: 'm5-relatifs-somme', level: 1, seed: 1, stage: 'mob' },
   inventory: { bouclier: 1, soin: 1, indice: 1 },
@@ -43,6 +45,7 @@ const result = (battle: BattleView, over: Partial<BattleAnswerResult> = {}): Bat
   correct: false,
   invalid: false,
   outcome: 'riposte',
+  strike: null,
   battle,
   ...over,
 });
@@ -52,6 +55,9 @@ const summary = (won: boolean): BattleSummary => ({
   xpGained: 50,
   coinsGained: 5,
   hearts: won ? 2 : 0,
+  damage: 50,
+  criticals: 2,
+  maxCombo: 2,
   medal: won ? 'or' : null,
   newBest: won,
   chest: null,
@@ -93,13 +99,25 @@ describe('entrée en scène', () => {
     expect(run([{ type: 'started', battle: view() }, { type: 'heroReady' }]).heroState).toBe('idle');
   });
 
-  it('le boss disparaît une seule fois (sans invocation), puis le 1er mob entre', () => {
-    const left = run([{ type: 'bossLeft' }]);
+  it('invocation : le boss invoque (attaque), s’efface une seule fois, puis le 1er mob entre', () => {
+    const summon = run([{ type: 'summonStarted' }]);
+    expect(summon).toMatchObject({ introStage: 'summon', enemyState: 'attack', intro: true });
+    expect(reducer(summon, { type: 'summonStarted' })).toBe(summon);
+    const left = reducer(summon, { type: 'bossLeft' });
     expect(left).toMatchObject({ introStage: 'exit', enemyState: 'idle' });
     expect(reducer(left, { type: 'bossLeft' })).toBe(left);
     const mob = reducer(left, { type: 'mobEntered' });
     expect(mob).toMatchObject({ introStage: 'mob', enemyState: 'idle' });
     expect(reducer(mob, { type: 'introEnded' }).intro).toBe(false);
+  });
+
+  it('mob suivant : la scène reste en place le temps de l’invocation, puis la question revient', () => {
+    const s = reducer(fighting(), { type: 'advanced', next: view({ mobsDefeated: 1, turn: 1 }) });
+    expect(s).toMatchObject({ summoning: true, scene: true, busy: true });
+    expect(reducer(s, { type: 'summonEnded' })).toMatchObject({ summoning: false, scene: false, busy: false });
+    expect(mobSucceeds(view(), view({ mobsDefeated: 1 }))).toBe(true);
+    expect(mobSucceeds(view({ mobsDefeated: 3 }), view({ mobsDefeated: 4 }))).toBe(false);
+    expect(reducer(fighting(), { type: 'advanced', next: view({ turn: 1 }) }).summoning).toBe(false);
   });
 
   it('erreur au lancement : écran d’erreur, commandes libérées', () => {
@@ -108,11 +126,39 @@ describe('entrée en scène', () => {
   });
 });
 
+describe('coup final', () => {
+  it('le dernier tir du boss est un coup final (K.O.), les autres non', () => {
+    expect(reducer(fighting(), { type: 'shot', strike: null, final: true }).finalBlow).toBe('enemy');
+    expect(reducer(fighting(), { type: 'shot', strike: null, final: false }).finalBlow).toBeNull();
+  });
+
+  it('la dernière riposte (défaite) est un coup final subi par le héros ; il s’efface si le combat continue', () => {
+    const lost = reducer(fighting(), {
+      type: 'missed',
+      result: result(view({ status: 'lost', hearts: 0 })),
+      given: { kind: 'text', text: 'x' },
+    });
+    expect(lost.finalBlow).toBe('hero');
+    expect(reducer(lost, { type: 'advanced', next: view() }).finalBlow).toBeNull();
+  });
+});
+
 describe('bonne réponse', () => {
   it('le héros tire : scène en grand, réplique, tir compté', () => {
-    const s = reducer(fighting(), { type: 'shot' });
+    const s = reducer(fighting(), { type: 'shot', strike: null, final: false });
     expect(s).toMatchObject({ scene: true, heroState: 'shoot', heroFace: 'joie', shot: 1, lastHit: 'shot' });
     expect(s.heroQuip).toEqual({ text: 'héros:shoot', nonce: 1 });
+  });
+
+  it('dégâts du coup : gardés pendant le tir, effacés ensuite, gardés sur la pose de victoire', () => {
+    const strike = { damage: 20, critical: true, combo: 3 };
+    const s = reducer(fighting(), { type: 'shot', strike, final: false });
+    expect(s.strike).toBe(strike);
+    expect(reducer(s, { type: 'advanced', next: view({ mobsDefeated: 1 }) }).strike).toBeNull();
+    expect(
+      reducer(s, { type: 'missed', result: result(view()), given: { kind: 'text', text: 'x' } }).strike,
+    ).toBeNull();
+    expect(reducer(s, { type: 'advanced', next: view({ status: 'won' }) }).strike).toBe(strike);
   });
 
   it('un mob touché fait la tête', () => {
@@ -130,7 +176,14 @@ describe('bonne réponse', () => {
   });
 
   it('les répliques ont chacune leur identifiant d’animation', () => {
-    const s = run([{ type: 'shot' }, { type: 'shotLanded', next: view() }, { type: 'shot' }], fighting());
+    const s = run(
+      [
+        { type: 'shot', strike: null, final: false },
+        { type: 'shotLanded', next: view() },
+        { type: 'shot', strike: null, final: false },
+      ],
+      fighting(),
+    );
     expect(s.heroQuip?.nonce).toBe(3);
     expect(s.enemyQuip?.nonce).toBe(2);
   });
@@ -171,7 +224,7 @@ describe('mauvaise réponse', () => {
   });
 
   it('la scène en grand se referme', () => {
-    expect(reducer({ ...fighting(), scene: true }, { type: 'missSceneEnded' }).scene).toBe(false);
+    expect(reducer({ ...fighting(), scene: true }, { type: 'sceneEnded' }).scene).toBe(false);
   });
 
   it('riposte sans combat chargé : pas de plantage', () => {
@@ -183,7 +236,8 @@ describe('mauvaise réponse', () => {
 describe('suite du combat', () => {
   it('question suivante : héros prêt, panneau et point effacés, commandes libérées', () => {
     const before = { ...fighting(), busy: true, picked: { x: 1, y: 2 }, mobFace: 'rire' as const };
-    const s = reducer(before, { type: 'advanced', next: view({ mobsDefeated: 1, turn: 1, hearts: 1 }) });
+    const advanced = reducer(before, { type: 'advanced', next: view({ mobsDefeated: 1, turn: 1, hearts: 1 }) });
+    const s = reducer(advanced, { type: 'summonEnded' });
     expect(s).toMatchObject({
       busy: false,
       missed: null,
@@ -236,7 +290,8 @@ describe('suite du combat', () => {
     );
     expect(end.rage).toBeNull();
     expect(reducer(end, { type: 'rageTapped' })).toBe(end);
-    expect(reducer(end, { type: 'rageAnswered' }).heroQuip?.text).toBe('héros:rage');
+    const answered = reducer(end, { type: 'rageAnswered' });
+    expect(answered).toMatchObject({ scene: true, heroQuip: { text: 'héros:rage' } });
   });
 
   it('victoire : boss KO, héros en pose de victoire, scène en grand', () => {

@@ -1,8 +1,9 @@
 import { DUEL_LIVES, DUEL_ROUNDS_TO_WIN, DUEL_SHIELD_STREAK, type DuelShot } from '@epicademie/shared';
 
 /**
- * Duel à distance (docs/adr/0040-duel-et-quiz-tv.md) : les deux joueurs répondent en même temps.
- * Bonne réponse : tir immédiat, qui retire une vie à l'autre sauf si son bouclier l'arrête ;
+ * Duel à distance (docs/adr/0040-duel-et-quiz-tv.md, docs/adr/0060-duel-salon.md) : les deux joueurs
+ * répondent en même temps à la même question ; la première bonne réponse reçue tire et la question suivante
+ * est posée aux deux. Bonne réponse : tir immédiat, qui retire une vie à l'autre sauf si son bouclier l'arrête ;
  * mauvaise réponse ou temps écoulé : tir dévié, sans perte de vie. Plusieurs bonnes réponses
  * d'affilée donnent un bouclier (un seul à la fois). La manche finit quand un joueur n'a plus de
  * vie ou quand son temps est écoulé ; la première série de manches gagnantes termine le match.
@@ -39,6 +40,7 @@ export interface Shootout {
     readonly n: number;
     readonly by: ShootoutSide;
     readonly outcome: DuelShot['outcome'];
+    readonly critical: boolean;
   } | null;
 }
 
@@ -106,8 +108,11 @@ export function endShootoutRound(s: Shootout): Shootout {
   return { ...s, fighters, roundWinner, winner, phase: over ? 'over' : 'round-over' };
 }
 
-/** Réponse d'un joueur, corrigée par l'appelant (temps écoulé : `correct` faux). */
-export function shoot(s: Shootout, by: ShootoutSide, correct: boolean): Shootout {
+/**
+ * Réponse d'un joueur, corrigée par l'appelant (temps écoulé : `correct` faux). `fast` : réponse
+ * rapide ; juste et rapide, le tir est montré comme un critique, sans rien changer aux vies.
+ */
+export function shoot(s: Shootout, by: ShootoutSide, correct: boolean, fast = false): Shootout {
   if (s.phase !== 'playing') return s;
   let shooter = s.fighters[by];
   let target = s.fighters[other(by)];
@@ -127,7 +132,7 @@ export function shoot(s: Shootout, by: ShootoutSide, correct: boolean): Shootout
   const next: Shootout = {
     ...s,
     fighters: pair(by, shooter, target),
-    lastShot: { n: (s.lastShot?.n ?? 0) + 1, by, outcome },
+    lastShot: { n: (s.lastShot?.n ?? 0) + 1, by, outcome, critical: correct && fast },
   };
   return target.lives > 0 ? next : endShootoutRound(next);
 }

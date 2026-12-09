@@ -44,22 +44,35 @@ export function medalMessage(
     readonly answered: number;
     readonly bestBefore: number;
     readonly bestAfter: number;
-    readonly due: string | null;
   },
   gender?: Gender | null,
 ): string {
-  const when = s.due
-    ? new Date(`${s.due}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
-    : '';
   if (s.bestAfter >= 6)
     return s.bestBefore >= 6 ? 'Toujours en diamant : bravo !' : `Médaille de diamant ! ${unaidedMessage(gender)} !`;
+  // Déjà en or : la suite à viser est dite une seule fois, à la place du coffre (bilan).
   if (s.bestAfter === 5)
-    return `${s.bestBefore >= 5 ? 'Toujours en or : bravo !' : 'Médaille d’or : notion réussie !'} Pour le diamant : réussis tout du premier coup, sans aucun indice !`;
+    return s.bestBefore >= 5
+      ? 'Toujours en or : bravo !'
+      : 'Médaille d’or : notion réussie ! Le Diamant t’attend : au niveau le plus haut, tout seul, du premier coup !';
   if (s.answered < 4) return 'Fais une série complète sur cette notion pour gagner sa médaille.';
-  if (s.bestAfter === 4) return 'Argent, bravo ! Pour l’or : réussis tout, avec 1 question aidée au maximum.';
-  if (s.bestAfter === 3) return 'Bronze : encore deux questions à réussir pour l’or !';
-  return `Pas encore de médaille : réessaie ${when ? `dès ${when}` : 'bientôt'}, ça vient !`;
+  if (s.bestAfter === 4) return 'Argent, bravo ! L’or t’attend : réussis une série à un niveau plus haut.';
+  if (s.bestAfter === 3) return 'Bronze, bravo ! L’argent t’attend : réussis une série à un niveau plus haut.';
+  return 'Pas encore de médaille : réessaie, ça vient !';
 }
 
 /** Réponses saisies par les composants structurés (ordre, association, texte à trous). */
 export const isStructured = (a: Question['answer']) => a.kind === 'order' || a.kind === 'match' || a.kind === 'cloze';
+
+/**
+ * Deux colonnes au plus ; une seule quand le plus long mot ne tient pas dans une demi-largeur :
+ * le texte passe à la ligne entre les mots, jamais au milieu d'un mot.
+ */
+export function choiceColumns(options: readonly string[]): string {
+  const longest = Math.max(0, ...options.flatMap((o) => o.split(/\s+/).map((word) => word.length)));
+  return `repeat(auto-fit, minmax(min(100%, max(calc(50% - 0.375rem), calc(${longest}ch + 2.5rem))), 1fr))`;
+}
+
+export type TypedAnswer = Extract<Question['answer'], { kind: 'number' | 'fraction' | 'text' }>;
+
+/** Réponse à saisir (pavé ou champ de texte), à la différence des réponses données en touchant. */
+export const isTyped = (a: Question['answer']): a is TypedAnswer => ['number', 'fraction', 'text'].includes(a.kind);

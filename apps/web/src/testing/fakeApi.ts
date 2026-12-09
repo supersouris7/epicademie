@@ -1,15 +1,18 @@
 import { battlePools, check, generate, type Level } from '@epicademie/content';
+import { campusHandlers, type FakeCampusOptions } from './fakeCampus.ts';
 import {
   answerBattle,
   applyItem,
   badgeProgress,
   battleXp,
   createBattle,
+  cyclePosition,
+  addDays,
+  questProgress,
+  weekDays,
+  weekOf,
   itemRefusal,
-  askHint,
-  hintRefusal,
-  MAX_HINTS_PER_SERIES,
-  NO_HINT_LEFT,
+  NO_HINT_ITEM,
   levelFromXp,
   type BattleDice,
   type BattleState,
@@ -18,15 +21,22 @@ import {
   API_PREFIX,
   api,
   type AdminRole,
+  type AdminUsage,
+  type UsagePeriod,
   type AnyEndpoint,
   type BattleView,
   type BossOverview,
+  type Chest,
+  type Daily,
+  type PlayedDays,
   type DefiRecord,
   type Inventory,
   type Journey,
   type LearningReport,
   type ParentWeek,
   type ItemId,
+  type MasteryClaim,
+  type MasteryReward,
   type Profile,
   type SkillProgress,
   STARTING_HEROES,
@@ -58,6 +68,29 @@ export class FakeError extends Error {
 
 const EMPTY_INVENTORY: Inventory = { bouclier: 0, soin: 0, indice: 0 };
 
+/** Usages : des lignes lisibles, une ligne « autres » et un chiffre masqué. */
+function usageReport(days: UsagePeriod): AdminUsage {
+  const row = (key: string, games: number | null) => ({
+    key,
+    games,
+    playSeconds: games && games * 120,
+    medianSeconds: games && 95,
+    abandonRate: games && 0.25,
+    successRate: games && 0.8,
+  });
+  const games = Number(days);
+  return {
+    days,
+    byDevice: [row('tablette', games), row('autres', null)],
+    bySystem: [row('android', games)],
+    byInstall: [row('navigateur', games)],
+    byGrade: [row('5e', games)],
+    byMode: [row('entrainement', games), row('boss', null)],
+    bySubject: [row('maths', games)],
+    deviceMode: [{ device: 'tablette', mode: 'entrainement', games }],
+  };
+}
+
 export function makeProfile(over: Partial<Profile> = {}): Profile {
   return {
     id: '11111111-1111-4111-8111-111111111111',
@@ -66,15 +99,26 @@ export function makeProfile(over: Partial<Profile> = {}): Profile {
     gender: 'fille',
     birthDate: '2014-03-09',
     hero: 'lina',
+    heroChosen: true,
     grade: '5e',
     xp: 120,
     coins: 40,
-    rubies: 3,
+    diamonds: 3,
     soundOn: false,
     musicOn: false,
     createdAt: '2026-11-01T10:00:00.000Z',
     ...over,
   };
+}
+
+/** Profil créé : rien de gagné, héros pas encore choisi (comme le serveur). */
+const newProfile = (body: unknown, id: string): Profile =>
+  makeProfile({ ...(body as Partial<Profile>), heroChosen: false, id, xp: 0, coins: 0, diamonds: 0 });
+
+/** Profil modifié : envoyer un héros, c'est l'avoir choisi. */
+function patchedProfile(before: Profile, body: unknown): Profile {
+  const patch = body as Partial<Profile>;
+  return { ...before, ...patch, ...(patch.hero && { heroChosen: true }) };
 }
 
 interface Battle {
@@ -110,12 +154,14 @@ export interface FakeApiOptions {
   readonly parent?: boolean;
   /** Notions désactivées (en maintenance). */
   readonly disabled?: readonly string[];
-  /** Chapitres déjà validés par l'Épreuve du chapitre. */
+  /** Chapitres validés par l'ancienne Épreuve du chapitre. */
   readonly trophies?: readonly string[];
   /** Records des défis tenus par le serveur. */
   readonly defiRecords?: readonly DefiRecord[];
-  /** Résultat d'épreuve renvoyé en fin de partie d'une Épreuve du chapitre. */
-  readonly epreuve?: { readonly passed: boolean; readonly weakestSkillId: string | null };
+  /** Paliers déjà gagnés (par défaut : déjà récupérés ; `chestPending` / `titlePending` : à récupérer). */
+  readonly rewards?: readonly (MasteryReward & { chestPending?: boolean; titlePending?: boolean })[];
+  /** Ce que le toucher de récupération remet (une seule fois ; ensuite : rien). */
+  readonly collected?: MasteryClaim;
   /** La requête vient de l'opérateur de la page de pilotage (sinon l'administration répond 403). */
   readonly admin?: boolean;
   /** Rôle de cette personne (défaut : propriétaire, opérateur historique). */
@@ -127,8 +173,19 @@ export interface FakeApiOptions {
   readonly journey?: Journey;
   /** Semaine vue par le parent, par profil (par défaut : aucune séance). */
   readonly parentWeeks?: Readonly<Record<string, ParentWeek>>;
+  /** Rendez-vous du jour (défaut : trois quêtes à faire). */
+  readonly daily?: Daily;
+  /** Coffres de flamme des semaines passées, à ouvrir d'office. */
+  /** Coffres de la série attribués et pas encore vus. */
+  readonly streakChests?: Chest[];
+  /** Jours joués vus par le parent. */
+  readonly playedDays?: PlayedDays;
+  /** Jours joués par mois (`AAAA-MM`), pour le calendrier des activités. */
+  readonly playedMonths?: Readonly<Record<string, readonly string[]>>;
   /** Abonnement familial en cours (par défaut : oui, tous les chapitres jouables). */
   readonly premium?: boolean;
+  /** Campus (par défaut : pas encore ouvert). */
+  readonly campus?: FakeCampusOptions;
 }
 
 export const emptyParentWeek = (): ParentWeek => ({
@@ -195,9 +252,10 @@ const view = (id: string, b: Battle, inventory: Inventory): BattleView => ({
   shield: b.state.shield,
   hintShown: b.state.hintShown,
   strongHint: b.state.strongHint,
-  hintsAsked: b.state.hintsAsked,
-  weakAttack: b.state.weakAttack,
+  hintsAsked: 0,
+  weakAttack: false,
   itemsUsed: b.state.itemsUsed,
+  combo: b.state.combo,
   equipped: b.state.equipped,
   question: b.state.question,
   inventory,
@@ -236,6 +294,7 @@ function authHandlers(options: FakeApiOptions) {
   };
   const credentials = (body: unknown) => body as { email: string; password: string };
 
+  let usageStats = true;
   const handlers: Partial<Record<keyof typeof api, Handler>> = {
     // Production : compte non vérifié, aucune session (le lien reçu par e-mail ouvre `verifyEmail`).
     // Recette : compte actif et connecté.
@@ -297,6 +356,15 @@ function authHandlers(options: FakeApiOptions) {
       progression: { skillStates: [] },
       subscriptions: [],
     }),
+    usageSetting: () => {
+      requireParent();
+      return { enabled: usageStats };
+    },
+    setUsageSetting: ({ body }) => {
+      requireParent();
+      usageStats = (body as { enabled: boolean }).enabled;
+      return { enabled: usageStats };
+    },
     deleteFamily: ({ body }) => {
       const b = body as { password?: string; pin?: string };
       if (b.password !== undefined && b.password !== FAKE_PASSWORD) {
@@ -415,7 +483,7 @@ function adminHandlers(
             grade: '6e',
             xp: 120,
             coins: 45,
-            rubies: 2,
+            diamonds: 2,
             createdAt: row.createdAt,
             lastActivityAt: row.lastActivityAt,
             games: 7,
@@ -513,6 +581,7 @@ function adminHandlers(
         at: null,
       },
     ],
+    adminUsage: ({ params }) => usageReport(params.days as UsagePeriod),
     adminErrors: () => [
       {
         source: 'client',
@@ -610,20 +679,20 @@ function battleHandlers(ctx: {
         (body as { response: Parameters<typeof check>[1] }).response,
       );
       if (result.invalid)
-        return { correct: false, invalid: true, outcome: null, battle: view(params.id ?? '', b, overview.inventory) };
+        return {
+          correct: false,
+          invalid: true,
+          outcome: null,
+          strike: null,
+          battle: view(params.id ?? '', b, overview.inventory),
+        };
       const correct = options.battleAnswers ?? result.correct;
       const pools = battlePools(b.chapterId);
       if (!pools) throw new Error('réserves introuvables');
       const next = answerBattle(b.state, pools, correct, dice);
       b.state = next.state;
-      return { correct, invalid: false, outcome: next.outcome, battle: view(params.id ?? '', b, overview.inventory) };
-    },
-    battleHint: ({ params }) => {
-      const b = battleOf(params.id);
-      const refusal = hintRefusal(b.state);
-      if (refusal) throw new FakeError(409, 'CONFLICT', refusal);
-      b.state = askHint(b.state);
-      return view(params.id ?? '', b, overview.inventory);
+      const { outcome, strike } = next;
+      return { correct, invalid: false, outcome, strike, battle: view(params.id ?? '', b, overview.inventory) };
     },
     useBattleItem: ({ params, body }) => {
       const b = battleOf(params.id);
@@ -647,9 +716,12 @@ function battleHandlers(ctx: {
         xpGained: gained,
         coinsGained: Math.floor(gained / 10),
         hearts: b.state.hearts,
+        damage: b.state.damage,
+        criticals: b.state.criticals,
+        maxCombo: b.state.maxCombo,
         medal: won ? 'or' : null,
         newBest: won,
-        chest: won ? { rarity: 'epique', items: { soin: 1 }, coins: 40, rubies: 1, hero: null } : null,
+        chest: won ? { rarity: 'epique', items: { soin: 1 }, coins: 40, diamonds: 1, hero: null } : null,
         weakSkill: won ? null : (b.state.misses[0] ?? null),
         skills: [],
         levelBefore: levelFromXp(xp).level,
@@ -663,23 +735,126 @@ function battleHandlers(ctx: {
 const progressHandlers = (options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> => ({
   listSkills: () => options.skills ?? [],
   defiRecords: () => options.defiRecords ?? [],
+  masteryRewards: () => (options.rewards ?? []).map((r) => ({ chestPending: false, titlePending: false, ...r })),
+  ...dailyHandlers(options, '2026-11-30'),
 });
 
-/** Indices d'entraînement du faux serveur : même quota par partie que le vrai. */
-function hintHandlers(): Partial<Record<keyof typeof api, Handler>> {
-  /** Questions aidées, par partie. */
-  const hints = new Map<string, Set<string>>();
+/** Récupération du faux serveur : ce qui est remis ne l'est qu'une fois. */
+function masteryHandlers(options: FakeApiOptions): Partial<Record<keyof typeof api, Handler>> {
+  let collected = options.collected;
   return {
-    takeHint: ({ params, body }) => {
-      const q = body as { skillId: string; level: Level; seed: number };
-      const id = params.id ?? '';
-      const taken = new Set(hints.get(id)).add(`${q.skillId}:${q.level}:${q.seed}`);
-      if (taken.size > MAX_HINTS_PER_SERIES) throw new FakeError(409, 'CONFLICT', NO_HINT_LEFT);
-      hints.set(id, taken);
-      return { remaining: MAX_HINTS_PER_SERIES - taken.size };
+    collectMasteryRewards: () => {
+      const taken = collected ?? { rewards: [], chests: [] };
+      collected = undefined;
+      return taken;
     },
   };
 }
+
+/** Rendez-vous du jour du faux serveur : des quêtes données, un coffre ouvrable une fois. */
+function dailyHandlers(options: FakeApiOptions, today: string): Partial<Record<keyof typeof api, Handler>> {
+  let daily = options.daily ?? makeDaily(today);
+  let unseen = options.streakChests ?? [];
+  return {
+    daily: () => daily,
+    openDailyChest: () => {
+      if (!daily.chest.ready || daily.chest.opened) throw new FakeError(409, 'CONFLICT', 'Coffre du jour fermé');
+      daily = { ...daily, chest: { ready: true, opened: true } };
+      return {
+        chest: {
+          rarity: 'rare',
+          startRarity: 'commun',
+          items: { indice: 1, soin: 1 },
+          coins: 35,
+          diamonds: 0,
+          hero: null,
+        },
+        daily,
+      };
+    },
+    claimStreakChests: () => ({
+      chests: unseen,
+      keys: unseen.map((_, k) => ({ cycle: addDays(today, -7 * (unseen.length - k)), days: 4 })),
+    }),
+    openStreakChest: (call) => {
+      const { days } = (call.body ?? {}) as { days: 4 | 7 };
+      const chest = daily.streak.chests.find((c) => c.days === days);
+      if (!chest?.granted || chest.opened) throw new FakeError(409, 'CONFLICT', 'Coffre non ouvrable');
+      daily = {
+        ...daily,
+        streak: {
+          ...daily.streak,
+          chests: daily.streak.chests.map((c) => (c.days === days ? { ...c, opened: true } : c)),
+        },
+      };
+      return {
+        chest: { rarity: 'rare', startRarity: 'rare', items: { indice: 1 }, coins: 35, diamonds: 0, hero: null },
+        daily,
+      };
+    },
+    seeStreakChests: () => {
+      unseen = [];
+      return undefined;
+    },
+    playedMonth: ({ params }) => ({
+      today,
+      month: params.month,
+      days: options.playedMonths?.[params.month ?? ''] ?? [],
+    }),
+    playedDays: () =>
+      options.playedDays ?? {
+        today,
+        week: weekDays(weekOf(today), new Set()),
+        previousWeek: weekDays(weekOf(addDays(today, -7)), new Set()),
+        goal: 4,
+      },
+  };
+}
+
+/** Jour sans partie : trois quêtes à faire, aucune série. */
+export function makeDaily(today = '2026-11-30', over: Partial<Daily> = {}): Daily {
+  return {
+    day: today,
+    quests: (['medaille', 'seul', 'boss'] as const).map((id) => questProgress(id, 0)),
+    chest: { ready: false, opened: false },
+    streak: makeStreak(0),
+    ...over,
+  };
+}
+
+/** Série de `days` jours, avec les coffres du cycle déjà atteints gagnés. */
+export function makeStreak(days: number, pending: readonly number[] = []): Daily['streak'] {
+  return {
+    days,
+    chests: ([4, 7] as const).map((rank) => {
+      const granted = cyclePosition(days) >= rank;
+      return { days: rank, granted, opened: granted && !pending.includes(rank) };
+    }),
+  };
+}
+
+/** Indices d'entraînement du faux serveur : l'objet est pris dans le sac, comme sur le vrai. */
+function hintHandlers(overview: { inventory: Inventory }): Partial<Record<keyof typeof api, Handler>> {
+  /** Rang obtenu par question. */
+  const taken = new Map<string, number>();
+  return {
+    takeHint: ({ params, body }) => {
+      const q = body as { skillId: string; level: Level; seed: number; rank?: number };
+      const key = `${params.id ?? ''}:${q.skillId}:${q.level}:${q.seed}`;
+      const level = taken.get(key) ?? 0;
+      const rank = q.rank ?? 1;
+      const stock = overview.inventory.indice;
+      if (rank <= level) return { remaining: stock, level };
+      if (stock <= 0) throw new FakeError(409, 'CONFLICT', NO_HINT_ITEM);
+      taken.set(key, rank);
+      overview.inventory = { ...overview.inventory, indice: stock - 1 };
+      return { remaining: stock - 1, level: rank };
+    },
+  };
+}
+
+/** Bilan sans coffre. */
+const NO_CHEST = { chest: null, chests: [] };
 
 export function createFakeApi(options: FakeApiOptions = {}) {
   const profiles = new Map((options.profiles ?? [makeProfile()]).map((p) => [p.id, p]));
@@ -692,8 +867,6 @@ export function createFakeApi(options: FakeApiOptions = {}) {
   };
   /** Signalements reçus. */
   const reports: Record<string, unknown>[] = [];
-  /** Réponses « Je me sens capable ? » reçues. */
-  const feelings: number[] = [];
   const disabledSet = new Set(options.disabled ?? []);
   /** Appels reçus (méthode + chemin), pour vérifier ce que l'écran a envoyé. */
   const calls: { method: string; path: string; body: unknown }[] = [];
@@ -723,12 +896,12 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     getProfile: ({ params }) => profile(params.id),
     createProfile: ({ body }) => {
       requireParent();
-      const p = makeProfile({ ...(body as Partial<Profile>), id: uuid(), xp: 0, coins: 0, rubies: 0 });
+      const p = newProfile(body, uuid());
       profiles.set(p.id, p);
       return p;
     },
     updateProfile: ({ params, body }) => {
-      const p = { ...profile(params.id), ...(body as Partial<Profile>) };
+      const p = patchedProfile(profile(params.id), body);
       profiles.set(p.id, p);
       return p;
     },
@@ -741,9 +914,10 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     startSession: () => {
       const id = uuid();
       sessions.set(id, { answered: 0, correct: 0 });
-      return { id };
+      return { id, hints: overview.inventory.indice };
     },
-    ...hintHandlers(),
+    ...hintHandlers(overview),
+    ...masteryHandlers(options),
     answerSession: ({ params, body }) => {
       const a = body as { skillId: string; level: Level; seed: number; response: Parameters<typeof check>[1] };
       const result = check(generate(a.skillId, a.level, a.seed), a.response);
@@ -770,16 +944,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
         levelBefore: 1,
         levelAfter: 1,
         skills: [],
-        chest: null,
-        ...(options.epreuve && {
-          epreuve: {
-            chapterId: 'm5-calcul',
-            passed: options.epreuve.passed,
-            rewarded: options.epreuve.passed,
-            alreadyValidated: false,
-            weakestSkillId: options.epreuve.weakestSkillId,
-          },
-        }),
+        ...NO_CHEST,
       };
     },
     bossOverview: () => overview,
@@ -788,9 +953,9 @@ export function createFakeApi(options: FakeApiOptions = {}) {
       return overview;
     },
     buy: ({ body }) => {
-      const item = (body as { item: ItemId | 'rubis' }).item;
-      if (item !== 'rubis') overview.inventory = { ...overview.inventory, [item]: overview.inventory[item] + 1 };
-      return { coins: 10, rubies: 1, inventory: overview.inventory };
+      const item = (body as { item: ItemId | 'diamant' }).item;
+      if (item !== 'diamant') overview.inventory = { ...overview.inventory, [item]: overview.inventory[item] + 1 };
+      return { coins: 10, diamonds: 1, inventory: overview.inventory };
     },
     ...battleHandlers({ battles, overview, dice, profile, battleOf, uuid, battleAnswers: options.battleAnswers }),
     reportClientError: () => null,
@@ -833,13 +998,11 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     learningReport: () => options.learning ?? emptyLearning(),
     journey: () => options.journey ?? emptyJourney(),
     parentWeek: ({ params }) => options.parentWeeks?.[params.id ?? ''] ?? emptyParentWeek(),
-    rateSession: ({ body }) => {
-      feelings.push((body as { feeling: number }).feeling);
-      return null;
-    },
+    rateSession: () => null,
     ...billingHandlers(options.premium ?? true, uuid),
     ownedHeroes: () => ({ heroes: [...STARTING_HEROES] }),
     ...friendHandlers(),
+    ...campusHandlers(options.campus ?? {}, FakeError),
     badges: () => badgeProgress({ boss: 2, parfait: 3, perseverance: 0, chapitres: 0, consolidees: 0, coffres: 1 }),
     ...adminHandlers(reports, disabledSet, options),
   };
@@ -886,7 +1049,6 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     fetch: fakeFetch,
     calls,
     reports,
-    feelings,
     profiles,
     battles,
     overview,

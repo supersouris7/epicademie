@@ -59,7 +59,7 @@ describe('figure « map »', () => {
     const svg = await screen.findByRole('img', { name: /régions/ });
     expect(svg.querySelectorAll('path[data-zone]')).toHaveLength(13);
     expect(container.querySelector('path[data-zone="53"]')?.getAttribute('fill')).toBe('var(--accent)');
-    expect(container.querySelector('path[data-zone="28"]')?.getAttribute('fill')).toBe('var(--surface)');
+    expect(container.querySelector('path[data-zone="28"]')?.getAttribute('fill')).toBe('var(--af-cream-200)');
     expect(svg.textContent).toContain('A');
     expect(screen.getByText(/IGN Admin Express/)).toBeTruthy();
     // Une carte à regarder n’a aucune zone touchable.

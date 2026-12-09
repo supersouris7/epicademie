@@ -1,9 +1,40 @@
 import type { Level } from '@epicademie/shared';
+import { medal, type SkillState } from './srs.ts';
 
 /**
- * Barème en points des défis (docs/SPEC.md, Défis ; docs/adr/0026-defis.md). Partagé : l'écran
- * l'affiche en direct, le serveur le recalcule pour tenir le record personnel.
+ * Règles des défis partagées. Barème en points (docs/adr/0042-economie-medailles.md) : l'écran
+ * l'affiche en direct, le serveur le recalcule pour tenir le record personnel. Déblocage par matière
+ * (docs/adr/0048-defis-verrouilles.md).
  */
+
+/** Notions médaillées (bronze ou mieux) qu'il faut dans une matière pour y débloquer les défis. */
+export const DEFI_MIN_MEDALS = 5;
+
+/** Accès d'un joueur aux défis d'une matière. */
+export interface DefiAccess {
+  /** Notions où tirer les questions : médaillées et jouables. */
+  readonly skillIds: readonly string[];
+  readonly medals: number;
+  /** Médailles qu'il reste à gagner (0 : débloqué). */
+  readonly missing: number;
+  readonly unlocked: boolean;
+}
+
+/**
+ * Déblocage des défis d'une matière : au moins `DEFI_MIN_MEDALS` notions médaillées, toutes classes
+ * confondues. `subjectSkillIds` : les notions de la matière que le joueur peut ouvrir (filtrées par
+ * l'appelant) ; une notion désactivée (`disabled`) ne compte pas et n'est pas tirée.
+ */
+export function defiAccess(
+  subjectSkillIds: readonly string[],
+  progress: readonly Pick<SkillState, 'skillId' | 'best'>[],
+  disabled?: ReadonlySet<string>,
+): DefiAccess {
+  const medalled = new Set(progress.filter((s) => medal(s) !== 'aucune').map((s) => s.skillId));
+  const skillIds = [...new Set(subjectSkillIds)].filter((id) => medalled.has(id) && !disabled?.has(id));
+  const missing = Math.max(0, DEFI_MIN_MEDALS - skillIds.length);
+  return { skillIds, medals: skillIds.length, missing, unlocked: missing === 0 };
+}
 
 /** Points de base selon le niveau de la question. */
 export const BASE_BY_LEVEL: Readonly<Record<Level, number>> = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50 };
@@ -64,15 +95,25 @@ export function defiSpeedBonus(durationMs: number, referenceS: number): number {
   return Math.round(SPEED_BONUS_MAX * Math.min(1, Math.max(0, t)));
 }
 
-/** Points d'une bonne réponse : (base + rapidité) × multiplicateur de la série (qui compte cette réponse). */
-export function pointsFor(
-  level: Level,
-  answerKind: string,
-  durationMs: number,
-  streakAfter: number,
-  referenceS: number,
-): number {
-  return (basePoints(level, answerKind) + defiSpeedBonus(durationMs, referenceS)) * comboOf(streakAfter);
+/** Coup critique d'un défi : réponse juste assez rapide pour rapporter un bonus de rapidité. */
+export const isDefiCritical = (durationMs: number, referenceS: number) => defiSpeedBonus(durationMs, referenceS) > 0;
+
+/**
+ * Coefficient de variété (docs/adr/0059-coefficient-de-variete-defis.md) : avec peu de notions en jeu, les
+ * questions sont faciles et reviennent souvent ; les points montent donc avec la taille du pool de la partie.
+ * min(1, 0,4 + 0,06 × notions) : ×0,46 avec 1 notion, ×0,52 avec 2, ×0,82 avec 7, ×1 dès 10.
+ * Calculé en centièmes entiers pour éviter les écarts de virgule flottante.
+ */
+export const varietyOf = (notions: number) => Math.min(100, 40 + 6 * Math.max(0, notions)) / 100;
+
+/**
+ * Points d'une bonne réponse : (base + rapidité) × multiplicateur de la série (qui compte cette réponse) ×
+ * coefficient de variété des `notions` en jeu ; arrondi à l'entier, au moins 1.
+ */
+export function pointsFor(answer: Omit<DefiAnswer, 'correct'>, streakAfter: number, notions: number): number {
+  const { level, answerKind, durationMs, referenceS } = answer;
+  const raw = (basePoints(level, answerKind) + defiSpeedBonus(durationMs, referenceS)) * comboOf(streakAfter);
+  return Math.max(1, Math.round(raw * varietyOf(notions)));
 }
 
 /** Réponse d'un défi, dans l'ordre où elle a été donnée. */
@@ -84,13 +125,13 @@ export interface DefiAnswer {
   readonly referenceS: number;
 }
 
-/** Score d'un défi : somme des points, la série repartant de zéro à chaque erreur. */
-export function defiScore(answers: readonly DefiAnswer[]): number {
+/** Score d'un défi à `notions` notions en jeu : somme des points, la série repartant de zéro à chaque erreur. */
+export function defiScore(answers: readonly DefiAnswer[], notions: number): number {
   let streak = 0;
   let points = 0;
   for (const a of answers) {
     streak = a.correct ? streak + 1 : 0;
-    if (a.correct) points += pointsFor(a.level, a.answerKind, a.durationMs, streak, a.referenceS);
+    if (a.correct) points += pointsFor(a, streak, notions);
   }
   return points;
 }

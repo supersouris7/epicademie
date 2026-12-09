@@ -54,20 +54,26 @@ export function endArena(s: ArenaState): ArenaState {
   return s.over ? s : { ...s, over: true, winnerId: winnerOf(s.players, s.correct), last: null };
 }
 
-/** Joue le tour en cours : bonne réponse (attaque) ou erreur / temps écoulé (−1 cœur). */
-export function playArenaTurn(s: ArenaState, correct: boolean, timeout = false): ArenaState {
+/**
+ * Joue le tour en cours : bonne réponse (attaque) ou erreur / temps écoulé (−1 cœur). `fast` : réponse
+ * rapide ; juste et rapide, elle est montrée comme un critique, sans rien changer aux cœurs.
+ */
+export function playArenaTurn(s: ArenaState, correct: boolean, timeout = false, fast = false): ArenaState {
   if (s.over) return s;
   const me = s.players[s.current];
   if (!me) return s;
   const target = correct ? arenaTarget(s) : null;
-  const players = s.players.map((p, i) =>
-    (correct && i === target) || (!correct && i === s.current) ? { ...p, hearts: Math.max(0, p.hearts - 1) } : p,
-  );
+  const players = s.players.map((p, i) => {
+    const hit = (correct && i === target) || (!correct && i === s.current);
+    const hurt = hit ? { ...p, hearts: Math.max(0, p.hearts - 1) } : p;
+    return i === s.current ? { ...hurt, combo: correct ? (p.combo ?? 0) + 1 : 0 } : hurt;
+  });
   const last: ArenaEvent = {
     playerId: me.id,
     correct,
     targetId: target === null ? null : (players[target]?.id ?? null),
     timeout,
+    critical: correct && fast,
   };
   const turn = s.turn + 1;
   const score = correct ? { ...s.correct, [me.id]: (s.correct[me.id] ?? 0) + 1 } : s.correct;

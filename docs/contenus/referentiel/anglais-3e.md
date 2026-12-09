@@ -20,7 +20,7 @@
 | `an-3e-05` | Groupe nominal           | phrasal verbs fréquents ; both, either, every, each ; adjectifs composés ; synonymes et antonymes               | couverte, en relecture |
 | `an-3e-06` | Questions et connecteurs | How often / How long / How tall ; yet, on the other hand ; while, as soon as ; anglais britannique et américain | couverte, en relecture |
 | `an-3e-07` | Écouter et comprendre    | document audio ; opinion et arguments ; repères culturels de 3e                                                 | couverte, en relecture |
-| `an-3e-08` | Vocabulaire thématique   | engagement ; médias ; sciences ; arts ; repères des axes culturels                                              | absente                |
+| `an-3e-08` | Vocabulaire thématique   | engagement ; médias ; sciences ; arts ; repères des axes culturels                                              | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).

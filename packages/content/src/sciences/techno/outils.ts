@@ -47,15 +47,17 @@ export const notion = (
     readonly attendu: string;
     readonly sources: readonly string[];
     /** Classe dont le programme est cité (5e par défaut). */
-    readonly classe?: '5e' | '4e';
+    readonly classe?: '5e' | '4e' | '3e';
     readonly sens?: readonly Sens[];
+    /** À incrémenter quand les énoncés ou les réponses changent. */
+    readonly version?: number;
   },
   niveaux: readonly [Niveau, Niveau, Niveau, Niveau, Niveau],
 ): Skill => ({
   id: base.id,
   title: base.title,
   levels: 5,
-  version: 1,
+  version: base.version ?? 1,
   ...(base.sens ? { sens: base.sens } : {}),
   lesson: {
     memo: base.memo,

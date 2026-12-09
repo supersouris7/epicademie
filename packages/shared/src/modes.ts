@@ -1,5 +1,5 @@
 /** Modes de jeu : on choisit le mode, puis la matière. */
-export const MODE_IDS = ['entrainement', 'boss', 'chrono', 'survie', 'arene', 'evaluation'] as const;
+export const MODE_IDS = ['entrainement', 'boss', 'chrono', 'survie', 'arene', 'evaluation', 'quiz'] as const;
 export type ModeId = (typeof MODE_IDS)[number];
 
 export type ModeCategory = 'apprendre' | 'defis' | 'multi';
@@ -30,7 +30,7 @@ export const MODES: readonly ModeInfo[] = [
   },
   {
     id: 'boss',
-    name: 'Mode Histoire',
+    name: 'Histoire',
     pitch: '4 mobs puis le boss du chapitre',
     category: 'apprendre',
     available: true,
@@ -54,6 +54,13 @@ export const MODES: readonly ModeInfo[] = [
     id: 'arene',
     name: 'Duels',
     pitch: 'Tes bonnes réponses attaquent les autres',
+    category: 'multi',
+    available: true,
+  },
+  {
+    id: 'quiz',
+    name: 'Quiz TV',
+    pitch: 'Le jeu télévisé en famille, buzzer en main',
     category: 'multi',
     available: true,
   },

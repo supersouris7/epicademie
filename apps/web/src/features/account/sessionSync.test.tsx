@@ -104,11 +104,11 @@ describe('session finie ou changée', () => {
 
   it('déconnexion dans un autre onglet : les profils quittent l’écran', async () => {
     renderApp('/', { profileId: null });
-    await screen.findByRole('button', { name: /Léa/ });
+    await screen.findByRole('button', { name: /^Léa/ });
     vi.stubGlobal('fetch', () =>
       Promise.resolve(Response.json({ code: 'UNAUTHORIZED', error: 'Connecte-toi.' }, { status: 401 })),
     );
     otherTab('');
-    await waitFor(() => expect(screen.queryByRole('button', { name: /Léa/ })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Léa/ })).not.toBeInTheDocument());
   });
 });

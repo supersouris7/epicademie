@@ -157,7 +157,7 @@ describe('pilotage (administration)', () => {
     expect((await admin.inject('/api/v1/admin/anomalies')).json<Anomaly[]>()).toEqual([]);
     const id = await session(ANOMALY_THRESHOLDS.sessionCoins + 112);
     await t.database.db.insert(attempts).values(Array.from({ length: 20 }, () => answer(id, 300)));
-    await t.database.db.update(profiles).set({ rubies: 999 }).where(eq(profiles.id, profile.id));
+    await t.database.db.update(profiles).set({ diamonds: 999 }).where(eq(profiles.id, profile.id));
     const rules = (await admin.inject('/api/v1/admin/anomalies')).json<Anomaly[]>();
     expect(rules.map((a) => a.rule).sort()).toEqual(['gain-de-serie', 'reponses-eclair', 'solde-hors-norme']);
     expect(rules.find((a) => a.rule === 'gain-de-serie')?.detail).toBe(

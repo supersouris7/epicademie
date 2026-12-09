@@ -29,6 +29,7 @@ export function startRealtime(app: App, corsOrigins: readonly string[] | null, t
     },
     friendsOf: (profileId) => app.friends.activeIds(profileId),
     rewardDuel: (profileId) => app.duelRewards.reward(profileId),
+    medalsOf: app.medalsOf,
     clock: app.clock,
     random: app.random,
     canPlayChapter: (familyId, chapterId) =>

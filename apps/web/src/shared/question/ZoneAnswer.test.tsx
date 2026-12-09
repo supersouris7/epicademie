@@ -59,7 +59,7 @@ describe('réponse « zone »', () => {
     const onUnknown = vi.fn();
     const onSubmit = setup({ onUnknown });
     await screen.findByRole('button', { name: 'Bretagne' });
-    await userEvent.click(screen.getByRole('button', { name: 'Je ne sais pas : un indice' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Je ne sais pas' }));
     expect(onUnknown).toHaveBeenCalled();
     expect(onSubmit).not.toHaveBeenCalled();
   });

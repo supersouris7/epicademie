@@ -2,7 +2,7 @@ import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
 import { maj } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesInteractions } from './donnees-interactions.ts';
+import { referencesInteractions, sensInteractions } from './donnees-interactions.ts';
 
 // ——— Les interactions : actions de contact et à distance (4e) ———
 
@@ -87,7 +87,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Les deux corps se touchent-ils ?',
-    steps: [a.why, `C’est **${bon}**.`],
+    steps: [
+      `Repère les deux corps : ${a.auteur} et ${a.receveur}.`,
+      `Demande-toi s’ils se touchent. ${a.why}`,
+      `Conclus : c’est **${bon}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -106,7 +110,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Pour chaque phrase, demande-toi si les deux corps se touchent.',
-    steps: [bon.why, `La bonne situation est : **${bon.texte}**`],
+    steps: [
+      'Lis chaque phrase et repère les deux corps.',
+      `Cherche ${type === 'contact' ? 'des corps qui se touchent' : 'des corps qui ne se touchent pas'}.`,
+      `Vérifie la phrase retenue. ${bon.why}`,
+      `Choisis : **${bon.texte}**`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -120,19 +129,20 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       kind: 'cloze',
       parts: [
         `L’action exercée sur ${a.receveur} par ${a.auteur} est `,
-        '. Comme les deux corps agissent l’un sur l’autre, on parle d’une ',
-        ' entre eux.',
+        '. Les deux corps agissent l’un sur l’autre. Cette action réciproque porte un nom : c’est une ',
+        '.',
       ],
       blanks: [
         { mode: 'list', options: types, correct: a.type === 'contact' ? 0 : 1 },
-        { mode: 'text', accepted: ['interaction'] },
+        { mode: 'text', accepted: ['interaction', 'une interaction'] },
       ],
     },
-    hint: 'Le second mot désigne une action réciproque entre deux corps.',
+    hint: 'Pour le second trou, cherche le nom d’une action qui va dans les deux sens.',
     steps: [
-      a.why,
-      'Une action réciproque entre deux corps s’appelle une interaction.',
-      `**${libelle(a.type)}** ; une **interaction**.`,
+      `Demande-toi si les deux corps se touchent. ${a.why}`,
+      `Choisis donc pour le premier trou : ${libelle(a.type)}.`,
+      'Retiens que deux corps qui agissent l’un sur l’autre sont en interaction.',
+      `Écris : **${libelle(a.type)}**, puis **interaction**.`,
     ],
     targetSeconds: 60,
   };
@@ -182,9 +192,37 @@ const SYSTEMES: readonly Systeme[] = [
       effet('Le cerf-volant est empêché de partir au loin', 'la ficelle', 'contact'),
     ],
   },
+  {
+    texte: 'Un grimpeur est suspendu à une corde, contre une paroi. Ses pieds sont appuyés sur le rocher.',
+    effets: [
+      effet('Le grimpeur est attiré vers le bas', 'la Terre', 'distance'),
+      effet('Le harnais du grimpeur est tiré vers le haut', 'la corde', 'contact'),
+      effet('Les pieds du grimpeur sont repoussés', 'le rocher', 'contact'),
+    ],
+  },
+  {
+    texte: 'Une enfant patine sur la glace. Son frère la pousse dans le dos avec la main.',
+    effets: [
+      effet('La patineuse est attirée vers le bas', 'la Terre', 'distance'),
+      effet('La patineuse est soutenue', 'la glace', 'contact'),
+      effet('Le dos de la patineuse est poussé', 'la main', 'contact'),
+    ],
+  },
+  {
+    texte:
+      'Un trombone en fer flotte en l’air sous un aimant, sans le toucher. Un fil tendu relie le bas du trombone à une table.',
+    effets: [
+      effet('Le trombone est attiré vers le haut', 'l’aimant', 'distance'),
+      effet('Le trombone est attiré vers le bas', 'la Terre', 'distance'),
+      effet('Le bas du trombone est retenu', 'le fil', 'contact'),
+    ],
+  },
 ];
 
 const NATURES = ['de contact', 'à distance'];
+
+const bilan = (effets: readonly Effet[]) =>
+  effets.map((e) => `${e.effet} → **${e.auteur}**, action ${NATURES[e.type === 'contact' ? 0 : 1]}`).join(' ; ');
 
 /** Pour chaque effet, l’élève choisit séparément l’auteur puis la nature de l’action. */
 const niveau4 = (rng: Rng): QuestionDraft => {
@@ -204,9 +242,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Pour chaque effet, cherche d’abord le corps responsable, puis demande-toi s’il touche ce qui subit l’action.',
     steps: [
-      'On cherche l’auteur de chaque action, puis on vérifie s’il y a contact.',
-      'Un auteur qui touche ce qu’il pousse, tire ou soutient (même l’air, invisible) exerce une action de contact. La Terre ou un aimant peuvent agir sans toucher.',
-      effets.map((e) => `${e.effet} : **${e.auteur}**, action ${NATURES[e.type === 'contact' ? 0 : 1]}`).join(' ; '),
+      'Pour chaque effet, cherche le corps qui agit.',
+      'Regarde si ce corps touche l’objet, même s’il est invisible comme l’air. La Terre ou un aimant agissent sans toucher.',
+      `Associe : ${bilan(effets.slice(0, 2))}.`,
+      `Termine : ${bilan(effets.slice(2))}.`,
     ],
     targetSeconds: 120,
   };
@@ -285,11 +324,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     figure: { kind: 'document', title: d.titre, lines: d.lignes },
     answer,
     traps,
-    hint: 'Dresse la liste des corps qui agissent sur le système, puis trie-les selon qu’ils le touchent ou non.',
+    hint: 'Dresse la liste des corps qui agissent sur le système. Trie-les : le touchent-ils ?',
     steps: [
-      'On part du système étudié et on cherche tous les corps qui agissent sur lui.',
-      why,
-      `Réponse : **${bon}**.`,
+      `Repère le système étudié : ${d.systeme}.`,
+      'Cherche tous les corps qui agissent sur lui, puis regarde lesquels le touchent.',
+      `Trie : action de contact pour ${liste(d.contact)} ; action à distance pour ${liste(d.distance)}.`,
+      `Réponds : **${bon}**.`,
     ],
     targetSeconds: 100,
   };
@@ -301,11 +341,19 @@ export const interactionsNotion: Skill = {
   id: 'p4-interactions',
   title: 'Les interactions',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    sensInteractions(
+      'savais-tu',
+      'Un aimant peut attirer des particules de fer à distance, sans les toucher.',
+      'aimant',
+    ),
+  ],
   lesson: {
     memo: [
-      'Une **interaction** est une action réciproque entre deux corps : si la main pousse la porte, la porte agit aussi sur la main.',
-      'Une **action de contact** s’exerce entre deux corps qui se touchent (une corde qui tire) ; une **action à distance** s’exerce sans contact (la Terre qui attire une pomme).',
+      'Une **interaction** est une action réciproque : la main pousse la porte, la porte agit sur la main.',
+      'Une **action de contact** s’exerce entre deux corps qui se touchent, comme une corde qui tire.',
+      'Une **action à distance** s’exerce sans contact, comme la Terre qui attire une pomme.',
     ],
     ...referencesInteractions(
       'identifier',

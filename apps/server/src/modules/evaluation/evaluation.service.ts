@@ -25,6 +25,7 @@ import type { Random } from '../../core/random.ts';
 import { badRequest, conflict, gone, notFound } from '../../core/errors.ts';
 import type { EvaluationRow } from '../../db/schema.ts';
 import { trainingRepo } from '../training/index.ts';
+import type { DeviceCategory } from '../usage/index.ts';
 import { evaluationRepo } from './evaluation.repo.ts';
 import { settle } from './evaluation.close.ts';
 import { generateAny } from './evaluation.plan.ts';
@@ -45,7 +46,7 @@ export interface EvaluationDeps {
   readonly clock: Clock;
   readonly random: Random;
   readonly timeZone: string;
-  readonly onFinished?: (rewards: { readonly coins: number; readonly rubies: number }) => void;
+  readonly onFinished?: (rewards: { readonly coins: number; readonly diamonds: number }) => void;
 }
 
 export function createEvaluationService({ db, clock, random, timeZone, onFinished }: EvaluationDeps) {
@@ -98,7 +99,7 @@ export function createEvaluationService({ db, clock, random, timeZone, onFinishe
     ...api,
 
     /** Lance une épreuve, ou reprend l'épreuve ouverte du même type. */
-    async start(input: EvaluationCreate): Promise<EvaluationStarted> {
+    async start(input: EvaluationCreate, device: DeviceCategory | null = null): Promise<EvaluationStarted> {
       return db.transaction(async (tx) => {
         // Le verrou du profil sérialise deux lancements simultanés.
         const { grade } = await learner(tx, input.profileId, true);
@@ -121,6 +122,7 @@ export function createEvaluationService({ db, clock, random, timeZone, onFinishe
           subject: input.subject,
           chapterId: `ref-${input.subject}-${plan.referentialGrade}`,
           skillId: null,
+          device,
         });
         const id = await repo.insert({
           profileId: input.profileId,

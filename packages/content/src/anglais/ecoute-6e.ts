@@ -1,4 +1,4 @@
-import type { Chapter, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { Chapter, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import { digital, next, timeEn, timeForms, type Time } from './ecoute-cm2.ts';
@@ -26,6 +26,15 @@ import { at, shuffledOther, some } from './temps.ts';
  */
 const PROGRAMME = 'Programme d’anglais du collège (arrêté du 5 mai 2025), classe de 6e';
 const source = (detail: string) => `${PROGRAMME} — ${detail}.`;
+const sens = (type: Sens['type'], text: string, source: string, citation: string): Sens => ({
+  type,
+  text,
+  source,
+  citation,
+});
+
+/** Dernière bulle de chaque explication : une consigne, puis la réponse en gras. */
+const final = (answer: string) => `Note la réponse : **${answer}**`;
 const EN = 'en-GB';
 const ABOUT = 'Écrit pour l’exercice.';
 
@@ -52,7 +61,7 @@ const french = (forms: readonly string[]) => forms.flatMap((f) => [f, `${f}.`]);
 
 // ——— 1. Comprendre un message court ———
 
-const GIST_HOW = 'Cherche les **mots-clés** : plusieurs mots du même domaine donnent le thème du message.';
+const GIST_HOW = 'Repère les **mots-clés** : plusieurs mots du même domaine donnent le thème du message.';
 
 /** Niveaux 1 et 2 (thème) : 3 thèmes éloignés. */
 function gist(rng: Rng): QuestionDraft {
@@ -72,7 +81,12 @@ function gist(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Ne traduis pas tout : retiens deux ou trois mots que tu connais, puis demande-toi ce qui les relie.',
-    steps: [GIST_HOW, `Ici : ${m.keys}.`, `Réponse : **${m.theme}**`],
+    steps: [
+      'Écoute ou lis le message en entier, sans tout traduire.',
+      `Repère les **mots-clés** : ${m.keys}.`,
+      'Demande-toi quel thème relie ces mots.',
+      final(m.theme),
+    ],
   };
 }
 
@@ -85,7 +99,12 @@ function detail(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Plusieurs mots proposés peuvent être dans le message. Écoute les petits mots qui les relient : « not », « but », « after ».',
-    steps: [`La phrase utile : « ${d.key} »`, d.why, `Réponse : **${d.good}**`],
+    steps: [
+      'Lis la question, puis cherche cette information dans le message.',
+      `Repère la phrase utile : « ${d.key} »`,
+      `Retiens : ${d.why}`,
+      final(d.good),
+    ],
   };
 }
 
@@ -126,10 +145,10 @@ function writeInfo(rng: Rng): QuestionDraft {
     traps,
     hint: CLUE[field],
     steps: [
-      `On cherche ${LABEL[field]}.`,
-      `La phrase utile : « ${key} »`,
-      `« ${value.en} » se traduit par « ${at(value.accepted, 0)} ».`,
-      `Réponse : **${at(value.accepted, 0)}**`,
+      `Lis la question : on cherche ${LABEL[field]}.`,
+      `Repère la phrase utile : « ${key} »`,
+      `Traduis : « ${value.en} » = « ${at(value.accepted, 0)} ».`,
+      final(at(value.accepted, 0)),
     ],
   };
 }
@@ -147,10 +166,10 @@ function fillForm(rng: Rng): QuestionDraft {
     },
     hint: 'Une information à la fois : le jour, puis « Meet me… », puis « bring… ».',
     steps: [
-      `Les phrases utiles : « ${lines.slice(2, 5).join(' ')} »`,
-      `${FIELDS.map((k) => `« ${f[k].en} » = ${at(f[k].accepted, 0)}`).join(' ; ')}.`,
-      'Attention : au début du message, un autre jour est cité ; il ne sert pas à la fiche.',
-      `Réponse : **${FIELDS.map((k) => at(f[k].accepted, 0)).join(', ')}**`,
+      'Repère trois phrases : le jour, le lieu (« Meet me ») et l’objet (« Please bring »).',
+      `Traduis : ${FIELDS.map((k) => `« ${f[k].en} » = ${at(f[k].accepted, 0)}`).join(' ; ')}.`,
+      'Écarte l’autre jour cité au début du message : il ne sert pas à la fiche.',
+      final(FIELDS.map((k) => at(f[k].accepted, 0)).join(', ')),
     ],
   };
 }
@@ -172,8 +191,8 @@ function titles(rng: Rng): QuestionDraft {
     hint: 'Dans chaque message, entoure un mot-clé, puis cherche le titre qui lui correspond.',
     steps: [
       GIST_HOW,
-      ...picked.slice(0, 2).map((m) => `« ${m.lines.join(' ')} » : ${m.keys}.`),
-      `Réponse : **${picked.map((m) => m.title).join(', ')}**`,
+      ...picked.slice(0, 2).map((m, i) => `Repère les mots-clés du message ${i + 1} : ${m.keys}.`),
+      final(picked.map((m) => m.title).join(', ')),
     ],
   };
 }
@@ -185,8 +204,13 @@ function story(rng: Rng): QuestionDraft {
   return {
     ...heard(rng, s.lines, `${s.from} raconte ses projets : ${s.topic}.`, 'Remets les actions dans l’ordre.'),
     answer: { kind: 'order', items, correct: s.actions.map((a) => items.indexOf(a)) },
-    hint: 'Les actions ne sont pas toujours dites dans l’ordre : repère « first », « before that », « then », « finally ».',
-    steps: [`Le message : « ${s.lines.join(' ')} »`, s.how, `Réponse : **${s.actions.join(', ')}**`],
+    hint: 'Les actions ne sont pas toujours dites dans l’ordre : repère « first », « before that », « then », « finally », ou le moment de la journée.',
+    steps: [
+      'Repère les mots d’ordre (« first », « before that », « then », « after », « finally ») ou les moments de la journée.',
+      `Relève l’ordre : ${s.how}`,
+      'Range les actions de la première à la dernière.',
+      final(s.actions.join(', ')),
+    ],
   };
 }
 
@@ -199,7 +223,12 @@ function update(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Une information change en cours de route : écoute ce qui suit « not », « don’t » ou « but ».',
-    steps: [`La phrase utile : « ${u.key} »`, u.why, `Réponse : **${u.good}**`],
+    steps: [
+      'Écoute ou lis jusqu’au bout : une information est corrigée.',
+      `Repère la phrase utile : « ${u.key} »`,
+      `Retiens : ${u.why}`,
+      final(u.good),
+    ],
   };
 }
 
@@ -211,12 +240,20 @@ const message: Skill = {
   lesson: {
     memo: [
       'Écoute d’abord pour le sens général, puis relève les **mots-clés** : qui, quoi, où, quand.',
-      '« First », « then », « finally » sont des **connecteurs** : ils donnent l’ordre. « Before that » = avant cela ; « after » = après.',
+      '« First », « then » et « finally » sont des **connecteurs** : ils donnent l’ordre des actions.',
       '« Don’t come on Monday » veut dire : ne viens pas lundi.',
     ],
     source: source('compréhension de l’oral et de l’écrit : sens général, mots-clés, informations, chronologie'),
     sources: ['anglais-college-2025'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Comprendre un message, c’est pouvoir compléter un formulaire ou une liste.',
+      'anglais-college-2025',
+      'compléter un formulaire, la légende d’une carte, une liste, etc.',
+    ),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return gist(rng);
     if (level === 2) return detail(rng);
@@ -324,7 +361,12 @@ function discover(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Compte dans ta tête en anglais jusqu’au mot entendu.',
-      steps: [`La phrase dit : « ${said} »`, `« ${numberWord(n)} » = ${n}.`, `Réponse : **${n}**`],
+      steps: [
+        `Écoute la phrase : « ${said} »`,
+        'Compte en anglais dans ta tête : one, two, three… jusqu’au nombre entendu.',
+        `Traduis : « ${numberWord(n)} » = ${n}.`,
+        final(String(n)),
+      ],
     };
   }
   const h = rng.int(1, 12);
@@ -342,9 +384,10 @@ function discover(rng: Rng): QuestionDraft {
     traps,
     hint: 'Repère le nombre, puis le petit mot : « o’clock » ou « half past » ?',
     steps: [
-      `La phrase dit : « ${said} »`,
-      '« o’clock » = pile ; « half past » = et demie.',
-      `Réponse : **${digital(t)}**`,
+      `Écoute la phrase : « ${said} »`,
+      'Repère le nombre, puis le petit mot : « o’clock » = heure pile ; « half past » = et demie.',
+      'Place le nombre de l’heure, puis 00 pour « o’clock » ou 30 pour « half past ».',
+      final(digital(t)),
     ],
   };
 }
@@ -368,7 +411,12 @@ function recognise(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Écoute la fin du nombre : le son long de « -teen » ou le son bref de « -ty ».',
-      steps: [`La phrase dit : « ${said} »`, TWIN_WHY(n, twin), `Réponse : **${n}**`],
+      steps: [
+        `Écoute la phrase : « ${said} »`,
+        'Repère la fin du nombre : -teen (de 13 à 19) ou -ty (de 30 à 90).',
+        `Compare : ${TWIN_WHY(n, twin)}`,
+        final(String(n)),
+      ],
     };
   }
   if (kind === 1) {
@@ -398,9 +446,12 @@ function recognise(rng: Rng): QuestionDraft {
       traps,
       hint: '« past » veut dire après l’heure, « to » avant l’heure.',
       steps: [
-        `La phrase dit : « ${said} »`,
-        t.m === 15 ? `« quarter past » = ${t.h} h et quart.` : `« quarter to » = ${next(t.h)} h moins le quart.`,
-        `Réponse : **${digital(t)}**`,
+        `Écoute la phrase : « ${said} »`,
+        'Repère le petit mot : « past » = après l’heure nommée ; « to » = avant l’heure nommée.',
+        t.m === 15
+          ? `Place l’heure : « quarter past » = ${t.h} h et quart.`
+          : `Place l’heure : « quarter to » = ${next(t.h)} h moins le quart.`,
+        final(digital(t)),
       ],
     };
   }
@@ -419,9 +470,10 @@ function recognise(rng: Rng): QuestionDraft {
     traps,
     hint: 'Deux informations : le numéro du jour, puis le mois.',
     steps: [
-      `La phrase dit : « ${said} »`,
-      'La date se dit avec un **nombre ordinal**, puis le mois.',
-      `Réponse : **${dateFr(x)}**`,
+      `Écoute la phrase : « ${said} »`,
+      `Repère le numéro du jour, un **nombre ordinal** : « ${x.d}${suffix(x.d)} » = ${x.d}.`,
+      `Traduis le mois : « ${x.m} » = ${MONTHS_FR[x.m]}.`,
+      final(dateFr(x)),
     ],
   };
 }
@@ -450,7 +502,12 @@ function write(rng: Rng): QuestionDraft {
       answer: { kind: 'text', accepted: [String(n), `${n}.`] },
       traps,
       hint: 'Repère la dizaine (twenty, thirty…), puis l’unité qui suit.',
-      steps: [`La phrase dit : « ${said} »`, `« ${numberWord(n)} » = ${n}.`, `Réponse : **${n}**`],
+      steps: [
+        `Écoute la phrase : « ${said} »`,
+        'Repère la dizaine (twenty, thirty…), puis l’unité qui suit.',
+        `Écris d’abord la dizaine, puis l’unité : « ${numberWord(n)} » = ${n}.`,
+        final(String(n)),
+      ],
     };
   }
   if (kind === 1) {
@@ -475,9 +532,10 @@ function write(rng: Rng): QuestionDraft {
       ],
       hint: 'D’abord le petit mot : « past » ou « to » ? Puis l’heure nommée juste après.',
       steps: [
-        `La phrase dit : « ${said} »`,
-        '« past » = après l’heure ; « to » = avant l’heure.',
-        `Réponse : **${digital(t)}**`,
+        `Écoute la phrase : « ${said} »`,
+        'Repère le petit mot : « past » = après l’heure nommée ; « to » = avant elle.',
+        'Compte les minutes : « quarter » = 15 minutes ; « half » = 30 minutes.',
+        final(digital(t)),
       ],
     };
   }
@@ -498,7 +556,12 @@ function write(rng: Rng): QuestionDraft {
       { text: dateFr({ d: Math.min(x.d, 28), m: otherMonth }), why: `« ${x.m} » = ${MONTHS_FR[x.m]}.` },
     ],
     hint: 'Le numéro vient d’abord, le mois ensuite.',
-    steps: [`La phrase dit : « ${said} »`, `« ${x.m} » = ${MONTHS_FR[x.m]}.`, `Réponse : **${dateFr(x)}**`],
+    steps: [
+      `Écoute la phrase : « ${said} »`,
+      `Repère le numéro du jour, un **nombre ordinal** : « ${x.d}${suffix(x.d)} » = ${x.d}.`,
+      `Traduis le mois : « ${x.m} » = ${MONTHS_FR[x.m]}.`,
+      final(dateFr(x)),
+    ],
   };
 }
 
@@ -529,10 +592,12 @@ function master(rng: Rng): QuestionDraft {
       traps: wrong.filter((w) => !accepted.includes(w.text)),
       hint: 'Avant la demie : minutes + « past » + heure. Après : minutes qui restent + « to » + heure suivante.',
       steps: [
+        `Regarde les minutes de ${digital(t)} : ${t.m} minutes.`,
         before
-          ? `Il reste ${n} minutes avant ${next(t.h)} h : « to ${numberWord(next(t.h))} ».`
-          : `${n} minutes après ${t.h} h : « past ${numberWord(t.h)} ».`,
-        `Réponse : **${timeEn(t)}**`,
+          ? `Après la demie : utilise « to » avec les minutes qui manquent, 60 − ${t.m} = ${n}.`
+          : `Jusqu’à la demie : utilise « past » avec les minutes passées, ${n}.`,
+        `Nomme l’heure citée : « ${numberWord(before ? next(t.h) : t.h)} ».`,
+        final(timeEn(t)),
       ],
     };
   }
@@ -550,7 +615,12 @@ function master(rng: Rng): QuestionDraft {
         { text: String(short).padStart(2, '0'), why: 'Écris l’année entière, avec ses quatre chiffres.' },
       ],
       hint: 'Une année s’entend souvent en deux morceaux : le début, puis les deux derniers chiffres.',
-      steps: [`La phrase dit : « ${said} »`, 'On écrit les quatre chiffres.', `Réponse : **${year}**`],
+      steps: [
+        `Écoute la phrase : « ${said} »`,
+        'Repère l’année en deux morceaux : le début (19 ou 20), puis la fin.',
+        'Écris l’année en quatre chiffres, sans oublier le début.',
+        final(String(year)),
+      ],
     };
   }
   const hours = some(
@@ -571,8 +641,10 @@ function master(rng: Rng): QuestionDraft {
     answer: { kind: 'match', left, right, pairs: times.map((t) => right.indexOf(digital(t))) },
     hint: 'Commence par les « o’clock » et les « half past », puis traite les « to ».',
     steps: [
-      '« past » : après l’heure nommée. « to » : avant l’heure nommée.',
-      `Réponse : **${times.map((t) => `${timeEn(t)} = ${digital(t)}`).join(', ')}**`,
+      'Commence par les « o’clock » et les « half past » : ils sont les plus simples.',
+      'Retiens : « past » = après l’heure nommée ; « to » = avant l’heure nommée.',
+      'Traite ensuite les « to » : cherche l’heure qui vient juste avant.',
+      final(times.map((t) => `${timeEn(t)} = ${digital(t)}`).join(', ')),
     ],
   };
 }
@@ -626,9 +698,10 @@ function announcement(rng: Rng): QuestionDraft {
     },
     hint: 'Une information par phrase : la date, le début, la fin, puis le prix.',
     steps: [
-      `L’annonce dit : « ${lines.join(' ')} »`,
-      '« starts » = commence, « finishes » = finit ; « free for children » : gratuit pour les enfants seulement.',
-      `Réponse : **${x.d}, ${digital(startT)}, ${digital(endT)}, ${price}**`,
+      'Écoute l’annonce phrase par phrase : la date, le début, la fin, puis le prix.',
+      `Repère la date et le début (« starts » = commence) : « ${lines[0]} » « ${lines[1]} »`,
+      `Repère la fin (« finishes » = finit) et le prix : « ${lines[2]} » « ${lines[3]} »`,
+      final(`${x.d}, ${digital(startT)}, ${digital(endT)}, ${price}`),
     ],
   };
 }
@@ -641,7 +714,7 @@ const numbers: Skill = {
   lesson: {
     memo: [
       'Écoute la fin des nombres : **-teen** (thirteen, 13) ou **-ty** (thirty, 30). La date se dit avec un **nombre ordinal** : the 25th of June.',
-      'Heure : **o’clock** (pile), half past (et demie), quarter **past** five = 5:15, quarter **to** six = 5:45.',
+      'Heure : **o’clock** (pile) ; half past (et demie) ; quarter **past** five = 5:15 ; quarter **to** six = 5:45.',
     ],
     source: source('compter jusqu’à 100, exprimer l’heure, les dates et l’année'),
     sources: [
@@ -656,6 +729,14 @@ const numbers: Skill = {
       'bc-prepositions-time',
     ],
   },
+  sens: [
+    sens(
+      'usage',
+      'Les nombres et les heures te disent quand une annonce commence, finit, et combien elle coûte.',
+      'anglais-college-2025',
+      'The carnival starts at 2pm outside the city hall. Entry costs 5 euros but it’s free for children. It finishes at 5pm.',
+    ),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return discover(rng);
     if (level === 2) return recognise(rng);
@@ -673,7 +754,13 @@ const THEME_HINT: Readonly<Record<Culture['theme'], string>> = {
   histoire: 'Pense aux livres et aux légendes que tu connais : de qui ou de quoi parle l’histoire ?',
 };
 
-const cultureStep = (c: Culture) => `À retenir : ${c.fact}`;
+const THEME_STEP: Readonly<Record<Culture['theme'], string>> = {
+  fête: 'Lis la question : on parle d’une fête. Cherche sa date, sa couleur ou son repas.',
+  lieu: 'Lis la question : on parle d’un lieu. Cherche le pays ou le paysage.',
+  histoire: 'Lis la question : on parle d’une histoire. Cherche le personnage ou la légende.',
+};
+
+const cultureStep = (c: Culture) => `Retiens le fait : ${c.fact}`;
 
 /** Niveaux 1 et 2 : QCM à 3 puis 4 propositions. */
 function cultureChoice(rng: Rng, level: 1 | 2): QuestionDraft {
@@ -684,7 +771,12 @@ function cultureChoice(rng: Rng, level: 1 | 2): QuestionDraft {
     answer,
     traps,
     hint: THEME_HINT[c.theme],
-    steps: [cultureStep(c), `Réponse : **${c.answer}**`],
+    steps: [
+      THEME_STEP[c.theme],
+      cultureStep(c),
+      'Élimine les propositions qui ne correspondent pas à ce fait.',
+      final(c.answer),
+    ],
   };
 }
 
@@ -699,14 +791,26 @@ function cultureType(c: Culture): QuestionDraft {
     answer: { kind: 'text', accepted: french(t.accepted.flatMap(spellings)) },
     traps: t.traps,
     hint: THEME_HINT[c.theme],
-    steps: [cultureStep(c), `Réponse : **${at(t.accepted, 0)}**`],
+    steps: [
+      THEME_STEP[c.theme],
+      cultureStep(c),
+      t.english
+        ? 'Écris le nom en anglais, comme dans le fait.'
+        : 'Écris ta réponse en français, avec les mots du fait.',
+      final(at(t.accepted, 0)),
+    ],
   };
 }
 
 function culturePairs(rng: Rng, size: 3 | 5): QuestionDraft {
   const picked: Culture[] = [];
   for (const c of rng.shuffle(CULTURE))
-    if (picked.length < size && picked.every((p) => p.pair[1] !== c.pair[1])) picked.push(c);
+    if (
+      picked.length < size &&
+      // Deux partenaires qui parlent de l'Écosse se confondraient (Highlands / Giant's Causeway).
+      picked.every((p) => p.pair[1] !== c.pair[1] && !(p.pair[1].includes('Écosse') && c.pair[1].includes('Écosse')))
+    )
+      picked.push(c);
   const left = picked.map((c) => c.pair[0]);
   const right = shuffledOther(
     rng,
@@ -717,8 +821,10 @@ function culturePairs(rng: Rng, size: 3 | 5): QuestionDraft {
     answer: { kind: 'match', left, right, pairs: picked.map((c) => right.indexOf(c.pair[1])) },
     hint: 'Commence par le repère que tu connais le mieux : il en restera moins à placer.',
     steps: [
-      'Chaque repère a un seul partenaire : une date, un pays ou un détail.',
-      `Réponse : **${picked.map((c) => `${c.pair[0]} : ${c.pair[1]}`).join(' ; ')}**`,
+      'Lis tous les repères avant de relier.',
+      'Rappelle-toi : chaque repère a un seul partenaire, une date, un pays ou un détail.',
+      'Relie d’abord ceux que tu connais ; il en reste moins à placer.',
+      final(picked.map((c) => `${c.pair[0]} : ${c.pair[1]}`).join(' ; ')),
     ],
   };
 }
@@ -735,7 +841,12 @@ function cultureDocument(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Relève les mots que tu reconnais : un lieu, une date, un personnage.',
-    steps: [`Indices du texte : ${d.clues}.`, cultureStep(c), `Réponse : **${d.good}**`],
+    steps: [
+      `Lis le texte et relève ces indices : ${d.clues}.`,
+      cultureStep(c),
+      'Élimine les propositions qui ne correspondent pas aux indices.',
+      final(d.good),
+    ],
   };
 }
 
@@ -746,9 +857,9 @@ const culture: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'Un **repère culturel** relie la langue à un pays : Saint Patrick’s Day (17 mars, Irlande, vert), Thanksgiving (novembre, États-Unis, dinde), Halloween (31 octobre), Bonfire Night (5 novembre, Royaume-Uni), Christmas, Pancake Day (crêpes).',
-      'Lieux : les Highlands (Écosse), le fleuve Mississippi, le parc national de Nairobi (Kenya, rhinocéros noirs et girafes), Dublin (capitale de l’Irlande, symbole : le trèfle, shamrock).',
-      'Histoires : Harry Potter (sorcier britannique, élève à Hogwarts), la **légende** de Finn McCool (géant d’Irlande, Giant’s Causeway vers l’Écosse), le Grinch (il déteste Noël), l’univers poétique et farfelu (plein de fantaisie) du Dr. Seuss.',
+      'Un **repère culturel** relie la langue à un pays ; fêtes : Saint Patrick’s Day (17 mars, Irlande, vert) ; Thanksgiving (novembre, États-Unis, dinde) ; Halloween (31 octobre) ; Bonfire Night (5 novembre, Royaume-Uni) ; Pancake Day (crêpes).',
+      'Lieux : les Highlands (Écosse) ; le fleuve Mississippi ; le parc de Nairobi (Kenya, rhinocéros noirs, girafes) ; Dublin (capitale de l’Irlande, trèfle, shamrock).',
+      'Histoires : Harry Potter (sorcier britannique, élève à Hogwarts) ; la **légende** de Finn McCool (géant d’Irlande, Giant’s Causeway) ; le Grinch (déteste Noël) ; Dr Seuss (univers poétique et farfelu).',
     ],
     source: source('repères culturels des cinq axes'),
     sources: [
@@ -761,6 +872,14 @@ const culture: Skill = {
       'bc-teens-pancake-day',
     ],
   },
+  sens: [
+    sens(
+      'savais-tu',
+      'Beaucoup d’Irlandais portent un trèfle sur leurs vêtements : c’est le symbole de leur pays.',
+      'bc-teens-saint-patrick',
+      'many Irish people wear a shamrock on their clothing, as it is the iconic symbol of Ireland.',
+    ),
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) return cultureChoice(rng, level);
     if (level === 2) return rng.int(0, 2) === 0 ? culturePairs(rng, 3) : cultureChoice(rng, level);

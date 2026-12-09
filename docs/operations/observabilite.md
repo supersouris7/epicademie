@@ -23,7 +23,7 @@ JSON sur la sortie standard (pino). Champs utiles : `level`, `time`, `requestId`
 | `epicademie_room_code_failures_total`      | entrées en salle refusées (hausse : recherche de codes)        |
 | `epicademie_finished_games_total{kind}`    | parties terminées (arène : une par participant)                |
 | `epicademie_errors_total{source}`          | erreurs signalées (serveur, navigateur, temps réel, processus) |
-| `epicademie_rewards_total{currency}`       | pièces et rubis distribués en fin de partie                    |
+| `epicademie_rewards_total{currency}`       | pièces et diamant distribués en fin de partie                  |
 | `epicademie_payments_total{status}`        | paiements clos (payée, échouée)                                |
 | `process_*`, `nodejs_*`                    | mémoire, CPU, boucle d'événements                              |
 

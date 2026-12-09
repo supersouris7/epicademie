@@ -6,7 +6,7 @@ import { GameButton } from '../ui/game/GameButton.tsx';
 
 /**
  * « Signaler un problème sur cet écran » (bug, affichage, son, trop difficile…), accessible depuis le menu
- * principal, l'Espace parent et, en mode debug, le drapeau de chaque écran. L'écran (route sans identifiant) et la version de
+ * principal (tablette et ordinateur), l'Espace parent et, en mode debug, le drapeau de chaque écran. L'écran (route sans identifiant) et la version de
  * l'appli sont ajoutés automatiquement ; seule la précision facultative est saisie.
  */
 export function GeneralReportButton({ className = '' }: { readonly className?: string }) {
@@ -18,7 +18,7 @@ export function GeneralReportButton({ className = '' }: { readonly className?: s
         onClick={() => setOpen(true)}
         aria-label="Signaler un problème sur cet écran"
         title="Signaler un problème sur cet écran"
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline-4 focus-visible:outline-offset-2 ${className}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline-4 focus-visible:outline-offset-2 ${className}`}
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
           <path d="M6 3v18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />

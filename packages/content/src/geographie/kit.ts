@@ -204,7 +204,7 @@ function level2(rng: Rng, n: Notion): QuestionDraft {
   }
   const f = rng.pick(n.faits);
   return {
-    prompt: `Attention aux pièges ! ${f.q}`,
+    prompt: f.q,
     ...choice(rng, f.a, f.wrong),
     hint: f.indice ?? n.hint,
     steps: steps(f, f.a),

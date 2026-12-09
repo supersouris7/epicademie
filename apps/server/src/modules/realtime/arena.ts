@@ -1,6 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { check, generate, getChapter, getOpenChapter, maxLevelOf, type Level } from '@epicademie/content';
-import { duelHandicaps, duelLevel, endArena, playArenaTurn, startArena, type ArenaState } from '@epicademie/engine';
+import { check, formatAnswer, generate, getChapter, getOpenChapter, maxLevelOf, type Level } from '@epicademie/content';
+import {
+  duelHandicaps,
+  duelLevel,
+  endArena,
+  playArenaTurn,
+  referenceSecondsOf,
+  startArena,
+  type ArenaState,
+} from '@epicademie/engine';
 import {
   ageOn,
   ARENA_TURN_SECONDS,
@@ -33,6 +41,8 @@ interface Arena {
   state: ArenaState | null;
   question: ArenaQuestion | null;
   deadline: number | null;
+  /** Temps accordé à la question en cours (ms) : sert à mesurer la rapidité de la réponse. */
+  allowed: number;
   timer: NodeJS.Timeout | null;
   /** Âges des joueurs (handicap des plus grands). */
   readonly ages: Map<string, number | null>;
@@ -129,6 +139,7 @@ function newArena(host: Profile, chapterId: string, invite: readonly string[], p
     state: null,
     question: null,
     deadline: null,
+    allowed: 0,
     timer: null,
     ages: new Map(),
     away: new Map(),
@@ -231,6 +242,7 @@ export function createArenas(deps: ArenaDeps) {
     if (!s || s.over || !skill) return;
     const { question, ms } = drawQuestion(a, s, skill.id, random.seed());
     a.question = question;
+    a.allowed = ms;
     a.pausedLeft = null;
     a.deadline = clock.now().getTime() + ms;
     if (a.timer) clearTimeout(a.timer);
@@ -243,12 +255,12 @@ export function createArenas(deps: ArenaDeps) {
     a.timer = setTimeout(() => play(a, false, true), ms);
   };
 
-  const play = (a: Arena, correct: boolean, timeout = false) => {
+  const play = (a: Arena, correct: boolean, timeout = false, fast = false) => {
     if (!a.state || a.state.over) return;
     if (a.timer) clearTimeout(a.timer);
     a.timer = null;
     a.pausedLeft = null;
-    a.state = playArenaTurn(a.state, correct, timeout);
+    a.state = playArenaTurn(a.state, correct, timeout, fast);
     if (a.state.over) {
       finish(a);
       return;
@@ -355,10 +367,14 @@ export function createArenas(deps: ArenaDeps) {
       // Seul le joueur dont c'est le tour répond.
       if (s.players[s.current]?.id !== profileId) return;
       const q = a.question;
-      const result = check(generate(q.skillId, q.level, q.seed), response);
+      const question = generate(q.skillId, q.level, q.seed);
+      const result = check(question, response);
       if (result.invalid) return;
       a.answered.add(profileId);
-      play(a, result.correct);
+      // Temps écoulé sur sa question, pauses de déconnexion exclues.
+      const left = a.deadline === null ? (a.pausedLeft ?? 0) : a.deadline - clock.now().getTime();
+      const fast = a.allowed - left <= referenceSecondsOf(question, formatAnswer(question)) * 1000;
+      play(a, result.correct, false, fast);
     },
 
     /** Le joueur quitte (ou se déconnecte). */

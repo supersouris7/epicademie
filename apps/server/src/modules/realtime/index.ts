@@ -4,4 +4,5 @@
  */
 export { attachRealtime, type RealtimeServer } from './gateway.ts';
 export { createPresence, type Presence } from './presence.ts';
+export { medalsReader } from './medals.ts';
 export { originAllowed } from './origin.ts';

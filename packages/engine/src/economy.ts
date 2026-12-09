@@ -1,46 +1,76 @@
-import type { ChestRarity } from '@epicademie/shared';
+import type { ChestRarity, MasteryKind, StreakChestDays } from '@epicademie/shared';
+
+/**
+ * Tirage d'un coffre (docs/adr/0057) : matière de départ (`floor`, jamais descendue) et chance de monter
+ * d'un cran, puis d'un autre, etc. (`rise[k]` : chance de franchir le cran k + 1 ; la dernière valeur
+ * se répète). Le contenu est celui de la matière finale.
+ */
+export interface ChestDraw {
+  readonly floor: ChestRarity;
+  readonly rise: readonly number[];
+}
+
+/** Chances de monter du coffre du jour, du duel et de l'Arène. */
+const DAILY_RISE = [0.35, 0.2, 0.08] as const;
 
 /**
  * Paramètres d'équilibrage de l'économie, réunis ici (docs/adr/0019-economie.md) : un seul
  * endroit à modifier, vérifié par la simulation `economy.test.ts`. Les prix de la boutique
- * (`ITEM_PRICES`, `RUBY_PRICE` = 2 000 pièces le rubis) et le barème d'XP (`xp.ts`) restent dans
+ * (`ITEM_PRICES`, `DIAMOND_PRICE` = 2 000 pièces le diamant) et le barème d'XP (`xp.ts`) restent dans
  * leurs modules et sont repris par la simulation.
  */
 export const ECONOMY = {
   chest: {
     /**
-     * Contenu par rareté : commun = pièces ; rare = un objet ; épique = deux objets et un rubis ;
-     * légendaire = trois objets, beaucoup de pièces et deux rubis.
+     * Contenu par matière, pour tous les coffres (commun = bronze, rare = argent, épique = or,
+     * légendaire = diamant) : des pièces seules au bronze, de plus en plus d'objets ensuite.
      */
     content: {
-      commun: { items: 0, coins: 25, rubies: 0 },
-      rare: { items: 1, coins: 15, rubies: 0 },
-      epique: { items: 2, coins: 40, rubies: 1 },
-      legendaire: { items: 3, coins: 80, rubies: 2 },
-    } satisfies Record<ChestRarity, { items: number; coins: number; rubies: number }>,
-    /** Tirage de rareté (entraînement) : 55 % commun, 30 % rare, 12 % épique, 3 % légendaire. */
-    rareFrom: 0.55,
-    epicFrom: 0.85,
-    legendaryFrom: 0.97,
-    /** Sans-faute du premier coup : tirage décalé vers le haut (≈ 36 / 43 / 17 / 4 %). */
-    perfectBoost: 0.3,
-    /** Boss : la médaille fixe la rareté, avec une chance de monter d'un cran (jamais de descendre). */
-    bossUpgradeChance: 0.25,
+      commun: { items: 0, coins: 20, diamonds: 0 },
+      rare: { items: 1, coins: 35, diamonds: 0 },
+      epique: { items: 1, coins: 65, diamonds: 1 },
+      legendaire: { items: 5, coins: 120, diamonds: 1 },
+    } satisfies Record<ChestRarity, { items: number; coins: number; diamonds: number }>,
+    /** Boss : la médaille fixe la matière de départ, avec une chance de monter d'un cran. */
+    bossRise: [0.25] as readonly number[],
   },
   /**
-   * On récompense la progression (docs/adr/0042) : rejouer ce qui est déjà acquis, sans mieux
-   * faire, rapporte une part seulement de l'XP (et donc des pièces) et aucun coffre.
+   * Coffres de maîtrise (docs/adr/0050 et 0057), chacun donné une seule fois par palier : le palier fixe la
+   * matière de départ, la taille est le NOMBRE de coffres (1 par chapitre, 2 par matière, 3 par classe),
+   * chacun avec sa chance de monter.
    */
-  replayXpFactor: 0.5,
+  masteryChest: {
+    chests: { chapitre: 1, matiere: 2, classe: 3 } satisfies Record<MasteryKind, number>,
+    rise: { chapitre: [0.25], matiere: [0.35], classe: [0.5] } satisfies Record<MasteryKind, readonly number[]>,
+    /** Diamant : une chance sur 4 d'un Acad-Héros qui manque, sinon des pièces en plus. */
+    diamondHero: { chance: 0.25, otherwiseCoins: 10 },
+  },
+  /**
+   * Coffre du jour (docs/adr/0049), une fois par jour quand les quêtes sont faites : départ bronze,
+   * qui peut monter, et un Indice en plus du contenu de sa matière.
+   */
+  dailyChest: { floor: 'commun', rise: DAILY_RISE } as const satisfies ChestDraw,
+  /**
+   * Coffres de la série de feu (docs/adr/0054 et 0057), une fois chacun par cycle de 7 jours joués
+   * d'affilée : départ argent au 4e jour, or au 7e, chacun pouvant monter, avec un Indice en plus.
+   */
+  streakChests: {
+    4: { floor: 'rare', rise: [0.25, 0.1] },
+    7: { floor: 'epique', rise: [0.2] },
+  } as const satisfies Record<StreakChestDays, ChestDraw>,
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,
   /**
    * Duels : la même récompense pour chaque participant, gagnant ou non ; un coffre seulement au
    * premier duel du jour. Au-delà de `rewardedPerDay` duels dans la journée, on joue sans XP.
    */
-  duel: { participationXp: 20, dailyChest: 'commun', rewardedPerDay: 5 } as const satisfies {
+  duel: {
+    participationXp: 20,
+    dailyChest: { floor: 'commun', rise: DAILY_RISE },
+    rewardedPerDay: 5,
+  } as const satisfies {
     participationXp: number;
-    dailyChest: ChestRarity;
+    dailyChest: ChestDraw;
     rewardedPerDay: number;
   },
   /**
@@ -59,12 +89,12 @@ export const ECONOMY = {
     masteredXp: 15,
     masteredCapXp: 60,
     progressionCooldownDays: 14,
-    chest: 'commun',
-    /** Épreuve menée à son terme (aucune fin partielle) : le coffre monte d'un cran. */
-    chestPersevering: 'rare',
+    chest: { floor: 'commun', rise: DAILY_RISE },
+    /** Épreuve menée à son terme (aucune fin partielle) : le coffre part de l'argent. */
+    chestPersevering: { floor: 'rare', rise: DAILY_RISE },
   } as const satisfies {
-    chest: ChestRarity;
-    chestPersevering: ChestRarity;
-    [key: string]: number | string;
+    chest: ChestDraw;
+    chestPersevering: ChestDraw;
+    [key: string]: number | ChestDraw;
   },
 } as const;

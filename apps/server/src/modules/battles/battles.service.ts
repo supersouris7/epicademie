@@ -2,16 +2,11 @@ import { battlePools, check, generate, getChapter, getSkill, skillVersion } from
 import {
   answerBattle,
   applyItem,
-  askHint,
-  BATTLE_XP_PER_HIT,
-  BATTLE_XP_PER_WEAK_HIT,
-  hintRefusal,
   BATTLE_FIRST_WIN_COINS,
   battleXp,
   bossChest,
   coinsForXp,
   createBattle,
-  ECONOMY,
   itemRefusal,
   levelFromXp,
   weakestSkill,
@@ -40,6 +35,7 @@ import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
 import { grantChest, inventoryRepo } from '../inventory/index.ts';
 import { trainingRepo } from '../training/index.ts';
 import { disabledSkills } from '../pedagogy/index.ts';
+import type { DeviceCategory } from '../usage/index.ts';
 import { readBattle, storeBattle } from './battle-state.ts';
 import { battlesRepo } from './battles.repo.ts';
 
@@ -63,7 +59,7 @@ export interface BattlesDeps {
   readonly clock: Clock;
   readonly random: Random;
   /** Fin de partie : monnaie distribuée (métriques). */
-  readonly onFinished?: (rewards: { readonly coins: number; readonly rubies: number }) => void;
+  readonly onFinished?: (rewards: { readonly coins: number; readonly diamonds: number }) => void;
 }
 
 const view = (id: string, chapterId: string, s: BattleState, inventory: Inventory): BattleView => ({
@@ -78,9 +74,10 @@ const view = (id: string, chapterId: string, s: BattleState, inventory: Inventor
   shield: s.shield,
   hintShown: s.hintShown,
   strongHint: s.strongHint,
-  hintsAsked: s.hintsAsked,
-  weakAttack: s.weakAttack,
+  hintsAsked: 0,
+  weakAttack: false,
   itemsUsed: s.itemsUsed,
+  combo: s.combo,
   equipped: s.equipped,
   question: s.question,
   inventory,
@@ -97,17 +94,16 @@ function tallyBySkill(rows: readonly { readonly skillId: string; readonly correc
 }
 
 /**
- * Bilan d'un combat fini face au record du boss : médaille, progression et XP (une part seulement
- * pour un boss déjà vaincu rejoué sans faire mieux).
+ * Bilan d'un combat fini face au record du boss : médaille, progression et XP. `replay` : boss déjà
+ * vaincu rejoué sans faire mieux (aucune pièce).
  */
 function outcomeOf(state: BattleState, record: BossRecord | undefined) {
   const won = state.status === 'won';
-  const medal = won ? bossMedal(state.hearts, state.maxHearts, state.itemsUsed + state.hintsAsked) : null;
+  const medal = won ? bossMedal(state.hearts, state.maxHearts, state.itemsUsed) : null;
   const best = bestMedal(record?.bestMedal ?? null, medal) ?? 'bronze';
   const newBest = medal !== null && best !== record?.bestMedal;
   const replay = record !== undefined && !newBest;
-  const xpGained = Math.round(battleXp(state) * (replay ? ECONOMY.replayXpFactor : 1));
-  return { won, firstWin: won && !record, medal, best, newBest, xpGained };
+  return { won, firstWin: won && !record, medal, best, newBest, replay, xpGained: battleXp(state) };
 }
 
 /** Réserves de questions du chapitre, avec l'énoncé (pour éviter les doublons). */
@@ -191,7 +187,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
       });
     },
 
-    async start(profileId: string, chapterId: string): Promise<BattleView> {
+    async start(profileId: string, chapterId: string, device: DeviceCategory | null = null): Promise<BattleView> {
       if (getChapter(chapterId)?.retired) throw badRequest('Ce chapitre n’est plus au programme');
       const p = await livePools(db, chapterId);
       if (!(await profilesRepo(db).exists(profileId))) throw notFound(PROFILE_NOT_FOUND);
@@ -213,6 +209,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
         subject: chapter?.subject ?? 'maths',
         chapterId,
         skillId: null,
+        device,
         battle: storeBattle(state),
       });
       return view(id, chapterId, state, await items.read(profileId));
@@ -233,15 +230,15 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
             correct: false,
             invalid: true,
             outcome: null,
+            strike: null,
             battle: view(id, session.chapterId, state, inventory),
           };
         }
-        const { state: next, outcome } = answerBattle(
-          state,
-          await livePools(tx, session.chapterId),
-          result.correct,
-          dice,
-        );
+        const {
+          state: next,
+          outcome,
+          strike,
+        } = answerBattle(state, await livePools(tx, session.chapterId), result.correct, dice);
         const repo = trainingRepo(tx);
         await repo.insertAttempt({
           sessionId: id,
@@ -253,8 +250,8 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
           response: a.response,
           correct: result.correct,
           durationMs: a.durationMs,
-          xp: result.correct ? (state.weakAttack ? BATTLE_XP_PER_WEAK_HIT : BATTLE_XP_PER_HIT) : 0,
-          // Indice affiché pour cette question (objet ou demandé) : réussite avec aide.
+          xp: strike?.damage ?? 0,
+          // Objet Indice utilisé sur cette question : réussite avec aide.
           hinted: state.hintShown,
           skillVersion: skillVersion(getSkill(q.skillId)),
           diagnosis: result.correct ? null : (result.why ?? null),
@@ -264,6 +261,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
           correct: result.correct,
           invalid: false,
           outcome,
+          strike,
           battle: view(id, session.chapterId, next, inventory),
         };
       });
@@ -283,21 +281,10 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
       });
     },
 
-    /** Indice sans objet (3 par combat) : l'attaque de la question est un peu moins forte. */
-    hint(id: string): Promise<BattleView> {
-      return withBattle(id, async ({ tx, session, state }) => {
-        if (session.finishedAt) throw conflict('Combat terminé');
-        const refusal = hintRefusal(state);
-        if (refusal) throw conflict(refusal);
-        const next = askHint(state);
-        await trainingRepo(tx).updateSession(id, { battle: storeBattle(next) });
-        return view(id, session.chapterId, next, await inventoryRepo(tx).read(session.profileId));
-      });
-    },
-
     /**
      * Fin du combat : XP et pièces ; coffre à la 1re victoire et à chaque médaille améliorée
-     * (docs/adr/0042). Boss déjà vaincu rejoué sans faire mieux : une part de l'XP seulement.
+     * (docs/adr/0042). Boss déjà vaincu rejoué sans faire mieux : XP seulement, ni pièce ni coffre
+     * (docs/adr/0044).
      */
     async finish(id: string): Promise<BattleSummary> {
       const summary = await withBattle(id, async ({ tx, session, state }): Promise<BattleSummary> => {
@@ -309,16 +296,16 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
 
         const records = battlesRepo(tx);
         const record = await records.record(profile.id, session.chapterId);
-        const { won, firstWin, medal, best, newBest, xpGained } = outcomeOf(state, record);
+        const { won, firstWin, medal, best, newBest, replay, xpGained } = outcomeOf(state, record);
         if (won) await records.saveWin(profile.id, session.chapterId, state.hearts, best, clock.now());
 
         // Coffre selon la médaille (parfois un cran au-dessus), seulement si elle progresse.
         const chest = medal && newBest ? await grantChest(tx, profile.id, bossChest(medal, random.float)) : null;
-        const coinsGained = coinsForXp(xpGained) + (firstWin ? BATTLE_FIRST_WIN_COINS : 0);
+        const coinsGained = (replay ? 0 : coinsForXp(xpGained)) + (firstWin ? BATTLE_FIRST_WIN_COINS : 0);
         await profiles.credit(profile.id, {
           xp: xpGained,
           coins: coinsGained + (chest?.coins ?? 0),
-          rubies: chest?.rubies ?? 0,
+          diamonds: chest?.diamonds ?? 0,
         });
         await trainingRepo(tx).updateSession(id, {
           finishedAt: clock.now(),
@@ -334,6 +321,9 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
           xpGained,
           coinsGained,
           hearts: state.hearts,
+          damage: state.damage,
+          criticals: state.criticals,
+          maxCombo: state.maxCombo,
           medal,
           newBest,
           chest,
@@ -343,7 +333,10 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
           levelAfter: levelFromXp(profile.xp + xpGained).level,
         };
       });
-      onFinished?.({ coins: summary.coinsGained + (summary.chest?.coins ?? 0), rubies: summary.chest?.rubies ?? 0 });
+      onFinished?.({
+        coins: summary.coinsGained + (summary.chest?.coins ?? 0),
+        diamonds: summary.chest?.diamonds ?? 0,
+      });
       return summary;
     },
   };

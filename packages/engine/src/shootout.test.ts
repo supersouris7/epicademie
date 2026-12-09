@@ -20,10 +20,17 @@ describe('duel : tirs et boucliers', () => {
   it('bonne réponse : une vie en moins chez l’autre ; mauvaise réponse : aucune vie perdue', () => {
     const hit = shoot(startShootout(), 0, true);
     expect(hit.fighters.map((f) => f.lives)).toEqual([DUEL_LIVES, DUEL_LIVES - 1]);
-    expect(hit.lastShot).toEqual({ n: 1, by: 0, outcome: 'hit' });
+    expect(hit.lastShot).toEqual({ n: 1, by: 0, outcome: 'hit', critical: false });
     const missed = shoot(hit, 1, false);
     expect(missed.fighters.map((f) => f.lives)).toEqual([DUEL_LIVES, DUEL_LIVES - 1]);
-    expect(missed.lastShot).toEqual({ n: 2, by: 1, outcome: 'missed' });
+    expect(missed.lastShot).toEqual({ n: 2, by: 1, outcome: 'missed', critical: false });
+  });
+
+  it('critique : juste et rapide seulement, mêmes vies et boucliers qu’un tir ordinaire', () => {
+    const quick = shoot(startShootout(), 0, true, true);
+    expect(quick.lastShot).toMatchObject({ outcome: 'hit', critical: true });
+    expect(quick.fighters).toEqual(shoot(startShootout(), 0, true).fighters);
+    expect(shoot(startShootout(), 0, false, true).lastShot?.critical).toBe(false);
   });
 
   it('3 bonnes réponses d’affilée : un bouclier, qui arrête le tir suivant reçu puis disparaît', () => {
@@ -92,5 +99,20 @@ describe('duel : manches', () => {
     const s = stopShootout(sweep(startShootout(), 0));
     expect(s).toMatchObject({ phase: 'over', winner: null, roundWinner: null });
     expect(s.fighters[0].hits).toBe(DUEL_LIVES);
+  });
+});
+
+describe('duel : question commune, première bonne réponse', () => {
+  it('une erreur ne coûte rien et ne bloque pas l’autre ; sa série repart de zéro ; la première bonne réponse tire', () => {
+    let s = play(startShootout(), 0, true, true);
+    expect(s.fighters[0].streak).toBe(2);
+    // Question commune : le joueur 0 se trompe, le joueur 1 répond juste ensuite.
+    s = shoot(s, 0, false);
+    expect(s.fighters[0].streak).toBe(0);
+    expect(s.phase).toBe('playing');
+    s = shoot(s, 1, true);
+    expect(s.lastShot).toMatchObject({ by: 1, outcome: 'hit' });
+    expect(s.fighters.map((f) => f.lives)).toEqual([DUEL_LIVES - 1, DUEL_LIVES - 2]);
+    expect(s.fighters[1]).toMatchObject({ correct: 1, hits: 1 });
   });
 });

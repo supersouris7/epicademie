@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { chaptersOf, check, generate, maxLevelOf, type Question, type Response } from '@epicademie/content';
-import { acquired } from '@epicademie/engine';
-import { playedGrade, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
+import { check, generate, getChapterOfSkill, maxLevelOf, type Question, type Response } from '@epicademie/content';
+import { isDefiCritical } from '@epicademie/engine';
+import { COMBO_SHOWN_FROM, playedGrade, type Profile, type SessionSummary, type SubjectId } from '@epicademie/shared';
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
+import { useGameClock } from '../../shared/lib/gameClock.ts';
 import { formatAnswer, formatResponse } from '../../shared/question/answers.ts';
-import { useChapterAccess } from '../parent/index.ts';
 import { defiRecordsKey } from '../../shared/api/queries.ts';
-import { finishSession, startSession, submitAnswer, useDisabledSkills, useSkills } from '../training/index.ts';
+import { finishSession, startSession, submitAnswer } from '../training/index.ts';
+import { useDefiAccess } from './access.ts';
 import { useBestScores } from './records.ts';
 import {
   comboOf,
@@ -38,6 +39,8 @@ export interface DefiMiss {
 export interface Feedback {
   readonly id: number;
   readonly correct: boolean;
+  /** Bonne réponse rapide (avec bonus de rapidité) : « CRITIQUE ! ». */
+  readonly critical: boolean;
   readonly gained: number;
   /** Temps gagné (ms) sur une bonne réponse. */
   readonly timeGainMs: number;
@@ -50,21 +53,15 @@ const FEEDBACK_MS = 350;
 export type Phase = 'intro' | 'playing' | 'finishing' | 'done';
 
 /**
- * Déroulé d'un défi : tirage des questions dans les notions déjà réussies (or ou diamant) des
- * chapitres accessibles de sa classe, enregistrement des réponses (comme à l'entraînement), fin au temps écoulé ou au dernier cœur.
+ * Déroulé d'un défi : tirage des questions dans les notions médaillées de la matière, une fois
+ * celle-ci débloquée (`useDefiAccess`), enregistrement des réponses (comme à l'entraînement), fin au
+ * temps écoulé ou au dernier cœur.
  */
 export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, notify: (m: string) => void) {
   const qc = useQueryClient();
-  const canPlay = useChapterAccess();
-  const { data: disabled } = useDisabledSkills();
-  const { data: progress, isPending: loading } = useSkills(profile.id);
-  const chapters = chaptersOf(subject, playedGrade(profile.grade)).filter((c) => canPlay(c.id));
-  // La vitesse se joue sur du connu : notions en or ou en diamant seulement.
-  const mastered = useMemo(() => new Set((progress ?? []).filter(acquired).map((s) => s.skillId)), [progress]);
-  const pool = useMemo(
-    () => chapters.flatMap((c) => c.skills.map((s) => s.id)).filter((id) => mastered.has(id) && !disabled?.has(id)),
-    [chapters, disabled, mastered],
-  );
+  const { loading, accessOf } = useDefiAccess(profile.id);
+  const access = accessOf(subject);
+  const pool = access.unlocked ? access.skillIds : [];
 
   const [phase, setPhase] = useState<Phase>('intro');
   const [score, setScore] = useState<DefiScore>(INITIAL_SCORE);
@@ -77,6 +74,8 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
   const grade = playedGrade(profile.grade);
   const [previousBest, setPreviousBest] = useState(0);
   const bestOf = useBestScores(profile);
+  // Temps de jeu : figé pendant la Pause (chronomètre et temps de réponse).
+  const { now: clock, paused, setPaused } = useGameClock();
   const feedbackId = useRef(0);
   const session = useRef<string | null>(null);
   const shownAt = useRef(0);
@@ -93,7 +92,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     setQuestion(
       generate(skillId, levelFor(kind, correct, Math.random(), maxLevelOf(skillId)), Math.floor(Math.random() * 1e9)),
     );
-    shownAt.current = performance.now();
+    shownAt.current = clock();
   };
 
   const finish = async () => {
@@ -119,9 +118,9 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
   // Contre-la-montre : l'horloge tourne pendant la partie, et la termine à 60 s.
   useEffect(() => {
     if (phase !== 'playing' || kind !== 'chrono') return;
-    const t = window.setInterval(() => setNow(performance.now()), 100);
+    const t = window.setInterval(() => setNow(clock()), 100);
     return () => window.clearInterval(t);
-  }, [phase, kind]);
+  }, [phase, kind, clock]);
   const elapsed = phase === 'playing' ? now - startedAt : 0;
   const leftMs = remainingMs(score, elapsed);
   useEffect(() => {
@@ -129,7 +128,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
   });
 
   const start = async () => {
-    const first = chapters.find((c) => c.skills.some((s) => pool.includes(s.id)));
+    const first = pool[0] && getChapterOfSkill(pool[0]);
     if (!first) return;
     try {
       // Record resté sur l'appareil : envoyé une fois comme point de départ, puis effacé.
@@ -149,7 +148,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
         forgetLegacyBest(kind, profile.id, subject, grade);
         void qc.invalidateQueries({ queryKey: defiRecordsKey(profile.id) });
       }
-      const t = performance.now();
+      const t = clock();
       setStartedAt(t);
       setNow(t);
       setPhase('playing');
@@ -167,7 +166,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
       return;
     }
     // Même durée pour l'affichage et pour le serveur, qui recompte les points.
-    const duration = Math.round(performance.now() - shownAt.current);
+    const duration = Math.round(clock() - shownAt.current);
     pending.current.push(
       submitAnswer(session.current, {
         skillId: question.skillId,
@@ -179,22 +178,28 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
         attempt: 1,
       }).catch(() => undefined),
     );
+    const reference = referenceSeconds(question);
     const gained = result.correct
-      ? pointsFor(question.level, question.answer.kind, duration, score.streak + 1, referenceSeconds(question))
+      ? pointsFor(
+          { level: question.level, answerKind: question.answer.kind, durationMs: duration, referenceS: reference },
+          score.streak + 1,
+          pool.length,
+        )
       : 0;
     const gainMs = result.correct ? timeGainMs(question) : 0;
     const next = scoreAfter(kind, score, result.correct, gained, gainMs);
     setScore(next);
-    setNow(performance.now());
+    setNow(clock());
     feedbackId.current += 1;
     setFlash({
       id: feedbackId.current,
       correct: result.correct,
+      critical: result.correct && isDefiCritical(duration, reference),
       gained,
       timeGainMs: gainMs,
       combo: comboOf(next.streak),
     });
-    if (result.correct) playSound(next.streak >= 3 ? 'combo' : 'correct');
+    if (result.correct) playSound(next.streak >= COMBO_SHOWN_FROM ? 'combo' : 'correct');
     else {
       // Survie : l'erreur coûte une vie, le son le dit.
       playSound(kind === 'survie' ? 'hurt' : 'wrong');
@@ -211,7 +216,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     }
     window.setTimeout(() => {
       setFlash(null);
-      if (isOver(kind, next, performance.now() - startedAt)) void finish();
+      if (isOver(kind, next, clock() - startedAt)) void finish();
       else draw(next.correct);
     }, FEEDBACK_MS);
   };
@@ -223,7 +228,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     flash,
     summary,
     best: bestOf(kind, subject),
-    available: pool.length > 0,
+    access,
     loading,
     misses,
     previousBest,
@@ -232,5 +237,7 @@ export function useDefi(profile: Profile, kind: DefiId, subject: SubjectId, noti
     start,
     submit,
     stop: () => void finish(),
+    paused,
+    setPaused,
   };
 }

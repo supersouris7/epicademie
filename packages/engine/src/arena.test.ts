@@ -85,3 +85,30 @@ describe('arène', () => {
     expect(endArena(s)).toBe(s);
   });
 });
+
+describe('arène : critique et combo', () => {
+  const two = () =>
+    startArena(['a', 'b'].map((id) => ({ id, name: id, hero: 'alex' as const, hearts: 0, ready: true })));
+
+  it('juste et rapide : critique, sans effet sur les cœurs', () => {
+    const fast = playArenaTurn(two(), true, false, true);
+    const slow = playArenaTurn(two(), true, false, false);
+    expect(fast.last?.critical).toBe(true);
+    expect(slow.last?.critical).toBe(false);
+    expect(fast.players.map((p) => p.hearts)).toEqual(slow.players.map((p) => p.hearts));
+    expect(playArenaTurn(two(), false, false, true).last?.critical).toBe(false);
+  });
+
+  it('bonnes réponses d’affilée comptées par joueur ; une erreur remet à zéro', () => {
+    const three = startArena(
+      ['a', 'b', 'c'].map((id) => ({ id, name: id, hero: 'alex' as const, hearts: 0, ready: true })),
+    );
+    // a juste, b faux, c juste, a juste.
+    let s = [true, false, true, true].reduce((st, ok) => playArenaTurn(st, ok), three);
+    expect(s.players.map((p) => p.combo)).toEqual([2, 0, 1]);
+    // b juste, c faux, a : temps écoulé.
+    s = playArenaTurn(playArenaTurn(s, true), false);
+    s = playArenaTurn(s, false, true);
+    expect(s.players.map((p) => p.combo)).toEqual([0, 1, 0]);
+  });
+});

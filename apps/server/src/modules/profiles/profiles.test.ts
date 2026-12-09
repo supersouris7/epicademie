@@ -1,6 +1,7 @@
-import { generate } from '@epicademie/content';
+import { generate, getChapter } from '@epicademie/content';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Profile, SessionSummary } from '@epicademie/shared';
+import { skillStates } from '../../db/schema.ts';
 import { createTestApp, profileInput, sequenceRandom } from '../../testing/harness.ts';
 
 const avatar = { style: 'portrait', seed: '07' } as const;
@@ -42,6 +43,18 @@ describe('API profils', () => {
     });
     const list = await app.inject('/api/v1/profiles');
     expect(list.json<Profile[]>()).toHaveLength(1);
+  });
+
+  it('héros « choisi » : faux à la création, vrai dès qu’un héros est envoyé, même le même', async () => {
+    const { profile } = await create('Léa');
+    expect(profile.heroChosen).toBe(false);
+    const patch = async (payload: Record<string, unknown>) =>
+      (await app.inject({ method: 'PATCH', url: `/api/v1/profiles/${profile.id}`, payload })).json<Profile>();
+    // Un autre réglage ne vaut pas choix, et le marqueur ne se force pas de l'extérieur.
+    expect((await patch({ soundOn: false, heroChosen: true })).heroChosen).toBe(false);
+    expect(await patch({ hero: 'lina' })).toMatchObject({ hero: 'lina', heroChosen: true });
+    const read = await app.inject(`/api/v1/profiles/${profile.id}`);
+    expect(read.json<Profile>().heroChosen).toBe(true);
   });
 
   it('rejette un prénom vide ou un avatar inconnu', async () => {
@@ -137,6 +150,23 @@ describe('API profils', () => {
     expect(finish.statusCode).toBe(404);
   });
 
+  it('matières du Duel : enregistrées avec le profil, remises à « toutes » avec null, matière inconnue refusée', async () => {
+    const { profile } = await create('Zoé');
+    expect(profile.duelSubjects).toBeNull();
+    const patch = (payload: Record<string, unknown>) =>
+      app.inject({ method: 'PATCH', url: `/api/v1/profiles/${profile.id}`, payload });
+    expect((await patch({ duelSubjects: ['maths', 'anglais'] })).json<Profile>().duelSubjects).toEqual([
+      'maths',
+      'anglais',
+    ]);
+    expect((await app.inject(`/api/v1/profiles/${profile.id}`)).json<Profile>().duelSubjects).toEqual([
+      'maths',
+      'anglais',
+    ]);
+    expect((await patch({ duelSubjects: null })).json<Profile>().duelSubjects).toBeNull();
+    expect((await patch({ duelSubjects: ['cuisine'] })).statusCode).toBe(400);
+  });
+
   it('n’expose pas les colonnes internes (équipement) dans le profil', async () => {
     const { profile } = await create('Tom');
     expect(Object.keys(profile).sort()).toEqual(
@@ -148,10 +178,12 @@ describe('API profils', () => {
         'gender',
         'grade',
         'hero',
+        'heroChosen',
         'id',
         'musicOn',
         'name',
-        'rubies',
+        'diamonds',
+        'duelSubjects',
         'soundOn',
         'xp',
       ].sort(),
@@ -168,14 +200,14 @@ describe('API profils', () => {
       })
     ).json<Profile>();
     expect(p.hero).toBe('alex');
-    expect((await app.inject(`/api/v1/profiles/${p.id}/heroes`)).json()).toEqual({ heroes: ['alex', 'lina'] });
+    expect((await app.inject(`/api/v1/profiles/${p.id}/heroes`)).json()).toEqual({ heroes: ['alex', 'lina', 'pixel'] });
     const res = await app.inject({ method: 'PATCH', url: `/api/v1/profiles/${p.id}`, payload: { hero: 'lina' } });
     expect(res.statusCode).toBe(200);
     expect(res.json<Profile>().hero).toBe('lina');
   });
 
-  it('série entièrement juste : un coffre (sans Acad-Héros : ils se choisissent librement)', async () => {
-    // Sans-faute : coffre légendaire (0,99 décalé), 3 objets, héros tiré (0,1 < 50 %) : doublon.
+  it('chapitre terminé au Diamant : coffre légendaire (sans Acad-Héros : ils se choisissent librement)', async () => {
+    // Sans-faute : 4 coffres de médaille, le dernier au Diamant ; aucun héros à trouver.
     const lucky = await createTestApp({ random: sequenceRandom([0.99, 0, 0, 0, 0.1, 0]) });
     try {
       const p = (
@@ -194,16 +226,28 @@ describe('API profils', () => {
           },
         })
       ).json<{ id: string }>();
+      // Le reste du chapitre est déjà au Diamant.
+      await lucky.database.db
+        .insert(skillStates)
+        .values(
+          (getChapter('m5-calcul')?.skills ?? [])
+            .filter((k) => k.id !== 'm5-tables')
+            .map((k) => ({ profileId: p.id, skillId: k.id, recent: [], bestSeries: 6 })),
+        );
+      // La notion jouée est déjà engagée au niveau 3 (le Diamant se gagne à son dernier niveau).
+      await lucky.database.db
+        .insert(skillStates)
+        .values({ profileId: p.id, skillId: 'm5-tables', recent: [true], bestLevel: 3 });
       // Série complète de calcul mental (5 questions), toutes justes du premier coup.
       for (let seed = 1; seed <= 5; seed++) {
-        const q = generate('m5-tables', 1, seed);
+        const q = generate('m5-tables', 3, seed);
         const text = q.answer.kind === 'number' ? q.answer.value.n.toString() : '';
         await lucky.http.inject({
           method: 'POST',
           url: `/api/v1/sessions/${id}/answers`,
           payload: {
             skillId: 'm5-tables',
-            level: 1,
+            level: 3,
             seed,
             variant: false,
             response: { kind: 'number', text },
@@ -214,8 +258,18 @@ describe('API profils', () => {
       const summary = (
         await lucky.http.inject({ method: 'POST', url: `/api/v1/sessions/${id}/finish` })
       ).json<SessionSummary>();
-      expect(summary.chest).toMatchObject({ rarity: 'legendaire', hero: null });
-      expect((await lucky.http.inject(`/api/v1/profiles/${p.id}/heroes`)).json()).toEqual({ heroes: ['alex', 'lina'] });
+      expect(summary.chest).toBeNull();
+      const collected = (
+        await lucky.http.inject({
+          method: 'POST',
+          url: `/api/v1/profiles/${p.id}/mastery-rewards/collect`,
+          payload: { what: 'chest', kind: 'chapitre', target: 'm5-calcul' },
+        })
+      ).json<{ chests: { rarity: string; hero: unknown }[] }>();
+      expect(collected.chests.at(-1)).toMatchObject({ rarity: 'legendaire', hero: null });
+      expect((await lucky.http.inject(`/api/v1/profiles/${p.id}/heroes`)).json()).toEqual({
+        heroes: ['alex', 'lina', 'pixel'],
+      });
     } finally {
       await lucky.close();
     }

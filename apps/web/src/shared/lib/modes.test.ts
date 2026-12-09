@@ -12,7 +12,8 @@ describe('bulle de Questy au choix de la matière', () => {
 
   it('Entraînement : 1 à 2 phrases, parle du coffre et invite à choisir', () => {
     const text = setupBubble({ id: 'entrainement', pitch: '' });
-    expect(text).toMatch(/coffre/);
+    expect(text).toMatch(/Complète un chapitre pour gagner son coffre/);
+    expect(text).not.toMatch(/nouvelle médaille t’offre/i);
     expect(text).toMatch(/Choisis ta matière/);
     expect(text.split(/[.!?]/).filter(Boolean).length).toBeLessThanOrEqual(2);
   });

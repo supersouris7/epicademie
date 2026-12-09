@@ -1,28 +1,20 @@
+import type { ReactNode } from 'react';
+import { DifficultyGauge } from '../../shared/ui/game/DifficultyGauge.tsx';
 import { AnimatePresence, motion } from 'motion/react';
-import { getChapterOfSkill, type Question, type Response, type Skill } from '@epicademie/content';
-import { NO_HINT_LEFT } from '@epicademie/engine';
+import { type Question, type Response, type Skill } from '@epicademie/content';
 import type { Profile } from '@epicademie/shared';
 import { Feedback } from '../../shared/question/Feedback.tsx';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
-import { ListenButton } from '../../shared/question/ListenButton.tsx';
-import { READ_ALOUD_GRADES } from '../../shared/lib/speech.ts';
-import { MathText } from '../../shared/question/MathText.tsx';
+import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
-import { ReportButton } from '../../shared/question/ReportButton.tsx';
-import { DOCK_HEIGHT, toolTabs } from '../../shared/question/tools.ts';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
-import { Questy } from '../../shared/ui/mascot/Questy.tsx';
-import type { Current, Retry, TrainingScreen } from './state.ts';
+import { dockSize, promptSize, statementSize } from '../../shared/question/tools.ts';
+import type { Current, TrainingScreen } from './state.ts';
 
 type Point = { readonly x: number; readonly y: number };
 
-/** Ce que coûte un indice, annoncé avant de le prendre. */
-const HINT_COST =
-  'Avec un indice, la question donne moitié moins d’XP, sans bonus. Coffre et or : 1 question aidée au maximum.';
-
 /**
- * Question en cours : énoncé (notion, niveau, 2e essai, conseil d'outil, figure) et zone de
- * réponse, remplacée par la correction une fois la réponse donnée. Après une erreur,
+ * Question en cours : énoncé (notion, niveau, 2e essai, figure) et zone de
+ * réponse (avec la bulle de l'objet Indice), remplacée par la correction une fois la réponse donnée. Après une erreur,
  * l'explication prend la place des outils et s'agrandit (l'énoncé reste en haut).
  */
 export function TrainingQuestion({
@@ -31,16 +23,20 @@ export function TrainingQuestion({
   gender,
   onPick,
   onSubmit,
+  onBlank,
   onNext,
-  onHint,
+  bubble,
   onMemo,
 }: {
   readonly screen: TrainingScreen;
   readonly skill: Skill | undefined;
   readonly gender: Profile['gender'];
-  readonly onHint: () => void;
+  /** Bulle de Questy de l'objet Indice (équipé dans le HUD). */
+  readonly bubble: ReactNode;
   readonly onPick: (point: Point | null) => void;
   readonly onSubmit: (response: Response) => void;
+  /** « OK » sans réponse. */
+  readonly onBlank: () => void;
   readonly onNext: (skipSimilar?: boolean) => void;
   readonly onMemo: () => void;
 }) {
@@ -55,29 +51,19 @@ export function TrainingQuestion({
           initial={{ x: 40, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: -40, opacity: 0 }}
-          className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] xl:side:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] flex min-h-0 flex-1 flex-col gap-3"
+          className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3"
         >
           {/* Énoncé et figure : jamais recouverts par les outils. */}
-          <section
-            className={`flex min-h-0 flex-col gap-3 overflow-y-auto pb-1 [&>*]:shrink-0 ${explaining ? 'side:max-h-none max-h-[38dvh] flex-none' : 'flex-1'}`}
+          <StatementPanel
+            question={current.question}
+            large
+            className={
+              explaining
+                ? `side:max-h-none max-h-[38dvh] flex-none ${promptSize(current.question)}`
+                : statementSize(current.question)
+            }
+            head={<QuestionMeta title={skill?.title} variant={current.plan.variant} level={current.plan.level} />}
           >
-            <div className="flex items-start gap-2">
-              <div className="min-w-0 flex-1">
-                <QuestionMeta title={skill?.title} variant={current.plan.variant} level={current.plan.level} />
-              </div>
-              <ReportButton question={current.question} />
-            </div>
-            <h1 className="text-2xl leading-snug font-bold sm:text-3xl xl:text-4xl">
-              <MathText text={current.question.prompt} terms />
-            </h1>
-            <ListenButton
-              question={current.question}
-              readPrompt={READ_ALOUD_GRADES.includes(getChapterOfSkill(current.question.skillId)?.grade ?? '')}
-            />
-            <StatementHelp screen={screen} question={current.question} onHint={onHint} />
-            {advice && !answered && !screen.retry && toolTabs(current.question, skill).includes(advice) && (
-              <AdviceNote advice={advice} />
-            )}
             {current.question.figure && (
               <Figure
                 figure={current.question.figure}
@@ -88,7 +74,7 @@ export function TrainingQuestion({
               />
             )}
             <ZoneReveal question={current.question} explaining={explaining} />
-          </section>
+          </StatementPanel>
 
           {/* Écran coupé : pavé et outils en bas (portrait) ou sur le côté (paysage). */}
           <AnswerDock
@@ -98,8 +84,9 @@ export function TrainingQuestion({
             advice={advice}
             gender={gender}
             onSubmit={onSubmit}
+            onBlank={onBlank}
             onNext={onNext}
-            onHint={onHint}
+            bubble={bubble}
             onMemo={onMemo}
           />
         </motion.main>
@@ -108,123 +95,14 @@ export function TrainingQuestion({
   );
 }
 
-/** Correction affichée : après une erreur, sauf à l'Épreuve (correction à la fin). */
-const isExplaining = ({ answered, exam }: TrainingScreen) => answered !== null && !answered.correct && !exam;
+/** Correction affichée : après une erreur. */
+const isExplaining = ({ answered }: TrainingScreen) => answered !== null && !answered.correct;
 
 /** Après une erreur sur un point : la bonne réponse apparaît sur la figure. */
 const revealedPoint = (question: Question, explaining: boolean) =>
   explaining && question.answer.kind === 'point' ? question.answer : null;
 
-/** 2e essai : Questy dit ce qui cloche (s'il le sait) et donne l'indice. */
-function RetryHint({ retry, hint }: { readonly retry: Retry; readonly hint: string }) {
-  return (
-    <motion.p
-      key={retry.nonce}
-      initial={{ x: -8 }}
-      animate={{ x: [0, -8, 8, -4, 4, 0] }}
-      className="flex items-start gap-2 text-base font-bold"
-      role="status"
-    >
-      <span className="shrink-0">
-        <Questy mood="wink" size={72} />
-      </span>
-      <span className="cartoon bg-[color-mix(in_srgb,var(--danger)_14%,var(--surface))] px-3 py-2">
-        {retry.why ? <MathText text={retry.why} /> : 'Pas encore…'}
-        <span className="mt-1 flex items-start gap-1.5">
-          <GameIcon id="icons-navigation-hint" size="xs" />
-          <span>
-            <strong>Indice :</strong> <MathText text={hint} />
-          </span>
-        </span>
-        <span className="text-muted mt-1 block">Relis l’indice et réfléchis avant de répondre. Essaie encore !</span>
-      </span>
-    </motion.p>
-  );
-}
-
-/**
- * Sous l'énoncé, tant qu'on n'a pas répondu : l'indice du 2e essai ou celui demandé, sinon le
- * bouton d'indice avec son coût. À l'Épreuve : aucune aide. L'explication vient après la réponse.
- */
-function StatementHelp({
-  screen,
-  question,
-  onHint,
-}: {
-  readonly screen: TrainingScreen;
-  readonly question: Question;
-  readonly onHint: () => void;
-}) {
-  const { answered, retry, hinted, exam, hintsLeft } = screen;
-  if (answered) return null;
-  if (exam) {
-    return (
-      <p className="text-muted text-sm font-bold" role="note">
-        Pas d’aide pendant l’épreuve : montre ce que tu sais faire ! La correction vient à la fin.
-      </p>
-    );
-  }
-  if (retry) return <RetryHint retry={retry} hint={question.hint} />;
-  return (
-    <>
-      {hinted ? <HintNote hint={question.hint} /> : <HintButton left={hintsLeft} onHint={onHint} />}
-      <p className="text-muted text-sm font-bold" aria-live="polite">
-        {hintsLeft === 0 ? NO_HINT_LEFT : `Indices : ${hintsLeft} restant${hintsLeft > 1 ? 's' : ''}`}
-      </p>
-    </>
-  );
-}
-
-/** Indice demandé avant de répondre. */
-function HintNote({ hint }: { readonly hint: string }) {
-  return (
-    <p className="cartoon bg-surface-2 flex items-start gap-2 px-3 py-2 font-bold" role="status">
-      <GameIcon id="icons-navigation-hint" size="xs" />
-      <span>
-        <strong>Indice :</strong> <MathText text={hint} />
-      </span>
-    </p>
-  );
-}
-
-/** Bouton d'indice : son coût est écrit avant qu'on le prenne. */
-function HintButton({ left, onHint }: { readonly left: number; readonly onHint: () => void }) {
-  return (
-    <div className="flex flex-col items-start gap-1">
-      <button
-        type="button"
-        onClick={onHint}
-        disabled={left === 0}
-        aria-describedby="cout-indice"
-        className="cartoon cartoon-press bg-surface-2 flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold disabled:opacity-45"
-      >
-        <GameIcon id="icons-navigation-hint" size="xs" />
-        Un indice
-      </button>
-      {left > 0 && (
-        <p id="cout-indice" className="text-muted text-sm font-bold">
-          {HINT_COST}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** Conseil d'outil de Questy (1re question de chaque notion). */
-function AdviceNote({ advice }: { readonly advice: NonNullable<Skill['advice']> }) {
-  return (
-    <p className="flex items-center gap-2 text-base font-bold" role="note">
-      <Questy mood={advice === 'calculatrice' ? 'happy' : 'wink'} size={64} />
-      <span className="cartoon bg-surface-2 px-3 py-1.5">
-        {advice === 'calculatrice'
-          ? 'Tu peux t’aider de la calculatrice.'
-          : 'Je te conseille de faire un brouillon pour cette question.'}
-      </span>
-    </p>
-  );
-}
-
-/** Notion, « question similaire » (variante) et niveau. */
+/** Notion, « question similaire » (variante) et jauge de difficulté (1 à 5). */
 function QuestionMeta({
   title,
   variant,
@@ -240,7 +118,9 @@ function QuestionMeta({
       {variant && (
         <span className="bg-accent rounded-full px-2 py-0.5 text-xs font-bold text-white">Question similaire</span>
       )}
-      <span className="text-muted ml-auto text-sm font-bold">Niveau {level}</span>
+      <span className="ml-auto">
+        <DifficultyGauge level={level} />
+      </span>
     </div>
   );
 }
@@ -253,8 +133,9 @@ function AnswerDock({
   advice,
   gender,
   onSubmit,
+  onBlank,
   onNext,
-  onHint,
+  bubble,
   onMemo,
 }: {
   readonly screen: TrainingScreen;
@@ -263,22 +144,19 @@ function AnswerDock({
   readonly advice: Skill['advice'];
   readonly gender: Profile['gender'];
   readonly onSubmit: (response: Response) => void;
+  /** « OK » sans réponse. */
+  readonly onBlank: () => void;
   readonly onNext: (skipSimilar?: boolean) => void;
-  readonly onHint: () => void;
+  readonly bubble: ReactNode;
   readonly onMemo: () => void;
 }) {
-  const { answered, retry, picked, hinted, hintsLeft, exam, training } = screen;
+  const { answered, retry, picked, training } = screen;
   const explaining = isExplaining(screen);
-  const canHint = !exam && !retry && !hinted && hintsLeft > 0;
   return (
     <section
-      className={`flex min-h-0 shrink-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1' : `side:h-[min(100%,560px)] xl:side:h-[min(100%,680px)] side:self-center ${DOCK_HEIGHT}`}`}
+      className={`flex min-h-0 min-w-0 flex-col ${explaining ? 'side:h-full min-h-[clamp(280px,40dvh,390px)] flex-1 shrink-0' : `side:h-[min(100%,35rem)]! xl:side:h-[min(100%,42.5rem)]! side:self-center ${dockSize()}`}`}
     >
-      {answered && exam ? (
-        <p className="font-display self-center text-2xl" role="status">
-          Réponse enregistrée.
-        </p>
-      ) : answered ? (
+      {answered ? (
         <Feedback
           question={current.question}
           correct={answered.correct}
@@ -286,7 +164,8 @@ function AnswerDock({
           why={answered.why}
           given={answered.given}
           xp={answered.xp}
-          streak={answered.streak}
+          // Pas de combo à l’Entraînement.
+          streak={0}
           gender={gender}
           onMemo={onMemo}
           similar={training.pendingVariant !== null}
@@ -303,9 +182,8 @@ function AnswerDock({
           attempt={retry?.nonce ?? 0}
           picked={picked}
           onSubmit={onSubmit}
-          // « ? » : le même indice que le bouton, après confirmation de son coût.
-          onUnknown={canHint ? onHint : undefined}
-          unknownWarning={HINT_COST}
+          onBlank={onBlank}
+          bubble={bubble}
         />
       )}
     </section>

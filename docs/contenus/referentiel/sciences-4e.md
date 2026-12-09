@@ -22,7 +22,7 @@
 | `sv-4e-04` | Écosystèmes et action humaine      | ressources ; pollutions ; agriculture ; préserver                                                           | couverte, en relecture |
 | `te-4e-01` | Chaînes d'énergie et d'information | fonctions de la chaîne d'énergie ; chaîne d'information ; constituants ; flux                               | couverte, en relecture |
 | `te-4e-02` | Concevoir et modéliser             | croquis et schémas ; modéliser une forme ; matériaux et procédés ; contraintes                              | couverte, en relecture |
-| `te-4e-03` | Objets communicants                | réseau et protocole ; adresse ; programme et événements ; données échangées                                 | absente                |
+| `te-4e-03` | Objets communicants                | réseau et protocole ; adresse ; programme et événements ; données échangées                                 | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
@@ -35,3 +35,10 @@ Précisions (`te-4e-02`), d’après les repères de 4e du programme de 2024 : �
 d’une forme à l’aide d’une modélisation (la modélisation d’une forme voulue relève de la 3e) ; « contraintes » traite la
 sécurité, l’ergonomie, la fiabilité et les incidences environnementales (« formes et fonctions » et « qualité », sans
 frontière nette avec les précédentes, ne font pas l’objet de questions de classement).
+
+Précisions (`te-4e-03`), d’après les repères de progressivité du programme de 2024 : en 4e, le réseau se travaille par la
+résolution de problèmes de communication et le paramétrage d’une adresse IP fixe ; le routage, la circulation d’une
+information sur Internet et le débit relèvent de la 3e. « Protocole » est donc traité comme l’ensemble des règles communes
+de communication (et non comme protocole de routage) ; « programme et événements » reprend l’événement qui déclenche une
+séquence d’instructions ; « données échangées » porte sur l’envoi et la réception de données par un objet connecté
+(types, bit), sans débit.

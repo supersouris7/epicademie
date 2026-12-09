@@ -198,15 +198,21 @@ describe('temps réel', () => {
     const [first, second] = await duel();
     // Gagnant et perdant : la même XP, et le coffre du jour pour chacun.
     expect([first.xp, second.xp]).toEqual([20, 20]);
-    expect([first.chest?.rarity, second.chest?.rarity]).toEqual(['commun', 'commun']);
-    for (const p of await totals()) expect(p).toMatchObject({ xp: 20, coins: first.chest?.coins });
+    // Coffre de bronze au départ ; il peut monter de matière à l'ouverture (tirage du serveur).
+    expect([first.chest?.startRarity, second.chest?.startRarity]).toEqual(['commun', 'commun']);
+    // Chacun ses pièces (la matière finale de chaque coffre est tirée à part).
+    const before = await totals();
+    for (const p of before) expect(p?.xp).toBe(20);
+    expect(before.map((p) => p?.coins).sort()).toEqual([first.chest?.coins, second.chest?.coins].sort());
 
     const again = await duel();
     expect(again.map((r) => [r.xp, r.chest])).toEqual([
       [20, null],
       [20, null],
     ]);
-    for (const p of await totals()) expect(p).toMatchObject({ xp: 40, coins: first.chest?.coins });
+    // Second duel du jour : XP seulement, pièces inchangées.
+    const after = await totals();
+    expect(after.map((p) => [p?.xp, p?.coins])).toEqual(before.map((p) => [40, p?.coins]));
   });
 
   it('ignore les messages invalides et limite le débit des messages', async () => {
