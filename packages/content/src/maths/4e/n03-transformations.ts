@@ -157,7 +157,7 @@ const turn3 = (rng: Rng): QuestionDraft => {
     steps: [
       `Compte le trajet de A à O : ${walk}.`,
       'Reproduis le même trajet à partir de O.',
-      'Touche le nœud où tu arrives : c’est A′.',
+      'Touche le nœud où tu arrives : c’est **A′**.',
     ],
     targetSeconds: 30,
   };
@@ -337,7 +337,7 @@ const slide3 = (rng: Rng): QuestionDraft => {
     steps: [
       `Compte le déplacement de A à B : ${way}.`,
       'Reproduis le même déplacement depuis M.',
-      'Touche le nœud où tu arrives : c’est M′.',
+      'Touche le nœud où tu arrives : c’est **M′**.',
     ],
     targetSeconds: 30,
   };

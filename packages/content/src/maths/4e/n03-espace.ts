@@ -244,7 +244,7 @@ export const volumePyramide = notion(
           steps: [
             'Repère l’aire de la base et la hauteur dans l’énoncé.',
             'Multiplie-les entre elles.',
-            'Divise le résultat par 3 : choisis le calcul qui fait cela.',
+            `Divise le résultat par 3 : c’est **${base} × ${h} ÷ 3**.`,
           ],
           targetSeconds: 25,
         };
@@ -261,7 +261,7 @@ export const volumePyramide = notion(
         steps: [
           'Calcule l’aire de la base : côté × côté.',
           'Multiplie-la par la hauteur.',
-          'Divise le résultat par 3 : choisis le calcul qui fait cela.',
+          `Divise le résultat par 3 : c’est **${c} × ${c} × ${h} ÷ 3**.`,
         ],
         targetSeconds: 30,
       };
@@ -397,7 +397,7 @@ export const volumeCone = notion(
         steps: [
           'Repère le rayon et la hauteur dans l’énoncé.',
           'Écris l’aire du disque : π × r × r, puis multiplie par la hauteur.',
-          'Divise par 3 : choisis le calcul qui fait cela.',
+          `Divise par 3 : c’est **π × ${rad} × ${rad} × ${h} ÷ 3**.`,
         ],
         targetSeconds: 30,
       };
@@ -547,7 +547,7 @@ export const volumesUsuels = notion(
           steps: [
             'Repère la base : un triangle rectangle.',
             'Calcule son aire : côté × côté ÷ 2.',
-            'Multiplie par la hauteur : choisis le calcul qui fait cela.',
+            `Multiplie par la hauteur : c’est **(${a} × ${b} ÷ 2) × ${h}**.`,
           ],
           targetSeconds: 30,
         };
@@ -565,7 +565,7 @@ export const volumesUsuels = notion(
         steps: [
           'Repère la base : un disque de rayon r.',
           'Écris son aire : π × r × r.',
-          'Multiplie par la hauteur : choisis le calcul qui fait cela.',
+          `Multiplie par la hauteur : c’est **π × ${rad} × ${rad} × ${h}**.`,
         ],
         targetSeconds: 30,
       };
