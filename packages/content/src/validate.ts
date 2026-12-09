@@ -64,21 +64,35 @@ const validRational = (r: Rational) => Number.isSafeInteger(r.n) && Number.isSaf
 /** En dessous, un texte est un caractère isolé ininteressant à vérifier seul. */
 const MIN_ANSWER_CHARS = 1;
 
-/** Texte présent dans `inText` en mot/nombre entier (pas de lettre ni de chiffre autour). */
+const ALNUM_CHAR = /[a-zà-öø-ÿ0-9]/;
+
+/**
+ * Texte présent dans `inText` en mot/nombre entier (pas de lettre ni de chiffre autour).
+ * Recherche manuelle : un lookbehind par caractère costait trop cher sur tout le catalogue.
+ */
 function containsWord(text: string, inText: string): boolean {
   const t = normalizeText(text).replaceAll('**', '');
   if (t.length < MIN_ANSWER_CHARS) return false;
-  const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(?<![a-zà-öø-ÿ0-9])${escaped}(?![a-zà-öø-ÿ0-9])`).test(inText);
+  let i = inText.indexOf(t);
+  while (i !== -1) {
+    const before = inText[i - 1] ?? '';
+    const after = inText[i + t.length] ?? '';
+    if (!ALNUM_CHAR.test(before) && !ALNUM_CHAR.test(after)) return true;
+    i = inText.indexOf(t, i + 1);
+  }
+  return false;
 }
 
 /**
- * Marqueurs qui « donnent » la réponse : « le résultat est 42 », « 6 × 7 = 42 », « réponds oui »,
- * « écris 3/4 ». Une simple mention en cours de méthode (« teste 10 > 20 ? », « outil de comparaison »)
- * ne compte pas : l'indice met sur la voie, il ne déclare pas le résultat.
+ * Marqueurs qui « donnent » la réponse en fin d'indice, juste avant elle : « le résultat est 42 »,
+ * « 6 × 7 = 42 », « réponds oui », « écris 3/4 ». Une simple mention en cours de méthode
+ * (« teste 10 > 20 ? », « outil de comparaison ») ne compte pas : l'indice met sur la voie,
+ * il ne déclare pas le résultat.
  */
-const DECLARES =
-  /(?:(?:^|[\s(])(?:le\s+résultat|la\s+réponse|c'est|vaut|réponds|reponds|écris|ecris|donne|est)\s+|(?<![a-zà-öø-ÿ]\s)=\s*|\s:\s*)/;
+const DECLARES_WORD_END =
+  /(?:^|[\s(])(?:le\s+résultat|la\s+réponse|c'est|vaut|réponds|reponds|écris|ecris|donne|est)\s+$/;
+const DECLARES_COLON_END = /\s:\s*$/;
+const DECLARES_EQ_END = /=\s*$/;
 
 /**
  * Fuite : l'indice déclare la réponse en fin d'indice (marqueur + réponse en dernier mot), ou l'indice
@@ -89,9 +103,19 @@ function declaresAnswer(text: string, hint: string, prompt: string): boolean {
   const t = normalizeText(text).replaceAll('**', '');
   if (t.length < MIN_ANSWER_CHARS) return false;
   if (containsWord(t, prompt)) return false;
-  const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // L'indice n'est que la réponse, ou la déclare en dernier mot : « … = 42 », « c’est 3/4. »
-  return hint === t || new RegExp(`${DECLARES.source}${escaped}\\s*[.?!]?$`, 'u').test(hint);
+  if (hint === t) return true;
+  const stripped = hint.replace(/\s*[.?!]?$/, '');
+  if (!stripped.endsWith(t)) return false;
+  const before = stripped.slice(0, stripped.length - t.length);
+  if (DECLARES_WORD_END.test(before) || DECLARES_COLON_END.test(before)) return true;
+  // « x = 42 » ne déclare pas (variable nommée d'une lettre), « 6 × 7 = 42 » si.
+  const eq = DECLARES_EQ_END.exec(before);
+  if (eq) {
+    const two = before.slice(Math.max(0, eq.index - 2), eq.index);
+    if (!/[a-zà-öø-ÿ]\s$/.test(two)) return true;
+  }
+  return false;
 }
 
 /** Formes écrites d'une réponse numérique (valeur + unité, décimale, fraction). */
