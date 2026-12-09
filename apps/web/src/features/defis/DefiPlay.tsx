@@ -23,7 +23,7 @@ import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
-import { DEFI_CHEST_HINT, PRESSURE_S, type DefiId } from './rules.ts';
+import { DEFI_CHEST_HINT, DEFI_CHEST_SPENT, PRESSURE_S, type DefiId } from './rules.ts';
 import { DefiHud } from './DefiHud.tsx';
 import { Countdown, DefiIntro } from './DefiIntro.tsx';
 import { GameHud } from '../../shared/ui/game/GameHud.tsx';
@@ -391,7 +391,11 @@ function Results(p: {
         content: (
           <>
             <PersonalRecord points={p.points} best={p.best} record={p.record} />
-            {chests.length === 0 && <p className="cartoon bg-surface-2 p-3 font-bold">{DEFI_CHEST_HINT}</p>}
+            {chests.length === 0 && (
+              <p className="cartoon bg-surface-2 p-3 font-bold">
+                {summary?.defi?.dailyChestDone ? DEFI_CHEST_SPENT : DEFI_CHEST_HINT}
+              </p>
+            )}
             {p.misses.length > 0 && <MissList misses={p.misses} />}
             {summary && <GameRecap profileId={p.profile.id} rows={summary.skills} />}
           </>

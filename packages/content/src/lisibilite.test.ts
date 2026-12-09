@@ -414,6 +414,7 @@ const REPRISES = [
   'hcm1-heritages',
   'hcm1-mouvements',
   'hcm1-clovis-charlemagne',
+  'hcm1-ordonner-evenements',
   'hcm2-energies-machines',
   'hcm2-travail',
   'hcm2-ville-industrielle',
@@ -426,6 +427,7 @@ const REPRISES = [
   'hcm2-ordonner',
   'hcm2-durees',
   'hcm2-reperes-cycle3',
+
   'acm1-couleurs',
   'acm1-jours',
   'acm1-mois',
@@ -693,6 +695,11 @@ const REPRISES = [
   'g4-mers-oceans',
   'g4-etats-unis-mondialisation',
   'g4-afrique-ouest-mondialisation',
+  // lot rp-hi-4e-04
+  'h4-reperes-chronologiques',
+  'h4-frise',
+  'h4-acteurs',
+  'h4-vocabulaire-historique',
   'g4-reperes-metropoles',
   'g4-reperes-flux-migratoires',
   'g4-reperes-routes-maritimes',
