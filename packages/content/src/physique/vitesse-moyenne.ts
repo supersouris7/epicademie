@@ -3,6 +3,7 @@ import { dec, div, fmt, isDecimal, mul, r, type Rational } from '../rational.ts'
 import type { Rng } from '../rng.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
 import { referencesMouvement } from './donnees-mouvement.ts';
+import { PROGRAMME_C3 } from './donnees-matiere.ts';
 
 // ——— Vitesse moyenne et relation entre vitesse, distance et durée (5e) ———
 
@@ -26,7 +27,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       answer,
       traps: t,
       hint: 'Pense à « kilomètres par heure ».',
-      steps: ['La vitesse moyenne dit la distance parcourue par unité de temps.', `Donc **${bon}**.`],
+      steps: [
+        'Pense à « kilomètres par heure » : une distance pour une durée.',
+        'Prends 20 km en 2 h : cherche les kilomètres faits en 1 h, soit 10.',
+        `Retiens : **${bon}**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -41,7 +46,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Une vitesse s’exprime avec une unité de distance « par » une unité de temps.',
-    steps: [`${v} km sont parcourus en 1 h.`, `La vitesse moyenne est **${v} km/h**.`],
+    steps: [
+      `Repère la distance et la durée : ${v} km en 1 h.`,
+      'Écris une unité de vitesse : une distance par une durée, ici km/h.',
+      `Conclus : la vitesse moyenne est **${v} km/h**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -60,7 +69,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Combien de mètres pour une seule seconde ?',
-    steps: ['Vitesse moyenne = distance ÷ durée.', `${d} ÷ ${t} = ${v}, soit **${v} m/s**.`],
+    steps: [
+      `Repère la distance, ${d} m, et la durée, ${t} s.`,
+      'Divise la distance par la durée pour trouver les mètres faits en 1 s.',
+      `Calcule : ${d} ÷ ${t} = ${v}, soit **${v} m/s**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -90,7 +103,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [r(d - t), 'On divise la distance par la durée, on ne soustrait pas.'],
       ]),
       hint: 'Distance parcourue pour une seule unité de temps.',
-      steps: ['v = d ÷ t.', `v = ${d} ÷ ${t} = **${v} ${uV}**.`],
+      steps: [
+        `Repère la distance, ${d} ${uD}, et la durée, ${t} ${uT}.`,
+        'Divise la distance par la durée : v = d ÷ t.',
+        `Calcule : v = ${d} ÷ ${t} = **${v} ${uV}**.`,
+      ],
       targetSeconds: 40,
     };
   }
@@ -102,7 +119,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [div(r(v), r(t)), 'La distance augmente avec la durée : on multiplie, on ne divise pas.'],
       ]),
       hint: 'Que parcourt le véhicule en 1 s ? Et en plusieurs secondes ?',
-      steps: ['Mouvement uniforme : d = v × t.', `d = ${v} × ${t} = **${d} m**.`],
+      steps: [
+        `Repère la vitesse : le véhicule fait ${v} m à chaque seconde.`,
+        `Multiplie par la durée, car la vitesse reste la même : d = v × t.`,
+        `Calcule : d = ${v} × ${t} = **${d} m**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -113,7 +134,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       [r(d - v), 'On ne soustrait pas la vitesse à la distance : on divise.'],
     ]),
     hint: 'Combien de fois la distance d’une seconde tient-elle dans la distance totale ?',
-    steps: ['Mouvement uniforme : t = d ÷ v.', `t = ${d} ÷ ${v} = **${t} s**.`],
+    steps: [
+      `Repère la vitesse : la voiture fait ${v} m à chaque seconde.`,
+      'Cherche combien de secondes il faut : divise la distance par la vitesse.',
+      `Calcule : t = ${d} ÷ ${v} = **${t} s**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -139,14 +164,14 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: `Un cycliste parcourt ${fmt(d)} km en ${duree.min} min. Calcule sa vitesse moyenne, en km/h.`,
       ...nombre(r(v), 'km/h', [
         [div(d, r(duree.min)), 'Ce résultat est en km par minute : convertis d’abord la durée en heures.'],
-        [mul(d, h), 'On divise la distance par la durée, même si la durée est inférieure à 1 h.'],
+        [mul(d, h), 'On divise la distance par la durée, on ne les multiplie pas.'],
         [div(d, dec(duree.min, 2)), PAS_DECIMAL(duree.min)],
       ]),
       hint: 'Des km/h demandent une durée en heures : 60 min = 1 h.',
       steps: [
-        `${duree.min} min = ${duree.min} ÷ 60 h = ${fmt(h)} h.`,
-        'v = d ÷ t.',
-        `v = ${fmt(d)} ÷ ${fmt(h)} = **${v} km/h**.`,
+        `Convertis la durée en heures : ${duree.min} ÷ 60 = ${fmt(h)} h.`,
+        'Divise la distance par la durée : v = d ÷ t.',
+        `Calcule : v = ${fmt(d)} ÷ ${fmt(h)} = **${v} km/h**.`,
       ],
       targetSeconds: 80,
     };
@@ -160,9 +185,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Exprime la durée en heures, puis utilise la relation entre vitesse, distance et durée.',
     steps: [
-      `${duree.min} min = ${fmt(h)} h.`,
-      'Mouvement uniforme : d = v × t.',
-      `d = ${v} × ${fmt(h)} = **${fmt(d)} km**.`,
+      `Convertis la durée en heures : ${duree.min} ÷ 60 = ${fmt(h)} h.`,
+      'Multiplie la vitesse par la durée, car le mouvement est uniforme : d = v × t.',
+      `Calcule : d = ${v} × ${fmt(h)} = **${fmt(d)} km**.`,
     ],
     targetSeconds: 80,
   };
@@ -216,9 +241,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Calcule d’abord la distance totale, puis la durée totale entre le départ et l’arrivée.',
     steps: [
-      `Distance totale : ${d1} + ${d2} = ${total} km.`,
-      `Durée totale : ${ecrire(trajet.t1)} + 30 min + ${ecrire(trajet.t2)} = ${trajet.total} h.`,
-      `Vitesse moyenne : ${total} ÷ ${trajet.total} = **${v} km/h**.`,
+      `Additionne les distances : ${d1} + ${d2} = ${total} km.`,
+      `Additionne les durées, pause comprise : ${ecrire(trajet.t1)} + 30 min + ${ecrire(trajet.t2)} = ${trajet.total} h.`,
+      `Divise : ${total} ÷ ${trajet.total} = **${v} km/h**.`,
     ],
     targetSeconds: 150,
   };
@@ -230,11 +255,21 @@ export const vitesseMoyenne: Skill = {
   id: 'p5-vitesse-moyenne',
   title: 'La vitesse moyenne',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'En sport, travailler sur les temps, les distances et les vitesses rend les maths concrètes.',
+      source: PROGRAMME_C3,
+      citation:
+        'L’éducation physique et sportive permet de donner un sens concret aux données mathématiques en travaillant sur temps, distance et vitesse.',
+    },
+  ],
   lesson: {
     memo: [
-      'La **vitesse moyenne** est la distance parcourue divisée par la durée : v = d ÷ t. Par exemple, 100 m en 20 s donnent 5 m/s.',
-      'Dans un mouvement uniforme, tu en déduis aussi d = v × t et t = d ÷ v. Accorde les unités : des km/h vont avec des km et des heures (45 min = 45 ÷ 60 = 0,75 h).',
+      '**Vitesse moyenne** = distance parcourue ÷ durée : 100 m en 20 s donnent 5 m/s.',
+      'Dans un mouvement uniforme, tu en déduis aussi d = v × t et t = d ÷ v.',
+      'Accorde les unités : des km/h vont avec des km et des heures (45 min = 0,75 h).',
     ],
     ...referencesMouvement('relation', 'vitesse-definition', 'vitesse-moyenne', 'caracteriser'),
   },

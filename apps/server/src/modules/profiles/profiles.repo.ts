@@ -29,6 +29,8 @@ export const toProfile = (row: ProfileRow): Profile => ({
   soundOn: row.soundOn,
   musicOn: row.musicOn,
   duelSubjects: row.duelSubjects ?? null,
+  duelGames: row.duelGames,
+  duelWins: row.duelWins,
   createdAt: row.createdAt.toISOString(),
 });
 
@@ -138,6 +140,17 @@ export function profilesRepo(db: Executor) {
         .where(eq(profiles.id, id))
         .returning();
       return row;
+    },
+
+    /** Compte un duel joué, et une victoire pour le gagnant (compteurs de la fiche du profil). */
+    async recordDuel(id: string, won: boolean): Promise<void> {
+      await db
+        .update(profiles)
+        .set({
+          duelGames: sql`${profiles.duelGames} + 1`,
+          duelWins: sql`${profiles.duelWins} + ${won ? 1 : 0}`,
+        })
+        .where(eq(profiles.id, id));
     },
 
     /** Débite des diamants si le solde suffit (sinon `undefined`). */

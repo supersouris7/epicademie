@@ -179,6 +179,11 @@ export const DefiResultSchema = z.object({
   /** Record avant cette partie (0 : aucun). */
   previousBest: z.number().int().nonnegative(),
   record: z.boolean(),
+  /**
+   * Le coffre complet du jour avait déjà été ouvert sur cette notion : la partie n'a donné que
+   * des pièces (décision du 09/12/2026, docs/adr/0019).
+   */
+  dailyChestDone: z.boolean().optional(),
 });
 export type DefiResult = z.infer<typeof DefiResultSchema>;
 
