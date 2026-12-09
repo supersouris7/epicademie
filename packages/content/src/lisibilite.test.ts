@@ -695,6 +695,11 @@ const REPRISES = [
   'g4-mers-oceans',
   'g4-etats-unis-mondialisation',
   'g4-afrique-ouest-mondialisation',
+  // lot rp-hi-4e-04
+  'h4-reperes-chronologiques',
+  'h4-frise',
+  'h4-acteurs',
+  'h4-vocabulaire-historique',
   'g4-reperes-metropoles',
   'g4-reperes-flux-migratoires',
   'g4-reperes-routes-maritimes',
