@@ -5,6 +5,7 @@ import {
   FONCTIONS_INFORMATION as F,
   ROLE_INFORMATION,
   de,
+  reponsePaires,
   SYSTEMES_INFORMATION,
   type FonctionInformation,
   type SystemeInformation,
@@ -13,14 +14,28 @@ import {
 // ——— Chaîne d'information : acquérir, traiter, communiquer ———
 
 const POURQUOI: Readonly<Record<FonctionInformation, string>> = {
-  acquérir: 'Acquérir, c’est prélever une information : un capteur mesure, un bouton reçoit la consigne de l’usager.',
+  acquérir: 'Acquérir, c’est prélever une information, avec un capteur ou un bouton.',
   traiter: 'Traiter, c’est exécuter le programme dans la partie commande, par exemple un microcontrôleur.',
-  communiquer: 'Communiquer, c’est faire sortir le résultat : message pour l’usager ou ordre pour la chaîne d’énergie.',
+  communiquer: 'Communiquer, c’est envoyer un message à l’usager ou un ordre à la chaîne d’énergie.',
 };
+
+/** Trois bulles : repérer l'information, se rappeler la fonction, conclure. */
+const etapes = (f: FonctionInformation, depart: string, geste: 'Choisis' | 'Écris' = 'Écris') => [
+  depart,
+  `Rappelle-toi la règle. ${POURQUOI[f]}`,
+  `${geste} le verbe qui convient : **${f}**.`,
+];
 
 const verbe = (bonne: FonctionInformation) =>
   saisie(
-    [bonne, ...(bonne === 'acquérir' ? ['acquerir'] : []), `${bonne} l’information`, `${bonne} les informations`],
+    [
+      bonne,
+      ...(bonne === 'acquérir' ? ['acquerir'] : []),
+      `${bonne} l’information`,
+      `${bonne} les informations`,
+      `${bonne} les données`,
+      ...(bonne === 'communiquer' ? ['communiquer le résultat'] : []),
+    ],
     [
       ...F.filter((f) => f !== bonne).map((f) => [f, POURQUOI[f]] as const),
       ['distribuer', 'Distribuer est une fonction de la chaîne d’énergie : laisser passer ou non l’énergie.'],
@@ -36,7 +51,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       { label: 'alimenter', why: 'Alimenter appartient à la chaîne d’énergie : fournir l’énergie.' },
     ]),
     hint: 'Imagine le trajet de l’information : elle entre, elle est utilisée, puis un résultat sort.',
-    steps: [POURQUOI[f], `La réponse est **${f}**.`],
+    steps: etapes(f, `Lis le rôle demandé : « ${ROLE_INFORMATION[f]} ».`, 'Choisis'),
     targetSeconds: 25,
   };
 };
@@ -50,8 +65,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'L’information entre, elle est utilisée, puis un résultat sort.',
       steps: [
-        'Chaque verbe correspond à un moment du trajet de l’information.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Imagine le trajet de l’information : entrée, programme, puis sortie.',
+        'Associe chaque verbe à un de ces trois moments.',
+        ...reponsePaires(paires),
       ],
       targetSeconds: 45,
     };
@@ -72,7 +88,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       },
     ]),
     hint: 'L’information est-elle recueillie, utilisée par le programme ou envoyée vers l’extérieur ?',
-    steps: [POURQUOI[f], `La réponse est **${f}**.`],
+    steps: etapes(f, 'Repère si l’information entre, sert au programme ou ressort.', 'Choisis'),
     targetSeconds: 35,
   };
 };
@@ -91,8 +107,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, suite),
       hint: 'Suis les trois verbes de la chaîne d’information ; l’action vient après.',
       steps: [
-        'Acquérir, puis traiter, puis communiquer ; la chaîne d’énergie agit ensuite.',
-        `L’ordre est : **${suite.join(' → ')}**.`,
+        'Commence par le capteur : il acquiert l’information.',
+        'Place ensuite le programme, puis l’ordre envoyé.',
+        `Termine par l’action et range ainsi : **${suite.join(' → ')}**.`,
       ],
       targetSeconds: 55,
     };
@@ -102,7 +119,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: `Écris le verbe qui nomme cette fonction de la chaîne d’information : ${ROLE_INFORMATION[f]}.`,
     ...verbe(f),
     hint: 'Trois verbes : un pour l’entrée, un pour le programme, un pour la sortie.',
-    steps: [POURQUOI[f], `La réponse est **${f}**.`],
+    steps: etapes(f, `Lis le rôle demandé : « ${ROLE_INFORMATION[f]} ».`),
     targetSeconds: 35,
   };
 };
@@ -126,7 +143,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     prompt: `${c.texte} Quelle fonction de la chaîne d’information est décrite ? Écris le verbe.`,
     ...verbe(c.fonction),
     hint: 'Demande-toi si l’information entre, si elle est utilisée par le programme, ou si un résultat sort.',
-    steps: [POURQUOI[c.fonction], `La réponse est **${c.fonction}**.`],
+    steps: etapes(c.fonction, 'Repère dans la phrase ce que devient l’information.'),
     targetSeconds: 40,
   };
 };
@@ -174,8 +191,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Repère sur la fiche ce qui mesure, ce qui exécute le programme et ce qui informe.',
       steps: [
-        'La fiche suit le trajet de l’information.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis la fiche et repère ce qui mesure.',
+        'Repère ensuite ce qui exécute le programme, puis ce qui informe.',
+        ...reponsePaires(paires),
       ],
       targetSeconds: 55,
     };
@@ -187,8 +205,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ...verbe(p.fonction),
     hint: 'Suis l’information sur la fiche : à quel endroit s’arrête-t-elle ?',
     steps: [
-      `La fonction touchée est celle qui consiste à ${ROLE_INFORMATION[p.fonction]}.`,
-      `La réponse est **${p.fonction}**.`,
+      'Suis l’information sur la fiche et repère où elle s’arrête.',
+      `Trouve le rôle qui manque : ${ROLE_INFORMATION[p.fonction]}.`,
+      `Écris le verbe de cette fonction : **${p.fonction}**.`,
     ],
     targetSeconds: 60,
   };
@@ -199,10 +218,21 @@ export const chaineInformation = notion(
     id: 't4-chaine-information',
     title: 'La chaîne d’information',
     memo: [
-      'La **chaîne d’information** a trois fonctions : acquérir (prélever les données), traiter (exécuter le programme), communiquer (informer l’usager ou donner un ordre à la chaîne d’énergie).',
-      'Exemple d’une porte automatique : un **capteur** repère une personne, le **microcontrôleur** décide, l’ordre d’ouvrir part vers la chaîne d’énergie.',
+      'La **chaîne d’information** a trois fonctions : acquérir les données, traiter avec le programme, communiquer le résultat.',
+      'Exemple d’un éclairage de couloir : un **capteur** repère un passage, puis le **microcontrôleur** décide.',
+      'Ensuite, l’ordre d’allumer part vers la chaîne d’énergie.',
     ],
     classe: '4e',
+    version: 2,
+    sens: [
+      {
+        type: 'usage',
+        text: 'La chaîne d’information d’un système capte des données venant de toi ou de ce qui l’entoure.',
+        source: 'eduscol-sti-chaine-information',
+        citation:
+          'La chaîne d’information est la partie du système technique qui capte des données issues de l’utilisateur ou de l’environnement extérieur.',
+      },
+    ],
     attendu: 'Identifier les constituants de la chaîne d’information d’un objet réel et les associer à leur fonction',
     sources: ['eduscol-sti-chaine-information', 'eduscol-sti-capteurs-ihm'],
   },

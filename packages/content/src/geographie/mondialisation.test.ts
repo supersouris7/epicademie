@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { validateVariants } from '../validate.ts';
 import { NOTIONS, SKILLS } from './mondialisation.ts';
 import { GEOGRAPHIE_CHAPTERS } from './index.ts';
@@ -73,5 +75,29 @@ describe('géographie 4e — Des espaces transformés par la mondialisation', ()
       for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
       for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it('ne déclenche aucun indice du détecteur et donne un sens sourcé à chaque notion', () => {
+    for (const skill of SKILLS) {
+      const report = analyzeSkill(skill, { id: 'g4-espaces-mondialisation', subject: 'geographie', grade: '4e' });
+      expect(report.counts, skill.id).toEqual({});
+      expect(skill.version, skill.id).toBe(2);
+      expect(skill.sens?.length, skill.id).toBe(1);
+      expect(sensIssues(skill), skill.id).toEqual([]);
+    }
+  });
+
+  it('ne souffle pas la réponse dans l’énoncé des questions sans proposition', () => {
+    for (const n of NOTIONS) {
+      for (const l of n.libres) {
+        for (const a of l.accepted) expect(l.q.toLowerCase(), l.q).not.toContain(a.toLowerCase());
+      }
+    }
+  });
+
+  it('vérifie le calcul sur la part de l’océan et des terres', () => {
+    const ocean = 70.8;
+    expect(100 - ocean).toBeCloseTo(29.2);
+    expect(ocean / (100 - ocean)).toBeGreaterThan(2);
   });
 });

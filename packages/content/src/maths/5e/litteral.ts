@@ -217,6 +217,7 @@ const formules: Skill = {
 
 const substitution: Skill = {
   id: 'm5-substitution',
+  mental: true,
   title: 'Calculer une expression littérale',
   advice: 'brouillon',
   lesson: {

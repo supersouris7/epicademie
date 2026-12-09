@@ -4,28 +4,26 @@ import type { Rng } from '../rng.ts';
 import { association, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
 import { referencesEnergie } from './donnees-energie.ts';
+import { PROGRAMME } from './donnees-matiere.ts';
 
 // ——— Circuits en série et en dérivation (5e) ———
 
 const L = ['A', 'B', 'C'] as const;
 
+const enPaires = (paires: readonly (readonly [string, string])[]) =>
+  paires.map((p) => `${p[0]} → ${p[1].toLowerCase()}`).join(' ; ');
+
 const niveau1 = (rng: Rng): QuestionDraft => {
+  const serie = { bon: 'En série', pourquoi: 'Les éléments sont à la suite, sur la même boucle.' };
+  const derivation = { bon: 'En dérivation', pourquoi: 'Chaque élément a sa branche entre deux mêmes points.' };
+  const ouvert = { bon: 'En circuit ouvert', pourquoi: 'Une coupure empêche le courant de passer.' };
   const cas = rng.pick([
-    {
-      texte: 'Deux lampes sont placées l’une à la suite de l’autre sur une seule boucle avec la pile',
-      bon: 'En série',
-      pourquoi: 'Les lampes sont à la suite et parcourues par le même courant.',
-    },
-    {
-      texte: 'Chaque lampe est sur sa propre branche, les deux branches reliant les deux mêmes points du circuit',
-      bon: 'En dérivation',
-      pourquoi: 'Chaque lampe est sur une branche annexe entre deux points du circuit.',
-    },
-    {
-      texte: 'Une boucle est coupée : un fil est débranché et le courant ne peut pas circuler',
-      bon: 'En circuit ouvert',
-      pourquoi: 'Une interruption empêche le passage du courant.',
-    },
+    { ...serie, texte: 'Deux lampes sont l’une à la suite de l’autre, sur une seule boucle avec la pile' },
+    { ...serie, texte: 'Une pile, un moteur et une lampe se suivent sur une seule boucle' },
+    { ...derivation, texte: 'Deux lampes ont chacune leur branche, entre les deux mêmes points du circuit' },
+    { ...derivation, texte: 'Un moteur et une lampe sont sur deux branches séparées, entre les mêmes points' },
+    { ...ouvert, texte: 'Un fil est débranché près de la pile : plus aucun courant ne passe' },
+    { ...ouvert, texte: 'L’interrupteur à côté de la pile est ouvert : plus aucun courant ne passe' },
   ]);
   const { answer, traps: t } = choice(
     rng,
@@ -47,7 +45,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Compte les chemins possibles pour le courant : un seul, plusieurs, ou aucun.',
-    steps: [cas.pourquoi, `Réponse : **${cas.bon.toLowerCase()}**.`],
+    steps: [
+      'Compte les chemins possibles pour le courant.',
+      `Observe le montage. ${cas.pourquoi}`,
+      `Choisis : **${cas.bon.toLowerCase()}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -74,8 +76,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Repère les mots-clés : même courant, branches, interruption, couper.',
       steps: [
-        'Chaque mot décrit soit le passage du courant, soit la place des éléments, soit l’appareil qui commande.',
-        `Réponse : **${trois.map((d) => `${d.mot.toLowerCase()} → ${d.def.toLowerCase()}`).join(' ; ')}**.`,
+        'Cherche les mots clés : courant, boucle, branches, couper.',
+        'Relie chaque mot au mot clé qui lui va.',
+        `Associe : **${trois.map((d) => `${d.mot.toLowerCase()} → ${d.def.toLowerCase()}`).join(' ; ')}**.`,
       ],
       targetSeconds: 50,
     };
@@ -94,7 +97,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Pense à ce qui change entre les quatre mots : le courant, la disposition ou la commande.',
-    steps: [`« ${d.def} » définit ce mot.`, `Réponse : **${d.mot.toLowerCase()}**.`],
+    steps: [
+      `Relis la description : « ${d.def} ».`,
+      'Demande-toi si elle parle du courant, de la place des éléments ou d’une commande.',
+      `Choisis : **${d.mot.toLowerCase()}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -107,24 +114,27 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     : `Les lampes ${x} et ${y} sont montées en dérivation, chacune sur sa branche, avec une pile`;
   if (rng.int(0, 1) === 0) {
     const mot = serie ? 'éteinte' : 'allumée';
-    const { answer, traps: t } = saisie(serie ? ['éteinte', 'eteinte'] : ['allumée', 'allumee'], [
+    const accords = serie ? ['éteinte', 'eteinte', 'éteint', 'eteint'] : ['allumée', 'allumee', 'allumé', 'allume'];
+    const { answer, traps: t } = saisie(
+      [...accords, ...accords.map((a) => `elle est ${a}`)],
       [
-        serie ? 'allumée' : 'éteinte',
-        serie
-          ? 'En série, une seule boucle : retirer une lampe l’ouvre, plus rien ne passe.'
-          : 'L’autre branche reste fermée : le courant continue d’y passer.',
+        [
+          serie ? 'allumée' : 'éteinte',
+          serie
+            ? 'En série, une seule boucle : retirer une lampe l’ouvre, plus rien ne passe.'
+            : 'L’autre branche reste fermée : le courant continue d’y passer.',
+        ],
       ],
-    ]);
+    );
     return {
       prompt: `${montage}. On dévisse la lampe ${x}. La lampe ${y} est-elle allumée ou éteinte ? Écris le mot.`,
       answer,
       traps: t,
       hint: 'Cherche s’il reste un chemin fermé qui passe par la lampe restante.',
       steps: [
-        serie
-          ? 'En série, la lampe retirée ouvre la seule boucle.'
-          : 'En dérivation, la branche de l’autre lampe reste un chemin fermé.',
-        `La lampe ${y} est **${mot}**.`,
+        `Suis le courant après avoir retiré la lampe ${x}.`,
+        serie ? 'Vois que la seule boucle est coupée.' : `Vois que la branche de la lampe ${y} reste fermée.`,
+        `Écris : **${mot}**.`,
       ],
       targetSeconds: 40,
     };
@@ -132,7 +142,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const bon = serie ? 'série' : 'dérivation';
   const { answer, traps: t } = saisie(
     serie
-      ? ['série', 'en série', 'serie', 'en serie']
+      ? ['série', 'en série', 'serie', 'en serie', 'montage en série', 'montage en serie']
       : [
           'dérivation',
           'en dérivation',
@@ -142,6 +152,10 @@ const niveau3 = (rng: Rng): QuestionDraft => {
           'en parallèle',
           'parallele',
           'en parallele',
+          'montage en dérivation',
+          'montage en derivation',
+          'montage en parallèle',
+          'montage en parallele',
         ],
     [
       [
@@ -156,10 +170,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Combien de chemins reste-t-il au courant pour la lampe restante ?',
     steps: [
+      `Observe la lampe ${y} quand on dévisse ${x}.`,
       serie
-        ? 'Si l’autre s’éteint, il n’y avait qu’une seule boucle.'
-        : 'Si l’autre reste allumée, elle a sa propre branche.',
-      `Montage en **${bon}**.`,
+        ? 'Retiens : si elle s’éteint, il n’y avait qu’une seule boucle.'
+        : 'Retiens : si elle reste allumée, elle a sa propre branche.',
+      `Écris : **${bon}**.`,
     ],
     targetSeconds: 45,
   };
@@ -217,26 +232,30 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       traps: t,
       hint: 'Regarde si l’interrupteur est avant la séparation ou dans une seule branche.',
       steps: [
-        k === 'K0' ? 'K0 ouvre la boucle principale.' : `${k} ouvre uniquement sa branche ; l’autre reste fermée.`,
-        `Réponse : **${eteintes.toLowerCase()}**.`,
+        `Cherche où se trouve ${k} sur le montage.`,
+        k === 'K0'
+          ? 'Vois que K0 coupe la boucle principale, donc les deux branches.'
+          : `Vois que ${k} coupe seulement sa branche.`,
+        `Choisis : **${eteintes.toLowerCase()}**.`,
       ],
       targetSeconds: 60,
     };
   }
   const cinq = [
-    ['Deux lampes : on en dévisse une et l’autre s’éteint', 'Les deux lampes sont en série'],
-    ['Deux lampes : on en dévisse une et l’autre reste allumée', 'Les deux lampes sont en dérivation'],
-    ['Un interrupteur est placé sur la boucle principale, avant les branches', 'Il commande toutes les lampes'],
-    ['Un interrupteur est placé dans une seule des branches', 'Il commande seulement les lampes de sa branche'],
-    ['Un fil seul relie les deux bornes de la pile', 'Court-circuit : danger d’échauffement'],
+    ['On dévisse une lampe, l’autre s’éteint', 'Lampes en série'],
+    ['On dévisse une lampe, l’autre reste allumée', 'Lampes en dérivation'],
+    ['On ouvre l’interrupteur avant les branches', 'Toutes les lampes s’éteignent'],
+    ['On ouvre l’interrupteur d’une branche', 'Seule cette branche s’éteint'],
+    ['Un fil seul relie les bornes de la pile', 'Court-circuit dangereux'],
   ] as const;
   return {
     prompt: 'Associe chacune des cinq observations à ce qu’il faut en conclure.',
     answer: association(rng, cinq),
     hint: 'Commence par la situation dangereuse, puis cherche s’il reste un chemin fermé.',
     steps: [
-      'Chaque situation se juge au chemin qui reste au courant.',
-      `Réponse : **${cinq.map((p) => `${p[0]} → ${p[1].toLowerCase()}`).join(' ; ')}**.`,
+      'Cherche pour chaque observation le chemin qui reste au courant.',
+      `Associe d’abord : **${enPaires(cinq.slice(0, 2))}**.`,
+      `Termine avec : **${enPaires(cinq.slice(2))}**.`,
     ],
     targetSeconds: 80,
   };
@@ -255,7 +274,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
   const restent = allumees(rs, [coupure]);
   const action = coupure.startsWith('K') ? `on ouvre l’interrupteur ${coupure}` : `on dévisse la lampe ${coupure}`;
   const figure = { kind: 'document' as const, title: 'Montage (situation inventée)', lines: lignesReseau(rs) };
-  const explication = `Les lampes qui restent sur un chemin fermé : ${restent.length ? [...restent].sort().join(', ') : 'aucune'}.`;
+  const explication = `Retiens les lampes encore sur un chemin fermé : ${restent.length ? [...restent].sort().join(', ') : 'aucune'}.`;
   if (rng.int(0, 1) === 0) {
     const nombre = restent.length;
     return {
@@ -269,7 +288,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [0, 'Au moins une branche reste fermée.'],
       ]),
       hint: 'Pour chaque lampe, cherche un chemin fermé depuis la pile jusqu’à elle.',
-      steps: [explication, `Réponse : **${nombre}**.`],
+      steps: [
+        `Repère la coupure : ${coupure}.`,
+        'Suis chaque branche depuis la pile jusqu’à son retour.',
+        explication,
+        `Écris : **${nombre}**.`,
+      ],
       targetSeconds: 100,
     };
   }
@@ -295,7 +319,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Pour chaque lampe, cherche un chemin fermé depuis la pile jusqu’à elle.',
-    steps: [explication, `Réponse : **${libelle(restent)}**.`],
+    steps: [
+      `Repère la coupure : ${coupure}.`,
+      'Suis chaque branche depuis la pile jusqu’à son retour.',
+      explication,
+      `Choisis : **${libelle(restent)}**.`,
+    ],
     targetSeconds: 100,
   };
 };
@@ -304,13 +333,13 @@ export const circuitsSerieDerivation: Skill = {
   id: 'p5-circuits-serie-derivation',
   title: 'Circuits en série et en dérivation',
   levels: 5,
-  version: 1,
+  version: 2,
   advice: 'brouillon',
   lesson: {
     memo: [
-      'Le courant ne circule que dans un **circuit fermé**. Un interrupteur ouvert, ou une lampe dévissée, fait un **circuit ouvert**.',
-      '**En série** : les éléments sont à la suite, sur une seule boucle. **En dérivation** : chacun a sa branche entre deux mêmes points ; dévisser une lampe laisse les autres branches allumées.',
-      'Un **court-circuit** (les bornes de la pile reliées par un fil seul) fait chauffer dangereusement les fils : ne le fais jamais.',
+      'Le courant circule dans un **circuit fermé**, pas dans un **circuit ouvert**, par exemple avec un fil débranché.',
+      '**En série**, tout est sur une seule boucle ; **en dérivation**, chaque lampe a sa branche.',
+      'Ne relie jamais les bornes d’une pile par un fil seul : ce **court-circuit** chauffe dangereusement.',
     ],
     ...referencesEnergie(
       'dipoles',
@@ -327,5 +356,13 @@ export const circuitsSerieDerivation: Skill = {
       'generateur',
     ),
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Les lois de l’électricité expliquent des règles de sécurité à respecter.',
+      source: PROGRAMME,
+      citation: 'Mettre en relation les lois de l’électricité et les règles de sécurité dans ce domaine.',
+    },
+  ],
   generate: (rng, level) => ([niveau1, niveau2, niveau3, niveau4, niveau5][level - 1] ?? niveau1)(rng),
 };

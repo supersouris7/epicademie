@@ -175,8 +175,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Le gaz prend exactement la place de l’eau qu’il chasse.',
       steps: [
-        'On mesure un volume de gaz par déplacement de liquide.',
-        `Le gaz occupe la place de l’eau chassée : **${gaz} mL**.`,
+        `On mesure un volume de gaz par déplacement de liquide : l’eau passe de ${avant} mL à ${avant - gaz} mL.`,
+        `Le gaz occupe la place de l’eau chassée : ${avant} − ${avant - gaz} = **${gaz} mL**.`,
       ],
       targetSeconds: 45,
     };

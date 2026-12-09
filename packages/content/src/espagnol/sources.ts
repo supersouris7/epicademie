@@ -39,6 +39,15 @@ const dle = (id: string, word: string): Source => ({
 
 /** Sources d’espagnol (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
+  // Lot es-4e-06 (écouter et comprendre) : copies d’archive web.archive.org.
+  {
+    id: 'cervantes-pcic-referentes-culturales',
+    title: 'Plan curricular del Instituto Cervantes, « 10. Referentes culturales. Inventario »',
+    publisher: 'Instituto Cervantes',
+    url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/10_referentes_culturales_inventario.htm',
+    textDate: '2026',
+    consultedOn: '2026-12-07',
+  },
   {
     id: 'espagnol-college-2025',
     title: 'Programme d’espagnol pour les classes de collège (annexe 9 de l’arrêté du 5 mai 2025)',
@@ -231,4 +240,42 @@ export const SOURCES: readonly Source[] = [
       ['tener', 'tener', '2024'],
     ] as const
   ).map(([id, word, textDate]) => ({ ...dpd(id, word), textDate, consultedOn: CONSULTED_ES_4E_05 })),
+  // Lot es-3e-01 (futur et passé composé) : inventaires de grammaire du Plan curricular, copies d’archive.
+  {
+    id: 'cervantes-pcic-futuro',
+    title: 'Plan curricular del Instituto Cervantes, « Gramática. Inventario B1-B2 », 9.1.4. Futuro imperfecto',
+    publisher: 'Instituto Cervantes',
+    url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm',
+    textDate: '2025',
+    consultedOn: '2026-12-07',
+  },
+  {
+    id: 'cervantes-pcic-perfecto',
+    title: 'Plan curricular del Instituto Cervantes, « Gramática. Inventario A1-A2 », 9.1.6. Pretérito perfecto',
+    publisher: 'Instituto Cervantes',
+    url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm',
+    textDate: '2025',
+    consultedOn: '2026-12-07',
+  },
+  // Lot es-3e-05 (subjonctif imparfait) : tableaux « Subjuntivo » du Diccionario de la lengua española et article « si »
+  // du Diccionario panhispánico de dudas, copies d’archive (année de la copie en `textDate`).
+  ...(
+    [
+      ['hablar', '2023'],
+      ['cantar', '2023'],
+      ['estudiar', '2024'],
+      ['comer', '2024'],
+      ['beber', '2023'],
+      ['aprender', '2023'],
+      ['vivir', '2024'],
+      ['escribir', '2023'],
+      ['abrir', '2024'],
+      ['tener', '2024'],
+      ['estar', '2024'],
+      ['hacer', '2023'],
+      ['ser', '2023'],
+      ['ir', '2023'],
+    ] as const
+  ).map(([v, textDate]) => ({ ...dle(`subj-${v}`, v), textDate, consultedOn: '2026-12-07' })),
+  { ...dpd('si', 'si'), textDate: '2023', consultedOn: '2026-12-07' },
 ];

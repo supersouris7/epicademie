@@ -5,6 +5,7 @@
  * situations et les valeurs des exercices (distances, durées, forces, échelles) sont inventées : ce ne sont pas
  * des faits. La relation P = m × g et la gravitation sont réservées au lot de 3e.
  */
+import type { Sens } from '../types.ts';
 import { PROGRAMME, referencesDe, type Fait } from './donnees-matiere.ts';
 
 const fait = (id: string, source: string, citation: string): Fait => ({ id, source, citation });
@@ -32,6 +33,10 @@ export const FAITS_INTERACTIONS: readonly Fait[] = [
   fait('metre-par-seconde', 'academie-metre', 'Mètre par seconde, unité de vitesse (symb. m/s).'),
   fait('kilometre-par-heure', 'academie-kilometre', 'unité de mesure de la vitesse d’un mobile (symb. km/h)'),
   fait('heure', 'bipm-si-resume', '1 h = 3600 s'),
+  prog(
+    'planetes',
+    'trajectoires des planètes, qu’on peut considérer dans un premier modèle simplifié comme circulaires et parcourues à vitesse constante.',
+  ),
   // Interactions.
   prog('contact-distance', 'Action de contact et action à distance.'),
   prog('identifier', 'Identifier les actions mises en jeu (de contact ou à distance) et les modéliser par des forces.'),
@@ -83,3 +88,10 @@ export const FAITS_INTERACTIONS: readonly Fait[] = [
 ];
 
 export const referencesInteractions = referencesDe(FAITS_INTERACTIONS);
+
+/** « Sens » d’une notion, appuyé sur un des faits ci-dessus (source et citation reprises telles quelles). */
+export const sensInteractions = (type: Sens['type'], text: string, faitId: string): Sens => {
+  const f = FAITS_INTERACTIONS.find((x) => x.id === faitId);
+  if (!f) throw new Error(`Fait inconnu : ${faitId}`);
+  return { type, text, source: f.source, citation: f.citation };
+};

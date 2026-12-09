@@ -28,11 +28,13 @@ async function earnMedals(page: Page, name: string): Promise<void> {
     });
     expect(created.status()).toBe(201);
     const { id } = (await created.json()) as { id: string };
+    // Notion à 5 niveaux : le Bronze demande une série montée au niveau 2 (1, 1, puis 2).
     for (let seed = 1; seed <= 5; seed++) {
-      const response = { kind: 'number', text: typedAnswer(skillId, 1, seed) };
+      const level = seed <= 2 ? 1 : 2;
+      const response = { kind: 'number', text: typedAnswer(skillId, level, seed) };
       const answered = await page.request.post(`/api/v1/sessions/${id}/answers`, {
         headers,
-        data: { skillId, level: 1, seed, variant: false, response, durationMs: 2000, attempt: 1 },
+        data: { skillId, level, seed, variant: false, response, durationMs: 2000, attempt: 1 },
       });
       expect(answered.status()).toBe(200);
     }
