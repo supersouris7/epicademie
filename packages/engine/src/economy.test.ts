@@ -9,10 +9,10 @@ import {
 } from '@epicademie/shared';
 import { CHEST_RARITIES } from '@epicademie/shared';
 import { ECONOMY, type ChestDraw } from './economy.ts';
-import { masteryChests } from './loot.ts';
+import { defiBonusXp, defiChestOfDay, masteryChests, type DefiChestDay } from './loot.ts';
 import { missingRewards } from './mastery.ts';
 import { SERIES_LENGTH, seriesScore } from './srs.ts';
-import { coinsForXp, PERFECT_BONUS } from './xp.ts';
+import { coinsForXp, defiXpForAnswer, PERFECT_BONUS, trainingXp } from './xp.ts';
 
 /**
  * Simulation de l'économie sur une année scolaire de joueurs fictifs (aucune donnée réelle).
@@ -308,5 +308,116 @@ describe('économie simulée sur une année scolaire', () => {
 
   it('pas de « payer pour gagner » : les héros ne s’achètent pas (ils se choisissent librement)', () => {
     expect((ITEMS as readonly string[]).some((i) => (AVAILABLE_HEROES as readonly string[]).includes(i))).toBe(false);
+  });
+});
+
+/**
+ * Rééquilibrage des défis (décision du 09/12/2026, ticket de pilotage 255) : XP plafonnée par
+ * partie et combo d'XP à ×1,5, un seul coffre complet par notion et par jour. Durées supposées :
+ * une question d'entraînement prend ~12 s (lecture, réponse, retour, variante après une erreur)
+ * plus 10 s de bilan ; une question de défi ~6 s (flash de 350 ms), plus 10 s d'écrans
+ * d'intro et de bilan.
+ */
+describe('rééquilibrage des défis (décision du 09/12/2026)', () => {
+  const TRAIN_Q_S = 12;
+  const TRAIN_SERIES_S = SERIES * TRAIN_Q_S + 10;
+  const DEFI_Q_S = 6;
+  const DEFI_SCREENS_S = 10;
+  /** Durée de référence d'une question de défi (~5 s) : gain de temps = 0,5 × référence, borné [1,5 ; 10] s. */
+  const REF_S = 5;
+  const GAIN_S = Math.min(10, Math.max(1.5, 0.5 * REF_S));
+  const WRONG_S = 5;
+  const CHRONO_S = 60;
+  const SURVIE_HEARTS = 3;
+
+  /** XP par minute d'une série d'entraînement (barème `trainingXp`, variante et sans-faute compris). */
+  function trainingXpMin(accuracy: number, random: () => number): number {
+    let xp = 0;
+    let first = 0;
+    for (let q = 0; q < SERIES; q++) {
+      if (random() < accuracy) {
+        first++;
+        xp += trainingXp({ correct: true, variant: false, attempt: 1 });
+      } else {
+        if (random() < Math.min(0.95, accuracy + 0.15)) xp += trainingXp({ correct: true, variant: false, attempt: 2 });
+        if (random() < accuracy) xp += trainingXp({ correct: true, variant: true, attempt: 1 });
+      }
+    }
+    if (first === SERIES) xp += PERFECT_BONUS;
+    return (xp / TRAIN_SERIES_S) * 60;
+  }
+
+  /** Partie de défi simulée : XP totale (plafonnée à `ECONOMY.defiXpCap`, bonus compris) et durée en s. */
+  function defiParty(kind: 'chrono' | 'survie', accuracy: number, random: () => number) {
+    let elapsed = DEFI_SCREENS_S;
+    let adjust = 0;
+    let hearts = SURVIE_HEARTS;
+    let streak = 0;
+    let xp = 0;
+    let correct = 0;
+    let answered = 0;
+    for (;;) {
+      if (answered >= 200) break;
+      if (kind === 'chrono' && CHRONO_S + adjust - (elapsed + DEFI_Q_S) <= 0) break;
+      if (kind === 'survie' && hearts <= 0) break;
+      elapsed += DEFI_Q_S;
+      answered++;
+      if (random() < accuracy) {
+        correct++;
+        streak++;
+        if (kind === 'chrono') adjust += GAIN_S;
+        xp += defiXpForAnswer({
+          correct: true,
+          variant: false,
+          durationMs: DEFI_Q_S * 1000,
+          targetSeconds: REF_S,
+          streak,
+        });
+      } else {
+        streak = 0;
+        if (kind === 'chrono') adjust -= WRONG_S;
+        else hearts--;
+      }
+    }
+    return { xp: Math.min(ECONOMY.defiXpCap, xp + defiBonusXp(correct)), seconds: elapsed };
+  }
+
+  it.each([0.5, 0.75, 0.9] as const)('rapport XP/min Défi ≤ 2 × Entraînement (précision %s)', (accuracy) => {
+    const run = (f: (random: () => number) => number) => median(Array.from({ length: 300 }, (_, i) => f(rng(i + 1))));
+    const train = run((random) => trainingXpMin(accuracy, random));
+    for (const kind of ['chrono', 'survie'] as const) {
+      const defi = run((random) => {
+        const p = defiParty(kind, accuracy, random);
+        return (p.xp / p.seconds) * 60;
+      });
+      expect(defi / train).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('XP d’une partie de défi plafonnée à ECONOMY.defiXpCap, même pour un joueur parfait', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const p = defiParty('chrono', 1, rng(seed));
+      expect(p.xp).toBeLessThanOrEqual(ECONOMY.defiXpCap);
+    }
+    // Le plafond bite : sans lui, un joueur parfait dépasserait les 100 XP.
+    expect(defiParty('chrono', 1, rng(1)).xp).toBe(ECONOMY.defiXpCap);
+  });
+
+  it('un seul coffre complet par notion et par jour : 5 parties la même notion le même jour = 1 coffre max', () => {
+    const random = rng(7);
+    let day: DefiChestDay = { openedToday: false, reviewDue: false };
+    let chests = 0;
+    for (let partie = 0; partie < 5; partie++) {
+      const reward = defiChestOfDay('chrono', 30, random, day);
+      if (reward.chest) {
+        chests++;
+        expect(reward.coins).toBe(0);
+        day = { ...day, openedToday: true };
+      } else {
+        // Coffre du jour déjà ouvert : les pièces seules du coffre.
+        expect(reward.coins).toBe(ECONOMY.chest.content.legendaire.coins);
+      }
+    }
+    expect(chests).toBe(1);
   });
 });
