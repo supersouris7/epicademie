@@ -2,7 +2,7 @@ import { choice, num, traps } from '../build.ts';
 import { dec, fmt, r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { references } from './donnees-atomes.ts';
+import { references, sensDe } from './donnees-atomes.ts';
 
 // ——— La conservation de la masse lors d’une transformation chimique (4e) ———
 
@@ -31,8 +31,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Rien n’entre ni ne sort du flacon.',
     steps: [
-      'Rien n’entre ni ne sort, et les atomes sont conservés : la masse ne change pas.',
-      `La balance indique toujours **${m} g**.`,
+      'Regarde le flacon : il est fermé, donc rien n’entre ni ne sort.',
+      'Retiens que les atomes sont conservés pendant la réaction.',
+      `Conclus : la balance indique toujours **${m} g**.`,
     ],
     targetSeconds: 30,
   };
@@ -40,6 +41,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   const x = rng.pick(REACTIONS);
+  const recipient = rng.pick(['un flacon fermé', 'un bocal fermé', 'un ballon bouché'] as const);
   const bon = 'Les atomes sont conservés : ils se redistribuent';
   const { answer, traps: t } = choice(rng, bon, [
     { label: 'Les molécules sont conservées telles quelles', why: 'Les molécules changent : de nouvelles se forment.' },
@@ -50,11 +52,15 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     { label: 'Les produits ont toujours le même volume', why: 'La conservation concerne la masse, pas le volume.' },
   ]);
   return {
-    prompt: `Quand le ${x.a} réagit avec le ${x.b} dans un récipient fermé, pourquoi la masse totale reste-t-elle la même ?`,
+    prompt: `Quand le ${x.a} réagit avec le ${x.b} dans ${recipient}, pourquoi la masse totale reste-t-elle la même ?`,
     answer,
     traps: t,
     hint: 'Qu’arrive-t-il aux atomes pendant la transformation ?',
-    steps: ['Une transformation chimique redistribue les atomes sans en créer ni en détruire.', `**${bon}**.`],
+    steps: [
+      'Regarde les molécules : les anciennes disparaissent et de nouvelles se forment.',
+      'Compare les atomes avant et après : aucun n’est créé ni détruit.',
+      `Conclus : **${bon}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -71,8 +77,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'La masse des produits est égale à la masse des réactifs consommés.',
     steps: [
-      'La masse des produits formés est égale à celle des réactifs consommés.',
-      `${x.ma} + ${x.mb} = **${x.mc} g**.`,
+      `Repère les masses des deux réactifs : ${x.ma} g et ${x.mb} g.`,
+      'Retiens que la masse des produits égale celle des réactifs consommés.',
+      `Additionne : ${x.ma} + ${x.mb} = **${x.mc} g**.`,
     ],
     targetSeconds: 50,
   };
@@ -95,8 +102,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Masse des réactifs = masse des produits. Vérifie les unités.',
     steps: [
-      ...(mg ? [`${x.mc * 1000} mg = ${x.mc} g.`] : []),
-      `Masse des réactifs = ${x.mc} g, donc ${x.mc} − ${autre.m} = **${voulu.m} g**.`,
+      mg ? `Convertis d’abord en grammes : ${x.mc * 1000} mg = ${x.mc} g.` : `Relève la masse du produit : ${x.mc} g.`,
+      `Retiens que les réactifs consommés pèsent aussi ${x.mc} g au total.`,
+      `Soustrais le réactif connu : ${x.mc} − ${autre.m} = **${voulu.m} g**.`,
     ],
     targetSeconds: 80,
   };
@@ -132,8 +140,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'La balance ne pèse plus ce qui est parti.',
       steps: [
-        'La matière ne disparaît pas : le gaz parti n’est plus sur la balance.',
-        `${avant} − ${fmt(apres)} = **${fmt(gaz)} g**.`,
+        `Compare les deux lectures : ${avant} g avant, ${fmt(apres)} g après.`,
+        'Retiens que le gaz parti n’a pas disparu : il n’est plus pesé.',
+        `Soustrais : ${avant} − ${fmt(apres)} = **${fmt(gaz)} g**.`,
       ],
       targetSeconds: 100,
     };
@@ -146,10 +155,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       [avant, 'C’est la masse récipient compris : retire celle du récipient.'],
       [recipient, 'C’est la masse du récipient vide.'],
     ]),
-    hint: 'La masse avant la réaction suffit : que devient-elle après ?',
+    hint: 'Utilise la masse avant la réaction. Que devient-elle après ?',
     steps: [
-      `Masse des substances avant : ${avant} − ${recipient} = ${contenu} g.`,
-      `Rien ne s’échappe, la masse se conserve : **${contenu} g**.`,
+      `Soustrais le récipient de la masse lue : ${avant} − ${recipient} = ${contenu} g.`,
+      'Vérifie que rien ne s’échappe : la masse se conserve.',
+      `Conclus : après la réaction, il y a toujours **${contenu} g**.`,
     ],
     targetSeconds: 100,
   };
@@ -159,13 +169,20 @@ export const conservationTransformation: Skill = {
   id: 'p4-conservation-masse',
   title: 'La conservation de la masse',
   levels: 5,
-  version: 1,
+  version: 2,
   advice: 'brouillon',
+  sens: [
+    sensDe(
+      'savais-tu',
+      'Dans une transformation chimique, les atomes sont conservés, même quand les substances changent.',
+      'conservation-atomes',
+    ),
+  ],
   lesson: {
     memo: [
-      'Lors d’une transformation chimique, la **conservation de la masse** s’applique : la masse des réactifs consommés est égale à la masse des produits formés, car les atomes sont seulement redistribués.',
-      'Par exemple, 3 g de carbone qui réagissent entièrement avec 8 g de dioxygène forment 11 g de dioxyde de carbone.',
-      'Dans un récipient ouvert, un gaz qui s’échappe n’est plus pesé : la balance baisse, mais la matière n’a pas disparu.',
+      'La **conservation de la masse** : les réactifs consommés et les produits formés ont la même masse, car les atomes sont conservés.',
+      'Par exemple, 3 g de carbone et 8 g de dioxygène forment 11 g de dioxyde de carbone.',
+      'Dans un récipient ouvert, un gaz qui s’échappe n’est plus pesé : la matière n’a pourtant pas disparu.',
     ],
     ...references(
       'conservation-transformation',

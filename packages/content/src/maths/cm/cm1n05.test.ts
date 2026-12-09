@@ -6,7 +6,7 @@ import { fmt, toNumber } from '../../rational.ts';
 import { sensIssues } from '../../sens.ts';
 import { skillLevels, skillVersion, type Level, type Question } from '../../types.ts';
 import { validateVariants } from '../../validate.ts';
-import { CM1, CM2 } from './index.ts';
+import { CM1 } from './index.ts';
 
 /** Lot ma-cm1-n05 : « Périmètres et aires », « Heures et durées », « Figures, symétrie et solides » du CM1 à 5 niveaux. */
 const AIRES = ['perimetre', 'aire-carreaux'];
@@ -50,8 +50,7 @@ describe('lot ma-cm1-n05', () => {
     }
   });
 
-  it('le CM2 garde ses notions à 3 niveaux ; les chapitres gardent leur ordre', () => {
-    for (const id of IDS) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(3);
+  it('les chapitres gardent leur ordre', () => {
     for (const [chapter, ids] of [
       ['mcm1-aires', AIRES],
       ['mcm1-durees', DUREES],

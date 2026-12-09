@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
 import { createRng } from '../rng.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import type { Level, Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -121,6 +123,41 @@ describe('physique-chimie 5e : « Énergie et circuits »', () => {
       if (q.answer.kind !== 'number') continue;
       const n = lignes(q).filter((l) => /en (cuivre|fer|argent|graphite)\./.test(l)).length;
       expect(nombre(q)).toBe(n);
+    }
+  });
+
+  it('repasse : rien au détecteur, un sens conforme par notion, la réponse en gras à la fin', () => {
+    const chapitre = PHYSIQUE_CHAPTERS.find((c) => c.id === 'p5-energie')!;
+    for (const s of notions) {
+      expect(analyzeSkill(s, chapitre).counts, s.id).toEqual({});
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(s.version, s.id).toBe(2);
+      for (const q of LEVELS.flatMap((l) => tirages(s.id, l, 60))) expect(q.steps.at(-1), q.prompt).toContain('**');
+    }
+  });
+
+  it('formes et conversions : les autres écritures justes sont acceptées', () => {
+    const acceptees = (q: Question): readonly string[] => (q.answer.kind === 'text' ? q.answer.accepted : []);
+    for (const q of tirages('p5-sources-formes-energie', 3)) {
+      if (q.prompt.includes('Soleil')) expect(acceptees(q)).toContain('solaire');
+      if (q.prompt.includes('barrage')) expect(acceptees(q)).toContain('énergie de pesanteur');
+    }
+    for (const q of tirages('p5-conversions-energie', 3)) {
+      if (q.answer.kind !== 'cloze') continue;
+      const [entree, sortie] = q.answer.blanks.map((b) => (b.mode === 'text' ? b.accepted : []));
+      if (q.prompt.includes('éolienne')) expect(entree).toContain('éolienne');
+      if (q.prompt.includes('moteur')) expect(sortie).toContain('mécanique');
+    }
+    // Pierre ou eau qui descend : « mécanique » désignerait le départ comme l’arrivée, il reste refusé.
+    for (const q of tirages('p5-conversions-energie', 4)) expect(acceptees(q)).not.toContain('mécanique');
+  });
+
+  it('conducteurs : le compte du niveau 4 est refait et l’indice ne souffle pas « graphite »', () => {
+    for (const q of tirages('p5-conducteurs-isolants', 4)) {
+      expect(q.hint.toLowerCase()).not.toContain('graphite');
+      const liste = /matériaux : ([^)]*)\)/.exec(q.prompt)?.[1]?.split(', ');
+      if (liste) expect(nombre(q)).toBe(liste.filter((m) => (CONDUCTEURS as readonly string[]).includes(m)).length);
     }
   });
 });

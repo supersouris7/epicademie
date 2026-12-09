@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -97,6 +99,30 @@ describe('espagnol 5e : le présent des réguliers', () => {
     expect(typed(q, right).correct).toBe(true);
     expect(typed(q, right.normalize('NFD').replace(/́/g, '')).why).toMatch(/accent/);
     expect(typed(q, other).why).toMatch(/ellos/);
+  });
+
+  it('repasse : un sens sourcé par notion, et rien à reprendre selon le détecteur', () => {
+    const chapter = ESPAGNOL_CHAPTERS.find((c) => c.id === 'e5-present')!;
+    for (const s of skills) {
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(analyzeSkill(s, chapter).counts, s.id).toEqual({});
+    }
+  });
+
+  it('la dernière bulle donne la réponse écrite, en gras', () => {
+    for (const s of skills)
+      for (const level of [3, 4] as const)
+        for (const q of many(s.id, level, 100)) {
+          const right =
+            q.answer.kind === 'text'
+              ? q.answer.accepted[0]!
+              : q.answer.kind === 'cloze' && q.answer.blanks[0]?.mode === 'text'
+                ? q.answer.blanks[0].accepted[0]!
+                : '';
+          expect(right, s.id).not.toBe('');
+          expect(q.steps.at(-1), s.id).toContain(`**${right}`);
+        }
   });
 
   it('niveau 5 : un document et une réécriture à la 3e personne', () => {

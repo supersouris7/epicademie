@@ -53,33 +53,6 @@ export function toucher(
   };
 }
 
-/** Trois zones repérées A, B, C : quelle lettre montre la cible ? */
-export function troisReperes(rng: Rng, map: MapId, pool: readonly Lieu[], hint: string): QuestionDraft {
-  const lieux = rng.shuffle([...pool]).slice(0, 3);
-  const reperes = lieux.map((l, i) => ({ ...l, label: 'ABC'.charAt(i) }));
-  const target = rng.pick(reperes);
-  const wrong = reperes
-    .filter((r) => r !== target)
-    .map((r) => ({ label: r.label, why: `Le repère ${r.label} montre : ${nom(map, r.zone)}.` }));
-  return {
-    prompt: `Observe les trois repères. Lequel montre ${target.cible} ?`,
-    figure: {
-      kind: 'map',
-      map,
-      highlight: reperes.map((r) => r.zone),
-      marks: reperes.map((r) => ({ zone: r.zone, label: r.label })),
-    },
-    ...choice(rng, target.label, wrong, true),
-    hint,
-    steps: [
-      `On cherche ${target.cible}.`,
-      'On compare la place de chaque lettre sur la carte.',
-      `C’est le repère **${target.label}** : ${nom(map, target.zone)}.`,
-    ],
-    targetSeconds: 45,
-  };
-}
-
 /** Une zone repérée A : la nommer parmi `n` propositions. */
 export function repereA(
   rng: Rng,
@@ -107,7 +80,7 @@ export function repereA(
 }
 
 /** Remplace les deux premières bulles d’une question de carte ; la dernière garde la réponse en gras. */
-const guider = (q: QuestionDraft, premiere: string, seconde: string): QuestionDraft => ({
+export const guider = (q: QuestionDraft, premiere: string, seconde: string): QuestionDraft => ({
   ...q,
   steps: [premiere, seconde, `Retiens la réponse : ${/\*\*.+\*\*/.exec(q.steps.at(-1) ?? '')?.[0] ?? ''}.`],
 });
@@ -199,7 +172,7 @@ const METRO = zoneIds('france-departements');
 function numeroAuHasard(rng: Rng): QuestionDraft {
   const [d, ...autres] = rng.shuffle(TRAVAILLES.map(dep)).slice(0, 4) as [Departement, ...Departement[]];
   return {
-    prompt: `Attention aux pièges ! Quel département porte le numéro ${d.code} ?`,
+    prompt: `Quel département porte le numéro ${d.code} ?`,
     ...choice(
       rng,
       d.name,

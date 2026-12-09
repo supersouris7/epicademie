@@ -3,7 +3,7 @@ import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { references } from './donnees-atomes.ts';
+import { references, sensDe } from './donnees-atomes.ts';
 
 // ——— Les combustions (4e) ———
 
@@ -12,6 +12,8 @@ const FEUX = [
   { phrase: 'Du bois brûle dans une cheminée.', combustible: 'Le bois' },
   { phrase: 'Le méthane brûle dans une gazinière.', combustible: 'Le méthane' },
   { phrase: 'Du dihydrogène brûle dans l’air.', combustible: 'Le dihydrogène' },
+  { phrase: 'Du papier brûle dans un poêle.', combustible: 'Le papier' },
+  { phrase: 'De la paille sèche brûle à l’air libre.', combustible: 'La paille' },
 ] as const;
 
 const niveau1 = (rng: Rng): QuestionDraft => {
@@ -25,7 +27,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Le combustible est la matière qui brûle et produit de la chaleur.',
-    steps: ['Le combustible est la matière dont la combustion produit de la chaleur.', `**${f.combustible}**.`],
+    steps: [
+      'Cherche dans la phrase la matière qui brûle.',
+      'Écarte le dioxygène, qui permet de brûler. Écarte aussi la chaleur, qui n’est pas une matière.',
+      `Conclus : le combustible est **${f.combustible.toLowerCase()}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -104,8 +110,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Cherche d’abord si c’est une matière. Si oui : brûle-t-elle, permet-elle de brûler ou se forme-t-elle ?',
     steps: [
-      'Combustible : la matière qui brûle. Comburant : celle qui permet de brûler. Produit : une substance qui se forme. La chaleur est dégagée, mais ce n’est pas une substance.',
-      `${c.element.charAt(0).toUpperCase() + c.element.slice(1)} : **${c.role.toLowerCase()}**.`,
+      `Demande-toi d’abord si « ${c.element} » est une matière.`,
+      'Si oui, regarde : elle brûle (combustible), permet de brûler (comburant) ou se forme (produit) ?',
+      `Choisis la réponse pour ${c.element} : **${c.role.toLowerCase()}**.`,
     ],
     targetSeconds: 35,
   };
@@ -153,6 +160,37 @@ const SAISIES = [
     reponse: 'eau',
     parce: 'Le dihydrogène et le dioxygène sont consommés, et de l’eau se forme.',
   },
+  {
+    question:
+      'Quel corps simple, brûlé complètement dans l’air, forme du dioxyde de carbone ? Écris son nom ou symbole.',
+    accepted: ['carbone', 'le carbone', 'du carbone', 'C'],
+    erreurs: [
+      ['dioxygène', 'Le dioxygène est le comburant : il permet au combustible de brûler.'],
+      ['dioxyde de carbone', 'Le dioxyde de carbone est le produit qui se forme.'],
+    ],
+    reponse: 'carbone',
+    parce: 'Le carbone est un corps simple : sa combustion complète forme du dioxyde de carbone.',
+  },
+  {
+    question: 'Quel corps simple forme de l’eau quand il brûle dans l’air ? Écris son nom ou sa formule.',
+    accepted: [
+      'dihydrogène',
+      'le dihydrogène',
+      'du dihydrogène',
+      'dihydrogene',
+      'hydrogène',
+      'hydrogene',
+      'l’hydrogène',
+      'H2',
+      'H₂',
+    ],
+    erreurs: [
+      ['dioxygène', 'Le dioxygène est le comburant : il permet au combustible de brûler.'],
+      ['eau', 'L’eau est le produit qui se forme.'],
+    ],
+    reponse: 'dihydrogène',
+    parce: 'Le dihydrogène est un corps simple : en brûlant, il forme de l’eau.',
+  },
 ] as const;
 
 const niveau3 = (rng: Rng): QuestionDraft => {
@@ -163,7 +201,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Repère le combustible, le comburant et ce qui se forme.',
-    steps: [q.parce, `**${q.reponse}**.`],
+    steps: [
+      'Repère ce qui brûle, ce qui permet de brûler et ce qui se forme.',
+      `Retiens ceci. ${q.parce}`,
+      `Écris la réponse : **${q.reponse}**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -181,7 +223,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [v, 'L’air ne contient pas que du dioxygène.'],
       ]),
       hint: 'Un cinquième : partage le volume d’air en 5 parts égales.',
-      steps: ['Un cinquième revient à diviser par 5.', `${v} ÷ 5 = **${o} L**.`],
+      steps: [
+        'Lis « un cinquième » : c’est une part sur 5 parts égales.',
+        `Divise le volume d’air par 5 : ${v} ÷ 5.`,
+        `Note le résultat : **${o} L** de dioxygène.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -196,8 +242,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Commence par les produits : chacun dépend du combustible et de la façon dont il brûle.',
     steps: [
-      'Combustible et comburant sont les réactifs ; les autres mots désignent des produits.',
-      'Réponse : **combustible → produit de la chaleur ; comburant → permet la combustion ; dioxyde de carbone → combustion complète du carbone ; monoxyde de carbone → toxique, combustion incomplète ; eau → combustion du dihydrogène**.',
+      'Repère d’abord les deux réactifs : le combustible brûle, le comburant permet de brûler.',
+      'Associe : **combustible → produit de la chaleur ; comburant → permet la combustion**.',
+      'Termine : **dioxyde de carbone → combustion complète du carbone ; monoxyde de carbone → gaz toxique ; eau → combustion du dihydrogène**.',
     ],
     targetSeconds: 75,
   };
@@ -257,8 +304,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Une combustion a besoin à la fois d’un combustible et d’un comburant.',
     steps: [
-      `La combustion cesse quand un des réactifs manque. ${b.parce}`,
-      `D’après le compte rendu : **${b.bon.toLowerCase()}**.`,
+      'Rappelle-toi : une combustion a besoin d’un combustible et d’un comburant.',
+      `Lis ce qui reste dans le bocal. ${b.parce}`,
+      `Conclus : **${b.bon.toLowerCase()}**.`,
     ],
     targetSeconds: 100,
   };
@@ -268,13 +316,20 @@ export const combustions: Skill = {
   id: 'p4-combustions',
   title: 'Les combustions',
   levels: 5,
-  version: 1,
+  version: 2,
   advice: 'brouillon',
+  sens: [
+    sensDe(
+      'savais-tu',
+      'Une combustion incomplète peut dégager du monoxyde de carbone, un gaz très toxique et sans odeur.',
+      'formule-monoxyde',
+    ),
+  ],
   lesson: {
     memo: [
-      'Une **combustion** est une transformation chimique qui dégage de la chaleur : un **combustible** (bois, charbon, méthane) réagit avec un **comburant**, le plus souvent le dioxygène de l’air.',
-      'La combustion complète du carbone forme du dioxyde de carbone ; celle du dihydrogène forme de l’eau.',
-      'Une combustion incomplète peut dégager du monoxyde de carbone, un gaz très toxique sans couleur ni odeur.',
+      'Une **combustion** est une transformation chimique qui dégage de la chaleur : un **combustible** (bois, méthane) réagit avec un **comburant**.',
+      'Le comburant est souvent le dioxygène de l’air ; la combustion complète du carbone donne du dioxyde de carbone ; celle du dihydrogène, de l’eau.',
+      'Une combustion incomplète peut dégager du monoxyde de carbone, un gaz très **toxique**, sans couleur ni odeur.',
     ],
     ...references(
       'combustions-programme',

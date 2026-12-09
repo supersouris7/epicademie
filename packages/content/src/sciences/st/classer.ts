@@ -141,7 +141,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
 const niveau2 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const a = rng.pick(ANIMAUX.filter((x) => x.leurre));
-    return qcm(rng, a, 4, `Enquête ! ${a.fiche} C’est ${a.nom}. Quel est son groupe ?`);
+    return qcm(rng, a, 4, `Enquête ! Voici ${a.nom}. ${a.fiche} Quel est son groupe ?`);
   }
   const trois = rng.shuffle(CLES).slice(0, 3);
   return {
@@ -187,7 +187,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     CLES.filter((g) => g !== a.groupe).map((g) => [GROUPES[g].accepte[0] ?? '', faux(a, g).why] as const),
   );
   return {
-    prompt: `${a.fiche} C’est ${a.nom}. Écris le nom de son groupe.`,
+    prompt: `Voici ${a.nom}. ${a.fiche} Écris le nom de son groupe.`,
     answer,
     traps: tr,
     hint: `Dans ce groupe, les animaux ont ${GROUPES[a.groupe].attribut}. Quel est son nom ?`,

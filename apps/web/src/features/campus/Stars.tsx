@@ -1,6 +1,4 @@
 import { c } from '../../design/palette.ts';
-import { Questy } from '../../shared/ui/mascot/Questy.tsx';
-import type { MoodId } from '../../shared/ui/mascot/moods.ts';
 
 /** Étoiles d'un résultat (0 à 3) : dessinées en SVG, l'état est écrit pour les lecteurs d'écran. */
 export function Stars({
@@ -30,39 +28,6 @@ export function Stars({
           />
         </svg>
       ))}
-    </span>
-  );
-}
-
-const RING: Record<string, string> = {
-  eco: 'var(--af-green-500)',
-  tech: 'var(--af-orange-500)',
-  info: 'var(--af-cyan-500)',
-  maths: 'var(--af-violet-500)',
-  langues: 'var(--af-pink-500)',
-};
-
-/** Référent d'un quartier : Questy avec une pastille aux couleurs du quartier et le prénom (rendu provisoire). */
-export function Referent({
-  name,
-  quarter,
-  mood = 'happy',
-  size = 48,
-}: {
-  readonly name: string;
-  readonly quarter: string;
-  readonly mood?: MoodId;
-  readonly size?: number;
-}) {
-  return (
-    <span className="flex shrink-0 flex-col items-center">
-      <span
-        className="rounded-full border-[3px] border-[var(--outline)] p-0.5"
-        style={{ background: RING[quarter] ?? RING.maths }}
-      >
-        <Questy mood={mood} size={size} title="" />
-      </span>
-      <span className="text-sm font-bold">{name}</span>
     </span>
   );
 }

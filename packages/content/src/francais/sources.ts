@@ -1315,4 +1315,61 @@ export const SOURCES: readonly Source[] = [
   // Lot fr-3e-06 : les accords (3e), pages consultées le 07/12/2026 (copies d’archive).
   { ...tlfi('plupart', 'plupart', 'plupart'), consultedOn: '2026-12-07' },
   { ...academie('chacun', 'chacun'), consultedOn: '2026-12-07' },
+  // Lot fr-3e-07 : vocabulaire et orthographe (3e), articles consultés le 07/12/2026 (copies d’archive).
+  ...(
+    [
+      ['anthropo', 'anthropo-'],
+      ['philo', 'philo-'],
+      ['omni', 'omni-'],
+      ['anthropologie', 'anthropologie'],
+      ['philanthrope', 'philanthrope'],
+      ['polyglotte', 'polyglotte'],
+      ['antithese', 'antithèse'],
+      ['hyperbole', 'hyperbole'],
+      ['gradation', 'gradation'],
+      ['maison', 'maison'],
+      ['demeure', 'demeure'],
+      ['bicoque', 'bicoque'],
+      ['foule', 'foule'],
+      ['cohue', 'cohue'],
+      ['enfant', 'enfant'],
+      ['marmaille', 'marmaille'],
+      ['rafiot', 'rafiot'],
+      ['militer', 'militer'],
+      ['revendiquer', 'revendiquer'],
+      ['denoncer', 'dénoncer'],
+      ['pamphlet', 'pamphlet'],
+      ['indignation', 'indignation'],
+      ['ferveur', 'ferveur'],
+      ['empathie', 'empathie'],
+      ['cense', 'censé'],
+      ['sense', 'sensé'],
+      ['cession', 'cession'],
+      ['session', 'session'],
+      ['eminent', 'éminent'],
+      ['imminent', 'imminent'],
+      ['amande', 'amande'],
+      ['amende', 'amende'],
+      ['cygne', 'cygne'],
+      ['signe', 'signe'],
+    ] as const
+  ).map(([id, word]) => ({ ...academie(id, word), consultedOn: '2026-12-07' })),
+  ...['omniscient', 'polychrome'].map((w) => ({ ...academie(w, w), consultedOn: '2026-12-07' })),
+  ...(
+    [
+      ['herbivore', 'herbivore'],
+      ['herbicide', 'herbicide'],
+      ['bactericide', 'bactéricide'],
+      ['francophile', 'francophile'],
+    ] as const
+  ).map(([id, word]) => ({
+    ...academie(id, word),
+    url: `https://www.cnrtl.fr/definition/academie9/${encodeURIComponent(word)}/adjectif`,
+    consultedOn: '2026-12-07',
+  })),
+  {
+    ...academie('plaidoyer', 'plaidoyer'),
+    url: 'https://www.cnrtl.fr/definition/academie9/plaidoyer/nom',
+    consultedOn: '2026-12-07',
+  },
 ];

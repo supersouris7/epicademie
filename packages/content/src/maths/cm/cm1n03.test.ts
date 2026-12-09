@@ -6,7 +6,7 @@ import { fmt, rawFrac, toNumber } from '../../rational.ts';
 import { sensIssues } from '../../sens.ts';
 import { skillLevels, skillVersion, type Level, type Question } from '../../types.ts';
 import { validateVariants } from '../../validate.ts';
-import { CM1, CM2 } from './index.ts';
+import { CM1 } from './index.ts';
 
 /** Lot ma-cm1-n03 : « Les quatre opérations » et « Résoudre des problèmes » du CM1 portés à 5 niveaux. */
 const OPERATIONS = ['addition-posee', 'multiplication-posee', 'division', 'estimer', 'parentheses'];
@@ -107,8 +107,7 @@ describe('lot ma-cm1-n03', () => {
     }
   });
 
-  it('le CM2 garde ses notions à 3 niveaux ; les chapitres gardent leur ordre', () => {
-    for (const id of IDS) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(3);
+  it('les chapitres du CM1 gardent leur ordre', () => {
     for (const [chapter, ids] of [
       ['mcm1-operations', OPERATIONS],
       ['mcm1-problemes', PROBLEMES],

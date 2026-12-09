@@ -18,8 +18,8 @@
 | `fr-3e-04` | Conjugaison                             | identifier tous les temps ; subjonctif présent ; subjonctif passé ; principaux verbes irréguliers                                                         | couverte, en relecture |
 | `fr-3e-05` | Voix, modes et valeurs                  | voix active et passive ; subjonctif après certaines conjonctions ; conditionnel : temps et mode ; valeurs aspectuelles et temporelles                     | couverte, en relecture |
 | `fr-3e-06` | Les accords                             | groupe nominal avec relative ; adjectif épithète, attribut, apposé ; participe passé avec COD pronom relatif placé avant ; sujet collectif ou distributif | couverte, en relecture |
-| `fr-3e-07` | Vocabulaire                             | étymologie et formation savante ; figures de style (antithèse, hyperbole, anaphore, gradation) ; connotation ; lexique de l'engagement et des émotions    | absente                |
-| `fr-3e-08` | Orthographe (type brevet)               | accords pièges ; homophones ; participe passé ; dictée à choix de formes                                                                                  | absente                |
+| `fr-3e-07` | Vocabulaire                             | étymologie et formation savante ; figures de style (antithèse, hyperbole, anaphore, gradation) ; connotation ; lexique de l'engagement et des émotions    | couverte, en relecture |
+| `fr-3e-08` | Orthographe (type brevet)               | accords pièges ; homophones ; participe passé ; dictée à choix de formes                                                                                  | couverte, en relecture |
 | `fr-3e-09` | Lire et comprendre (type brevet)        | questions de compréhension ; interprétation ; procédés d'écriture ; langue au service du sens                                                             | absente                |
 | `fr-3e-10` | Culture littéraire                      | récit à l'épreuve du réel (autobiographie, témoignage) ; l'amour en poésie ; la scène et la Cité ; écrivains et journalistes engagés                      | absente                |
 

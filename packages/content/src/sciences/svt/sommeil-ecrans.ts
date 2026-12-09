@@ -1,14 +1,14 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees-nerveux.ts';
-import { generer, saisieur } from './reproduction-kit.ts';
+import { genererGuide } from './reproduction-guide.ts';
+import { saisieur } from './reproduction-kit.ts';
 
 // ——— Sommeil et écrans : une condition du bon fonctionnement du système nerveux ———
 
 const DEFS = {
   sommeil: 'une baisse de l’état de conscience qui sépare deux périodes d’éveil',
   'sommeil lent': 'la phase du repos nocturne caractérisée par des ondes cérébrales lentes',
-  'sommeil paradoxal':
-    'la phase du repos nocturne où l’activité du cerveau ressemble à celle de l’éveil et où le tonus des muscles disparaît',
+  'sommeil paradoxal': 'la phase du repos nocturne où le cerveau est actif comme à l’éveil, sans tonus musculaire',
   mélatonine: 'l’hormone produite dans l’obscurité, qui favorise l’endormissement',
   'horloge biologique': 'le mécanisme interne, situé dans le cerveau, qui impose un rythme à l’organisme',
   'rythme circadien': 'un rythme d’environ 24 heures',
@@ -17,13 +17,13 @@ const DEFS = {
 type Terme = keyof typeof DEFS;
 
 const REPERES: Readonly<Record<Terme, string>> = {
-  sommeil: 'Repère : il alterne avec l’éveil.',
-  'sommeil lent': 'Repère : le nom renvoie à la forme des ondes du cerveau.',
-  'sommeil paradoxal': 'Repère : le cerveau est actif alors que le corps est immobile.',
-  mélatonine: 'Repère : elle est fabriquée quand il fait sombre.',
-  'horloge biologique': 'Repère : elle donne l’heure intérieure.',
-  'rythme circadien': 'Repère : il revient environ une fois par jour.',
-  'lumière bleue': 'Repère : les écrans en émettent beaucoup.',
+  sommeil: 'Cherche l’état qui alterne avec l’éveil.',
+  'sommeil lent': 'Pense à la forme des ondes du cerveau.',
+  'sommeil paradoxal': 'Cherche la phase au cerveau actif et au corps immobile.',
+  mélatonine: 'Cherche l’hormone fabriquée quand il fait sombre.',
+  'horloge biologique': 'Pense à ce qui donne l’heure à l’intérieur du corps.',
+  'rythme circadien': 'Cherche ce qui revient environ une fois par jour.',
+  'lumière bleue': 'Pense à ce que les écrans émettent beaucoup.',
 };
 
 const INDICE = 'Demande-toi s’il s’agit d’un état, d’une phase, d’une hormone, d’un rythme ou d’une lumière.';
@@ -34,16 +34,25 @@ export const sommeilEcrans: Skill = {
   id: 'v4-sommeil-ecrans',
   title: 'Sommeil et écrans',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Bien dormir aide ton cerveau à consolider et trier ce que tu as appris.',
+      source: 'spf-sommeil-enjeux',
+      citation: 'Il consolide, réorganise et trie les informations apprises.',
+    },
+  ],
   lesson: {
     memo: [
-      'Le **sommeil** aide le cerveau à consolider et trier ce qu’on a appris ; de 14 à 17 ans, Santé publique France recommande 9 à 10 heures par nuit.',
-      'Le soir, la lumière des écrans freine la **mélatonine** et retarde l’**horloge biologique** : on s’endort plus tard. Coupe-les au moins une heure avant de dormir.',
+      'Le **sommeil** aide le cerveau à garder et trier ce qu’on a appris.',
+      'De 14 à 17 ans, vise 9 à 10 heures par nuit.',
+      'Le soir, les écrans freinent la **mélatonine**, donc coupe-les une heure avant de dormir.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Activité cérébrale ; hygiène de vie : conditions d’un bon fonctionnement du système nerveux ».`,
     sources: [PROGRAMME, 'inserm-sommeil', 'inserm-chronobiologie', 'spf-sommeil-enjeux'],
   },
-  generate: generer<Terme>({
+  generate: genererGuide<Terme>({
     defs: DEFS,
     reperes: REPERES,
     indice: INDICE,
@@ -58,7 +67,10 @@ export const sommeilEcrans: Skill = {
           ['laisser une lumière vive allumée la nuit', 'La lumière freine la mélatonine.'],
         ],
         indice: 'Pense à la lumière le soir.',
-        explication: ['L’Inserm conseille d’interrompre les écrans au moins une heure avant de dormir.'],
+        explication: [
+          'Pense à la lumière que les écrans envoient dans les yeux.',
+          'Cherche l’habitude qui l’éloigne avant de dormir.',
+        ],
       },
       {
         prompt: 'Quel effet a la lumière des écrans utilisés tard le soir ?',
@@ -69,7 +81,10 @@ export const sommeilEcrans: Skill = {
           ['elle remplace le sommeil', 'Aucune lumière ne remplace le sommeil.'],
         ],
         indice: 'Réfléchis à ce que fait la lumière sur l’hormone de l’endormissement.',
-        explication: ['La lumière bleue stimule des cellules de la rétine et retarde l’endormissement.'],
+        explication: [
+          'Suis la lumière : elle entre dans l’œil, le soir.',
+          'Retiens qu’elle freine l’hormone qui aide à s’endormir.',
+        ],
       },
       {
         prompt: 'Dans quelles conditions la mélatonine est-elle produite ?',
@@ -80,7 +95,10 @@ export const sommeilEcrans: Skill = {
           ['uniquement après un repas', 'La lumière est le facteur déterminant ici.'],
         ],
         indice: 'Elle est surnommée l’hormone du sommeil.',
-        explication: ['La mélatonine est produite en situation d’obscurité.'],
+        explication: [
+          'Compare la nuit noire et une pièce très éclairée.',
+          'Retiens que la lumière freine cette hormone.',
+        ],
       },
       {
         prompt: 'Selon Santé publique France, quelle durée de sommeil est recommandée de 14 à 17 ans ?',
@@ -91,7 +109,10 @@ export const sommeilEcrans: Skill = {
           ['de 13 à 14 heures', 'La recommandation est moins élevée.'],
         ],
         indice: 'Un adolescent a besoin de plus d’heures qu’on ne le croit souvent.',
-        explication: ['La recommandation est de 9 à 10 heures pour les 14-17 ans.'],
+        explication: [
+          'Retiens qu’à cet âge, le besoin de sommeil reste grand.',
+          'Écarte les durées trop courtes et les durées exagérées.',
+        ],
       },
       {
         prompt: 'Pendant la nuit, que fait le cerveau des informations apprises dans la journée ?',
@@ -102,7 +123,10 @@ export const sommeilEcrans: Skill = {
           ['le cerveau s’arrête complètement', 'Le cerveau reste actif en dormant.'],
         ],
         indice: 'Le sommeil est utile à la mémoire.',
-        explication: ['Pendant le sommeil, le cerveau consolide, réorganise et trie les informations apprises.'],
+        explication: [
+          'Pense à une leçon apprise le soir et retrouvée le matin.',
+          'Retiens que le cerveau reste actif pendant la nuit.',
+        ],
       },
     ],
     rangements: [
@@ -116,8 +140,10 @@ export const sommeilEcrans: Skill = {
           'avec un lever à heure fixe, la nuit est écourtée',
         ],
         indice: 'La lumière agit d’abord sur l’œil.',
-        explication:
-          'La lumière agit sur la rétine, puis sur l’hormone, puis sur l’endormissement et la durée de la nuit.',
+        guide: [
+          'Commence par l’écran, puis la lumière qui touche la rétine.',
+          'Place l’hormone avant l’endormissement, puis termine par la nuit.',
+        ],
       },
       {
         prompt: 'Range les stades d’un premier cycle de la nuit.',
@@ -128,7 +154,10 @@ export const sommeilEcrans: Skill = {
           'sommeil paradoxal',
         ],
         indice: 'Le sommeil lent précède le sommeil paradoxal.',
-        explication: 'Un cycle comporte des phases de sommeil lent puis de sommeil paradoxal.',
+        guide: [
+          'Commence par le passage entre la veille et le sommeil.',
+          'Va du sommeil léger au profond, et termine par le paradoxal.',
+        ],
       },
     ],
     trous: [
@@ -136,21 +165,24 @@ export const sommeilEcrans: Skill = {
         prompt: 'Complète : la composition d’une nuit.',
         parts: ['La nuit est une succession de cycles : du sommeil ', ', puis du sommeil ', '.'],
         choix: [
-          [['lent', 'artificiel', 'éveillé'], 0],
-          [['paradoxal', 'artificiel', 'éveillé'], 0],
+          [['lent', 'paradoxal', 'éveillé'], 0],
+          [['lent', 'paradoxal', 'éveillé'], 1],
         ],
         indice: 'Chaque phase tient son nom de l’activité du cerveau enregistrée pendant la nuit.',
-        explication: 'Chaque cycle comporte du sommeil lent puis du sommeil paradoxal.',
+        guide: ['Pense aux ondes du cerveau enregistrées pendant la nuit.', 'Place d’abord la phase aux ondes lentes.'],
       },
       {
         prompt: 'Complète : la mélatonine et la lumière.',
         parts: ['La mélatonine est produite dans l’', ' ; la lumière ', ' sa production.'],
         choix: [
-          [['obscurité', 'éveil', 'effort'], 0],
+          [['obscurité', 'agitation', 'effort'], 0],
           [['freine', 'augmente', 'ne modifie pas'], 0],
         ],
         indice: 'Elle accompagne la tombée de la nuit.',
-        explication: 'L’obscurité permet la production, la lumière perçue par la rétine l’inhibe.',
+        guide: [
+          'Imagine la chambre le soir, volets fermés.',
+          'Retiens l’effet contraire de la lumière sur cette hormone.',
+        ],
       },
       {
         prompt: 'Complète : l’horloge biologique.',
@@ -164,7 +196,7 @@ export const sommeilEcrans: Skill = {
           [['lumière', 'musique', 'soif'], 0],
         ],
         indice: 'Pense à l’alternance jour-nuit.',
-        explication: 'Le rythme est proche d’une journée et la lumière le remet à l’heure.',
+        guide: ['Compte la durée d’un jour complet.', 'Pense à ce qui change entre le jour et la nuit.'],
       },
     ],
     faciles: [
@@ -214,7 +246,8 @@ export const sommeilEcrans: Skill = {
         ],
         indice: 'Le mot « paradoxal » annonce un contraste entre cerveau et muscles.',
         explication: [
-          'L’activité cérébrale ressemble à celle de l’éveil ; les muscles sont sans tonus (sans tension).',
+          'Compare ce que fait le cerveau et ce que font les muscles.',
+          'Retiens que le tonus est la tension des muscles.',
         ],
       },
       {
@@ -226,7 +259,10 @@ export const sommeilEcrans: Skill = {
           ['oui, il remplace l’arrêt des écrans', 'L’Inserm recommande de réduire et d’interrompre les écrans.'],
         ],
         indice: 'Un outil non évalué ne permet pas de conclure.',
-        explication: ['L’Inserm indique que ces dispositifs n’ont pas été évalués scientifiquement.'],
+        explication: [
+          'Demande-toi si des scientifiques ont testé ces filtres.',
+          'Retiens qu’ils n’ont pas été évalués scientifiquement.',
+        ],
       },
       {
         prompt: 'Pourquoi beaucoup d’adolescents s’endorment-ils plus tard, même avant d’ajouter les écrans ?',
@@ -237,7 +273,10 @@ export const sommeilEcrans: Skill = {
           ['l’horloge biologique s’arrête', 'Elle continue de fonctionner.'],
         ],
         indice: 'Pense à ce qui change dans le corps à cet âge.',
-        explication: ['La puberté s’accompagne d’un décalage naturel des rythmes biologiques.'],
+        explication: [
+          'Pense à ce qui change dans le corps à cet âge.',
+          'Retiens que l’horloge se décale vers le soir.',
+        ],
       },
     ],
     dossiers: [
@@ -258,7 +297,10 @@ export const sommeilEcrans: Skill = {
               ['10 heures', 'Cette durée ne correspond pas au carnet.'],
             ],
             indice: 'Compte de 23 h 30 à 6 h 30.',
-            explication: ['De 23 h 30 à 6 h 30, il y a 7 heures, sous les 9 à 10 heures recommandées.'],
+            explication: [
+              'Compte de 23 h 30 à minuit, puis de minuit à 6 h 30.',
+              'Ajoute les deux durées, puis compare aux 9 à 10 heures recommandées.',
+            ],
           },
           {
             prompt: 'Quel changement agit sur la cause la plus visible dans ce carnet ?',
@@ -269,7 +311,10 @@ export const sommeilEcrans: Skill = {
               ['ne rien changer puisqu’elle dort la nuit', 'La durée est inférieure à la recommandation.'],
             ],
             indice: 'Relis la deuxième ligne du carnet.',
-            explication: ['La vidéo au lit retarde le coucher et la lumière retarde l’endormissement.'],
+            explication: [
+              'Repère dans le carnet ce qu’elle fait au lit.',
+              'Cherche le changement qui avance l’endormissement.',
+            ],
           },
         ],
       },
@@ -290,7 +335,10 @@ export const sommeilEcrans: Skill = {
               ['tous les élèves ont exactement le même sommeil', 'Les moyennes diffèrent.'],
             ],
             indice: 'Compare les heures moyennes des deux groupes.',
-            explication: ['La différence observée est un endormissement plus tardif avec les écrans.'],
+            explication: [
+              'Compare l’heure d’endormissement des deux groupes.',
+              'Garde la conclusion limitée à ce qui a été observé.',
+            ],
           },
           {
             prompt: 'Quelle hormone permet d’expliquer ce résultat ?',
@@ -301,7 +349,7 @@ export const sommeilEcrans: Skill = {
               ['la mélatonine, augmentée par la lumière', 'La lumière la freine.'],
             ],
             indice: 'C’est l’hormone de l’endormissement.',
-            explication: ['La lumière bleue des écrans limite la production de mélatonine.'],
+            explication: ['Pense à ce que la lumière de l’écran freine.', 'Choisis l’hormone liée à l’obscurité.'],
           },
         ],
       },

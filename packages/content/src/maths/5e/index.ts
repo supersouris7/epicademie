@@ -1,4 +1,7 @@
-import type { Chapter } from '../../types.ts';
+import type { Chapter, Skill } from '../../types.ts';
+import { DONNEES_AUDIT as D } from './auditDonnees.ts';
+import { GEOMETRIE_AUDIT as G } from './auditGeometrie.ts';
+import { NOMBRES_AUDIT as N } from './auditNombres.ts';
 import { algorithmique } from './algorithmique.ts';
 import { angles } from './angles.ts';
 import { BOSS_CONTENT } from './boss.ts';
@@ -40,8 +43,22 @@ const PROGRAM: readonly Chapter[] = [
   algorithmique,
 ];
 
+/** Notions ajoutées par l'audit du programme (lot ma-5e-audit), à la suite de celles du chapitre. */
+const ADDED: Readonly<Record<string, readonly Skill[]>> = {
+  'm5-operations': [N.problemes],
+  'm5-litteral': [N.modeliser, N.contreExemple, N.demontrer],
+  'm5-espace': [G.empilements, G.patrons],
+  'm5-angles': [G.bissectrice],
+  'm5-triangles': [G.trianglesCodes],
+  'm5-parallelogrammes': [G.polygones],
+  'm5-statistiques': [D.representer],
+  'm5-fonctions': [D.tableauPoints, D.formuleDependance],
+  'm5-algorithmique': [D.expressions, D.parametres],
+};
+
 /** Chapitres de 5e, avec leur combat de boss (contenu dans boss.ts et boss-extra.ts). */
-export const CINQUIEME: readonly Chapter[] = PROGRAM.map((c) => {
+export const CINQUIEME: readonly Chapter[] = PROGRAM.map((base) => {
+  const c = { ...base, skills: [...base.skills, ...(ADDED[base.id] ?? [])] };
   // Objectif officiel d'une notion du chapitre, cité par les questions de son boss.
   const src = (skillId: string) => {
     const skill = c.skills.find((s) => s.id === skillId);

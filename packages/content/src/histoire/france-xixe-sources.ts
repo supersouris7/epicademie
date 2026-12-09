@@ -126,7 +126,6 @@ export const PREUVES = {
   ),
   conscription: eduscol('la loi de 1889 sur la conscription obligatoire'),
   conscriptionMot: academie('conscription', 'Enrôlement, recrutement.'),
-  isoloir: eduscol('l’isoloir n’arrive en France qu’en 1903'),
   dreyfus: eduscol('L’affaire Dreyfus (1894-1906) remet ainsi en jeu les principes fondamentaux de la République.'),
   condamnation: bnf('la condamnation du capitaine Dreyfus, en 1894'),
   injustement: bnf('Zola prend la défense du capitaine Alfred Dreyfus (1859-1935), injustement accusé de trahison.'),

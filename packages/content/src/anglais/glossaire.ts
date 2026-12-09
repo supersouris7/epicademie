@@ -957,6 +957,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: '« Pays et paysages » est un axe culturel.',
   },
   {
+    id: 'fiction',
+    word: 'fiction',
+    forms: ['fiction', 'fictions'],
+    definition: 'Histoire inventée, racontée dans un livre ou un film.',
+    example: 'Un conte avec un dragon est une fiction.',
+  },
+  {
     id: 'objet-etude',
     word: 'objet d’étude',
     forms: ['objet d’étude', 'objets d’étude'],
