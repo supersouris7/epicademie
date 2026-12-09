@@ -4196,6 +4196,8 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['collectif', 'collective', 'collectifs', 'collectives'],
     definition: 'Qui concerne un groupe de personnes.',
     example: 'Les quakers forment un acteur collectif.',
+  },
+  {
     id: 'patronat',
     word: 'patronat',
     forms: ['patronat'],
