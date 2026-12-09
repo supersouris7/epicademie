@@ -851,7 +851,7 @@ function lineContext(rng: Rng): QuestionDraft {
 const droites: Skill = notion(
   'm5-droites-remarquables',
   'Hauteurs, médianes, médiatrices',
-  'Définir et tracer les hauteurs dans un triangle. Définir et tracer les médianes. Connaitre les propriétés des médiatrices et du cercle circonscrit',
+  'Définir et tracer les hauteurs dans un triangle. Définir et tracer les médianes dans un triangle. Connaitre les propriétés des médiatrices et du cercle circonscrit dans le cas de triangles particuliers',
   [
     'Une **hauteur** part d’un sommet et tombe à angle droit sur le côté opposé ; une **médiane d’un triangle** joint un sommet au milieu du côté opposé.',
     'Une **médiatrice** coupe un côté en son milieu, à angle droit ; les trois se coupent au centre du **cercle circonscrit**.',
