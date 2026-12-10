@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useReducedMotionConfig } from 'motion/react';
 import { STREAK_CYCLE } from '@epicademie/shared';
-import { drawBarFire, drawEmbers, type Ember, TRACK_Y, TRAIL, VIEW_HEIGHT } from '../../shared/ui/game/fire/fire.ts';
+import { drawEmbers, drawTrailFire, type Ember, TRACK_Y, TRAIL, VIEW_HEIGHT } from '../../shared/ui/game/fire/fire.ts';
 import { type FireScene, useFireCanvas } from '../../shared/ui/game/fire/useFireCanvas.ts';
 
 /** Taille d'une unité du dessin, en `rem` (1 px d'un téléphone) : le feu grandit avec les pastilles. */
@@ -18,10 +18,8 @@ const STYLE = {
 };
 
 /**
- * Feu continu « feu doux » le long de la partie parcourue de la barre (`days` pastilles) : il recouvre les
- * pastilles atteintes et descend sous la barre, en trois couches dont le bord ondule — plus haut sur les
- * pastilles atteintes, plus haut encore sur le dernier jour — avec des étincelles qui montent.
- * Décoratif (la liste dit tout).
+ * Feu continu découpé dans le gris de la partie parcourue (`days` pastilles) ; seules quelques cendres sortent
+ * par le haut. Décoratif (la liste dit tout).
  */
 export function FireTrail({ days }: { readonly days: number }) {
   const still = useReducedMotionConfig() ?? false;
@@ -31,15 +29,15 @@ export function FireTrail({ days }: { readonly days: number }) {
       const gap = (width - 2 * FIRST_PILL) / (STREAK_CYCLE - 1);
       const reached = Array.from({ length: days }, (_, i) => FIRST_PILL + i * gap);
       const source = {
-        from: reached[0] ?? FIRST_PILL,
+        from: FIRST_PILL,
         to: reached.at(-1) ?? FIRST_PILL,
-        y: TRACK_Y + TRAIL.rim / 2,
+        y: TRACK_Y - TRAIL.pill / 2,
         count: TRAIL.embers,
         scale: 0.6,
       };
       let embers: Ember[] = [];
       return (ctx, t, dt) => {
-        drawBarFire(ctx, t, reached, colors, TRACK_Y);
+        drawTrailFire(ctx, t, reached, colors, TRACK_Y);
         if (!frozen) embers = drawEmbers(ctx, dt, embers, source, colors);
       };
     },

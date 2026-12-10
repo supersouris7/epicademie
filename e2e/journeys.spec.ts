@@ -407,6 +407,13 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
   await page.goto('/jour');
   const fire = fireFrame(page);
   const quests = questsFrame(page);
+  // Deux encadrés séparés, empilés sur tous les écrans (smartphone, tablette, PC) : les missions sous la série.
+  await expect(async () => {
+    const fireBox = (await fire.boundingBox())!;
+    const questsBox = (await quests.boundingBox())!;
+    expect(questsBox.y).toBeGreaterThanOrEqual(fireBox.y + fireBox.height - 1);
+    expect(Math.abs(questsBox.x - fireBox.x)).toBeLessThanOrEqual(1);
+  }).toPass();
   // La capture montre les deux encadrés : leur conteneur commun.
   const capture = async (name: string) =>
     testInfo.attach(name, {
@@ -457,7 +464,7 @@ async function readDaily(page: Page): Promise<Daily> {
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
 }
 
-test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
+test('Accueil : série de feu à 0, 2, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
   // Le plus étroit des téléphones visés.
   if (testInfo.project.name === 'smartphone') await page.setViewportSize({ width: 360, height: 780 });
   await signupFamily(page);
@@ -477,12 +484,17 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     return route.fulfill({ json: { ...real, streak: { days, chests } } satisfies Daily });
   });
   await page.goto('/jour');
-  for (const count of [0, 3, 4, 7]) {
+  // 2 jours joués (lundi + jeudi) : 2 pastilles atteintes, barre remplie selon les jours joués, pas selon le jour de la semaine.
+  for (const count of [0, 2, 3, 4, 7]) {
     days = count;
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
     await expect(fireFrame(page).getByRole('list', { name: `Série quotidienne : ${label}` })).toBeVisible();
     await expectStreakBar(page);
+    await expect(async () => {
+      const reached = await fireFrame(page).locator('[data-testid="fire-pill"][data-reached="true"]').count();
+      expect(reached).toBe(count % 7 === 0 && count > 0 ? 7 : count % 7);
+    }).toPass();
     await testInfo.attach(`serie-${count}-jours`, {
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
@@ -506,8 +518,8 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
 });
 
 /**
- * Barre de la série : trait, pastilles, coffres et feu continu en place, sur toute la largeur de l'encadré ;
- * coffres au moins aussi grands que la pastille qu'ils remplacent et posés sur le feu ; texte masqué
+ * Barre de la série : trait, pastilles, coffres et feu en place, sur toute la largeur de l'encadré ;
+ * coffres au moins aussi grands que la pastille qu'ils remplacent et posés sur la barre ; texte masqué
  * sur un téléphone tenu droit.
  */
 async function expectStreakBar(page: Page): Promise<void> {
@@ -527,8 +539,9 @@ async function expectStreakBar(page: Page): Promise<void> {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
         rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
-        // Diamètre d’une pastille, contour compris (1,625 rem).
-        pill: 1.625 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+        // Diamètre d’une pastille, contour compris (bordure 30 unités de 1/16 rem = 1,875 rem).
+        pill: 1.875 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+        barTop: list.parentElement!.getBoundingClientRect().top,
         lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => box(e).y),
         trail: trail && { ...box(trail), days: Number(trail.getAttribute('data-days')) },
         steps: [...list.children].map((step) => ({
@@ -540,7 +553,7 @@ async function expectStreakBar(page: Page): Promise<void> {
       };
     });
     // La barre s'arrête un peu avant le bord droit (le dernier coffre, plus gros, dépasse de sa pastille).
-    expect(Math.abs(boxes.list + 0.5625 * boxes.rem - boxes.inner)).toBeLessThanOrEqual(1);
+    expect(Math.abs(boxes.list + 0.4375 * boxes.rem - boxes.inner)).toBeLessThanOrEqual(1);
     expect(boxes.steps).toHaveLength(7);
     for (const y of [...boxes.lines, ...boxes.steps.map((s) => s.y)]) {
       expect(Math.abs(y - boxes.steps[0]!.y)).toBeLessThanOrEqual(1);
@@ -553,18 +566,20 @@ async function expectStreakBar(page: Page): Promise<void> {
         expect(Math.min(chest.width, chest.height)).toBeGreaterThanOrEqual(boxes.pill);
       }
     }
-    // Toutes les pastilles restent dans le DOM ; le feu recouvre les atteintes, les coffres sont au-dessus.
+    // Toutes les pastilles gardent leur bordure et leur disque ; le feu brûle dedans, les coffres sont au-dessus.
     expect(boxes.steps.map((s) => s.pills)).toEqual(Array(7).fill(1));
     const reached = boxes.steps.filter((s) => s.reached);
     expect(boxes.trail?.days ?? 0).toBe(reached.length);
-    // Le canvas du feu couvre les pastilles atteintes de part en part : les flammes montent au-dessus,
-    // le feu descend sous la barre.
+    // Le canvas du feu couvre les pastilles atteintes, avec la place des cendres au-dessus.
     if (boxes.trail) {
       const { x, y, width, height } = boxes.trail;
       expect(x - width / 2).toBeLessThanOrEqual(reached[0]!.x - boxes.pill / 2);
       expect(x + width / 2).toBeGreaterThanOrEqual(reached.at(-1)!.x + boxes.pill / 2);
+      expect(y + height / 2).toBeGreaterThanOrEqual(reached[0]!.y + boxes.pill / 2);
+      // Seules les cendres montent au-dessus des pastilles.
       expect(y - height / 2).toBeLessThan(reached[0]!.y - boxes.pill / 2);
-      expect(y + height / 2).toBeGreaterThanOrEqual(reached.at(-1)!.y + boxes.pill / 2);
+      // Le feu ne monte plus au-dessus de la barre : le canvas tient dans la marge haute réduite (pt-1).
+      expect(y - height / 2).toBeGreaterThanOrEqual(boxes.barTop - 0.25 * boxes.rem - 1);
     }
   }).toPass();
 }
