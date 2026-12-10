@@ -116,8 +116,10 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - Animations de combat (tir, riposte, bouclier, rage) : la scène prend la place de l'énoncé et de la zone de
   réponse, sous le HUD, le temps de l'animation seulement ; aucune saisie pendant ce temps. Les répliques
   (`QuipRow`) ne s'affichent que dans la scène : elles ne recouvrent jamais un énoncé.
-- Barres (`HudBar`) : jamais de texte ; une alerte (dernière vie, temps qui presse) ajoute
-  `AlertSymbol` à la couleur.
+- Barres (`HudBar`) : jamais de texte ; seule la jauge de temps en alerte ajoute `AlertSymbol`
+  à la couleur. Dernière vie : aucun symbole sur la barre de vie (elle reste rouge), c'est le
+  portrait du joueur qui pulse en rouge (`HudPortrait danger` / `DangerHalo` ; rouge fixe si
+  animations réduites), annoncé une fois au lecteur d'écran (`LastLifeAnnouncer`).
 - Menu principal : sur téléphone tenu droit, le joueur en haut sur un bandeau bas (il défile avec la page) et les
   onglets en icônes, fixés en bas ; ailleurs, une barre fixe en haut.
 
