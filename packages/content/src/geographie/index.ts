@@ -9,6 +9,7 @@ import { SKILLS as METROPOLE } from './metropole.ts';
 import { SKILLS as FAIBLE_DENSITE } from './faible-densite.ts';
 import { SKILLS as LITTORAUX } from './littoraux.ts';
 import { SKILLS as REPERES } from './reperes.ts';
+import { SKILLS as REPERES_FRANCE } from './reperes-france.ts';
 import { SKILLS as MONDE_HABITE } from './monde-habite.ts';
 import { SKILLS as REPERES_MONDE } from './reperes-monde.ts';
 import { SKILLS as DEMOGRAPHIE } from './demographie.ts';
@@ -20,7 +21,7 @@ import { SKILLS as MOBILITES } from './mobilites.ts';
 import { SKILLS as MONDIALISATION } from './mondialisation.ts';
 import { SKILLS as REPERES_4E } from './reperes-4e.ts';
 import { SKILLS as DYNAMIQUES_TERRITORIALES } from './dynamiques-territoriales.ts';
-import { GEO_FETCHED_ON, PAYS_UE, REGIONS } from './donnees.generated.ts';
+import { GEO_FETCHED_ON, PAYS_UE } from './donnees.generated.ts';
 
 /**
  * Géographie (docs/adr/0024-contenus-hors-maths.md) : repères sur la France et l'Union
@@ -31,47 +32,13 @@ import { GEO_FETCHED_ON, PAYS_UE, REGIONS } from './donnees.generated.ts';
  * récupérées par apps/web/scripts/geo.ts.
  */
 
-const INSEE = `INSEE, Code officiel géographique au 1er janvier 2025 (relevé du ${GEO_FETCHED_ON})`;
 const UE = `Union européenne, european-union.europa.eu, « Pays de l’UE » (relevé du ${GEO_FETCHED_ON})`;
 
 type Rng = { pick<T>(l: readonly T[]): T; shuffle<T>(l: readonly T[]): T[] };
 
-/** Régions de l'Hexagone et de Corse (codes 11 à 94) ; l'outre-mer s'ajoute au niveau 2. */
-const HEXAGONE = REGIONS.filter((r) => Number(r.code) >= 11);
 /** Trois autres réponses, tirées sans doublon. */
 const others = <T>(rng: Rng, list: readonly T[], skip: T, n = 3) =>
   rng.shuffle(list.filter((x) => x !== skip)).slice(0, n);
-
-const regions: Skill = {
-  id: 'gcm1-regions',
-  title: 'Les régions et leur chef-lieu',
-  lesson: {
-    memo: [
-      'La France compte 18 régions : 13 dans l’Hexagone et en Corse, 5 en outre-mer.',
-      'Chaque région a un chef-lieu : Bretagne → Rennes, Occitanie → Toulouse, Grand Est → Strasbourg.',
-    ],
-    source: `Géographie : les régions françaises. ${INSEE}.`,
-  },
-  generate: (rng, level) => {
-    const pool = level === 1 ? HEXAGONE : REGIONS;
-    const r = rng.pick(pool);
-    const { answer, traps } = choice(
-      rng,
-      r.chefLieu,
-      others(rng, pool, r).map((o) => ({
-        label: o.chefLieu,
-        why: `${o.chefLieu} est le chef-lieu de la région ${o.name}.`,
-      })),
-    );
-    return {
-      prompt: `Quel est le chef-lieu de la région **${r.name}** ?`,
-      answer,
-      traps,
-      hint: 'C’est souvent la plus grande ville de la région.',
-      steps: [`La région ${r.name} a pour chef-lieu ${r.chefLieu}.`, `Réponse : **${r.chefLieu}**.`],
-    };
-  },
-};
 
 /** « Amsterdam; le Parlement… » : la capitale, puis la précision donnée par la source. */
 const capitalOf = (c: (typeof PAYS_UE)[number]) => c.capital.split(';')[0]?.trim() ?? c.capital;
@@ -144,7 +111,7 @@ const chapter = (id: string, grade: Chapter['grade'], title: string, skills: rea
 });
 
 export const GEOGRAPHIE_CHAPTERS: readonly Chapter[] = [
-  chapter('gcm1-regions', 'cm1', 'Les régions de France', [regions]),
+  chapter('gcm1-regions', 'cm1', 'Repères : la France', REPERES_FRANCE),
   chapter('gcm1-lieux', 'cm1', 'Les lieux où j’habite', LIEUX),
   chapter('gcm1-se-loger', 'cm1', 'Se loger, travailler, avoir des loisirs', VIE),
   chapter('gcm2-se-deplacer', 'cm2', 'Se déplacer', TRANSPORTS),

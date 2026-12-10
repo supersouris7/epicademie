@@ -2608,4 +2608,25 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'La production de biens et de services pour les personnes présentes sur place, habitantes ou non.',
     example: 'Un restaurant qui sert des touristes.',
   },
+  {
+    id: 'montagne',
+    word: 'montagne',
+    forms: ['montagne', 'montagnes'],
+    definition: 'Une élévation importante du sol, avec des sommets et des vallées : une forme de relief.',
+    example: 'Le mont Blanc est dans les Alpes.',
+  },
+  {
+    id: 'mer',
+    word: 'mer',
+    forms: ['mer', 'mers'],
+    definition: 'Une vaste étendue d’eau salée, partie de l’océan, près des côtes.',
+    example: 'La Méditerranée est une mer.',
+  },
+  {
+    id: 'golfe',
+    word: 'golfe',
+    forms: ['golfe', 'golfs'],
+    definition: 'Une grande avancée de la mer dans les terres.',
+    example: 'Le golfe du Lion, en mer Méditerranée.',
+  },
 ];

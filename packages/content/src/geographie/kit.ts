@@ -1,4 +1,4 @@
-import type { ClozeBlank, Figure, Level, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { ClozeBlank, Figure, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 
@@ -52,6 +52,8 @@ export interface Notion {
   readonly title: string;
   readonly hint: string;
   readonly memo: readonly string[];
+  /** « Pourquoi apprendre ça ? » (docs/contenus/README.md §9) : au moins une phrase pour un nouveau lot. */
+  readonly sens?: readonly Sens[];
   readonly faits: readonly Fait[];
   readonly paires3: readonly (readonly [string, string])[];
   readonly paires5: readonly (readonly [string, string])[];
@@ -252,6 +254,7 @@ export function sourcesOf(n: Notion): string[] {
   const programme = programmeOf(n.classe ?? 'CM1');
   const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)].map((f) => f.src ?? programme);
   if (n.consigne) all.push(n.consigne.src);
+  if (n.sens) all.push(...n.sens.map((s) => s.source));
   return [...new Set([programme, ...all, ...(n.sources ?? [])])];
 }
 
@@ -263,6 +266,7 @@ export function notion(n: Notion): Skill {
     levels: 5,
     version: 1,
     lesson: { memo: n.memo, source: prog(n.classe ?? 'CM1'), sources: sourcesOf(n) },
+    ...(n.sens ? { sens: n.sens } : {}),
     generate: (rng: Rng, level: Level): QuestionDraft => {
       const carte = n.carte && rng.int(0, 1) === 0 ? n.carte(rng, level) : undefined;
       if (carte) return carte;

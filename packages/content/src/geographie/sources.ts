@@ -949,4 +949,14 @@ export const SOURCES: readonly Source[] = [
     textDate: '2020-12-09',
     consultedOn: '2026-11-26',
   },
+  // Lot ge-cm1-04 : repères sur la France (régions, fleuves, massifs, mers et océans).
+  {
+    id: 'insee-cog-2025-regions',
+    title: 'Code officiel géographique au 1er janvier 2025, fichier « Régions » (CSV)',
+    publisher: 'INSEE',
+    url: 'https://www.insee.fr/fr/statistiques/fichier/8377162/v_region_2025.csv',
+    textDate: '2025-01-01',
+    consultedOn: '2026-12-10',
+  },
+  geoconfluences('mer', 'Mer', 'mer', '2025-01-31', '2026-12-10'),
 ];
