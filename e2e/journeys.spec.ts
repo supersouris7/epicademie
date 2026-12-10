@@ -609,21 +609,29 @@ test('Accueil : feu de la semaine à 0, 3, 4 et 7 jours joués ; coffre montré 
 
 /**
  * Ligne du feu de la semaine en « plan de métro » : sept stations alignées sur la ligne, la flamme
- * posée sur le dernier jour joué (`logs`), les trois objectifs sous la ligne.
+ * posée sur le dernier jour joué (`logs`), les trois objectifs sous la ligne. `playedIndex` :
+ * index de la station jouée quand le serveur a joué le jour réel (hors simulation), sinon les
+ * `logs` premières stations.
  */
-async function expectWeekLine(page: Page, logs = 0): Promise<void> {
+async function expectWeekLine(page: Page, logs = 0, playedIndex?: number): Promise<void> {
   const card = fireFrame(page);
+  const expectedPlayed = Array.from({ length: 7 }, (_, i) =>
+    playedIndex === undefined ? i < logs : i === playedIndex,
+  );
+  const lastIdx = playedIndex ?? logs - 1;
   await expect(async () => {
     const boxes = await card.evaluate((root) => {
       const box = (e: Element) => {
         const r = e.getBoundingClientRect();
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height };
       };
+      const cs = getComputedStyle(root);
       const list = root.querySelector('ol[aria-label^="Feu de la semaine"]')!;
       const stations = [...list.querySelectorAll('[data-testid="week-station"]')];
       const flame = root.querySelector('[data-flame-target]');
       return {
-        inner: root.querySelector('h2')!.getBoundingClientRect().width,
+        // Largeur du contenu de l'encadré (padding déduit), pas celle du titre.
+        inner: root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
         list: list.getBoundingClientRect().width,
         stations: stations.map(box),
         played: stations.map((s) => s.getAttribute('data-played') === 'true'),
@@ -643,12 +651,12 @@ async function expectWeekLine(page: Page, logs = 0): Promise<void> {
     for (const st of boxes.stations) expect(Math.abs(st.y - boxes.stations[0]!.y)).toBeLessThanOrEqual(1);
     // La ligne tient dans l'encadré.
     expect(boxes.list).toBeLessThanOrEqual(boxes.inner + 1);
-    // Jours joués allumés : les `logs` premières stations.
-    expect(boxes.played).toEqual(Array.from({ length: 7 }, (_, i) => i < logs));
+    // Jours joués allumés : les `logs` premières stations (ou la station du jour réel).
+    expect(boxes.played).toEqual(expectedPlayed);
     // La flamme est posée sur la dernière station jouée, centrée dessus.
     if (logs > 0) {
       expect(boxes.flame?.days).toBe(logs);
-      const last = boxes.stations[logs - 1]!;
+      const last = boxes.stations[lastIdx]!;
       expect(Math.abs(boxes.flame!.x - last.x)).toBeLessThanOrEqual(1);
       expect(boxes.flame!.y).toBeLessThanOrEqual(last.y);
     } else {
@@ -690,9 +698,11 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
   await expect(opening.getByTestId('opening-flame')).toBeVisible();
   await expect(opening.locator('[data-testid="week-station"]')).toHaveCount(7);
   await expect(opening.locator('[data-flame-target]')).toHaveCount(1);
-  expect((await opening.textContent())?.trim()).toBe('');
+  // Seules les lettres des jours de la ligne décor (L M M J V S D), aucun texte.
+  expect((await opening.textContent())?.replace(/[LMMJVSD]/g, '').trim()).toBe('');
   await expect(opening).not.toContainText(/coffre/i);
-  await page.waitForTimeout(2200);
+  // Clic avant la fin de l'animation (l'écran passe de toute façon au bout de 1,9 s).
+  await page.waitForTimeout(1000);
   await capture(page, info, 'ouverture');
   await opening.click();
   await expect(opening).toHaveCount(0);
@@ -722,7 +732,8 @@ test('Accueil : ouverture du 4e jour joué, coffre ouvert puis retour au jeu', a
   const opening = page.getByTestId('daily-opening');
   await page.reload();
   await expect(opening.getByTestId('opening-flame')).toBeVisible();
-  await page.waitForTimeout(2200);
+  // Clic avant la fin de l'animation (l'écran passe de toute façon au bout de 1,9 s).
+  await page.waitForTimeout(1000);
   await capture(page, info, 'ouverture-recompense');
   await opening.click();
   await page
@@ -784,7 +795,9 @@ test('Accueil : missions et feu de la semaine ; après une série, jour joué c�
 
   await page.reload();
   await expect(card.getByRole('list', { name: 'Feu de la semaine : 1 jour joué' })).toBeVisible();
-  await expectWeekLine(page, 1);
+  // Le jour joué est le jour réel du serveur : sa station dans la semaine, pas forcément la 1re.
+  const today = (await readDaily(page)).day;
+  await expectWeekLine(page, 1, weekOf(today).indexOf(today));
   // La flamme animée est posée sur la station du jour (4 couches, transform seulement).
   await expect(fireFrame(page).getByTestId('flame')).toHaveAttribute('data-days', '1');
   await expect(fireFrame(page).getByTestId('flame').locator('img')).toHaveCount(4);
