@@ -141,6 +141,15 @@ describe('bilan d’une notion : un seul écran', () => {
     expect(onExit).toHaveBeenCalledWith('/jouer/entrainement/maths/m5-calcul');
   });
 
+  it('médaille déjà acquise : cap positif vers la suivante, aucun message négatif ni manquant', () => {
+    // best 5 = Or, déjà acquis avant la série : pas de « Nouvelle médaille », mais la suite est dite.
+    training(summary(5, 5));
+    expect(screen.queryByRole('heading', { name: /Nouvelle médaille/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Diamant t’attend : tout seul, du premier coup !/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(NEGATIVE);
+    expect(document.body.textContent).not.toMatch(BANNED);
+  });
+
   it('série sans médaille : message encourageant, aucun message négatif', () => {
     training({ ...summary(0, 0), regular: { answered: 4, correct: 0 }, scoreOn20: 0, perfect: false, skills: [] });
     expect(screen.getByText('On s’accroche, ça va venir !')).toBeInTheDocument();

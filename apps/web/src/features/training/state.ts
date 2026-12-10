@@ -1,5 +1,5 @@
 import type { CheckResult, Question, Response } from '@epicademie/content';
-import { recordAnswer, trainingXp, type PlannedQuestion, type TrainingState } from '@epicademie/engine';
+import { recordAnswer, trainingXp, type Medal, type PlannedQuestion, type TrainingState } from '@epicademie/engine';
 import type { SessionSummary } from '@epicademie/shared';
 import type { HeroLine, HeroMoment } from '../../shared/lib/dialogue.ts';
 import type { SoundName } from '../../shared/lib/sound.ts';
@@ -51,7 +51,26 @@ export interface Retry {
  * décision client 09/12) : trouvée seul du premier coup, avec un Indice, rattrapée au 2e essai ou pas
  * encore trouvée.
  */
-type Mark = 'seul' | 'indice' | 'rattrape' | 'rate';
+export type Mark = 'seul' | 'indice' | 'rattrape' | 'rate';
+
+/** Ordre des médailles, de la moins à la plus belle. */
+const MEDAL_ORDER: readonly Medal[] = ['aucune', 'bronze', 'argent', 'or', 'diamant'];
+
+/**
+ * Médaille visée pendant la série : Diamant (Or si le Diamant est déjà acquis), abaissée par les
+ * questions aidées (Indice ou rattrapage : Or au premier, Argent au deuxième) ou non trouvées
+ * (Argent, puis Bronze). Les questions restantes sont supposées trouvées seules du premier coup.
+ */
+export const targetMedal = (marks: readonly Mark[], current: Medal): Medal => {
+  const start: Medal = current === 'diamant' ? 'or' : 'diamant';
+  const aided = marks.filter((m) => m === 'indice' || m === 'rattrape').length;
+  const missed = marks.filter((m) => m === 'rate').length;
+  let goal: Medal = 'diamant';
+  if (missed >= 2) goal = 'bronze';
+  else if (missed === 1 || aided >= 2) goal = 'argent';
+  else if (aided >= 1) goal = 'or';
+  return MEDAL_ORDER[Math.min(MEDAL_ORDER.indexOf(goal), MEDAL_ORDER.indexOf(start))] ?? 'diamant';
+};
 
 /** Réaction du héros en haut de l'écran ; `nonce` relance l'animation de la bulle. */
 export interface HeroReaction extends HeroLine {

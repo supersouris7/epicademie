@@ -9,7 +9,7 @@ import {
   medalsUpTo,
   risenRarity,
 } from './loot.ts';
-import { CHEST_RARITIES } from '@epicademie/shared';
+import { CHEST_RARITIES, chestOfMatter } from '@epicademie/shared';
 import { ECONOMY } from './economy.ts';
 
 const seq = (...values: number[]) => {
@@ -32,6 +32,12 @@ describe('coffres d’équipement', () => {
       ['classe', 3],
     ] as const)
       expect(masteryChests(kind, 'argent', seq(0.99))).toHaveLength(n);
+  });
+
+  it('la matière affichée sur la carte (chestOfMatter du palier) est exactement le plancher des coffres reçus', () => {
+    for (const tier of ['bronze', 'argent', 'or', 'diamant'] as const)
+      for (const kind of ['chapitre', 'matiere', 'classe'] as const)
+        for (const chest of masteryChests(kind, tier, seq(0.5))) expect(chest.startRarity).toBe(chestOfMatter(tier));
   });
 
   it('palier : la matière du palier est le plancher, jamais descendu', () => {

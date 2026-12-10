@@ -8,6 +8,7 @@ import {
   createTrainingReducer,
   initialTrainingScreen,
   isFirstAttempt,
+  targetMedal,
   type Current,
   type TrainingEvent,
   type TrainingScreen,
@@ -160,6 +161,28 @@ describe('fin de partie', () => {
     const summary = { xpGained: 30 } as unknown as SessionSummary;
     const s = run([{ type: 'finishing' }, { type: 'finished', summary }], playing());
     expect(s).toMatchObject({ current: null, summary: { xpGained: 30 } });
+  });
+});
+
+describe('médaille visée pendant la série', () => {
+  it('Diamant visée au départ, Or seulement si le Diamant est déjà acquis', () => {
+    expect(targetMedal([], 'aucune')).toBe('diamant');
+    expect(targetMedal([], 'or')).toBe('diamant');
+    expect(targetMedal([], 'diamant')).toBe('or');
+    expect(targetMedal(['seul', 'seul'], 'aucune')).toBe('diamant');
+  });
+
+  it('passe à Or au premier Indice ou rattrapage', () => {
+    expect(targetMedal(['indice'], 'aucune')).toBe('or');
+    expect(targetMedal(['rattrape'], 'aucune')).toBe('or');
+    expect(targetMedal(['seul', 'rattrape'], 'aucune')).toBe('or');
+  });
+
+  it('descend ensuite sans commentaire : Argent si non trouvée ou 2 aidées, Bronze à 2 non trouvées', () => {
+    expect(targetMedal(['rate'], 'aucune')).toBe('argent');
+    expect(targetMedal(['indice', 'rattrape'], 'aucune')).toBe('argent');
+    expect(targetMedal(['rate', 'rate'], 'aucune')).toBe('bronze');
+    expect(targetMedal(['seul', 'rate', 'indice'], 'diamant')).toBe('argent');
   });
 });
 

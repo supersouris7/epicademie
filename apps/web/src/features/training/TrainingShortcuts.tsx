@@ -10,9 +10,9 @@ import { skillPlayPath } from './path.ts';
 import { dueToday, suggestStep } from './suggest.ts';
 
 /**
- * Entraînement : raccourcis au-dessus du choix manuel de matière — « Reprendre » (dernière partie),
- * « Surprends-moi » (matière et chapitre suggérés par le moteur, notions à revoir d’abord, 1 toucher
- * pour jouer) et « Révisions du jour » (révisions dues, toutes matières confondues).
+ * Entraînement : la carte « Aujourd’hui » en tête du choix de matière — « Révisions du jour »
+ * (révisions dues, toutes matières confondues), « Reprendre » (dernière partie) et « Surprends-moi »
+ * (matière et chapitre suggérés par le moteur, notions à revoir d’abord, 1 toucher pour jouer).
  */
 export function TrainingShortcuts({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
@@ -35,7 +35,17 @@ export function TrainingShortcuts({ profile }: { readonly profile: Profile }) {
     step ? void navigate(skillPlayPath(step)) : showToast('Choisis ta matière juste en dessous !');
 
   return (
-    <section aria-label="Raccourcis" className="flex flex-col gap-3">
+    <section aria-labelledby="aujourdhui" className="cartoon bg-surface flex flex-col gap-3 p-4">
+      <h2 id="aujourdhui" className="font-display text-2xl tracking-wide">
+        Aujourd’hui
+      </h2>
+      <GameButton
+        variant="info"
+        icon="icons/status/due"
+        onClick={() => (today.length > 0 ? play(today[0] ?? null) : showToast('Rien à réviser aujourd’hui !'))}
+      >
+        Révisions du jour{today.length > 0 ? ` (${today.length})` : ''}
+      </GameButton>
       {last && lastChapter && (
         <GameButton
           variant="success"
@@ -52,13 +62,6 @@ export function TrainingShortcuts({ profile }: { readonly profile: Profile }) {
             ({subjectLabel(suggestionChapter.subject, grade)}, {suggestionChapter.title})
           </span>
         )}
-      </GameButton>
-      <GameButton
-        variant="info"
-        icon="icons/status/due"
-        onClick={() => (today.length > 0 ? play(today[0] ?? null) : showToast('Rien à réviser aujourd’hui !'))}
-      >
-        Révisions du jour{today.length > 0 ? ` (${today.length})` : ''}
       </GameButton>
       {toast}
     </section>

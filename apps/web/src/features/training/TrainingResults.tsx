@@ -1,6 +1,6 @@
-import { getChapter, getSkill } from '@epicademie/content';
+import { getChapter, getSkill, maxLevelOf } from '@epicademie/content';
 import { accord, type Gender, type SessionSummary } from '@epicademie/shared';
-import { medal, MEDAL_LABELS } from '@epicademie/engine';
+import { medal, MEDAL_LABELS, nextMedal } from '@epicademie/engine';
 import type { CelebrationEffect } from '../../shared/ui/Celebration.tsx';
 import { EndFact, EndScreen } from '../../shared/ui/game/EndScreen.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
@@ -64,11 +64,17 @@ export function Results({
   const { regular, chests } = summary;
   const rewards = summary.rewards ?? [];
   const skillTitle = only ? getSkill(only.skillId)?.title : undefined;
+  // Cap toujours positif : la prochaine médaille (ou le Diamant acquis), jamais ce qui manque.
+  const next = only ? nextMedal({ best: only.bestAfter }, maxLevelOf(only.skillId)) : null;
+  const aim = !next
+    ? 'Notion maîtrisée au Diamant !'
+    : `${MEDAL_LABELS[next.medal]} t’attend${next.unaided ? ' : tout seul, du premier coup' : ''} !`;
+  const caption = [skillTitle, only ? aim : undefined].filter(Boolean).join(' · ');
   return (
     <EndScreen
       effects={effectsOf(summary, fresh)}
       title={fresh ? `Nouvelle médaille : ${MEDAL_LABELS[earned]} !` : message}
-      caption={skillTitle}
+      caption={caption}
       hero={
         earned !== 'aucune' ? (
           <MedalBadge medal={earned} size={100} />

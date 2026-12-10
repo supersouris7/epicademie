@@ -1,8 +1,11 @@
 import { PathList, PathPlayButton, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { type Chapter, getOpenChapter } from '@epicademie/content';
-import { acquired, medal, nextChapterTier } from '@epicademie/engine';
-import type { Profile, SkillProgress } from '@epicademie/shared';
+import { type Chapter, getOpenChapter, maxLevelOf } from '@epicademie/content';
+import { acquired, medal, nextChapterTier, nextMedal } from '@epicademie/engine';
+import { chestOfMatter, type Profile, type SkillProgress } from '@epicademie/shared';
+import { chestIcon } from '../../design/items.ts';
+import { MEDAL_CHESTS } from '../../shared/ui/game/chestNames.ts';
+import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { useDisabledSkills, useMasteryRewards, useSkills } from './api.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
@@ -41,6 +44,8 @@ export function Notions({ profile }: { readonly profile: Profile }) {
           const off = disabled?.has(s.id) === true;
           const titleId = `notion-${s.id}`;
           const target = { chapterId: chapter.id, skillId: s.id };
+          // Prochain coffre à gagner sur la notion : celui de la prochaine médaille, fermé.
+          const next = nextMedal(st, maxLevelOf(s.id));
           return (
             <PathStep key={s.id} done={acquired(st)}>
               <div
@@ -57,6 +62,15 @@ export function Notions({ profile }: { readonly profile: Profile }) {
                   <span className="shrink-0" data-testid="notion-medal">
                     <MedalBadge medal={medal(st)} size={64} />
                   </span>
+                  {next && (
+                    <span className="shrink-0" data-testid="notion-next-chest">
+                      <GameIcon
+                        id={chestIcon(chestOfMatter(next.medal))}
+                        size={40}
+                        label={`Prochain coffre : ${MEDAL_CHESTS[next.medal]}`}
+                      />
+                    </span>
+                  )}
                   {/* Titre sur toute la largeur, état en dessous : rien n'écrase le titre sur téléphone. */}
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span id={titleId} className="font-display text-xl tracking-wide">

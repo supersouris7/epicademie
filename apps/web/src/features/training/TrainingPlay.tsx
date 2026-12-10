@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getSkill, getOpenChapter } from '@epicademie/content';
+import { medal } from '@epicademie/engine';
 import type { Profile } from '@epicademie/shared';
 import { useDisabledSkills, useSkills } from './api.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -20,6 +21,7 @@ import { useTrainingHint } from './useTrainingHint.ts';
 import { LevelUnlocked } from './LevelUnlocked.tsx';
 import { useLevelUnlocked } from './useLevelUnlocked.ts';
 import { SeriesBar } from './SeriesBar.tsx';
+import { TargetMedal } from './TargetMedal.tsx';
 import { nextOnPath, skillPath } from './path.ts';
 import { writeLastTraining } from './lastSession.ts';
 import { useContent } from '../../shared/lib/content.ts';
@@ -68,6 +70,8 @@ function Game(setup: TrainingSetup) {
   const unlocked = useLevelUnlocked(s.current?.plan);
   const { data: disabled } = useDisabledSkills();
   const notion = setup.skills[0] ?? '';
+  // Médaille de la notion avant la série : point de départ de la médaille visée.
+  const currentMedal = medal(setup.states.get(notion));
 
   const pause = () => setPaused(true);
   // Sorties : la partie est remplacée dans l'historique (« précédent » ne la relance pas).
@@ -119,6 +123,7 @@ function Game(setup: TrainingSetup) {
             nonce={s.hero.nonce}
           />
           <SeriesBar marks={s.marks} total={s.training.length} streak={s.streak} />
+          <TargetMedal marks={s.marks} current={currentMedal} />
         </header>
       </GameHud>
 

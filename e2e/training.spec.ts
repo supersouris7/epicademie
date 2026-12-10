@@ -127,7 +127,9 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await expect(page.getByRole('button', { name: /Tables de multiplication/ })).toContainText('À renforcer');
 });
 
-test('Entraînement : du menu à la série par le chemin, sans annonce de médaille', async ({ page }) => {
+test('Entraînement : du menu à la série par le chemin, carte « Aujourd’hui » et médaille visée annoncée', async ({
+  page,
+}) => {
   await signupFamily(page);
   await page.getByPlaceholder('Ex. Léa').fill(`Trois${Date.now() % 10000}`);
   await page.getByRole('button', { name: 'Une fille' }).click();
@@ -135,7 +137,10 @@ test('Entraînement : du menu à la série par le chemin, sans annonce de médai
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
   await page.getByRole('button', { name: /^Entraînement/ }).click();
-  await expect(page.getByText(/Pour commencer|Aujourd’hui/)).toHaveCount(0);
+  // En tête du mode : la carte « Aujourd’hui » (révisions, reprendre, surprends-moi).
+  await expect(page.getByRole('heading', { name: 'Aujourd’hui' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Révisions du jour/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Surprends-moi/ })).toBeVisible();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await page.getByRole('button', { name: /^Calcul mental \d/ }).click();
   await page.getByRole('button', { name: /Tables de multiplication/ }).click();
@@ -144,7 +149,35 @@ test('Entraînement : du menu à la série par le chemin, sans annonce de médai
   await expect(go).toBeInViewport({ ratio: 1 });
   await go.click();
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
-  await expect(page.getByText(/Médaille visée|prochaine médaille|À gagner/)).toHaveCount(0);
+  // La médaille visée est affichée (forme + nom) et annoncée aux lecteurs d’écran.
+  const target = page.getByTestId('target-medal');
+  await expect(target).toBeVisible();
+  await expect(target).toHaveAttribute('aria-live', 'polite');
+  await expect(target).toContainText('Médaille visée :');
+  await expect(target).toContainText('Diamant');
+});
+
+test('Entraînement : une partie démarre en 3 touchers depuis l’accueil', async ({ page }) => {
+  await signupFamily(page);
+  await page.getByPlaceholder('Ex. Léa').fill(`Rapide${Date.now() % 10000}`);
+  await page.getByRole('button', { name: 'Une fille' }).click();
+  await page.getByLabel('Date de naissance').fill('2014-03-09');
+  await page.getByRole('button', { name: 'Oui', exact: true }).click();
+  await createFirstProfile(page);
+  // 1er toucher : le mode Entraînement depuis l’accueil ; 2e : « Surprends-moi » ; la série démarre.
+  let touchers = 0;
+  await page.getByRole('button', { name: /^Entraînement/ }).click();
+  touchers += 1;
+  await expect(page.getByRole('heading', { name: 'Aujourd’hui' })).toBeVisible();
+  await page.getByRole('button', { name: /^Surprends-moi/ }).click();
+  touchers += 1;
+  await expect(page).toHaveURL(/\/partie\/entrainement\//);
+  await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
+  expect(touchers).toBeLessThanOrEqual(3);
+  // La figure, s’il y en a une, tient à l’écran sans défiler la page (téléphone, tablette, TV).
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollTop)).toEqual(0);
+  const figure = page.locator('[data-figure]');
+  if (await figure.count()) await expect(figure.first()).toBeInViewport({ ratio: 1 });
 });
 
 test('outils : calculatrice, brouillon, tableau de conversion', async ({ page }) => {

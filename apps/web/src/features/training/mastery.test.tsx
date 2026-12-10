@@ -1,15 +1,16 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { chaptersOf, getChapter } from '@epicademie/content';
-import { SUBJECTS, type Chest, type MasteryReward, type SkillProgress } from '@epicademie/shared';
+import { chestOfMatter, SUBJECTS, type Chest, type MasteryReward, type SkillProgress } from '@epicademie/shared';
 import { cupsIn } from '../../testing/cups.ts';
 import { medalsIn } from '../../testing/medals.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
+import { ChestReward } from './MasteryViews.tsx';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
 /** Libellés retirés de l'Entraînement : aucune annonce par notion, aucun conseil de Questy. */
-const BANNED = /à gagner|médaille visée|prochaine médaille|tu peux t’aider|je te conseille|épreuve du chapitre/i;
+const BANNED = /à gagner|prochaine médaille|tu peux t’aider|je te conseille|épreuve du chapitre/i;
 
 const CHAPTER = '/jouer/entrainement/maths/m5-calcul';
 const calcul = getChapter('m5-calcul')!;
@@ -348,21 +349,48 @@ describe('titre de matière à récupérer', () => {
   });
 });
 
-describe('Entraînement sans annonces', () => {
-  it('menu : aucun encadré d’explication ; plus d’encart « Aujourd’hui »', async () => {
+describe('coffre du chemin', () => {
+  it('le coffre affiché est celui du prochain palier : même matière que le plancher des coffres reçus', () => {
+    // chestOfMatter('or') = 'epique' : c'est aussi le startRarity des coffres remis à la
+    // récupération d'un palier d'or (testé côté moteur dans loot.test.ts).
+    render(
+      <ChestReward
+        rewards={[]}
+        kind="chapitre"
+        target="m5-calcul"
+        next={{ tier: 'or', done: 4, total: 6 }}
+        allDone="Tous les coffres du chapitre sont à toi !"
+        iconSize={64}
+        onCollect={() => undefined}
+      />,
+    );
+    const tile = screen.getByTestId('chest-reward');
+    expect(tile).toHaveTextContent('Coffre d’or');
+    expect(tile.querySelector('img')).toHaveAttribute('src', expect.stringContaining(`chests/${chestOfMatter('or')}`));
+  });
+});
+
+describe('Entraînement sans annonces parasites', () => {
+  it('menu : la carte « Aujourd’hui » en tête, aucun encadré d’explication', async () => {
     renderApp('/jouer/entrainement');
     expect(await screen.findByRole('list', { name: 'Chemin des matières' })).toBeInTheDocument();
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
-    expect(screen.queryByText(/Aujourd’hui|Pour commencer|Reprendre/)).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Aujourd’hui' })).toBeInTheDocument();
+    expect(screen.queryByText(/Pour commencer/)).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(BANNED);
   });
 
   it.each(['m5-calcul/m5-tables', 'm5-espace/m5-disque'])(
-    'série %s : barre de progression seule, aucune bulle de conseil',
+    'série %s : barre de progression et médaille visée annoncée (aria-live), aucune bulle de conseil',
     async (path) => {
       renderApp(`/partie/entrainement/${path}`);
       await screen.findByRole('progressbar', { name: 'Progression de la série' });
       await screen.findAllByRole('button', { name: /^(OK|Ta réponse.*)$/ });
+      // Médaille visée : forme + nom, annoncée aux lecteurs d'écran (ticket #151).
+      const target = screen.getByTestId('target-medal');
+      expect(target).toHaveAttribute('aria-live', 'polite');
+      expect(target).toHaveTextContent('Médaille visée :');
+      expect(target).toHaveTextContent('Diamant');
       expect(document.body.textContent).not.toMatch(BANNED);
     },
   );

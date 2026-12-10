@@ -8,15 +8,18 @@ vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.
 /** Rapport avec une révision due (et à retravailler) sur « m5-priorites » (chapitre m5-operations). */
 const report = { ...emptyLearning(), dueReviews: ['m5-priorites'], toRework: ['m5-priorites'] };
 
-describe('Entraînement : raccourcis au-dessus du choix manuel de matière', () => {
-  it('titre en h1 masqué visuellement (sr-only), raccourcis présents, choix manuel conservé', async () => {
+describe('Entraînement : la carte « Aujourd’hui » au-dessus du choix manuel de matière', () => {
+  it('titre en h1 masqué visuellement (sr-only), carte « Aujourd’hui » et raccourcis présents, choix manuel conservé', async () => {
     localStorage.clear();
     renderApp('/jouer/entrainement');
     const h1 = await screen.findByRole('heading', { level: 1, name: 'Entraînement : choisis ta matière' });
     expect(h1).toHaveClass('sr-only');
     expect(screen.getByRole('button', { name: 'Retour' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: /^Surprends-moi/ })).toBeInTheDocument();
+    // La carte « Aujourd’hui » : révisions du jour, reprendre, surprends-moi.
+    const card = await screen.findByRole('heading', { name: 'Aujourd’hui' });
+    expect(card.closest('section')).toHaveAccessibleName('Aujourd’hui');
     expect(screen.getByRole('button', { name: /^Révisions du jour/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Surprends-moi/ })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Chemin des matières' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Maths' })).toBeInTheDocument();
   });

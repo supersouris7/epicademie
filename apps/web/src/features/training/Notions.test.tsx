@@ -20,4 +20,36 @@ describe('choix des notions', () => {
       expect(within(m).getByRole('img', { name: 'Pas encore de médaille' })).toBeInTheDocument();
     }
   });
+
+  it('chaque notion affiche son prochain coffre, fermé, à côté de sa médaille', async () => {
+    renderApp('/jouer/entrainement/maths/m5-calcul');
+    // Profil neuf : prochaine médaille = bronze, donc un coffre de bronze sur chaque notion.
+    const chests = await screen.findAllByRole('img', { name: 'Prochain coffre : Coffre de bronze' });
+    expect(chests.length).toBe((await screen.findAllByTestId('notion-medal')).length);
+    for (const img of chests) {
+      expect(img).toHaveAttribute('src', expect.stringContaining('chests/commun'));
+      expect(img.closest('[data-testid="notion-next-chest"]')).not.toBeNull();
+    }
+  });
+
+  it('notion à une médaille d’or : le prochain coffre affiché est le coffre de diamant', async () => {
+    renderApp('/jouer/entrainement/maths/m5-calcul', {
+      skills: [
+        {
+          skillId: 'm5-tables',
+          stage: 3,
+          due: null,
+          attempts: 5,
+          correct: 5,
+          recent: [],
+          maintained: 0,
+          best: 5,
+          lastPracticed: '2026-12-01',
+        },
+      ],
+    });
+    const img = await screen.findByRole('img', { name: 'Prochain coffre : Coffre de diamant' });
+    expect(img).toHaveAttribute('src', expect.stringContaining('chests/legendaire'));
+    expect(img.closest('[data-testid="notion-next-chest"]')).not.toBeNull();
+  });
 });
