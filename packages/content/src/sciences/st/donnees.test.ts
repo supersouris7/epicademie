@@ -23,14 +23,9 @@ describe('sciences CM1 : données citées', () => {
     }
   });
 
-  it('le chapitre « Mouvement et énergie » porte les quatre notions du lot, à 5 niveaux, sourcées', () => {
+  it('le chapitre « Mouvement et énergie » porte la notion « mouvement » du lot, à 5 niveaux, sourcée (l’énergie est hors programme CM1 2026)', () => {
     const chapitre = ST_CHAPTERS.find((c) => c.id === 'pcm1-mouvement-energie');
-    expect(chapitre?.skills.map((s) => s.id)).toEqual([
-      'pcm1-sources-energie',
-      'pcm1-formes-energie',
-      'pcm1-mouvement',
-      'pcm1-energie-quotidien',
-    ]);
+    expect(chapitre?.skills.map((s) => s.id)).toEqual(['pcm1-mouvement']);
     for (const s of chapitre?.skills ?? []) {
       expect(s.levels, s.id).toBe(5);
       expect(s.lesson.sources?.length, s.id).toBeGreaterThan(0);
