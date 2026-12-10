@@ -147,8 +147,15 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
   en 0,5 s à l'erreur, sans message ni son. Entraînement : progression de la série (seuil 5). Défis : barre de vie
   ou de temps (3). Mode Histoire : vie du boss (3). Duel : barre du joueur de l'appareil (3). Canvas de la taille de
   la barre (+ 8 px de marge) × densité d'écran (2 au plus), 60 images/s au plus (arcs re-tirés toutes les 2 à 3 images, flashes aux niveaux élevés), sans flou ni ombre par image, arrêté
-  hors écran et onglet caché, figé si les animations sont réduites. Le feu (`fire/`) ne sert plus qu'à la série
-  quotidienne et à l'ouverture du jour.
+  hors écran et onglet caché, figé si les animations sont réduites.
+- **Feu des barres du HUD** (`shared/ui/game/fire/BarFire.tsx`, seuils dans `fire/level.ts`) : version basse du feu
+  continu (`fire/`, partagé avec la série quotidienne et l'ouverture du jour) qui brûle DANS la partie remplie de la
+  barre, bordure visible, seules quelques cendres sortent par le haut (hauteur bornée : jamais par-dessus la question
+  ni les chiffres). Braises (feu très bas) à une réponse du seuil, feu doux à partir du seuil ; extinction douce en
+  0,5 s à l'erreur, sans message ni son. Entraînement : progression de la série (seuil 5). Défis : derrière le
+  score/combo (3), jamais sur la barre de temps du Contre-la-montre. Mode Histoire : vie du boss (3). Duel : barre du
+  joueur de l'appareil (3). Canvas de la partie remplie (+ 0,75 rem de cendres) × densité d'écran (2 au plus), 30
+  images/s au plus, arrêté hors écran, figé si les animations sont réduites.
 - **Réduction des animations** : la préférence système est respectée, via `useReducedMotion` et la règle globale de `index.css`.
 
 ## Profil et héros

@@ -102,14 +102,18 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           onPick={pickSubject}
           onIntent={prepare}
         />
-      ) : (
-        <ModeVisual
-          mode={mode}
-          isBoss={isBoss}
-          banner={banner}
-          bannerSrc={bannerSrc}
+      ) : banner ? (
+        <ModeBanner
+          src={bannerSrc}
           onBack={() => void navigate(back)}
+          tagline={
+            isBoss
+              ? 'Bats les boss des matières, reprends le savoir à l’Empereur !'
+              : 'Entraîne-toi, gagne des médailles et des coffres !'
+          }
         />
+      ) : (
+        <ModeHeader mode={mode} />
       )}
       {isBoss && emperor && <EmperorScene profileId={profile.id} onDone={() => setEmperor(false)} />}
 
@@ -149,36 +153,8 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   );
 }
 
-/**
- * En-tête du mode : bannière plein écran (Histoire, Entraînement) ou icône de la planche
- * avec bulle (Questy seulement en repli si l'image manque).
- */
-function ModeVisual({
-  mode,
-  isBoss,
-  banner,
-  bannerSrc,
-  onBack,
-}: {
-  readonly mode: ModeInfo;
-  readonly isBoss: boolean;
-  readonly banner: boolean;
-  readonly bannerSrc: string | null;
-  readonly onBack: () => void;
-}) {
-  if (banner && bannerSrc !== null) {
-    return (
-      <ModeBanner
-        src={bannerSrc}
-        onBack={onBack}
-        tagline={
-          isBoss
-            ? 'Bats les boss des matières, reprends le savoir à l’Empereur !'
-            : 'Entraîne-toi, gagne des médailles et des coffres !'
-        }
-      />
-    );
-  }
+/** En-tête d'un mode : l'icône de la planche ; Questy seulement en repli si l'image manque. */
+function ModeHeader({ mode }: { readonly mode: ModeInfo }) {
   return (
     <div className="flex items-center gap-4">
       {assetSrc(`icons-modes-${mode.id}`) ? (
