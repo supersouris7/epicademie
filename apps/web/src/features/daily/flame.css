@@ -1,33 +1,19 @@
 /*
- * Flamme (Flame.tsx) : une seule image, droite, qui vacille depuis sa base — étirement irrégulier,
- * sans balancement latéral ; `transform` seul (fluide sur un petit téléphone).
+ * Flamme en sprites (Flame.tsx) : la bande de 8 images défile en boucle à 8 images/s — 1 s en
+ * `steps(8)`, de la première image à la huitième (l'image fait 800 % du cadre, -87,5 % = 7 images).
+ * `transform` seul, composé par la carte graphique : fluide sur un petit téléphone.
+ * Sans la classe (animations réduites) : la première image reste figée.
  */
-@keyframes flame-flicker {
-  0% {
-    transform: scale(1, 1);
+@keyframes flame-sprites {
+  from {
+    transform: translateX(0);
   }
-  18% {
-    transform: scale(1.02, 1.06);
-  }
-  33% {
-    transform: scale(0.99, 0.97);
-  }
-  52% {
-    transform: scale(1.01, 1.08);
-  }
-  71% {
-    transform: scale(1, 0.99);
-  }
-  86% {
-    transform: scale(1.02, 1.04);
-  }
-  100% {
-    transform: scale(1, 1);
+  to {
+    transform: translateX(-87.5%);
   }
 }
 
-.flame-flicker {
-  transform-origin: 50% 92%;
-  animation: flame-flicker 1.6s ease-in-out infinite;
+.flame-sprites {
+  animation: flame-sprites 1s steps(8) infinite;
   will-change: transform;
 }

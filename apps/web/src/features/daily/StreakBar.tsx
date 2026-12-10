@@ -2,7 +2,7 @@ import { cyclePosition, ECONOMY } from '@epicademie/engine';
 import { STREAK_CYCLE, type Streak, type StreakChestDays } from '@epicademie/shared';
 import { assetSrc } from '../../design/assets.ts';
 import { simpleChestIcon } from '../../design/items.ts';
-import { FireTrail } from './FireTrail.tsx';
+import { Flame } from './Flame.tsx';
 
 /** Une pastille par jour du cycle. */
 const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
@@ -10,6 +10,8 @@ const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
 const CHEST_SIZE = '2.25rem';
 /** Coffre du dernier jour, un peu plus gros : c'est le plus beau (demande client du 02/12). */
 const LAST_CHEST_SIZE = '2.75rem';
+/** Côté de la flamme d'une pastille atteinte : elle couvre entièrement la pastille (1,625 rem). */
+const FLAME_SIZE = '2.1rem';
 /** Centré sur sa pastille (même centre que la pastille). */
 const boxOf = (days: number) => {
   const side = days === STREAK_CYCLE ? LAST_CHEST_SIZE : CHEST_SIZE;
@@ -93,27 +95,31 @@ function Step({ rank, position, chest }: { rank: number; position: number; chest
       className="relative flex h-13 w-8 items-center justify-center"
     >
       <Pill reached={reached} />
+      {/* La flamme remplace la pastille du jour atteint : elle la cache entièrement (les coffres, eux, posent par-dessus). */}
+      {reached && !chest && (
+        <span aria-hidden data-testid="streak-flame" className={`${CENTER} z-20`}>
+          <Flame size={FLAME_SIZE} />
+        </span>
+      )}
       {chest && <Chest chest={chest} />}
     </li>
   );
 }
 
 /**
- * Série de feu en barre de progression : un trait et sept pastilles, une par jour joué d'affilée.
- * Un feu continu « feu doux » brûle PAR-DESSUS la partie parcourue et descend sous la barre : les pastilles
- * atteintes sont entièrement cachées par les flammes. Les coffres sont posés sur la 4e et la 7e, par-dessus
- * le feu. Téléphone tenu droit : aucun texte. Une série interrompue n'est jamais annoncée.
+ * Série de feu en barre de progression : un trait et sept pastilles, une par jour joué d’affilée.
+ * La flamme animée (sprites, 8 images/s) remplace la pastille de chaque jour atteint : elle la cache
+ * entièrement. Les coffres sont posés sur la 4e et la 7e, par-dessus. Téléphone tenu droit : aucun
+ * texte. Une série interrompue n'est jamais annoncée.
  */
 export function StreakBar({ streak: { days, chests } }: { readonly streak: Streak }) {
   const position = cyclePosition(days);
   const count = `${daysLabel(days)} d’affilée`;
   return (
-    // Marge haute : la place des flammes quand la partie parcourue brûle (le canvas du feu monte au-dessus
-    // de la barre), sinon juste la place des cendres.
     // Marge droite : le dernier coffre dépasse de sa pastille de (2,75 − 1,625) / 2 rem ; on décale la fin de la barre
     // d'autant pour garder le même vide à gauche et à droite.
-    <div className={position > 0 ? 'pt-[6.75rem] pr-[0.5625rem]' : 'pt-3 pr-[0.5625rem]'}>
-      {/* Contour noir (z-0), gris (z-10), pastilles (z-20) puis feu par-dessus (z-20, après dans le DOM), coffres (z-30). */}
+    <div className="pt-3 pr-[0.5625rem]">
+      {/* Contour noir (z-0), gris (z-10), pastilles (z-20) puis flamme par-dessus (z-20, après dans le DOM), coffres (z-30). */}
       <div className="relative">
         <span aria-hidden className={`${TRACK} bg-outline right-4 h-[0.625rem] rounded-full`} style={RAISED} />
         <span aria-hidden className={`${TRACK} bg-locked-text right-4 z-10 h-[0.375rem]`} style={HOLLOW} />
@@ -122,7 +128,6 @@ export function StreakBar({ streak: { days, chests } }: { readonly streak: Strea
             <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />
           ))}
         </ol>
-        {position > 0 && <FireTrail days={position} />}
       </div>
       {/* Doublon visuel du nom de la liste : masqué aux lecteurs d'écran. */}
       <p aria-hidden className="phone:hidden text-muted text-center text-sm leading-5 font-bold">
