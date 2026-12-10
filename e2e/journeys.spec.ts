@@ -407,6 +407,13 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
   await page.goto('/jour');
   const fire = fireFrame(page);
   const quests = questsFrame(page);
+  // Deux encadrés séparés, empilés sur tous les écrans (smartphone, tablette, PC) : les missions sous la série.
+  await expect(async () => {
+    const fireBox = (await fire.boundingBox())!;
+    const questsBox = (await quests.boundingBox())!;
+    expect(questsBox.y).toBeGreaterThanOrEqual(fireBox.y + fireBox.height - 1);
+    expect(Math.abs(questsBox.x - fireBox.x)).toBeLessThanOrEqual(1);
+  }).toPass();
   // La capture montre les deux encadrés : leur conteneur commun.
   const capture = async (name: string) =>
     testInfo.attach(name, {
@@ -457,7 +464,7 @@ async function readDaily(page: Page): Promise<Daily> {
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
 }
 
-test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
+test('Accueil : série de feu à 0, 2, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
   // Le plus étroit des téléphones visés.
   if (testInfo.project.name === 'smartphone') await page.setViewportSize({ width: 360, height: 780 });
   await signupFamily(page);
@@ -477,12 +484,17 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     return route.fulfill({ json: { ...real, streak: { days, chests } } satisfies Daily });
   });
   await page.goto('/jour');
-  for (const count of [0, 3, 4, 7]) {
+  // 2 jours joués (lundi + jeudi) : 2 pastilles atteintes, barre remplie selon les jours joués, pas selon le jour de la semaine.
+  for (const count of [0, 2, 3, 4, 7]) {
     days = count;
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
     await expect(fireFrame(page).getByRole('list', { name: `Série quotidienne : ${label}` })).toBeVisible();
     await expectStreakBar(page);
+    await expect(async () => {
+      const reached = await fireFrame(page).locator('[data-testid="fire-pill"][data-reached="true"]').count();
+      expect(reached).toBe(count % 7 === 0 && count > 0 ? 7 : count % 7);
+    }).toPass();
     await testInfo.attach(`serie-${count}-jours`, {
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
