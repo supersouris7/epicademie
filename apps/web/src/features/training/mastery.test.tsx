@@ -6,6 +6,9 @@ import { cupsIn } from '../../testing/cups.ts';
 import { medalsIn } from '../../testing/medals.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 
+/** Plus aucune coupe affichée : médailles, reliques et contours d'avatar seulement. */
+const noCups = (el: ParentNode) => expect(el.querySelectorAll('img[src*="/rewards/cups/"]')).toHaveLength(0);
+
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
 /** Libellés retirés de l'Entraînement : aucune annonce par notion, aucun conseil de Questy. */
@@ -35,8 +38,11 @@ const chest = (rarity: 'commun' | 'rare', from = calcul.title): Chest => ({
   hero: null,
 });
 
-/** Enveloppe du contour d'avatar (span relatif) dans une tuile ou un élément de la fenêtre. */
-const frameWrap = (el: ParentNode): HTMLElement => el.querySelector('img[data-frame]')!.closest('span.relative')!;
+/** Enveloppe du contour d'avatar ou de la ceinture (élément relatif) dans une tuile ou la fenêtre. */
+const frameWrap = (el: ParentNode): HTMLElement => {
+  const img = el.querySelector('img[data-frame], img[data-belt]')!;
+  return (img.closest('span.relative') ?? img.closest('div.relative'))!;
+};
 
 describe('chemin d’un chapitre', () => {
   it('notions avec médaille ou creux, puis seulement le coffre du prochain palier (grisé)', async () => {
@@ -53,7 +59,7 @@ describe('chemin d’un chapitre', () => {
     expect(medalsIn(steps.at(-1)!)).toEqual([]);
     // Récompense verrouillée : image et nom seuls, sans texte de déblocage.
     expect(path).not.toHaveTextContent(/\d+\/\d+ en (bronze|argent|or|diamant)/);
-    expect(cupsIn(document.body)).toEqual([]);
+    noCups(document.body);
     expect(document.body.textContent).not.toMatch(BANNED);
   });
 
@@ -120,7 +126,9 @@ describe('chemin d’une matière', () => {
     });
     expect(within(steps.at(-1)!).getByTestId('lock-badge')).toBeInTheDocument();
     expect(within(steps.at(-2)!).getByTestId('lock-badge')).toBeInTheDocument();
-    expect(cupsIn(document.body)).toEqual(['bronze']);
+    // Titre de la matière : la relique de la matière, colorée par les éclats du Mode Histoire (plus de coupe).
+    expect(within(steps.at(-1)!).getByRole('img', { name: /boss vaincus sur \d+ en Maths/ })).toBeInTheDocument();
+    noCups(document.body);
     expect(document.body.textContent).not.toMatch(BANNED);
   });
 
@@ -132,7 +140,7 @@ describe('chemin d’une matière', () => {
     expect(path).not.toHaveTextContent('Trophée de bronze');
   });
 
-  it('titre de matière : une seule coupe, au bout du chemin, après les coffres', async () => {
+  it('titre de matière : la relique de la matière au bout du chemin, après les coffres', async () => {
     renderApp('/jouer/entrainement/maths', {
       rewards: ['bronze', 'argent', 'or'].map((tier) => ({
         kind: 'matiere' as const,
@@ -141,11 +149,13 @@ describe('chemin d’une matière', () => {
       })),
     });
     const path = await screen.findByRole('list', { name: 'Chemin des chapitres' });
-    await waitFor(() => expect(cupsIn(document.body)).toEqual(['or']));
+    await within(path).findByText('Virtuose en Maths · 5e');
     const [chestStep, titleStep] = within(path).getAllByRole('listitem').slice(-2);
     expect(chestStep).toHaveTextContent('2 coffres de diamant');
     expect(titleStep).toHaveTextContent('Virtuose en Maths · 5e');
     expect(within(titleStep!).getByTestId('title-reward')).toHaveAttribute('data-state', 'claimed');
+    expect(within(titleStep!).getByRole('img', { name: /boss vaincus sur \d+ en Maths/ })).toBeInTheDocument();
+    noCups(document.body);
   });
 });
 
@@ -230,7 +240,7 @@ describe('chemin des matières', () => {
     ).toHaveAccessibleDescription(/Pas encore de trophée/);
   });
 
-  it('« Mes titres » : modale à fond violet, cinq contours, halo doré seul sur le titre porté, « Fermer »', async () => {
+  it('« Mes titres » : modale à fond violet, cinq ceintures avec emblème, halo doré seul sur le titre porté, « Fermer »', async () => {
     const { user } = renderApp('/jouer/entrainement', {
       rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }],
     });
@@ -240,7 +250,9 @@ describe('chemin des matières', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveFocus();
     const items = within(dialog).getAllByRole('listitem');
-    expect(items.map((i) => i.getAttribute('data-frame'))).toEqual(['base', 'bronze', 'argent', 'or', 'diamant']);
+    expect(items.map((i) => i.getAttribute('data-belt'))).toEqual(['base', 'bronze', 'argent', 'or', 'diamant']);
+    // L'emblème du titre de classe dans l'emplacement rond de la ceinture.
+    expect(items[1]!.querySelector('img[data-slot]')?.getAttribute('data-slot')).toBe('embleme-bronze');
     expect(items[0]).toHaveTextContent('Débutant');
     expect(items[1]).toHaveTextContent('Coach');
     expect(items[1]).not.toHaveTextContent('de 5e');
@@ -306,7 +318,7 @@ describe('chemin des matières', () => {
     expect(screen.getByTestId('chest-left')).toHaveTextContent('2 coffres à ouvrir');
   });
 
-  it('titre de classe à récupérer : fête avec l’avatar dans son contour, accord au féminin', async () => {
+  it('titre de classe à récupérer : fête avec la ceinture et son emblème, accord au féminin', async () => {
     const reward: MasteryReward = { kind: 'classe', target: '5e', tier: 'bronze' };
     const { user, server } = renderApp('/jouer/entrainement', {
       rewards: [{ ...reward, titlePending: true }],
@@ -321,7 +333,10 @@ describe('chemin des matières', () => {
     const celebration = await screen.findByRole('dialog', { name: 'Félicitations' });
     expect(celebration).toHaveTextContent('Félicitations !');
     expect(celebration).toHaveTextContent(/Tu es deven(?:u|ue) Coach de 5e/);
-    expect(within(celebration).getByTestId('celebration-art').querySelector('[data-frame="bronze"]')).not.toBeNull();
+    expect(within(celebration).getByTestId('celebration-art').querySelector('img[data-belt="bronze"]')).not.toBeNull();
+    expect(
+      within(celebration).getByTestId('celebration-art').querySelector('img[data-slot="embleme-bronze"]'),
+    ).not.toBeNull();
     expect(server.calls.filter((c) => c.path.endsWith('/mastery-rewards/collect'))).toHaveLength(1);
     await user.click(within(celebration).getByRole('button', { name: 'Super !' }));
     expect(screen.queryByRole('dialog', { name: 'Félicitations' })).not.toBeInTheDocument();
@@ -329,7 +344,7 @@ describe('chemin des matières', () => {
 });
 
 describe('titre de matière à récupérer', () => {
-  it('la coupe s’ouvre en grand avec les confettis, le titre accordé', async () => {
+  it('la relique de la matière en grand avec les confettis, le titre accordé', async () => {
     const reward: MasteryReward = { kind: 'matiere', target: 'maths:5e', tier: 'or' };
     const { user } = renderApp('/jouer/entrainement/maths', {
       rewards: [{ ...reward, titlePending: true }],
@@ -340,7 +355,12 @@ describe('titre de matière à récupérer', () => {
     await user.click(tile);
     const celebration = await screen.findByRole('dialog', { name: 'Félicitations' });
     expect(celebration).toHaveTextContent(/Tu es deven(?:u|ue) Virtuose en Maths · 5e/);
-    expect(cupsIn(celebration)).toEqual(['or']);
+    expect(
+      within(within(celebration).getByTestId('celebration-art')).getByRole('img', {
+        name: /boss vaincus sur \d+ en Maths/,
+      }),
+    ).toBeInTheDocument();
+    noCups(celebration);
     // Confettis : pluie décorative, masquée aux lecteurs d'écran.
     expect(document.querySelector('.pointer-events-none.fixed[aria-hidden]')).not.toBeNull();
     await user.click(screen.getByRole('button', { name: 'Super !' }));

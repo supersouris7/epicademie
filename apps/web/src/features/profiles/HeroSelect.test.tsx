@@ -136,18 +136,70 @@ describe('choix du joueur : « Modifier » à côté de chaque profil', () => {
   });
 });
 
-describe('Mode Histoire : plus de choix du héros', () => {
-  it('ni écran imposé (héros jamais choisi) ni bouton ; l’Empereur et les matières restent', async () => {
-    renderApp('/jouer/boss', { profiles: [makeProfile({ heroChosen: false })] });
-    expect(await screen.findByRole('dialog', { name: 'L’Empereur du Savoir' })).toBeInTheDocument();
+describe('Mode Histoire : choix du héros façon arcade', () => {
+  it('premier lancement (héros jamais choisi) : l’écran arcade d’abord, sans « Retour » ni scène de l’Empereur ; le choix est enregistré', async () => {
+    localStorage.clear();
+    const { user, server } = renderApp('/jouer/boss', { profiles: [makeProfile({ heroChosen: false })] });
+    const dialog = await select();
+    // Un seul dialogue à l’écran : la scène du méga boss attend la fin du choix.
+    expect(screen.queryByRole('dialog', { name: 'L’Empereur du Savoir' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Retour' })).not.toBeInTheDocument();
+
+    // Toucher sélectionne sans rien enregistrer.
+    await user.click(within(dialog).getByRole('radio', { name: /Alex/ }));
+    expect(server.calls.some((c) => c.method === 'PATCH')).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Choisir' }));
     noSelect();
-    expect(screen.queryByRole('button', { name: 'Sélectionner un héros' })).not.toBeInTheDocument();
+    expect(server.calls.find((c) => c.method === 'PATCH')?.body).toEqual({ hero: 'alex' });
+    // Le marqueur « héros choisi » est posé sur le profil.
+    expect(server.profiles.get(makeProfile().id)?.heroChosen).toBe(true);
+    // Puis la scène du méga boss (une fois par jour), inchangée.
+    expect(await screen.findByRole('dialog', { name: 'L’Empereur du Savoir' })).toBeInTheDocument();
   });
 
-  it('les matières s’affichent directement', async () => {
+  it('premier lancement, Empereur déjà vu : après le choix, directement les matières', async () => {
+    localStorage.setItem(`epicademie.empereur.${makeProfile().id}`, localToday());
+    const { user } = renderApp('/jouer/boss', { profiles: [makeProfile({ heroChosen: false })] });
+    await user.click(within(await select()).getByRole('button', { name: 'Choisir' }));
+    noSelect();
+    expect(await screen.findByRole('button', { name: 'Maths' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('lancements suivants (héros déjà choisi) : directement les matières, avec « Sélectionner un héros » au-dessus', async () => {
     localStorage.setItem(`epicademie.empereur.${makeProfile().id}`, localToday());
     renderApp('/jouer/boss');
     expect(await screen.findByRole('button', { name: 'Maths' })).toBeInTheDocument();
+    noSelect();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sélectionner un héros' })).toBeInTheDocument();
+  });
+
+  it('« Sélectionner un héros » rouvre l’écran arcade : « Retour » ne change rien, « Choisir » enregistre', async () => {
+    localStorage.setItem(`epicademie.empereur.${makeProfile().id}`, localToday());
+    const { user, server } = renderApp('/jouer/boss');
+    await user.click(await screen.findByRole('button', { name: 'Sélectionner un héros' }));
+    const dialog = await select();
+    expect(within(dialog).getByRole('button', { name: 'Retour' })).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Retour' }));
+    noSelect();
+    expect(server.calls.some((c) => c.method === 'PATCH')).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: 'Sélectionner un héros' }));
+    const again = await select();
+    await user.click(within(again).getByRole('radio', { name: /Pixel/ }));
+    await user.click(within(again).getByRole('button', { name: 'Choisir' }));
+    noSelect();
+    expect(server.calls.find((c) => c.method === 'PATCH')?.body).toEqual({ hero: 'pixel' });
+    expect(server.profiles.get(makeProfile().id)?.hero).toBe('pixel');
+    expect(await screen.findByRole('button', { name: 'Maths' })).toBeInTheDocument();
+  });
+
+  it('les autres modes n’ont ni écran imposé ni bouton « Sélectionner un héros »', async () => {
+    localStorage.setItem(`epicademie.empereur.${makeProfile().id}`, localToday());
+    renderApp('/jouer/entrainement', { profiles: [makeProfile({ heroChosen: false })] });
+    expect(await screen.findByRole('heading', { name: /Entraînement/ })).toBeInTheDocument();
     noSelect();
     expect(screen.queryByRole('button', { name: 'Sélectionner un héros' })).not.toBeInTheDocument();
   });

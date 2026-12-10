@@ -1,7 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { chaptersOf } from '@epicademie/content';
-import { SUBJECTS, type LearningReport } from '@epicademie/shared';
+import {
+  SUBJECTS,
+  type EvaluationListItem,
+  type EvaluationResult,
+  type EvaluationSummary,
+  type LearningReport,
+} from '@epicademie/shared';
 import { emptyLearning, FAKE_PASSWORD } from '../../testing/fakeApi.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
 import { synthesis, toReview } from './summary.ts';
@@ -244,6 +250,113 @@ describe('espace parent', () => {
     await user.click(box);
     await waitFor(() => expect(box).not.toBeChecked());
     expect(server.calls.filter((c) => c.path === '/family/usage-stats').length).toBeGreaterThan(1);
+  });
+
+  describe('Arène d’évaluation : 4 réponses + bilans repliables', () => {
+    const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+    const evItem = (n: number, mastery: number, finishedAt: string): EvaluationListItem => ({
+      id: uid(n),
+      kind: 'origines',
+      subject: 'maths',
+      referentialGrade: 'cm2',
+      referentialVersion: 2,
+      schoolYear: 2026,
+      finishedAt,
+      partial: false,
+      mastery,
+      coverage: 71,
+      studied: null,
+      evaluatedCount: 5,
+      masteredCount: 3,
+    });
+    const evResult = (): EvaluationResult => ({
+      id: uid(2),
+      kind: 'origines',
+      subject: 'maths',
+      referentialGrade: 'cm2',
+      referentialVersion: 2,
+      finishedAt: '2026-12-05T10:00:00.000Z',
+      partial: false,
+      mastery: 75,
+      masteryDisplayable: true,
+      coverage: 71,
+      studied: null,
+      counts: { evaluated: 5, mastered: 3, inProgress: 1, struggling: 1 },
+      questions: 12,
+      domains: [
+        { domain: 'nombres', mastery: 75, coverage: 71 },
+        { domain: 'calcul', mastery: null, coverage: 40 },
+      ],
+      competences: [],
+      strengths: ['mcm2-nombres'],
+      toWork: ['mcm2-fractions'],
+      notEvaluated: ['mcm2-aires'],
+      notStudied: [],
+      prerequisitesToRework: ['mce2-calcul-mental'],
+      forNextYear: ['mcm2-fractions'],
+      progress: null,
+      priorities: ['mcm2-fractions'],
+      trainings: [{ chapterId: 'm5-calcul', skillId: 'm5-tables' }],
+      rewards: { xp: 40, coins: 10, chest: 'commun', inPeriod: true, chestContent: null },
+    });
+    const evalSummary = (): EvaluationSummary => ({
+      subjects: [
+        {
+          subject: 'maths',
+          history: [evItem(2, 75, '2026-12-05T10:00:00.000Z'), evItem(1, 60, '2026-11-20T10:00:00.000Z')],
+          latest: evResult(),
+        },
+      ],
+      today: '2026-12-10',
+    });
+
+    it('page d’un enfant : les 4 réponses en haut, puis « Bilans » replié par matière (courbe, domaines, couverture, historique)', async () => {
+      const { user } = renderApp('/parent/enfant/11111111-1111-4111-8111-111111111111', {
+        learning: report,
+        skills: [gold],
+        evaluationSummary: evalSummary(),
+      });
+      const answers = await screen.findByRole('region', { name: 'Où en est mon enfant ?' });
+      for (const label of ['Niveau de départ', 'Ce qu’il maîtrise', 'Ses progrès', 'À réviser en priorité'])
+        expect(within(answers).getByText(new RegExp(`^${label}`), { selector: 'strong' })).toBeInTheDocument();
+      expect(within(answers).getByText(/12\/20 à l’Épreuve des Origines \(acquis de CM2\)/)).toBeInTheDocument();
+      expect(within(answers).getByText(/3 compétences maîtrisées sur 5 évaluées/)).toBeInTheDocument();
+      // Progrès : comparaison sur le même référentiel uniquement (12/20 → 15/20).
+      expect(within(answers).getByText(/12\/20 → 15\/20/)).toBeInTheDocument();
+      expect(within(answers).getByText(/Entraînements conseillés \(Maths\) : Calcul mental/)).toBeInTheDocument();
+
+      // « Bilans » replié par matière : fermé au repos, un seul bouton par matière.
+      const bilansSection = screen.getByRole('heading', { name: 'Bilans' }).parentElement!;
+      const card = within(bilansSection).getByRole('button', { name: /Maths/ });
+      expect(card).toHaveTextContent('15/20');
+      expect(card).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByRole('img', { name: /Courbe des notes/ })).not.toBeInTheDocument();
+
+      await user.click(card);
+      expect(card).toHaveAttribute('aria-expanded', 'true');
+      // Courbe chronologique (types d'épreuves distincts nommés dans le libellé accessible).
+      expect(screen.getByRole('img', { name: /Courbe des notes en Maths/ })).toHaveAccessibleName(
+        expect.stringContaining('Épreuve des Origines'),
+      );
+      // Maîtrise et couverture côte à côte, jamais confondues.
+      expect(screen.getByText(/Maîtrise : 15\/20/)).toBeInTheDocument();
+      expect(screen.getByText(/Couverture du programme évalué : 71 %/)).toBeInTheDocument();
+      expect(screen.getByText(/Deux mesures différentes/)).toBeInTheDocument();
+      // Maîtrise par domaine + historique daté.
+      expect(screen.getAllByRole('progressbar', { name: /Maîtrise du domaine/ })).toHaveLength(2);
+      const history = screen.getByRole('list', { name: 'Historique des épreuves en Maths' });
+      expect(
+        within(history).getByText(/5 décembre 2026 · Épreuve des Origines \(réf. CM2\) · 15\/20/),
+      ).toBeInTheDocument();
+      expect(within(history).getByText(/20 novembre 2026/)).toBeInTheDocument();
+    });
+
+    it('sans épreuve passée : ni réponses ni section « Bilans » (pas de second tableau de bord)', async () => {
+      renderApp('/parent/enfant/11111111-1111-4111-8111-111111111111', { learning: report, skills: [gold] });
+      await screen.findByRole('heading', { name: 'Avancement' });
+      expect(screen.queryByRole('region', { name: 'Où en est mon enfant ?' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Bilans' })).not.toBeInTheDocument();
+    });
   });
 
   describe('suppression du compte famille', () => {

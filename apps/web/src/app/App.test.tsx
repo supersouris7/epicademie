@@ -61,10 +61,10 @@ describe('profils', () => {
     expect(screen.getByText(/joindre le serveur/)).toBeInTheDocument();
   });
 
-  it('ancienne adresse « Mon héros » : redirigée vers la modification du profil', async () => {
+  it('ancienne adresse « Mon héros » : redirigée vers le Mode Histoire, où se choisit le héros', async () => {
     renderApp('/heros');
-    expect(await screen.findByRole('button', { name: 'Changer de héros' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Mon héros' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Sélectionner un héros' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Changer de héros' })).not.toBeInTheDocument();
   });
 });
 

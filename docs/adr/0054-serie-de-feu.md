@@ -30,7 +30,7 @@ feu : les jours joués consécutifs, sans lien avec les jours de la semaine.
   d’accès `daily/fire-chest*` sont retirés. Écart assumé à l’[ADR 0004](0004-api-versionnee.md) : le
   web, seul client, est livré dans la même image que le serveur ; un onglet resté ouvert pendant la
   mise à jour doit être rechargé.
-- Affichage : remplacé par [0070](0070-barre-de-la-serie-refaite.md) (barre façon XP, flamme plate centrée).
+- Affichage : barre à sept pastilles ; les coffres et la flamme prennent la place de leur pastille. Barre « plus épaisse » (bordure 20, gris 12, pastilles 30/22, repère 360) avec le feu continu découpé dans le gris parcouru, cendres seules au-dessus (ticket de pilotage #187).
 
 ## Conséquences
 
