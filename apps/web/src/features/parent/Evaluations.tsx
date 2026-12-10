@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { subjectLabel, type Grade } from '@epicademie/shared';
 import { evaluationSummaryQuery } from './queries.ts';
-import { appreciation, formatNote, KIND_INFO, note20 } from '../evaluation/index.ts';
-import { dateOf, evolution, noted } from './evaluationNotes.ts';
+import { appreciation, formatNote } from '../evaluation/index.ts';
+import { evolution, noted } from './evaluationNotes.ts';
 
 /**
- * Notes des évaluations dans l'Espace parent : par matière, la dernière note sur 20 avec son
- * appréciation, l'évolution depuis l'épreuve précédente (12/20 → 15/20) et l'historique.
+ * Notes des évaluations dans l'Espace parent : sur la carte d'un enfant, par matière, la dernière
+ * note sur 20 avec son appréciation et l'évolution depuis l'épreuve précédente comparable
+ * (même référentiel). La page de l'enfant porte les 4 réponses et la section « Bilans » (Bilans.tsx).
  */
 const useEvaluationSummary = (profileId: string) => useQuery(evaluationSummaryQuery(profileId));
 
@@ -29,56 +30,5 @@ export function EvaluationLine({ profileId, grade }: { readonly profileId: strin
         );
       })}
     </ul>
-  );
-}
-
-/** Section complète de la page d'un enfant. */
-export function EvaluationNotes({ profileId, grade }: { readonly profileId: string; readonly grade: Grade | null }) {
-  const { data } = useEvaluationSummary(profileId);
-  const subjects = data?.subjects ?? [];
-  if (subjects.length === 0) return null;
-  return (
-    <section aria-labelledby="evaluations" className="flex flex-col gap-3">
-      <h2 id="evaluations" className="text-lg font-bold">
-        Notes des évaluations
-      </h2>
-      {subjects.map((s) => {
-        const last = noted(s.history)[0];
-        const evo = evolution(s.history);
-        const mood = last ? appreciation(last.mastery, last.id, last.partial) : null;
-        return (
-          <article key={s.subject} className="bg-surface flex flex-col gap-2 rounded-2xl p-4 shadow-sm">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-bold">{subjectLabel(s.subject, grade)}</h3>
-              {last?.mastery != null && (
-                <span className="text-2xl font-bold" aria-label={`Dernière note : ${note20(last.mastery)} sur 20`}>
-                  {formatNote(last.mastery)}
-                </span>
-              )}
-            </div>
-            {mood && (
-              <p>
-                <strong>{mood.label}</strong>
-                {evo && (
-                  <span className={evo.delta > 0 ? 'text-success' : evo.delta < 0 ? 'text-muted' : ''}>
-                    {' '}
-                    · évolution {evo.text}
-                  </span>
-                )}
-              </p>
-            )}
-            <ul className="text-muted flex flex-col gap-0.5 text-sm">
-              {s.history.map((h) => (
-                <li key={h.id}>
-                  {dateOf(h.finishedAt)} · {KIND_INFO[h.kind].name} ·{' '}
-                  {h.mastery !== null ? formatNote(h.mastery) : 'sans note'}
-                  {h.partial ? ' (épreuve écourtée)' : ''}
-                </li>
-              ))}
-            </ul>
-          </article>
-        );
-      })}
-    </section>
   );
 }
