@@ -1,6 +1,8 @@
+import { Link } from 'react-router';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { GamePanel } from '../../shared/ui/game/GamePanel.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
+import { LEGAL_PAGES } from '../legal/index.ts';
 import { CREDITS } from './credits.ts';
 import { AVAILABLE } from '../../design/assets.available.ts';
 
@@ -34,10 +36,28 @@ export function About() {
           parent peut s’y opposer à tout moment dans Espace parent &gt; Réglages &gt; Statistiques d’usage : les parties
           ne sont alors plus comptées, et les catégories déjà notées sur les parties passées sont effacées.
         </p>
+        <p>
+          Détails complets :{' '}
+          <Link to="/legal/confidentialite" className="font-bold underline">
+            confidentialité et registre des traitements
+          </Link>
+          .
+        </p>
         <p className="text-muted text-sm">
           Ton code de récupération et les codes d’invitation sont chiffrés chez nous : personne ne peut les relire. Tu
           peux demander à un parent de supprimer ton profil à tout moment.
         </p>
+      </GamePanel>
+      <GamePanel title="Pages légales" className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-2">
+          {LEGAL_PAGES.map((p) => (
+            <li key={p.to}>
+              <Link to={p.to} className="font-bold underline">
+                {p.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </GamePanel>
       <GamePanel title="Crédits" className="flex flex-col gap-3">
         <ul className="flex flex-col gap-2">
