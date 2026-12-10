@@ -250,18 +250,18 @@ describe('combat de boss', () => {
     expect(items(server)).toHaveLength(1);
   });
 
-  it('dégâts sans « CRITIQUE », combo visible dès 2, bilan de combat', async () => {
+  it('coup critique doré « CRITIQUE ! » et son « combo », combo visible dès 2, bilan de combat', async () => {
     const play = vi.spyOn(sound, 'playSound');
     const { user, server } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
     await skipIntro(user);
     await answer(user, server);
     await wait(600);
     const scene = screen.getByTestId('battle-scene');
-    expect(scene).not.toHaveTextContent('CRITIQUE');
+    expect(scene).toHaveTextContent('CRITIQUE !');
     expect(scene).toHaveTextContent('−15');
     expect(scene).not.toHaveTextContent('COMBO');
-    expect(scene.querySelector('[data-shot="critical"]')).toBeNull();
-    expect(play).toHaveBeenCalledWith('correct');
+    expect(play).toHaveBeenCalledWith('combo');
+    expect(play).not.toHaveBeenCalledWith('correct');
     await wait(5000);
     await answer(user, server);
     await wait(600);
@@ -270,15 +270,15 @@ describe('combat de boss', () => {
     // Fin du combat gagnée d'avance : le bilan reprend les compteurs du serveur.
     const battle = [...server.battles.values()].at(-1)!;
     const question = { ...battle.state.question!, stage: 'piege' as const };
-    battle.state = { ...battle.state, question, mobsDefeated: 4, bossLives: 1, damage: 110, criticals: 6 };
+    battle.state = { ...battle.state, question, mobsDefeated: 4, bossLives: 1, damage: 110, criticals: 6, maxCombo: 3 };
     await answer(user, server);
     await wait(30_000);
     await openChest(user);
     await user.click(await screen.findByRole('button', { name: 'Voir mon récap' }));
     const stats = await screen.findByLabelText('Bilan du combat');
     expect(stats).toHaveTextContent(`Dégâts${battle.state.damage}`);
-    expect(stats).not.toHaveTextContent('Critiques');
-    expect(stats).toHaveTextContent('Combo max');
+    expect(stats).toHaveTextContent(`Critiques${battle.state.criticals}`);
+    expect(stats).toHaveTextContent('Combo max×3');
   });
 
   it('après un Indice : tir normal, sans « CRITIQUE »', async () => {
