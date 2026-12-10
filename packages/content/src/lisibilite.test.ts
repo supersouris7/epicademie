@@ -748,6 +748,16 @@ const REPRISES = [
   'm3-produit-nul',
   'm3-inequation',
   'm3-oppose-expression',
+  // lot ma-3e-n03
+  'm3-thales-longueur',
+  'm3-thales-papillon',
+  'm3-thales-reciproque',
+  'm3-trigo-choisir',
+  'm3-trigo-longueur',
+  'm3-trigo-angle',
+  'm3-sphere',
+  'm3-volume-boule',
+  'm3-sections',
 ];
 
 describe('détecteur : catalogue', () => {
