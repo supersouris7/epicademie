@@ -201,7 +201,7 @@ const independantes = N5(
         traps: traps(q.a, [[q.w, 'Pour des épreuves indépendantes à la suite, on **multiplie** les probabilités.']]),
         hint: 'Multiplie les probabilités de chaque épreuve.',
         steps: [
-          'Vérifie que les deux épreuves sont bien indépendantes.',
+          'Vérifie que les épreuves sont bien indépendantes.',
           'Multiplie les probabilités de chaque épreuve.',
           `Conclus : **${frac(q.a)}**.`,
         ],
@@ -291,8 +291,8 @@ const stabilisation = N5(
     'Avec assez de répétitions, on estime la probabilité par la fréquence observée.',
   ],
   sens(
-    'savais-tu',
-    'Sur 10 000 naissances, environ 5 100 garçons : la fréquence observée estime la probabilité.',
+    'usage',
+    'Sur beaucoup de naissances, la fréquence observée du sexe d’un enfant estime sa probabilité.',
     'Dans d’autres cas, un modèle probabiliste peut être construit à partir de fréquences observées (par exemple : sexe d’un enfant à la naissance) en s’appuyant sur l’idée de stabilisation des fréquences (loi des grands nombres).',
   ),
   (rng, level) => {

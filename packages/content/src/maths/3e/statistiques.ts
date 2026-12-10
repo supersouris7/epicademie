@@ -61,7 +61,7 @@ const effectifsCumules = N5(
           ],
         },
         ...choice(rng, String(cum), [
-          { label: String(e1), why: '« Au plus 1 », c’est aussi l’effectif de la valeur 0.' },
+          { label: String(e1), why: '« Au plus 1 » compte aussi l’effectif de la valeur 0.' },
           { label: String(e0 + e1 + e2), why: '« Au plus 1 » ne compte pas la valeur 2.' },
         ]),
         hint: 'Additionne les effectifs des valeurs 0 et 1.',
@@ -130,7 +130,7 @@ const effectifsCumules = N5(
         },
         answer: num(cum),
         traps: traps(r(cum), [
-          [eff[k] ?? 0, 'Le cumulé de la note 12 n’est pas l’effectif de la note 12 seule.'],
+          [eff[k] ?? 0, `Le cumulé de la note ${vals[k] ?? 0} n’est pas l’effectif de la note ${vals[k] ?? 0} seule.`],
           [cumPrec, 'Il manque l’effectif de la valeur demandée.'],
         ]),
         hint: `Additionne les effectifs des notes de ${vals[0]} à ${vals[k]}.`,

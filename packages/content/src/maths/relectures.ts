@@ -357,4 +357,13 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm3-produit-nul', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
   { skillId: 'm3-inequation', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
   { skillId: 'm3-oppose-expression', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-vecteur-image', version: 2, lot: 'ma-3e-n04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-vecteurs-egaux', version: 2, lot: 'ma-3e-n04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-chasles', version: 2, lot: 'ma-3e-n04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-effectifs-cumules', version: 2, lot: 'ma-3e-n04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-quartiles', version: 2, lot: 'ma-3e-n04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-interpreter-stats', version: 2, lot: 'ma-3e-n04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-proba-reunion', version: 2, lot: 'ma-3e-n04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-independantes', version: 2, lot: 'ma-3e-n04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-stabilisation', version: 2, lot: 'ma-3e-n04', date: '2026-12-10', verdict: 'ok' },
 ];

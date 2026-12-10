@@ -73,17 +73,38 @@ const imageDe = (
       pick: true,
     },
     answer: { kind: 'point', ...img },
-    traps: [
-      { point: { x: m.x - dx, y: m.y - dy }, why: 'Attention au sens du vecteur : on recule au lieu d’avancer.' },
-      ...(dx !== dy
-        ? [{ point: { x: m.x + dy, y: m.y + dx }, why: 'L’ordre compte : d’abord vers la droite, puis vers le haut.' }]
-        : []),
-    ].filter((t) => Math.abs(t.point.x) <= lim && Math.abs(t.point.y) <= lim),
+    traps: (() => {
+      const candidats = [
+        { point: { x: m.x - dx, y: m.y - dy }, why: 'Attention au sens du vecteur : on recule au lieu d’avancer.' },
+        ...(dx !== dy && dx !== -dy
+          ? [
+              {
+                point: { x: m.x + dy, y: m.y + dx },
+                why: 'L’ordre compte : d’abord vers la droite, puis vers le haut.',
+              },
+            ]
+          : []),
+        { point: { x: m.x + dx, y: m.y }, why: 'Seule la composante horizontale a été appliquée.' },
+        { point: { x: m.x, y: m.y }, why: 'Tu es resté sur M : applique à M le déplacement de u.' },
+      ];
+      const vus = new Set<string>();
+      const out: typeof candidats = [];
+      for (const t of candidats) {
+        const cle = `${t.point.x};${t.point.y}`;
+        if (vus.has(cle)) continue;
+        if (t.point.x === img.x && t.point.y === img.y) continue;
+        if (Math.abs(t.point.x) > lim || Math.abs(t.point.y) > lim) continue;
+        vus.add(cle);
+        out.push(t);
+        if (out.length === 2) break;
+      }
+      return out;
+    })(),
     hint: 'Fais subir à M le même déplacement que le vecteur u.',
     steps: coord
       ? [
-          `Repère les coordonnées de u : (${sgn(dx)} ; ${sgn(dy)}).`,
-          `Additionne-les à celles de M : (${sgn(m.x)} ; ${sgn(m.y)}).`,
+          `Repère les coordonnées de u : (${sgn(dx)} ; ${sgn(dy)}) et de M : (${sgn(m.x)} ; ${sgn(m.y)}).`,
+          `Additionne : (${sgn(dx)} ; ${sgn(dy)}) + (${sgn(m.x)} ; ${sgn(m.y)}) = (${sgn(img.x)} ; ${sgn(img.y)}).`,
           `Conclus : M′ a pour coordonnées **(${img.x} ; ${img.y})**.`,
         ]
       : [
@@ -252,7 +273,7 @@ const chasles = N5(
             why: `→${b}${b} est le vecteur nul : il ne compte pas, mais ${b} ne s’efface pas ici.`,
           },
         ]),
-        hint: '→BB est le vecteur nul : enlève-le d’abord.',
+        hint: `→${b}${b} est le vecteur nul : enlève-le d’abord.`,
         steps: [
           `Repère le vecteur nul →${b}${b} au milieu de la somme.`,
           'Enlève-le, puis applique Chasles.',
