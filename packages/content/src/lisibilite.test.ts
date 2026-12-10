@@ -741,6 +741,13 @@ const REPRISES = [
   'm3-resoudre-graphique',
   'm3-representations-fonction',
   'm3-tableur-stats',
+  'm3-equation-carre',
+  'm3-problemes-racine',
+  'm3-double-distributivite',
+  'm3-identites',
+  'm3-produit-nul',
+  'm3-inequation',
+  'm3-oppose-expression',
 ];
 
 describe('détecteur : catalogue', () => {
