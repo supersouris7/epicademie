@@ -1,183 +1,215 @@
 import { expect, test, type Page } from '@playwright/test';
-import { campusQuestions } from '../packages/content/src/index.ts';
-import type { CampusEquipmentId } from '../packages/shared/src/index.ts';
-import { stubCampus } from './campusStub.ts';
+import { choiceOrder, initialData, type CampusData } from '../packages/content/src/index.ts';
+import type { CampusBuildingId } from '../packages/shared/src/index.ts';
+import { stubCampus, type CampusStub } from './campusStub.ts';
 import { newPlayer } from './players.ts';
 
 /**
- * Campus « Université » sur les 3 profils. Un profil de test n'a pas de pièces : les réponses du Campus viennent d'un
- * faux serveur (voir campusStub.ts) qui applique les mêmes règles et les mêmes questions ; la validation du serveur est
- * démontrée par ses tests.
+ * Campus v4 sur les 3 profils. Un profil de test n'a pas de pièces : les réponses du Campus viennent d'un faux serveur (voir
+ * campusStub.ts) qui applique les mêmes règles et les mêmes questions ; la validation du serveur est démontrée par ses tests.
  */
-async function startCampus(page: Page, coins: number) {
-  const stub = await stubCampus(page, { coins });
-  await page.goto('/hub');
+async function startCampus(page: Page, coins: number, data?: CampusData) {
+  const stub = await stubCampus(page, { coins, ...(data ? { data } : {}) });
+  await page.goto('/campus');
+  await expect(page.getByRole('region', { name: /bâtiments du campus/ })).toBeVisible();
   return stub;
 }
 
-const tree = (page: Page) => page.getByRole('region', { name: 'Arbre de recherche' });
-const node = (page: Page, name: string) => tree(page).getByRole('button', { name: new RegExp(`^${name}`) });
+const base = initialData();
+const nature = (patch: Partial<CampusData['buildings']['nature']>): CampusData => ({
+  ...base,
+  buildings: { ...base.buildings, nature: { ...base.buildings.nature, ...patch } },
+});
+const node = (page: Page, name: RegExp) =>
+  page.getByRole('region', { name: /bâtiments du campus/ }).getByRole('button', { name });
+const dock = (page: Page) => page.locator('.cp-dock').getByRole('button').first();
 
-/** Mène la campagne par défaut (1re du niveau) d'un équipement jusqu'à l'enregistrement. */
-async function campaign(
-  page: Page,
-  id: CampusEquipmentId,
-  level: number,
-  offset = 0,
-  run = 'Lancer la campagne de validation',
-) {
-  await page.getByRole('button', { name: run }).click();
-  const questions = campusQuestions(id, level, { seed: null, offset, ph: false });
-  const dialog = page.getByRole('dialog');
-  for (const [i, q] of questions.entries()) {
-    await expect(dialog.getByText(`Question ${i + 1} / ${questions.length}`)).toBeVisible();
-    await dialog.getByRole('button', { name: q.answer ? 'Vrai' : 'Faux' }).click();
-    await expect(dialog.getByText(/^Bonne réponse\./)).toBeVisible();
-    await dialog
-      .getByRole('button', { name: i === questions.length - 1 ? 'Enregistrer la campagne' : 'Question suivante' })
-      .click();
+/** Répond au chantier ouvert : la graine est celle du faux serveur, la bonne réponse est recalculée comme sur le serveur. */
+async function solve(page: Page, stub: CampusStub, building: CampusBuildingId, errors = 0) {
+  for (let position = 0; position < 3; position++) {
+    const site = stub.data().sites[building];
+    if (!site) throw new Error('aucun chantier');
+    const right = choiceOrder(site.seed, site.position).indexOf(0);
+    const answers = page.locator('.cp-ans');
+    await expect(answers).toHaveCount(3);
+    if (position < errors) {
+      await answers.nth((right + 1) % 3).click();
+      await expect(page.getByText(/Pas tout à fait/)).toBeVisible();
+    }
+    await answers.nth(right).click();
+    await expect(page.locator('.cp-why.good')).toBeVisible();
+    if (position < 2) await expect(page.locator('.cp-why.good')).toHaveCount(0, { timeout: 4000 });
   }
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByText(`Campagne enregistrée · ${questions.length}/${questions.length}`)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Voir mon campus' })).toBeVisible({ timeout: 4000 });
 }
 
-test('parcours : campagne du Jardin, Station, Observatoire et Serre, amélioration, capteur de pH, carnet', async ({
+test('parcours : étape 1 offerte, choix de la voie, étoiles, étape 3, badge, collection, recommencer', async ({
   browser,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const page = await newPlayer(browser, `Camp${Date.now() % 100000}`, {});
-  const stub = await startCampus(page, 700);
-
-  // Accueil : la bande Campus mène à l'Université en un toucher.
+  const stub = await stubCampus(page, { coins: 300 });
+  await page.goto('/hub');
+  // Accueil : la bande Campus mène au campus en un toucher.
   await page
     .getByRole('region', { name: 'Campus' })
     .getByRole('button', { name: /Campus/ })
     .click();
   await expect(page).toHaveURL(/\/campus$/);
-  await expect(page.getByRole('heading', { name: 'Université' })).toBeVisible();
-  await expect(page.getByText('1 équipement construit sur 4')).toBeVisible();
-  await expect(node(page, 'Station de la mare')).toHaveAccessibleName('Station de la mare, verrouillé');
+  await expect(page.getByRole('article', { name: /Serre, Nature, bâtiment 1 sur 5, niveau 0 sur 3/ })).toBeVisible();
 
-  // La Station demande une campagne avec le Jardin.
-  await node(page, 'Station de la mare').click();
-  await expect(page.getByText('Termine une campagne avec Jardin expérimental.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Financer · 110 pièces' })).toBeDisabled();
-  await node(page, 'Jardin expérimental').click();
-  await expect(page.getByRole('button', { name: 'Améliorer · 100 pièces' })).toBeDisabled();
-  await campaign(page, 'jardin', 1);
+  // La toute première étape est offerte ; une erreur est expliquée sans coût.
+  await expect(dock(page)).toHaveText(/Débloquer · offert/);
+  await dock(page).click();
+  await expect(page.getByRole('dialog', { name: /Chantier : Potager/ })).toBeVisible();
+  await solve(page, stub, 'nature', 1);
+  await expect(page.getByRole('img', { name: '2 étoiles sur 3' })).toBeVisible();
+  await page.getByRole('button', { name: 'Voir mon campus' }).click();
+  await expect(node(page, /Potager, étape 1 sur 3 de Serre, construite, 2 étoiles sur 3/)).toBeVisible();
+  expect(stub.coins()).toBe(300);
 
-  // Station : financée (110), campagne gratuite du niveau 1 sur le parcours de la mare.
-  await node(page, 'Station de la mare').click();
-  await page.getByRole('button', { name: 'Financer · 110 pièces' }).click();
-  await expect(page.getByText('Équipement prêt pour une campagne.')).toBeVisible();
-  await expect(page.getByRole('status', { name: '590 pièces' })).toBeVisible();
-  await expect(page.getByText('2 équipements construits sur 4')).toBeVisible();
-  await campaign(page, 'mare', 1);
+  // Le choix de la voie : carte « Si tu choisis… », confirmation, un seul débit de 80 pièces.
+  await node(page, /Hôtel à insectes/).click();
+  const sheet = page.getByRole('dialog', { name: /choisis ta voie/ });
+  await expect(sheet.getByText(/Si tu choisis/)).toBeVisible();
+  await sheet.getByRole('button', { name: /Je choisis Animaux/ }).click();
+  await page.getByRole('button', { name: 'Non, je regarde encore' }).click();
+  expect(stub.coins()).toBe(300);
+  await sheet.getByRole('button', { name: /Je choisis Animaux/ }).click();
+  await page.getByRole('button', { name: 'Oui, je choisis Animaux' }).click();
+  await expect(page.getByRole('dialog', { name: /Chantier : Hôtel à insectes/ })).toBeVisible();
+  expect(stub.coins()).toBe(220);
+  await solve(page, stub, 'nature');
+  await page.getByRole('button', { name: 'Voir mon campus' }).click();
+  await expect(node(page, /Serre vitrée, étape 2 sur 3 de Serre, voie Plantes, voie fermée/)).toBeVisible();
+  await expect(
+    node(page, /Hôtel à insectes, étape 2 sur 3 de Serre, voie Animaux, construite, 3 étoiles sur 3/),
+  ).toBeVisible();
 
-  // Capteur de pH : 3 diamants, une question de plus.
-  await node(page, 'Station de la mare').click();
-  await page.getByRole('button', { name: 'Installer un capteur de pH · 3 diamants' }).click();
-  await expect(page.getByRole('button', { name: 'Capteur de pH installé' })).toBeDisabled();
-  await expect(page.getByRole('status', { name: '3 diamants' })).toBeVisible();
+  // Étape 3 : 150 pièces, badge et variante.
+  await node(page, /Rucher/).click();
+  await dock(page).click();
+  expect(stub.coins()).toBe(70);
+  await solve(page, stub, 'nature');
+  await expect(page.getByText(/Nouveau badge : « Ami des abeilles »/)).toBeVisible();
+  await page.getByRole('button', { name: 'Voir mon campus' }).click();
+  await page.getByRole('button', { name: /Collection : 1 variantes/ }).click();
+  await expect(page.getByRole('dialog', { name: /Ma collection · 1\/10/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer' }).click();
 
-  // Observatoire (125) et Serre (150, ouverte par la Station).
-  await node(page, 'Observatoire').click();
-  await page.getByRole('button', { name: 'Financer · 125 pièces' }).click();
-  await expect(page.getByText('3 équipements construits sur 4')).toBeVisible();
-  await node(page, 'Serre écologique').click();
-  await page.getByRole('button', { name: 'Financer · 150 pièces' }).click();
-  await expect(page.getByText('4 équipements construits sur 4')).toBeVisible();
-  expect(stub.coins()).toBe(700 - 110 - 125 - 150);
-
-  // Jardin : amélioration (100) après sa campagne ; la campagne du niveau 2 est gratuite.
-  await node(page, 'Jardin expérimental').click();
-  await page.getByRole('button', { name: 'Améliorer · 100 pièces' }).click();
-  await expect(page.getByText('Équipement · Niveau 2 / 3')).toBeVisible();
-  await campaign(page, 'jardin', 2, 1);
-  // Niveau 2 déjà validé : une nouvelle campagne coûte 15 pièces.
-  await expect(page.getByRole('button', { name: 'Nouvelle campagne · 15 pièces' })).toBeVisible();
-
-  // Carnet de terrain : thème, niveau, score.
-  await page.getByRole('tab', { name: /^Carnet/ }).click();
-  const book = page.getByRole('region', { name: 'Carnet de terrain' });
-  await expect(book.getByText('Biodiversité · Niveau 1')).toBeVisible();
-  await expect(book.getByText('Qualité de l’eau · Niveau 1')).toBeVisible();
-  await expect(book.getByText('Biodiversité · Niveau 2')).toBeVisible();
+  // Recommencer l'arbre : moitié de 230 rendue, étape 1 gardée, badge gardé.
+  await page.getByRole('button', { name: 'Recommencer l’arbre de Serre' }).click();
+  await expect(page.getByText('115 pièces')).toBeVisible();
+  await page.getByRole('button', { name: 'Oui, recommencer' }).click();
+  await expect(page.getByText(/Arbre recommencé : \+115 pièces/)).toBeVisible();
+  expect(stub.coins()).toBe(185);
+  await expect(node(page, /Potager, étape 1 sur 3 de Serre, construite/)).toBeVisible();
+  await expect(node(page, /Serre vitrée, étape 2 sur 3 de Serre, voie Plantes, à choisir/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Collection : 1 variantes/ })).toBeVisible();
 });
 
-/** Rien ne dépasse en largeur, cibles d'au moins 44 px, textes d'au moins 14 px. */
-async function expectReadable(page: Page, where: string) {
-  const problems = await page.evaluate(() => {
-    const out: string[] = [];
-    const vw = document.documentElement.clientWidth;
-    if (document.documentElement.scrollWidth > vw + 1) out.push('défilement horizontal');
-    for (const el of document.querySelectorAll<HTMLElement>('button, summary, [role="tab"]')) {
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) continue;
-      if (r.height < 43.5 || r.width < 43.5)
-        out.push(
-          `cible trop petite : « ${el.textContent.trim().slice(0, 25)} » ${Math.round(r.width)}×${Math.round(r.height)}`,
-        );
-      if (r.right > vw + 1 || r.left < -1) out.push(`hors écran : « ${el.textContent.trim().slice(0, 25)} »`);
+test('smartphone 360 × 640 et 390 × 844 : tout est visible sans défilement', async ({ browser }) => {
+  const page = await newPlayer(browser, `Cam${Date.now() % 100000}`, {});
+  await stubCampus(page, { coins: 340, data: nature({ level: 1, stars: [3, 0, 0] }) });
+  for (const size of [
+    { width: 360, height: 640 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto('/campus');
+    await expect(page.getByRole('article', { name: /Serre/ })).toBeVisible();
+    for (const [name, locator] of [
+      ['pièces', page.getByRole('status', { name: /pièces/ })],
+      ['étoiles', page.getByRole('status', { name: /étoiles sur 45/ })],
+      ['collection', page.getByRole('button', { name: /Collection/ })],
+      ['phrase de la boucle', page.getByText(/Gagne des pièces en jouant/)],
+      ['bâtiment', page.getByRole('article', { name: /Serre/ })],
+      ['étape 1', node(page, /Potager/)],
+      ['étape 2, voie Plantes', node(page, /Serre vitrée/)],
+      ['étape 2, voie Animaux', node(page, /Hôtel à insectes/)],
+      ['étape 3, voie Plantes', node(page, /Biodôme/)],
+      ['étape 3, voie Animaux', node(page, /Rucher/)],
+      ['flèche précédente', page.getByRole('button', { name: 'Bâtiment précédent' })],
+      ['flèche suivante', page.getByRole('button', { name: 'Bâtiment suivant' })],
+      ['pastilles', page.getByRole('button', { name: /bâtiment 5 sur 5/ })],
+      ['bouton principal', dock(page)],
+    ] as const) {
+      await expect(locator, `${name} à ${size.width}×${size.height}`).toBeInViewport({ ratio: 1 });
     }
-    for (const el of document.querySelectorAll<HTMLElement>('body *')) {
-      const own = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim() !== '');
-      const r = el.getBoundingClientRect();
-      if (!own || r.width === 0 || r.height === 0) continue;
-      const size = parseFloat(getComputedStyle(el).fontSize);
-      if (size < 13.99) out.push(`texte trop petit (${size}px) : « ${el.textContent.trim().slice(0, 25)} »`);
+    // Rien n'est caché derrière le bas d'écran : l'élément au centre de chaque cible est la cible elle-même.
+    for (const locator of [
+      page.getByRole('button', { name: 'Bâtiment précédent' }),
+      page.getByRole('button', { name: /bâtiment 3 sur 5/ }),
+      node(page, /Rucher/),
+      node(page, /Hôtel à insectes/),
+      dock(page),
+    ]) {
+      const covered = await locator.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return top === null || !el.contains(top);
+      });
+      expect(covered, `cible cachée à ${size.width}×${size.height}`).toBe(false);
     }
-    return out;
-  });
-  expect(problems, where).toEqual([]);
-}
+    const overflow = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    expect(overflow, `défilement vertical à ${size.width}×${size.height}`).toBeLessThanOrEqual(1);
+  }
+});
 
-test('smartphone (360 × 640) : l’arbre et le détail s’empilent ; cibles et textes lisibles, fenêtre de campagne entière', async ({
-  browser,
-}) => {
+test('nœuds : boutons d’au moins 44 px, états écrits, clavier du haut vers le bas', async ({ browser }) => {
+  const page = await newPlayer(browser, `Cam${Date.now() % 100000}`, {});
+  await startCampus(page, 340, nature({ level: 1, stars: [3, 0, 0] }));
+  const nodes = page.getByRole('article', { name: /Serre/ }).locator('[data-step]');
+  await expect(nodes).toHaveCount(5);
+  for (const n of await nodes.all()) {
+    const box = await n.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(43.5);
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(43.5);
+    await expect(n).toHaveAttribute('aria-label', /étape \d sur 3 de Serre/);
+  }
+  // Ordre de lecture : étape 1, voie A (2 puis 3), voie B (2 puis 3).
+  expect(
+    await nodes.evaluateAll((els) => els.map((e) => `${e.getAttribute('data-step')}${e.getAttribute('data-lane')}`)),
+  ).toEqual(['1', '2a', '3a', '2b', '3b']);
+  await expect(node(page, /Serre vitrée.*à choisir, 80 pièces/)).toBeVisible();
+});
+
+test('changer de bâtiment : flèches, pastilles et touches ← →', async ({ browser }) => {
+  const page = await newPlayer(browser, `Cam${Date.now() % 100000}`, {});
+  await startCampus(page, 340, nature({ level: 1, stars: [3, 0, 0] }));
+  await expect(dock(page)).toHaveText(/Choisir ma voie/);
+  await page.getByRole('button', { name: 'Bâtiment suivant' }).click();
+  await expect(page.getByRole('button', { name: /Énergie \(Centrale\), bâtiment 2 sur 5/ })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await expect(dock(page)).toHaveText(/Débloquer/);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('button', { name: /Robots \(Labo\), bâtiment 3 sur 5/ })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await page.getByRole('button', { name: /Langues \(Maison du monde\), bâtiment 5 sur 5/ }).click();
+  await expect(page.getByRole('button', { name: /bâtiment 5 sur 5/ })).toHaveAttribute('aria-current', 'true');
+  // Une flèche à la fois, en attendant que le bâtiment affiché suive : des frappes trop rapprochées
+  // peuvent arriver avant la réécoute du clavier et n'avancent que d'un bâtiment.
+  for (const n of [4, 3, 2, 1]) {
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByRole('button', { name: `bâtiment ${n} sur 5` })).toHaveAttribute('aria-current', 'true');
+  }
+});
+
+test('tablette et écrans larges : plusieurs bâtiments entiers côte à côte', async ({ browser }, info) => {
   const page = await newPlayer(browser, `Cam${Date.now() % 100000}`, {});
   await startCampus(page, 340);
-  await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto('/campus');
-  await expect(page.getByRole('heading', { name: 'Université' })).toBeVisible();
-  await expectReadable(page, 'vue et arbre');
-  const treeBox = await tree(page).boundingBox();
-  const detailBox = await page.getByRole('region', { name: /^Détail/ }).boundingBox();
-  expect(detailBox!.y, 'le détail est sous l’arbre').toBeGreaterThanOrEqual(treeBox!.y + treeBox!.height - 1);
-
-  await node(page, 'Jardin expérimental').click();
-  await page.getByRole('button', { name: 'Lancer la campagne de validation' }).click();
-  await expectReadable(page, 'campagne');
-  const box = await page.getByRole('dialog').boundingBox();
-  expect(box!.y).toBeGreaterThanOrEqual(0);
-  expect(box!.y + box!.height).toBeLessThanOrEqual(640 + 1);
-  await page.getByRole('button', { name: 'Fermer la campagne' }).click();
-  await page.getByRole('tab', { name: /^Carnet/ }).click();
-  await expectReadable(page, 'carnet');
-});
-
-test('tablette et ordinateur : l’arbre et le détail sont côte à côte', async ({ browser }) => {
-  const page = await newPlayer(browser, `Tab${Date.now() % 100000}`, {});
-  await startCampus(page, 340);
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto('/campus');
-  await expect(page.getByRole('heading', { name: 'Université' })).toBeVisible();
-  const treeBox = await tree(page).boundingBox();
-  const detailBox = await page.getByRole('region', { name: /^Détail/ }).boundingBox();
-  expect(detailBox!.x).toBeGreaterThan(treeBox!.x + treeBox!.width - 1);
-});
-
-test('clavier : un équipement se choisit et se travaille sans souris', async ({ browser }) => {
-  const page = await newPlayer(browser, `Clav${Date.now() % 100000}`, {});
-  await startCampus(page, 340);
-  await page.goto('/campus');
-  await expect(page.getByRole('heading', { name: 'Université' })).toBeVisible();
-  await node(page, 'Jardin expérimental').focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('region', { name: 'Détail : Jardin expérimental' })).toBeVisible();
-  await page.getByRole('button', { name: 'Lancer la campagne de validation' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+  const expected = viewport.width >= 1000 && viewport.width > viewport.height ? 3 : viewport.width >= 700 ? 2 : 1;
+  const visible = await page.locator('.cp-page').evaluateAll(
+    (els) =>
+      els.filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left >= -1 && r.right <= window.innerWidth + 1;
+      }).length,
+  );
+  expect(visible, info.project.name).toBe(expected);
 });

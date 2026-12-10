@@ -1,124 +1,200 @@
 import { z } from 'zod';
 
 /**
- * Campus (docs/adr/0063, v2) : l'élève construit et améliore des équipements de recherche avec ses pièces, puis mène de
- * courtes campagnes (questions vrai/faux avec explication) dont le score va dans un carnet. Aucun gain : seul le débit
- * existe. Prix, prérequis et bonnes réponses sont connus du serveur seul.
+ * Campus v4 « Mon campus qui grandit » (docs/adr/0066). Cinq bâtiments ; chacun a un arbre de trois étapes : une étape
+ * commune, puis deux voies de deux étapes (la voie se choisit à la 2e étape, pour de bon, sauf « Recommencer l'arbre »).
+ * Une étape se débloque avec des pièces, puis se construit en réussissant un chantier de trois questions. Prix, choix,
+ * remboursements, étoiles et badges sont décidés par le serveur seul ; les bonnes réponses ne quittent jamais le serveur.
  */
 
-export const CAMPUS_EQUIPMENT_IDS = ['jardin', 'mare', 'observatoire', 'serre'] as const;
-export const CampusEquipmentIdSchema = z.enum(CAMPUS_EQUIPMENT_IDS);
-export type CampusEquipmentId = z.infer<typeof CampusEquipmentIdSchema>;
+export const CAMPUS_BUILDING_IDS = ['nature', 'energie', 'robots', 'maths', 'langues'] as const;
+export const CampusBuildingIdSchema = z.enum(CAMPUS_BUILDING_IDS);
+export type CampusBuildingId = z.infer<typeof CampusBuildingIdSchema>;
 
-/** Prix de construction (le Jardin est gratuit : c'est la racine). Amélioration : `campusUpgradeCost`. */
-export const CAMPUS_PRICES: Record<CampusEquipmentId, number> = { jardin: 0, mare: 110, observatoire: 125, serre: 150 };
-export const CAMPUS_MAX_LEVEL = 3;
-/** Une campagne déjà validée à ce niveau se rejoue contre cette somme. */
-export const CAMPUS_REPLAY_FEE = 15;
-export const CAMPUS_PH_DIAMONDS = 3;
-/** Entrées de carnet gardées par profil : les plus anciennes sont supprimées. */
-export const CAMPUS_NOTEBOOK_MAX = 50;
+export const CAMPUS_LANE_IDS = ['a', 'b'] as const;
+export const CampusLaneIdSchema = z.enum(CAMPUS_LANE_IDS);
+export type CampusLaneId = z.infer<typeof CampusLaneIdSchema>;
 
-/** Coût de l'amélioration d'un équipement de niveau `level` (1 ou 2) vers le suivant. */
-export const campusUpgradeCost = (level: number): number => 65 + 35 * level;
+/** Prix des étapes 1, 2 et 3 (la toute première étape du joueur est offerte). */
+export const CAMPUS_STEP_PRICES = [30, 80, 150] as const;
+/** Questions d'un chantier (une brique par bonne réponse). */
+export const CAMPUS_QUESTIONS = 3;
+export const CAMPUS_STARS_MAX = 45;
+export const CAMPUS_VARIANTS = 10;
 
-export const CampusFundSchema = z.object({ equipmentId: CampusEquipmentIdSchema });
-export type CampusFund = z.infer<typeof CampusFundSchema>;
+const Stars = z.number().int().min(0).max(3);
+const StepSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+export type CampusStep = z.infer<typeof StepSchema>;
 
-export const CampusModuleSchema = z.object({ module: z.literal('ph') });
+export const CampusUnlockSchema = z.object({
+  building: CampusBuildingIdSchema,
+  step: StepSchema,
+  /** Obligatoire à l'étape 2 (le choix de la voie) ; à l'étape 3, la voie déjà choisie. */
+  lane: CampusLaneIdSchema.optional(),
+});
+export type CampusUnlock = z.infer<typeof CampusUnlockSchema>;
 
-export const CampusEquipmentSchema = z.object({
-  id: CampusEquipmentIdSchema,
+export const CampusReplaySchema = z.object({ building: CampusBuildingIdSchema, step: StepSchema });
+export type CampusReplay = z.infer<typeof CampusReplaySchema>;
+
+export const CampusBuildingRefSchema = z.object({ building: CampusBuildingIdSchema });
+export type CampusBuildingRef = z.infer<typeof CampusBuildingRefSchema>;
+
+export const CampusAnswerSchema = z.object({
+  building: CampusBuildingIdSchema,
+  /** Rang de la question (briques déjà posées), pour qu'une réponse en double ne compte pas deux fois. */
+  position: z
+    .number()
+    .int()
+    .min(0)
+    .max(CAMPUS_QUESTIONS - 1),
+  choice: z.enum(['a', 'b', 'c']),
+});
+export type CampusAnswer = z.infer<typeof CampusAnswerSchema>;
+
+export const CampusNodeStateSchema = z.enum(['done', 'avail', 'choice', 'build', 'lock', 'closed']);
+export type CampusNodeState = z.infer<typeof CampusNodeStateSchema>;
+
+/** Un nœud de l'arbre (une étape d'une voie, ou l'étape commune). */
+export const CampusNodeSchema = z.object({
+  step: StepSchema,
+  lane: CampusLaneIdSchema.nullable(),
+  name: z.string(),
+  description: z.string(),
+  /** Pictogramme de l'étape (décoratif). */
+  icon: z.string(),
+  /**
+   * `done` construit · `avail` disponible · `choice` à choisir (étape 2, aucune voie choisie) · `build` en chantier ·
+   * `lock` verrouillé · `closed` voie fermée.
+   */
+  state: CampusNodeStateSchema,
+  /** Prix demandé pour cette étape (0 : offerte). */
+  price: z.number().int().nonnegative(),
+  stars: Stars,
+  /** Le solde permet de la débloquer maintenant. */
+  canAct: z.boolean(),
+});
+export type CampusNode = z.infer<typeof CampusNodeSchema>;
+
+export const CampusLaneSchema = z.object({
+  id: CampusLaneIdSchema,
+  label: z.string(),
+  icon: z.string(),
+  color: z.string(),
+  roof: z.enum(['dome', 'peak']),
+  /** Ce qu'on apprend dans cette voie (carte « Si tu choisis… »). */
+  learn: z.string(),
+  badge: z.string(),
+  /** `none` : pas encore de choix possible ; `choice` : à choisir ; `mine` : la voie choisie ; `closed` : fermée. */
+  status: z.enum(['none', 'choice', 'mine', 'closed']),
+  /** Le badge de cette voie est déjà dans la collection. */
+  obtained: z.boolean(),
+  nodes: z.tuple([CampusNodeSchema, CampusNodeSchema]),
+});
+export type CampusLane = z.infer<typeof CampusLaneSchema>;
+
+export const CampusSiteInfoSchema = z.object({
+  step: StepSchema,
+  lane: CampusLaneIdSchema.nullable(),
+  replay: z.boolean(),
+});
+
+export const CampusBuildingSchema = z.object({
+  id: CampusBuildingIdSchema,
+  theme: z.string(),
+  name: z.string(),
+  short: z.string(),
+  color: z.string(),
+  /** Étapes construites (0 à 3). */
+  level: z.number().int().min(0).max(3),
+  lane: CampusLaneIdSchema.nullable(),
+  stars: z.tuple([Stars, Stars, Stars]),
+  /** Pièces rendues si l'élève recommence l'arbre ; `null` tant qu'aucune voie n'est choisie. */
+  refund: z.number().int().nonnegative().nullable(),
+  /** Les trois étapes de la voie ont trois étoiles. */
+  golden: z.boolean(),
+  site: CampusSiteInfoSchema.nullable(),
+  root: CampusNodeSchema,
+  lanes: z.tuple([CampusLaneSchema, CampusLaneSchema]),
+});
+export type CampusBuilding = z.infer<typeof CampusBuildingSchema>;
+
+export const CampusVariantSchema = z.object({
+  id: z.string(),
+  building: CampusBuildingIdSchema,
+  lane: CampusLaneIdSchema,
+  buildingName: z.string(),
+  short: z.string(),
+  label: z.string(),
+  /** Nom du bâtiment final de la voie. */
   name: z.string(),
   icon: z.string(),
-  /** Équipement dont une campagne doit être terminée pour ouvrir celui-ci (`null` : la racine). */
-  parent: CampusEquipmentIdSchema.nullable(),
-  /** 0 : pas encore construit. */
-  level: z.number().int().min(0).max(CAMPUS_MAX_LEVEL),
-  /** Une campagne a été terminée au niveau actuel. */
-  tested: z.boolean(),
-  unlocked: z.boolean(),
-  /** Ce que permet chaque niveau. */
-  levels: z.array(z.string()),
-  /** Prix du prochain niveau (construire ou améliorer) ; `null` au niveau maximal. */
-  cost: z.number().int().nonnegative().nullable(),
-  /** Action du bouton principal ; `null` : rien à faire (niveau maximal). */
-  action: z.enum(['fund', 'improve']).nullable(),
-  /** L'action est possible maintenant (prérequis et solde). */
-  canAct: z.boolean(),
-  /** Règle affichée sous le détail. */
-  requirement: z.string(),
-  /** Prix de la campagne (0 la première fois à un niveau, sinon le tarif de rejeu). */
-  fee: z.number().int().nonnegative(),
-  canRun: z.boolean(),
-  /** Seule la Station a un module (capteur de pH). */
-  module: z.object({ installed: z.boolean(), canInstall: z.boolean(), diamonds: z.number().int() }).nullable(),
+  badge: z.string(),
+  /** Meilleur total d'étoiles (0 à 9) ; `null` : à découvrir. */
+  best: z.number().int().min(0).max(9).nullable(),
 });
-export type CampusEquipment = z.infer<typeof CampusEquipmentSchema>;
+export type CampusVariant = z.infer<typeof CampusVariantSchema>;
 
 export const CampusStateSchema = z.object({
   /** Le Campus s'ouvre après la première partie terminée du profil. */
   available: z.boolean(),
   coins: z.number().int().nonnegative(),
-  diamonds: z.number().int().nonnegative(),
-  branch: z.string(),
-  built: z.number().int().nonnegative(),
-  total: z.number().int().positive(),
-  /** Un équipement peut être construit ou amélioré avec le solde actuel (pastille d'information de l'accueil). */
+  stars: z.number().int().nonnegative(),
+  starsMax: z.number().int().positive(),
+  collected: z.number().int().nonnegative(),
+  collectionMax: z.number().int().positive(),
+  /** Une étape peut être débloquée avec le solde actuel (pastille d'information de l'accueil). */
   affordable: z.boolean(),
-  equipment: z.array(CampusEquipmentSchema),
+  buildings: z.array(CampusBuildingSchema).length(CAMPUS_BUILDING_IDS.length),
+  collection: z.array(CampusVariantSchema).length(CAMPUS_VARIANTS),
 });
 export type CampusState = z.infer<typeof CampusStateSchema>;
 
-export const CampusTableSchema = z.object({
-  caption: z.string(),
-  headers: z.array(z.string()),
-  rows: z.array(z.array(z.string())),
-});
-export type CampusTable = z.infer<typeof CampusTableSchema>;
-
+/** Une question de chantier, sans sa bonne réponse. */
 export const CampusQuestionSchema = z.object({
-  equipmentId: CampusEquipmentIdSchema,
-  topic: z.string(),
-  level: z.number().int().min(1).max(CAMPUS_MAX_LEVEL),
-  /** Rang de la question (à partir de 0) et nombre de questions de la campagne. */
-  position: z.number().int().nonnegative(),
-  total: z.number().int().positive(),
-  text: z.string(),
-  /** Relevé à lire pour répondre (vrai tableau). */
-  table: CampusTableSchema.nullable(),
-  /** Prix de la campagne, débité à son enregistrement. */
-  fee: z.number().int().nonnegative(),
+  prompt: z.string(),
+  choices: z.array(z.object({ id: z.enum(['a', 'b', 'c']), label: z.string() })).length(3),
 });
 export type CampusQuestion = z.infer<typeof CampusQuestionSchema>;
 
-export const CampusRunStartSchema = z.object({ equipmentId: CampusEquipmentIdSchema });
-export const CampusRunSchema = z.object({ question: CampusQuestionSchema });
-export type CampusRun = z.infer<typeof CampusRunSchema>;
+/** Le chantier en cours d'un bâtiment (repris tel quel si l'élève revient). */
+export const CampusSiteSchema = z.object({
+  building: CampusBuildingIdSchema,
+  step: StepSchema,
+  lane: CampusLaneIdSchema.nullable(),
+  replay: z.boolean(),
+  /** Briques posées (0 à 2). */
+  position: z
+    .number()
+    .int()
+    .min(0)
+    .max(CAMPUS_QUESTIONS - 1),
+  errors: z.number().int().nonnegative(),
+  question: CampusQuestionSchema,
+});
+export type CampusSite = z.infer<typeof CampusSiteSchema>;
 
-export const CampusAnswerSchema = z.object({ position: z.number().int().min(0).max(20), answer: z.boolean() });
-export type CampusAnswer = z.infer<typeof CampusAnswerSchema>;
+export const CampusSiteOpenedSchema = z.object({ state: CampusStateSchema, site: CampusSiteSchema });
+export type CampusSiteOpened = z.infer<typeof CampusSiteOpenedSchema>;
 
 export const CampusAnswerResultSchema = z.object({
   correct: z.boolean(),
-  /** La bonne réponse et son explication, montrées après chaque réponse. */
-  expected: z.boolean(),
+  /** Explication de la réponse (bonne ou mauvaise) : l'élève la lit avant de continuer ou de réessayer. */
   explanation: z.string(),
-  /** Question suivante, ou `null` à la fin. */
+  /** Briques posées après cette réponse. */
+  position: z.number().int().min(0).max(CAMPUS_QUESTIONS),
+  /** Question suivante (bonne réponse, chantier non terminé) ; `null` après une erreur (même question) ou à la fin. */
   next: CampusQuestionSchema.nullable(),
-  /** Fin de campagne : le score enregistré au carnet. */
-  done: z.object({ score: z.number().int(), total: z.number().int(), paid: z.number().int() }).nullable(),
+  done: z
+    .object({
+      step: StepSchema,
+      lane: CampusLaneIdSchema.nullable(),
+      replay: z.boolean(),
+      stars: z.number().int().min(1).max(3),
+      errors: z.number().int().nonnegative(),
+      /** Nom du badge gagné pour la première fois, sinon `null`. */
+      badge: z.string().nullable(),
+    })
+    .nullable(),
 });
 export type CampusAnswerResult = z.infer<typeof CampusAnswerResultSchema>;
-
-export const CampusNotebookEntrySchema = z.object({
-  id: z.uuid(),
-  createdAt: z.string(),
-  equipmentId: CampusEquipmentIdSchema,
-  topic: z.string(),
-  level: z.number().int(),
-  score: z.number().int(),
-  total: z.number().int(),
-});
-export type CampusNotebookEntry = z.infer<typeof CampusNotebookEntrySchema>;
-export const CampusNotebookSchema = z.array(CampusNotebookEntrySchema);

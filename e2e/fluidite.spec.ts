@@ -89,7 +89,7 @@ test('Parcours clés utilisables en moins de 300 ms avec 50 ms de latence', asyn
   await back();
   await home();
 
-  times.boss = await tap(page, () => button(/Mode Histoire/, false).click(), [['h1', 'Mode Histoire']]);
+  times.boss = await tap(page, () => button(/^Histoire$/, false).click(), [['h1', 'Histoire']]);
   // L'Empereur du Savoir se présente la première fois seulement : des appuis le passent.
   const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
   await expect(async () => {

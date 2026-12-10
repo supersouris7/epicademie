@@ -2,15 +2,22 @@ import { DUEL_LIVES, DUEL_ROUNDS_TO_WIN, type DuelFighter, type DuelView } from 
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
 import { energyLevel, type EnergyLevel } from '../../shared/ui/game/energy/level.ts';
+import { fireLevel, type FireLevel } from '../../shared/ui/game/fire/level.ts';
 
 /**
  * Barre du Duel (pièces du HUD de combat) : vies, bouclier et manches des deux joueurs. `streak` :
- * bonnes réponses d'affilée du joueur de cet appareil, qui mettent le feu à sa barre.
+ * bonnes réponses d'affilée du joueur de cet appareil, qui mettent le feu à sa barre (braises à 2, feu doux à 3).
  */
 export function DuelBar({ view, streak = 0 }: { readonly view: DuelView; readonly streak?: number }) {
   return (
     <div className={`${HUD_FRAME} flex items-start gap-2 px-2 py-1.5 sm:gap-3 sm:px-3`} aria-label="Duel" role="group">
-      <Fighter fighter={view.you} side="left" label={`${view.you.name} (toi)`} fire={energyLevel(streak, 'duel')} />
+      <Fighter
+        fighter={view.you}
+        side="left"
+        label={`${view.you.name} (toi)`}
+        fire={energyLevel(streak, 'duel')}
+        flame={fireLevel(streak, 'duel')}
+      />
       <span
         className="font-display text-toon shrink-0 self-center text-2xl leading-none text-[var(--gold)] italic"
         aria-hidden
@@ -27,11 +34,13 @@ function Fighter({
   side,
   label,
   fire,
+  flame,
 }: {
   readonly fighter: DuelFighter;
   readonly side: 'left' | 'right';
   readonly label: string;
   readonly fire?: EnergyLevel | null;
+  readonly flame?: FireLevel | null;
 }) {
   const { lives, shield, roundsWon, away, hero, name } = fighter;
   const mirrored = side === 'right';
@@ -54,6 +63,7 @@ function Fighter({
           role="img"
           label={`${name} : ${lives} vies sur ${DUEL_LIVES}`}
           fire={fire}
+          flame={flame}
         />
         <span className={`flex flex-wrap items-center gap-1.5 text-xs font-bold ${mirrored ? 'justify-end' : ''}`}>
           <span

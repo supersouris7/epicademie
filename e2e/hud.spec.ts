@@ -73,6 +73,29 @@ test('HUD commun : entraînement, combat, défis, épreuve', async ({ page }) =>
   await expect(page).toHaveURL(/\/hub$/);
 });
 
+test('smartphone couché (640 px, le plus étroit) : équipements du HUD sur une seule ligne, alignés, cibles ≥ 44 px', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'smartphone', 'profil smartphone uniquement');
+  test.setTimeout(120_000);
+  // Téléphone couché : la dernière ligne du HUD (équipements à gauche, Pause et drapeau à droite) est affichée.
+  await page.setViewportSize({ width: 640, height: 320 });
+  await newPlayer(page);
+  // Trois objets équipés : la ligne du HUD est pleine.
+  await page.route('**/api/v1/battles', async (route) => {
+    const response = await route.fetch();
+    const view = (await response.json()) as object;
+    await route.fulfill({ response, json: { ...view, equipped: ['bouclier', 'soin', 'indice'] } });
+  });
+  await page.goto('/partie/boss/m5-relatifs');
+  await skipDialogue(page);
+  await expect(page.locator('main[data-turn]')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByLabel('Objets équipés').getByRole('button')).toHaveCount(3);
+  // Sans débordement ni retour à la ligne, alignés (même taille, même ligne de base, espacement régulier,
+  // cibles ≥ 44 px — voir expectAlignedItems à ≤ 640 px) ; Pause et drapeau restent à droite (expectHud).
+  await expectHud(page, { equipment: true });
+});
+
 test('menu : icônes seules sur téléphone ; déconnexion refusée sans code parent', async ({ page }, testInfo) => {
   await newPlayer(page);
   const nav = page.getByRole('navigation', { name: 'Menu principal' });

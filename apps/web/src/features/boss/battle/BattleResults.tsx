@@ -8,18 +8,20 @@ import { GameRecap } from '../../training/index.ts';
 import { characterSrc } from '../../../design/assets.ts';
 import { HeroFace } from '../../../shared/battle/HeroFace.tsx';
 import { bossPoseId } from '../../../design/bosses.ts';
+import { hasCombatPoses, poseImage } from '../../../design/combat-poses.ts';
 import { CharacterSprite } from '../../../shared/ui/game/CharacterSprite.tsx';
 import { BOSS_MEDAL_ICONS, bossOf } from '../../../design/bosses.ts';
 import { RELICS } from '../../../design/relics.ts';
 
-/** Bilan de combat : dégâts infligés et plus longue série. */
+/** Bilan de combat : dégâts infligés, coups critiques et plus longue série. */
 export function BattleStats({ summary }: { readonly summary: BattleSummary }) {
   const stats = [
     { label: 'Dégâts', value: String(summary.damage) },
+    { label: '★ Critiques', value: String(summary.criticals) },
     { label: '🔥 Combo max', value: summary.maxCombo > 0 ? `×${summary.maxCombo}` : '—' },
   ];
   return (
-    <dl aria-label="Bilan du combat" className="cartoon bg-surface grid grid-cols-2 gap-2 p-3 text-center">
+    <dl aria-label="Bilan du combat" className="cartoon bg-surface grid grid-cols-3 gap-2 p-3 text-center">
       {stats.map((s) => (
         <div key={s.label} className="flex flex-col-reverse justify-end">
           <dt className="text-muted text-sm font-bold sm:text-base">{s.label}</dt>
@@ -100,7 +102,9 @@ export function BattleResults({
   const location = useLocation();
   const boss = bossOf(chapter);
   const weak = summary.weakSkill ? getSkill(summary.weakSkill) : undefined;
-  const bossPose = characterSrc(bossPoseId(boss.id, summary.won ? 'defeat' : 'victory'));
+  const bossPose = hasCombatPoses(boss.id)
+    ? (poseImage(boss.id, summary.won ? 'ko' : 'victoire')?.src ?? null)
+    : characterSrc(bossPoseId(boss.id, summary.won ? 'defeat' : 'victory'));
   const trainTo = weak
     ? `/partie/entrainement/${chapter.id}/${weak.id}`
     : `/jouer/entrainement/${chapter.subject}/${chapter.id}`;
@@ -123,7 +127,14 @@ export function BattleResults({
           ) : (
             <HeroFace hero={hero} expression="determine" size={80} />
           )}
-          {bossPose && <img src={bossPose} alt="" aria-hidden className="h-[90px] w-[90px] object-contain" />}
+          {bossPose && (
+            <img
+              src={bossPose}
+              alt=""
+              aria-hidden
+              className={`h-[90px] w-[90px] object-contain${hasCombatPoses(boss.id) ? ' -scale-x-100' : ''}`}
+            />
+          )}
         </div>
       }
       value={String(summary.damage)}

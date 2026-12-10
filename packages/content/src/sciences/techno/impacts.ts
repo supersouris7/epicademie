@@ -1,5 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { relie } from './numerique-kit.ts';
 import { association, formes, maj, notion, qcm, saisie } from './outils.ts';
 
 // ——— Systèmes d'information, partage, responsabilité de chacun face aux dérives, incidences ———
@@ -33,9 +34,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Une donnée personnelle se rapporte à une personne que l’on peut reconnaître.',
     steps: [
-      'Une donnée personnelle se rapporte à une personne identifiée ou identifiable.',
-      'Un nom, un numéro, une position ou un identifiant en ligne peuvent désigner une personne.',
-      `La réponse est **${bonne}**.`,
+      'Cherche l’information qui désigne une personne.',
+      'Pense au nom, au numéro, à la position ou à l’identifiant en ligne.',
+      `Choisis donc : **${bonne}**.`,
     ],
     targetSeconds: 25,
   };
@@ -50,11 +51,10 @@ const DERIVES: readonly Derive[] = [
 ];
 
 const SENS: Record<Derive, string> = {
-  cyberharcèlement: 'des messages agressifs répétés, envoyés par voie électronique contre une personne',
-  'usurpation d’identité':
-    'le fait de se faire passer pour une autre personne pour lui nuire ou troubler sa tranquillité',
-  'atteinte à la vie privée': 'le fait de dévoiler ou d’exposer ce qui relève de l’intimité d’une personne',
-  'accès frauduleux': 'le fait d’entrer ou de rester sans autorisation dans un compte ou un système',
+  cyberharcèlement: 'une agression répétée en ligne',
+  'usurpation d’identité': 'se faire passer pour quelqu’un afin de nuire',
+  'atteinte à la vie privée': 'exposer l’intimité d’une personne',
+  'accès frauduleux': 'entrer sans autorisation dans un système',
 };
 
 const CAS: readonly { texte: string; derive: Derive }[] = [
@@ -66,6 +66,14 @@ const CAS: readonly { texte: string; derive: Derive }[] = [
     texte:
       'Plusieurs élèves envoient, l’un après l’autre, des messages blessants au même camarade, en sachant que d’autres le font aussi.',
     derive: 'cyberharcèlement',
+  },
+  {
+    texte: 'Depuis un mois, une élève retrouve chaque jour des commentaires insultants sous ses publications.',
+    derive: 'cyberharcèlement',
+  },
+  {
+    texte: 'Une personne ouvre un compte avec le nom d’un voisin et écrit à sa place pour le fâcher avec ses amis.',
+    derive: 'usurpation d’identité',
   },
   {
     texte: 'Quelqu’un crée un compte au nom d’un camarade et publie des messages qui lui font du tort.',
@@ -93,7 +101,7 @@ const CAS: readonly { texte: string; derive: Derive }[] = [
   },
 ];
 
-const why = (d: Derive) => `« ${maj(d)} » désigne ${SENS[d]}.`;
+const why = (d: Derive) => `« ${maj(d)} », c’est ${SENS[d]}.`;
 
 const niveau2 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CAS);
@@ -105,7 +113,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       DERIVES.filter((d) => d !== c.derive).map((d) => ({ label: d, why: why(d) })),
     ),
     hint: 'Répétition, faux nom, intimité dévoilée ou entrée sans autorisation ?',
-    steps: ['On cherche ce qui caractérise la situation.', why(c.derive), `La réponse est **${c.derive}**.`],
+    steps: [
+      'Cherche le fait important : répétition, faux nom, intimité ou entrée interdite.',
+      `Retiens : ${c.derive}, c’est ${SENS[c.derive]}.`,
+      `Choisis donc : **${c.derive}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -124,7 +136,12 @@ const ROLES_SI: readonly { texte: string; bonne: string }[] = [
 ];
 
 const ACCEPTEES = {
-  'usurpation d’identité': [...formes('usurpation d’identité', 'l’'), 'une usurpation d’identité'],
+  'usurpation d’identité': [
+    ...formes('usurpation d’identité', 'l’'),
+    'une usurpation d’identité',
+    ...formes('usurpation', 'l’'),
+    'une usurpation',
+  ],
   cyberharcèlement: [
     ...['cyberharcèlement', 'cyber-harcèlement', 'cyber harcèlement'].flatMap((m) => [...formes(m, 'le'), `un ${m}`]),
     ...formes('harcèlement en ligne', 'le'),
@@ -138,13 +155,17 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const cas = rng.pick(CAS.filter((c) => c.derive === 'cyberharcèlement' || c.derive === 'usurpation d’identité'));
     const d = cas.derive as keyof typeof ACCEPTEES;
     return {
-      prompt: `${cas.texte} Écris le nom de la dérive.`,
-      ...saisie(
-        ACCEPTEES[d],
-        DERIVES.filter((x) => x !== d).map((x) => [x, why(x)] as const),
-      ),
+      prompt: `${cas.texte} Écris le nom précis de cette dérive (« cyberviolence » est trop général).`,
+      ...saisie(ACCEPTEES[d], [
+        ...DERIVES.filter((x) => x !== d).map((x) => [x, why(x)] as const),
+        ['cyberviolence', 'C’est la grande famille : précise de quelle dérive il s’agit ici.'] as const,
+      ]),
       hint: 'S’agit-il de messages répétés ou d’un faux nom ?',
-      steps: ['On cherche le nom précis de la dérive.', why(d), `La réponse est **${d}**.`],
+      steps: [
+        'Cherche le fait important : des agressions répétées ou une fausse identité.',
+        `Retiens : ${d}, c’est ${SENS[d]}.`,
+        `Écris la réponse : **${d}**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -154,14 +175,14 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       ['3018', '30 18'],
       [
         ['3020', 'Le numéro national unique pour le harcèlement et le cyberharcèlement est aujourd’hui le 3018.'],
-        ['17', 'Le 17 est le numéro de la police et de la gendarmerie en urgence ; le numéro demandé a 4 chiffres.'],
+        ['17', 'Le numéro demandé a 4 chiffres : c’est celui prévu contre le harcèlement.'],
       ],
     ),
     hint: 'Un numéro à 4 chiffres, le même contre le harcèlement et le cyberharcèlement.',
     steps: [
-      'Un numéro national unique permet d’alerter en cas de harcèlement.',
-      'Le même numéro sert aussi pour le cyberharcèlement.',
-      'La réponse est le **3018**.',
+      'Souviens-toi du numéro national d’alerte contre le harcèlement.',
+      'Retiens qu’il sert aussi pour le cyberharcèlement.',
+      'Écris le **3018**.',
     ],
     targetSeconds: 35,
   };
@@ -172,7 +193,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   if (sorte === 0) {
     const cinq: readonly (readonly [string, string])[] = [
       ...DERIVES.map((d) => [d, SENS[d]] as const),
-      ['donnée personnelle', 'information qui se rapporte à une personne identifiée ou identifiable'],
+      ['donnée personnelle', 'information sur une personne identifiable'],
     ];
     const paires = rng.shuffle(cinq);
     return {
@@ -180,8 +201,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Commence par les mots qui contiennent un indice : « identité », « privée ».',
       steps: [
-        'Chaque mot décrit une donnée ou une dérive précise.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Repère d’abord les mots indices : « identité », « privée », « accès ».',
+        'Compare ensuite les définitions qui restent.',
+        ...relie(paires),
       ],
       targetSeconds: 90,
     };
@@ -241,9 +263,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ...qcm(rng, c.bonne, c.fausses),
     hint: 'Pense aux conséquences pour la personne concernée.',
     steps: [
-      'Chacun est responsable de ce qu’il publie, relaie ou consulte.',
-      'On protège la personne concernée et on demande de l’aide si besoin.',
-      `La réponse est **${c.bonne}**.`,
+      'Pense à la personne concernée : ton geste peut lui nuire ou la protéger.',
+      'Écarte les choix qui diffusent, consultent ou ignorent.',
+      `Choisis donc : **${c.bonne}**.`,
     ],
     targetSeconds: 50,
   };
@@ -281,10 +303,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Associe chaque pourcentage à la bonne grandeur.',
       steps: [
-        'Le document donne deux grandeurs : empreinte carbone et consommation électrique.',
-        '2,5 % porte sur l’empreinte carbone, 10 % sur l’électricité.',
-        '10 %, c’est environ une part sur dix.',
-        `La réponse est : **${bonne}**.`,
+        'Lis le document : repère l’empreinte carbone et la consommation électrique.',
+        'Associe 2,5 % au carbone et 10 % à l’électricité.',
+        'Traduis 10 % : environ une part sur dix.',
+        `Choisis donc : **${bonne}**.`,
       ],
       targetSeconds: 55,
     };
@@ -309,9 +331,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Que deviennent les données après leur saisie ?',
       steps: [
-        'Un système d’information réunit des appareils et des données stockées, traitées et transmises.',
-        'Ici, les données saisies sont ensuite consultées par d’autres.',
-        `La réponse est **${r.bonne}**.`,
+        'Cherche ce que deviennent les données après leur saisie.',
+        'Observe qu’elles sont conservées, puis consultées par d’autres.',
+        `Choisis donc : **${r.bonne}**.`,
       ],
       targetSeconds: 50,
     };
@@ -340,26 +362,36 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       },
       {
         label: 'ce n’est pas grave, puisque cela se passe seulement en ligne',
-        why: 'Le recours à un moyen numérique n’efface rien : la loi le retient même comme une circonstance aggravante.',
+        why: 'Le numérique n’efface rien : la loi punit même alors plus sévèrement.',
       },
     ]),
     hint: 'Que savait chaque élève au moment d’écrire ?',
     steps: [
-      'Des messages successifs de plusieurs personnes peuvent former une répétition.',
-      'Chacun savait que d’autres avaient déjà écrit.',
-      `La réponse est : **${bonne}**.`,
+      'Repère ce que chacun savait avant d’écrire.',
+      'Observe que les messages s’ajoutent : ensemble, ils forment une répétition.',
+      `Retiens : **${bonne}**.`,
     ],
     targetSeconds: 65,
   };
 };
 
-export const impacts = notion(
+const base = notion(
   {
     id: 't5-impacts-numerique',
     title: 'Impacts du numérique sur la société',
     memo: [
-      'Un **système d’information** stocke et partage des données. Les **données personnelles** désignent quelqu’un : on les protège, comme sa **vie privée**.',
-      'Chacun est responsable : se faire passer pour autrui afin de lui nuire (**usurpation d’identité**) ou participer à un **cyberharcèlement** est puni par la loi. Victime ou témoin : garde une preuve, alerte un adulte, contacte le 3018.',
+      'Un **système d’information** stocke et partage des données, dont des **données personnelles** à protéger.',
+      'Chacun est responsable : l’**usurpation d’identité** et le **cyberharcèlement** sont punis par la loi.',
+      'Victime ou témoin : garde une preuve, alerte un adulte, contacte le 3018.',
+    ],
+    sens: [
+      {
+        type: 'savais-tu',
+        text: 'En 2020, le numérique représentait 10 % de la consommation électrique annuelle de la France.',
+        source: 'ecologie-numerique-responsable',
+        citation:
+          'En 2020, le numérique représentait 2.5% de l’empreinte carbone annuelle de la France et 10% de sa consommation électrique annuelle.',
+      },
     ],
     attendu:
       'Appréhender la responsabilité de chacun dans les dérives (cyberviolence, atteinte à la vie privée, aux données personnelles, usurpation d’identité)',
@@ -377,3 +409,6 @@ export const impacts = notion(
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );
+
+/** Version 2 : explications, énoncés et réponses repris. */
+export const impacts = { ...base, version: 2 };

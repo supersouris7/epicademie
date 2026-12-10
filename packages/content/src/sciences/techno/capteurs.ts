@@ -50,9 +50,10 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     hint: capteur ? 'Cherche celui qui recueille une information.' : 'Cherche celui qui produit un mouvement.',
     steps: [
       capteur
-        ? 'Un capteur est sensible à un phénomène physique et le transforme en un signal.'
-        : 'Un actionneur convertit une énergie pour agir, par exemple en produisant un mouvement.',
-      `La réponse est **${bon}**.`,
+        ? 'Retiens : un capteur réagit à un phénomène et le transforme en signal.'
+        : 'Retiens : un actionneur convertit une énergie pour agir.',
+      capteur ? 'Cherche celui qui recueille une information.' : 'Cherche celui qui agit, par exemple en bougeant.',
+      `Choisis **${bon}**.`,
     ],
     targetSeconds: 25,
   };
@@ -67,8 +68,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Le nom de chaque capteur donne un indice sur le phénomène auquel il est sensible.',
       steps: [
-        'Chaque capteur est sensible à un phénomène particulier.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis le nom de chaque capteur : il t’aide à trouver son rôle.',
+        'Associe d’abord les paires dont tu es sûr.',
+        `Associe ainsi : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
       ],
       targetSeconds: 45,
     };
@@ -86,9 +88,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Quelle information veut-on obtenir : une chaleur, une personne, un éloignement ou un son ?',
     steps: [
-      'On choisit le capteur d’après l’information à recueillir.',
-      `On a besoin d’un capteur qui sert à ${c.mesure}.`,
-      `La réponse est **${c.nom}**.`,
+      `Cherche l’information voulue : tu dois ${c.situation}.`,
+      `Trouve le capteur qui sert à ${c.mesure}.`,
+      `Choisis **${c.nom}**.`,
     ],
     targetSeconds: 35,
   };
@@ -123,8 +125,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Demande-toi : ce constituant recueille-t-il une information, ou agit-il ?',
     steps: [
-      'Un capteur recueille une information ; un actionneur convertit une énergie pour agir.',
-      `La réponse est **${mot}**.`,
+      'Lis ce que fait le constituant dans la phrase.',
+      s.capteur
+        ? 'Remarque qu’il recueille une information : il n’agit pas.'
+        : 'Remarque qu’il agit : il produit un mouvement.',
+      `Écris le mot **${mot}**.`,
     ],
     targetSeconds: 30,
   };
@@ -139,6 +144,17 @@ const ROLES: readonly (readonly [string, string])[] = [
   ['un vérin électrique', 'convertir de l’énergie électrique en mouvement de translation (en ligne droite)'],
   ['un microphone', 'donner un signal qui dépend des sons'],
 ];
+
+/** Rôle abrégé, pour la dernière bulle (le rôle complet est trop long pour une seule bulle). */
+const COURT: Readonly<Record<string, string>> = {
+  'un capteur de température': 'température',
+  'un capteur de distance': 'distance',
+  'un bouton': 'ordre de l’usager',
+  'un afficheur': 'information montrée',
+  'un moteur électrique': 'rotation',
+  'un vérin électrique': 'translation',
+  'un microphone': 'sons',
+};
 
 const SYSTEMES: readonly { nom: string; capteur: string; actionneur: string; support: string }[] = [
   {
@@ -175,8 +191,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Sépare d’abord ce qui recueille, ce qui agit et ce qui sert à l’usager ; puis précise.',
       steps: [
-        'Les capteurs recueillent, les actionneurs agissent, l’interface sert aux échanges avec l’usager.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Trie d’abord : ce qui recueille, ce qui agit, ce qui sert à l’usager.',
+        'Cherche ensuite : quelle information ou quel mouvement pour chacun ?',
+        `Retiens : **${paires.map(([a]) => `${a} → ${COURT[a]}`).join(' ; ')}**.`,
       ],
       targetSeconds: 80,
     };
@@ -198,8 +215,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Une entrée apporte une donnée au programme ; une sortie transmet son ordre.',
     steps: [
-      'Les données des capteurs sont des entrées ; les sorties peuvent commander des actionneurs.',
-      `La réponse est **${bonne}**.`,
+      'Retiens : une entrée apporte une donnée au programme.',
+      entree
+        ? 'Cherche celui qui recueille une information : il la donne au programme.'
+        : 'Cherche celui qui agit : il reçoit l’ordre du programme.',
+      `Choisis **${bonne}**.`,
     ],
     targetSeconds: 45,
   };
@@ -231,8 +251,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, suite),
       hint: 'L’information entre, elle est traitée, puis un ordre sort.',
       steps: [
-        'La donnée va de l’entrée vers la sortie en passant par le programme.',
-        `L’ordre est : **${suite.join(' → ')}**.`,
+        `Pars de l’entrée : ${s.capteur} envoie un signal.`,
+        'Suis la donnée : le programme la traite, puis envoie un ordre.',
+        `Range ainsi : **${suite.join(' → ')}**.`,
       ],
       targetSeconds: 55,
     };
@@ -257,11 +278,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Suis la chaîne de l’entrée à la sortie : à quel endroit s’arrête-t-elle ?',
     steps: [
-      'On suit le trajet : capteur, programme, ordre, actionneur.',
+      'Suis le trajet : capteur, programme, ordre, actionneur.',
       capteurEnCause
-        ? 'Rien n’arrive en entrée alors que le reste fonctionne.'
-        : 'L’ordre part bien, mais l’action ne se produit pas.',
-      `La réponse est **${bonne}**.`,
+        ? 'Repère la panne : rien n’arrive en entrée, mais l’actionneur fonctionne.'
+        : 'Repère la panne : l’ordre part bien, mais rien ne bouge.',
+      `Choisis, à contrôler en priorité : **${bonne}**.`,
     ],
     targetSeconds: 60,
   };
@@ -272,12 +293,21 @@ export const capteurs = notion(
     id: 't5-capteurs-actionneurs',
     title: 'Capteurs et actionneurs',
     memo: [
-      'Un **capteur** réagit à un phénomène (chaleur, présence, distance, son) et donne un signal au programme : c’est une entrée. Un **actionneur** reçoit une énergie et la convertit pour agir : moteur, vérin.',
-      'Exemple : le capteur de présence détecte une voiture, le programme décide, le moteur lève la barrière. Les boutons et les afficheurs forment l’**interface humain-machine**.',
+      'Un **capteur** réagit à un phénomène (chaleur, présence, distance, son) : il donne un signal en entrée.',
+      'Un **actionneur** convertit une énergie pour agir, comme le moteur qui lève une barrière.',
+      'Les boutons et les afficheurs forment l’**interface humain-machine**.',
     ],
     attendu:
       'Identifier des constituants de la chaîne d’information d’un OST (l’organisation de la chaîne d’information étant fournie)',
     sources: ['academie-capteur', 'academie-moteur', 'eduscol-sti-actionneurs'],
+    sens: [
+      {
+        type: 'savais-tu',
+        text: 'Un microphone est un capteur : il transforme les sons en vibrations électriques.',
+        source: 'academie-capteur',
+        citation: 'Un microphone est un capteur sensible aux sons, qu’il transforme en vibrations électriques.',
+      },
+    ],
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );

@@ -1,12 +1,13 @@
 import type { Page, Route } from '@playwright/test';
-import { CampusConflict, createCampusSim } from '../packages/content/src/index.ts';
+import { CampusConflict, createCampusSim, type CampusData } from '../packages/content/src/index.ts';
 import {
   CampusAnswerResultSchema,
-  CampusNotebookSchema,
-  CampusRunSchema,
+  CampusSiteOpenedSchema,
   CampusStateSchema,
   type CampusAnswer,
-  type CampusEquipmentId,
+  type CampusBuildingId,
+  type CampusReplay,
+  type CampusUnlock,
 } from '../packages/shared/src/index.ts';
 
 /**
@@ -16,30 +17,38 @@ import {
  * serveur (achat atomique, accès, isolation) est démontrée par ses propres tests.
  */
 export interface CampusStub {
-  /** Solde du faux serveur (débité par les achats). */
+  /** Solde du faux serveur (débité par les achats, crédité par « Recommencer »). */
   readonly coins: () => number;
+  /** Données du faux serveur (les tests lisent la voie, le niveau et la collection). */
+  readonly data: () => CampusData;
 }
+
+type Body = Partial<CampusUnlock & CampusReplay & CampusAnswer> & { building?: CampusBuildingId };
 
 export async function stubCampus(
   page: Page,
-  options: { coins: number; diamonds?: number; available?: boolean },
+  options: { coins: number; available?: boolean; data?: CampusData },
 ): Promise<CampusStub> {
   const sim = createCampusSim(options);
   await page.route(/\/api\/v1\/profiles\/[^/]+\/campus(\/.*)?$/, async (route: Route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace(/^.*\/campus/, '');
-    const body = (request.postDataJSON() ?? {}) as { equipmentId?: CampusEquipmentId } & Partial<CampusAnswer>;
+    const body = (request.postDataJSON() ?? {}) as Body;
     const get = request.method() === 'GET';
     let reply: unknown;
     let status = 200;
     try {
       if (get && path === '') reply = CampusStateSchema.parse(sim.state());
-      else if (get && path === '/notebook') reply = CampusNotebookSchema.parse(sim.notebook());
-      else if (path === '/fund' && body.equipmentId) reply = CampusStateSchema.parse(sim.fund(body.equipmentId));
-      else if (path === '/module') reply = CampusStateSchema.parse(sim.installSensor());
-      else if (path === '/run' && body.equipmentId) reply = CampusRunSchema.parse(sim.start(body.equipmentId));
-      else if (path === '/run/answer' && body.position !== undefined && body.answer !== undefined)
-        reply = CampusAnswerResultSchema.parse(sim.answer({ position: body.position, answer: body.answer }));
+      else if (path === '/unlock' && body.building && body.step)
+        reply = CampusSiteOpenedSchema.parse(sim.unlock({ building: body.building, step: body.step, lane: body.lane }));
+      else if (path === '/replay' && body.building && body.step)
+        reply = CampusSiteOpenedSchema.parse(sim.replay({ building: body.building, step: body.step }));
+      else if (path === '/site' && body.building) reply = CampusSiteOpenedSchema.parse(sim.site(body.building));
+      else if (path === '/answer' && body.building && body.position !== undefined && body.choice)
+        reply = CampusAnswerResultSchema.parse(
+          sim.answer({ building: body.building, position: body.position, choice: body.choice }),
+        );
+      else if (path === '/reset' && body.building) reply = CampusStateSchema.parse(sim.reset(body.building));
     } catch (error) {
       if (!(error instanceof CampusConflict)) throw error;
       reply = { code: 'CONFLICT', error: error.message };
@@ -49,5 +58,5 @@ export async function stubCampus(
     else await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(reply) });
   });
 
-  return { coins: () => sim.coins() };
+  return { coins: () => sim.coins(), data: () => sim.data() };
 }

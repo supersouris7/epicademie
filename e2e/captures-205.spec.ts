@@ -37,7 +37,7 @@ test('captures : traits des parcours', async ({ page }, info) => {
   await shot('notions');
 
   await page.goto('/');
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await page.getByRole('list', { name: 'Chemin des matières' }).waitFor();
   await shot('histoire');

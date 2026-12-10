@@ -1,35 +1,59 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { CampusEquipmentId, CampusQuestion, Profile } from '@epicademie/shared';
+import { useNavigate } from 'react-router';
+import type {
+  CampusAnswerResult,
+  CampusBuilding,
+  CampusLaneId,
+  CampusSite,
+  CampusState,
+  Profile,
+} from '@epicademie/shared';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
-import { ResourceCounter } from '../../shared/ui/game/ResourceCounter.tsx';
+import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { ScreenSkeleton } from '../../shared/ui/Skeleton.tsx';
-import { campusKey, notebookKey, startRun, useBuild, useCampus, useNotebook, useSensor } from './api.ts';
-import { CampaignDialog } from './CampaignDialog.tsx';
-import { CampusScene } from './CampusScene.tsx';
-import { CampusTree } from './CampusTree.tsx';
-import { EquipmentDetail } from './EquipmentDetail.tsx';
+import { campusKey, useCampus, useReplay, useReset, useResume, useUnlock } from './api.ts';
+import { Dock } from './Dock.tsx';
+import { defaultPick, nodeAt, type Pick } from './labels.ts';
+import { ChoiceSheet, CollectionSheet, ResetSheet } from './Sheets.tsx';
+import { SiteView } from './Site.tsx';
+import { BuildingPage } from './Tree.tsx';
+import { useCarousel } from './useCarousel.ts';
+import './campus.css';
 
-type Tab = 'recherches' | 'carnet';
+type Done = NonNullable<CampusAnswerResult['done']>;
+type Sheet =
+  | { readonly kind: 'choice'; readonly lane: CampusLaneId }
+  | { readonly kind: 'reset'; readonly building: CampusBuilding['id'] }
+  | { readonly kind: 'collection' };
+
+/** Bâtiment d'un rang donné (la liste du serveur n'est jamais vide : cinq bâtiments). */
+function buildingAt(data: CampusState, i: number): CampusBuilding {
+  const b = data.buildings[i] ?? data.buildings[0];
+  if (!b) throw new Error('Campus : aucun bâtiment');
+  return b;
+}
+
+/** Bâtiment à afficher en premier : celui dont le chantier est ouvert, sinon le premier bâtiment commencé et inachevé. */
+function firstBuilding(data: CampusState): number {
+  const open = data.buildings.findIndex((b) => b.site && !b.site.replay);
+  if (open >= 0) return open;
+  const started = data.buildings.findIndex((b) => b.level > 0 && b.level < 3);
+  return Math.max(started, 0);
+}
+
+function stepName(b: CampusBuilding, done: Done): string {
+  if (done.step === 1) return b.root.name;
+  return b.lanes.find((l) => l.id === done.lane)?.nodes[done.step - 2]?.name ?? b.root.name;
+}
 
 /**
- * Campus « Université » : la vue du campus (île et équipements qui s'allument), les onglets Recherches et Carnet,
- * l'arbre de recherche et le détail de l'équipement choisi. Mobile d'abord : l'arbre et le détail s'empilent, deux
- * colonnes dès la tablette. Toutes les règles et tous les prix viennent du serveur.
+ * Campus v4 « Mon campus qui grandit » : un bâtiment par page (2 en tablette portrait, 3 en paysage), son arbre de haut en
+ * bas, et en bas d'écran l'étape choisie avec un seul bouton. Toutes les règles et tous les prix viennent du serveur.
  */
 export function Campus({ profile }: { readonly profile: Profile }) {
-  const qc = useQueryClient();
   const { data, error } = useCampus(profile.id);
-  const notebook = useNotebook(profile.id);
-  const build = useBuild(profile.id);
-  const sensor = useSensor(profile.id);
-  const [tab, setTab] = useState<Tab>('recherches');
-  const [selected, setSelected] = useState<CampusEquipmentId>('mare');
-  const [run, setRun] = useState<CampusQuestion | null>(null);
-  const [notice, setNotice] = useState('');
-  const [starting, setStarting] = useState(false);
-
   if (error)
     return (
       <PageShell title="Campus" back="/hub">
@@ -37,133 +61,239 @@ export function Campus({ profile }: { readonly profile: Profile }) {
       </PageShell>
     );
   if (!data) return <ScreenSkeleton />;
-  const current = data.equipment.find((e) => e.id === selected) ?? data.equipment[0];
-  if (!current) return null;
-  const entries = notebook.data ?? [];
-  const busy = build.isPending || sensor.isPending || starting;
-  const fail = (e: unknown) => setNotice(e instanceof Error ? e.message : 'Problème de connexion');
+  if (!data.available) return <Locked />;
+  return <CampusView profile={profile} data={data} />;
+}
 
-  const act = () =>
-    build.mutate(current.id, {
-      onSuccess: () => setNotice('Équipement prêt pour une campagne.'),
-      onError: fail,
-    });
-  const addSensor = () =>
-    sensor.mutate(undefined, {
-      onSuccess: () => setNotice('Le capteur ajoute une question sur le pH aux campagnes de la station.'),
-      onError: fail,
-    });
-  const launch = () => {
-    setStarting(true);
-    setNotice('');
-    startRun(profile.id, current.id)
-      .then((started) => setRun(started.question))
-      .catch(fail)
-      .finally(() => setStarting(false));
+function Locked() {
+  const navigate = useNavigate();
+  return (
+    <PageShell title="Campus" back="/hub">
+      <p className="text-lg font-bold">Le Campus s’ouvre après ta première partie.</p>
+      <GameButton variant="primary" size="lg" onClick={() => void navigate('/hub')}>
+        Jouer
+      </GameButton>
+    </PageShell>
+  );
+}
+
+function Counters({ data, onCollection }: { readonly data: CampusState; readonly onCollection: () => void }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="cp-pill" role="status" aria-label={`${data.coins} pièces`}>
+        <GameIcon id="icons-resources-coin" size={26} />
+        {data.coins}
+      </span>
+      <span className="cp-pill" role="status" aria-label={`${data.stars} étoiles sur ${data.starsMax}`}>
+        <span aria-hidden>⭐</span>
+        {data.stars}/{data.starsMax}
+      </span>
+      <button
+        type="button"
+        className="cp-pill"
+        aria-label={`Collection : ${data.collected} variantes construites sur ${data.collectionMax}`}
+        onClick={onCollection}
+      >
+        <GameIcon id="icons-navigation-collection" size={24} />
+        {data.collected}/{data.collectionMax}
+      </button>
+    </div>
+  );
+}
+
+function CampusView({ profile, data }: { readonly profile: Profile; readonly data: CampusState }) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const unlock = useUnlock(profile.id);
+  const replay = useReplay(profile.id);
+  const resume = useResume(profile.id);
+  const reset = useReset(profile.id);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [open, setOpen] = useState<CampusSite | null>(null);
+  const [picked, setPicked] = useState<{ readonly id: string; readonly pick: Pick } | null>(null);
+  const [toast, setToast] = useState('');
+  const [pop, setPop] = useState<{ readonly id: string; readonly step: number } | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+  const initial = firstBuilding(data);
+  const { track, cur, go, onScroll } = useCarousel(data.buildings.length, initial, sheet !== null || open !== null);
+  const b = buildingAt(data, cur);
+  // L'étape choisie suit le bâtiment affiché : par défaut, la prochaine à débloquer.
+  const pick = picked?.id === b.id ? picked.pick : defaultPick(b);
+  const busy = unlock.isPending || replay.isPending || resume.isPending || reset.isPending;
+
+  const say = useCallback((text: string) => {
+    window.clearTimeout(toastTimer.current);
+    setToast(text);
+    toastTimer.current = window.setTimeout(() => setToast(''), 2400);
+  }, []);
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  const fail = (e: unknown) => say(e instanceof Error ? e.message : 'Problème de connexion');
+
+  const opened = (res: { site: CampusSite }) => {
+    setSheet(null);
+    setOpen(res.site);
   };
-  const finish = (score: number, total: number) => {
-    setRun(null);
-    setNotice(`Campagne enregistrée · ${score}/${total}`);
+  const onPick = (index: number, p: Pick) => {
+    const target = buildingAt(data, index);
+    go(index);
+    setPicked({ id: target.id, pick: p });
+    if (nodeAt(target, p).state === 'choice') setSheet({ kind: 'choice', lane: p.lane ?? 'a' });
+  };
+  const buy = () =>
+    unlock.mutate(
+      { building: b.id, step: pick.step, ...(pick.lane ? { lane: pick.lane } : {}) },
+      { onSuccess: opened, onError: fail },
+    );
+  const choose = (lane: CampusLaneId) =>
+    unlock.mutate(
+      { building: b.id, step: 2, lane },
+      {
+        onSuccess: (res) => {
+          setPicked(null);
+          opened(res);
+        },
+        onError: fail,
+      },
+    );
+  const doReset = () =>
+    reset.mutate(b.id, {
+      onSuccess: () => {
+        setSheet(null);
+        setPicked(null);
+        setPop({ id: b.id, step: 1 });
+        say(`Arbre recommencé : +${b.refund ?? 0} pièces. Choisis ta voie !`);
+      },
+      onError: fail,
+    });
+  const finishSite = (done: Done) => {
+    const id = open?.building ?? b.id;
+    setOpen(null);
+    setPicked(null);
     void qc.invalidateQueries({ queryKey: campusKey(profile.id) });
-    void qc.invalidateQueries({ queryKey: notebookKey(profile.id) });
     void qc.invalidateQueries({ queryKey: ['profiles'] });
+    setPop({ id, step: done.step });
+    window.setTimeout(() => setPop(null), 1300);
+    const built = data.buildings.find((x) => x.id === id);
+    const gain = `${stepName(built ?? b, done)} construit ! +${done.stars} ⭐`;
+    say(
+      done.badge
+        ? `🏅 Badge « ${done.badge} » gagné !`
+        : done.replay
+          ? `Meilleur score gardé : ${'★'.repeat(done.stars)}`
+          : gain,
+    );
+  };
+  const closeSite = () => {
+    setOpen(null);
+    void qc.invalidateQueries({ queryKey: campusKey(profile.id) });
   };
 
   return (
     <PageShell
-      title="Campus"
+      title="Mon campus"
       hideTitle
       back="/hub"
-      actions={
-        <div className="flex items-center gap-3">
-          <ResourceCounter icon="icons-resources-coin" value={data.coins} label={`${data.coins} pièces`} />
-          <ResourceCounter icon="icons-resources-gem" value={data.diamonds} label={`${data.diamonds} diamants`} />
-        </div>
-      }
+      actions={<Counters data={data} onCollection={() => setSheet({ kind: 'collection' })} />}
     >
-      <section
-        aria-label="Vue du campus"
-        className="cartoon bg-surface grid gap-2 overflow-hidden p-4 sm:grid-cols-2 sm:items-center sm:p-6"
-      >
-        <div>
-          <p className="text-success text-sm font-bold tracking-widest uppercase">Campus · {data.branch}</p>
-          <h1 className="font-display text-toon text-4xl leading-tight tracking-wide sm:text-5xl">Université</h1>
-          <p className="font-bold">
-            {data.built} équipement{data.built > 1 ? 's' : ''} construit{data.built > 1 ? 's' : ''} sur {data.total}
-          </p>
-        </div>
-        <CampusScene equipment={data.equipment} />
-      </section>
-
-      <div role="tablist" aria-label="Campus" className="flex gap-2">
-        <GameButton
-          role="tab"
-          aria-selected={tab === 'recherches'}
-          variant={tab === 'recherches' ? 'accent' : 'surface'}
-          size="sm"
-          onClick={() => setTab('recherches')}
+      <div className="cp" data-testid="campus">
+        <p className="cp-loop">
+          <GameIcon id="icons-resources-coin" size={18} className="mr-1 inline" />
+          Gagne des pièces en jouant → <b>débloque une étape</b> → ton bâtiment grandit ! À la 2e étape,{' '}
+          <b>choisis ta voie</b>.
+        </p>
+        <section
+          ref={track}
+          className="cp-track"
+          aria-label="Les bâtiments du campus (glisse pour changer)"
+          aria-roledescription="carrousel"
+          onScroll={onScroll}
         >
-          Recherches
-        </GameButton>
-        <GameButton
-          role="tab"
-          aria-selected={tab === 'carnet'}
-          variant={tab === 'carnet' ? 'accent' : 'surface'}
-          size="sm"
-          onClick={() => setTab('carnet')}
-        >
-          Carnet{entries.length > 0 ? ` ${entries.length}` : ''}
-        </GameButton>
-      </div>
-
-      {tab === 'recherches' ? (
-        <div className="grid gap-4 min-[741px]:grid-cols-[1.25fr_1fr] min-[741px]:items-start">
-          <section aria-label="Arbre de recherche" className="cartoon bg-surface p-4">
-            <h2 className="font-display mb-3 text-2xl">Arbre de recherche</h2>
-            <CampusTree
-              equipment={data.equipment}
-              selected={current.id}
-              onSelect={(id) => {
-                setSelected(id);
-                setNotice('');
+          {data.buildings.map((x, i) => (
+            <BuildingPage
+              key={x.id}
+              b={x}
+              index={i}
+              current={i === cur}
+              pick={i === cur ? pick : null}
+              pop={pop?.id === x.id ? pop.step : null}
+              burst={pop?.id === x.id}
+              onPick={(p) => onPick(i, p)}
+              onReset={() => {
+                go(i);
+                setSheet({ kind: 'reset', building: x.id });
               }}
             />
-          </section>
-          <EquipmentDetail
-            equipment={current}
-            state={data}
-            busy={busy}
-            notice={notice}
-            onAct={act}
-            onRun={launch}
-            onSensor={addSensor}
-          />
-        </div>
-      ) : (
-        <section aria-label="Carnet de terrain" className="cartoon bg-surface p-4">
-          <h2 className="font-display mb-3 text-2xl">Carnet de terrain</h2>
-          {entries.length === 0 ? (
-            <p>Tes campagnes terminées apparaîtront ici.</p>
-          ) : (
-            <ul className="flex flex-col">
-              {entries.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="border-surface-2 flex items-center justify-between gap-3 border-t-2 py-3 first:border-t-0"
-                >
-                  <strong>
-                    {entry.topic} · Niveau {entry.level}
-                  </strong>
-                  <span className="font-display text-success text-xl">
-                    {entry.score}/{entry.total}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+          ))}
         </section>
-      )}
-      {run && <CampaignDialog profileId={profile.id} first={run} onClose={() => setRun(null)} onDone={finish} />}
+        <nav className="cp-pager" aria-label="Changer de bâtiment">
+          <button type="button" className="cp-sq" aria-label="Bâtiment précédent" onClick={() => go(cur - 1)}>
+            <GameIcon id="icons-navigation-back" size={26} />
+          </button>
+          <div className="cp-dots">
+            {data.buildings.map((x, i) => (
+              <button
+                key={x.id}
+                type="button"
+                className={`cp-dot ${i === cur ? 'on' : ''}`}
+                aria-label={`${x.short} (${x.name}), bâtiment ${i + 1} sur 5`}
+                aria-current={i === cur ? 'true' : undefined}
+                onClick={() => go(i)}
+              />
+            ))}
+          </div>
+          <button type="button" className="cp-sq" aria-label="Bâtiment suivant" onClick={() => go(cur + 1)}>
+            <GameIcon id="icons-navigation-next" size={26} />
+          </button>
+        </nav>
+        <Dock
+          b={b}
+          pick={pick}
+          coins={data.coins}
+          busy={busy}
+          actions={{
+            onBuy: buy,
+            onChoose: () => setSheet({ kind: 'choice', lane: pick.lane ?? 'a' }),
+            onResume: () => resume.mutate(b.id, { onSuccess: opened, onError: fail }),
+            onReplay: () => replay.mutate({ building: b.id, step: pick.step }, { onSuccess: opened, onError: fail }),
+            onReset: () => setSheet({ kind: 'reset', building: b.id }),
+            onEarn: () => void navigate('/hub'),
+          }}
+        />
+        {sheet?.kind === 'choice' && (
+          <ChoiceSheet
+            b={b}
+            initial={sheet.lane}
+            coins={data.coins}
+            price={b.lanes[0].nodes[0].price}
+            busy={busy}
+            onChoose={choose}
+            onClose={() => setSheet(null)}
+          />
+        )}
+        {sheet?.kind === 'reset' && (
+          <ResetSheet
+            b={data.buildings.find((x) => x.id === sheet.building) ?? b}
+            busy={busy}
+            onConfirm={doReset}
+            onClose={() => setSheet(null)}
+          />
+        )}
+        {sheet?.kind === 'collection' && <CollectionSheet data={data} onClose={() => setSheet(null)} />}
+        {open && (
+          <SiteView
+            profileId={profile.id}
+            b={data.buildings.find((x) => x.id === open.building) ?? b}
+            site={open}
+            onClose={closeSite}
+            onDone={finishSite}
+          />
+        )}
+        {toast && (
+          <div className="cp-toast" role="status">
+            {toast}
+          </div>
+        )}
+      </div>
     </PageShell>
   );
 }

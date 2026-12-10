@@ -25,7 +25,7 @@ function renderBar(over: Partial<Profile>) {
 }
 
 describe('barre du joueur', () => {
-  it('prénom court : barre d’XP au milieu dès la tablette, pièces et diamants côte à côte', () => {
+  it('prénom court : barre d’XP au milieu dès la tablette, pièces et diamants à droite', () => {
     const { player, xpRow, wallet } = renderBar({ name: 'Léa', coins: 120, diamonds: 3 });
     expect(within(player).getByRole('button', { name: 'Changer de joueur' })).toBeInTheDocument();
     expect(within(player).getByRole('progressbar', { name: /^Niveau \d+, \d+ XP sur \d+$/ })).toBeInTheDocument();

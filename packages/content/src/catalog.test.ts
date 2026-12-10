@@ -181,7 +181,9 @@ describe('matière Sciences (#76)', () => {
       'p4-electricite',
       'p4-signaux',
       'p3-constitution',
+      'p3-gravitation',
       'p3-energie',
+      'p3-signaux',
     ]);
     // La SVT du CM1 à la 6e (préfixe « v ») relève du domaine « svt ».
     for (const c of chapters.filter((x) => x.id.startsWith('p'))) expect(c.domain).toBe('physique-chimie');

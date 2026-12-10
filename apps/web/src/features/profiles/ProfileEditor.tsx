@@ -165,6 +165,9 @@ function EditorForm({
           </p>
         )}
 
+        {/* Bilan des duels en famille : compteurs du profil, jamais de classement entre enfants. */}
+        <DuelStats profile={existing} />
+
         <div className="grid gap-4 sm:grid-cols-2">
           <fieldset className="flex flex-col gap-2">
             <legend className="font-display mb-2 text-xl tracking-wide">{t.gender}</legend>
@@ -254,6 +257,21 @@ function EditorForm({
     <EditorFrame parentSpace={parentSpace} editing={!!existing} title={t.title} home={home}>
       {body}
     </EditorFrame>
+  );
+}
+
+/** Bilan des duels du profil : « 3 victoires / 5 duels » (compteurs, aucun classement public). */
+function DuelStats({ profile }: { readonly profile: Profile | undefined }) {
+  if (!profile) return null;
+  const wins = profile.duelWins ?? 0;
+  const games = profile.duelGames ?? 0;
+  return (
+    <section aria-label="Bilan des duels" className="cartoon bg-surface flex flex-col gap-1 p-4">
+      <h2 className="font-display text-xl tracking-wide">Duels en famille</h2>
+      <p className="text-lg" data-testid="bilan-duels">
+        {wins} {wins > 1 ? 'victoires' : 'victoire'} / {games} {games > 1 ? 'duels' : 'duel'}
+      </p>
+    </section>
   );
 }
 

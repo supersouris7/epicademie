@@ -176,7 +176,7 @@ test('captures : fin de combat, boss vaincu', async ({ page }, info) => {
   test.setTimeout(120_000);
   await newGame(page, 'FinBoss', true);
   await createFirstProfile(page);
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));
@@ -218,7 +218,7 @@ test('captures : fin de combat, boss pas encore vaincu', async ({ page }, info) 
   test.setTimeout(120_000);
   await newGame(page, 'FinPerd', true);
   await createFirstProfile(page);
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));

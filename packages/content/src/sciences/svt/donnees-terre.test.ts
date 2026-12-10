@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../../catalog.ts';
 import { check } from '../../check.ts';
 import { glossaryIssues, sourceIssues } from '../../couverture.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import { FAITS_TERRE } from './donnees-terre.ts';
 import { SVT_CHAPTERS } from './index.ts';
@@ -65,5 +67,38 @@ describe('sciences 4e, SVT : la Terre interne', () => {
       }
       expect(vus, id).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('sciences 4e, SVT : repasse de la Terre interne', () => {
+  const skills = chapitre?.skills ?? [];
+
+  it('chaque notion dit à quoi elle sert, avec la citation d’un fait relevé', () => {
+    for (const skill of skills) {
+      expect(skill.sens?.length, skill.id).toBe(1);
+      expect(sensIssues(skill), skill.id).toEqual([]);
+      for (const s of skill.sens ?? [])
+        expect(
+          FAITS_TERRE.some((f) => f.source === s.source && f.citation === s.citation),
+          s.text,
+        ).toBe(true);
+    }
+  });
+
+  it('ne déclenche plus aucun indice du détecteur', () => {
+    if (!chapitre) throw new Error('chapitre v4-terre absent');
+    for (const skill of skills) expect(analyzeSkill(skill, chapitre).counts, skill.id).toEqual({});
+  });
+
+  it('calcule juste la distance parcourue en 1 000 ans par les balises', () => {
+    let vus = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = generate('v4-tectonique-plaques', 5, seed);
+      const vitesse = /\((\d) cm par an\)/.exec(q.prompt)?.[1];
+      if (!vitesse || q.answer.kind !== 'choice') continue;
+      vus++;
+      expect(q.answer.options[q.answer.correct]).toBe(`${(Number(vitesse) * 1000) / 100} m`);
+    }
+    expect(vus).toBeGreaterThan(0);
   });
 });

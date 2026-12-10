@@ -45,15 +45,21 @@ async function populate(cookie: string, name: string) {
   expect(res.statusCode).toBe(201);
   await api.inject({ method: 'POST', url: '/api/v1/billing/checkout' });
   const id = res.json<{ id: string }>().id;
-  // Campus : un financement, une entrée de carnet et une campagne en cours (effacés avec le profil).
+  // Campus v4 : un bâtiment, un chantier, une variante, une trace de migration et une archive v3 (effacés avec le profil).
   await t.database.db.execute(
-    sql`insert into campus_equipment (profile_id, equipment_id, level) values (${id}::uuid, 'jardin', 1)`,
+    sql`insert into campus_buildings (profile_id, building, level, lane, lane_paid) values (${id}::uuid, 'nature', 2, 'a', 80)`,
   );
   await t.database.db.execute(
-    sql`insert into campus_notebook (profile_id, equipment_id, level, score, total) values (${id}::uuid, 'jardin', 1, 2, 3)`,
+    sql`insert into campus_sites (profile_id, building, step, lane, seed) values (${id}::uuid, 'nature', 3, 'a', 42)`,
   );
   await t.database.db.execute(
-    sql`insert into campus_runs (profile_id, equipment_id, level) values (${id}::uuid, 'jardin', 1)`,
+    sql`insert into campus_collection (profile_id, variant_id, best_stars) values (${id}::uuid, 'nature-a', 7)`,
+  );
+  await t.database.db.execute(
+    sql`insert into campus_migration (profile_id, refunded_coins, returned_diamonds) values (${id}::uuid, 10, 0)`,
+  );
+  await t.database.db.execute(
+    sql`insert into campus_v3_archive (profile_id, data) values (${id}::uuid, '{"equipment":[]}'::jsonb)`,
   );
   return id;
 }
@@ -253,9 +259,11 @@ describe('export des données', () => {
         'inventory',
         'masteryRewards',
         'classRewards',
-        'campusEquipment',
-        'campusNotebook',
-        'campusRuns',
+        'campusBuildings',
+        'campusSites',
+        'campusCollection',
+        'campusMigration',
+        'campusV3Archive',
       ]),
     );
     expect(body.subscriptions).toHaveLength(1);

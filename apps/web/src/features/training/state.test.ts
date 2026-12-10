@@ -173,7 +173,7 @@ describe('issues des questions (« Trouvé seul »)', () => {
     expect(run([answer(ko), answer(ko)], playing()).marks).toEqual(['rate']);
   });
 
-  it('question similaire : elle ne compte pas', () => {
-    expect(reducer(playing(undefined, true), answer(ok)).marks).toEqual([]);
+  it('question similaire : elle occupe une case de la barre elle aussi (série de 5 au total)', () => {
+    expect(reducer(playing(undefined, true), answer(ok)).marks).toEqual(['seul']);
   });
 });

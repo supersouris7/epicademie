@@ -49,7 +49,7 @@ async function tapThrough(user: User) {
 async function skipIntro(user: User) {
   await screen.findByRole('button', { name: 'Passer' });
   await tapThrough(user);
-  await wait(3000);
+  await wait(4000);
   expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
 }
 
@@ -65,7 +65,7 @@ describe('combat de boss', () => {
       const battle = [...server.battles.values()].at(-1);
       if (battle?.state.status !== 'fighting') break;
       await answer(user, server);
-      await wait(2000); // tir, touché, question suivante
+      await wait(5000); // tir, touché, invocation du mob suivant, question
       const arrival = screen.queryByTestId('boss-arrival');
       if (arrival) {
         sawArrival = true;
@@ -132,12 +132,15 @@ describe('combat de boss', () => {
     }
     await user.click(zone); // après la dernière bulle : le combat commence
     expect(pass).not.toBeInTheDocument();
-    await wait(1100);
+    // Invocation : le boss est encore là, le mob se matérialise à côté de lui, la question n'est pas encore là.
+    await wait(1000);
+    expect(screen.getByTestId('summoned-mob')).toBeInTheDocument();
+    expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
+    await wait(2200);
     expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
-    // « En garde ! » claque une fois le HUD en place, puis s'efface.
-    expect(screen.getByText('En garde !')).toBeInTheDocument();
-    await wait(1500);
     expect(screen.queryByText('En garde !')).not.toBeInTheDocument();
+    expect(await screen.findByRole('tabpanel')).toBeInTheDocument();
+    expect(screen.queryByTestId('summoned-mob')).not.toBeInTheDocument();
   });
 
   it('dialogues : « Passer » saute tout et lance le combat', async () => {
@@ -146,7 +149,7 @@ describe('combat de boss', () => {
     await wait(700);
     await user.click(screen.getByRole('button', { name: 'Passer' }));
     expect(screen.queryByRole('button', { name: 'Passer' })).not.toBeInTheDocument();
-    await wait(1100);
+    await wait(3000);
     expect(await screen.findByRole('progressbar', { name: 'Mobs restants' })).toBeInTheDocument();
   });
 
@@ -154,7 +157,7 @@ describe('combat de boss', () => {
     const { user } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
     await screen.findByRole('button', { name: 'Passer' });
     const replies = () => within(screen.getByTestId('battle-intro')).queryAllByRole('status');
-    await wait(1100);
+    await wait(1600);
     expect(replies()).toHaveLength(1);
     for (let k = 0; k < 7; k++) await wait(500); // le temps d'écrire et de lire la première
     expect(replies()).toHaveLength(2);
@@ -171,7 +174,7 @@ describe('combat de boss', () => {
     await skipIntro(user);
     for (let i = 0; i < 3; i++) {
       await answer(user, server);
-      await wait(1500);
+      await wait(2500);
       const next = await screen.findByRole('button', { name: /^(Continuer|Voir le résultat)$/ });
       // Après une réponse « pas encore » : un seul choix, rien qui mène à quitter le combat.
       expect(screen.queryByRole('button', { name: 'Pas maintenant' })).not.toBeInTheDocument();
@@ -196,7 +199,7 @@ describe('combat de boss', () => {
     });
     await skipIntro(user);
     await answer(user, server);
-    await wait(1500);
+    await wait(2500);
     expect(play).toHaveBeenCalledWith('hurt');
     expect(enable).toHaveBeenLastCalledWith(soundOn);
     play.mockRestore();
@@ -247,35 +250,35 @@ describe('combat de boss', () => {
     expect(items(server)).toHaveLength(1);
   });
 
-  it('dégâts sans « CRITIQUE », combo visible dès 2, bilan de combat', async () => {
+  it('coup critique doré « CRITIQUE ! » et son « combo », combo visible dès 2, bilan de combat', async () => {
     const play = vi.spyOn(sound, 'playSound');
     const { user, server } = renderApp(PATH, { fakeTimers: true, battleAnswers: true });
     await skipIntro(user);
     await answer(user, server);
     await wait(600);
     const scene = screen.getByTestId('battle-scene');
-    expect(scene).not.toHaveTextContent('CRITIQUE');
+    expect(scene).toHaveTextContent('CRITIQUE !');
     expect(scene).toHaveTextContent('−15');
     expect(scene).not.toHaveTextContent('COMBO');
-    expect(scene.querySelector('[data-shot="critical"]')).toBeNull();
-    expect(play).toHaveBeenCalledWith('correct');
-    await wait(1500);
+    expect(play).toHaveBeenCalledWith('combo');
+    expect(play).not.toHaveBeenCalledWith('correct');
+    await wait(5000);
     await answer(user, server);
     await wait(600);
     expect(screen.getByTestId('battle-scene')).toHaveTextContent('COMBO ×2');
-    await wait(1500);
+    await wait(5000);
     // Fin du combat gagnée d'avance : le bilan reprend les compteurs du serveur.
     const battle = [...server.battles.values()].at(-1)!;
     const question = { ...battle.state.question!, stage: 'piege' as const };
-    battle.state = { ...battle.state, question, mobsDefeated: 4, bossLives: 1, damage: 110, criticals: 6 };
+    battle.state = { ...battle.state, question, mobsDefeated: 4, bossLives: 1, damage: 110, criticals: 6, maxCombo: 3 };
     await answer(user, server);
     await wait(30_000);
     await openChest(user);
     await user.click(await screen.findByRole('button', { name: 'Voir mon récap' }));
     const stats = await screen.findByLabelText('Bilan du combat');
     expect(stats).toHaveTextContent(`Dégâts${battle.state.damage}`);
-    expect(stats).not.toHaveTextContent('Critiques');
-    expect(stats).toHaveTextContent('Combo max');
+    expect(stats).toHaveTextContent(`Critiques${battle.state.criticals}`);
+    expect(stats).toHaveTextContent('Combo max×3');
   });
 
   it('après un Indice : tir normal, sans « CRITIQUE »', async () => {
@@ -348,6 +351,23 @@ describe('combat de boss', () => {
     expect(row.parentElement).toContainElement(screen.getByRole('banner', { name: 'Combat' }));
   });
 
+  it('équipements du HUD : une seule ligne, cases de 44 px jamais réduites (même taille, même base, espacement régulier)', async () => {
+    const { user, server } = renderApp(PATH, { fakeTimers: true });
+    server.overview.equipped = ['bouclier', 'soin', 'indice'];
+    await skipIntro(user);
+    const bar = screen.getByLabelText('Objets équipés');
+    // Jamais de retour à la ligne, espacement régulier.
+    expect(bar).toHaveClass('flex', 'flex-nowrap', 'gap-1.5');
+    // Chaque case garde sa cible de 44 px (jamais rognée si la ligne est serrée, téléphone compris).
+    const slots = [...bar.children];
+    expect(slots).toHaveLength(3);
+    for (const slot of slots) expect(slot).toHaveClass('h-11', 'w-11', 'shrink-0');
+    // Le reste de la ligne du HUD est inchangé : signalement puis Pause, pastilles de 44 px.
+    const row = screen.getByRole('button', { name: 'Pause' }).parentElement!;
+    expect(row.lastElementChild).toHaveClass('h-11', 'w-11');
+    expect(row.lastElementChild!.previousElementSibling).toHaveClass('h-11', 'w-11');
+  });
+
   it.each([
     ['tir', true],
     ['riposte', false],
@@ -355,7 +375,7 @@ describe('combat de boss', () => {
     const { user, server, container } = renderApp(PATH, { fakeTimers: true, battleAnswers: right });
     await skipIntro(user);
     await answer(user, server);
-    await wait(600); // au milieu de l'animation
+    await wait(1000); // au milieu de l'animation
     const hud = container.querySelector('[data-hud-slot]')!;
     const scene = screen.getByTestId('battle-scene');
     // La scène suit le HUD (jamais par-dessus) ; ni énoncé ni saisie pendant ce temps.
@@ -367,7 +387,7 @@ describe('combat de boss', () => {
     const quips = container.querySelector('[data-quips]')!;
     expect(scene).toContainElement(quips as HTMLElement);
     expect(quips).not.toBeEmptyDOMElement();
-    await wait(1500);
+    await wait(right ? 4000 : 2500); // tir : + invocation du mob suivant
     expect(screen.queryByTestId('battle-scene')).not.toBeInTheDocument();
     expect(container.querySelector('[data-quips]')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();

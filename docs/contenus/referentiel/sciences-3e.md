@@ -13,16 +13,16 @@
 | Lot        | Chapitre                   | Notions                                                                                               | État actuel            |
 | ---------- | -------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------- |
 | `pc-3e-01` | Constitution de la matière | structure de l'atome ; ions ; pH, acides et bases ; éléments dans l'Univers                           | couverte               |
-| `pc-3e-02` | Gravitation et poids       | poids et masse (P = m × g) ; gravitation ; forces ; mouvement des planètes                            | absente                |
-| `pc-3e-03` | Énergie                    | énergie cinétique ; conservation de l'énergie ; puissance électrique ; énergie électrique (E = P × t) | partielle (p3-energie) |
-| `pc-3e-04` | Signaux pour communiquer   | ondes lumineuses et sonores ; ultrasons ; transmettre une information ; sécurité                      | absente                |
-| `sv-3e-01` | Génétique                  | cellules et chromosomes ; ADN et gènes ; allèles ; caryotype                                          | absente                |
-| `sv-3e-02` | Évolution                  | biodiversité ; sélection naturelle ; parentés ; histoire du vivant                                    | absente                |
-| `sv-3e-03` | Immunité                   | micro-organismes ; défenses de l'organisme ; vaccination ; antibiotiques                              | absente                |
-| `sv-3e-04` | Climat et action humaine   | changement climatique ; énergies ; ressources ; solutions                                             | absente                |
+| `pc-3e-02` | Gravitation et poids       | poids et masse (P = m × g) ; gravitation ; forces ; mouvement des planètes                            | couverte, en relecture |
+| `pc-3e-03` | Énergie                    | énergie cinétique ; conservation de l'énergie ; puissance électrique ; énergie électrique (E = P × t) | couverte, en relecture |
+| `pc-3e-04` | Signaux pour communiquer   | ondes lumineuses et sonores ; ultrasons ; transmettre une information ; sécurité                      | couverte, en relecture |
+| `sv-3e-01` | Génétique                  | cellules et chromosomes ; ADN et gènes ; allèles ; caryotype                                          | couverte, en relecture |
+| `sv-3e-02` | Évolution                  | biodiversité ; sélection naturelle ; parentés ; histoire du vivant                                    | couverte, en relecture |
+| `sv-3e-03` | Immunité                   | micro-organismes ; défenses de l'organisme ; vaccination ; antibiotiques                              | couverte, en relecture |
+| `sv-3e-04` | Climat et action humaine   | changement climatique ; énergies ; ressources ; solutions                                             | couverte, en relecture |
 | `te-3e-01` | Innovation et cycle de vie | inventions et innovations ; évolution des objets ; cycle de vie ; impact environnemental              | couverte, en relecture |
-| `te-3e-02` | Programmation              | variables ; conditions ; boucles ; événements et messages                                             | absente                |
-| `te-3e-03` | Réseaux et cybersécurité   | données et stockage ; Internet ; cybersécurité ; usages responsables                                  | absente                |
+| `te-3e-02` | Programmation              | variables ; conditions ; boucles ; événements et messages                                             | couverte, en relecture |
+| `te-3e-03` | Réseaux et cybersécurité   | données et stockage ; Internet ; cybersécurité ; usages responsables                                  | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).

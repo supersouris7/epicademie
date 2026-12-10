@@ -319,3 +319,132 @@ export function dropEdgeScraps(img: Rgba, ratio = 0.05): Rgba {
   }
   return { data: out, width: w, height: h };
 }
+
+/** Fond d'une planche opaque : pixels ni trop sombres (contour noir) ni trop clairs (effets lumineux). */
+const BACKDROP_MIN_LUMA = 28;
+const BACKDROP_MAX_LUMA = 170;
+/** Écart maximal par canal entre deux pixels voisins du fond (le fond est un dégradé doux). */
+const BACKDROP_STEP = 10;
+/** Distance (pixels) au-delà de laquelle une forme isolée n'appartient plus à la pose de sa case. */
+const BACKDROP_GAP = 30;
+
+const luma = (d: Uint8Array | Buffer, p: number) =>
+  0.3 * (d[p * 4] ?? 0) + 0.59 * (d[p * 4 + 1] ?? 0) + 0.11 * (d[p * 4 + 2] ?? 0);
+
+/**
+ * Détoure une planche à fond opaque (dégradé sombre avec halos), grille `cols × rows`.
+ * 1. Le fond est rempli depuis les bords de l'image : un pixel rejoint le fond s'il est voisin d'un pixel du fond,
+ *    de luminosité moyenne et de couleur proche (écart ≤ BACKDROP_STEP par canal). Le contour noir du personnage
+ *    arrête le remplissage, donc ses zones sombres ou violettes intérieures sont protégées ; les effets très clairs
+ *    (éclair, bouclier) aussi.
+ * 2. Dans chaque case, les formes isolées loin de la plus grande (taches de fond) sont retirées.
+ * 3. Le contour est adouci : les 2 pixels au contact du fond deviennent semi-transparents.
+ */
+export function cutBackdrop(img: Rgba, cols: number, rows: number): { data: Buffer; width: number; height: number } {
+  const { width: w, height: h } = img;
+  const n = w * h;
+  const d = img.data;
+  const bg = new Uint8Array(n);
+  const stack: number[] = [];
+  const ok = (p: number) => {
+    const l = luma(d, p);
+    return l >= BACKDROP_MIN_LUMA && l <= BACKDROP_MAX_LUMA;
+  };
+  const seed = (p: number) => {
+    if (!bg[p] && ok(p)) {
+      bg[p] = 1;
+      stack.push(p);
+    }
+  };
+  const join = (from: number, p: number) => {
+    if (bg[p] || !ok(p)) return;
+    for (let c = 0; c < 3; c++) if (Math.abs((d[from * 4 + c] ?? 0) - (d[p * 4 + c] ?? 0)) > BACKDROP_STEP) return;
+    bg[p] = 1;
+    stack.push(p);
+  };
+  for (let x = 0; x < w; x++) {
+    seed(x);
+    seed((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    seed(y * w);
+    seed(y * w + w - 1);
+  }
+  while (stack.length) {
+    const p = stack.pop() ?? 0;
+    const x = p % w;
+    if (x > 0) join(p, p - 1);
+    if (x < w - 1) join(p, p + 1);
+    if (p >= w) join(p, p - w);
+    if (p < n - w) join(p, p + w);
+  }
+
+  // Formes restantes (8 voisins) : celles qui flottent loin de la plus grande de leur case sont du fond.
+  const label = new Int32Array(n).fill(-1);
+  const comps: { area: number; cell: number; minX: number; minY: number; maxX: number; maxY: number }[] = [];
+  for (let s = 0; s < n; s++) {
+    if (label[s] !== -1 || bg[s]) continue;
+    const c = { area: 0, cell: 0, minX: w, minY: h, maxX: 0, maxY: 0 };
+    label[s] = comps.length;
+    stack.push(s);
+    while (stack.length) {
+      const p = stack.pop() ?? 0;
+      const x = p % w;
+      const y = (p - x) / w;
+      c.area++;
+      c.minX = Math.min(c.minX, x);
+      c.maxX = Math.max(c.maxX, x);
+      c.minY = Math.min(c.minY, y);
+      c.maxY = Math.max(c.maxY, y);
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const q = ny * w + nx;
+          if (label[q] === -1 && !bg[q]) {
+            label[q] = comps.length;
+            stack.push(q);
+          }
+        }
+    }
+    const col = Math.min(cols - 1, Math.floor(((c.minX + c.maxX) / 2 / w) * cols));
+    const row = Math.min(rows - 1, Math.floor(((c.minY + c.maxY) / 2 / h) * rows));
+    c.cell = row * cols + col;
+    comps.push(c);
+  }
+  const main = new Map<number, (typeof comps)[number]>();
+  for (const c of comps) if (c.area > (main.get(c.cell)?.area ?? 0)) main.set(c.cell, c);
+  const dropped = comps.map((c) => {
+    const m = main.get(c.cell);
+    if (!m || m === c) return false;
+    const gapX = Math.max(0, c.minX - m.maxX, m.minX - c.maxX);
+    const gapY = Math.max(0, c.minY - m.maxY, m.minY - c.maxY);
+    return Math.hypot(gapX, gapY) > BACKDROP_GAP;
+  });
+  for (let p = 0; p < n; p++) if (label[p] !== -1 && dropped[label[p] ?? 0]) bg[p] = 1;
+
+  // Contour adouci : 2 pixels au contact du fond.
+  const out = Buffer.from(d);
+  const alpha = new Float32Array(n).fill(1);
+  let ring = bg;
+  for (const a of [0.35, 0.75]) {
+    const next = new Uint8Array(ring);
+    for (let p = 0; p < n; p++) {
+      if (ring[p]) continue;
+      const x = p % w;
+      if (
+        (x > 0 && ring[p - 1]) ||
+        (x < w - 1 && ring[p + 1]) ||
+        (p >= w && ring[p - w]) ||
+        (p < n - w && ring[p + w])
+      ) {
+        next[p] = 1;
+        alpha[p] = a;
+      }
+    }
+    ring = next;
+  }
+  for (let p = 0; p < n; p++) out[p * 4 + 3] = bg[p] ? 0 : Math.round((out[p * 4 + 3] ?? 255) * (alpha[p] ?? 1));
+  return { data: out, width: w, height: h };
+}

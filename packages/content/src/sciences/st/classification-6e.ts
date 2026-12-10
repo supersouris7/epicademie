@@ -1,12 +1,13 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { maj } from './outils.ts';
 import { compter, document, ecrit, formes, liste, notion, paires, qcm, ranger, type Faux } from './vivant-kit.ts';
 
 // ——— Classer le vivant : types de classification, groupes emboîtés, arbres de parenté (6e) ———
 
-const PARTAGE = 'La classification de parenté réunit les êtres vivants selon les attributs qu’ils possèdent en commun.';
-const EMBOITE = 'Les groupes sont emboîtés : un grand groupe en contient de plus petits.';
+const CRITERE = 'Cherche le critère choisi : l’usage, le milieu de vie ou la parenté.';
+const BOITES = 'Imagine des boîtes : la grande contient les petites.';
 const PROCHE = 'Plus la plus petite boîte commune à deux espèces est petite, plus elles sont apparentées.';
 
 type Type = 'utilitaire' | 'écologique' | 'phylogénétique';
@@ -42,7 +43,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     bon: e.type,
     faux: autres(e.type),
     hint: 'Quel critère a été choisi : l’usage, le milieu ou la parenté ?',
-    pourquoi: [`Critère retenu ici : ${TYPES[e.type]}.`],
+    pas: [CRITERE, `Repère le critère de cet élève : ${TYPES[e.type]}.`],
   });
 };
 
@@ -61,11 +62,11 @@ const ATTRIBUTS: readonly (readonly [string, string])[] = [
   ['les oiseaux', 'des plumes'],
   ['les insectes', 'trois paires de pattes'],
   ['les arachnides', 'huit pattes'],
-  ['les arthropodes', 'un squelette externe articulé'],
+  ['les arthropodes', 'un squelette externe'],
 ];
 
 const niveau2 = (rng: Rng): QuestionDraft => {
-  if (rng.int(0, 1) === 0) return paires(rng, ATTRIBUTS, 3, 'Associe chaque groupe à un attribut de ses membres');
+  if (rng.int(0, 1) === 0) return paires(rng, ATTRIBUTS, 3, 'Associe chaque groupe à un attribut de ses membres', true);
   const t = rng.pick(NOMS);
   return qcm(rng, {
     prompt: `Quel est le but d’une classification ${t} ?`,
@@ -78,7 +79,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ['ranger les êtres vivants selon l’ordre alphabétique de leur nom', 'Un nom ne dit rien de l’être vivant.'],
     ],
     hint: 'Le nom du type indique son critère.',
-    pourquoi: ['Chaque classification répond à un objectif.', `La classification ${t} s’appuie sur ${TYPES[t]}.`],
+    pas: ['Lis l’adjectif : il indique l’objectif du classement.', `Retiens : ${t} renvoie à ${TYPES[t]}.`],
   });
 };
 
@@ -90,7 +91,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       prompt: `Range ces groupes emboîtés, du plus grand au plus petit : ${liste(c)}.`,
       enOrdre: c,
       hint: 'Le plus grand groupe contient tous les autres.',
-      pourquoi: [EMBOITE],
+      pas: [BOITES, `Commence par la plus grande boîte : les ${c[0]}.`],
     });
   }
   if (t === 1) {
@@ -99,26 +100,37 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     return ecrit({
       prompt: `Quel groupe réunit tous les animaux qui possèdent ${attribut} ? Écris son nom.`,
       accepte: formes(nom, 'les', 'des').concat(formes(nom === 'oiseaux' ? 'oiseau' : nom.replace(/s$/, ''), 'un')),
-      faux: ATTRIBUTS.filter((a) => a[0] !== groupe).map(([g, a]): Faux => [
-        g.replace('les ', ''),
-        `Ce groupe se définit par un autre attribut (${a}) : ce n’est pas le groupe demandé.`,
-      ]),
+      faux: ATTRIBUTS.filter((a) => a[0] !== groupe)
+        .map(([g, a]): Faux => [
+          g.replace('les ', ''),
+          `Ce groupe se définit par un autre attribut (${a}) : ce n’est pas le groupe demandé.`,
+        ])
+        .concat(nom === 'arachnides' ? [['araignées', 'Les araignées ne sont qu’une partie de ce groupe.']] : []),
       hint: 'Retrouve le groupe défini par cet attribut.',
-      pourquoi: [PARTAGE],
+      pas: [
+        'Repère l’attribut cité dans la question.',
+        'Cherche le groupe dont tous les membres possèdent cet attribut.',
+      ],
     });
   }
   const type = rng.pick(NOMS);
   const e = rng.pick(EXEMPLES.filter((x) => x.type === type));
   return ecrit({
     prompt: `On décide de ${e.texte}. Écris l’adjectif qui nomme ce type de classification : utilitaire, écologique ou phylogénétique.`,
-    accepte: formes(type),
+    accepte: [...formes(type), ...formes(`classification ${type}`, 'la', 'une')],
     faux: autres(type),
     hint: 'Quel critère a servi à ranger ?',
-    pourquoi: [`Critère retenu ici : ${TYPES[type]}.`],
+    pas: [CRITERE, `Repère le critère choisi ici : ${TYPES[type]}.`],
   });
 };
 
-const PIEGES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi: string; hint: string }[] = [
+const PIEGES: readonly {
+  q: string;
+  bon: string;
+  faux: readonly Faux[];
+  pas: readonly [string, string];
+  hint: string;
+}[] = [
   {
     q: 'Pourquoi le groupe « les animaux sans vertèbres » n’a-t-il pas de sens dans une classification de parenté ?',
     bon: 'parce que l’on ne réunit que selon des attributs présents',
@@ -127,8 +139,11 @@ const PIEGES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi
       ['parce que ces animaux sont trop petits', 'La taille n’est pas le problème.'],
       ['parce que ces animaux n’ont aucun attribut', 'Ils ont des attributs : il faut les utiliser.'],
     ],
-    pourquoi: 'Dans une classification, seules les présences d’attributs ont du sens.',
-    hint: 'Un groupe se définit-il par ce que ses membres ont, ou par ce qu’il leur manque ?',
+    pas: [
+      'Regarde le nom du groupe : il dit ce qui manque.',
+      'Retiens qu’un groupe se construit avec des attributs présents.',
+    ],
+    hint: 'Un groupe se définit-il par ce que ses membres ont ? Ou par un manque ?',
   },
   {
     q: 'La chauve-souris vole comme le pigeon, mais elle a des mamelles comme le chat. De qui est-elle la plus proche parente ?',
@@ -144,7 +159,10 @@ const PIEGES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi
         'Tous les êtres vivants ont un lien de parenté.',
       ],
     ],
-    pourquoi: 'La chauve-souris et le chat sont des mammifères.',
+    pas: [
+      'Compare les attributs, pas la façon de se déplacer.',
+      'Repère les mamelles : la chauve-souris et le chat sont des mammifères.',
+    ],
     hint: 'Raisonne sur les attributs présents, pas sur l’apparence ni le mode de vie.',
   },
   {
@@ -155,7 +173,10 @@ const PIEGES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi
       ['oui : elle a trois paires de pattes', 'L’araignée a huit pattes locomotrices.'],
       ['non : elle n’appartient pas aux arthropodes', 'Les araignées font partie des arthropodes.'],
     ],
-    pourquoi: 'Les insectes ont trois paires de pattes ; les araignées ne sont pas des insectes.',
+    pas: [
+      'Compte les pattes d’une araignée : il y en a huit.',
+      'Compare avec un insecte, qui a trois paires de pattes.',
+    ],
     hint: 'Compte les pattes.',
   },
   {
@@ -169,14 +190,17 @@ const PIEGES: readonly { q: string; bon: string; faux: readonly Faux[]; pourquoi
       ['non : la clé montre la parenté, la classification donne un nom', 'Les deux rôles sont inversés.'],
       ['oui : les deux rangent les êtres vivants selon leur usage', 'L’usage concerne la classification utilitaire.'],
     ],
-    pourquoi: 'Identifier un être vivant et le classer sont deux activités différentes.',
+    pas: [
+      'Distingue deux actions : trouver un nom et former des groupes.',
+      'Associe la clé au nom, et la classification aux groupes.',
+    ],
     hint: 'Trouver un nom et réunir en groupes : est-ce la même activité ?',
   },
 ];
 
 const niveau4 = (rng: Rng): QuestionDraft => {
   const t = rng.int(0, 2);
-  if (t === 0) return paires(rng, ATTRIBUTS, 5, 'Sans aide, relie les cinq groupes à leur attribut');
+  if (t === 0) return paires(rng, ATTRIBUTS, 5, 'Sans aide, relie les cinq groupes à leur attribut', true);
   if (t === 1) {
     const p = rng.pick(PIEGES);
     return qcm(rng, {
@@ -184,7 +208,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       bon: p.bon,
       faux: p.faux,
       hint: p.hint,
-      pourquoi: [p.pourquoi],
+      pas: p.pas,
     });
   }
   return ecrit({
@@ -198,7 +222,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ['écologique', 'La classification écologique repose sur le milieu de vie.'],
     ],
     hint: 'Cet adjectif s’oppose à « utilitaire » et à « écologique ».',
-    pourquoi: ['Un arbre de parenté traduit ce type de classification.'],
+    pas: [
+      'Repère le mot important de la question : « parenté ».',
+      'Pense à l’adjectif de la classification qui dessine des arbres de parenté.',
+    ],
   });
 };
 
@@ -263,7 +290,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         ['les deux autres à égalité', PROCHE],
       ],
       hint: 'Compte les attributs partagés et repère la plus petite boîte commune.',
-      pourquoi: [`${maj(x.nom)} et ${y.nom} partagent « ${trio.commun} ».`, PROCHE],
+      pas: ['Compare les attributs ligne par ligne.', `Repère : ${x.nom} et ${y.nom} partagent « ${trio.commun} ».`],
     });
   if (t === 1)
     return compter({
@@ -275,7 +302,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [1, 'Relis chaque ligne : l’attribut revient plus d’une fois.'],
       ],
       hint: 'Cherche cet attribut ligne par ligne.',
-      pourquoi: [EMBOITE, `Seuls ${x.nom} et ${y.nom} portent « ${trio.commun} ».`],
+      pas: [`Cherche « ${trio.commun} » sur chaque ligne.`, `Compte : seuls ${x.nom} et ${y.nom} le portent.`],
     });
   if (t === 2)
     return qcm(rng, {
@@ -287,7 +314,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [`((${y.nom}, ${trio.autre.nom}), ${x.nom})`, `${maj(y.nom)} partage plus d’attributs avec ${x.nom}.`],
       ],
       hint: 'La parenthèse intérieure réunit les deux espèces de la plus petite boîte.',
-      pourquoi: [`L’attribut « ${trio.commun} » réunit ${x.nom} et ${y.nom}.`, PROCHE],
+      pas: [
+        `Repère l’attribut « ${trio.commun} » : il réunit ${x.nom} et ${y.nom}.`,
+        'Place ces deux espèces dans la parenthèse intérieure.',
+      ],
     });
   return ecrit({
     prompt: `Lis le tableau (${noms}). Écris l’attribut qui réunit ${x.nom} et ${y.nom} dans une boîte plus petite.`,
@@ -295,19 +325,30 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     accepte: [
       ...formes(trio.commun, 'les', 'des'),
       ...(trio.commun === 'six pattes' ? ['6 pattes', 'trois paires de pattes', '3 paires de pattes'] : []),
+      ...(trio.commun === M ? formes('mamelle', 'la', 'une') : []),
     ],
     faux: [[trio.large, `L’attribut « ${trio.large} » est partagé par les trois : il forme la grande boîte.`]],
     hint: 'Cherche l’attribut que deux lignes seulement ont en commun.',
-    pourquoi: [EMBOITE, `Seuls ${x.nom} et ${y.nom} portent « ${trio.commun} ».`],
+    pas: ['Écarte l’attribut commun aux trois lignes.', `Cherche ce que seuls ${x.nom} et ${y.nom} possèdent.`],
   });
 };
 
 export const classification = notion({
   id: 'v6-classification',
   title: 'Classer le vivant : groupes emboîtés et parentés',
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Classer permet de mettre de l’ordre dans la grande diversité des êtres vivants.',
+      source: PROGRAMME,
+      citation: 'La classification des êtres vivants permet d’ordonner la grande diversité des formes de vie sur Terre',
+    },
+  ],
   memo: [
-    'On classe selon un objectif : classification **utilitaire** (l’usage), **écologique** (le milieu de vie) ou **phylogénétique** (la parenté).',
-    'La classification de **parenté** regroupe selon les attributs présents, en **groupes emboîtés** : les mammifères sont dans les **vertébrés**. Un **arbre de parenté** montre que deux espèces réunies dans la plus petite boîte sont les plus proches.',
+    'Choisis un objectif : classification **utilitaire** (usage), **écologique** (milieu) ou **phylogénétique** (parenté).',
+    'Pour la parenté, forme des **groupes emboîtés** avec les attributs présents : les mammifères sont des **vertébrés**.',
+    'Lis l’**arbre de parenté** : la plus petite boîte commune réunit les plus proches.',
   ],
   faits: [
     'types-classification',

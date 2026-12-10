@@ -1,4 +1,11 @@
-import { STARTER_KIT, STARTING_HEROES, type Profile, type ProfileCreate, type ProfileUpdate } from '@epicademie/shared';
+import {
+  STARTER_KIT,
+  STARTING_HEROES,
+  type Profile,
+  type ProfileCreate,
+  type ProfileUpdate,
+  type TitleChoice,
+} from '@epicademie/shared';
 import type { Actor } from '../../core/http/auth.ts';
 import type { Db } from '../../db/client.ts';
 import { AppError, conflict, notFound } from '../../core/errors.ts';
@@ -83,6 +90,24 @@ export function createProfilesService(db: Db) {
 
     async remove(id: string): Promise<void> {
       if (!(await repo.remove(id))) throw notFound(PROFILE_NOT_FOUND);
+    },
+
+    /**
+     * Enregistre les titres portés (ceinture de classe + insigne de matière, docs/adr/0070).
+     * Contrôle serveur : chaque titre choisi doit être gagné et récupéré par le profil (sinon
+     * 409) ; la ceinture de base et l'emplacement vide (null) sont toujours acceptés. Un palier
+     * gagné le restant, le choix n'est pas revérifié à la lecture.
+     */
+    async setTitleChoice(id: string, choice: TitleChoice): Promise<Profile> {
+      if (!(await repo.exists(id))) throw notFound(PROFILE_NOT_FOUND);
+      const won = await repo.wonTitles(id);
+      const beltOk = choice.belt === null || won.classes.has(`${choice.belt.grade}:${choice.belt.tier}`);
+      const insigniaOk =
+        choice.insignia === null || won.subjects.has(`${choice.insignia.target}:${choice.insignia.tier}`);
+      if (!beltOk || !insigniaOk) throw conflict('Ce titre n’est pas encore gagné : trouve-le d’abord !');
+      const row = await repo.setTitleChoice(id, choice);
+      if (!row) throw notFound(PROFILE_NOT_FOUND);
+      return framedRow(row);
     },
   };
 }

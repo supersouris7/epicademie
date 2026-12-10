@@ -1,38 +1,34 @@
-# Campus « Université » : contenu et règles
+# Campus v4 « Mon campus qui grandit » : contenu et règles
 
-Décision : [ADR 0063](../adr/0063-campus.md). Code : `packages/content/src/campus/`.
+Décision : [ADR 0066](../adr/0066-campus-v4.md). Code : `packages/content/src/campus/`.
 
 ## Modèle
 
 ```
-Équipement { id, nom, icône, parent, 3 niveaux (ce que permet chacun), thème du carnet, questions }
-Question   { texte, vrai/faux, explication, relevé (tableau, facultatif) }
-Progression par profil { niveau (0 à 3), campagne terminée au niveau actuel, capteur de pH }
+Bâtiment   { id, thème, nom, couleur, étape commune, 2 voies, notions, source }            tree.ts
+Voie       { id, nom, couleur, toit, ce qu'on apprend, badge, 2 étapes }                    tree.ts
+Étape      { id, nom, description, pictogramme }  → une banque de questions                 tree.ts, bank/
+Question   { énoncé, bonne réponse, 2 leurres, explication }                                bank/<bâtiment>.ts
 ```
 
-- Équipements : Jardin expérimental (racine, gratuit), Station de la mare, Observatoire (enfants du Jardin), Serre écologique
-  (enfant de la Station). `EQUIPMENT` dans `rules.ts` ; prix dans `packages/shared/src/campus.ts` (`CAMPUS_PRICES`).
-- Règles pures dans `rules.ts` (`isUnlocked`, `nextCost`, `campaignFee`, `equipmentView`, `campusState`) ; `sim.ts` les rejoue
-  en mémoire pour les tests de l'interface et de bout en bout.
-- Chaque campagne pose 3 à 5 questions vrai/faux ; après chaque réponse, la bonne réponse et son explication sont montrées ;
-  le score va au carnet. Les questions d'un équipement tournent d'une campagne à l'autre (rotation).
-- **Station de la mare** : `station.ts` tire les questions des scénarios du parcours `mare.ts` (générateurs à contraintes testés
-  sur toutes les combinaisons) : niveau 1 observé ou supposé ; niveau 2 comparer à durée égale ; niveau 3 vérifier sur plusieurs
-  jours (jour de pluie, relevé de 20 minutes, emplacement du panneau). La 1re campagne d'un niveau utilise le scénario par
-  défaut, les suivantes un nouveau tirage.
-- Capteur de pH (3 diamants, Station) : ajoute une question sur le pH.
+- 5 bâtiments, 25 étapes (5 communes + 20 de voie), 10 variantes de collection (`<bâtiment>-<voie>`).
+- Banque : **au moins 12 questions par étape**, 3 tirées au hasard à chaque chantier (graine gardée par le serveur). Réponses en
+  QCM à 3 choix, affichées dans un ordre mélangé par la graine ; la bonne réponse est toujours écrite en premier dans la banque.
+- Règles pures dans `rules.ts` (prix, ordre des étapes, choix de la voie, étoiles, remboursement) ; `sim.ts` les rejoue en
+  mémoire pour les tests d'interface et de bout en bout.
 
-## Ajouter un équipement ou une branche
+## Tests de garde (`campus.test.ts`)
 
-1. Ajouter l'entrée à `EQUIPMENT` (parent, 3 niveaux, thème, questions) et son prix à `CAMPUS_PRICES` ; élargir
-   `CAMPUS_EQUIPMENT_IDS`.
-2. Des questions courtes, exactes, au ton de coach, chacune avec son explication ; un test vérifie qu'aucune n'est vide.
-3. Sources : institutionnelles uniquement.
+25 étapes sans doublon, au moins 12 questions chacune, énoncés uniques, 3 réponses différentes et non vides, explication non vide,
+aucun texte provisoire, tirage stable pour une graine, ordre des réponses mélangé.
 
 ## Niveau et sources
 
-- Niveau visé : cycle 4 (la classe précise n'est pas affichée).
-- Sources à confirmer sur le BO (maths : BO n° 10 du 05/03/2026 ; sciences, cycle 3 : BO n° 24 du 11/06/2026) : les textes
-  officiels n'ont pas pu être ouverts depuis l'atelier. Les questions de Jardin, Observatoire et Serre sont celles de la maquette
-  (faits simples) et restent à relire par la Pédagogie.
-- Compétence travaillée : interpréter des résultats (comparer à durée égale, distinguer observé et supposé).
+Niveau visé : cycle 4 (jamais une classe affichée). **Toutes les sources sont à vérifier** (`source.checked = false`) sur les
+textes officiels : BO n° 31 du 30/07/2020 (cycle 4), niveau A2 du CECRL pour les langues. Relecture Pédagogie requise avant publication.
+
+## Ajouter ou modifier une étape
+
+1. Étape dans `tree.ts` (identifiant `<bâtiment>-racine`, `-a2`, `-a3`, `-b2`, `-b3`) et au moins 12 questions dans `bank/`.
+2. Un fait par question, vocabulaire simple, explication d'une phrase ; la bonne réponse en premier, deux leurres plausibles.
+3. Le test de contenu vérifie le reste. Aucune nouvelle route ni table.

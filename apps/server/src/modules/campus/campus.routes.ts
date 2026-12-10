@@ -11,25 +11,25 @@ export function campusRoutes(campus: CampusService, owns: Ownership) {
       await owns.profile(actor(), params.id);
       return campus.state(params.id);
     });
-    route(app, api.campusFund, async ({ params, body, actor }) => {
+    route(app, api.campusUnlock, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
-      return campus.fund(params.id, body.equipmentId);
+      return campus.unlock(params.id, body);
     });
-    route(app, api.campusModule, async ({ params, actor }) => {
+    route(app, api.campusReplay, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
-      return campus.installSensor(params.id);
+      return campus.replay(params.id, body);
     });
-    route(app, api.campusStart, async ({ params, body, actor }) => {
+    route(app, api.campusSite, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
-      return campus.start(params.id, body.equipmentId);
+      return campus.site(params.id, body.building);
     });
     route(app, api.campusAnswer, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
       return campus.answer(params.id, body);
     });
-    route(app, api.campusNotebook, async ({ params, actor }) => {
+    route(app, api.campusReset, async ({ params, body, actor }) => {
       await owns.profile(actor(), params.id);
-      return campus.notebook(params.id);
+      return campus.reset(params.id, body.building);
     });
   };
 }

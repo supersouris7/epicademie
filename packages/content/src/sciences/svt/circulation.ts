@@ -1,16 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
-import {
-  associer,
-  choisir,
-  completer,
-  ecart,
-  ecrire,
-  generer,
-  ranger,
-  surDocument,
-  type Modele,
-} from './nutrition-kit.ts';
+import { generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecart, ecrire, ranger } from './nutrition5-kit.ts';
 
 // ——— Le corps en activité : la circulation sanguine (cœur, vaisseaux, transport par le sang) ———
 
@@ -23,7 +14,7 @@ const NIVEAU1: readonly Modele[] = [
       ['L’estomac', 'L’estomac appartient au système digestif.'],
     ],
     'C’est un muscle creux qui bat dans la cage thoracique.',
-    'Le cœur est le principal moteur de la circulation du sang.',
+    ['Pose ta main sur ta poitrine : sens ce qui bat.', 'Cherche l’organe qui pousse le sang dans les vaisseaux.'],
   ),
   choisir(
     'Comment appelle-t-on les vaisseaux qui apportent le sang du cœur vers les organes ?',
@@ -33,7 +24,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Les bronches', 'Les bronches conduisent l’air, pas le sang.'],
     ],
     'Le sang part du cœur par ces vaisseaux.',
-    'Les artères apportent le sang du cœur dans toutes les parties de l’organisme.',
+    ['Regarde le sens du trajet : du cœur vers les organes.', 'Sépare ce départ du retour vers le cœur.'],
   ),
   choisir(
     'Que transporte notamment le sang dans le corps ?',
@@ -46,7 +37,7 @@ const NIVEAU1: readonly Modele[] = [
       ],
     ],
     'Pense à ce dont les organes ont besoin.',
-    'Le sang assure le transport des gaz et des substances nutritives.',
+    ['Pense à un muscle : il a besoin de dioxygène et de nutriments.', 'Cherche ce que le sang peut lui apporter.'],
   ),
   choisir(
     'Dans quels vaisseaux le sang circule-t-il vers le cœur ?',
@@ -56,7 +47,7 @@ const NIVEAU1: readonly Modele[] = [
       ['La trachée', 'La trachée est un conduit d’air.'],
     ],
     'Ils font le trajet inverse des artères.',
-    'Dans une veine, la circulation se fait de la périphérie vers le cœur.',
+    ['Imagine le sang qui revient de ton pied.', 'Cherche le nom des vaisseaux du retour vers le cœur.'],
   ),
 ];
 
@@ -70,7 +61,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Les bronches', 'Les bronches sont des conduits d’air.'],
     ],
     'Ils sont très fins et se trouvent entre les petites artères et les petites veines.',
-    'Les capillaires permettent les échanges nutritifs et gazeux entre le sang et les cellules.',
+    [
+      'Compare les vaisseaux : certains transportent, d’autres échangent.',
+      'Cherche les plus fins, qui touchent les cellules.',
+    ],
   ),
   choisir(
     'Quel est le rôle d’une oreillette ?',
@@ -81,7 +75,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Filtrer l’air inspiré', 'Le cœur ne reçoit pas l’air.'],
     ],
     'Les oreillettes sont les cavités d’arrivée du cœur.',
-    'L’oreillette reçoit le sang et l’envoie dans le ventricule du même côté.',
+    [
+      'Repère l’entrée du sang dans le cœur : une oreillette.',
+      'Suis ensuite le sang vers la cavité voisine du même côté.',
+    ],
   ),
   choisir(
     'Vers quels organes les cavités droites du cœur envoient-elles le sang ?',
@@ -91,8 +88,11 @@ const NIVEAU2: readonly Modele[] = [
       ['L’intestin', 'La circulation générale, qui dessert les organes, part du côté gauche.'],
       ['Le cerveau directement', 'Le cerveau est desservi par la circulation générale, partie du côté gauche.'],
     ],
-    'Cette circulation s’appelle « circulation pulmonaire ».',
-    'Les cavités droites envoient le sang dans la circulation pulmonaire.',
+    'Le sang va y chercher du dioxygène.',
+    [
+      'Pense au nom du trajet de ce côté : la circulation pulmonaire.',
+      'Rappelle-toi que « pulmonaire » désigne un organe précis.',
+    ],
   ),
   choisir(
     'De quoi le sang est-il composé ?',
@@ -103,7 +103,7 @@ const NIVEAU2: readonly Modele[] = [
       ['De salive et de bile', 'Ce sont des liquides de la digestion.'],
     ],
     'Il y a des éléments solides dans une partie liquide.',
-    'Le sang est formé de globules rouges, de globules blancs et de plaquettes dans le plasma.',
+    ['Imagine un tube de sang : une partie est liquide.', 'Cherche les éléments qui baignent dans ce liquide.'],
   ),
   associer(
     'Associe chaque vaisseau à son rôle',
@@ -113,7 +113,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Un capillaire', 'permet les échanges avec les cellules'],
     ],
     'Pense au sens du trajet, puis à la finesse du vaisseau.',
-    'Les trois types de vaisseaux n’ont pas le même rôle.',
+    ['Place d’abord le départ et le retour par rapport au cœur.', 'Garde le vaisseau très fin pour les échanges.'],
   ),
 ];
 
@@ -123,13 +123,16 @@ const NIVEAU3: readonly Modele[] = [
     ['Le sang quitte le cœur par une ', ' et revient au cœur par une ', '.'],
     [['artère', 'artere'], ['veine']],
     'Aller et retour ne se font pas dans le même type de vaisseau.',
-    'Les artères partent du cœur, les veines y reviennent.',
+    ['Regarde le premier trou : le sang part du cœur.', 'Regarde le second trou : le sang revient au cœur.'],
   ),
   ranger(
     'Range dans l’ordre le trajet du sang qui part vers les poumons.',
     ['oreillette droite', 'ventricule droit', 'artère pulmonaire', 'poumons'],
     'Le sang entre dans le cœur avant d’en sortir.',
-    'L’oreillette droite envoie le sang au ventricule droit, qui le chasse dans l’artère pulmonaire.',
+    [
+      'Commence par la cavité où le sang entre.',
+      'Suis le sang vers la cavité suivante, puis vers le vaisseau de sortie.',
+    ],
   ),
   ecrire(
     'Écris le nom des cavités du cœur dont la contraction chasse le sang dans les artères.',
@@ -139,7 +142,7 @@ const NIVEAU3: readonly Modele[] = [
       ['alvéoles', 'Les alvéoles sont dans les poumons.'],
     ],
     'Chacune fait suite à une oreillette.',
-    'La contraction des ventricules chasse le sang dans les artères.',
+    ['Sépare les cavités d’arrivée et les cavités de départ.', 'Cherche celles qui poussent le sang dans les artères.'],
   ),
   ecrire(
     'Écris le nom du battement des artères que l’on peut sentir au poignet avec deux doigts.',
@@ -149,7 +152,7 @@ const NIVEAU3: readonly Modele[] = [
       ['souffle', 'On cherche ce que l’on sent au poignet, pas l’air expiré.'],
     ],
     'On le « prend » pour compter les battements.',
-    'Le pouls est le battement des artères, dû aux contractions du cœur.',
+    ['Pose deux doigts à l’intérieur de ton poignet.', 'Cherche le nom du battement que tu sens.'],
   ),
 ];
 
@@ -158,7 +161,10 @@ const NIVEAU4: readonly Modele[] = [
     'Range dans l’ordre le trajet du sang depuis les veines caves jusqu’au ventricule gauche.',
     ['veines caves', 'oreillette droite', 'ventricule droit', 'poumons', 'oreillette gauche', 'ventricule gauche'],
     'Le sang passe par les poumons entre le côté droit et le côté gauche.',
-    'Côté droit, puis poumons, puis côté gauche : le sang passe deux fois par le cœur, c’est la double circulation.',
+    [
+      'Commence par le côté droit, où arrivent les veines caves.',
+      'Passe par les poumons, puis termine par le côté gauche.',
+    ],
   ),
   associer(
     'Associe chaque cavité ou vaisseau à sa description',
@@ -170,7 +176,10 @@ const NIVEAU4: readonly Modele[] = [
       ['Les capillaires', 'très fins, ils permettent les échanges'],
     ],
     'Les oreillettes reçoivent, les ventricules envoient ; droite : vers les poumons.',
-    'Chaque cavité a son rôle dans les deux circulations.',
+    [
+      'Retiens que les oreillettes reçoivent et que les ventricules envoient.',
+      'Associe ensuite le côté droit aux poumons, le gauche au reste du corps.',
+    ],
   ),
   choisir(
     'L’artère pulmonaire part du ventricule droit. Quel sang conduit-elle ?',
@@ -184,7 +193,7 @@ const NIVEAU4: readonly Modele[] = [
       ['De l’air, vers les alvéoles', 'L’artère transporte du sang, les bronches conduisent l’air.'],
     ],
     'Ce vaisseau part du côté droit : le sang n’est pas encore passé par les poumons.',
-    'L’artère pulmonaire conduit le sang noir, riche en dioxyde de carbone, aux poumons.',
+    ['Repère le départ : ce sang n’est pas encore passé par les poumons.', 'Cherche le gaz dont il est alors riche.'],
   ),
   ecrire(
     'Écris le nom donné à la contraction du cœur.',
@@ -194,7 +203,7 @@ const NIVEAU4: readonly Modele[] = [
       ['pouls', 'Le pouls est le battement senti sur les artères, pas le nom de la contraction.'],
     ],
     'Ce mot commence par « sys ».',
-    'La contraction du cœur s’appelle la systole.',
+    ['Sépare les deux temps : le cœur se contracte, puis se dilate.', 'Cherche le nom du temps où il se contracte.'],
   ),
 ];
 
@@ -228,7 +237,10 @@ const NIVEAU5: readonly Modele[] = [
         p.o2Sortie,
         p.o2Entree,
         'Compare les deux valeurs du dioxygène.',
-        'On retire la valeur d’arrivée de la valeur de départ des poumons.',
+        [
+          'Repère les deux valeurs du dioxygène dans le document.',
+          'Soustrais la valeur à l’arrivée de la valeur au départ.',
+        ],
       ),
     );
   },
@@ -242,7 +254,7 @@ const NIVEAU5: readonly Modele[] = [
         p.co2Entree,
         p.co2Sortie,
         'Compare les deux valeurs du dioxyde de carbone.',
-        'On retire la valeur de départ des poumons de la valeur d’arrivée.',
+        ['Repère les deux valeurs du dioxyde de carbone.', 'Soustrais la valeur au départ de la valeur à l’arrivée.'],
       ),
     );
   },
@@ -260,7 +272,10 @@ const NIVEAU5: readonly Modele[] = [
           ['Dans la trachée', 'La trachée est un conduit d’air et non un vaisseau sanguin.'],
         ],
         'Ce sont les vaisseaux les plus fins.',
-        'Les échanges gazeux se font à travers la paroi des capillaires.',
+        [
+          'Observe le document : les gaz du sang changent dans les poumons.',
+          'Cherche les vaisseaux assez fins pour laisser passer les gaz.',
+        ],
       )(rng),
     );
   },
@@ -270,11 +285,12 @@ export const circulationSang: Skill = {
   id: 'v5-circulation',
   title: 'La circulation sanguine',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Le cœur propulse le sang : les **artères** l’emportent du cœur vers les organes, les **veines** l’y ramènent, et les **capillaires** permettent les échanges.',
-      'Côté droit vers les poumons, côté gauche vers le reste du corps : chaque **oreillette** reçoit le sang et chaque **ventricule** le chasse.',
+      'Le cœur propulse le sang : les **artères** l’emportent vers les organes, les **veines** le ramènent.',
+      'Les **capillaires** permettent les échanges avec les cellules.',
+      'Une **oreillette** reçoit le sang, un **ventricule** le chasse : à droite aux poumons, à gauche au corps.',
     ],
     source:
       'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Relier les besoins en nutriments et dioxygène des cellules animales et le rôle des systèmes de transport dans l’organisme. »',
@@ -291,5 +307,14 @@ export const circulationSang: Skill = {
       'academie-pouls',
     ],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Le pouls bat généralement environ soixante-dix fois en une minute.',
+      source: 'academie-pouls',
+      citation:
+        'La fréquence du pouls, le nombre de battements en un temps donné, généralement de soixante-dix environ en une minute.',
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };

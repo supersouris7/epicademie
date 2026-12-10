@@ -7,6 +7,7 @@ vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.
 
 const GROUPS: readonly [string, readonly string[]][] = [
   ['Défis', ['Contre-la-montre', 'Survie', 'Arène d’évaluation']],
+  // Quiz TV verrouillé « à venir » : son aria-label porte le verrou.
   ['En famille', ['Duels', 'Quiz TV, à venir']],
 ];
 
@@ -18,7 +19,7 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
       within(play)
         .getAllByRole('button')
         .map((b) => b.textContent.trim()),
-    ).toEqual(['Entraînement', 'Mode Histoire']);
+    ).toEqual(['Entraînement', 'Histoire']);
     // Défis débloqués une fois la progression chargée.
     await screen.findByRole('button', { name: 'Survie' });
     for (const [group, names] of GROUPS) {
@@ -65,5 +66,17 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     const { user } = renderApp('/hub');
     await user.click(await screen.findByRole('button', { name: /Duels/ }));
     expect(await screen.findByRole('heading', { name: 'Duel' })).toBeInTheDocument();
+  });
+
+  it('Quiz TV est visible avec son icône buzzer mais verrouillée « À venir » (clic sans effet)', async () => {
+    const { user, address } = renderApp('/hub');
+    const tile = await screen.findByRole('button', { name: 'Quiz TV, à venir' });
+    expect(tile).toHaveAttribute('aria-disabled', 'true');
+    // Pastille « À venir » posée sur la tuile (li parent), comme les autres modes à venir.
+    expect(tile.closest('li')).toHaveTextContent(/À venir/);
+    // Icône de la planche (buzzer), pas l’ancienne humeur de Questy.
+    expect(tile.querySelector('img')?.getAttribute('src')).toContain('/assets/icons/modes/quiz.webp');
+    await user.click(tile);
+    expect(address()).toBe('/hub');
   });
 });

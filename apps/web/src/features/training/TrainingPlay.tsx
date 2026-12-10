@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getSkill, getOpenChapter } from '@epicademie/content';
 import type { Profile } from '@epicademie/shared';
@@ -17,8 +17,11 @@ import { Results } from './TrainingResults.tsx';
 import { TrainingQuestion } from './TrainingQuestion.tsx';
 import { useTraining, type TrainingSetup } from './useTraining.ts';
 import { useTrainingHint } from './useTrainingHint.ts';
+import { LevelUnlocked } from './LevelUnlocked.tsx';
+import { useLevelUnlocked } from './useLevelUnlocked.ts';
 import { SeriesBar } from './SeriesBar.tsx';
 import { nextOnPath, skillPath } from './path.ts';
+import { writeLastTraining } from './lastSession.ts';
 import { useContent } from '../../shared/lib/content.ts';
 
 /**
@@ -29,6 +32,10 @@ export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   const { chapterId = '', skillId = '' } = useParams();
   const chapter = getOpenChapter(chapterId);
   useContent(chapter?.subject);
+  // Partie lancée : mémorisée pour le bouton « Reprendre » du choix de matière.
+  useEffect(() => {
+    if (chapter) writeLastTraining(chapter);
+  }, [chapter]);
   const { data: progress, isPending } = useSkills(profile.id);
   const location = useLocation();
   const exitTo = `/jouer/entrainement/${chapter?.subject ?? 'maths'}/${chapterId}`;
@@ -58,6 +65,7 @@ function Game(setup: TrainingSetup) {
   const [paused, setPaused] = useState(false);
   const { state: s, ...act } = useTraining(setup, showToast);
   const hint = useTrainingHint(s);
+  const unlocked = useLevelUnlocked(s.current?.plan);
   const { data: disabled } = useDisabledSkills();
   const notion = setup.skills[0] ?? '';
 
@@ -121,6 +129,7 @@ function Game(setup: TrainingSetup) {
         </div>
       )}
 
+      <LevelUnlocked unlock={unlocked} />
       <TrainingQuestion
         screen={s}
         skill={skill}

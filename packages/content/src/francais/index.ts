@@ -41,6 +41,15 @@ import { F5_VOCABULAIRE } from './vocabulaire-5e.ts';
 import { F5_ORTHOGRAPHE } from './orthographe-5e.ts';
 import { F5_LECTURE } from './lecture-5e.ts';
 import { F5_CULTURE } from './culture-5e.ts';
+import { F3_PHRASE_COMPLEXE } from './phrase-complexe-3e.ts';
+import { F3_FONCTIONS } from './fonctions-3e.ts';
+import { F3_PAROLES } from './paroles-3e.ts';
+import { F3_CONJUGAISON } from './conjugaison-3e.ts';
+import { F3_VOIX_MODES } from './voix-modes-3e.ts';
+import { F3_ACCORDS } from './accords-3e.ts';
+import { F3_VOCABULAIRE } from './vocabulaire-3e.ts';
+import { F3_ORTHOGRAPHE } from './orthographe-3e.ts';
+import { F3_LECTURE } from './lecture-3e.ts';
 import { F4_SUBORDINATION } from './subordination-4e.ts';
 import { F4_FONCTIONS } from './fonctions-4e.ts';
 import { F4_PAROLES } from './paroles-4e.ts';
@@ -49,6 +58,8 @@ import { F4_MODES } from './modes-4e.ts';
 import { F4_ACCORDS } from './accords-4e.ts';
 import { F4_VOCABULAIRE } from './vocabulaire-4e.ts';
 import { F4_ORTHOGRAPHE } from './orthographe-4e.ts';
+import { F4_LECTURE } from './lecture-4e.ts';
+import { F4_CULTURE } from './culture-4e.ts';
 
 /** Français : chapitres publiés (ADR 0034). Le lot de contenu ajoute ses chapitres ici, sans toucher à catalog.ts. */
 export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
@@ -451,5 +462,93 @@ export const FRANCAIS_CHAPTERS: readonly Chapter[] = [
     domain: 'orthographe',
     title: 'Orthographe',
     skills: F4_ORTHOGRAPHE,
+  },
+  {
+    id: 'f4-lecture',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'lecture',
+    title: 'Lire et comprendre',
+    skills: F4_LECTURE,
+  },
+  {
+    id: 'f4-culture-litteraire',
+    subject: 'francais',
+    grade: '4e',
+    domain: 'litterature',
+    title: 'Culture littéraire',
+    skills: F4_CULTURE,
+  },
+  {
+    id: 'f3-phrase-complexe',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'grammaire',
+    title: 'La phrase complexe',
+    skills: F3_PHRASE_COMPLEXE,
+  },
+  {
+    id: 'f3-fonctions',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'grammaire',
+    title: 'Fonctions dans les structures complexes',
+    skills: F3_FONCTIONS,
+  },
+  {
+    id: 'f3-paroles',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'grammaire',
+    title: 'Paroles rapportées et registres',
+    skills: F3_PAROLES,
+  },
+  {
+    id: 'f3-conjugaison',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'conjugaison',
+    title: 'Conjugaison',
+    skills: F3_CONJUGAISON,
+  },
+  {
+    id: 'f3-voix-modes',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'conjugaison',
+    title: 'Voix, modes et valeurs',
+    skills: F3_VOIX_MODES,
+  },
+  {
+    id: 'f3-accords',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'grammaire',
+    title: 'Les accords',
+    skills: F3_ACCORDS,
+  },
+  {
+    id: 'f3-vocabulaire',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'vocabulaire',
+    title: 'Vocabulaire',
+    skills: F3_VOCABULAIRE,
+  },
+  {
+    id: 'f3-orthographe',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'orthographe',
+    title: 'Orthographe (type brevet)',
+    skills: F3_ORTHOGRAPHE,
+  },
+  {
+    id: 'f3-lecture',
+    subject: 'francais',
+    grade: '3e',
+    domain: 'lecture',
+    title: 'Lire et comprendre (type brevet)',
+    skills: F3_LECTURE,
   },
 ];

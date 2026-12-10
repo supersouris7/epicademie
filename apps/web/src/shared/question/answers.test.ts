@@ -40,7 +40,9 @@ describe('réponses en texte', () => {
 
   it('or avec aide : invitation au diamant ; diamant accordé au profil, neutre sans genre', () => {
     const base = { answered: 4, bestBefore: 0 };
-    expect(medalMessage({ ...base, bestAfter: 5 })).toMatch(/Le Diamant t’attend : tout seul, du premier coup !/);
+    expect(medalMessage({ ...base, bestAfter: 5 })).toMatch(
+      /Le Diamant t’attend : au niveau le plus haut, tout seul, du premier coup !/,
+    );
     const diamond = { ...base, bestAfter: 6 };
     expect(medalMessage(diamond, 'garcon')).toMatch(/Tu l’as maîtrisée seul !/);
     expect(medalMessage(diamond, 'fille')).toMatch(/Tu l’as maîtrisée seule !/);

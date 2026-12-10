@@ -23,6 +23,14 @@ describe('retours d’un coup', () => {
     expect(container).toHaveTextContent('★ CRITIQUE !');
   });
 
+  it('le badge « CRITIQUE ! » n’apparaît que sur un coup critique', () => {
+    const { rerender } = render(<StrikeOverlay strike={{ damage: 10, critical: false, combo: 1 }} delay={0} />);
+    expect(screen.queryByText(/CRITIQUE/)).not.toBeInTheDocument();
+    rerender(<StrikeOverlay strike={{ damage: 15, critical: true, combo: 1 }} delay={0} />);
+    expect(screen.getByText(/CRITIQUE !/)).toBeInTheDocument();
+    expect(screen.getByText('−15')).toBeInTheDocument();
+  });
+
   it.each([
     [false, '0'],
     [true, '1'],
