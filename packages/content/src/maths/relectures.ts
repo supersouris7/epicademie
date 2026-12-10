@@ -357,4 +357,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm3-resoudre-graphique', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm3-representations-fonction', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm3-tableur-stats', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-equation-carre', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-problemes-racine', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-double-distributivite', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-identites', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-produit-nul', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-inequation', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-oppose-expression', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
 ];
