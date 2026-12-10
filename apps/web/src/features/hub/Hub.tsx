@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { getMode, gradeInfo, MODE_CATEGORIES, MODES, type ModeId, type Profile } from '@epicademie/shared';
 import { useCampus } from '../campus/index.ts';
+import { DailyCard } from '../daily/index.ts';
 import { useRealtime } from '../realtime/index.ts';
 import { comingSoon } from '../../shared/lib/comingSoon.ts';
 import { ModeTile } from '../../shared/ui/ModeTile.tsx';
@@ -80,9 +81,12 @@ export function Hub({ profile }: { readonly profile: Profile }) {
         </section>
       )}
 
-      {/* La série et les missions du jour sont dans l'onglet « Aujourd'hui » (refonte du menu du 02/12). */}
-      <div>
-        <ul className="grid gap-4 sm:grid-cols-2" aria-label="Jouer">
+      {/* L'encadré du jour prend la place de l'ancien héros : à gauche des deux grands modes, à la même
+          hauteur, sur tablette et PC (trois colonnes) ; au-dessus des modes sur téléphone, où chaque mode
+          reste une bande sur toute la largeur. */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <DailyCard profile={profile} stacked />
+        <ul className="grid gap-4 sm:col-span-2 sm:grid-cols-2" aria-label="Jouer">
           {MAIN_MODES.map((m, i) => {
             const mode = getMode(m.id);
             if (!mode) return null;

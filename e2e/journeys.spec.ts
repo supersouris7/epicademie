@@ -372,8 +372,9 @@ const fireFrame = (page: Page) => page.getByRole('region', { name: 'Série quoti
 const questsFrame = (page: Page) => page.getByRole('region', { name: /^Missions du jour/ });
 
 /**
- * Accueil (sans encadré du jour depuis l'onglet « Aujourd'hui ») : les modes ; sur un téléphone tenu droit, un mode
- * par ligne sur toute la largeur, illustration à gauche du nom.
+ * Accueil : l'encadré du jour (flammes et quêtes) à la place de l'ancien héros — sur tablette et PC à gauche
+ * des deux grands modes et à leur hauteur, sur un téléphone tenu droit au-dessus de tous les modes, qui sont
+ * alors un par ligne sur toute la largeur, illustration à gauche du nom.
  */
 async function expectHomeLayout(page: Page): Promise<void> {
   const main = (await page.getByRole('main').boundingBox())!;
@@ -381,9 +382,25 @@ async function expectHomeLayout(page: Page): Promise<void> {
   await expect(modes).toHaveCount(7);
   // Quiz TV : tuile présente mais verrouillée « à venir » (chaque mode garde son icône de la planche).
   await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
+  // Encadré du jour présent sur l'accueil.
+  const fire = fireFrame(page);
+  const quests = questsFrame(page);
+  await expect(fire).toBeVisible();
+  await expect(quests).toBeVisible();
   await expect(async () => {
     const view = page.viewportSize()!;
-    if (view.width > 640 || view.height <= view.width) return;
+    const phone = view.width <= 640 && view.height > view.width;
+    const fireBox = (await fire.boundingBox())!;
+    const firstMode = (await page.locator('ul[aria-label="Jouer"] button').first().boundingBox())!;
+    if (phone) {
+      // Téléphone : l'encadré du jour au-dessus de tous les modes.
+      expect(fireBox.y + fireBox.height).toBeLessThanOrEqual(firstMode.y + 1);
+    } else {
+      // Tablette et PC : même ligne, l'encadré à gauche du premier grand mode, à la même hauteur.
+      expect(Math.abs(fireBox.y - firstMode.y)).toBeLessThanOrEqual(1);
+      expect(fireBox.x + fireBox.width).toBeLessThanOrEqual(firstMode.x + 1);
+    }
+    if (!phone) return;
     let bottom = 0;
     for (const mode of await modes.all()) {
       const box = (await mode.boundingBox())!;
