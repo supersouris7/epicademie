@@ -1,24 +1,37 @@
-import { useReducedMotionConfig } from 'motion/react';
 import { ECONOMY } from '@epicademie/engine';
 import { STREAK_CYCLE, type Streak, type StreakChestDays } from '@epicademie/shared';
-import { assetSrc, versioned } from '../../design/assets.ts';
+import { assetSrc } from '../../design/assets.ts';
 import { simpleChestIcon } from '../../design/items.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
-import './flame.css';
+import { Flame } from './Flame.tsx';
 
 /** Une pastille par jour joué possible dans la semaine (1 à 7). */
 const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
-/** Rangs des pastilles qui portent une récompense : mini-icône au-dessus de la pastille. */
-const PRIZE_DAYS = [2, 4, 7] as const;
 /** Pièces de la récompense du 2e jour (valeur affichée sur tablette et PC). */
 const COINS_PRIZE = 10;
-
+/** Côtés en `rem` : les coffres grandissent avec les pastilles qu'ils cachent (grand écran). */
+const CHEST_SIZE = '2.25rem';
+/** Coffre du dernier jour, un peu plus gros : c'est le plus beau (demande client du 02/12). */
+const LAST_CHEST_SIZE = '2.75rem';
+/** Côté de la flamme d'une pastille atteinte : elle couvre entièrement la pastille (1,875 rem). */
+const FLAME_SIZE = '2.1rem';
 /**
- * Trait : au milieu de la rangée des pastilles, du centre de la première à celui de la dernière.
- * Épaisseurs en `rem` (1 px d'un téléphone = 1/16 rem) : bordure 10, gris et jaune 6 ; pastille bordure 26, disque 22 (contour 2).
+ * Épaisseurs de la barre en unités du repère (1 unité = 1 px d'un téléphone = 1/16 rem), barre
+ * « plus épaisse » de la démo (client, 01/12) : bordure 20, gris 12, pastilles bordure 30 / gris 22.
+ */
+export const STREAK_SIZES = { border: 20, grey: 12, pillBorder: 30, pillGrey: 22 } as const;
+/** Unités du repère → `rem`. */
+const rem = (units: number) => `${units / 16}rem`;
+/** Centré sur sa pastille (même centre que la pastille). */
+const boxOf = (days: number) => {
+  const side = days === STREAK_CYCLE ? LAST_CHEST_SIZE : CHEST_SIZE;
+  return { width: side, height: side };
+};
+/**
+ * Trait : au milieu de la rangée des pastilles, du centre de la première à celui de la dernière
+ * (épaisseurs : `STREAK_SIZES`, bordure 20 / gris 12 en unités de 1/16 rem).
  */
 const TRACK = 'absolute top-1/2 left-4 -translate-y-1/2';
-/** Centré sur sa pastille (même centre que la pastille, dans sa case). */
 const CENTER = 'pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
 /** Au-dessus de la pastille, centré dessus. */
 const ABOVE = 'pointer-events-none absolute top-0 left-1/2 z-30 -translate-x-1/2';
@@ -28,9 +41,6 @@ const HOLLOW = {
   boxShadow: 'inset 0 0.125rem 0.125rem rgba(0, 0, 0, 0.3), inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.45)',
 };
 
-/** Flamme plate fournie par le client, posée sur la barre. */
-const FLAME_SRC = versioned('/assets/effects/flame/plate.webp');
-
 const CHEST_NAMES: Record<StreakChestDays, string> = { 4: 'coffre d’argent', 7: 'coffre d’or' };
 
 const daysLabel = (n: number) => `${n} ${n > 1 ? 'jours' : 'jour'}`;
@@ -38,26 +48,34 @@ const daysLabel = (n: number) => `${n} ${n > 1 ? 'jours' : 'jour'}`;
 type StreakChestState = Streak['chests'][number];
 
 /**
- * Flamme plate centrée sur la pastille du nombre de jours joués cette semaine, petite oscillation /
- * pulsation ; figée avec « réduire les animations ». Décorative (la liste dit tout).
+ * Coffre posé sur la barre, par-dessus le feu, en trois états : pas encore gagné (assombri, immobile),
+ * gagné à ouvrir (halo, balancement), ouvert. Jamais cliquable.
  */
-function StreakFlame({ day }: { readonly day: number }) {
-  const reduce = useReducedMotionConfig();
-  return (
-    <span
+function Chest({ chest: { days, granted, opened } }: { readonly chest: StreakChestState }) {
+  const src = assetSrc(simpleChestIcon(ECONOMY.streakChests[days].floor, opened));
+  if (!src) return null;
+  const toOpen = granted && !opened;
+  const state = opened ? 'opened' : toOpen ? 'ready' : 'locked';
+  const img = (
+    <img
+      decoding="async"
+      src={src}
+      alt=""
       aria-hidden
-      data-testid="streak-flame"
-      data-day={day}
-      data-still={reduce ?? false}
-      className={`${CENTER} z-30 flex h-[2.25rem] w-[2.25rem] items-center justify-center`}
-    >
-      <img
-        decoding="async"
-        src={FLAME_SRC}
-        alt=""
-        draggable={false}
-        className={`h-full w-full max-w-none object-contain select-none ${reduce ? '' : 'flame-breathe'}`}
-      />
+      draggable={false}
+      data-testid="streak-chest"
+      data-granted={granted}
+      data-state={state}
+      className={`relative h-full w-full max-w-none object-contain select-none ${
+        toOpen ? 'chest-ready' : granted ? '' : 'brightness-75 grayscale-50'
+      }`}
+    />
+  );
+  // Coffre posé sur la barre, jamais cliquable : on l'ouvre depuis la récompense sous la barre (onglet Missions).
+  return (
+    <span aria-hidden className={`${CENTER} z-30 flex items-center justify-center`} style={boxOf(days)}>
+      {toOpen && <span data-testid="chest-aura" className="chest-aura" />}
+      {img}
     </span>
   );
 }
@@ -69,51 +87,15 @@ function WonCheck({ won }: { readonly won: boolean }) {
 }
 
 /**
- * Récompense d'un jour, mini-icône centrée au-dessus de sa pastille (2e jour : pièces ; 4e et 7e :
- * coffre, en trois états comme avant). Tablette et PC : la valeur à côté (« 10 ») et une coche quand
- * elle est gagnée. Jamais cliquable : on ouvre un coffre depuis la récompense sous la barre.
+ * Récompense du 2e jour : pièces, mini-icône centrée au-dessus de la pastille 2. Tablette et PC :
+ * la valeur à côté (« 10 ») et une coche quand elle est gagnée. Jamais cliquable.
  */
-function Prize({
-  rank,
-  position,
-  chest,
-}: {
-  readonly rank: number;
-  readonly position: number;
-  readonly chest?: StreakChestState;
-}) {
-  const won = chest ? chest.granted : rank <= position;
-  if (chest) {
-    const src = assetSrc(simpleChestIcon(ECONOMY.streakChests[chest.days].floor, chest.opened));
-    if (!src) return null;
-    const toOpen = chest.granted && !chest.opened;
-    const state = chest.opened ? 'opened' : toOpen ? 'ready' : 'locked';
-    return (
-      <span aria-hidden data-testid="streak-prize" data-day={rank} className={`${ABOVE} flex items-center gap-0.5`}>
-        <span className="relative flex items-center justify-center">
-          {toOpen && <span data-testid="chest-aura" className="chest-aura" />}
-          <img
-            decoding="async"
-            src={src}
-            alt=""
-            draggable={false}
-            data-testid="streak-chest"
-            data-granted={chest.granted}
-            data-state={state}
-            className={`h-[0.875rem] w-[0.875rem] max-w-none object-contain select-none ${
-              toOpen ? 'chest-ready' : chest.granted ? '' : 'brightness-75 grayscale-50'
-            }`}
-          />
-        </span>
-        <WonCheck won={won} />
-      </span>
-    );
-  }
+function CoinsPrize({ won }: { readonly won: boolean }) {
   return (
     <span
       aria-hidden
       data-testid="streak-prize"
-      data-day={rank}
+      data-day={2}
       data-won={won}
       className={`${ABOVE} flex items-center gap-0.5`}
     >
@@ -124,17 +106,21 @@ function Prize({
   );
 }
 
-/** Pastille d'un rang : bordure noire et disque gris vide, jaune dès que le rang est atteint. */
+/** Pastille d'un jour : bordure noire et disque gris, jaune dès que le rang est atteint. */
 function Pill({ reached }: { readonly reached: boolean }) {
   return (
     <>
-      <span aria-hidden className="bg-outline absolute h-[1.625rem] w-[1.625rem] rounded-full" style={RAISED} />
+      <span
+        aria-hidden
+        className="bg-outline absolute rounded-full"
+        style={{ ...RAISED, width: rem(STREAK_SIZES.pillBorder), height: rem(STREAK_SIZES.pillBorder) }}
+      />
       <span
         aria-hidden
         data-testid="fire-pill"
         data-reached={reached}
-        className={`z-20 block h-[1.375rem] w-[1.375rem] rounded-full ${reached ? 'bg-gold' : 'bg-locked-text'}`}
-        style={HOLLOW}
+        className={`z-20 block rounded-full ${reached ? 'bg-gold' : 'bg-locked-text'}`}
+        style={{ ...HOLLOW, width: rem(STREAK_SIZES.pillGrey), height: rem(STREAK_SIZES.pillGrey) }}
       />
     </>
   );
@@ -161,21 +147,28 @@ function Step({
       className="relative flex h-20 w-8 items-center justify-center"
     >
       <Pill reached={reached} />
-      {rank === position && position > 0 && <StreakFlame day={position} />}
-      {(PRIZE_DAYS as readonly number[]).includes(rank) && <Prize rank={rank} position={position} chest={chest} />}
+      {/* La flamme en sprites remplace la pastille de chaque jour atteint : elle la cache entièrement (les coffres posent par-dessus). */}
+      {reached && !chest && (
+        <span aria-hidden data-testid="streak-flame" data-day={rank} className={`${CENTER} z-20`}>
+          <Flame size={FLAME_SIZE} />
+        </span>
+      )}
+      {chest && <Chest chest={chest} />}
+      {rank === 2 && <CoinsPrize won={reached} />}
     </li>
   );
 }
 
 /**
- * Feu de la semaine en barre de progression façon XP, sur toute la largeur de l'encadré : un trait fin
+ * Feu de la semaine en barre de progression façon XP, sur toute la largeur de l'encadré : un trait
  * et sept pastilles (une par jour joué possible dans la semaine), grises vides, remplies en jaune selon
  * le nombre de jours joués cette semaine (`weekDays`, 0 à 7) ; le trait est parfaitement centré
- * verticalement sur les pastilles. La flamme plate est centrée sur la pastille de ce nombre de jours.
- * Les récompenses (2e jour : pièces, 4e et 7e : coffre) sont de petites icônes centrées au-dessus de
- * leurs pastilles, alignées sur les pastilles 2, 4 et 7. Sous la barre, en petit sur tablette et PC :
- * « N jours cette semaine » ; téléphone tenu droit : aucun texte. Une série interrompue n'est jamais
- * annoncée.
+ * verticalement sur les pastilles et son remplissage jaune s'arrête au centre de la dernière pastille
+ * atteinte. La flamme animée (sprites, 8 images/s) recouvre chaque pastille atteinte (sauf sous un
+ * coffre). Les coffres sont posés sur les 4e et 7e pastilles, par-dessus ; la récompense du 2e jour
+ * (pièces) est une petite icône centrée au-dessus de la pastille 2. Sous la barre, en petit sur
+ * tablette et PC : « N jours cette semaine » ; téléphone tenu droit : aucun texte. Une série
+ * interrompue n'est jamais annoncée.
  */
 export function StreakBar({ weekDays, chests }: { readonly weekDays: number; readonly chests: Streak['chests'] }) {
   const position = Math.min(Math.max(weekDays, 0), STREAK_CYCLE);
@@ -183,17 +176,28 @@ export function StreakBar({ weekDays, chests }: { readonly weekDays: number; rea
   // Remplissage jaune : du centre de la première pastille à celui de la dernière atteinte.
   const fill = `calc(${(position - 1) / (STREAK_CYCLE - 1)} * (100% - 2rem))`;
   return (
-    <div className="pt-3">
-      {/* Contour noir (z-0), gris (z-10), remplissage jaune (z-10), pastilles (z-20), flamme et récompenses par-dessus (z-30). */}
+    // Marge haute : la récompense du 2e jour monte au-dessus de la barre. Marge droite : le dernier
+    // coffre dépasse de sa pastille de (2,75 − 1,875) / 2 rem ; on décale la fin de la barre d'autant
+    // pour garder le même vide à gauche et à droite.
+    <div className="pt-3 pr-[0.4375rem]">
+      {/* Contour noir (z-0), gris (z-10), remplissage jaune (z-10), pastilles (z-20), flamme (z-20, après dans le DOM), récompense et coffres par-dessus (z-30). */}
       <div className="relative">
-        <span aria-hidden className={`${TRACK} right-4 h-[0.625rem] rounded-full bg-outline`} style={RAISED} />
-        <span aria-hidden className={`${TRACK} right-4 z-10 h-[0.375rem] bg-locked-text`} style={HOLLOW} />
+        <span
+          aria-hidden
+          className={`${TRACK} bg-outline right-4 rounded-full`}
+          style={{ ...RAISED, height: rem(STREAK_SIZES.border) }}
+        />
+        <span
+          aria-hidden
+          className={`${TRACK} bg-locked-text right-4 z-10`}
+          style={{ ...HOLLOW, height: rem(STREAK_SIZES.grey) }}
+        />
         <span
           aria-hidden
           data-testid="fire-fill"
           data-days={position}
-          className={`${TRACK} z-10 h-[0.375rem] rounded-full bg-gold`}
-          style={{ width: position === 0 ? 0 : fill }}
+          className={`${TRACK} z-10 rounded-full bg-gold`}
+          style={{ height: rem(STREAK_SIZES.grey), width: position === 0 ? 0 : fill }}
         />
         <ol aria-label={`Série quotidienne : ${count}`} className="flex justify-between">
           {STEPS.map((rank) => (
