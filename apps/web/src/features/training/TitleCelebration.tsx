@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { accord, type MasteryReward, type Profile } from '@epicademie/shared';
 import { Confetti } from '../../shared/ui/Confetti.tsx';
-import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
+import { BeltArt } from '../../shared/ui/game/BeltArt.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { useReducedMotion } from 'motion/react';
 import { titleName } from './mastery.ts';
@@ -9,14 +9,14 @@ import { SubjectCup } from './TitleArt.tsx';
 
 /**
  * Écran de fête d'un titre récupéré : confettis (sans « réduire les animations »), la coupe en grand pour
- * une matière, l'avatar dans son nouveau contour pour une classe. Un toucher ferme.
+ * une matière, la ceinture du titre de classe avec son emblème pour une classe. Un toucher ferme.
  */
 export function TitleCelebration({
   profile,
   reward,
   onClose,
 }: {
-  readonly profile: Pick<Profile, 'avatar' | 'gender'>;
+  readonly profile: Pick<Profile, 'gender'>;
   readonly reward: MasteryReward;
   readonly onClose: () => void;
 }) {
@@ -41,7 +41,7 @@ export function TitleCelebration({
       />
       <div data-testid="celebration-art" className="pointer-events-none relative">
         {reward.kind === 'classe' ? (
-          <CharacterAvatar avatar={profile.avatar} frame={reward.tier} size={240} />
+          <BeltArt belt={reward.tier} emblem={reward.tier} size={280} />
         ) : (
           <SubjectCup tier={reward.tier} size={240} />
         )}

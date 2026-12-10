@@ -254,7 +254,9 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await toCollect.click();
   const party = page.getByRole('dialog', { name: 'Félicitations' });
   await expect(party).toContainText(/Tu es deven(?:u|ue) Coach de 5e/);
-  await expect(party.locator('img[data-frame="bronze"]')).toBeVisible();
+  // Annonce de gain : la ceinture du titre de classe, avec son emblème dans l'emplacement rond.
+  await expect(party.locator('img[data-belt="bronze"]')).toBeVisible();
+  await expect(party.locator('img[data-slot="embleme-bronze"]')).toBeVisible();
   await shoot(page, 'classe-fete', testInfo);
   await party.getByRole('button', { name: 'Super !' }).click();
   await expect(path.getByRole('listitem').last()).toContainText('Prochain titre : Champion de 5e');
@@ -266,13 +268,16 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   const frame = path.locator('img[data-frame="argent"]');
   await expect(frame).toHaveAttribute('src', /frames\/argent\.webp/);
   await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
-  // Au toucher : la fenêtre « Mes titres » (modale, focus sur la fenêtre), grille des cinq contours,
-  // halo doré sur le titre porté, cadenas sur les non gagnés, condition seulement sur le prochain.
+  // Au toucher : la fenêtre « Mes titres » (modale, focus sur la fenêtre), grille des cinq ceintures
+  // avec l'emblème du titre dans l'emplacement rond, halo doré sur le titre porté, cadenas sur les
+  // non gagnés, condition seulement sur le prochain.
   const tileButton = path.getByRole('button', { name: /Voir tous les titres/ });
   await tileButton.click();
   const titles = page.getByRole('dialog', { name: 'Mes titres' });
   await expect(titles.getByRole('listitem')).toHaveCount(5);
   await expect(titles).toBeFocused();
+  await expect(titles.locator('img[data-belt="bronze"]')).toBeVisible();
+  await expect(titles.locator('img[data-slot="embleme-bronze"]')).toBeVisible();
   await expect(titles.locator('[aria-current="true"]')).toContainText('Coach');
   const locked = titles.getByRole('listitem').nth(2);
   await expect(locked).toContainText('Champion');
@@ -289,9 +294,26 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   const mine = page.getByRole('region', { name: 'Mon titre' });
+  // Sans choix enregistré : ceinture de base et aucun insigne.
+  await expect(mine.locator('img[data-belt="base"]')).toBeVisible();
+  await expect(mine).toContainText('Aucun titre pour l’instant');
+  // Le choix est enregistré côté serveur (réponse simulée ici ; le contrôle « titre non gagné » est
+  // testé côté API) : ceinture et insigne choisis dans l'en-tête, puis rechargés.
+  const me = ((await (await page.request.get('/api/v1/profiles')).json()) as { id: string }[])[0]!;
+  await page.route('**/api/v1/profiles/*/title-choice', (route) =>
+    route.fulfill({ json: { ...me, titleChoice: route.request().postDataJSON() as unknown } }),
+  );
+  await mine.getByRole('button', { name: 'Changer de titre' }).click();
+  const picker = page.getByRole('dialog', { name: 'Changer de titre' });
+  await expect(picker.getByRole('button', { name: 'Ceinture de base' })).toBeVisible();
+  await picker.getByRole('button', { name: 'Coach de 5e' }).click();
+  await expect(mine.locator('img[data-belt="bronze"]')).toBeVisible();
   await expect(mine).toContainText('Coach de 5e');
-  await expect(mine.locator('img[data-frame="bronze"]')).toBeVisible();
-  await expect(mine.getByRole('button')).toHaveCount(0);
+  await picker.getByRole('button', { name: /Spécialiste en Maths/ }).click();
+  await expect(mine).toContainText('Coach de 5e · Spécialiste en Maths · 5e');
+  await expect(mine.locator('img[data-slot="insigne-maths-argent"]')).toBeVisible();
+  await picker.getByRole('button', { name: 'Fermer' }).click();
+  await expect(picker).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 });
 

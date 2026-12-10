@@ -208,7 +208,14 @@ function ClassRewards({
         )}
         {view}
       </PathStep>
-      {open && <TitlesDialog avatar={profile.avatar} grade={grade} best={tier} onClose={close} />}
+      {open && (
+        <TitlesDialog
+          grade={grade}
+          best={tier}
+          chosen={profile.titleChoice?.belt?.grade === grade ? profile.titleChoice.belt.tier : null}
+          onClose={close}
+        />
+      )}
     </>
   );
 }
