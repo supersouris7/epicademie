@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { MODES } from '@epicademie/shared';
+import { assetSrc } from '../../design/assets.ts';
 import { SETUP_BUBBLE_MAX, setupBubble } from './modes.ts';
+
+describe('icônes des modes (planche du client)', () => {
+  it('chaque mode a son icône livrée en webp (haltère, silhouette, chronomètre, presse-papiers, cœur, épées, buzzer)', () => {
+    for (const mode of MODES) {
+      const src = assetSrc(`icons-modes-${mode.id}`);
+      expect(src, mode.id).toMatch(new RegExp(`/assets/icons/modes/${mode.id}\\.webp(\\?v=.+)?$`));
+    }
+  });
+});
 
 describe('bulle de Questy au choix de la matière', () => {
   it('reste courte (≤ 90 caractères) pour chaque mode, sans coupe sur smartphone', () => {

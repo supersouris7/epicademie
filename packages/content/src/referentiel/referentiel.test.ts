@@ -90,8 +90,8 @@ describe('référentiel de maths (effectifs figés)', () => {
 describe("référentiel d'espagnol (effectifs figés)", () => {
   it('fige les effectifs attendus (changer = incrémenter la version)', () => {
     const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('espagnol', g).length]));
-    expect(counts).toEqual({ ce2: 0, cm1: 0, cm2: 0, '6e': 0, '5e': 6, '4e': 5, '3e': 4 });
-    expect(ESPAGNOL_REFERENTIAL.version).toBe(1);
+    expect(counts).toEqual({ ce2: 0, cm1: 0, cm2: 0, '6e': 0, '5e': 6, '4e': 6, '3e': 4 });
+    expect(ESPAGNOL_REFERENTIAL.version).toBe(2);
   });
 });
 

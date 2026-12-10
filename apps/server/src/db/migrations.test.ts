@@ -1444,3 +1444,71 @@ describe('Médailles par difficulté (0055)', () => {
     }
   });
 });
+
+describe('relecture sécurité du Campus v4 (0057)', () => {
+  const lea = 'ffffffff-6666-4666-8666-ffffffffffff';
+
+  it('CHECK étape/voie sur campus_sites ; purge datée de l’archive v3 ; retour arrière', async () => {
+    const dir = migrationsUpTo(57); // jusqu'à 0056
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero, coins) values
+        (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex', 40)`);
+      // Un chantier v4 valide (étape 1 sans voie) et une archive v3 datée d'avant la purge.
+      await db.execute(
+        sql`insert into campus_sites (profile_id, building, step, lane, seed) values (${lea}, 'nature', 1, null, 7)`,
+      );
+      await db.execute(
+        sql`insert into campus_v3_archive (profile_id, data) values (${lea}, '{"notebook":[{"id":"n1","score":5}]}')`,
+      );
+
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+
+      // Purge datée : l'archive v3 est vide ; le reste est intact.
+      expect(rows(await db.execute(sql`select 1 from campus_v3_archive`))).toEqual([]);
+      expect(rows(await db.execute(sql`select coins from profiles where id = ${lea}`))).toEqual([{ coins: 40 }]);
+      expect(rows(await db.execute(sql`select building, step, lane from campus_sites`))).toEqual([
+        { building: 'nature', step: 1, lane: null },
+      ]);
+
+      // Cohérence étape/voie : étape 1 sans voie, étapes 2 et 3 avec une voie ; en insertion comme en mise à jour.
+      await db.execute(
+        sql`insert into campus_sites (profile_id, building, step, lane, seed) values (${lea}, 'energie', 2, 'a', 1)`,
+      );
+      await db.execute(
+        sql`insert into campus_sites (profile_id, building, step, lane, seed) values (${lea}, 'robots', 3, 'b', 2)`,
+      );
+      await expect(
+        db.execute(
+          sql`insert into campus_sites (profile_id, building, step, lane, seed) values (${lea}, 'maths', 1, 'a', 3)`,
+        ),
+      ).rejects.toThrow();
+      await expect(
+        db.execute(
+          sql`insert into campus_sites (profile_id, building, step, lane, seed) values (${lea}, 'langues', 2, null, 4)`,
+        ),
+      ).rejects.toThrow();
+      await expect(db.execute(sql`update campus_sites set lane = 'b' where building = 'nature'`)).rejects.toThrow();
+      await expect(db.execute(sql`update campus_sites set lane = null where building = 'energie'`)).rejects.toThrow();
+
+      // Retour arrière écrit dans le fichier : la contrainte est retirée (la purge de l'archive est irréversible).
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0057_campus_securite.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((statement) => statement.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await db.execute(
+        sql`insert into campus_sites (profile_id, building, step, lane, seed) values (${lea}, 'maths', 1, 'a', 5)`,
+      );
+      expect(rows(await db.execute(sql`select coins from profiles where id = ${lea}`))).toEqual([{ coins: 40 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

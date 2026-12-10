@@ -1372,4 +1372,12 @@ export const SOURCES: readonly Source[] = [
     url: 'https://www.cnrtl.fr/definition/academie9/plaidoyer/nom',
     consultedOn: '2026-12-07',
   },
+  // Lot fr-3e-09 : lire et comprendre (3e), articles consultés le 07/12/2026.
+  { ...academie('conditionnel', 'conditionnel'), consultedOn: '2026-12-07' },
+  { ...academie('exclamation', 'exclamation'), consultedOn: '2026-12-07' },
+  { ...academie('canasson', 'canasson'), consultedOn: '2026-12-07' },
+  { ...academie('paperasse', 'paperasse'), consultedOn: '2026-12-07' },
+  { ...academie('guimbarde', 'guimbarde'), consultedOn: '2026-12-07' },
+  { ...academie('gribouillis', 'gribouillis'), consultedOn: '2026-12-07' },
+  { ...tlfi('rafiot', 'rafiot', 'rafiot'), consultedOn: '2026-12-07' },
 ];

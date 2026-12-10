@@ -30,7 +30,9 @@ export async function registerSecurity(app: FastifyInstance, options: SecurityOp
         imgSrc: ["'self'", 'data:', 'blob:'],
         mediaSrc: ["'self'", 'data:', 'blob:'],
         fontSrc: ["'self'", 'data:'],
-        connectSrc: ["'self'", 'ws:', 'wss:'],
+        // Temps réel (socket.io) : même origine seulement. 'self' couvre ws/wss de l'origine (CSP 3) ;
+        // l'origine ws explicite de la requête est ajoutée ci-dessous pour les moteurs plus anciens.
+        connectSrc: ["'self'"],
         workerSrc: ["'self'", 'blob:'],
         manifestSrc: ["'self'"],
         objectSrc: ["'none'"],
@@ -47,11 +49,21 @@ export async function registerSecurity(app: FastifyInstance, options: SecurityOp
   });
 
   // Fonctions du navigateur inutiles à l'application : toutes refusées.
-  app.addHook('onSend', async (_request, reply) => {
+  app.addHook('onSend', async (request, reply) => {
     reply.header(
       'permissions-policy',
       'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
     );
+    // connect-src : jamais de ws:/wss: vers tout hôte — seulement l'origine de la page servie.
+    const csp = reply.getHeader('Content-Security-Policy');
+    const host = request.headers.host;
+    const forwarded = request.headers['x-forwarded-proto'];
+    const scheme = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+    if (typeof csp === 'string' && typeof host === 'string' && host !== '') {
+      const https = request.protocol === 'https' || scheme === 'https';
+      const wsOrigin = `${https ? 'wss' : 'ws'}://${host}`;
+      reply.header('Content-Security-Policy', csp.replace(/connect-src[^;]+/, `connect-src 'self' ${wsOrigin}`));
+    }
   });
 
   await app.register(rateLimit, {

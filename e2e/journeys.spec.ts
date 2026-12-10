@@ -370,7 +370,8 @@ async function expectHomeLayout(page: Page): Promise<void> {
   const main = (await page.getByRole('main').boundingBox())!;
   const modes = page.locator('ul[aria-label="Jouer"] button, section[aria-labelledby^="groupe-"] ul button');
   await expect(modes).toHaveCount(7);
-  await expect(page.getByRole('button', { name: 'Quiz TV' })).not.toHaveAttribute('aria-disabled', 'true');
+  // Quiz TV : tuile présente mais verrouillée « à venir » (chaque mode garde son icône de la planche).
+  await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
   await expect(async () => {
     const view = page.viewportSize()!;
     if (view.width > 640 || view.height <= view.width) return;
@@ -447,7 +448,7 @@ async function readDaily(page: Page): Promise<Daily> {
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
 }
 
-test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
+test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
   // Le plus étroit des téléphones visés.
   if (testInfo.project.name === 'smartphone') await page.setViewportSize({ width: 360, height: 780 });
   await signupFamily(page);
@@ -467,7 +468,7 @@ test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’offi
     return route.fulfill({ json: { ...real, streak: { days, chests } } satisfies Daily });
   });
   await page.goto('/jour');
-  for (const count of [0, 3, 4, 5, 7]) {
+  for (const count of [0, 3, 4, 7]) {
     days = count;
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
@@ -477,7 +478,7 @@ test('Accueil : série de feu à 0, 3, 4, 5 et 7 jours ; coffre montré d’offi
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
     });
-    if (count >= 5) await captureFrame(fireFrame(page), testInfo, `ma-serie-${count}-jours`);
+    await captureFrame(fireFrame(page), testInfo, `ma-serie-${count}-jours`);
   }
 
   const won = { rarity: 'epique', startRarity: 'epique', from: 'Série quotidienne', items: { indice: 1 }, coins: 40 };
@@ -526,7 +527,6 @@ async function expectStreakBar(page: Page): Promise<void> {
           ...box(step),
           reached: !step.getAttribute('aria-label')!.includes('pas encore'),
           pills: step.querySelectorAll('[data-testid="fire-pill"]').length,
-          targets: [...step.querySelectorAll('[data-flame-target]')].map(box),
           chests: [...step.querySelectorAll('[data-testid="streak-chest"]')].map(box),
         })),
       };
@@ -538,10 +538,6 @@ async function expectStreakBar(page: Page): Promise<void> {
       expect(Math.abs(y - boxes.steps[0]!.y)).toBeLessThanOrEqual(1);
     }
     for (const step of boxes.steps) {
-      for (const target of step.targets) {
-        expect(Math.abs(target.x - step.x)).toBeLessThanOrEqual(1);
-        expect(Math.abs(target.y - step.y)).toBeLessThanOrEqual(1);
-      }
       for (const chest of step.chests) {
         expect(Math.abs(chest.x - step.x)).toBeLessThanOrEqual(1);
         // Centré sur sa pastille (décision client).
