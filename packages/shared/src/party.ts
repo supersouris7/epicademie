@@ -14,8 +14,11 @@ import { SUBJECT_IDS, type SubjectId } from './subjects.ts';
 
 /** Reconnexion : la place d'un joueur déconnecté est gardée ce temps (Duel et Quiz, ADR 0016). */
 export const MATCH_GRACE_MS = 30_000;
-/** Écran hôte déconnecté plus longtemps : la salle ferme pour tous. */
-export const ROOM_HOST_GRACE_MS = 60_000;
+/**
+ * Écran hôte déconnecté : la partie est en pause ; la salle ferme pour tous s'il ne revient pas
+ * dans ce délai (autant que l'inactivité) — un écran coupé ne perd plus la partie en 60 s.
+ */
+export const ROOM_HOST_GRACE_MS = 15 * 60_000;
 /** Téléphone arrivé sans avoir choisi pseudo et niveau dans ce délai : sa place est libérée. */
 export const SEAT_SETUP_MS = 2 * 60_000;
 /** Salle jamais lancée : fermée au bout de ce délai. */
@@ -63,6 +66,11 @@ export const TvLabelSchema = z
 export const TvPairSchema = z.object({ code: z.string().max(16), label: TvLabelSchema.optional() });
 export type TvPair = z.infer<typeof TvPairSchema>;
 export const ROOM_MAX_SEATS = 10;
+/**
+ * Créations de places acceptées par adresse IP dans la fenêtre (autant que de places, reprise par jeton
+ * toujours possible) : un détenteur du code ne peut pas enchaîner arrivées et départs pour remplir la salle.
+ */
+export const SEAT_CREATE_WINDOW_MS = 10 * 60_000;
 
 /** Saisie d'un code (minuscules et espaces autour tolérés). */
 export const RoomCodeSchema = z
@@ -250,7 +258,7 @@ export interface QuizClock {
 
 /** Résultat d'une question, envoyé à l'écran hôte à la révélation. */
 export interface QuizReveal {
-  /** Indice de la bonne réponse (0 à 3). */
+  /** Indice de la bonne réponse (dans les réponses affichées). */
   readonly correct: number;
   /** Joueurs par réponse. */
   readonly counts: readonly number[];
@@ -321,7 +329,7 @@ export interface QuizSeatView {
   readonly target: Grade | null;
   /** Son niveau est visé : la manette est active. */
   readonly active: boolean;
-  /** Réponses possibles (4), sans les libellés sauf demande du joueur. */
+  /** Réponses possibles (2 à 4), sans les libellés sauf demande du joueur. */
   readonly choices: number;
   /** Libellés des réponses, seulement si le joueur les a demandés. */
   readonly options: readonly string[] | null;
