@@ -4,7 +4,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@epicademie/shared';
-import { createTestApp, profileInput } from './testing/harness.ts';
+import { buildApp } from './app.ts';
+import { createTestApp, createTestDatabase, profileInput, testConfig } from './testing/harness.ts';
 
 /** Comportements transverses : système, erreurs, sécurité, observabilité, documentation. */
 
@@ -18,6 +19,28 @@ describe('routes d’exploitation', () => {
   it('santé et disponibilité (base joignable)', async () => {
     expect((await t.http.inject('/api/health')).json()).toEqual({ status: 'ok', version: 'test' });
     expect((await t.http.inject('/api/ready')).json()).toEqual({ status: 'ok', version: 'test' });
+  });
+
+  it('disponibilité : /api/ready en 503 si la base ne répond pas, /api/health répond toujours', async () => {
+    const database = await createTestDatabase();
+    const down = await buildApp({
+      config: testConfig(),
+      database: {
+        ...database,
+        ping: () => Promise.reject(new Error('base coupée')),
+      },
+    });
+    try {
+      // Sonde de vivacité : le processus répond même base coupée (pas de redémarrage en boucle).
+      expect((await down.http.inject('/api/health')).statusCode).toBe(200);
+      // Sonde de disponibilité : l'instance doit sortir du répartiteur.
+      const res = await down.http.inject('/api/ready');
+      expect(res.statusCode).toBe(503);
+      expect(res.json()).toMatchObject({ code: 'UNAVAILABLE' });
+    } finally {
+      await down.http.close();
+      await database.close();
+    }
   });
 
   it('URL publique et présence (versionnées)', async () => {
@@ -37,6 +60,18 @@ describe('routes d’exploitation', () => {
     // Route paramétrée, jamais l'URL brute (pas d'identifiant dans les métriques).
     expect(res.body).toContain('route="/api/v1/profiles"');
     expect(res.body).toContain('epicademie_online_players');
+  });
+
+  it('métriques désactivées (404) sans jeton configuré : jamais publiques', async () => {
+    const sansJeton = await createTestApp(); // metricsToken: null par défaut
+    try {
+      const res = await sansJeton.http.inject('/api/metrics');
+      expect(res.statusCode).toBe(404);
+      expect(res.json()).toMatchObject({ code: 'NOT_FOUND' });
+      expect(res.body).not.toContain('epicademie_');
+    } finally {
+      await sansJeton.close();
+    }
   });
 });
 

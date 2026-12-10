@@ -6,12 +6,27 @@ JSON sur la sortie standard (pino). Champs utiles : `level`, `time`, `requestId`
 `req.url`, `res.statusCode`, `responseTime`, `err`. Retrouver une requête signalée :
 `docker compose logs epicademie | grep <requestId>`.
 
-## Sondes
+## Sondes (disponibilité)
 
-- `GET /api/health` → `{ status: "ok", version }` : le processus répond.
-- `GET /api/ready` → idem si la base répond, sinon 503 `UNAVAILABLE`.
+- `GET /api/health` → `{ status: "ok", version }` : sonde de vivacité, le processus répond (même base coupée).
+- `GET /api/ready` → idem si la base répond, sinon 503 `UNAVAILABLE` : sonde de disponibilité, à câbler
+  sur le répartiteur (retirer l'instance) et sur le `HEALTHCHECK` du conteneur (`Dockerfile`, avec
+  `restart: unless-stopped` dans `compose.yml` : redémarrage si la sonde échoue durablement).
+- Les deux sondes ne sont jamais limitées en débit (`rateLimit: false`).
+
+## Charge (scénario « rentrée »)
+
+`apps/server/src/charge.test.ts` (`pnpm test charge.test.ts`) : 25 familles simultanées sur le vrai
+serveur HTTP — inscription, création du profil, partie d'entraînement complète (démarrage, 5 réponses
+corrigées par le serveur, fin avec XP/pièces). Critères d'acceptation : aucune réponse 4xx/5xx,
+p95 < 1,5 s, `/api/ready` à 200 pendant la rafale. Le rapport (p50/p95/max, durée) est affiché en
+JSON (préfixe `CHARGE`). Base embarquée en mémoire (PGlite) comme les tests ; en production, le pool
+PostgreSQL (`DATABASE_POOL_MAX`) absorbe la même rafale.
 
 ## Métriques (`GET /api/metrics`, format Prometheus)
+
+Exige `Authorization: Bearer $METRICS_TOKEN` ; **sans `METRICS_TOKEN` configuré, la route renvoie 404**
+(métriques jamais publiques).
 
 | Métrique                                   | Sens                                                           |
 | ------------------------------------------ | -------------------------------------------------------------- |
