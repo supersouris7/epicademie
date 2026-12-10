@@ -312,16 +312,33 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await expect(mine.locator('img[data-belt="base"]')).toBeVisible();
   await expect(mine).toContainText('Aucun titre pour l’instant');
   // Le choix est enregistré côté serveur (réponse simulée ici ; le contrôle « titre non gagné » est
-  // testé côté API) : ceinture et insigne choisis dans l'en-tête, puis rechargés.
+  // testé côté API) : ceinture et insigne choisis dans l'en-tête. L'enregistrement invalide le cache :
+  // les lectures du profil renvoient donc aussi le choix enregistré.
   const me = ((await (await page.request.get('/api/v1/profiles')).json()) as { id: string }[])[0]!;
-  await page.route('**/api/v1/profiles/*/title-choice', (route) =>
-    route.fulfill({ json: { ...me, titleChoice: route.request().postDataJSON() as unknown } }),
-  );
+  let choice: unknown = null;
+  const withChoice = (body: unknown) => {
+    if (Array.isArray(body)) {
+      return (body as { id: string }[]).map((p) => (p.id === me.id ? { ...p, titleChoice: choice } : p));
+    }
+    return { ...(body as Record<string, unknown>), titleChoice: choice };
+  };
+  await page.route('**/api/v1/profiles/*/title-choice', (route) => {
+    choice = route.request().postDataJSON();
+    return route.fulfill({ json: { ...me, titleChoice: choice } });
+  });
+  for (const pattern of ['**/api/v1/profiles', '**/api/v1/profiles/*']) {
+    await page.route(pattern, async (route) => {
+      if (route.request().method() !== 'GET') return route.continue();
+      const resp = await route.fetch();
+      return route.fulfill({ json: withChoice(await resp.json()) });
+    });
+  }
   await mine.getByRole('button', { name: 'Changer de titre' }).click();
   const picker = page.getByRole('dialog', { name: 'Changer de titre' });
   await expect(picker.getByRole('button', { name: 'Ceinture de base' })).toBeVisible();
   await picker.getByRole('button', { name: 'Coach de 5e' }).click();
-  await expect(mine.locator('img[data-belt="bronze"]')).toBeVisible();
+  // La ceinture portée dans l'en-tête (la fenêtre en montre une autre dans ses choix).
+  await expect(mine.locator(':scope > div > img[data-belt="bronze"]')).toBeVisible();
   await expect(mine).toContainText('Coach de 5e');
   await picker.getByRole('button', { name: /Spécialiste en Maths/ }).click();
   await expect(mine).toContainText('Coach de 5e · Spécialiste en Maths · 5e');
