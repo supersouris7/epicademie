@@ -818,7 +818,7 @@ const EMPATHIES = ecritures(...nom('empathie', 'l’', 'de l’'));
 const respectEnLigne: Notion = {
   id: 'emcm1-respect-en-ligne',
   title: 'Le respect en ligne',
-  version: 6,
+  version: 7,
   guide: true,
   hint: 'Imagine ce que tu ressentirais en recevant le message.',
   memo: [
@@ -829,7 +829,7 @@ const respectEnLigne: Notion = {
   sens: [
     {
       type: 'savais-tu',
-      text: 'La loi punit aussi le harcèlement commis avec internet ou un appareil numérique.',
+      text: 'La loi punit le harcèlement commis par le biais d’un support numérique ou électronique.',
       source: 'code-penal-222-33-2-2',
       citation: PENAL_EN_LIGNE,
     },
@@ -924,7 +924,7 @@ const respectEnLigne: Notion = {
         ['il ne concerne aucun texte', 'Le Code pénal parle du harcèlement commis en ligne.'],
         ['il dépend des règles d’un jeu', 'Les règles d’un jeu ne remplacent pas la loi.'],
       ],
-      ['Le harcèlement en ligne est puni par la ', '.', ['loi']],
+      ['Le harcèlement en ligne est puni par la ', '.', ['loi', 'justice']],
       {
         explain: 'La loi punit le harcèlement commis en ligne.',
         etapes: [
@@ -1017,7 +1017,7 @@ const respectEnLigne: Notion = {
     ),
     libre(
       cite(PENAL, PENAL_EN_LIGNE),
-      ['Un élève harcèle un autre avec son téléphone. Complète : « La … punit cet acte. »', ['loi']],
+      ['Un élève harcèle un autre avec son téléphone. Complète : « La … punit cet acte. »', ['loi', 'justice']],
       [
         ['charte', 'La charte rappelle des règles. Elle ne donne pas de peine.'],
         ['classe', 'La classe peut aider, mais ce n’est pas elle qui punit.'],
@@ -1077,7 +1077,7 @@ const respectEnLigne: Notion = {
         libre(
           cite(ACADEMIE_CIVILITE, CIVILITE_DEF),
           [
-            'La leçon cite deux aides pour respecter les autres : l’empathie et une autre. Lina montre cette autre aide. Écris le mot de la leçon qui nomme cette aide.',
+            'La leçon cite deux aides pour respecter les autres : l’empathie et une autre. Lina montre cette autre aide. Écris ce mot de la leçon, qui commence par « civ » et finit par « ité ».',
             CIVILITES,
           ],
           [
@@ -1114,7 +1114,7 @@ const respectEnLigne: Notion = {
         libre(
           prog(CYBER),
           [
-            'La maîtresse rappelle la règle. Que rappelle-t-elle aussi ? Complète : « le … » (le mot pour ce que la loi permet ou garantit).',
+            'La maîtresse rappelle la règle. Que rappelle-t-elle aussi ? Complète : « le … » (le mot pour ce que la loi permet).',
             ['droit'],
           ],
           [
@@ -1135,10 +1135,12 @@ const respectEnLigne: Notion = {
           [
             ['civilité', 'La civilité respecte les autres : ce geste fait l’inverse.'],
             ['information', 'Cette photo ne sert pas à informer : elle blesse.'],
+            ['harcèlement', 'Le harcèlement se répète. Ici, un seul geste est décrit.'],
+            ['cyberharcèlement', 'Le cyberharcèlement se répète. Ici, un seul message est envoyé.'],
           ],
           {
             explain: 'Ce geste est une cyberviolence.',
-            etapes: ['Observe comment la photo circule.', 'Écris un seul mot qui commence par « cyber ».'],
+            etapes: ['Observe comment la photo circule.', 'Écris le nom de cette violence, en un seul mot.'],
           },
         ),
       ],

@@ -34,7 +34,7 @@ describe('emc cm1 — Civisme numérique', () => {
     expect(CIVISME_NUMERIQUE_SKILLS.map((s) => [s.id, s.levels, s.version])).toEqual([
       ['emcm1-regles-en-ligne', 5, 3],
       ['emcm1-chercher-information', 5, 3],
-      ['emcm1-respect-en-ligne', 5, 6],
+      ['emcm1-respect-en-ligne', 5, 7],
       ['emcm1-signaler', 5, 3],
       ['emcm1-sobriete-numerique', 5, 3],
     ]);
@@ -121,8 +121,8 @@ describe('emc cm1 — Civisme numérique', () => {
     ['emcm1-regles-en-ligne', 4, 'Adam ramasse', 'commence par « civ » et finit par « isme »'],
     ['emcm1-respect-en-ligne', 5, 'Un seul message', 'violence faite avec un écran'],
     ['emcm1-respect-en-ligne', 5, 'Lina montre', 'l’empathie et une autre'],
-    ['emcm1-respect-en-ligne', 5, 'rappelle la règle', 'le mot pour ce que la loi permet ou garantit'],
-    ['emcm1-respect-en-ligne', 5, 'Lina montre', 'le mot de la leçon'],
+    ['emcm1-respect-en-ligne', 5, 'rappelle la règle', 'le mot pour ce que la loi permet'],
+    ['emcm1-respect-en-ligne', 5, 'Lina montre', 'commence par « civ » et finit par « ité »'],
   ] as const)('%s niveau %i « %s » : l’énoncé borne la réponse', (id, level, mark, bound) => {
     expect(questions(id, level, 300).find((x) => x.prompt.includes(mark))!.prompt).toContain(bound);
   });
@@ -130,7 +130,7 @@ describe('emc cm1 — Civisme numérique', () => {
   it('respect en ligne : aucune lettre-indice sans proposition (niveaux 4 et 5) sur civilité et cyberviolence', () => {
     const asked = ([4, 5] as const)
       .flatMap((level) => questions('emcm1-respect-en-ligne', level, 300))
-      .filter((q) => /Un message méchant|Un seul message|Lina montre/.test(q.prompt));
+      .filter((q) => /Un message méchant|Un seul message/.test(q.prompt));
     expect(new Set(asked.map((q) => q.level))).toEqual(new Set([4, 5]));
     for (const q of asked) {
       expect([q.prompt, q.hint, ...q.steps.slice(0, 2)].join(' '), q.prompt).not.toMatch(/cyber|« civ/);
@@ -143,6 +143,7 @@ describe('emc cm1 — Civisme numérique', () => {
     ['emcm1-regles-en-ligne', 4, 'Jade', ['civilité', 'civilite', 'de la civilité']],
     ['emcm1-signaler', 4, 'Sam ferme', ['sécurité', 'securite', 'lieu sûr']],
     ['emcm1-sobriete-numerique', 4, 'Les serveurs consomment', ['énergie', 'energie', 'de l’énergie']],
+    ['emcm1-respect-en-ligne', 4, 'punit cet acte', ['loi', 'justice']],
   ] as const)('%s niveau %i « %s » : accepte les écritures défendables', (id, level, mark, words) => {
     const q = questions(id, level).find((x) => x.prompt.includes(mark))!;
     for (const text of words) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
@@ -160,13 +161,14 @@ describe('emc cm1 — Civisme numérique', () => {
     ['emcm1-respect-en-ligne', 5, 'Un seul message', 'cyberviolence', ['cyberharcèlement']],
     ['emcm1-respect-en-ligne', 4, 'Un message méchant', 'cyberviolence', ['cyberharcèlement', 'violence']],
     ['emcm1-respect-en-ligne', 5, 'Lina montre', 'civilité', ['empathie', 'politesse']],
-    ['emcm1-respect-en-ligne', 3, 'harcèlement en ligne est puni', 'loi', ['justice']],
+    ['emcm1-respect-en-ligne', 3, 'harcèlement en ligne est puni', 'loi', ['règle']],
+    ['emcm1-respect-en-ligne', 3, 'harcèlement en ligne est puni', 'justice', ['règle']],
     ['emcm1-respect-en-ligne', 4, 'à Alex', 'harcèlement', ['le harcèlement', 'du harcèlement', 'violence']],
     ['emcm1-respect-en-ligne', 5, 'contre Sacha', 'harcèlement', ['le harcèlement', 'du harcèlement']],
     ['emcm1-respect-en-ligne', 4, 'Un message méchant', 'cyberviolence', ['cyberviolences']],
     ['emcm1-respect-en-ligne', 4, 'des insultes en ligne', 'droit', ['le droit']],
     ['emcm1-respect-en-ligne', 5, 'rappelle la règle', 'droit', ['le droit']],
-    ['emcm1-respect-en-ligne', 4, 'punit cet acte', 'loi', ['justice']],
+    ['emcm1-respect-en-ligne', 4, 'punit cet acte', 'loi', ['charte']],
     ['emcm1-signaler', 3, 'savoir', 'reconnaître', ['voir', 'repérer']],
     ['emcm1-signaler', 3, 'on le reconnaît', 'alerte', ['prévient', 'signale']],
     ['emcm1-signaler', 4, 'Une image', 'alerte', ['appelle', 'avertis']],
