@@ -81,6 +81,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0069](0069-medailles-par-difficulte.md)               | Médailles par difficulté réussie (bronze niv. 2 … diamant niv. 5 sans aide), médailles acquises gardées | Acceptée                                                                                          |
 | [0070](0070-flamme-en-sprites.md)                      | Flamme en sprites (bande de 8 images) : pastilles de la série de feu et ouverture du jour               | Acceptée                                                                                          |
 | [0070](0070-barre-de-la-serie-refaite.md)              | Barre de la série refaite : style XP à pastilles, flamme plate centrée                                  | Remplacée par [0054](0054-serie-de-feu.md) (barre épaisse à feu contenu, ticket de pilotage #187) |
+| [0071](0071-feu-de-la-semaine-jours-joues.md)          | Feu de la semaine : barre remplie selon les jours joués cette semaine, lettres des jours retirées       | Acceptée                                                                                          |
 
 ## Modèle
 

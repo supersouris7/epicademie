@@ -905,6 +905,11 @@ export function createFakeApi(options: FakeApiOptions = {}) {
       profiles.set(p.id, p);
       return p;
     },
+    setTitleChoice: ({ params, body }) => {
+      const p = { ...profile(params.id), titleChoice: body as Profile['titleChoice'] };
+      profiles.set(p.id, p);
+      return p;
+    },
     deleteProfile: ({ params }) => {
       requireParent();
       profiles.delete(profile(params.id).id);

@@ -1,29 +1,31 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { BOSS_MEDALS, type AvatarConfig, type BossMedal, type Grade } from '@epicademie/shared';
-import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
+import { BOSS_MEDALS, type BossMedal, type Grade } from '@epicademie/shared';
+import { BeltArt } from '../../shared/ui/game/BeltArt.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { classTierCondition, classTitleName } from './mastery.ts';
 
 /**
  * Fenêtre « Mes titres » (demande client du 01/12) : modale à fond de dégradé violet lumineux, sans
- * lignes encadrées ni fonds plus foncés ; grille des cinq contours (Débutant, puis un par palier)
- * avec l'avatar dedans et le nom seul dessous. Le titre porté n'est signalé que par un halo doré
- * (aucun texte) ; les titres non gagnés sont grisés avec un petit cadenas (« verrouillé ») et la
- * condition n'est affichée que pour le prochain. Bouton « Fermer » ; Échap ferme aussi, le focus
- * revient sur la tuile. « Réduire les animations » : tout est posé d'emblée, sans mouvement.
+ * lignes encadrées ni fonds plus foncés ; grille des cinq ceintures (Débutant, puis un par palier)
+ * avec l'emblème du titre de classe dans l'emplacement rond et le nom seul dessous. Le titre porté
+ * n'est signalé que par un halo doré (aucun texte) ; les titres non gagnés sont grisés avec un
+ * petit cadenas (« verrouillé ») et la condition n'est affichée que pour le prochain. Bouton
+ * « Fermer » ; Échap ferme aussi, le focus revient sur la tuile. « Réduire les animations » : tout
+ * est posé d'emblée, sans mouvement.
  */
 export function TitlesDialog({
-  avatar,
   grade,
   best,
+  chosen,
   onClose,
 }: {
-  readonly avatar: AvatarConfig;
   readonly grade: Grade;
   /** Meilleur titre de classe gagné (null : Débutant). */
   readonly best: BossMedal | null;
+  /** Ceinture choisie par l'enfant pour cette classe, si c'est celle-ci (null : aucune). */
+  readonly chosen?: BossMedal | null;
   readonly onClose: () => void;
 }) {
   const reduce = useReducedMotion();
@@ -39,8 +41,10 @@ export function TitlesDialog({
     }
   };
   const bestRank = best ? BOSS_MEDALS.indexOf(best) : -1;
-  // Tablette et au-delà : les contours grandissent (noms lisibles de loin).
-  const ladder = window.matchMedia('(min-width: 768px)').matches ? 96 : 72;
+  const worn = chosen ?? best;
+  const wornRank = worn ? BOSS_MEDALS.indexOf(worn) : -1;
+  // Tablette et au-delà : les ceintures grandissent (noms lisibles de loin).
+  const ladder = window.matchMedia('(min-width: 768px)').matches ? 110 : 84;
   const nameOf = (tier: BossMedal | null) => (tier ? classTitleName(tier, grade) : 'Débutant');
   return (
     <motion.div
@@ -68,18 +72,18 @@ export function TitlesDialog({
           Mes titres
         </h2>
 
-        {/* Grille des cinq contours : avatar dedans, nom seul dessous. */}
+        {/* Grille des cinq ceintures : emblème du titre dans l'emplacement rond, nom seul dessous. */}
         <ul className="mt-5 grid grid-cols-3 justify-items-center gap-x-2 gap-y-4 sm:grid-cols-5">
           {[null, ...BOSS_MEDALS].map((tier, i) => {
             const won = i <= bestRank + 1;
-            const current = i === bestRank + 1;
+            const current = i === wornRank + 1;
             const next = !won && i === bestRank + 2;
             return (
               <li
                 key={tier ?? 'base'}
-                data-frame={tier ?? 'base'}
+                data-belt={tier ?? 'base'}
                 aria-current={current ? 'true' : undefined}
-                className="flex w-20 flex-col items-center gap-1 text-center sm:w-auto"
+                className="flex w-24 flex-col items-center gap-1 text-center sm:w-auto"
               >
                 <span
                   className="relative flex"
@@ -91,7 +95,7 @@ export function TitlesDialog({
                         : { filter: LOCKED_IMAGE_FILTER }
                   }
                 >
-                  <CharacterAvatar avatar={avatar} frame={tier ?? 'base'} size={ladder} />
+                  <BeltArt belt={tier ?? 'base'} emblem={tier ?? undefined} size={ladder} />
                   {!won && <LockBadge />}
                 </span>
                 <span

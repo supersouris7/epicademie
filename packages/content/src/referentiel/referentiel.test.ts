@@ -3,6 +3,7 @@ import type { SubjectId } from '@epicademie/shared';
 import { CHAPTERS } from '../catalog.ts';
 import { CE2_CHAPTERS } from '../ce2.ts';
 import {
+  ANGLAIS_REFERENTIAL,
   ESPAGNOL_REFERENTIAL,
   GEOGRAPHIE_REFERENTIAL,
   MATHS_REFERENTIAL,
@@ -90,6 +91,14 @@ describe('référentiel de maths (effectifs figés)', () => {
     const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('maths', g).length]));
     expect(counts).toEqual({ ce2: 9, cm1: 15, cm2: 15, '6e': 18, '5e': 17, '4e': 14, '3e': 13 });
     expect(MATHS_REFERENTIAL.version).toBe(2);
+  });
+});
+
+describe("référentiel d'anglais (effectifs figés)", () => {
+  it('fige les effectifs attendus (changer = incrémenter la version)', () => {
+    const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('anglais', g).length]));
+    expect(counts).toEqual({ ce2: 0, cm1: 7, cm2: 6, '6e': 9, '5e': 8, '4e': 8, '3e': 8 });
+    expect(ANGLAIS_REFERENTIAL.version).toBe(1);
   });
 });
 
