@@ -26,7 +26,8 @@ export function ItemBar({
   const reread = rereadSlot(battle, hint);
   if (menu && !hasItems(battle, hint)) return null;
   return (
-    <div className={menu ? 'grid grid-cols-2 gap-2' : 'flex gap-1.5'} aria-label="Objets équipés">
+    // Jamais de retour à la ligne : les cases gardent leur cible de 44 px même si la ligne est serrée.
+    <div className={menu ? 'grid grid-cols-2 gap-2' : 'flex flex-nowrap gap-1.5'} aria-label="Objets équipés">
       {Array.from({ length: MAX_ITEMS_PER_BATTLE }, (_, i) => {
         const item = battle.equipped[i] ?? (i === reread ? 'indice' : undefined);
         if (!item && menu) return null;
@@ -36,7 +37,7 @@ export function ItemBar({
               key={`vide-${i}`}
               aria-label="Emplacement vide"
               role="img"
-              className="border-outline/60 h-11 w-11 rounded-xl border-2 border-dashed"
+              className="border-outline/60 h-11 w-11 shrink-0 rounded-xl border-2 border-dashed"
             />
           );
         const aid = item === 'indice' ? hint : undefined;
@@ -66,7 +67,7 @@ export function ItemBar({
             onClick={aid ? aid.press : () => onUse(item)}
             aria-label={aid ? aid.label : `${ITEM_INFO[item].name} : ${ITEM_INFO[item].effect}`}
             title={ITEM_INFO[item].effect}
-            className={`cartoon cartoon-press bg-surface-2 relative flex h-11 w-11 items-center justify-center ${HUD_ITEM} ${off ? 'opacity-45' : ''}`}
+            className={`cartoon cartoon-press bg-surface-2 relative flex h-11 w-11 shrink-0 items-center justify-center ${HUD_ITEM} ${off ? 'opacity-45' : ''}`}
           >
             <GameIcon id={ITEM_ICONS[item]} size="sm" />
           </button>
