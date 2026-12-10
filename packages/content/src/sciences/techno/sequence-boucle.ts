@@ -1,5 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { association, maj, notion, qcm, saisie } from './outils.ts';
 
 // ——— Séquence d'instructions, événement déclencheur, instruction conditionnelle, boucle, paramètres ———
@@ -45,7 +46,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
         trois.filter((m) => m !== mot).map((m) => ({ label: m, why: `${maj(m)} désigne ${MOTS[m].sens}.` })),
       ),
       hint: 'Pense au sens de chacun de ces mots dans la vie de tous les jours.',
-      steps: ['On cherche le mot qui correspond à cette définition.', `La réponse est **${mot}**.`],
+      steps: [
+        'Relis la définition donnée dans la question.',
+        'Compare avec les mots : séquence (ordre), boucle (répétition), événement (déclenchement).',
+        `Choisis **${mot}**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -57,7 +62,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       trois.filter((m) => m !== mot).map((m) => ({ label: MOTS[m].sens, why: `C’est la définition d’${m}.` })),
     ),
     hint: 'Pense au sens de ce mot dans la vie de tous les jours.',
-    steps: [`On cherche le sens du mot en programmation.`, `La réponse est **${bonne}**.`],
+    steps: [
+      `Pense au mot « ${mot.split(' ')[1]} » en programmation.`,
+      'Compare : un ordre, une répétition ou un fait qui déclenche ?',
+      `Choisis **${bonne}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -73,7 +82,13 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       TOUS.filter((m) => m !== mot).map((m) => ({ label: m, why: `${maj(m)} désigne ${MOTS[m].sens}.` })),
     ),
     hint: 'Repère les mots « répéter », « si », « puis », ou un fait qui se produit.',
-    steps: [`Cet élément correspond à : ${MOTS[mot].sens}.`, `La réponse est **${mot}**.`],
+    steps: [
+      `Relis l’exemple : « ${exemple} ».`,
+      mot === 'une boucle'
+        ? 'Regarde le premier mot : « répéter » commande tout ce qui suit.'
+        : 'Cherche l’indice : « puis », « répéter », « si » ou un fait qui arrive.',
+      `Choisis **${mot}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -99,7 +114,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [(n - 1) * d, 'Il manque un passage dans la boucle.'],
       ]),
       hint: 'Combien de fois l’instruction est-elle exécutée ?',
-      steps: [`L’instruction est exécutée ${n} fois.`, `${n} × ${d} = ${n * d}.`, `La réponse est **${n * d}** cm.`],
+      steps: [
+        `Repère la boucle : « avancer de ${d} cm » est exécuté ${n} fois.`,
+        `Multiplie : ${n} × ${d} = ${n * d}.`,
+        `Écris **${n * d}** (en cm).`,
+      ],
       targetSeconds: 40,
     };
   }
@@ -113,9 +132,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Compte les bips d’un passage, puis le nombre de passages.',
     steps: [
-      `À chaque passage : ${bips} bips ; il y a ${n} passages.`,
-      `${n} × ${bips} = ${n * bips}.`,
-      `La réponse est **${n * bips}**.`,
+      `Compte les bips d’un passage : ${bips}.`,
+      `Multiplie par les ${n} passages : ${n} × ${bips} = ${n * bips}.`,
+      `Écris **${n * bips}**.`,
     ],
     targetSeconds: 40,
   };
@@ -147,9 +166,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Les lignes décalées sous « répéter » sont les seules à être répétées.',
       steps: [
-        `Avant la boucle : ${avant} cm, une seule fois.`,
-        `Dans la boucle : ${n} × ${d} = ${n * d} cm.`,
-        `Au total : **${total}** cm.`,
+        `Compte d’abord la ligne avant la boucle : ${avant} cm, une seule fois.`,
+        `Calcule la boucle : ${n} × ${d} = ${n * d} cm.`,
+        `Ajoute les deux : **${total}** cm.`,
       ],
       targetSeconds: 60,
     };
@@ -167,9 +186,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Recalcule la boucle avec le nouveau nombre de passages, sans oublier le début.',
       steps: [
-        `Dans la boucle : ${m} × ${d} = ${m * d} cm.`,
-        `On ajoute les ${avant} cm du début.`,
-        `La réponse est **${total}** cm.`,
+        `Calcule la nouvelle boucle : ${m} × ${d} = ${m * d} cm.`,
+        `Ajoute les ${avant} cm parcourus avant la boucle.`,
+        `Écris **${total}** (en cm).`,
       ],
       targetSeconds: 60,
     };
@@ -187,8 +206,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer: association(rng, paires),
     hint: 'Observe le décalage des lignes : il montre ce qui est dans la boucle.',
     steps: [
-      'Le décalage montre quelles instructions appartiennent à la boucle.',
-      `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+      'Regarde le décalage : les lignes décalées sous « répéter » sont dans la boucle.',
+      `Associe : **quand → événement ; répéter ${n} fois → boucle ; avancer de ${avant} cm → avant la boucle**.`,
+      'Termine : **émettre un bip → à chaque passage ; allumer le voyant → après la boucle**.',
     ],
     targetSeconds: 80,
   };
@@ -223,9 +243,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Que se passe-t-il pour un seul appui ? Puis combien d’appuis y a-t-il ?',
       steps: [
-        `Un appui déclenche la boucle : la DEL s’allume ${n} fois.`,
-        `${appuis} × ${n} = ${total}.`,
-        `La réponse est **${total}**.`,
+        `Compte pour un seul appui : la DEL s’allume ${n} fois.`,
+        `Multiplie par les ${appuis} appuis : ${appuis} × ${n} = ${total}.`,
+        `Écris **${total}**.`,
       ],
       targetSeconds: 55,
     };
@@ -243,9 +263,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Additionne les attentes d’un passage, puis tiens compte de la boucle.',
       steps: [
-        'Un passage contient 1 s + 1 s = 2 s d’attente.',
-        `Il y a ${n} passages : ${n} × 2 = ${duree}.`,
-        `La réponse est **${duree}** s.`,
+        'Additionne les attentes d’un passage : 1 s + 1 s = 2 s.',
+        `Multiplie par les ${n} passages : ${n} × 2 = ${duree}.`,
+        `Écris **${duree}** (en secondes).`,
       ],
       targetSeconds: 60,
     };
@@ -270,9 +290,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Où doit se trouver une instruction pour être répétée ?',
     steps: [
-      'Seules les instructions placées dans la boucle sont répétées.',
-      'Le bip doit être répété autant de fois que la DEL clignote.',
-      `Il faut **${bonne}**.`,
+      'Retiens : seules les instructions placées dans la boucle sont répétées.',
+      'Cherche comment répéter le bip autant de fois que la DEL s’allume.',
+      `Choisis : **${bonne}**.`,
     ],
     targetSeconds: 65,
   };
@@ -283,11 +303,20 @@ export const sequenceBoucle = notion(
     id: 't5-sequence-boucle',
     title: 'Séquence, événement et boucle',
     memo: [
-      'Une **séquence** est une suite d’instructions exécutées dans l’ordre. Un **événement** (appui sur un bouton) peut la déclencher. Une **boucle** répète des instructions ; une **instruction conditionnelle** les exécute seulement si une condition est vraie.',
-      'Changer un **paramètre** change le résultat : « répéter 3 fois : avancer de 10 cm » fait 30 cm ; avec 5 fois, 50 cm.',
+      'Une **séquence** est une suite d’instructions dans l’ordre, qu’un **événement** (un appui) peut déclencher.',
+      'Une **boucle** répète des instructions ; une **instruction conditionnelle** les exécute seulement si une condition est vraie.',
+      'Changer un **paramètre** change le résultat : « répéter 3 fois : avancer de 10 cm » fait 30 cm.',
     ],
     attendu: 'Modifier les paramètres d’un programme et identifier ou évaluer ses effets en termes de fonctionnalité',
     sources: ['academie-sequence', 'academie-boucle'],
+    sens: [
+      {
+        type: 'usage',
+        text: 'Dans un programme, un événement peut déclencher toute une séquence d’instructions.',
+        source: PROGRAMME,
+        citation: 'déclenchement d’une séquence d’instructions par un événement',
+      },
+    ],
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );

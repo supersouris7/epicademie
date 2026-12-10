@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level } from '../types.ts';
 import { GEOGRAPHIE_CHAPTERS } from './index.ts';
@@ -62,6 +64,15 @@ describe('géographie 4e — Repères de 4e', () => {
       expect(n.paires3.length, n.id).toBe(3);
       expect(n.paires5.length, n.id).toBe(5);
       expect(n.docs.length, n.id).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('explique par étapes, sans rien déclencher au détecteur, et dit le sens de chaque notion', () => {
+    for (const skill of SKILLS) {
+      const report = analyzeSkill(skill, { id: 'g4-reperes', subject: 'geographie', grade: '4e' });
+      expect(report.counts, skill.id).toEqual({});
+      expect(skill.sens, skill.id).toHaveLength(1);
+      expect(sensIssues(skill), skill.id).toEqual([]);
     }
   });
 

@@ -104,7 +104,7 @@ const NON_PIEGES: readonly Situation[] = [
   },
 ];
 
-const identifierN1 = (rng: Rng): QuestionDraft => {
+export const identifierN1 = (rng: Rng): QuestionDraft => {
   const bon = rng.pick(PROPORTIONNELLES);
   const faux = rng.shuffle(NON_FACILES).slice(0, 2);
   return {
@@ -124,7 +124,7 @@ const identifierN1 = (rng: Rng): QuestionDraft => {
   };
 };
 
-const identifierN2 = (rng: Rng): QuestionDraft => {
+export const identifierN2 = (rng: Rng): QuestionDraft => {
   const bon = rng.pick(PROPORTIONNELLES);
   const pieges = rng.shuffle(NON_PIEGES);
   const piege = at(pieges, 0);
@@ -162,7 +162,7 @@ function situations(rng: Rng, nb: number, prop: number, pieges: boolean) {
   return toutes;
 }
 
-const identifierN3 = (rng: Rng): QuestionDraft => {
+export const identifierN3 = (rng: Rng): QuestionDraft => {
   const toutes = situations(rng, 3, 2, false);
   const num = (i: number) => i + 1;
   const non = toutes.findIndex((s) => !s.oui);
@@ -205,7 +205,7 @@ const identifierN3 = (rng: Rng): QuestionDraft => {
   };
 };
 
-const identifierN4 = (rng: Rng): QuestionDraft => {
+export const identifierN4 = (rng: Rng): QuestionDraft => {
   const prop = rng.int(1, 3);
   const toutes = situations(rng, 4, prop, true);
   return {
@@ -355,11 +355,11 @@ const CONTEXTES: readonly Contexte1[] = [
     moins: 'moins épais',
   },
   {
-    nom: 'tours de piste',
+    nom: 'longueurs de piscine',
     groupe: 1,
-    valeurs: [200, 250, 300, 400, 500],
-    enonce: (n, v) => `${n} tours de piste font ${v} m.`,
-    question: (n) => `Quelle distance font ${n} tours de piste ?`,
+    valeurs: [20, 25, 50],
+    enonce: (n, v) => `${n} longueurs de piscine font ${v} m.`,
+    question: (n) => `Quelle distance font ${n} longueurs de piscine ?`,
     unite: 'm',
     affiche: (v) => `${v} m`,
     plus: 'plus loin',
@@ -397,7 +397,7 @@ const foisN1 = (rng: Rng): QuestionDraft => {
   };
 };
 
-const foisN2 = (rng: Rng): QuestionDraft => {
+export const foisN2 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CONTEXTES);
   const a = rng.int(2, 5) * c.groupe;
   const k = rng.int(2, 6);
@@ -433,7 +433,7 @@ const foisN2 = (rng: Rng): QuestionDraft => {
   };
 };
 
-const foisN3 = (rng: Rng): QuestionDraft => {
+export const foisN3 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CONTEXTES);
   const a = rng.int(2, 6) * c.groupe;
   const k = rng.int(2, 6);
@@ -462,7 +462,7 @@ const foisN3 = (rng: Rng): QuestionDraft => {
   };
 };
 
-const foisN4 = (rng: Rng): QuestionDraft => {
+export const foisN4 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CONTEXTES);
   const a = rng.int(2, 6) * c.groupe;
   const k = rng.int(2, 5);
@@ -491,7 +491,7 @@ const foisN4 = (rng: Rng): QuestionDraft => {
   };
 };
 
-const foisN5 = (rng: Rng): QuestionDraft => {
+export const foisN5 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CONTEXTES);
   const [d, m] = rng.pick([
     [2, 3],

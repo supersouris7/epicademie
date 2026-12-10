@@ -1,12 +1,12 @@
 import { NudgeChevron } from '../../shared/ui/NudgeChevron.tsx';
 import { useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { chaptersOf } from '@epicademie/content';
 import { acquired, classTierTarget, classTitle, hasMedal, highestTier, nextTier } from '@epicademie/engine';
 import {
   playedGrade,
   SUBJECTS,
   subjectLabel,
+  subjectTarget,
   type Grade,
   type MasteryState,
   type Profile,
@@ -17,18 +17,18 @@ import {
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
 import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
-import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
-import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
+import { SubjectGrid, SubjectTile } from '../../shared/ui/game/SubjectTile.tsx';
 import { PathList, PathStep, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
-import { claimedTier, earnedTier, pendingTiers } from './mastery.ts';
+import { claimedTier, classTierCondition, earnedTier, pendingTiers, trophyName } from './mastery.ts';
 import { ChestReward, TitleReward, useCollect } from './MasteryViews.tsx';
-import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
+import { SubjectTrophyBadge } from './TitleArt.tsx';
 import { TitlesDialog } from './TitlesDialog.tsx';
 
 /**
  * Entraînement : les matières en parcours, chacune avec sa relique (colorée par les éclats du Mode
- * Histoire) ; au bout, la récompense de la classe (3 coffres et titre).
+ * Histoire) et son trophée (bronze à diamant, grisé « pas encore » sinon) ; au bout, la récompense
+ * de la classe (méga coffre et titre, ADR 0053).
  */
 export function SubjectPath({
   profile,
@@ -44,17 +44,20 @@ export function SubjectPath({
   const states = new Map((skills ?? []).map((k) => [k.skillId, k]));
   return (
     <>
-      <PathList compact label="Chemin des matières">
+      <SubjectGrid label="Chemin des matières">
         {SUBJECTS.map((s) => (
           <SubjectStep
             key={s.id}
             subject={s}
             grade={grade}
             states={states}
+            rewards={rewards}
             relic={s.available ? relicOf(s.id) : NO_RELIC}
             onPick={onPick}
           />
         ))}
+      </SubjectGrid>
+      <PathList label="Récompenses">
         <ClassRewards profile={profile} grade={grade} rewards={rewards} states={states} />
       </PathList>
     </>
@@ -64,17 +67,19 @@ export function SubjectPath({
 /** Matière à venir : aucun éclat à rassembler. */
 const NO_RELIC: RelicProgress = { won: 0, max: 0 };
 
-/** Une matière sur le chemin : sa relique et les notions acquises dans la classe. */
+/** Une matière sur le chemin : sa relique, ses notions acquises dans la classe et son trophée. */
 function SubjectStep({
   subject: s,
   grade,
   states,
+  rewards,
   relic,
   onPick,
 }: {
   readonly subject: SubjectInfo;
   readonly grade: Grade;
   readonly states: ReadonlyMap<string, SkillProgress>;
+  readonly rewards: readonly MasteryState[];
   readonly relic: RelicProgress;
   readonly onPick: (subject: SubjectId, name: string, available: boolean) => void;
 }) {
@@ -82,46 +87,42 @@ function SubjectStep({
   const ids = chaptersOf(s.id, grade).flatMap((c) => c.skills.map((k) => k.id));
   // Rien à suivre pour une matière à venir ou sans chapitre dans la classe.
   const hasContent = s.available && ids.length > 0;
-  const done = hasContent && ids.every((id) => acquired(states.get(id)));
+  // Trophée de la matière (attribué par le serveur) : bronze à diamant, ou « pas encore ».
+  const trophy = hasContent ? earnedTier(rewards, 'matiere', subjectTarget(s.id, grade)) : null;
   return (
-    <PathStep done={done}>
-      <motion.div className="relative">
-        <button
-          type="button"
-          onClick={() => onPick(s.id, label, s.available)}
-          aria-label={s.available ? label : `${s.name}, à venir`}
-          aria-describedby={hasContent ? `relique-${s.id}` : undefined}
-          className={`cartoon bevel cartoon-press gloss relative flex w-full items-center gap-3 p-3 text-left hover:brightness-110 ${s.available ? '' : 'opacity-60 grayscale'}`}
-          style={{ backgroundColor: `var(--subject-${s.color})` }}
-        >
-          {/* La relique de la matière, comme dans le Mode Histoire : les boss vaincus la colorent. */}
-          <SubjectIcon subject={s.id} name={label} {...relic} size={64} />
-          <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-            <span className="font-display text-toon text-2xl tracking-wide">{label}</span>
-            {hasContent && (
-              <>
-                <ProgressBar
-                  className="w-full"
-                  value={ids.filter((id) => acquired(states.get(id))).length}
-                  max={ids.length}
-                  color="var(--success)"
-                  label={`Notions acquises en ${s.name}`}
-                  size="sm"
-                />
+    <li>
+      <SubjectTile
+        subject={s}
+        grade={grade}
+        relic={relic}
+        badge={hasContent ? <SubjectTrophyBadge tier={trophy} /> : undefined}
+        {...(hasContent
+          ? {
+              progress: {
+                value: ids.filter((id) => acquired(states.get(id))).length,
+                max: ids.length,
+                color: 'var(--success)',
+                label: `Notions acquises en ${s.name}`,
+              },
+              describedBy: `relique-${s.id}`,
+              extra: (
                 <span id={`relique-${s.id}`} className="sr-only">
-                  Éclats de la relique : {relic.won}/{relic.max}
+                  Éclats de la relique : {relic.won}/{relic.max} ·{' '}
+                  {trophy ? trophyName(trophy) : 'Pas encore de trophée'}
                 </span>
-              </>
-            )}
-          </span>
-        </button>
-        {!s.available && <SoonBadge />}
-      </motion.div>
-    </PathStep>
+              ),
+            }
+          : {})}
+        onClick={() => onPick(s.id, label, s.available)}
+      />
+    </li>
   );
 }
 
-/** Bas du chemin des matières : coffres de classe, puis le titre de la classe (à récupérer, sinon prochain titre). */
+/**
+ * Bas du chemin des matières : coffres de classe, puis le titre de la classe (à récupérer, sinon
+ * prochain titre : l'avatar dans le prochain contour à gagner, sans emblème ni cadenas).
+ */
 function ClassRewards({
   profile,
   grade,
@@ -149,6 +150,7 @@ function ClassRewards({
   );
   const medaled = classIds.filter((id) => hasMedal(states.get(id)?.best ?? 0)).length;
   const goal = nextTitle ? classTierTarget(nextTitle.tier, classIds.length) : 0;
+  const condition = nextTitle ? classTierCondition(nextTitle.tier) : null;
   const title = nextTitle ? `Prochain titre : ${classTitle(nextTitle.tier, grade)}` : classTitle('diamant', grade);
   const close = () => {
     setOpen(false);
@@ -184,21 +186,19 @@ function ClassRewards({
             ref={tile}
             type="button"
             aria-haspopup="dialog"
-            aria-label={`${title}.${nextTitle && goal > 0 ? ` ${Math.min(medaled, goal)} sur ${goal} notions médaillées.` : ''} Voir tous les titres`}
+            aria-label={`${title}.${nextTitle && goal > 0 ? ` ${condition} ${Math.min(medaled, goal)} sur ${goal} notions médaillées.` : ''} Voir tous les titres`}
             onClick={() => setOpen(true)}
             className="cartoon bg-surface-2 flex w-full items-center gap-3 p-4 text-left hover:brightness-110"
           >
             <span className="relative flex shrink-0">
-              <span className="flex" style={nextTitle ? { filter: LOCKED_IMAGE_FILTER } : undefined}>
-                <CharacterAvatar avatar={profile.avatar} frame={shown} size={104} />
-              </span>
-              {nextTitle && <LockBadge />}
+              <CharacterAvatar avatar={profile.avatar} frame={shown} size={104} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col" aria-hidden="true">
               <span className="font-display text-xl tracking-wide">{title}</span>
               {!nextTitle && <span className="text-muted font-bold">Ton titre</span>}
               {nextTitle && goal > 0 && (
                 <>
+                  <span className="text-muted mt-1 text-sm font-bold">{condition}</span>
                   <ProgressBar
                     className="mt-2 w-full"
                     value={Math.min(medaled, goal)}
@@ -218,7 +218,14 @@ function ClassRewards({
         )}
         {view}
       </PathStep>
-      {open && <TitlesDialog avatar={profile.avatar} grade={grade} best={tier} onClose={close} />}
+      {open && (
+        <TitlesDialog
+          grade={grade}
+          best={tier}
+          chosen={profile.titleChoice?.belt?.grade === grade ? profile.titleChoice.belt.tier : null}
+          onClose={close}
+        />
+      )}
     </>
   );
 }

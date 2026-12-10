@@ -7,7 +7,8 @@ import { useProfiles } from '../profiles/index.ts';
 import { learningQuery } from './queries.ts';
 import { BlockSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { ToReview } from './ToReview.tsx';
-import { EvaluationLine, EvaluationNotes } from './Evaluations.tsx';
+import { EvaluationLine } from './Evaluations.tsx';
+import { Answers, Bilans } from './Bilans.tsx';
 import { SubjectCards, SubjectDetail } from './SubjectCards.tsx';
 import { useSubjectBars } from './useSubjectBars.ts';
 import { synthesis, toReview } from './summary.ts';
@@ -15,7 +16,9 @@ import { WeekCard, WeekReport } from './WeekSummary.tsx';
 
 /**
  * Espace parent, rubrique Progrès : vue de chaque enfant (efforts de la semaine, conseil, cartes
- * matière), puis page d'un enfant : la semaine, synthèse, avancement, notions à renforcer. Lecture seule. Réservé au parent (code PIN ou mot de passe, verrou de 10 minutes). Écrit pour un parent non technicien : des mots, peu de chiffres.
+ * matière), puis page d'un enfant : les 4 réponses de l'Arène d'évaluation, la semaine, synthèse,
+ * bilans repliés par matière, avancement, notions à renforcer. Lecture seule. Réservé au parent
+ * (code PIN ou mot de passe, verrou de 10 minutes). Écrit pour un parent non technicien : des mots, peu de chiffres.
  */
 
 const useLearning = (profileId: string) => useQuery(learningQuery(profileId));
@@ -100,12 +103,14 @@ function ReportView({ report: r, child }: { readonly report: LearningReport; rea
   const bars = useSubjectBars(child, r);
   const [params, setParams] = useSearchParams();
   const picked = bars?.find((b) => b.id === params.get('matiere'));
-  // Ordre de la page : la semaine (efforts d'abord), synthèse, évaluations, avancement, à renforcer.
+  // Ordre de la page : les 4 réponses de l'Arène d'évaluation, la semaine (efforts), synthèse,
+  // bilans repliés par matière, avancement, à renforcer.
   return (
     <div className="flex flex-col gap-6">
+      <Answers profileId={child.id} grade={child.grade} />
       <WeekReport child={child} />
       {bars && <p className="text-lg font-bold">{synthesis(child.name, bars)}</p>}
-      <EvaluationNotes profileId={child.id} grade={child.grade} />
+      <Bilans profileId={child.id} grade={child.grade} />
       {bars && bars.length > 0 && (
         <section aria-labelledby="avancement" className="flex flex-col gap-2">
           <h2 id="avancement" className="text-lg font-bold">

@@ -5,7 +5,6 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import type { SessionSummary } from '@epicademie/shared';
 import { Results } from './TrainingResults.tsx';
-import { cupsIn } from '../../testing/cups.ts';
 import { medalsIn } from '../../testing/medals.ts';
 
 const summary = (bestBefore: number, bestAfter: number): SessionSummary => ({
@@ -97,7 +96,8 @@ describe('fin de partie : coffres seulement quand un palier est atteint', () => 
     expect(news).toHaveTextContent('Médaille d’argent : Calcul mental');
     expect(news).not.toHaveTextContent('Médaille de bronze');
     expect(medalsIn(news)).toEqual(['argent']);
-    expect(cupsIn(document.body)).toEqual([]);
+    // Plus aucune coupe affichée.
+    expect(document.body.querySelectorAll('img[src*="/rewards/cups/"]')).toHaveLength(0);
   });
 });
 

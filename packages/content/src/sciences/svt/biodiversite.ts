@@ -2,7 +2,8 @@ import { num, traps } from '../../build.ts';
 import { r } from '../../rational.ts';
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
-import { associer, choisir, completer, ecrire, generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecrire } from './nutrition5-kit.ts';
 
 // ——— Biodiversité : trois niveaux, espèce, menaces, espèces exotiques envahissantes ———
 
@@ -15,7 +16,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Le nombre de rochers d’un paysage', 'La biodiversité concerne le vivant et ses milieux.'],
     ],
     'Le mot réunit « biologique » et « diversité ».',
-    'La biodiversité recouvre les milieux naturels, les formes de vie et leurs interactions.',
+    ['Observe le début du mot : « bio » parle du vivant.', 'Cherche la proposition qui parle de la variété du vivant.'],
   ),
   choisir(
     'L’espèce humaine fait-elle partie de la biodiversité ?',
@@ -28,7 +29,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Non, elle ne concerne que les plantes', 'La biodiversité comprend toutes les formes de vie.'],
     ],
     'Les êtres humains sont des êtres vivants.',
-    'La diversité des espèces inclut l’espèce humaine.',
+    ['Demande-toi si les humains sont des êtres vivants.', 'Rappelle-toi qu’ils forment une espèce parmi les autres.'],
   ),
   choisir(
     'Lequel fait partie de la biodiversité ?',
@@ -38,17 +39,20 @@ const NIVEAU1: readonly Modele[] = [
       ['Le vent', 'Le vent n’est pas un être vivant.'],
     ],
     'Cherche un être vivant.',
-    'Les bactéries sont des formes de vie, au même titre que plantes et animaux.',
+    ['Cherche un être vivant parmi les propositions.', 'Pense aussi aux êtres trop petits pour être vus.'],
   ),
   choisir(
     'Que peut faire une pollution de l’eau pour la biodiversité ?',
     'La menacer',
     [
-      ['La créer à partir de rien', 'Une pollution ne crée pas les êtres vivants.'],
-      ['La protéger toujours', 'La pollution est une cause de dégradation.'],
+      ['L’augmenter', 'Une pollution dégrade les milieux : elle ne fait pas apparaître de nouvelles espèces.'],
+      ['La protéger', 'La pollution est au contraire une cause de recul de la biodiversité.'],
     ],
     'Demande-toi ce que devient un milieu de vie pollué.',
-    'Les pollutions de l’eau, des sols et de l’air font partie des causes d’érosion.',
+    [
+      'Imagine une rivière polluée et les êtres vivants qui l’habitent.',
+      'Demande-toi si leur vie devient plus facile ou plus difficile.',
+    ],
   ),
 ];
 
@@ -62,7 +66,7 @@ const NIVEAU2: readonly Modele[] = [
       ['La diversité des climats', 'Le climat n’est pas un niveau de biodiversité.'],
     ],
     'On compare deux individus de la même espèce.',
-    'La diversité génétique concerne les individus au sein de chaque espèce.',
+    ['Repère ce que l’on compare : deux coquelicots.', 'Remarque qu’ils sont de la même espèce.'],
   ),
   choisir(
     'Une région compte une forêt, une mare et une prairie. De quel niveau de biodiversité parle-t-on ?',
@@ -73,7 +77,7 @@ const NIVEAU2: readonly Modele[] = [
       ['La diversité des saisons', 'Les saisons ne sont pas un niveau de biodiversité.'],
     ],
     'Les trois éléments sont des lieux.',
-    'La diversité des milieux de vie est un niveau de la biodiversité.',
+    ['Repère ce que l’on cite : forêt, mare, prairie.', 'Remarque que ce sont trois lieux de vie.'],
   ),
   choisir(
     'Qu’est-ce qu’une espèce endémique ?',
@@ -84,7 +88,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Une espèce qui a disparu', 'Endémique n’indique pas la disparition.'],
     ],
     'Pense à une plante qui ne vit que sur une île.',
-    'Endémique : dont l’aire de répartition est limitée à un territoire.',
+    ['Pense à une plante qui ne pousse que sur une île.', 'Cherche la proposition qui parle d’un territoire limité.'],
   ),
   choisir(
     'Une espèce animale introduite par l’être humain s’étend et menace les espèces locales. Comment la qualifie-t-on ?',
@@ -95,7 +99,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Disparue', 'Elle s’étend, elle n’a pas disparu.'],
     ],
     'Elle vient d’ailleurs et gagne du terrain.',
-    'Une espèce exotique envahissante est introduite hors de son aire et menace écosystèmes ou espèces locales.',
+    ['Repère les deux indices : elle vient d’ailleurs et menace.', 'Cherche les deux mots qui disent ces deux idées.'],
   ),
   choisir(
     'Deux animaux se ressemblent beaucoup, mais leurs petits, quand ils en ont ensemble, ne peuvent jamais se reproduire. Que peut-on penser ?',
@@ -107,10 +111,12 @@ const NIVEAU2: readonly Modele[] = [
       ],
       ['Ils ne sont pas des êtres vivants', 'Ils se reproduisent : ce sont des êtres vivants.'],
       ['Ils sont endémiques, donc de la même espèce', 'Endémique parle du territoire occupé, pas de la reproduction.'],
-      ['Ils forment un écosystème à eux seuls', 'Un écosystème réunit un milieu et une communauté d’êtres vivants.'],
     ],
     'Pense à la fécondité des petits.',
-    'Les membres d’une espèce produisent entre eux des êtres semblables et également féconds.',
+    [
+      'Regarde les petits : peuvent-ils se reproduire à leur tour ?',
+      'Rappelle-toi que, dans une espèce, les descendants sont féconds.',
+    ],
   ),
   associer(
     'Associe chaque exemple au niveau de biodiversité',
@@ -120,7 +126,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Deux personnes différentes', 'diversité génétique des individus'],
     ],
     'Demande-toi si l’on compare des lieux, des espèces ou des individus.',
-    'La biodiversité s’étudie à trois niveaux liés.',
+    ['Demande-toi ce que l’on compare : lieux, espèces ou individus.', 'Commence par la paire de lieux.'],
   ),
 ];
 
@@ -137,7 +143,10 @@ const NIVEAU3: readonly Modele[] = [
       ['génétique', 'genetique'],
     ],
     'Un niveau concerne les groupes d’êtres vivants, l’autre les différences entre individus.',
-    'Les trois niveaux sont les milieux, les espèces et la diversité génétique.',
+    [
+      'Repère le premier trou : ce sont des groupes d’êtres vivants.',
+      'Repère le second : il parle des différences entre individus.',
+    ],
   ),
   ecrire(
     'Écris le mot : unité de classification des êtres vivants qui ont les mêmes caractères et sont féconds entre eux.',
@@ -147,7 +156,7 @@ const NIVEAU3: readonly Modele[] = [
       ['individu', 'Un individu est un seul être vivant.'],
     ],
     'On dit par exemple « l’… humaine ».',
-    'L’espèce groupe des êtres vivants semblables et féconds entre eux.',
+    ['Repère les indices : mêmes caractères, féconds entre eux.', 'Pense à l’expression « l’… humaine ».'],
   ),
   choisir(
     'Parmi ces actions, laquelle est une surexploitation d’espèces sauvages ?',
@@ -158,7 +167,10 @@ const NIVEAU3: readonly Modele[] = [
       ['La création d’une mare', 'Créer une mare ajoute un milieu de vie.'],
     ],
     '« Sur- » indique qu’on prélève trop.',
-    'La surpêche, la déforestation et le braconnage surexploitent des espèces sauvages.',
+    [
+      'Observe le début du mot : « sur » veut dire trop.',
+      'Cherche l’action qui prélève trop d’êtres vivants sauvages.',
+    ],
   ),
 ];
 
@@ -173,11 +185,21 @@ const NIVEAU4: readonly Modele[] = [
       ['Un animal venu d’ailleurs chasse les espèces locales', 'espèce exotique envahissante'],
     ],
     'Cherche l’action ou le changement en cause.',
-    'La biodiversité subit plusieurs causes d’érosion qui peuvent s’ajouter.',
+    [
+      'Repère dans chaque situation ce qui change pour le vivant.',
+      'Commence par les plus simples : la route et les déchets.',
+    ],
   ),
   ecrire(
     'Toutes les espèces introduites ne posent pas problème. Quel adjectif qualifie celles qui s’étendent et menacent les espèces locales ? (une espèce exotique…)',
-    ['envahissante', 'envahissantes', 'invasive', 'espèce exotique envahissante'],
+    [
+      'envahissante',
+      'envahissantes',
+      'invasive',
+      'invasives',
+      'espèce exotique envahissante',
+      'une espèce exotique envahissante',
+    ],
     [
       ['endémique', 'Une espèce endémique a une aire limitée à son territoire.'],
       [
@@ -185,8 +207,8 @@ const NIVEAU4: readonly Modele[] = [
         'Toute espèce arrivée avec l’être humain est introduite ; on cherche celles qui menacent les autres.',
       ],
     ],
-    'L’adjectif évoque une invasion.',
-    'Une espèce exotique envahissante est introduite hors de son aire et menace le milieu ou les espèces locales.',
+    'Pense à ce qu’elle fait sur le territoire des espèces locales.',
+    ['Repère les deux idées : elle s’étend et menace.', 'Cherche un adjectif qui dit qu’elle prend toute la place.'],
   ),
   ecrire(
     'Écris le mot qui qualifie une espèce dont l’aire de répartition est limitée à un seul territoire.',
@@ -196,7 +218,10 @@ const NIVEAU4: readonly Modele[] = [
       ['exotique', 'Exotique veut dire venue d’ailleurs.'],
     ],
     'Le mot commence par « en ».',
-    'Une espèce endémique vit seulement dans une aire limitée.',
+    [
+      'Pense à une espèce qui ne vit que sur une île.',
+      'Distingue ce mot d’« exotique », qui veut dire venu d’ailleurs.',
+    ],
   ),
   ecrire(
     'Deux individus d’une même espèce ne sont pas identiques. Quel adjectif complète « la diversité … des individus » ?',
@@ -206,7 +231,10 @@ const NIVEAU4: readonly Modele[] = [
       ['climatique', 'Le climat ne désigne pas un niveau de la biodiversité.'],
     ],
     'L’adjectif a un rapport avec ce que les parents transmettent.',
-    'Au sein d’une espèce, les individus diffèrent : c’est la diversité génétique.',
+    [
+      'Remarque que les deux individus sont de la même espèce.',
+      'Cherche l’adjectif lié aux gènes transmis par les parents.',
+    ],
   ),
 ];
 
@@ -245,7 +273,7 @@ const NIVEAU5: readonly Modele[] = [
           ['Les deux sont égales', 'Les nombres d’espèces relevés sont différents.'],
         ],
         'La diversité des espèces compte les espèces, pas les individus.',
-        'La diversité des espèces se mesure au nombre d’espèces différentes.',
+        ['Lis le nombre d’espèces de chaque parcelle.', 'Compare ces nombres, sans tenir compte des individus.'],
       )(rng),
     );
   },
@@ -259,7 +287,11 @@ const NIVEAU5: readonly Modele[] = [
         [i.a + i.b, 'On cherche un écart : il faut soustraire.'],
       ]),
       hint: 'Utilise seulement les nombres d’espèces.',
-      steps: ['On soustrait les nombres d’espèces.', `${i.a} − ${i.b} = **${i.a - i.b}**.`],
+      steps: [
+        'Lis seulement les nombres d’espèces, pas les nombres d’individus.',
+        'Compare les deux parcelles : un écart se calcule avec une soustraction.',
+        `Calcule ${i.a} − ${i.b} : la réponse est **${i.a - i.b}**.`,
+      ],
       targetSeconds: 60,
     });
   },
@@ -274,10 +306,10 @@ const NIVEAU5: readonly Modele[] = [
         [
           ['Faire un nouvel inventaire l’an prochain', 'Observer ne détruit pas le milieu.'],
           ['Laisser les haies en place', 'Conserver les haies ne détruit pas le milieu.'],
-          ['Compter les individus plus lentement', 'La façon de compter ne change pas le milieu.'],
+          ['Poser un panneau qui présente les espèces', 'Un panneau informe : il ne détruit pas le milieu.'],
         ],
         'Cherche une destruction de milieu naturel.',
-        'La destruction et la fragmentation des milieux font reculer la biodiversité.',
+        ['Cherche le projet qui change le milieu de vie.', 'Écarte les actions qui ne font qu’observer ou conserver.'],
       )(rng),
     );
   },
@@ -287,11 +319,12 @@ export const biodiversite: Skill = {
   id: 'v5-biodiversite',
   title: 'La biodiversité',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'La **biodiversité** a trois niveaux : les milieux de vie, les **espèces** et la **diversité génétique** des individus (les différences héritées au sein d’une espèce). Exemple : une forêt, ses espèces, et deux chênes différents. Une espèce **endémique** ne vit que sur un territoire limité.',
-      'Elle recule à cause de la destruction et de la **fragmentation** (le découpage) des milieux, de la surexploitation, des pollutions, du changement climatique et des **espèces exotiques envahissantes**.',
+      'La **biodiversité** a trois niveaux : les milieux de vie, les **espèces** et la **diversité génétique** des individus.',
+      'Une espèce **endémique** ne vit que sur un territoire limité, comme une plante propre à une île.',
+      'La biodiversité recule : destruction et **fragmentation** des milieux, surexploitation, pollutions, changement climatique, **espèces exotiques envahissantes**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « la biodiversité (diversité des espèces) ».`,
     sources: [
@@ -303,5 +336,13 @@ export const biodiversite: Skill = {
       'academie-endemique',
     ],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'On connaît 1,8 million d’espèces, mais il pourrait en exister jusqu’à 100 millions.',
+      source: 'ecologie-biodiversite',
+      citation: "1,8 million d'espèces connues pour une diversité réelle estimée jusqu'à 100 millions.",
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };

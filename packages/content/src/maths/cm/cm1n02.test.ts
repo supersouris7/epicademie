@@ -141,8 +141,8 @@ describe('lot ma-cm1-n02', () => {
     }
   });
 
-  it('le CM2 garde ses notions à 3 niveaux ; la nouvelle notion est réservée au CM1', () => {
-    for (const id of PORTEES) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(3);
+  it('le CM2 porte ces notions à 5 niveaux (lot ma-cm2-n02) ; la nouvelle notion est réservée au CM1', () => {
+    for (const id of PORTEES) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(5);
     expect(skill(CM2, 'mcm2-ajouter-sans-retenue')).toBeUndefined();
     for (const [chapter, ids] of [
       ['mcm1-decimaux', DECIMAUX],

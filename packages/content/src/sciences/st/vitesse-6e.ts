@@ -2,6 +2,7 @@ import { choice, num, traps } from '../../build.ts';
 import { r } from '../../rational.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { references } from './donnees-6e-mouvement-energie.ts';
 import { association } from './outils.ts';
 
@@ -41,7 +42,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'L’unité m/s se lit « mètres par seconde » : combien de mètres pour une seconde ?',
-    steps: [REGLE, `Le calcul est **${bon}**.`],
+    steps: [
+      'Repère la distance en mètres et la durée en secondes.',
+      'Divise la distance par la durée, pour trouver les mètres en une seconde.',
+      `Choisis **${bon}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -65,8 +70,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Distingue les distances et les durées avant d’associer.',
       steps: [
-        '1 km = 1 000 m ; 1 jour = 24 h ; 1 h = 60 min ; 1 min = 60 s.',
-        `Réponse : **${paires.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**.`,
+        'Sépare les distances et les durées.',
+        'Retiens : 1 km = 1 000 m, 1 jour = 24 h, 1 h = 60 min, 1 min = 60 s.',
+        `Associe : **${paires.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**.`,
       ],
       targetSeconds: 40,
     };
@@ -83,7 +89,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Cherche la distance parcourue pendant une seule seconde, et vérifie l’unité.',
-    steps: [REGLE, `${d} ÷ ${t} = ${v}.`, `La vitesse est **${bon}**.`],
+    steps: [
+      'Repère la distance parcourue et la durée.',
+      `Divise la distance par la durée : ${d} ÷ ${t} = ${v}.`,
+      `Écris : la vitesse est **${bon}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -100,7 +110,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: num(kmh, 'km/h'),
       traps: pieges(kmh, km, h),
       hint: 'Les kilomètres par heure disent combien de kilomètres sont parcourus en une heure.',
-      steps: [REGLE, `${km} ÷ ${h} = ${kmh}.`, `La vitesse est **${kmh} km/h**.`],
+      steps: [
+        'Repère la distance, en kilomètres, et la durée, en heures.',
+        `Divise la distance par la durée : ${km} ÷ ${h} = ${kmh}.`,
+        `Écris : la vitesse est **${kmh} km/h**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -117,7 +131,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ],
       },
       hint: 'La distance s’écrit en premier, la durée en second.',
-      steps: [REGLE, `Réponse : **${d} ÷ ${t} = ${v} m/s**.`],
+      steps: [
+        'Repère la distance parcourue et la durée.',
+        'Place la distance d’abord, puis divise par la durée.',
+        `Complète : **${d} ÷ ${t} = ${v} m/s**.`,
+      ],
       targetSeconds: 45,
     };
   }
@@ -126,7 +144,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer: num(v, 'm/s'),
     traps: pieges(v, d, t),
     hint: 'Partage la distance entre toutes les secondes.',
-    steps: [REGLE, `${d} ÷ ${t} = ${v}.`, `La vitesse est **${v} m/s**.`],
+    steps: [
+      'Repère la distance parcourue et la durée.',
+      `Divise la distance par la durée : ${d} ÷ ${t} = ${v}.`,
+      `Écris : la vitesse est **${v} m/s**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -148,9 +170,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Convertis d’abord la distance en mètres et la durée en secondes.',
       steps: [
-        `${km} km = ${metres} m ; ${min} min = ${min * 60} s.`,
-        `${metres} ÷ ${min * 60} = ${v}.`,
-        `La vitesse est **${v} m/s**.`,
+        `Convertis la distance en mètres : ${km} km = ${metres} m.`,
+        `Convertis la durée en secondes : ${min} min = ${min * 60} s.`,
+        `Divise la distance par la durée : ${metres} ÷ ${min * 60} = ${v}.`,
+        `Écris : la vitesse est **${v} m/s**.`,
       ],
       targetSeconds: 80,
     };
@@ -170,9 +193,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Combien d’heures durent ces jours ?',
       steps: [
-        `${jours} jours = ${jours} × 24 = ${jours * 24} h.`,
-        `${grand(km)} ÷ ${jours * 24} = ${grand(v)}.`,
-        `La vitesse est **${grand(v)} km/h**.`,
+        `Convertis les jours en heures : ${jours} × 24 = ${jours * 24} h.`,
+        `Divise la distance par la durée : ${grand(km)} ÷ ${jours * 24} = ${grand(v)}.`,
+        `Écris : la vitesse est **${grand(v)} km/h**.`,
       ],
       targetSeconds: 90,
     };
@@ -189,8 +212,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer: association(rng, paires),
     hint: 'Attention : deux écritures contiennent le même nombre mais pas la même unité.',
     steps: [
-      '1 km = 1 000 m ; 1 jour = 24 h ; 1 h = 60 min ; 1 min = 60 s.',
-      `Réponse : **${paires.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**.`,
+      'Regarde bien l’unité de chaque mesure.',
+      'Retiens : 1 km = 1 000 m, 1 jour = 24 h, 1 h = 60 min, 1 min = 60 s.',
+      `Associe : **${paires.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**.`,
     ],
     targetSeconds: 75,
   };
@@ -227,9 +251,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Repère la distance parcourue et la durée sur l’intervalle demandé seulement.',
       steps: [
-        `Entre 0 s et ${tFin} s, le véhicule parcourt ${dFin} m, régulièrement.`,
-        `${dFin} ÷ ${tFin} = ${v}.`,
-        `La vitesse est **${v} m/s**.`,
+        `Lis seulement les lignes entre 0 s et ${tFin} s : ${dFin} m parcourus.`,
+        `Divise la distance par la durée : ${dFin} ÷ ${tFin} = ${v}.`,
+        `Écris : la vitesse est **${v} m/s**.`,
       ],
       targetSeconds: 80,
     };
@@ -245,9 +269,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Calcule d’abord la distance parcourue en une seconde, puis en une minute.',
       steps: [
-        `${dFin} ÷ ${tFin} = ${v} m/s.`,
-        `En 60 s : ${v} × 60 = ${v * 60}.`,
-        `La vitesse est **${v * 60} m/min**.`,
+        `Divise d’abord la distance par la durée : ${dFin} ÷ ${tFin} = ${v} m/s.`,
+        `Multiplie par 60, car une minute compte 60 secondes : ${v} × 60 = ${v * 60}.`,
+        `Écris : la vitesse est **${v * 60} m/min**.`,
       ],
       targetSeconds: 90,
     };
@@ -274,8 +298,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Soustrais deux relevés qui se suivent, pour chaque intervalle.',
     steps: [
-      `Distances toutes les ${pas} s : ${pas * v}, ${pas * v}, ${pas * v}, ${b1 - dFin} puis ${b2 - b1} m.`,
-      `**${bon}**.`,
+      `Calcule la distance parcourue pendant chaque durée de ${pas} s.`,
+      `Compare ces distances : ${pas * v}, ${pas * v}, ${pas * v}, ${b1 - dFin} puis ${b2 - b1} m.`,
+      `Choisis : **${bon}**.`,
     ],
     targetSeconds: 80,
   };
@@ -290,8 +315,9 @@ export const vitesseUniforme: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'En **mouvement uniforme**, la **vitesse** se calcule en divisant la **distance** parcourue par la **durée** : 20 m en 4 s donnent 20 ÷ 4 = 5 m/s.',
-      'Avant de calculer, choisis les unités : 1 km = 1 000 m, 1 jour = 24 h, 1 h = 60 min, 1 min = 60 s.',
+      'En **mouvement uniforme**, divise la **distance** par la **durée** pour trouver la **vitesse**.',
+      'Par exemple, 20 m en 4 s donnent 20 ÷ 4 = 5 m/s.',
+      'Vérifie les unités : 1 km = 1 000 m, 1 jour = 24 h, 1 h = 60 min, 1 min = 60 s.',
     ],
     ...references(
       'calcul',
@@ -305,5 +331,14 @@ export const vitesseUniforme: Skill = {
       'minute',
     ),
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Pour étudier le tour des planètes autour du Soleil, tu convertis des distances et des durées.',
+      source: PROGRAMME,
+      citation:
+        'Effectuer des conversions d’unités de distance et de temps, en particulier dans le contexte du mouvement de révolution des planètes autour du Soleil.',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };

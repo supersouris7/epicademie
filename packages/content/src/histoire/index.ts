@@ -91,7 +91,7 @@ const CM1: readonly Fact[] = [
     explain: 'Louis XIV, le roi Soleil, règne à Versailles.',
   },
   {
-    question: 'Qui est présenté comme le dernier roi de l’Ancien Régime ?',
+    question: 'Quel roi est le dernier roi de l’Ancien Régime ?',
     answer: 'Louis XVI',
     kind: 'personne',
     quote: 'on présente bien Louis XVI comme le dernier roi de l’Ancien Régime',
