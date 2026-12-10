@@ -31,3 +31,29 @@
   animation: flame-flicker 1.6s ease-in-out infinite;
   will-change: transform;
 }
+
+/*
+ * Flamme plate de la barre de la série (StreakBar) : petite oscillation (légère rotation) et pulsation
+ * (étirement), `transform` seul ; figée avec « réduire les animations » (classe non posée).
+ */
+@keyframes flame-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.03, 1.07) rotate(-2.5deg);
+  }
+  50% {
+    transform: scale(0.98, 0.96) rotate(2deg);
+  }
+  75% {
+    transform: scale(1.02, 1.05) rotate(-1.5deg);
+  }
+}
+
+.flame-breathe {
+  transform-origin: 50% 85%;
+  animation: flame-breathe 2.4s ease-in-out infinite;
+  will-change: transform;
+}
