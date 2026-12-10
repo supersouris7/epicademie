@@ -274,7 +274,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ],
     );
     return {
-      prompt: `Piège possible ! Pour Santé publique France, dans quelle famille ranger ${jus} ? Écris deux mots.`,
+      prompt: `Pour Santé publique France, dans quelle famille ranger ${jus} ? Écris deux mots.`,
       answer,
       traps,
       hint: 'Quel goût a ce que tu bois ? Dis la famille en deux mots.',

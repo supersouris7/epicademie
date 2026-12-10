@@ -1307,6 +1307,11 @@ export const SOURCES: readonly Source[] = [
     url: 'https://www.cnrtl.fr/lexicographie/indirect',
     consultedOn: '2026-12-06',
   },
+  // Lot fr-3e-05 : voix, modes et valeurs (3e), copies d’archive consultées le 06/12/2026.
+  { ...academie('avant', 'avant'), consultedOn: '2026-12-06' },
+  { ...academie('afin', 'afin'), consultedOn: '2026-12-06' },
+  { ...academie('jusque', 'jusque'), consultedOn: '2026-12-06' },
+  { ...tlfi('quoique', 'quoique', 'quoique'), consultedOn: '2026-12-06' },
   // Lot fr-3e-06 : les accords (3e), pages consultées le 07/12/2026 (copies d’archive).
   { ...tlfi('plupart', 'plupart', 'plupart'), consultedOn: '2026-12-07' },
   { ...academie('chacun', 'chacun'), consultedOn: '2026-12-07' },
@@ -1367,4 +1372,12 @@ export const SOURCES: readonly Source[] = [
     url: 'https://www.cnrtl.fr/definition/academie9/plaidoyer/nom',
     consultedOn: '2026-12-07',
   },
+  // Lot fr-3e-09 : lire et comprendre (3e), articles consultés le 07/12/2026.
+  { ...academie('conditionnel', 'conditionnel'), consultedOn: '2026-12-07' },
+  { ...academie('exclamation', 'exclamation'), consultedOn: '2026-12-07' },
+  { ...academie('canasson', 'canasson'), consultedOn: '2026-12-07' },
+  { ...academie('paperasse', 'paperasse'), consultedOn: '2026-12-07' },
+  { ...academie('guimbarde', 'guimbarde'), consultedOn: '2026-12-07' },
+  { ...academie('gribouillis', 'gribouillis'), consultedOn: '2026-12-07' },
+  { ...tlfi('rafiot', 'rafiot', 'rafiot'), consultedOn: '2026-12-07' },
 ];

@@ -1,12 +1,20 @@
 import { nextTier } from '@epicademie/engine';
-import { subjectTarget, type Grade, type MasteryState, type Profile, type SubjectId } from '@epicademie/shared';
+import {
+  subjectLabel,
+  subjectTarget,
+  type Grade,
+  type MasteryState,
+  type Profile,
+  type SubjectId,
+} from '@epicademie/shared';
 import type { Chapter } from '@epicademie/content';
 import { earnedTier, titleOf } from './mastery.ts';
 import { RewardsHeading } from '../../shared/ui/Path.tsx';
 import { ChestReward, PathStep, TitleReward, useCollect } from './MasteryViews.tsx';
-import { SubjectCup } from './TitleArt.tsx';
+import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
+import { useRelicProgress } from '../../shared/lib/relicProgress.ts';
 
-/** Bas du chemin des chapitres : coffres de matière, puis coupe et titre de la matière (grisés ou à récupérer). */
+/** Bas du chemin des chapitres : coffres de matière, puis relique et titre de la matière (grisés ou à récupérer). */
 export function SubjectRewards({
   profile,
   subject,
@@ -22,6 +30,7 @@ export function SubjectRewards({
 }) {
   const { collect, view } = useCollect(profile);
   const target = subjectTarget(subject, grade);
+  const relic = useRelicProgress(profile)(subject, grade);
   const next = nextTier(
     earnedTier(rewards, 'matiere', target),
     chapters.map((c) => earnedTier(rewards, 'chapitre', c.id)),
@@ -47,7 +56,7 @@ export function SubjectRewards({
           target={target}
           next={next}
           title={(tier) => titleOf(tier, target)}
-          art={(tier) => <SubjectCup tier={tier} size={80} />}
+          art={() => <SubjectIcon subject={subject} name={subjectLabel(subject, grade)} {...relic} size={80} />}
           onCollect={collect}
         />
         {view}

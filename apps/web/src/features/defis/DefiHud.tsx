@@ -5,6 +5,8 @@ import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { ComboBolt } from '../../shared/battle/Strike.tsx';
 import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
 import { energyLevel } from '../../shared/ui/game/energy/level.ts';
+import { BarFire } from '../../shared/ui/game/fire/BarFire.tsx';
+import { fireLevel } from '../../shared/ui/game/fire/level.ts';
 import { CHRONO_MS, SURVIE_HEARTS, type DefiId } from './rules.ts';
 import type { Feedback } from './useDefi.ts';
 
@@ -36,12 +38,14 @@ interface DefiHudProps {
  * (elle se vide, la traînée blanche marque les gains et pertes de temps).
  * Points et chrono en haut, jauge en dessous ; sur
  * téléphone la jauge prend toute la largeur et le détail passe sous les points. La série de bonnes
- * réponses met le feu dans la barre du défi (temps ou cœurs), pas derrière le score.
+ * réponses met le feu derrière le score et son combo (braises à ×2, feu doux à ×3) — jamais dans la
+ * jauge, donc jamais sur la barre de temps du Contre-la-montre.
  */
 export function DefiHud(p: DefiHudProps) {
   const timePct = Math.min(100, (p.leftMs / Math.max(CHRONO_MS, p.leftMs)) * 100);
   const pulse = p.pressure && !p.reduce ? 'animate-pulse' : '';
   const fire = energyLevel(p.streak, 'defi');
+  const flame = fireLevel(p.streak, 'defi');
   const lastLife = p.kind === 'survie' && p.hearts === 1;
   return (
     <header
@@ -57,7 +61,9 @@ export function DefiHud(p: DefiHudProps) {
         <span className="font-display text-toon hidden truncate text-base tracking-wide sm:inline">
           {HERO_NAMES[p.hero]}
         </span>
-        <div className="relative flex flex-col sm:flex-row sm:items-baseline sm:gap-x-3">
+        {/* En feu, le score est cerné de noir pour rester lisible devant les flammes. */}
+        <div className={`relative flex flex-col sm:flex-row sm:items-baseline sm:gap-x-3 ${flame ? 'text-toon' : ''}`}>
+          <BarFire level={flame} style={{ left: '-0.25rem', right: '-0.25rem', bottom: '-0.25rem' }} />
           <span
             className="font-display relative text-xl leading-none tabular-nums sm:text-3xl"
             aria-label={`${p.totalPoints} points`}

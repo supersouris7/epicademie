@@ -22,7 +22,7 @@ test('captures : opération posée (addition, retenues, soustraction, multiplica
   const phone = info.project.name === 'smartphone';
   if (phone) await page.setViewportSize({ width: 360, height: 640 });
   await newPlayer(page);
-  await page.goto('/partie/entrainement/m5-espace/m5-disque');
+  await page.goto('/partie/entrainement/m6-division/m6-division-decimale');
   await page.getByRole('tab', { name: 'Opération' }).click();
   const tool: Locator = phone
     ? page.getByRole('dialog', { name: 'Opération posée en pleine page' })

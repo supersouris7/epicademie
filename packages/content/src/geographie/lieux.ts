@@ -442,7 +442,6 @@ const others = (rng: Rng, list: readonly string[], skip: string, n: number) =>
 function repereA(rng: Rng, level: Level): QuestionDraft {
   const n = level === 1 ? 2 : 3;
   const kind = rng.int(0, 2);
-  const prefix = level === 1 ? '' : 'Attention aux pièges ! ';
   if (kind === 0) {
     const pool = level === 1 ? REGIONS_FACILES : REGIONS_CARTE;
     const z = rng.pick(pool);
@@ -451,7 +450,7 @@ function repereA(rng: Rng, level: Level): QuestionDraft {
       why: `${nom('france-regions', o)} est une autre région : regarde bien où est placé le repère A.`,
     }));
     return {
-      prompt: `${prefix}Sur cette carte de la France, quelle région porte le repère A ?`,
+      prompt: `Sur cette carte de la France, quelle région porte le repère A ?`,
       figure: { kind: 'map', map: 'france-regions', highlight: [z], marks: [{ zone: z, label: 'A' }] },
       ...choice(rng, nom('france-regions', z), wrong),
       hint: 'Les régions ont chacune un nom : cherche celle qui est repérée par la lettre A.',
@@ -470,7 +469,7 @@ function repereA(rng: Rng, level: Level): QuestionDraft {
       why: `${nom('europe', o)} est un pays voisin de la France : ce n’est pas celui du repère A.`,
     }));
     return {
-      prompt: `${prefix}Sur cette carte de l’Europe, quel pays porte le repère A ?`,
+      prompt: `Sur cette carte de l’Europe, quel pays porte le repère A ?`,
       figure: { kind: 'map', map: 'europe', highlight: ['fra'], marks: [{ zone: 'fra', label: 'A' }] },
       ...choice(rng, 'France', wrong),
       hint: 'Tu habites dans ce pays : cherche-le sur la carte de l’Europe.',
@@ -488,7 +487,7 @@ function repereA(rng: Rng, level: Level): QuestionDraft {
     why: `${nom('monde', o)} est un autre continent : ce n’est pas celui du repère A.`,
   }));
   return {
-    prompt: `${prefix}Sur ce planisphère, quel continent porte le repère A ?`,
+    prompt: `Sur ce planisphère, quel continent porte le repère A ?`,
     figure: { kind: 'map', map: 'monde', highlight: ['europe'], marks: [{ zone: 'europe', label: 'A' }] },
     ...choice(rng, 'Europe', wrong),
     hint: 'La France se trouve sur ce continent.',

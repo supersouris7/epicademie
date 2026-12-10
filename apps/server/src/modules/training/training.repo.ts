@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { toStage, type SkillState } from '@epicademie/engine';
 import type { AnswerSubmit, BossMedal, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
@@ -24,6 +24,7 @@ const toSkillState = (row: SkillStateRow): SkillState => ({
   recent: row.recent,
   maintained: row.maintained,
   best: row.bestSeries,
+  bestLevel: row.bestLevel,
 });
 
 export interface NewSession {
@@ -175,6 +176,34 @@ export function trainingRepo(db: Executor) {
         });
     },
 
+    /**
+     * Un coffre complet de défi a-t-il déjà été donné aujourd'hui (jour famille) pour ce mode et
+     * cette portée (notion, ou matière pour un défi sur toute la matière) ? Lu dans les parties
+     * terminées : `chest` n'est renseigné que pour un coffre complet.
+     */
+    async defiChestOpenedToday(
+      profileId: string,
+      mode: DefiRecord['mode'],
+      scope: string,
+      day: string,
+      timeZone: string,
+    ): Promise<boolean> {
+      const [row] = await db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(sessions)
+        .where(
+          and(
+            eq(sessions.profileId, profileId),
+            eq(sessions.mode, mode),
+            sql`coalesce(${sessions.skillId}, ${sessions.subject}) = ${scope}`,
+            isNotNull(sessions.finishedAt),
+            isNotNull(sessions.chest),
+            sql`to_char(${sessions.finishedAt} at time zone ${timeZone}, 'YYYY-MM-DD') = ${day}`,
+          ),
+        );
+      return (row?.n ?? 0) > 0;
+    },
+
     /** Progression par notion, avec le jour de dernière pratique (fuseau de la famille). */
     async skillProgress(profileId: string, timeZone: string): Promise<SkillProgress[]> {
       const rows = await db
@@ -211,6 +240,7 @@ export function trainingRepo(db: Executor) {
         recent: [...s.recent],
         maintained: s.maintained,
         bestSeries: s.best,
+        bestLevel: s.bestLevel,
         updatedAt: new Date(),
       };
       await db

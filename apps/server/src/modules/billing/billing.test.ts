@@ -61,6 +61,44 @@ describe('version gratuite', () => {
     expect(res.statusCode).toBe(402);
   });
 
+  it('série « revisions » : notion payante refusée dès le démarrage, notion gratuite jouable', async () => {
+    // Notion d’un chapitre payant : refus dès la création de la série.
+    const locked = await startSession('revisions', 'm5-relatifs-comparer');
+    expect(locked.statusCode).toBe(402);
+    expect(locked.json()).toMatchObject({ code: 'PREMIUM_REQUIRED' });
+    // Notion d’un chapitre gratuit : la série démarre et la réponse est acceptée.
+    const free = await startSession('revisions', 'm5-tables');
+    expect(free.statusCode).toBe(201);
+    const ok = await t.http.inject({
+      method: 'POST',
+      url: `/api/v1/sessions/${free.json<{ id: string }>().id}/answers`,
+      payload: {
+        skillId: 'm5-tables',
+        level: 1,
+        seed: 1,
+        variant: false,
+        response: { kind: 'choice', index: 0 },
+        durationMs: 1000,
+      },
+    });
+    expect(ok.statusCode).toBe(200);
+    // Série sans notion désignée : chaque réponse reste contrôlée notion par notion.
+    const { id } = (await startSession('revisions')).json<{ id: string }>();
+    const paid = await t.http.inject({
+      method: 'POST',
+      url: `/api/v1/sessions/${id}/answers`,
+      payload: {
+        skillId: 'm5-relatifs-comparer',
+        level: 1,
+        seed: 1,
+        variant: false,
+        response: { kind: 'choice', index: 0 },
+        durationMs: 1000,
+      },
+    });
+    expect(paid.statusCode).toBe(402);
+  });
+
   it('état : pas d’accès complet, prix configurable, fin d’accès si l’on payait aujourd’hui', async () => {
     expect(await billing()).toMatchObject({
       premium: false,
@@ -131,6 +169,19 @@ describe('paiement (simulateur)', () => {
       payload: { profileId, mode: 'entrainement', subject: 'maths', chapterId: 'm5-relatifs', skillId: null },
     });
     expect(relocked.statusCode).toBe(402);
+    // Série « revisions » après fin d’abonnement : la notion du chapitre payant est refusée.
+    const review = await device.inject({
+      method: 'POST',
+      url: '/api/v1/sessions',
+      payload: {
+        profileId,
+        mode: 'entrainement',
+        subject: 'maths',
+        chapterId: 'revisions',
+        skillId: 'm5-relatifs-comparer',
+      },
+    });
+    expect(review.statusCode).toBe(402);
     const report = (await device.inject(`/api/v1/profiles/${profileId}/learning`)).json<LearningReport>();
     expect(report.tally.answered).toBe(1);
     // Pas de renouvellement automatique : un nouveau paiement est nécessaire.

@@ -58,7 +58,7 @@ test('captures : attente du coffre fermé', async ({ page, browser }, info) => {
       );
       await tab.goto('/hub');
       await tab.goto('/jour');
-      await tab.getByTestId('coffre-du-jour').click();
+      await tab.getByRole('button', { name: 'Ouvrir le coffre du jour' }).click();
       await tab
         .getByRole('dialog')
         .getByRole('button', { name: /Ouvrir le coffre/ })

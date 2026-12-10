@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { getMode, gradeInfo, MODE_CATEGORIES, MODES, type ModeId, type Profile } from '@epicademie/shared';
 import { useCampus } from '../campus/index.ts';
+import { DailyCard } from '../daily/index.ts';
 import { useRealtime } from '../realtime/index.ts';
 import { comingSoon } from '../../shared/lib/comingSoon.ts';
 import { ModeTile } from '../../shared/ui/ModeTile.tsx';
@@ -20,10 +21,14 @@ const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
 const CAMPUS_COLOR = 'var(--af-blue-500)';
 
 /** Bouton des grands modes (Campus, Entraînement, Histoire) : même hauteur et même construction. */
+// Sur tablette (768–1279 px), chaque grand mode tient dans un tiers de la ligne avec l'encadré du jour :
+// le bouton reste empilé (icône au-dessus du nom) et le nom réduit, sinon « Entraînement » déborde.
+// La ligne horizontale (icône à gauche du nom) revient sur grand écran (xl) et sur téléphone (bande).
 const MAIN_BUTTON =
-  'focus-visible:outline-gold focus-visible:outline-4 focus-visible:outline-offset-4 cartoon bevel cartoon-press flex min-h-28 w-full flex-1 flex-col items-center justify-center gap-1 p-3 text-center text-white hover:brightness-110 sm:min-h-36 sm:flex-row sm:justify-start sm:gap-4 sm:p-4 sm:text-left phone:min-h-20 phone:flex-row phone:justify-start phone:gap-4 phone:text-left';
+  'focus-visible:outline-gold focus-visible:outline-4 focus-visible:outline-offset-4 cartoon bevel cartoon-press flex min-h-28 w-full flex-1 flex-col items-center justify-center gap-1 p-3 text-center text-white hover:brightness-110 sm:min-h-36 xl:flex-row xl:justify-start xl:gap-4 xl:p-4 xl:text-left phone:min-h-20 phone:flex-row phone:justify-start phone:gap-4 phone:text-left';
+// 220 px en 4xl : trop juste en ligne (xl) où le conteneur est capé à max-w-5xl (~203 px de texte) → 3xl.
 const MAIN_LABEL =
-  'font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:flex-1 sm:text-3xl lg:text-4xl phone:flex-1';
+  'font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:text-2xl lg:text-3xl phone:flex-1 xl:flex-1';
 
 /** Écran des modes qui n'ouvrent pas l'écran générique de choix de matière. */
 const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene', quiz: '/quiz-tv' };
@@ -80,9 +85,12 @@ export function Hub({ profile }: { readonly profile: Profile }) {
         </section>
       )}
 
-      {/* La série et les missions du jour sont dans l'onglet « Aujourd'hui » (refonte du menu du 02/12). */}
-      <div>
-        <ul className="grid gap-4 sm:grid-cols-2" aria-label="Jouer">
+      {/* L'encadré du jour prend la place de l'ancien héros : à gauche des deux grands modes, à la même
+          hauteur, sur tablette et PC (trois colonnes) ; au-dessus des modes sur téléphone, où chaque mode
+          reste une bande sur toute la largeur. */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <DailyCard profile={profile} stacked />
+        <ul className="grid gap-4 sm:col-span-2 sm:grid-cols-2" aria-label="Jouer">
           {MAIN_MODES.map((m, i) => {
             const mode = getMode(m.id);
             if (!mode) return null;
@@ -125,7 +133,7 @@ export function Hub({ profile }: { readonly profile: Profile }) {
               </span>
             )}
           </h2>
-          {/* Multijoueur (ancien onglet « Multi »). Les amis et le mode TV restent joignables par leur adresse. */}
+          {/* Multijoueur (ancien onglet « Multi »). Quiz TV : tuile verrouillée « À venir », mais l'écran de jeu reste joignable par son adresse. */}
           <ul className="grid grid-cols-2 gap-4 phone:grid-cols-1">
             {MODES.filter((m) => m.category === cat.id).map((mode, i) => (
               <ModeTile

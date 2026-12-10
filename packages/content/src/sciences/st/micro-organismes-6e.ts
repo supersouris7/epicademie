@@ -413,7 +413,7 @@ const frigo = (rng: Rng, t: number): QuestionDraft => {
     hint: 'Retrouve la température du mémo : elle est elle-même autorisée.',
     pas: [
       'Retiens : la réfrigération conserve si la température reste assez basse, à + 4 °C au plus.',
-      'Compte les zones qui ne dépassent pas cette limite.',
+      `Compte les zones qui ne dépassent pas + 4 °C dans le relevé : ${releve}.`,
     ],
   });
 };

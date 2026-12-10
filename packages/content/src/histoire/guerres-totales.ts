@@ -975,7 +975,7 @@ const democraties: NotionTotale = {
     },
     {
       ...P.matignon,
-      q: 'Quels accords sont signés dans la nuit du 7 au 8 juin 1936 ?',
+      q: 'Quels accords le patronat et le syndicat CGT signent-ils dans la nuit du 7 au 8 juin 1936 ?',
       a: 'les accords Matignon',
       wrong: [
         { label: 'les accords de Munich', why: 'Les accords de Munich datent de 1938.' },

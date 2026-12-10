@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } 
 import { useQueryClient } from '@tanstack/react-query';
 import { check, generate, getAnySkill, type Chapter, type Response } from '@epicademie/content';
 import { itemRefusal } from '@epicademie/engine';
-import type { BattleView, ItemId, Profile } from '@epicademie/shared';
+import { COMBO_SHOWN_FROM, type BattleView, type ItemId, type Profile } from '@epicademie/shared';
 import { answerBattle, bossesKey, finishBattle, sendBattleItem, startBattle } from '../api.ts';
 import { ApiError } from '../../../shared/api/client.ts';
 import { bossSays, heroSays, mobSays, questySays } from '../../../shared/lib/dialogue.ts';
@@ -191,7 +191,9 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
         notify(INVALID_NUMBER);
         dispatch({ type: 'unsent' });
       } else if (result.correct) {
-        playSound('correct');
+        // Critique ou combo visible : le même son « combo » que les Défis ; sinon le son classique.
+        const strike = result.strike;
+        playSound(strike && (strike.critical || strike.combo >= COMBO_SHOWN_FROM) ? 'combo' : 'correct');
         dispatch({ type: 'shot', strike: result.strike, final: result.battle.status === 'won' });
         later(HIT_MS, () => {
           playSound('hit');
