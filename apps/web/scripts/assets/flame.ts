@@ -1,10 +1,8 @@
 /**
- * Flammes de la série de feu, fournies par le client (assets-src/originals/effects/flame/) :
- * - la planche d'animations (4 colonnes × 2 lignes, déjà détourée, flamme-sprites-4x2.png) est découpée
- *   en une bande de 8 images carrées, dans l'ordre de lecture, recalées sur leur base (milieu et bas) :
- *   sans cela, la flamme tremblerait d'une image à l'autre (animation d'ouverture) ;
- * - la flamme plate (flamme-plate.png) est recadrée sur son contenu puis centrée dans un carré : image
- *   posée sur la barre de la série, centrée sur la pastille du dernier jour joué.
+ * Flamme de la série de feu : découpe la planche fournie par le client (4 colonnes × 2 lignes, déjà
+ * détourée, assets-src/originals/effects/flame/flamme-sprites-4x2.png) en une bande de 8 images carrées,
+ * dans l'ordre de lecture. Les images sont recalées sur leur base (milieu et bas) : sans cela, la flamme
+ * tremblerait d'une image à l'autre.
  *
  * Usage : pnpm --filter @epicademie/web assets:flame
  */
@@ -12,11 +10,10 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { contentBox, splitSheet, type Rgba } from './image.ts';
+import { splitSheet, type Rgba } from './image.ts';
 
 const WEB = fileURLToPath(new URL('../../', import.meta.url));
 const SRC = join(WEB, 'assets-src/originals/effects/flame/flamme-sprites-4x2.png');
-const PLATE_SRC = join(WEB, 'assets-src/originals/effects/flame/flamme-plate.png');
 const OUT = join(WEB, 'public/assets/effects/flame');
 
 const COLS = 4;
@@ -84,17 +81,3 @@ const out = await sharp({
   .webp({ quality: 82, alphaQuality: 90, effort: 6 })
   .toFile(join(OUT, 'strip.webp'));
 console.log(`✓ strip.webp ${out.width}×${out.height}, ${Math.round(out.size / 1024)} Ko`);
-
-// Flamme plate de la barre : recadrée sur son contenu, puis centrée dans un carré (comme les images de la bande).
-const { data: plateData, info: plateInfo } = await sharp(PLATE_SRC)
-  .ensureAlpha()
-  .raw()
-  .toBuffer({ resolveWithObject: true });
-const plateBox = contentBox({ data: plateData, width: plateInfo.width, height: plateInfo.height });
-if (!plateBox) throw new Error('flamme plate : image vide');
-const plateOut = await sharp(PLATE_SRC)
-  .extract(plateBox)
-  .resize(SIDE, SIDE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-  .webp({ quality: 85, alphaQuality: 95, effort: 6 })
-  .toFile(join(OUT, 'plate.webp'));
-console.log(`✓ plate.webp ${SIDE}×${SIDE}, ${Math.round(plateOut.size / 1024)} Ko`);
