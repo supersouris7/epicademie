@@ -33,7 +33,7 @@ const letters = (en: string) => en.replace(/[^a-z]/gi, '').length;
  * Explications guidées et indice des questions de vocabulaire communes (temps.ts) : `think` dit comment
  * retrouver le mot.
  */
-function guided(q: QuestionDraft, list: readonly Word[], think: string): QuestionDraft {
+export function guided(q: QuestionDraft, list: readonly Word[], think: string): QuestionDraft {
   const a = q.answer;
   if (a.kind === 'match') {
     const solved = a.left.map((l, i) => `${l} = ${at(a.right, at(a.pairs, i))}`).join(' ; ');

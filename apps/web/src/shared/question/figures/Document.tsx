@@ -6,7 +6,7 @@ export function Document({ f }: { f: Of<'document'> }) {
   return (
     <figure className="text-left" aria-label={f.title ?? 'Document'}>
       {f.title && <figcaption className="mb-2 text-lg font-bold">{f.title}</figcaption>}
-      <ol className="text-lg leading-snug">
+      <ol className="phone:text-base text-lg leading-snug">
         {f.lines.map((line, i) => (
           <li key={i} className="flex gap-3 py-0.5">
             <span aria-hidden className="text-muted w-6 shrink-0 text-right font-bold tabular-nums">

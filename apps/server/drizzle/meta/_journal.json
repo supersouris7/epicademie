@@ -218,6 +218,195 @@
       "when": 1796300000000,
       "tag": "0030_connexion_portail",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796400000000,
+      "tag": "0031_indices_de_serie",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796500000000,
+      "tag": "0032_recompenses_de_duel",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796600000000,
+      "tag": "0033_records_des_defis",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796700000000,
+      "tag": "0034_kit_indices",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796800000000,
+      "tag": "0035_medailles_recompensees",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796900000000,
+      "tag": "0036_usages_appareil",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797000000000,
+      "tag": "0037_rendez_vous_du_jour",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797100000000,
+      "tag": "0038_choix_heros",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797200000000,
+      "tag": "0039_coffres_de_maitrise",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797300000000,
+      "tag": "0040_coffre_de_flamme",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797400000000,
+      "tag": "0041_etapes_du_feu",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797500000000,
+      "tag": "0042_recompenses_de_classe",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797600000000,
+      "tag": "0043_serie_de_feu",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797700000000,
+      "tag": "0044_titres_portes",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797800000000,
+      "tag": "0045_retrait_titres_portes",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797900000000,
+      "tag": "0046_recompenses_a_recuperer",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798000000000,
+      "tag": "0047_renomme_rubis_diamant",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798100000000,
+      "tag": "0048_coffre_serie_a_ouvrir",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798200000000,
+      "tag": "0049_duel_matieres",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798300000000,
+      "tag": "0050_campus",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798400000000,
+      "tag": "0051_heros_pixel",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798500000000,
+      "tag": "0052_campus_universite",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798600000000,
+      "tag": "0053_campus_v3",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798700000000,
+      "tag": "0054_campus_v4",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1798800000000,
+      "tag": "0055_medailles_difficulte",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798900000000,
+      "tag": "0056_duels_victoires",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1799000000000,
+      "tag": "0057_campus_securite",
+      "breakpoints": true
     }
   ]
 }

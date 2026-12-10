@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
@@ -46,6 +48,20 @@ describe('anglais 6e : vocabulaire thématique', () => {
         ).toBe(true);
     }
   });
+
+  it('explications au format (détecteur vide), réponse en gras en dernier, un sens sourcé par notion', () => {
+    for (const s of skills) {
+      expect(analyzeSkill(s, ENGLISH_VOCABULARY_6E_CHAPTER).counts, s.id).toEqual({});
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const l of LEVELS)
+        for (const q of questions(s.id, l)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          expect(q.steps.at(-1), q.prompt).toMatch(/\*\*.+\*\*$/);
+        }
+    }
+  }, 60_000);
 
   it('chaque fait cite une source du registre (domaine autorisé) et une citation non vide', () => {
     expect(new Set(FAITS.map((f) => f.id)).size).toBe(FAITS.length);

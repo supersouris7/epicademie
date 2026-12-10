@@ -1,3 +1,4 @@
+import { OnlineBanner } from './OnlineBanner.tsx';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Friend, type FriendsView, type Profile } from '@epicademie/shared';
@@ -49,7 +50,9 @@ export function Friends({ profile }: { readonly profile: Profile }) {
   });
 
   return (
-    <PageShell title="Mes amis" back="/multi" nav={profile}>
+    <PageShell title="Mes amis" back="/hub" nav={profile}>
+      {/* Joueurs connectés (ancien écran « Multi ») : Questy les annonce, un toucher ouvre la liste. */}
+      <OnlineBanner meId={profile.id} />
       <section className="cartoon bg-surface flex flex-col items-center gap-1 p-4 text-center">
         <h2 className="font-display text-xl tracking-wide">Mon code ami</h2>
         <p className="font-display text-gold text-5xl tracking-[0.2em]" aria-label="Mon code ami">
@@ -89,7 +92,7 @@ export function Friends({ profile }: { readonly profile: Profile }) {
         {data?.friends.length === 0 && <li className="text-muted font-bold">Pas encore d’ami ajouté.</li>}
         {data?.friends.map((f) => (
           <li key={f.id} className="cartoon bg-surface flex flex-wrap items-center gap-3 p-3">
-            <CharacterAvatar avatar={f.avatar} size={52} />
+            <CharacterAvatar avatar={f.avatar} frame={f.classTier ?? 'base'} size={96} />
             <span className="min-w-0 flex-1">
               <span className="font-display block text-xl tracking-wide">{f.name}</span>
               <span className="text-muted text-sm font-bold">{STATUS_TEXT[f.status]}</span>

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { generate } from '../catalog.ts';
+import { generateWithAudio as generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -228,5 +230,64 @@ describe('anglais cm2 : école, nourriture, animaux', () => {
     }
     expect([...first]).toContain('Would you like');
     expect(first.size).toBeGreaterThan(1);
+  });
+
+  it('repasse : version 2, un sens sourcé et plus aucun signalement du détecteur', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? []) expect(s.lesson.sources, s.id).toContain(x.source);
+      const report = analyzeSkill(s, ENGLISH_SCHOOL_CHAPTER);
+      expect({ counts: report.counts, words: report.words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('explications : la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const l of LEVELS) for (const q of questions(s.id, l)) expect(q.steps.at(-1), q.prompt).toContain('**');
+  });
+
+  it('saisie : les autres écritures justes sont acceptées', () => {
+    const cases = [
+      ['acm2-ecole', 'les ciseaux', 'a pair of scissors'],
+      ['acm2-ecole', 'le sac', 'backpack'],
+      ['acm2-nourriture', 'les frites', 'french fries'],
+      ['acm2-nourriture', 'les bonbons', 'candies'],
+      ['acm2-animaux', 'la coccinelle', 'ladybug'],
+    ] as const;
+    for (const [id, fr, other] of cases) {
+      const q = Array.from({ length: 3000 }, (_, i) => generate(id, 3, i + 1)).find((x) =>
+        x.prompt.endsWith(`« ${fr} »`),
+      );
+      expect(q, fr).toBeDefined();
+      expect(text(q!, other), other).toBe(true);
+      expect(text(q!, 'some pair of scissors'), fr).toBe(false);
+    }
+  });
+
+  it('l’énoncé ne donne pas le mot : ni « maths », ni « orange », ni « melon » à traduire', () => {
+    for (const l of [2, 3] as const)
+      for (const q of questions('acm2-ecole', l)) expect(q.prompt).not.toMatch(/les maths|« maths »/);
+    for (const l of [2, 3, 4] as const)
+      for (const q of questions('acm2-nourriture', l))
+        expect(q.prompt).not.toMatch(/Écris en anglais .*(l’orange|le melon)|Que veut dire « (orange|melon) »/);
+  });
+
+  it('nourriture, niveau 3 : « chips » pour « les chips » reçoit l’explication du faux ami', () => {
+    const q = questions('acm2-nourriture', 3).find((x) => x.prompt.endsWith('« les chips »'));
+    expect(q).toBeDefined();
+    expect(check(q!, { kind: 'text', text: 'chips' })).toMatchObject({
+      correct: false,
+      why: expect.stringContaining('Faux ami') as string,
+    });
+  });
+
+  it('some, niveau 3 : la traduction impose « some » ou « any », sans les écrire dans l’énoncé', () => {
+    for (const q of questions('acm2-some', 3)) {
+      expect(q.prompt).not.toMatch(/\b(some|any)\b/);
+      const negative = q.prompt.includes('n’t');
+      expect(/Cela veut dire : « .*(pas de|pas d’)/.test(q.prompt), q.prompt).toBe(negative);
+    }
   });
 });

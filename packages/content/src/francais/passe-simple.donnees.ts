@@ -3,6 +3,7 @@
  * conjugaison du CNRTL et phrases écrites pour l'exercice. Chaque fait porte l'identifiant de sa source (registre
  * `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 import { PERSONNES, avecSujet, forme, sourceDe, type Personne, type Verbe } from './present.donnees.ts';
 import { VERBES_TEMPS, conjugue, type VerbeTemps } from './temps.donnees.ts';
@@ -58,6 +59,38 @@ const REGLES: readonly Fait[] = [
     'Pour obtenir la même prononciation devant les voyelles a, o, u, on intercale un e entre le g et cette voyelle',
   ),
 ];
+
+// ───────────────────────── Sens (pourquoi l’apprendre) ─────────────────────────
+
+const sens = (type: Sens['type'], text: string, faitId: string): Sens => {
+  const x = REGLES.find((y) => y.id === faitId);
+  if (!x) throw new Error(`fait inconnu : ${faitId}`);
+  return { type, text, source: x.source, citation: x.citation };
+};
+
+export const SENS_PASSE_SIMPLE = {
+  premierGroupe: sens(
+    'savais-tu',
+    'Les verbes du premier groupe se conjuguent à partir d’un seul radical, sur le modèle de « chanter ».',
+    'ps-groupe-1',
+  ),
+  deuxiemeGroupe: sens(
+    'savais-tu',
+    'Les verbes du deuxième groupe ont un infinitif en -ir et plusieurs formes de radical en -iss-.',
+    'ps-groupe-2',
+  ),
+  etreAvoir: sens(
+    'savais-tu',
+    '« Être » et « avoir » font partie des verbes à plus de trois radicaux.',
+    'ps-plusieurs-radicaux',
+  ),
+  irreguliers: sens(
+    'savais-tu',
+    '« Aller » a un infinitif en -er, mais il n’est pas classé dans le premier groupe.',
+    'ps-aller',
+  ),
+  ouImparfait: sens('usage', 'Pour lire un récit : il est très souvent au passé simple ou à l’imparfait.', 'ps-recit'),
+} as const;
 
 // ───────────────────────── Formes du passé simple ─────────────────────────
 

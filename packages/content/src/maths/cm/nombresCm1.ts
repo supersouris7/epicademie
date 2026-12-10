@@ -47,8 +47,9 @@ const lireNiveau1 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Lis d’abord les milliers, puis les centaines, les dizaines et les unités.',
     steps: [
-      `${big(n)} = ${compte(m, 'millier')} + ${compte(c, 'centaine')} + ${compte(d, 'dizaine')} + ${compte(u, 'unité')}.`,
-      `On écrit **${inWords(n)}**.`,
+      `Regarde le premier chiffre : ${m}, pour les milliers.`,
+      `Lis la suite : ${n % 1000}, soit « ${inWords(n % 1000)} ».`,
+      `Écris le tout : **${inWords(n)}**.`,
     ],
     targetSeconds: 25,
   };
@@ -67,7 +68,11 @@ const lireNiveau2 = (rng: Rng): QuestionDraft => {
       { label: big(a * 1000 + u * 10 + t), why: 'Tu as échangé les dizaines et les unités.' },
     ]),
     hint: 'Écris les milliers, puis exactement 3 chiffres.',
-    steps: [`Avant « mille » : ${a}. Après : ${b}, écrit avec 3 chiffres : 0${b}.`, `On obtient **${big(n)}**.`],
+    steps: [
+      `Écris les milliers, placés avant « mille » : ${a}.`,
+      `Lis la fin : ${b}. Écris-la avec 3 chiffres : 0${b}.`,
+      `Place les deux morceaux côte à côte : **${big(n)}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -87,7 +92,11 @@ const lireNiveau3 = (rng: Rng): QuestionDraft => {
       ],
     ]),
     hint: 'Écris le nombre de milliers, puis la suite avec 3 chiffres.',
-    steps: [`Milliers : ${a}. Reste : ${b}.`, `On colle les deux tranches : **${big(n)}**.`],
+    steps: [
+      'Cherche le mot « mille » : il coupe le nombre en deux.',
+      `Écris les milliers : ${a}. Puis écris la suite : ${b}.`,
+      `Place les deux morceaux côte à côte : **${big(n)}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -103,10 +112,11 @@ const lireNiveau4 = (rng: Rng): QuestionDraft => {
       [Number(`${a}${b}`), 'Il manque des zéros : après les milliers, il faut toujours 3 chiffres.'],
       [a * 1000 + b * 10, 'Les zéros se placent avant ces chiffres, pas après.'],
     ]),
-    hint: 'Chaque rang vide se remplace par un 0.',
+    hint: 'Remplace chaque rang vide par un 0.',
     steps: [
-      `Milliers : ${a}. Après les milliers : ${b}, écrit ${String(b).padStart(3, '0')}.`,
-      `On obtient **${big(n)}**.`,
+      `Écris les milliers : ${a}.`,
+      `Écris la suite avec 3 chiffres : ${String(b).padStart(3, '0')}.`,
+      `Place les deux morceaux côte à côte : **${big(n)}**.`,
     ],
     targetSeconds: 35,
   };
@@ -124,8 +134,9 @@ const lireNiveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Écris d’abord le nombre annoncé, puis ajoute 1.',
       steps: [
-        `La voix dit ${big(n)}.`,
-        `Après 999 unités, on passe au millier suivant : ${big(n)} + 1 = **${big(n + 1)}**.`,
+        `Écris le numéro annoncé : ${big(n)}.`,
+        'Ajoute 1 : après 999, on gagne un millier.',
+        `Écris le numéro du visiteur suivant : **${big(n + 1)}**.`,
       ],
       targetSeconds: 50,
     };
@@ -141,7 +152,12 @@ const lireNiveau5 = (rng: Rng): QuestionDraft => {
       [n + 100, 'Mille, c’est 1 au rang des unités de mille, pas au rang des centaines.'],
     ]),
     hint: 'Écris le nombre de départ, puis ajoute 1 au rang des milliers.',
-    steps: [`Au départ : ${big(n)}.`, `${big(n)} + 1 000 = **${big(n + 1000)}**.`],
+    steps: [
+      `Écris le nombre de départ : ${big(n)}.`,
+      'Ajoute 1 au chiffre des unités de mille, qui est 9.',
+      'Écris 0 à sa place, puis ajoute 1 à gauche.',
+      `Écris le nouveau nombre : **${big(n + 1000)}**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -163,8 +179,9 @@ const valeurNiveau1 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Pars de la droite : unités, dizaines, centaines, puis unités de mille.',
     steps: [
-      `De droite à gauche : unités, dizaines, centaines, unités de mille.`,
-      `Le chiffre ${des(p)} est **${good}**.`,
+      'Pars de la droite : unités, dizaines, centaines, unités de mille.',
+      `Compte les rangs jusqu’à celui ${des(p)}.`,
+      `Lis le chiffre à cette place : **${good}**.`,
     ],
     targetSeconds: 15,
   };
@@ -183,7 +200,11 @@ const valeurNiveau2 = (rng: Rng): QuestionDraft => {
       { label: big(v / 10), why: `Il manque un zéro : le ${d} est au rang ${des(p)}.` },
     ]),
     hint: `Cherche le rang du ${d}, en partant de la droite.`,
-    steps: [`Le ${d} est au rang ${des(p)}.`, `${d} × ${big(10 ** p)} = **${big(v)}**.`],
+    steps: [
+      `Cherche le ${d} : il est au rang ${des(p)}.`,
+      `Rappelle-toi : à ce rang, un 1 vaut ${big(10 ** p)}.`,
+      `Calcule : ${d} × ${big(10 ** p)} = **${big(v)}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -202,7 +223,11 @@ const valeurNiveau3 = (rng: Rng): QuestionDraft => {
       [v / 10, 'Il manque un zéro : compte les chiffres placés à droite.'],
     ]),
     hint: `Compte les chiffres à droite du ${d} : c’est le nombre de zéros.`,
-    steps: [`Le ${d} est au rang ${des(p)}.`, `Il vaut ${d} × ${big(10 ** p)} = **${big(v)}**.`],
+    steps: [
+      `Cherche le ${d} : il est au rang ${des(p)}.`,
+      `Rappelle-toi : à ce rang, un 1 vaut ${big(10 ** p)}.`,
+      `Calcule : ${d} × ${big(10 ** p)} = **${big(v)}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -223,8 +248,12 @@ const valeurNiveau4 = (rng: Rng): QuestionDraft => {
       [wrongRank, `Tu as changé le chiffre ${des(p - 1)}, pas celui ${des(p)}.`],
       [n + next * 10 ** p, 'Remplacer, ce n’est pas ajouter : l’ancien chiffre disparaît.'],
     ]),
-    hint: `Repère le rang ${des(p)} en partant de la droite. Les autres chiffres ne bougent pas.`,
-    steps: [`Le chiffre ${des(p)} est ${old}.`, `On met ${next} à sa place, sans toucher au reste : **${big(res)}**.`],
+    hint: `Repère le rang ${des(p)} en partant de la droite. Garde les autres chiffres.`,
+    steps: [
+      `Repère le rang ${des(p)} : tu y lis ${old}.`,
+      `Remplace ${old} par ${next}. Garde les autres chiffres.`,
+      `Écris le nouveau nombre : **${big(res)}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -245,8 +274,9 @@ const valeurNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Calcule la valeur de chaque sorte de jetons, puis ajoute rang par rang.',
     steps: [
-      `${k} jetons de 10 000 = ${big(k * 10_000)} ; ${j} jetons de 100 = ${j * 100}.`,
-      `${big(n)} + ${big(k * 10_000)} + ${j * 100} = **${big(res)}**.`,
+      `Calcule les gros jetons : ${k} × ${big(10_000)} = ${big(k * 10_000)}.`,
+      `Calcule les petits jetons : ${j} × 100 = ${j * 100}.`,
+      `Ajoute au score : ${big(n)} + ${big(k * 10_000)} + ${j * 100} = **${big(res)}**.`,
     ],
     targetSeconds: 60,
   };
@@ -265,7 +295,11 @@ const comparerNiveau1 = (rng: Rng): QuestionDraft => {
     prompt: `Quel signe faut-il ? ${big(a)} … ${big(b)}`,
     ...signes(sign, why, 'Ces deux nombres ne sont pas égaux : ils n’ont pas autant de chiffres.'),
     hint: 'Compte les chiffres de chaque nombre.',
-    steps: [why, `${big(a)} **${sign}** ${big(b)}.`],
+    steps: [
+      `Compte les chiffres de ${big(a)} : il y en a ${String(a).length}.`,
+      `Compte les chiffres de ${big(b)} : il y en a ${String(b).length}.`,
+      `Conclus : ${big(a)} **${sign}** ${big(b)}.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -292,7 +326,12 @@ const comparerNiveau2 = (rng: Rng): QuestionDraft => {
         }),
     ),
     hint: 'Les milliers sont égaux : regarde les centaines, puis les dizaines si besoin.',
-    steps: ['Même nombre de chiffres : on compare de gauche à droite.', `Le plus grand est **${big(max)}**.`],
+    steps: [
+      'Compte les chiffres : les quatre nombres en ont 5.',
+      `Regarde les milliers : ils sont tous égaux à ${head}.`,
+      'Compare ensuite les centaines, puis les dizaines et les unités.',
+      `Choisis le plus grand : **${big(max)}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -312,8 +351,9 @@ const comparerNiveau3 = (rng: Rng): QuestionDraft => {
     answer: { kind: 'order', items: items.map(big), correct },
     hint: 'Compare d’abord les unités de mille, puis les centaines.',
     steps: [
-      'On compare chiffre par chiffre depuis la gauche.',
-      `**${[...values]
+      'Compare d’abord les unités de mille.',
+      'Compare ensuite les centaines, puis les dizaines.',
+      `Range-les : **${[...values]
         .sort((a, b) => a - b)
         .map(big)
         .join(' < ')}**.`,
@@ -332,10 +372,11 @@ const comparerNiveau4 = (rng: Rng): QuestionDraft => {
   return {
     prompt: `Encadre ${big(n)} entre les deux multiples de ${big(step)} les plus proches.`,
     answer: { kind: 'cloze', parts: ['', ` < ${big(n)} < `, ''], blanks: [accepted(low), accepted(high)] },
-    hint: `Garde les chiffres à gauche et mets des zéros : tu as le nombre d’en dessous. Puis ajoute ${big(step)}.`,
+    hint: `Garde les chiffres de gauche, puis mets des zéros après. Ajoute enfin ${big(step)}.`,
     steps: [
-      `En dessous : ${big(low)}. Au-dessus : ${big(low)} + ${big(step)} = ${big(high)}.`,
-      `**${big(low)} < ${big(n)} < ${big(high)}**.`,
+      `Cherche le multiple de ${big(step)} juste en dessous : ${big(low)}.`,
+      `Ajoute ${big(step)} pour trouver celui du dessus : ${big(high)}.`,
+      `Écris la réponse : **${big(low)} < ${big(n)} < ${big(high)}**.`,
     ],
     targetSeconds: 50,
   };
@@ -359,10 +400,11 @@ const comparerNiveau5 = (rng: Rng): QuestionDraft => {
       'Voici les spectateurs de la saison. Range les stades, de celui qui en a accueilli le plus à celui qui en a accueilli le moins.',
     figure: { kind: 'table', header: true, rows: stades.map((s) => [s.name, `${big(s.v)} spectateurs`]) },
     answer: { kind: 'order', items: items.map((s) => s.name), correct },
-    hint: 'Ordre décroissant : cherche d’abord le plus grand nombre, en comparant de gauche à droite.',
+    hint: 'Cherche d’abord le plus grand nombre, en comparant de gauche à droite.',
     steps: [
-      'On compare les nombres chiffre par chiffre depuis la gauche.',
-      `**${correct.map((i) => `${items[i]?.name} (${big(items[i]?.v ?? 0)})`).join(', puis ')}**.`,
+      'Compare d’abord les milliers des quatre nombres.',
+      'Regarde ensuite les centaines, puis les dizaines.',
+      `Range du plus grand au plus petit : **${correct.map((i) => items[i]?.name).join(' ; ')}**.`,
     ],
     targetSeconds: 70,
   };
@@ -395,7 +437,11 @@ const droiteSimple = (rng: Rng, level: 1 | 2): QuestionDraft => {
     figure: droite(start, step, [0, 10], [{ name: 'A', at }]),
     ...choice(rng, big(at), level === 1 ? wrong.slice(0, 2) : wrong),
     hint: `Pars de ${big(start)} et avance de ${step} à chaque trait.`,
-    steps: [`A est ${k} traits après ${big(start)}.`, `${big(start)} + ${k} × ${step} = **${big(at)}**.`],
+    steps: [
+      'Regarde les deux nombres écrits sous la droite.',
+      `Pars de ${big(start)} : compte ${k} traits jusqu’à A.`,
+      `Calcule : ${big(start)} + ${k} × ${step} = **${big(at)}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -415,8 +461,10 @@ const droiteNiveau3 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Calcule l’écart entre les deux nombres écrits, puis partage-le en 10.',
     steps: [
-      `Écart : ${big(10 * step)}. Un intervalle vaut ${big(10 * step)} ÷ 10 = ${big(step)}.`,
-      `${big(start)} + ${k} × ${big(step)} = **${big(at)}**.`,
+      `Calcule l’écart entre les deux nombres écrits : ${big(10 * step)}.`,
+      `Partage cet écart en 10 : un intervalle vaut ${big(step)}.`,
+      `Compte les intervalles de ${big(start)} jusqu’à A : ${k}.`,
+      `Calcule : ${big(start)} + ${k} × ${big(step)} = **${big(at)}**.`,
     ],
     targetSeconds: 35,
   };
@@ -441,8 +489,10 @@ const droiteNiveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: `Compte les intervalles entre ${big(first)} et ${big(second)}.`,
     steps: [
-      `De ${big(first)} à ${big(second)}, il y a 5 intervalles : ${big(5 * step)} ÷ 5 = ${big(step)} chacun.`,
-      `A est ${Math.abs(k - 2)} intervalle${Math.abs(k - 2) > 1 ? 's' : ''} ${k < 2 ? 'avant' : 'après'} ${big(first)} : **${big(at)}**.`,
+      `Compte les intervalles de ${big(first)} à ${big(second)} : il y en a 5.`,
+      `Calcule un intervalle : ${big(5 * step)} ÷ 5 = ${big(step)}.`,
+      `Pars de ${big(first)}. ${k < 2 ? 'Recule' : 'Avance'} jusqu’à A : ${compte(Math.abs(k - 2), 'intervalle')}.`,
+      `Calcule : ${big(first)} ${k < 2 ? '−' : '+'} ${Math.abs(k - 2)} × ${big(step)} = **${big(at)}**.`,
     ],
     targetSeconds: 50,
   };
@@ -471,9 +521,9 @@ const droiteNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Trouve la longueur d’un intervalle grâce aux deux nombres écrits.',
     steps: [
-      `5 intervalles font ${big(5 * step)} m : un intervalle vaut ${step} m.`,
-      `A est à ${big(a * step)} m et B à ${big(b * step)} m.`,
-      `${big(b * step)} − ${big(a * step)} = **${big(res)} m**.`,
+      `Calcule un intervalle : ${big(5 * step)} ÷ 5 = ${step} m.`,
+      `Multiplie : A, ${a} × ${step} = ${big(a * step)} m ; B, ${b} × ${step} = ${big(b * step)} m.`,
+      `Soustrais : ${big(b * step)} − ${big(a * step)} = **${big(res)} m**.`,
     ],
     targetSeconds: 70,
   };
@@ -501,7 +551,11 @@ const multiplesNiveau1 = (rng: Rng): QuestionDraft => {
       bad.map((v) => ({ label: String(v), why: why(v) })),
     ),
     hint: 'Regarde le chiffre des unités.',
-    steps: [CRITERE[k] ?? '', `La bonne réponse est **${good}**.`],
+    steps: [
+      'Regarde le chiffre des unités de chaque nombre.',
+      `Rappelle-toi la règle du ${k}. ${CRITERE[k]}`,
+      `Choisis **${good}** : il se termine par ${good % 10}.`,
+    ],
     targetSeconds: 15,
   };
 };
@@ -523,8 +577,12 @@ const multiplesNiveau2 = (rng: Rng): QuestionDraft => {
         why: `${n} ÷ ${d} ne tombe pas juste : ${n} = ${d} × ${Math.floor(n / d)} + ${n % d}.`,
       })),
     ),
-    hint: `Cherche dans quelle table on trouve ${n}.`,
-    steps: [`${n} = ${good} × ${n / good}, sans reste.`, `**${good}** est un diviseur de ${n}.`],
+    hint: `Cherche dans quelle table de multiplication on trouve ${n}.`,
+    steps: [
+      `Essaie de diviser ${n} par chaque nombre.`,
+      'Cherche la division qui tombe juste, sans reste.',
+      `Vérifie : ${n} = ${good} × ${n / good}. Choisis **${good}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -542,8 +600,12 @@ const multiplesNiveau3 = (rng: Rng): QuestionDraft => {
       [x + k, `${x + k} n’est pas dans la table de ${k}.`],
       [res + k, 'Il y en a un plus petit.'],
     ]),
-    hint: `Récite la table de ${k} jusqu’à dépasser ${x}.`,
-    steps: [`${k} × ${q} = ${k * q} : encore trop petit.`, `${k} × ${q + 1} = **${res}**.`],
+    hint: `Lis la table de ${k} jusqu’à dépasser ${x}.`,
+    steps: [
+      `Lis la table de ${k} jusqu’à dépasser ${x}.`,
+      `Regarde : ${k} × ${q} = ${k * q}, c’est encore trop petit.`,
+      `Continue : ${k} × ${q + 1} = **${res}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -558,8 +620,12 @@ const multiplesNiveau4 = (rng: Rng): QuestionDraft => {
       [list.length - 1, 'Vérifie que tu as bien compté 1 : il divise tous les nombres entiers.'],
       [list.length + 1, 'Un nombre de trop : chaque division doit tomber juste.'],
     ]),
-    hint: `Essaie les nombres un par un : ${n} est-il dans leur table ?`,
-    steps: [`Les diviseurs de ${n} jusqu’à 10 : ${list.join(', ')}.`, `Il y en a **${list.length}**.`],
+    hint: 'Essaie les divisions une par une. Lesquelles tombent juste ?',
+    steps: [
+      `Essaie de diviser ${n} par chaque nombre de 1 à 10.`,
+      `Garde ceux qui tombent juste : ${list.join(', ')}.`,
+      `Compte-les : il y en a **${list.length}**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -581,21 +647,26 @@ const multiplesNiveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: `Cherche le multiple de ${k} juste après ${n}.`,
       steps: [
-        `${k} × ${q + 1} = ${k * (q + 1)} est le multiple de ${k} juste après ${n}.`,
-        `${k * (q + 1)} − ${n} = **${res}**.`,
+        `Cherche le multiple de ${k} juste après ${n}.`,
+        `Calcule : ${k} × ${q + 1} = ${k * (q + 1)}.`,
+        `Soustrais : ${k * (q + 1)} − ${n} = **${res}**.`,
       ],
       targetSeconds: 60,
     };
   }
   return {
-    prompt: `${who} partage ${n} billes en sachets de ${k}. Combien de billes restent hors des sachets complets ?`,
+    prompt: `${who} range ${n} billes dans des sachets de ${k}. Combien de billes reste-t-il après les sachets pleins ?`,
     answer: num(rest),
     traps: traps(r(rest), [
       [q, 'C’est le nombre de sachets complets, pas les billes qui restent.'],
       [k - rest, 'Ça, c’est ce qui manque pour remplir un sachet de plus.'],
     ]),
     hint: `Cherche le multiple de ${k} juste avant ${n}.`,
-    steps: [`${k} × ${q} = ${k * q} est le multiple de ${k} juste avant ${n}.`, `${n} − ${k * q} = **${rest}**.`],
+    steps: [
+      `Cherche le multiple de ${k} juste avant ${n}.`,
+      `Calcule : ${k} × ${q} = ${k * q}.`,
+      `Soustrais : ${n} − ${k * q} = **${rest}**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -603,14 +674,17 @@ const multiplesNiveau5 = (rng: Rng): QuestionDraft => {
 /** Les cinq notions du chapitre, avec les identifiants d'origine. */
 export function nombresCm1({ S, id }: Contexte): readonly Skill[] {
   const N = cinqNiveaux(S);
+  // Énoncé revu lors de la repasse.
+  const revue: typeof N = (...args) => ({ ...N(...args), version: 3 });
   return [
     N(
       id('lire-nombres'),
       'Lire et écrire les grands nombres',
       'Connaître la suite écrite et la suite orale des nombres jusqu’à 999 999',
       [
-        'Coupe le nombre en deux tranches : à droite 3 **chiffres**, à gauche les milliers.',
-        '« Quarante-mille-six » s’écrit 40 006 : chaque rang vide prend un 0.',
+        'Coupe le nombre en deux : les milliers, puis 3 **chiffres**.',
+        'Par exemple, « quarante-mille-six » s’écrit 40 006.',
+        'Mets un 0 à chaque **rang** vide.',
       ],
       parNiveau([lireNiveau1, lireNiveau2, lireNiveau3, lireNiveau4, lireNiveau5]),
     ),
@@ -620,7 +694,8 @@ export function nombresCm1({ S, id }: Contexte): readonly Skill[] {
       'Connaître la valeur des chiffres en fonction de leur position dans un nombre',
       [
         'La place d’un **chiffre** change sa valeur : dans 254 708, le 4 vaut 4 000.',
-        'De droite à gauche : unités, dizaines, centaines, unités de mille, dizaines de mille, centaines de mille.',
+        'Compte chaque **rang** depuis la droite : unités, dizaines, centaines.',
+        'Continue avec les unités, dizaines et centaines de mille.',
       ],
       parNiveau([valeurNiveau1, valeurNiveau2, valeurNiveau3, valeurNiveau4, valeurNiveau5]),
       { mental: true },
@@ -630,8 +705,9 @@ export function nombresCm1({ S, id }: Contexte): readonly Skill[] {
       'Comparer et ranger des nombres',
       'Comparer, encadrer, intercaler des nombres entiers en utilisant les symboles =, < et > » ; « Ordonner des nombres dans l’ordre croissant ou décroissant',
       [
-        'Le nombre qui a le plus de **chiffres** est le plus grand. À égalité, compare depuis la gauche.',
-        '**Ordre croissant** : du plus petit au plus grand. 980 < 1 020 : le signe s’ouvre vers le plus grand.',
+        'Compte les **chiffres** : le nombre qui en a le plus gagne.',
+        'À égalité, compare les chiffres un par un, depuis la gauche.',
+        'Écris 980 < 1 020 : le signe < veut dire « plus petit que ».',
       ],
       parNiveau([comparerNiveau1, comparerNiveau2, comparerNiveau3, comparerNiveau4, comparerNiveau5]),
       { mental: true },
@@ -641,8 +717,9 @@ export function nombresCm1({ S, id }: Contexte): readonly Skill[] {
       'Repérer un nombre sur une demi-droite graduée',
       'Savoir placer des nombres et repérer des points sur une demi-droite graduée',
       [
-        'Sur une **demi-droite graduée**, les traits sont réguliers : trouve d’abord combien vaut un intervalle.',
-        'De 200 à 300 avec 10 intervalles : chacun vaut 10.',
+        'Sur une **demi-droite graduée**, chaque **intervalle** a la même taille.',
+        'Cherche d’abord combien vaut un intervalle.',
+        'De 200 à 300 avec 10 intervalles, chacun vaut 10.',
       ],
       parNiveau([
         (rng) => droiteSimple(rng, 1),
@@ -652,13 +729,14 @@ export function nombresCm1({ S, id }: Contexte): readonly Skill[] {
         droiteNiveau5,
       ]),
     ),
-    N(
+    revue(
       id('multiples'),
       'Multiples et diviseurs',
       'Savoir reconnaître les multiples de 2, de 5 et de 10 à partir de leur écriture chiffrée » ; « Savoir déterminer si un nombre entier donné est un multiple d’un nombre entier inférieur ou égal à 10 » ; « Savoir déterminer si un nombre entier inférieur ou égal à 10 est un diviseur d’un nombre entier donné',
       [
-        '63 = 7 × 9 : 63 est un **multiple** de 7, et 7 est un **diviseur** de 63.',
-        'Astuce : un multiple de 2 finit par 0, 2, 4, 6, 8 ; de 5 par 0 ou 5 ; de 10 par 0.',
+        '63 = 7 × 9 : 63 est un **multiple** de 7, et 7 un **diviseur** de 63.',
+        'Un multiple de 2 finit par 0, 2, 4, 6 ou 8.',
+        'Regarde la fin : 0 ou 5 pour 5, 0 pour 10.',
       ],
       parNiveau([multiplesNiveau1, multiplesNiveau2, multiplesNiveau3, multiplesNiveau4, multiplesNiveau5]),
       { mental: true },

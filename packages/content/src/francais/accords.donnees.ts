@@ -2,6 +2,7 @@
  * Données du chapitre « Les accords » (CM1) : faits cités et banques de mots et de phrases écrites pour l'exercice.
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -41,6 +42,11 @@ const REGLES: readonly Fait[] = [
   gram('marque-ent', '-ent marque de troisième personne du pluriel dans chantaient'),
   gram('temps-composes', 'le participe est utilisé pour former les formes composées des temps du verbe'),
   {
+    id: 'present-chanter',
+    source: 'cnrtl-conj-chanter',
+    citation: 'je chante, tu chantes, il/elle/on chante, nous chantons, vous chantez, ils/elles chantent',
+  },
+  {
     id: 'marque-s',
     source: 'academie-pluriel',
     citation: 'En français le « s » final est la marque ordinaire du pluriel des noms.',
@@ -58,6 +64,52 @@ const REGLES: readonly Fait[] = [
       'Dans « amante », « diablesse », « bienfaitrice », « e », « esse », « trice » sont des terminaisons féminines.',
   },
 ];
+
+// ───────────────────────── Sens des notions ─────────────────────────
+
+export const SENS_ACCORDS = {
+  genreNombre: {
+    type: 'usage',
+    text: 'Le genre et le nombre te servent quand tu écris ou quand tu t’entraînes.',
+    source: PROGRAMME,
+    citation:
+      'Mobiliser ces connaissances dans les activités d’écriture ou d’entraînement par mémorisation ou par l’utilisation d’outils de référence',
+  },
+  pluriels: {
+    type: 'savais-tu',
+    text: 'Les noms bijou, caillou, chou, genou, hibou, joujou et pou prennent un « x » au pluriel.',
+    source: 'academie-pluriel',
+    citation:
+      'Les mots de la série « bijou, caillou, chou, genou, hibou, joujou et pou » prennent un « x » au pluriel.',
+  },
+  feminin: {
+    type: 'usage',
+    text: 'Les marques du féminin te servent pour l’orthographe, mais aussi pour étudier le vocabulaire.',
+    source: PROGRAMME,
+    citation:
+      'La connaissance et l’utilisation des marques du féminin sont consolidées dans le cadre de l’orthographe grammaticale, mais aussi dans l’étude du vocabulaire.',
+  },
+  accordGn: {
+    type: 'usage',
+    text: 'Pour écrire un groupe nominal, tu appliques une chaîne d’accords entre ses mots.',
+    source: PROGRAMME,
+    citation:
+      'comprenne et applique les différentes chaînes d’accords dans la phrase (dans le groupe nominal et entre groupe sujet et verbe)',
+  },
+  sujetVerbe: {
+    type: 'usage',
+    text: 'Dans tout ce que tu écris, tu as besoin d’accorder le sujet et le verbe.',
+    source: PROGRAMME,
+    citation: 'pour apprendre à accorder sujet et verbe dans tous types de productions écrites',
+  },
+  participe: {
+    type: 'usage',
+    text: 'Quand tu changes le temps ou le sujet d’une phrase, tu respectes tous les accords.',
+    source: PROGRAMME,
+    citation:
+      'Transformer à l’écrit et à l’oral des phrases en faisant varier le temps ou le sujet ; respecter toutes les chaînes d’accord',
+  },
+} as const satisfies Record<string, Sens>;
 
 // ───────────────────────── Pluriel des noms ─────────────────────────
 
@@ -88,6 +140,9 @@ export const PLURIELS_S: readonly Pluriel[] = [
 
 /** Noms en -ou qui ne sont pas dans la série : pluriel en s. */
 export const PLURIELS_OU_S: readonly Pluriel[] = ['clou', 'trou'].map(enS);
+
+/** Noms donnés en exemple dans le mémo : jamais à écrire aux niveaux 3 à 5. */
+export const PLURIELS_DU_MEMO: readonly string[] = ['bocal', 'bal'];
 
 const FAITS_PLURIELS: Fait[] = [];
 
@@ -126,6 +181,9 @@ export const PLURIELS_AUX: readonly Pluriel[] = [
   atteste('métal', 'métaux', 'aux', 'metal', '(pluriel Métaux)'),
 ];
 
+/** Noms en -al les plus courants pour un enfant. */
+export const PLURIELS_AUX_FREQUENTS: readonly string[] = ['cheval', 'journal', 'animal'];
+
 export const PLURIELS_ALS: readonly Pluriel[] = [
   atteste('bal', 'bals', 'als', 'bal', '(pluriel Bals)'),
   atteste('carnaval', 'carnavals', 'als', 'carnaval', '(pluriel Carnavals)'),
@@ -146,7 +204,7 @@ export const PHRASES_PLURIEL: readonly (readonly [string, string, string])[] = [
   ['Sur la plage, je ramasse des', 'caillou', 'tout ronds.'],
   ['En été, la ville organise des', 'festival', 'de musique.'],
   ['Sur la colline, on voit deux', 'château', 'très anciens.'],
-  ['Le menuisier enfonce des', 'clou', 'dans la planche.'],
+  ['Avec un marteau, papi enfonce des', 'clou', 'dans la planche.'],
   ['Au printemps, les', 'oiseau', 'font leur nid.'],
 ];
 
@@ -221,20 +279,19 @@ const FAIT_BEAU: Fait = {
   citation: '« Beau » fait « belle » au féminin.',
 };
 
+/** Mots donnés en exemple dans le mémo : jamais à écrire aux niveaux 3 à 5. */
+export const FEMININS_DU_MEMO: readonly string[] = ['marchand', 'lion', 'écolier', 'danseur', 'acteur', 'beau'];
+
 /** Noms (êtres animés) et adjectifs qui vont ensemble dans « Un … est … . » */
 export const NOMS_ANIMES = [
   'ami',
-  'marchand',
   'voisin',
-  'lion',
   'chien',
   'chat',
   'champion',
   'musicien',
   'fermier',
-  'écolier',
   'chanteur',
-  'danseur',
   'vendeur',
 ] as const;
 export const ADJECTIFS_ANIMES = [
@@ -284,7 +341,6 @@ export const ADJECTIFS_GN: readonly Adjectif[] = [
   adj('vert', 'apres'),
   adj('noir', 'apres'),
   adj('bleu', 'apres'),
-  adj('lourd', 'apres'),
 ];
 
 // ───────────────────────── Accord sujet-verbe ─────────────────────────
@@ -300,7 +356,10 @@ export const TERMINAISONS: Readonly<Record<Personne, string>> = {
 };
 
 /** Verbes en -er réguliers qui commencent par une consonne et ne changent pas de radical. */
-export const VERBES_ER = ['chanter', 'jouer', 'danser', 'sauter', 'marcher', 'parler', 'dessiner', 'rigoler'] as const;
+export const VERBES_ER = ['chanter', 'jouer', 'danser', 'sauter', 'marcher', 'parler', 'dessiner', 'bavarder'] as const;
+
+/** Verbe conjugué en exemple dans le mémo : jamais à écrire aux niveaux 3 à 5. */
+export const VERBE_DU_MEMO = 'chanter';
 
 export const conjuguer = (infinitif: string, p: Personne): string => `${infinitif.slice(0, -2)}${TERMINAISONS[p]}`;
 
@@ -328,6 +387,8 @@ export interface SujetPiege {
   /** Terminaison qu'on écrit à tort en s'accordant avec le mauvais mot. */
   readonly fausse: Personne;
   readonly raison: string;
+  /** En quelques mots : le mot qui commande et son nombre. */
+  readonly qui: string;
 }
 
 /** `accord` : la personne juste, puis celle qu'on écrit à tort. */
@@ -336,8 +397,8 @@ const sp = (
   infinitif: string,
   fin: string,
   [personne, fausse]: readonly [Personne, Personne],
-  raison: string,
-): SujetPiege => ({ debut, infinitif, fin, personne, fausse, raison });
+  [qui, raison]: readonly [string, string],
+): SujetPiege => ({ debut, infinitif, fin, personne, fausse, raison, qui });
 
 export const SUJETS_PIEGES: readonly SujetPiege[] = [
   sp(
@@ -345,19 +406,79 @@ export const SUJETS_PIEGES: readonly SujetPiege[] = [
     'sauter',
     'sur le lit',
     ['il', 'ils'],
-    'Le sujet a pour nom noyau « chien » : un seul.',
+    ['« chien », un seul', 'Le nom noyau du sujet est « chien » : un seul.'],
   ),
-  sp('Les fleurs du jardin', 'pousser', 'vite', ['ils', 'il'], 'Le sujet a pour nom noyau « fleurs » : plusieurs.'),
-  sp('La maîtresse des petits', 'chanter', 'très bien', ['il', 'ils'], 'Le nom noyau est « maîtresse » : une seule.'),
-  sp('Les élèves de ma classe', 'danser', 'ensemble', ['ils', 'il'], 'Le nom noyau est « élèves » : plusieurs.'),
-  sp('Le chat et le lapin', 'jouer', 'dehors', ['ils', 'il'], 'Deux noms réunis par « et » : le sujet est au pluriel.'),
-  sp('La fille et sa mère', 'marcher', 'vite', ['ils', 'il'], 'Deux noms réunis par « et » : le sujet est au pluriel.'),
-  sp('Le soir, mes voisins', 'parler', 'fort', ['ils', 'il'], 'Le sujet est « mes voisins », pas « le soir ».'),
-  sp('Dans la cour, la petite', 'sauter', 'à la corde', ['il', 'ils'], 'Le sujet est « la petite » : une seule.'),
-  sp('Tu les', 'regarder', 'de loin', ['tu', 'ils'], 'Le sujet est « tu ». « les » complète le verbe.'),
-  sp('Il nous', 'raconter', 'une blague', ['il', 'nous'], 'Le sujet est « il ». « nous » complète le verbe.'),
-  sp('Elle les', 'aider', 'souvent', ['il', 'ils'], 'Le sujet est « elle ». « les » complète le verbe.'),
-  sp('Les amis de mon frère', 'rigoler', 'sans arrêt', ['ils', 'il'], 'Le nom noyau est « amis » : plusieurs.'),
+  sp(
+    'Les fleurs du jardin',
+    'pousser',
+    'vite',
+    ['ils', 'il'],
+    ['« fleurs », plusieurs', 'Le nom noyau du sujet est « fleurs » : plusieurs.'],
+  ),
+  sp(
+    'La maîtresse des petits',
+    'dessiner',
+    'très bien',
+    ['il', 'ils'],
+    ['« maîtresse », une seule', 'Le nom noyau est « maîtresse » : une seule.'],
+  ),
+  sp(
+    'Les élèves de ma classe',
+    'danser',
+    'ensemble',
+    ['ils', 'il'],
+    ['« élèves », plusieurs', 'Le nom noyau est « élèves » : plusieurs.'],
+  ),
+  sp(
+    'Le chat et le lapin',
+    'jouer',
+    'dehors',
+    ['ils', 'il'],
+    ['« chat » et « lapin », plusieurs', 'Deux noms réunis par « et » : le sujet est au pluriel.'],
+  ),
+  sp(
+    'La fille et sa mère',
+    'marcher',
+    'vite',
+    ['ils', 'il'],
+    ['« fille » et « mère », plusieurs', 'Deux noms réunis par « et » : le sujet est au pluriel.'],
+  ),
+  sp(
+    'Le soir, mes voisins',
+    'parler',
+    'fort',
+    ['ils', 'il'],
+    ['« voisins », plusieurs', 'Le sujet est « mes voisins », pas « le soir ».'],
+  ),
+  sp(
+    'Dans la cour, la petite',
+    'sauter',
+    'à la corde',
+    ['il', 'ils'],
+    ['« la petite », une seule', 'Le sujet est « la petite » : une seule.'],
+  ),
+  sp('Tu les', 'regarder', 'de loin', ['tu', 'ils'], ['« tu »', 'Le sujet est « tu » ; « les » complète le verbe.']),
+  sp(
+    'Il nous',
+    'raconter',
+    'une blague',
+    ['il', 'nous'],
+    ['« il »', 'Le sujet est « il » ; « nous » complète le verbe.'],
+  ),
+  sp(
+    'Elle les',
+    'aider',
+    'souvent',
+    ['il', 'ils'],
+    ['« elle », une seule', 'Le sujet est « elle » ; « les » complète le verbe.'],
+  ),
+  sp(
+    'Les amis de mon frère',
+    'bavarder',
+    'sans arrêt',
+    ['ils', 'il'],
+    ['« amis », plusieurs', 'Le nom noyau est « amis » : plusieurs.'],
+  ),
 ];
 
 // ───────────────────────── Participe passé avec être ─────────────────────────
@@ -368,13 +489,15 @@ export interface SujetAccorde {
   readonly nombre: Nombre;
   /** Sujet piège : pourquoi il a ce genre et ce nombre. */
   readonly raison?: string;
+  /** Sujet piège : le mot (ou les mots) qui commande. */
+  readonly noyau?: string;
 }
 
-const sa = (texte: string, genre: Genre, nombre: Nombre, raison?: string): SujetAccorde => ({
+const sa = (texte: string, genre: Genre, nombre: Nombre, piege?: readonly [string, string]): SujetAccorde => ({
   texte,
   genre,
   nombre,
-  ...(raison ? { raison } : {}),
+  ...(piege ? { noyau: piege[0], raison: piege[1] } : {}),
 });
 
 export const SUJETS_PARTICIPE: readonly SujetAccorde[] = [
@@ -394,14 +517,14 @@ export const SUJETS_PARTICIPE: readonly SujetAccorde[] = [
 
 /** Sujet éloigné du verbe ou double : le nom le plus proche du verbe n'est pas toujours le bon. */
 export const SUJETS_PARTICIPE_PIEGES: readonly SujetAccorde[] = [
-  sa('La sœur de mes voisins', 'f', 'sg', 'Le nom noyau est « sœur ».'),
-  sa('Le frère de mes copines', 'm', 'sg', 'Le nom noyau est « frère ».'),
-  sa('Les copines de mon frère', 'f', 'pl', 'Le nom noyau est « copines ».'),
-  sa('Les cousins de ma voisine', 'm', 'pl', 'Le nom noyau est « cousins ».'),
-  sa('La mère et la fille', 'f', 'pl', 'Deux noms féminins réunis par « et ».'),
-  sa('Le père et le fils', 'm', 'pl', 'Deux noms masculins réunis par « et ».'),
-  sa('La dame aux grands chapeaux', 'f', 'sg', 'Le nom noyau est « dame ».'),
-  sa('Les joueurs de l’équipe', 'm', 'pl', 'Le nom noyau est « joueurs ».'),
+  sa('La sœur de mes voisins', 'f', 'sg', ['« sœur »', 'Le nom noyau est « sœur ».']),
+  sa('Le frère de mes copines', 'm', 'sg', ['« frère »', 'Le nom noyau est « frère ».']),
+  sa('Les copines de mon frère', 'f', 'pl', ['« copines »', 'Le nom noyau est « copines ».']),
+  sa('Les cousins de ma voisine', 'm', 'pl', ['« cousins »', 'Le nom noyau est « cousins ».']),
+  sa('La mère et la fille', 'f', 'pl', ['« mère » et « fille »', 'Deux noms féminins sont réunis par « et ».']),
+  sa('Le père et le fils', 'm', 'pl', ['« père » et « fils »', 'Deux noms masculins sont réunis par « et ».']),
+  sa('La dame aux grands chapeaux', 'f', 'sg', ['« dame »', 'Le nom noyau est « dame ».']),
+  sa('Les joueurs de l’équipe', 'm', 'pl', ['« joueurs »', 'Le nom noyau est « joueurs ».']),
 ];
 
 export interface VerbeEtre {

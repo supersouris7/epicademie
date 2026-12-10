@@ -676,7 +676,6 @@ const others = (rng: Rng, list: readonly string[], skip: string, n: number) =>
 function repereA(rng: Rng, level: Level): QuestionDraft {
   const n = level === 1 ? 2 : 3;
   const kind = rng.int(0, 2);
-  const prefix = level === 1 ? '' : 'Attention aux pièges ! ';
   if (kind === 0) {
     const pool = level === 1 ? REGIONS_FACILES : REGIONS_CARTE;
     const z = rng.pick(pool);
@@ -685,7 +684,7 @@ function repereA(rng: Rng, level: Level): QuestionDraft {
       why: `${nom('france-regions', o)} est une autre région : regarde où est le repère A.`,
     }));
     return {
-      prompt: `${prefix}Sur cette carte de la France, quelle région porte le repère A ?`,
+      prompt: `Sur cette carte de la France, quelle région porte le repère A ?`,
       figure: { kind: 'map', map: 'france-regions', highlight: [z], marks: [{ zone: z, label: 'A' }] },
       ...choice(rng, nom('france-regions', z), wrong),
       hint: 'Regarde si le repère A est au nord ou au sud.',
@@ -703,7 +702,7 @@ function repereA(rng: Rng, level: Level): QuestionDraft {
       why: `${nom('europe', o)} est un autre pays : ce n’est pas celui du repère A.`,
     }));
     return {
-      prompt: `${prefix}Sur cette carte de l’Europe, quel pays porte le repère A ?`,
+      prompt: `Sur cette carte de l’Europe, quel pays porte le repère A ?`,
       figure: { kind: 'map', map: 'europe', highlight: ['fra'], marks: [{ zone: 'fra', label: 'A' }] },
       ...choice(rng, 'France', wrong),
       hint: 'Regarde la forme du pays coloré.',
@@ -720,7 +719,7 @@ function repereA(rng: Rng, level: Level): QuestionDraft {
     why: `${nom('monde', o)} est un autre continent : ce n’est pas celui du repère A.`,
   }));
   return {
-    prompt: `${prefix}Sur ce planisphère, quel continent porte le repère A ?`,
+    prompt: `Sur ce planisphère, quel continent porte le repère A ?`,
     figure: { kind: 'map', map: 'monde', highlight: ['europe'], marks: [{ zone: 'europe', label: 'A' }] },
     ...choice(rng, 'Europe', wrong),
     hint: 'La France se trouve sur ce continent.',

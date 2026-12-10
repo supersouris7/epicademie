@@ -119,23 +119,27 @@ const AVATARS = Array.from({ length: 25 }, (_, i) => `avatars/${String(i + 1).pa
 export const JOBS: readonly Job[] = [
   // Lignes de la planche un peu irrégulières : chaque portrait est découpé selon son contour.
   { kind: 'stills', board: 'avatars.png', cols: 5, rows: 5, size: 256, targets: AVATARS, byShape: true },
-  // Coffres : 4 raretés fermées, puis les mêmes ouvertes (planches fournies le 21/11/2026).
+  // Coffres : 4 raretés fermées (1re ligne), puis les mêmes ouvertes (planche fournie le 02/12/2026).
   {
     kind: 'stills',
-    board: 'coffres-fermes.png',
+    board: 'coffres-v3.png',
     cols: 4,
-    rows: 1,
+    rows: 2,
     size: 512,
-    targets: CHESTS.map((c) => `rewards/chests/${c}`),
+    targets: [...CHESTS.map((c) => `rewards/chests/${c}`), ...CHESTS.map((c) => `rewards/chests/${c}-ouvert`)],
     byShape: true,
   },
+  // Coffres simplifiés de la barre de série : même disposition (planche fournie le 02/12/2026).
   {
     kind: 'stills',
-    board: 'coffres-ouverts.png',
+    board: 'coffres-simples.png',
     cols: 4,
-    rows: 1,
-    size: 512,
-    targets: CHESTS.map((c) => `rewards/chests/${c}-ouvert`),
+    rows: 2,
+    size: 256,
+    targets: [
+      ...CHESTS.map((c) => `rewards/chests/simple-${c}`),
+      ...CHESTS.map((c) => `rewards/chests/simple-${c}-ouvert`),
+    ],
     byShape: true,
   },
   // Médailles : bronze, argent, or, diamant.

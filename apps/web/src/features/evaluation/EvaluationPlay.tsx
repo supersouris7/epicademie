@@ -1,3 +1,4 @@
+import { StatementPanel } from '../../shared/question/StatementPanel.tsx';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -9,19 +10,21 @@ import { HeroFace } from '../../shared/battle/HeroFace.tsx';
 import { assetSrc } from '../../design/assets.ts';
 import { bossHeadId, bossOfSubject } from '../../design/bosses.ts';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
-import { MathText } from '../../shared/question/MathText.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
-import { DOCK_HEIGHT } from '../../shared/question/tools.ts';
-import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.tsx';
+import { dockSize, statementSize } from '../../shared/question/tools.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { HUD_FRAME, HudBar, HudPortrait } from '../../shared/ui/game/Hud.tsx';
-import { GameControls } from '../../shared/ui/game/GameControls.tsx';
+import { GameHud } from '../../shared/ui/game/GameHud.tsx';
+import { PauseMenu } from '../../shared/ui/game/PauseMenu.tsx';
+import { ReportButton } from '../../shared/question/ReportButton.tsx';
+import { useGameClock } from '../../shared/lib/gameClock.ts';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { SpeechBubble } from '../../shared/ui/SpeechBubble.tsx';
 import { useToast } from '../../shared/ui/Toast.tsx';
 import { answerQuestion, chooseAdvanced, finishEvaluation, nextQuestion } from './api.ts';
 import { BlockSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { domainLabel, generateEvaluation } from './texts.ts';
+import { useContent } from '../../shared/lib/content.ts';
 
 type Phase =
   | { readonly step: 'loading' }
@@ -49,6 +52,8 @@ const UNKNOWN_WARNING =
  */
 export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
   const { id = '' } = useParams();
+  // Les questions de l'épreuve viennent de plusieurs matières (et des fondamentaux CE2).
+  useContent('all');
   const navigate = useNavigate();
   const qc = useQueryClient();
   const reduce = useReducedMotion();
@@ -57,7 +62,9 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
   const [progress, setProgress] = useState({ index: 1, planned: 1 });
   const [answered, setAnswered] = useState(0);
   const [sending, setSending] = useState(false);
-  const [confirmQuit, setConfirmQuit] = useState(false);
+  const [menu, setMenu] = useState(false);
+  // Le temps de réponse ne compte pas les pauses.
+  const { now, setPaused } = useGameClock();
   const shownAt = useRef(0);
   const closing = useRef(false);
 
@@ -93,14 +100,14 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
       const n = await nextQuestion(id);
       if (!n.done) {
         setProgress({ index: n.question.index, planned: n.question.planned });
-        shownAt.current = performance.now();
+        shownAt.current = now();
         setPhase({ step: 'question', question: n.question });
       } else if (n.canExploreAdvanced) setPhase({ step: 'bonus' });
       else await finish();
     } catch (e) {
       fail(e);
     }
-  }, [id, finish, fail]);
+  }, [id, finish, fail, now]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement de la question en attente au montage
@@ -122,7 +129,7 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
         level: current.level,
         seed: current.seed,
         response,
-        durationMs: Math.min(3_600_000, Math.round(performance.now() - shownAt.current)),
+        durationMs: Math.min(3_600_000, Math.round(now() - shownAt.current)),
       });
       if (r.invalid) {
         showToast('Écris un nombre valide (ex. 3,5 ou −2).');
@@ -144,13 +151,23 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
 
   return (
     <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-2 px-3 py-3 sm:px-4">
-      <GameControls onQuit={() => setConfirmQuit(true)} />
-      <PlayHeader
-        hero={profile.hero}
-        index={progress.index}
-        total={progress.planned}
-        domain={current?.domain ?? null}
-      />
+      <GameHud
+        onPause={() => {
+          setMenu(true);
+          setPaused(true);
+        }}
+        // Les notions de CE2 ne se signalent pas question par question (inconnues du serveur).
+        report={
+          generated && getAnySkill(generated.skillId) && <ReportButton question={generated} onOpenChange={setPaused} />
+        }
+      >
+        <PlayHeader
+          hero={profile.hero}
+          index={progress.index}
+          total={progress.planned}
+          domain={current?.domain ?? null}
+        />
+      </GameHud>
       {phase.step === 'loading' && <BlockSkeleton />}
       {phase.step === 'closing' && (
         <div className="flex items-center gap-3" role="status">
@@ -202,19 +219,21 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
           initial={reduce ? false : { x: 24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.15 }}
-          className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] flex min-h-0 flex-1 flex-col gap-3"
+          className="side:grid side:grid-cols-[minmax(0,1fr)_minmax(300px,23.75rem)] xl:side:grid-cols-[minmax(0,1fr)_minmax(26.25rem,32.5rem)] flex min-h-0 flex-1 flex-col gap-3"
         >
-          <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-            <p className="text-muted font-bold" aria-live="polite">
-              {ENCOURAGEMENTS[answered % ENCOURAGEMENTS.length]}
-            </p>
-            <h1 className="text-2xl leading-snug font-bold sm:text-3xl">
-              <MathText text={generated.prompt} terms />
-            </h1>
+          <StatementPanel
+            question={generated}
+            className={statementSize(generated)}
+            head={
+              <p className="text-muted font-bold" aria-live="polite">
+                {ENCOURAGEMENTS[answered % ENCOURAGEMENTS.length]}
+              </p>
+            }
+          >
             {generated.figure && <Figure figure={generated.figure} maxHeight="var(--figure-max)" />}
-          </section>
+          </StatementPanel>
           <section
-            className={`side:h-[min(100%,520px)] side:self-center flex ${DOCK_HEIGHT} min-h-0 shrink-0 flex-col`}
+            className={`side:h-[min(100%,32.5rem)]! side:self-center flex ${dockSize()} min-h-0 min-w-0 flex-col`}
           >
             <QuestionTools
               key={`${current.skillId}-${current.seed}`}
@@ -228,14 +247,15 @@ export function EvaluationPlay({ profile }: { readonly profile: Profile }) {
           </section>
         </motion.main>
       )}
-      {confirmQuit && (
-        <ConfirmDialog
-          title="Quitter l’épreuve ?"
+      {menu && (
+        <PauseMenu
           message="Ton épreuve est gardée : tu pourras la reprendre depuis l’Arène d’évaluation."
-          confirm="Quitter"
-          cancel="Continuer"
-          onConfirm={() => void navigate('/hub', { replace: true })}
-          onCancel={() => setConfirmQuit(false)}
+          quit="Quitter l’épreuve"
+          onQuit={() => void navigate('/hub', { replace: true })}
+          onResume={() => {
+            setMenu(false);
+            setPaused(false);
+          }}
         />
       )}
       {toast}
@@ -259,7 +279,7 @@ function PlayHeader(p: {
   const bossSrc = assetSrc(bossHeadId(bossOfSubject('maths').id, 'menace'));
   return (
     <header
-      className={`${HUD_FRAME} flex shrink-0 items-center gap-2 py-1.5 pr-14 pl-2 sm:gap-3 sm:pl-3`}
+      className={`${HUD_FRAME} flex shrink-0 items-center gap-2 px-2 py-1.5 sm:gap-3 sm:px-3`}
       aria-label="Épreuve des Origines"
     >
       <HudPortrait side="left">
@@ -295,7 +315,14 @@ function PlayHeader(p: {
       {bossSrc && (
         <span className="hidden sm:block">
           <HudPortrait side="right" size={52}>
-            <img src={bossSrc} alt="" aria-hidden draggable={false} className="h-11 w-11 object-contain" />
+            <img
+              decoding="async"
+              src={bossSrc}
+              alt=""
+              aria-hidden
+              draggable={false}
+              className="h-11 w-11 object-contain"
+            />
           </HudPortrait>
         </span>
       )}

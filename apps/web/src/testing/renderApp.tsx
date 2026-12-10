@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'motion/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation, type Location } from 'react-router';
 import { vi } from 'vitest';
 import { App } from '../app/App.tsx';
 import { AdminApp } from '../features/admin/index.ts';
@@ -37,7 +37,7 @@ export function renderAdmin(options: FakeApiOptions = {}) {
  * (panne simulée dès la 1re requête).
  */
 export function renderApp(
-  path: string,
+  path: string | Partial<Location>,
   {
     profileId,
     fakeTimers = false,
@@ -59,14 +59,21 @@ export function renderApp(
   useSession.setState({ profileId: chosen ?? null });
   if (fakeTimers) vi.useFakeTimers({ shouldAdvanceTime: true });
   const user = userEvent.setup(fakeTimers ? { advanceTimers: (ms) => vi.advanceTimersByTime(ms) } : {});
+  // Adresse affichée, pour vérifier où mène une action.
+  let pathname = '';
+  function Address() {
+    pathname = useLocation().pathname;
+    return null;
+  }
   const view = render(
     <QueryClientProvider client={createQueryClient()}>
       <MotionConfig reducedMotion="always">
         <MemoryRouter initialEntries={[path]}>
           <App />
+          <Address />
         </MemoryRouter>
       </MotionConfig>
     </QueryClientProvider>,
   );
-  return { ...view, server, user };
+  return { ...view, server, user, address: () => pathname };
 }

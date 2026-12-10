@@ -38,7 +38,8 @@ export function oftenMissed(rows: readonly RecapRow[], history: readonly SkillPr
   const candidates = history
     .map((s) => {
       const chapter = getChapterOfSkill(s.skillId);
-      return { s, errors: recentErrors(s), chapterId: chapter?.id, subject: chapter?.subject };
+      const open = chapter?.retired ? undefined : chapter;
+      return { s, errors: recentErrors(s), chapterId: open?.id, subject: open?.subject };
     })
     .filter((c) => c.errors >= OFTEN_MISSED && c.chapterId !== undefined && subjects.has(c.subject))
     .sort(

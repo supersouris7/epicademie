@@ -2,27 +2,16 @@ import { AnimatePresence, motion } from 'motion/react';
 import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import type { HeroExpression } from '../../design/assets.ts';
 import { HeroFace } from '../../shared/battle/HeroFace.tsx';
-import { HUD_FRAME, HudBar, HudPortrait } from '../../shared/ui/game/Hud.tsx';
+import { ComboBolt } from '../../shared/battle/Strike.tsx';
+import { HUD_FRAME, HudBar, HudPortrait, LastLifeAnnouncer } from '../../shared/ui/game/Hud.tsx';
+import { energyLevel } from '../../shared/ui/game/energy/level.ts';
+import { BarFire } from '../../shared/ui/game/fire/BarFire.tsx';
+import { fireLevel } from '../../shared/ui/game/fire/level.ts';
 import { CHRONO_MS, SURVIE_HEARTS, type DefiId } from './rules.ts';
 import type { Feedback } from './useDefi.ts';
 
 /** Gain de temps en secondes, au dixième près, virgule française (« 2 », « 4,5 »). */
 const formatGain = (ms: number) => String(Math.round(ms / 100) / 10).replace('.', ',');
-
-/** Gros « COMBO ×n » dès ×2. */
-function ComboBadge({ combo, reduce }: { readonly combo: number; readonly reduce: boolean | null }) {
-  if (combo <= 1) return null;
-  return (
-    <motion.span
-      key={combo}
-      initial={reduce ? false : { scale: 1.8, rotate: -8 }}
-      animate={{ scale: 1, rotate: 0 }}
-      className="font-display text-toon bg-primary-strong rounded-xl px-2 py-0.5 text-lg tracking-wider whitespace-nowrap text-white sm:px-3 sm:text-2xl"
-    >
-      COMBO ×{combo}
-    </motion.span>
-  );
-}
 
 interface DefiHudProps {
   readonly kind: DefiId;
@@ -33,7 +22,8 @@ interface DefiHudProps {
   readonly totalPoints: number;
   readonly correct: number;
   readonly best: number;
-  readonly combo: number;
+  /** Bonnes réponses d'affilée (flamme dès 2). */
+  readonly streak: number;
   readonly hearts: number;
   readonly leftMs: number;
   readonly seconds: number;
@@ -46,33 +36,41 @@ interface DefiHudProps {
  * HUD des défis, même langage que le HUD de combat (cadre, portrait, jauge segmentée) :
  * Survie = les cœurs sont la barre de vie ; Contre-la-montre = le temps restant est la jauge
  * (elle se vide, la traînée blanche marque les gains et pertes de temps).
- * Points et chrono en haut (place des boutons de la partie à droite), jauge en dessous ; sur
- * téléphone la jauge prend toute la largeur et le détail passe sous les points.
+ * Points et chrono en haut, jauge en dessous ; sur
+ * téléphone la jauge prend toute la largeur et le détail passe sous les points. La série de bonnes
+ * réponses met le feu derrière le score et son combo (braises à ×2, feu doux à ×3) — jamais dans la
+ * jauge, donc jamais sur la barre de temps du Contre-la-montre.
  */
 export function DefiHud(p: DefiHudProps) {
   const timePct = Math.min(100, (p.leftMs / Math.max(CHRONO_MS, p.leftMs)) * 100);
   const pulse = p.pressure && !p.reduce ? 'animate-pulse' : '';
+  const fire = energyLevel(p.streak, 'defi');
+  const flame = fireLevel(p.streak, 'defi');
+  const lastLife = p.kind === 'survie' && p.hearts === 1;
   return (
     <header
       className={`${HUD_FRAME} grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-2 py-1.5 sm:gap-x-3 sm:px-3`}
     >
       <div className="sm:row-span-2">
-        <HudPortrait side="left">
+        <LastLifeAnnouncer danger={lastLife} />
+        <HudPortrait side="left" danger={lastLife}>
           <HeroFace hero={p.hero} expression={p.expression} size={52} />
         </HudPortrait>
       </div>
-      <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 pr-14 sm:gap-x-3">
+      <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 sm:gap-x-3">
         <span className="font-display text-toon hidden truncate text-base tracking-wide sm:inline">
           {HERO_NAMES[p.hero]}
         </span>
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-x-3">
+        {/* En feu, le score est cerné de noir pour rester lisible devant les flammes. */}
+        <div className={`relative flex flex-col sm:flex-row sm:items-baseline sm:gap-x-3 ${flame ? 'text-toon' : ''}`}>
+          <BarFire level={flame} style={{ left: '-0.25rem', right: '-0.25rem', bottom: '-0.25rem' }} />
           <span
-            className="font-display text-xl leading-none tabular-nums sm:text-3xl"
+            className="font-display relative text-xl leading-none tabular-nums sm:text-3xl"
             aria-label={`${p.totalPoints} points`}
           >
             {p.points} <span className="text-sm">pts</span>
           </span>
-          <span className="flex gap-x-2 text-xs font-bold whitespace-nowrap sm:gap-x-3 sm:text-sm">
+          <span className="relative flex gap-x-2 text-xs font-bold whitespace-nowrap sm:gap-x-3 sm:text-sm">
             <span className="text-white/90">
               <span aria-hidden className="sm:hidden">
                 ✓ {p.correct}
@@ -123,6 +121,7 @@ export function DefiHud(p: DefiHudProps) {
             label="Temps restant"
             hit={p.flash?.id ?? 0}
             alert={p.pressure}
+            fire={fire}
           />
         ) : (
           <HudBar
@@ -132,9 +131,10 @@ export function DefiHud(p: DefiHudProps) {
             role="img"
             label={`${p.hearts} cœurs sur ${SURVIE_HEARTS}`}
             hit={p.flash && !p.flash.correct ? p.flash.id : 0}
+            fire={fire}
           />
         )}
-        <ComboBadge combo={p.combo} reduce={p.reduce} />
+        <ComboBolt combo={p.streak} className="text-lg sm:text-2xl" />
       </div>
     </header>
   );

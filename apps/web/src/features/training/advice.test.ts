@@ -46,3 +46,21 @@ describe('oftenMissed', () => {
     expect(oftenMissed([], [maths])).toBeNull();
   });
 });
+
+describe('chapitre retiré du programme', () => {
+  it('n’est jamais conseillé, même souvent raté', () => {
+    const rows = [{ skillId: 'gcm1-logement', answered: 4, correct: 1 }];
+    const missed: SkillProgress = {
+      skillId: 'gcm1-logement',
+      stage: 0,
+      due: null,
+      attempts: 4,
+      correct: 1,
+      recent: [false, false, false, true],
+      maintained: 0,
+      best: 1,
+      lastPracticed: '2026-11-29',
+    };
+    expect(oftenMissed(rows, [missed])).toBeNull();
+  });
+});

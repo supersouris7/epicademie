@@ -1,8 +1,17 @@
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { toStage, type SkillState } from '@epicademie/engine';
-import type { AnswerSubmit, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
+import type { AnswerSubmit, BossMedal, DefiRecord, ModeId, SkillProgress, SubjectId } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { attempts, chapterRewards, sessions, skillStates, type SkillStateRow } from '../../db/schema.ts';
+import {
+  attempts,
+  chapterRewards,
+  defiRecords,
+  medalRewards,
+  sessions,
+  skillStates,
+  type SkillStateRow,
+} from '../../db/schema.ts';
+import type { DeviceCategory } from '../usage/index.ts';
 
 /** Accès aux parties, réponses et états de répétition espacée. */
 
@@ -15,6 +24,7 @@ const toSkillState = (row: SkillStateRow): SkillState => ({
   recent: row.recent,
   maintained: row.maintained,
   best: row.bestSeries,
+  bestLevel: row.bestLevel,
 });
 
 export interface NewSession {
@@ -23,13 +33,13 @@ export interface NewSession {
   readonly subject: SubjectId;
   readonly chapterId: string;
   readonly skillId: string | null;
-  /** Épreuve du chapitre. */
-  readonly epreuve?: boolean;
   /** État d'un combat de boss, déjà mis au format stocké par le module « combats ». */
   readonly battle?: unknown;
+  /** Catégorie d'appareil (absente : la famille s'oppose aux statistiques d'usage). */
+  readonly device?: DeviceCategory | null;
 }
 
-export interface NewAttempt extends Omit<AnswerSubmit, 'response' | 'attempt' | 'helped'> {
+export interface NewAttempt extends Omit<AnswerSubmit, 'response' | 'attempt'> {
   readonly sessionId: string;
   readonly profileId: string;
   readonly response: unknown;
@@ -45,7 +55,11 @@ export interface NewAttempt extends Omit<AnswerSubmit, 'response' | 'attempt' | 
 export function trainingRepo(db: Executor) {
   return {
     async insertSession(s: NewSession): Promise<string> {
-      const [row] = await db.insert(sessions).values(s).returning({ id: sessions.id });
+      const { device, ...session } = s;
+      const [row] = await db
+        .insert(sessions)
+        .values({ ...session, ...device })
+        .returning({ id: sessions.id });
       if (!row) throw new Error('insertion de partie sans retour');
       return row.id;
     },
@@ -101,17 +115,18 @@ export function trainingRepo(db: Executor) {
         .orderBy(asc(attempts.id));
     },
 
-    /**
-     * Enregistre la validation du chapitre ; false si le profil l'avait déjà validé (la clé
-     * primaire garantit une seule récompense, même avec deux requêtes simultanées).
-     */
-    async insertChapterReward(profileId: string, chapterId: string, sessionId: string): Promise<boolean> {
-      const rows = await db
-        .insert(chapterRewards)
-        .values({ profileId, chapterId, sessionId })
-        .onConflictDoNothing()
-        .returning({ chapterId: chapterRewards.chapterId });
-      return rows.length > 0;
+    /** Inscrit les médailles d'une notion pas encore notées (clé primaire : une seule fois chacune). */
+    async recordMedals(
+      profileId: string,
+      skillId: string,
+      medals: readonly BossMedal[],
+      sessionId: string,
+    ): Promise<void> {
+      if (medals.length === 0) return;
+      await db
+        .insert(medalRewards)
+        .values(medals.map((medal) => ({ profileId, skillId, medal, sessionId })))
+        .onConflictDoNothing();
     },
 
     async chapterTrophies(profileId: string) {
@@ -121,6 +136,72 @@ export function trainingRepo(db: Executor) {
         .where(eq(chapterRewards.profileId, profileId))
         .orderBy(asc(chapterRewards.obtainedAt));
       return rows.map((r) => ({ chapterId: r.chapterId, obtainedAt: r.obtainedAt.toISOString() }));
+    },
+
+    async defiRecords(profileId: string): Promise<DefiRecord[]> {
+      return db
+        .select({
+          mode: defiRecords.mode,
+          subject: defiRecords.subject,
+          grade: defiRecords.grade,
+          points: defiRecords.points,
+        })
+        .from(defiRecords)
+        .where(eq(defiRecords.profileId, profileId));
+    },
+
+    async defiBest(profileId: string, k: Omit<DefiRecord, 'points'>): Promise<number> {
+      const [row] = await db
+        .select({ points: defiRecords.points })
+        .from(defiRecords)
+        .where(
+          and(
+            eq(defiRecords.profileId, profileId),
+            eq(defiRecords.mode, k.mode),
+            eq(defiRecords.subject, k.subject),
+            eq(defiRecords.grade, k.grade),
+          ),
+        );
+      return row?.points ?? 0;
+    },
+
+    /** Enregistre un score : le record ne peut que monter. */
+    async raiseDefiBest(profileId: string, record: DefiRecord): Promise<void> {
+      await db
+        .insert(defiRecords)
+        .values({ profileId, ...record })
+        .onConflictDoUpdate({
+          target: [defiRecords.profileId, defiRecords.mode, defiRecords.subject, defiRecords.grade],
+          set: { points: sql`greatest(${defiRecords.points}, ${record.points})`, updatedAt: new Date() },
+        });
+    },
+
+    /**
+     * Un coffre complet de défi a-t-il déjà été donné aujourd'hui (jour famille) pour ce mode et
+     * cette portée (notion, ou matière pour un défi sur toute la matière) ? Lu dans les parties
+     * terminées : `chest` n'est renseigné que pour un coffre complet.
+     */
+    async defiChestOpenedToday(
+      profileId: string,
+      mode: DefiRecord['mode'],
+      scope: string,
+      day: string,
+      timeZone: string,
+    ): Promise<boolean> {
+      const [row] = await db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(sessions)
+        .where(
+          and(
+            eq(sessions.profileId, profileId),
+            eq(sessions.mode, mode),
+            sql`coalesce(${sessions.skillId}, ${sessions.subject}) = ${scope}`,
+            isNotNull(sessions.finishedAt),
+            isNotNull(sessions.chest),
+            sql`to_char(${sessions.finishedAt} at time zone ${timeZone}, 'YYYY-MM-DD') = ${day}`,
+          ),
+        );
+      return (row?.n ?? 0) > 0;
     },
 
     /** Progression par notion, avec le jour de dernière pratique (fuseau de la famille). */
@@ -159,6 +240,7 @@ export function trainingRepo(db: Executor) {
         recent: [...s.recent],
         maintained: s.maintained,
         bestSeries: s.best,
+        bestLevel: s.bestLevel,
         updatedAt: new Date(),
       };
       await db

@@ -2,12 +2,14 @@ import type { Skill } from '../types.ts';
 import { notion, type Notion } from './kit.ts';
 
 /**
- * CM2, « Vivre en République » (lot em-cm2-01). Chaque fait cite le programme d'EMC du 13 juin 2024
- * (registre `emc-2024`) avec sa citation exacte ; les textes à lire du niveau 5 sont écrits pour l'exercice
- * (personnages inventés). Les rôles du maire (élu local, représentant de l'État, état civil, école, environnement)
- * figurent dans le programme de CE2 : ils sont repris ici comme rappel pour la notion « la commune et ses élus »,
- * que le programme de CM2 aborde par la rencontre avec les élus locaux et les conseillers municipaux juniors.
- * Compléments vie-publique.fr (registre) : élection du maire par le conseil municipal ; droits civils, sociaux et politiques.
+ * CM2, « Vivre en République » (lot em-cm2-01, repris). Les faits citent le programme d'EMC du 13 juin 2024
+ * (registre `emc-2024`), la Constitution, la Déclaration de 1789 ou une fiche de vie-publique.fr, avec la
+ * citation exacte ; les textes à lire du niveau 5 sont écrits pour l'exercice (personnages inventés) et se
+ * terminent par une saisie : le mot cherché n'est pas dans le texte. Les rôles du maire (élu local,
+ * représentant de l'État, état civil, école, environnement) figurent dans le programme de CE2 : ils sont repris
+ * comme rappel pour la notion « la commune et ses élus ».
+ * Chaque explication tient en trois bulles qui disent quoi faire (docs/contenus/README.md §3) ; le texte à
+ * trous a la sienne (`trou`) quand sa réponse diffère de celle du choix.
  */
 
 const PROGRAMME = 'classe de CM2 : « Vivre en République »';
@@ -17,21 +19,16 @@ const CREDIT = 'Texte écrit pour l’exercice, d’après le programme de CM2.'
 
 const SYMBOLES =
   'connaître et comprendre les symboles républicains mentionnés par la Constitution : drapeau, hymne, devise, et d’autres coutumiers comme Marianne';
-/** Registre des sources : fiches de vie-publique.fr. */
-const VP_MAIRE = 'vie-publique-maire';
-const VP_CITOYEN = 'vie-publique-citoyen';
-const COUTUMIERS = '« Coutumiers » veut dire « d’usage ».';
 const FETE = 'connaître la fête nationale du 14 juillet (héritière de la Fête de la Fédération de 1790)';
-const RESPECT_SYMBOLES = 'comprendre la nécessité de respecter ces symboles';
+const VISIBLE = 'La République est héritière d’une histoire, elle se rend visible par des symboles fédérateurs';
 const EUROPE =
   'Connaître le drapeau européen, comprendre pourquoi il est associé au drapeau tricolore sur les bâtiments publics et reconnaitre l’hymne européen';
-const DEVISE = 'comprendre la devise « Liberté, Égalité, Fraternité »';
 
 const NATIONALITE =
   'À partir de l’article 7 de la Convention internationale des droits de l’enfant, faire comprendre que tout enfant possède dès sa naissance des droits, dont celui d’acquérir une nationalité';
 const DROITS_FRANCE =
   'Par des exemples choisis illustrant des droits, comprendre qu’en France, tout individu bénéficie de droits comme celui à l’éducation, d’être soigné, etc.';
-const DDHC =
+const DDHC_PROGRAMME =
   'citer quelques droits individuels et collectifs comme le droit à la liberté d’expression (art. 11), d’opinion (art. 10), le droit à la sûreté (art. 2)';
 const POLITIQUES =
   'les distinguer des droits politiques comme le droit de vote et d’éligibilité qui permettent de participer aux décisions de la vie publique';
@@ -39,6 +36,8 @@ const DEVOIRS =
   'connaître les devoirs du citoyen et de toute personne résidant sur le territoire national : respecter les lois, contribuer à financer les dépenses publiques';
 const DROITS_AUTRES = 'Chaque citoyen doit respecter les droits des autres qui sont identiques aux siens';
 const PREJUGES = 'La lutte contre les discriminations suppose la déconstruction des préjugés et des stéréotypes';
+const CIVILS =
+  'Un citoyen bénéficie de droits civils, puis politiques à sa majorité, et tout individu bénéficie de droits civils';
 
 const MAIRE_ELU = 'savoir que le maire est un élu local, et le représentant de l’État dans la commune';
 const MAIRE_ROLE = 'connaître son rôle à la tête de la collectivité (état civil, école, environnement)';
@@ -51,118 +50,221 @@ const JUNIORS =
 const DELEGUE =
   'À partir de l’organisation d’une élection (délégué de classe par exemple), comprendre les règles et le fonctionnement de l’élection présidentielle';
 
-const VOTE_ROLE =
-  'connaître le rôle politique des citoyennes et des citoyens : ils ont vocation à participer à la vie politique du pays et à l’évolution des institutions';
+const CHEF = 'Savoir qu’en France le chef de l’État est le président de la République et qu’il est élu';
 const ELECTEURS =
   'les électeurs et les électrices sont à l’origine des lois en vigueur par l’intermédiaire de leurs représentants démocratiquement élus';
-const SOUVERAINETE = 'la souveraineté nationale appartient au peuple';
 const DEVOIR_CIVIQUE = 'Voter est un droit, c’est aussi un devoir civique';
 const BON_FONCTIONNEMENT = 'par leur vote citoyennes et citoyens assurent le bon fonctionnement de la démocratie';
+
+// ——— Citations exactes des autres textes ———
+
+const EMBLEME = 'L’emblème national est le drapeau tricolore, bleu, blanc, rouge.';
+const HYMNE = 'L’hymne national est la " Marseillaise ".';
+const DEVISE = 'La devise de la République est " Liberté, Egalité, Fraternité ".';
+const SOUVERAINETE =
+  'La souveraineté nationale appartient au peuple qui l’exerce par ses représentants et par la voie du référendum.';
+const MARIANNE =
+  'Elle est aujourd’hui encore le symbole de la République, visible dans chaque mairie à côté du portrait du chef de l’État.';
+const ROUGET = 'La "Marseillaise" a, pour sa part, été composée à Strasbourg en 1792 par Rouget de Lisle';
+const ODE =
+  'décident de faire de l’Ode à la joie, prélude du dernier mouvement de la 9ᵉ symphonie de Beethoven , l’hymne officiel de l’Union';
+const ETOILES = 'Il est composé d’un cercle de 12 étoiles dorées sur fond bleu';
+const ARTICLE_2 = 'Ces droits sont la liberté, la propriété, la sûreté, et la résistance à l’oppression.';
+const SURETE =
+  'La sûreté est un droit qui protège les individus contre les arrestations et les emprisonnements arbitraires.';
+const CIVILS_VP =
+  'des droits civils et des libertés fondamentales, qui peuvent être individuels ou collectifs : droit de se marier, d’être propriétaire, droit à la sûreté, à l’égalité devant la loi, devant la justice et dans l’accès aux emplois publics, liberté de pensée, d’opinion et d’expression';
+const MAIRE_PARMI = 'Le maire est élu parmi les conseillers municipaux.';
+const MAIRE_ACTES = 'Il est officier de l’état civil (naissances, mariages, décès)';
+const SIX_ANS = 'Les conseillers municipaux sont élus pour six ans';
+const HABITANTS = 'Les habitants sont appelés à élire leurs conseillers municipaux au suffrage universel direct';
+const MAIRE_CONSEIL = 'Le maire est élu par et au sein du conseil municipal';
+
+const CONSTITUTION = { id: 'constitution-1958', label: 'la Constitution' } as const;
+const VP_SYMBOLES = { id: 'vie-publique-symboles', label: 'le site Vie publique' } as const;
+const VP_EUROPE = { id: 'vie-publique-symboles-ue', label: 'le site Vie publique' } as const;
+const UE_DRAPEAU = { id: 'ue-drapeau', label: 'le site de l’Union européenne' } as const;
+const DDHC = { id: 'ddhc-1789', label: 'la Déclaration de 1789' } as const;
+const VP_SURETE = { id: 'vie-publique-surete', label: 'le site Vie publique' } as const;
+const VP_CITOYEN = { id: 'vie-publique-citoyen', label: 'le site Vie publique' } as const;
+const VP_MAIRE = { id: 'vie-publique-maire', label: 'le site Vie publique' } as const;
+const VP_MUNICIPALES = { id: 'vie-publique-municipales', label: 'le site Vie publique' } as const;
+
+/** Réponses acceptées, avec et sans accents. */
+const ecritures = (...mots: readonly string[]): string[] => [
+  ...new Set(mots.flatMap((m) => [m, m.normalize('NFD').replace(/\p{M}/gu, '')])),
+];
+
+/** Explication guidée : l'indice, puis ce qu'il faut faire pour trouver. */
+const guide = (indice: string, ensuite: string) => ({
+  etapes: [indice, ensuite] as const,
+  explain: ensuite,
+});
 
 // ——— Notion 1 : valeurs et symboles ———
 
 const valeursSymboles: Notion = {
   id: 'emcm2-valeurs-symboles',
   title: 'Les valeurs et les symboles de la République',
-  hint: 'Pense à ce qui représente la France : ce qu’on voit, ce qu’on chante, ce qu’on lit.',
+  version: 2,
+  guide: true,
+  hint: 'Pense à ce qui représente la France : ce qu’on voit, chante ou lit.',
   programme: PROGRAMME,
+  sources: [VP_EUROPE.id],
   credit: CREDIT,
   memo: [
-    'La **République** se fait voir grâce à des **symboles** : le **drapeau** tricolore, l’**hymne** (la Marseillaise), la **devise** « Liberté, Égalité, Fraternité » et **Marianne**.',
-    'Les trois premiers sont cités dans la **Constitution**. On les respecte, car ils nous rassemblent. La fête nationale est le 14 juillet.',
-    'La France est aussi membre de l’**Union européenne**. Son drapeau est souvent posé à côté du drapeau tricolore.',
+    'La **Constitution** cite des **symboles** de la **République** : le **drapeau** **tricolore** bleu, blanc, rouge ; l’**hymne**, la Marseillaise ; la **devise** « Liberté, Égalité, Fraternité ».',
+    '**Marianne** est aussi un symbole, à respecter ; le 14 juillet, fête nationale, rappelle la Fête de la Fédération de 1790.',
+    'La France est dans l’**Union européenne** : son drapeau, à 12 étoiles, accompagne le nôtre ; son hymne est l’Ode à la joie.',
+  ],
+  sens: [
+    {
+      type: 'histoire',
+      text: 'La Marseillaise a été composée à Strasbourg en 1792 par Rouget de Lisle.',
+      source: VP_SYMBOLES.id,
+      citation: ROUGET,
+    },
   ],
   faits: [
     {
       q: 'Quelle est la devise de la République française ?',
       a: 'Liberté, Égalité, Fraternité',
       wrong: [
-        { label: 'Courage, Force, Victoire', why: 'Ce n’est pas la devise de la République.' },
-        { label: 'Paix, Argent, Pouvoir', why: 'La devise ne parle ni d’argent ni de pouvoir.' },
-        {
-          label: 'Liberté, Sécurité, Amitié',
-          why: 'Deux mots ne sont pas dans la devise : la bonne est « Liberté, Égalité, Fraternité ».',
-        },
+        { label: 'Unie dans la diversité', why: 'C’est la devise de l’Union européenne, pas celle de la France.' },
+        { label: 'Courage, Force, Victoire', why: 'Ces trois mots ne sont pas la devise de la République.' },
+        { label: 'Liberté, Égalité, Solidarité', why: 'Le troisième mot n’est pas le bon.' },
       ],
-      gap: ['La devise de la République est « Liberté, Égalité, ', ' ».', ['Fraternité', 'fraternité', 'Fraternite']],
+      gap: ['La devise de la République est « Liberté, Égalité, ', ' ».', ecritures('Fraternité')],
       quote: DEVISE,
-      explain: 'La devise a trois mots : liberté, égalité, fraternité.',
+      from: CONSTITUTION,
+      ...guide(
+        'Pense au troisième mot de la phrase.',
+        'Retrouve les trois mots dans l’ordre. Le dernier vient de « frère » : par exemple, tu aides un camarade.',
+      ),
     },
     {
       q: 'Quel jour célèbre-t-on la fête nationale en France ?',
       a: 'le 14 juillet',
       wrong: [
-        { label: 'le 1er janvier', why: 'Le 1er janvier est le premier jour de l’année, pas la fête nationale.' },
-        { label: 'le 25 décembre', why: 'Le 25 décembre est Noël, pas la fête nationale.' },
+        { label: 'le 1er janvier', why: 'Le 1er janvier ouvre l’année : ce n’est pas la fête nationale.' },
         { label: 'le 11 novembre', why: 'Le 11 novembre est une commémoration, pas la fête nationale.' },
+        { label: 'le 9 mai', why: 'Le 9 mai est la journée de l’Europe.' },
       ],
-      gap: ['La fête nationale française a lieu le ', ' (jour et mois).', ['14 juillet', '14/07', '14 juillet.']],
+      gap: ['La fête nationale française a lieu le ', ' (jour et mois).', ['14 juillet', '14/07', 'quatorze juillet']],
       quote: FETE,
-      explain: 'La fête nationale est le 14 juillet. Elle vient de la Fête de la Fédération de 1790.',
+      ...guide(
+        'Pense à la fête qui rappelle la Fête de la Fédération de 1790.',
+        'Retiens : la fête nationale rappelle cette fête de 1790. Cherche un jour de tes vacances d’été, en juillet.',
+      ),
     },
     {
-      q: 'Quels sont trois symboles de la République cités par la Constitution ?',
+      q: 'Quel est l’hymne national de la France ?',
+      a: 'la Marseillaise',
+      wrong: [
+        { label: 'l’Ode à la joie', why: 'L’Ode à la joie est l’hymne de l’Union européenne.' },
+        { label: 'Marianne', why: 'Marianne est un personnage, pas un chant.' },
+        { label: 'la Fraternité', why: 'La fraternité est un mot de la devise, pas un chant.' },
+      ],
+      gap: ['L’hymne national de la France s’appelle la ', '.', ['Marseillaise']],
+      quote: HYMNE,
+      from: CONSTITUTION,
+      ...guide(
+        'Pense au chant officiel qui représente la France.',
+        'Retiens : Rouget de Lisle a composé ce chant en 1792. Son nom ressemble à celui de la ville de Marseille.',
+      ),
+    },
+    {
+      q: 'Quel personnage représente la République, visible dans chaque mairie ?',
+      a: 'Marianne',
+      wrong: [
+        { label: 'Rouget de Lisle', why: 'Rouget de Lisle a composé la Marseillaise.' },
+        { label: 'la Marseillaise', why: 'La Marseillaise est un chant, pas un personnage.' },
+        { label: 'la Fraternité', why: 'La fraternité est un mot de la devise, pas un personnage.' },
+      ],
+      gap: ['Le personnage qui représente la République s’appelle ', '.', ['Marianne']],
+      quote: MARIANNE,
+      from: VP_SYMBOLES,
+      ...guide(
+        'Pense au personnage dont on voit le buste à la mairie.',
+        'Retiens : ce personnage est une femme qui représente la République. Son prénom commence comme « Marie ».',
+      ),
+    },
+    {
+      q: 'Quels sont les trois symboles cités ensemble par la Constitution ?',
       a: 'le drapeau, l’hymne et la devise',
       wrong: [
         {
-          label: 'le sapin, le chocolat et la baguette',
-          why: 'Ce sont des objets du quotidien, pas des symboles de la République.',
+          label: 'Marianne, le 14 juillet et la mairie',
+          why: 'Marianne est un symbole coutumier. La mairie est un bâtiment.',
         },
         {
-          label: 'le maillot, le ballon et le sifflet',
-          why: 'Ce sont des objets de sport, pas des symboles de la République.',
+          label: 'la mairie, l’école et la commune',
+          why: 'Ce sont des lieux de la vie de tous les jours, pas ces symboles.',
         },
-        { label: 'le mètre, le kilo et le litre', why: 'Ce sont des unités de mesure, pas des symboles.' },
+        {
+          label: 'le drapeau, Marianne et le 14 juillet',
+          why: 'La Constitution cite le drapeau avec l’hymne et la devise.',
+        },
       ],
-      gap: [
-        'Le drapeau, l’',
-        ' et la devise sont des symboles de la République cités dans la Constitution.',
-        ['hymne'],
-      ],
+      gap: ['La Constitution cite le drapeau, la devise et l’', '.', ['hymne', 'hymne national']],
       quote: SYMBOLES,
-      explain: `La Constitution cite le drapeau, l’hymne et la devise. Marianne est un symbole coutumier. ${COUTUMIERS}`,
+      ...guide(
+        'Pense à une chose vue, une chantée, une lue.',
+        'Compte trois symboles : un tissu bleu, blanc, rouge, un chant officiel et une phrase. La Constitution les cite ensemble.',
+      ),
     },
     {
-      q: 'Pourquoi faut-il respecter les symboles de la République ?',
-      a: 'parce qu’ils représentent la République et rassemblent tout le monde',
+      q: 'Quel est l’hymne officiel de l’Union européenne ?',
+      a: 'l’Ode à la joie',
       wrong: [
-        { label: 'parce qu’ils sont très chers', why: 'Leur valeur ne compte pas : ils représentent la République.' },
-        { label: 'parce qu’ils sont très anciens', why: 'L’ancienneté n’est pas la raison : ils nous rassemblent.' },
-        { label: 'parce qu’ils appartiennent au maire', why: 'Ils appartiennent à tous, pas à une seule personne.' },
+        { label: 'la Marseillaise', why: 'La Marseillaise est l’hymne de la France.' },
+        { label: 'Unie dans la diversité', why: 'C’est une devise de l’Union, pas un chant.' },
+        { label: 'la Fête de la Fédération', why: 'C’est une fête de 1790, pas un chant.' },
       ],
-      gap: [
-        'Rester silencieux pendant l’hymne national, c’est une façon de montrer qu’on le ',
-        '.',
-        ['respecte', 'honore'],
-      ],
-      quote: RESPECT_SYMBOLES,
-      explain:
-        'Les symboles rendent la République visible. Les respecter, c’est respecter ce que nous avons en commun.',
+      gap: ['L’hymne officiel de l’Union européenne s’appelle l’Ode à la ', '.', ['joie']],
+      quote: ODE,
+      from: VP_EUROPE,
+      ...guide(
+        'Pense à une musique de Beethoven choisie pour toute l’Europe.',
+        'Retiens : l’Union a choisi cet air de Beethoven. Son titre parle d’un sentiment heureux, comme quand tu ris.',
+      ),
     },
     {
-      q: 'Quel drapeau flotte souvent à côté du drapeau tricolore sur les bâtiments publics ?',
+      q: 'Quel drapeau est associé au drapeau tricolore sur les bâtiments publics ?',
       a: 'le drapeau européen',
       wrong: [
-        {
-          label: 'le drapeau d’un club de sport',
-          why: 'Un club n’a pas sa place à côté du drapeau tricolore sur un bâtiment public.',
-        },
-        {
-          label: 'le drapeau d’une marque',
-          why: 'Une marque est privée : les bâtiments publics n’affichent pas sa publicité.',
-        },
-        {
-          label: 'le drapeau d’un seul pays voisin',
-          why: 'C’est le drapeau de l’Union européenne qui est associé à celui de la France.',
-        },
+        { label: 'le drapeau olympique', why: 'Le drapeau olympique représente les Jeux, pas la France.' },
+        { label: 'le drapeau d’un pays voisin', why: 'Un pays voisin a son propre drapeau, sur ses bâtiments.' },
+        { label: 'le drapeau d’une équipe de sport', why: 'Une équipe de sport ne représente pas le pays.' },
       ],
       gap: [
         'Sur les bâtiments publics, le drapeau tricolore est associé au drapeau ',
         '.',
-        ['européen', 'europeen', 'de l’Union européenne'],
+        ecritures('européen', 'de l’Union européenne', 'de l’Europe', 'd’Europe', 'de l’UE'),
       ],
       quote: EUROPE,
-      explain: 'La France est membre de l’Union européenne : son drapeau est associé au drapeau tricolore.',
+      ...guide(
+        'Pense au groupe de pays dont la France fait partie.',
+        'Imagine une mairie : près du drapeau tricolore flotte souvent un drapeau bleu. Ses étoiles représentent l’Union européenne.',
+      ),
+    },
+    {
+      q: 'Comment la République se rend-elle visible ?',
+      a: 'par des symboles',
+      wrong: [
+        {
+          label: 'par des publicités',
+          why: 'Une publicité vend quelque chose : elle ne représente pas la République.',
+        },
+        { label: 'par des secrets', why: 'Un secret reste caché : il ne rend rien visible.' },
+        { label: 'par des jeux vidéo', why: 'Un jeu ne représente pas la République.' },
+      ],
+      gap: ['Le drapeau et l’hymne sont des ', ' de la République.', ['symboles', 'emblèmes', 'emblemes']],
+      quote: VISIBLE,
+      ...guide(
+        'Regarde autour de toi : drapeau à la mairie, buste, phrase sur un mur.',
+        'Remarque : chacun représente une idée sans longs discours. Par exemple, le drapeau fait penser à la France.',
+      ),
     },
   ],
   paires3: [
@@ -174,29 +276,105 @@ const valeursSymboles: Notion = {
     ['Hymne', 'La Marseillaise'],
     ['Devise', 'Liberté, Égalité, Fraternité'],
     ['Fête nationale', 'Le 14 juillet'],
-    ['Marianne', 'Visage de la République'],
-    ['Union européenne', 'Groupe de pays d’Europe dont la France fait partie'],
+    ['Drapeau', 'Bleu, blanc et rouge'],
+    ['Marianne', 'Personnage de la République'],
   ],
   libres: [
     {
-      q: 'Comment s’appelle l’hymne national de la France (un mot) ?',
-      accepted: ['marseillaise', 'la marseillaise', 'La Marseillaise'],
+      q: 'Une foule chante l’hymne de la France. Écris son nom.',
+      accepted: ['Marseillaise', 'la Marseillaise'],
       traps: [
-        { text: 'drapeau', why: 'Un drapeau se regarde : l’hymne, lui, se chante.' },
-        { text: 'devise', why: 'La devise est une phrase de trois mots, pas un chant.' },
+        { text: 'Ode à la joie', why: 'C’est l’hymne de l’Union européenne.' },
+        { text: 'Marianne', why: 'Marianne est un personnage, pas un chant.' },
       ],
-      quote: SYMBOLES,
-      explain: `L’hymne national s’appelle la Marseillaise. ${COUTUMIERS}`,
+      quote: HYMNE,
+      from: CONSTITUTION,
+      ...guide(
+        'Pense au chant officiel que la France a choisi.',
+        'Retiens : la Constitution écrit que ce chant est l’hymne national. Rouget de Lisle l’a composé en 1792.',
+      ),
     },
     {
-      q: 'Quel est le visage qui symbolise la République, un prénom de femme (un mot) ?',
-      accepted: ['marianne', 'Marianne'],
+      q: 'Quel personnage représente la République ? Écris son nom.',
+      accepted: ['Marianne'],
       traps: [
-        { text: 'marseillaise', why: 'La Marseillaise est l’hymne, pas un visage.' },
-        { text: 'liberté', why: 'La liberté est un mot de la devise, pas le nom du visage de la République.' },
+        { text: 'Marseillaise', why: 'La Marseillaise est l’hymne, pas un personnage.' },
+        { text: 'Liberté', why: 'La liberté est un mot de la devise.' },
+      ],
+      quote: MARIANNE,
+      from: VP_SYMBOLES,
+      ...guide(
+        'Pense au personnage que l’on voit à la mairie.',
+        'Retiens : son buste, une statue de la tête, représente la République. On le voit près du portrait du président.',
+      ),
+    },
+    {
+      q: 'Le drapeau français a trois couleurs. Écris le mot de la leçon qui le décrit.',
+      accepted: ['tricolore', 'drapeau tricolore', 'le drapeau tricolore', 'un drapeau tricolore'],
+      traps: [
+        { text: 'européen', why: 'Le drapeau européen est un autre drapeau.' },
+        { text: 'bleu', why: 'Le bleu est une seule des trois couleurs.' },
+      ],
+      quote: EMBLEME,
+      from: CONSTITUTION,
+      ...guide(
+        'Compte les couleurs : bleu, blanc, rouge.',
+        'Remarque : « tri » veut dire trois, comme dans « tricycle ». Cherche un mot en « tri » qui ressemble à « coloré ».',
+      ),
+    },
+    {
+      q: '« Liberté, Égalité, Fraternité » : écris le nom de ce genre de phrase.',
+      accepted: ['devise', 'la devise', 'une devise'],
+      traps: [
+        { text: 'hymne', why: 'Un hymne se chante : ici, il s’agit d’une courte phrase.' },
+        { text: 'loi', why: 'Une loi est une règle du pays, pas ces trois mots.' },
+      ],
+      quote: DEVISE,
+      from: CONSTITUTION,
+      ...guide(
+        'Pense au mot pour une courte phrase qui résume des valeurs.',
+        'Retiens : la Constitution donne un nom à ces trois mots. Par exemple, on lit souvent cette phrase sur les mairies.',
+      ),
+    },
+    {
+      q: 'La fête du 14 juillet vient d’une fête de 1790. Complète : la Fête de la …',
+      accepted: ecritures('Fédération', 'la Fédération'),
+      traps: [
+        { text: 'Fraternité', why: 'La fraternité est un mot de la devise.' },
+        { text: 'République', why: 'La fête de 1790 porte un autre nom.' },
+      ],
+      quote: FETE,
+      ...guide(
+        'Rappelle-toi la grande fête de 1790.',
+        'Retiens : notre fête nationale hérite d’une grande fête de 1790. Le nom cherché commence par « Fé ».',
+      ),
+    },
+    {
+      q: 'Écris le nom du genre de chant officiel qui représente un pays.',
+      accepted: ['hymne', 'un hymne', 'l’hymne', 'hymne national', 'l’hymne national'],
+      traps: [
+        { text: 'devise', why: 'La devise est une phrase, pas un chant.' },
+        { text: 'Marseillaise', why: 'C’est le nom d’un chant précis : on veut le nom du genre.' },
+      ],
+      quote: HYMNE,
+      from: CONSTITUTION,
+      ...guide(
+        'Pense à ce que la Marseillaise est pour la France.',
+        'Remarque : chaque pays peut avoir un chant officiel. Par exemple, on l’écoute avant un match de l’équipe de France.',
+      ),
+    },
+    {
+      q: 'Écris le nom du texte le plus important, qui cite le drapeau, l’hymne et la devise.',
+      accepted: ['Constitution', 'la Constitution'],
+      traps: [
+        { text: 'DDHC', why: 'La DDHC dit les droits : un autre texte cite ces symboles.' },
+        { text: 'loi', why: 'Ce texte a un nom à lui, au-dessus des autres lois.' },
       ],
       quote: SYMBOLES,
-      explain: `Marianne est un symbole coutumier de la République. ${COUTUMIERS}`,
+      ...guide(
+        'Pense au texte qui dit comment fonctionne la République.',
+        'Retiens : ce grand texte date de 1958. Il dit par exemple que le drapeau est bleu, blanc, rouge.',
+      ),
     },
   ],
   docs: [
@@ -204,72 +382,116 @@ const valeursSymboles: Notion = {
       title: 'Devant la mairie',
       lines: [
         'Devant la mairie, deux drapeaux flottent côte à côte.',
-        'Le premier est bleu, blanc et rouge. Le second est bleu avec des étoiles.',
-        'Léa demande : « Pourquoi y en a-t-il deux ? »',
-        'Sa maîtresse répond : « La France fait partie de l’Union européenne. »',
+        'Le premier est bleu, blanc et rouge.',
+        'Le second porte un cercle de 12 étoiles sur fond bleu.',
+        'Léa les regarde avec sa maîtresse.',
       ],
       qs: [
         {
-          q: 'Que représente le drapeau bleu avec des étoiles ?',
-          a: 'l’Union européenne',
-          wrong: [
-            { label: 'la ville', why: 'Le texte dit que la France fait partie de l’Union européenne.' },
-            {
-              label: 'l’école de Léa',
-              why: 'Ce drapeau est celui de l’Union européenne, pas celui de l’école.',
-            },
-            { label: 'un club de sport', why: 'Un club n’est pas un symbole d’un bâtiment public.' },
+          q: 'Écris le nom du groupe de pays représenté par le second drapeau.',
+          accepted: ecritures('Union européenne', 'l’Union européenne', 'UE', 'l’UE'),
+          traps: [
+            { text: 'Europe', why: 'L’Europe est un continent : on veut le nom du groupe de pays.' },
+            { text: 'France', why: 'La France a le drapeau bleu, blanc et rouge.' },
           ],
-          quote: EUROPE,
-          explain:
-            'La France est membre de l’Union européenne. Le drapeau européen est associé au drapeau tricolore sur les bâtiments publics.',
+          quote: ETOILES,
+          from: UE_DRAPEAU,
+          ...guide(
+            'Observe les étoiles : elles désignent un groupe dont la France fait partie.',
+            'Retiens : douze étoiles en cercle sur fond bleu forment un drapeau d’Europe. Des pays réunis, dont la France, l’utilisent.',
+          ),
         },
         {
-          q: 'Quel est le nom du drapeau bleu, blanc et rouge ?',
-          a: 'le drapeau tricolore',
-          wrong: [
-            { label: 'le drapeau européen', why: 'Le drapeau européen est le bleu avec des étoiles.' },
-            { label: 'la devise', why: 'La devise est une phrase, pas un drapeau.' },
-            { label: 'l’hymne', why: 'L’hymne se chante, il ne se hisse pas au mât.' },
+          q: 'Le premier drapeau est celui de la France. Écris le nom du grand texte qui le dit.',
+          accepted: ['Constitution', 'la Constitution'],
+          traps: [
+            { text: 'DDHC', why: 'La DDHC parle des droits, pas du drapeau.' },
+            { text: 'devise', why: 'La devise est une phrase, pas un texte qui présente le drapeau.' },
           ],
-          quote: SYMBOLES,
-          explain: `Le drapeau tricolore est un symbole de la République, cité par la Constitution. ${COUTUMIERS}`,
+          quote: EMBLEME,
+          from: CONSTITUTION,
+          ...guide(
+            'Pense au texte le plus important du pays.',
+            'Retiens : ce texte écrit que l’emblème national est bleu, blanc, rouge. Un emblème est un signe qui représente.',
+          ),
         },
       ],
     },
     {
-      title: 'La cérémonie du 11 novembre',
+      title: 'La fête sur la place',
       lines: [
-        'Le 11 novembre, la classe de Samir va devant le monument aux morts.',
-        'Ce monument porte les noms de soldats morts à la guerre. Il garde la mémoire collective : les souvenirs que tout un pays partage.',
-        'Le maire est là. Tout le monde se tait quand la Marseillaise est jouée.',
-        'Samir demande : « Pourquoi on reste debout et silencieux ? »',
+        'Le 14 juillet, une fanfare joue sur la place du village.',
+        'Elle joue d’abord le chant officiel de la France.',
+        'Puis elle joue l’hymne officiel de l’Union européenne.',
+        'Samir reconnaît les deux airs.',
       ],
       qs: [
         {
-          q: 'Quel symbole est joué pendant la cérémonie ?',
-          a: 'l’hymne national',
-          wrong: [
-            { label: 'la devise', why: 'La devise s’écrit ou se dit, mais ce n’est pas un air de musique.' },
-            { label: 'le drapeau', why: 'Un drapeau ne se joue pas : on le regarde.' },
-            { label: 'Marianne', why: 'Marianne est un visage, pas un air de musique.' },
+          q: 'Écris le nom du premier air que Samir reconnaît.',
+          accepted: ['Marseillaise', 'la Marseillaise'],
+          traps: [
+            { text: 'Ode à la joie', why: 'C’est le second air, celui de l’Union européenne.' },
+            { text: 'devise', why: 'La devise ne se chante pas.' },
           ],
-          quote: SYMBOLES,
-          explain: `La Marseillaise est l’hymne national : on la joue pendant les cérémonies. ${COUTUMIERS}`,
+          quote: HYMNE,
+          from: CONSTITUTION,
+          ...guide(
+            'Repère le premier air : il représente la France.',
+            'Retiens : la Constitution fait de ce chant l’hymne national. Rouget de Lisle l’a composé en 1792.',
+          ),
         },
         {
-          q: 'Pourquoi reste-t-on silencieux pendant la cérémonie ?',
-          a: 'pour respecter les symboles et la mémoire collective',
-          wrong: [
-            { label: 'pour gagner un jeu', why: 'Une cérémonie n’est pas un jeu.' },
-            { label: 'parce que c’est une punition', why: 'Ce n’est pas une punition : c’est du respect.' },
-            {
-              label: 'parce que le maire l’ordonne seul',
-              why: 'Le silence montre le respect de tous, pas l’ordre d’une seule personne.',
-            },
+          q: 'Écris le nom du second air que Samir reconnaît.',
+          accepted: ecritures('Ode à la joie', 'l’Ode à la joie', 'Hymne à la joie', 'l’Hymne à la joie'),
+          traps: [
+            { text: 'Marseillaise', why: 'C’est le premier air, celui de la France.' },
+            { text: 'Unie dans la diversité', why: 'C’est une devise de l’Union, pas un air.' },
           ],
-          quote: RESPECT_SYMBOLES,
-          explain: 'Pendant la cérémonie du 11 novembre, se taire montre qu’on respecte les symboles et la mémoire.',
+          quote: ODE,
+          from: VP_EUROPE,
+          ...guide(
+            'Pense à la musique de Beethoven choisie pour l’Union.',
+            'Retiens : l’Union européenne a pris cet air comme hymne. Son titre parle d’un sentiment heureux.',
+          ),
+        },
+      ],
+    },
+    {
+      title: 'La visite à la mairie',
+      lines: [
+        'Zoé visite la mairie avec sa classe.',
+        'Sur une étagère, un buste représente la République.',
+        'Un buste est une statue de la tête et des épaules.',
+        'Sur la façade, Zoé lit : « Liberté, Égalité, Fraternité ».',
+      ],
+      qs: [
+        {
+          q: 'Le personnage montré par le buste a un prénom. Écris-le.',
+          accepted: ['Marianne'],
+          traps: [
+            { text: 'maire', why: 'Le buste ne montre pas le maire : il représente la République.' },
+            { text: 'Liberté', why: 'La liberté est un mot lu sur la façade.' },
+          ],
+          quote: MARIANNE,
+          from: VP_SYMBOLES,
+          ...guide(
+            'Cherche ce que le buste représente.',
+            'Retiens : une femme représente la République, avec un prénom. Son buste est visible dans les mairies.',
+          ),
+        },
+        {
+          q: 'Écris le nom donné aux trois mots lus sur la façade.',
+          accepted: ['devise', 'la devise', 'une devise', 'devise de la République', 'la devise de la République'],
+          traps: [
+            { text: 'hymne', why: 'L’hymne est un chant.' },
+            { text: 'Constitution', why: 'La Constitution est un grand texte, pas ces trois mots.' },
+          ],
+          quote: DEVISE,
+          from: CONSTITUTION,
+          ...guide(
+            'Pense à ces mots qui résument des valeurs.',
+            'Retiens : la Constitution nomme ainsi cette courte phrase. Elle résume trois valeurs, comme la liberté.',
+          ),
         },
       ],
     },
@@ -281,243 +503,391 @@ const valeursSymboles: Notion = {
 const droitsDeTous: Notion = {
   id: 'emcm2-droits-de-tous',
   title: 'Les droits et les devoirs de tous',
-  hint: 'Demande-toi : est-ce un droit qu’on a, ou une chose qu’on doit faire ?',
+  version: 2,
+  guide: true,
+  hint: 'Demande-toi : est-ce un droit qu’on a, ou une chose à faire ?',
   programme: PROGRAMME,
-  sources: [VP_CITOYEN],
+  sources: [VP_CITOYEN.id, VP_SURETE.id],
   credit: CREDIT,
   memo: [
-    'Un **droit** te protège ou te permet d’agir. En France, tout le monde a des **droits sociaux** (aller à l’école, être soigné) et des **droits civils** : la **DDHC** (1789) cite la liberté d’expression, d’opinion et la sûreté (être protégé contre une arrestation injuste).',
-    'Les **droits politiques**, comme voter, viennent à la majorité. La **Convention des droits de l’enfant** (article 7) donne à chaque enfant le droit d’avoir une nationalité.',
-    'Un **devoir** est ce que tu dois faire : respecter les lois et les droits des autres, payer l’**impôt**. Il faut aussi combattre les **préjugés**.',
+    'Les **droits civils** protègent chacun : **opinion**, **liberté d’expression**, **sûreté** (**DDHC**) ; dès la naissance, une **nationalité** (**Convention des droits de l’enfant**, article 7).',
+    'Les **droits sociaux** comptent l’éducation et les soins ; à la **majorité** viennent les **droits politiques** : voter, être **éligible**.',
+    'Tes **devoirs** : respecter les lois et les droits des autres, payer l’**impôt** ; contre la **discrimination**, combats les **préjugés**.',
+  ],
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Dès sa naissance, tout enfant a des droits, dont celui d’acquérir une nationalité.',
+      source: 'emc-2024',
+      citation: 'tout enfant possède dès sa naissance des droits, dont celui d’acquérir une nationalité',
+    },
   ],
   faits: [
     {
-      q: 'Quel droit as-tu, en France, comme tout individu ?',
+      q: 'Quel droit as-tu déjà, en France, à ton âge ?',
       a: 'le droit à l’éducation',
       wrong: [
-        {
-          label: 'le droit de ne jamais suivre de règles',
-          why: 'Les droits s’exercent dans le cadre des règles et des lois.',
-        },
-        {
-          label: 'le droit de faire ce qu’on veut aux autres',
-          why: 'Chaque citoyen doit respecter les droits des autres.',
-        },
-        {
-          label: 'le droit de choisir ses voisins',
-          why: 'Ce droit n’existe pas : on ne choisit pas qui habite à côté.',
-        },
+        { label: 'le droit de voter', why: 'On vote quand on est majeur, pas au CM2.' },
+        { label: 'le droit de ne pas suivre la loi', why: 'Tout le monde doit respecter la loi.' },
+        { label: 'le droit d’être élu maire', why: 'Pour être élu maire, il faut être majeur.' },
       ],
       gap: [
         'En France, chaque enfant a droit à l’',
         ' : il peut aller à l’école.',
-        ['éducation', 'education', 'instruction', 'enseignement'],
+        ecritures('éducation', 'instruction', 'enseignement'),
       ],
       quote: DROITS_FRANCE,
-      explain: 'En France, tout individu a des droits, comme celui à l’éducation et celui d’être soigné.',
+      ...guide(
+        'Pense à ce que tu fais presque chaque jour, avec un cartable.',
+        'Retiens : en France, chacun a le droit d’apprendre. Par exemple, tu vas en classe pour lire et compter.',
+      ),
     },
     {
-      avance: true,
-      q: 'Quel article de la Convention internationale des droits de l’enfant parle de la nationalité ?',
-      a: 'l’article 7',
-      wrong: [
-        { label: 'l’article 11', why: 'Dans la Convention, l’article sur la nationalité est le 7, pas le 11.' },
-        { label: 'l’article 13', why: 'Dans la Convention, l’article sur la nationalité est le 7, pas le 13.' },
-        { label: 'l’article 3', why: 'Dans la Convention, l’article sur la nationalité est le 7, pas le 3.' },
-      ],
-      gap: [
-        'Tout enfant a des droits dès sa naissance, dont celui d’acquérir une ',
-        '.',
-        ['nationalité', 'nationalite'],
-      ],
-      quote: NATIONALITE,
-      explain: 'L’article 7 dit que tout enfant a, dès sa naissance, le droit d’acquérir une nationalité.',
-    },
-    {
-      q: 'Quel est un droit politique ?',
+      q: 'Quel droit est un droit politique ?',
       a: 'le droit de vote',
       wrong: [
-        { label: 'le droit d’être soigné', why: 'C’est un droit social, pour tout le monde : il ne sert pas à voter.' },
-        {
-          label: 'le droit d’aller à l’école',
-          why: 'C’est un droit social, pour tous les enfants : il ne sert pas à voter.',
-        },
-        {
-          label: 'le droit de jouer à la récré',
-          why: 'Ce n’est pas un droit politique : il ne sert pas à décider de la vie publique.',
-        },
+        { label: 'le droit d’être soigné', why: 'Ce droit protège ta santé : il ne sert pas à décider.' },
+        { label: 'le droit d’aller à l’école', why: 'Ce droit permet d’apprendre : il ne sert pas à voter.' },
+        { label: 'le droit de donner son avis', why: 'C’est un droit civil, que tout le monde a.' },
       ],
-      gap: ['Le droit de vote est un droit ', ' : il permet de participer aux décisions.', ['politique', 'civique']],
+      gap: ['Voter permet de participer aux décisions : c’est un droit ', '.', ['politique', 'civique']],
+      trou: [
+        'Pense à la famille du droit qui sert à voter.',
+        'Retiens : voter sert à décider pour la vie publique. Par exemple, élire des représentants est un tel droit.',
+      ],
       quote: POLITIQUES,
-      explain:
-        'Les droits politiques, comme voter et être candidat, permettent de participer aux décisions de la vie publique.',
+      ...guide(
+        'Pense au droit qui sert à décider pour la vie publique.',
+        'Retiens : ce droit permet de choisir ceux qui décident. Par exemple, un adulte met son bulletin dans la boîte.',
+      ),
     },
     {
-      avance: true,
-      q: 'Quel article de la DDHC protège la liberté d’expression ?',
-      a: 'l’article 11',
+      q: 'Quel droit fait partie des droits civils ?',
+      a: 'le droit de donner son avis',
       wrong: [
-        { label: 'l’article 13', why: 'L’article 13 parle de l’impôt.' },
-        { label: 'l’article 2', why: 'L’article 2 parle de la sûreté.' },
-        { label: 'l’article 10', why: 'L’article 10 protège la liberté d’opinion.' },
+        { label: 'le droit de vote', why: 'Le vote est un droit politique.' },
+        { label: 'le droit d’être candidat à une élection', why: 'Être candidat est un droit politique.' },
+        { label: 'le devoir de payer l’impôt', why: 'Payer l’impôt est un devoir, pas un droit.' },
       ],
-      gap: ['La liberté d’expression est l’article ', ' de la DDHC (en chiffres).', ['11', 'onze']],
-      quote: DDHC,
-      explain:
-        'Dans la DDHC, l’article 11 est la liberté d’expression, l’article 10 l’opinion et l’article 2 la sûreté.',
+      gap: ['Chacun a le droit de penser ce qu’il veut : c’est la liberté d’', '.', ['opinion', 'opinions']],
+      trou: [
+        'Cherche le mot pour l’avis de quelqu’un.',
+        'Retiens : les droits civils protègent le droit d’avoir un avis. Par exemple, tu peux préférer le foot.',
+      ],
+      quote: CIVILS_VP,
+      from: VP_CITOYEN,
+      ...guide(
+        'Cherche un droit que chacun a, sans attendre de voter.',
+        'Retiens : les droits civils protègent la liberté de chaque personne. Par exemple, tu peux dire quel livre tu préfères.',
+      ),
+    },
+    {
+      q: 'Dès sa naissance, quel droit un enfant a-t-il ?',
+      a: 'le droit d’avoir une nationalité',
+      wrong: [
+        { label: 'le droit de voter', why: 'Un bébé ne vote pas : il faut être majeur.' },
+        { label: 'le droit d’être élu', why: 'Pour être élu, il faut être majeur.' },
+        { label: 'le droit de ne jamais aller à l’école', why: 'Aller à l’école est un droit de l’enfant.' },
+      ],
+      gap: ['Dès sa naissance, tout enfant a le droit d’acquérir une ', '.', ecritures('nationalité')],
+      quote: NATIONALITE,
+      ...guide(
+        'Pense à ce qui rattache une personne à un pays.',
+        'Retiens : la Convention des droits de l’enfant donne ce droit dès la naissance. Par exemple, un bébé peut devenir français.',
+      ),
     },
     {
       q: 'Quel est un devoir du citoyen ?',
       a: 'payer l’impôt',
       wrong: [
-        {
-          label: 'choisir les lois tout seul',
-          why: 'Les lois sont élaborées avec les représentants élus, pas par une seule personne.',
-        },
-        { label: 'ne jamais respecter les autres', why: 'Chacun doit respecter les droits des autres.' },
-        { label: 'décider de ce que les autres pensent', why: 'La liberté d’opinion protège chacun.' },
+        { label: 'faire la loi tout seul', why: 'Personne ne fait la loi seul : des élus la votent.' },
+        { label: 'juger les autres sur leur apparence', why: 'Juger sur l’apparence est un préjugé, pas un devoir.' },
+        { label: 'choisir l’avis de ses voisins', why: 'Chacun est libre de son avis.' },
       ],
-      gap: [
-        'Pour financer les dépenses publiques, chaque citoyen paie l’',
-        '.',
-        ['impôt', 'impot', 'impôts', 'impots'],
+      gap: ['Pour financer les dépenses de tous, chaque citoyen paie l’', '.', ecritures('impôt')],
+      trou: [
+        'Pense à l’argent versé pour tout le monde.',
+        'Retiens l’article 13 de la DDHC : chacun contribue aux dépenses communes. Par exemple, cet argent finance les écoles publiques.',
       ],
       quote: DEVOIRS,
-      explain:
-        'Respecter les lois et contribuer aux dépenses publiques sont des devoirs. L’impôt finance les charges de l’État (article 13 de la DDHC). C’est un devoir du citoyen.',
+      ...guide(
+        'Pense à ce qu’un citoyen doit faire pour tous.',
+        'Retiens : les dépenses de tous doivent être payées, comme une école publique. Les citoyens donnent une part d’argent.',
+      ),
+    },
+    {
+      q: 'Quels droits chaque citoyen doit-il respecter ?',
+      a: 'les droits des autres',
+      wrong: [
+        { label: 'seulement les siens', why: 'Les autres ont les mêmes droits que toi.' },
+        { label: 'seulement ceux de ses amis', why: 'Les droits sont les mêmes pour tous, amis ou non.' },
+        { label: 'seulement ceux des adultes', why: 'Les enfants aussi ont des droits.' },
+      ],
+      gap: [
+        'Chaque citoyen doit respecter les droits des ',
+        ' : ils sont identiques aux siens.',
+        ['autres', 'autres citoyens'],
+      ],
+      trou: [
+        'Pense aux personnes qui vivent autour de toi.',
+        'Compare : ton camarade a les mêmes droits que toi. Tu les respectes donc, comme il respecte les tiens.',
+      ],
+      quote: DROITS_AUTRES,
+      ...guide(
+        'Imagine un camarade qui a les mêmes droits que toi.',
+        'Retiens : les droits des autres sont identiques aux tiens. Si tu peux parler, ton camarade le peut aussi.',
+      ),
     },
   ],
   paires3: [
-    ['Droit civil', 'Dire ce qu’on pense'],
+    ['Droit civil', 'Dire son avis'],
     ['Droit social', 'Aller à l’école, être soigné'],
     ['Droit politique', 'Voter, être candidat'],
   ],
   paires5: [
-    ['Droit civil', 'Dire ce qu’on pense, être en sûreté'],
+    ['Droit civil', 'Dire son avis, être en sûreté'],
     ['Droit social', 'Aller à l’école, être soigné'],
     ['Droit politique', 'Voter, être candidat'],
     ['Devoir', 'Respecter les lois'],
-    ['Article 13 de la DDHC', 'Impôt pour financer l’État'],
+    ['Préjugé', 'Idée toute faite'],
   ],
   libres: [
     {
-      q: 'Lina répète que « les garçons ne savent pas cuisiner » sans l’avoir vérifié. Cette idée toute faite est un … (un mot).',
-      accepted: [
+      q: 'Lina pense que les garçons cuisinent mal. Elle n’a rien vérifié. Écris le nom de cette idée toute faite.',
+      accepted: ecritures(
         'préjugé',
-        'prejuge',
         'un préjugé',
         'stéréotype',
-        'stereotype',
         'un stéréotype',
         'cliché',
-        'cliche',
         'un cliché',
-      ],
+        'idée reçue',
+        'une idée reçue',
+      ),
       traps: [
-        { text: 'droit', why: 'Un droit protège ou permet d’agir : ici, c’est une idée sur un groupe.' },
-        { text: 'devoir', why: 'Un devoir est une chose à faire : ici, c’est une idée toute faite.' },
+        { text: 'droit', why: 'Un droit protège ou permet d’agir : ici, c’est une idée.' },
+        { text: 'devoir', why: 'Un devoir est une chose à faire : ici, c’est une idée.' },
       ],
       quote: PREJUGES,
-      explain: 'Une idée toute faite sur un groupe est un préjugé, ou un stéréotype. Il faut la combattre.',
+      ...guide(
+        'Pense à une idée que l’on a avant même de vérifier.',
+        'Remarque : « pré » veut dire avant. Lina juge avant de voir les garçons cuisiner.',
+      ),
     },
     {
-      q: 'L’article 2 de la DDHC cite un droit qui protège contre les arrestations injustes : la … (un mot).',
-      accepted: ['sûreté', 'surete', 'la sûreté', 'la surete'],
+      q: 'L’article 2 de la DDHC cite la liberté, la propriété, la résistance à l’oppression et un autre droit. Écris-le.',
+      accepted: ecritures('sûreté', 'la sûreté'),
       traps: [
-        { text: 'sécurité', why: 'L’idée est proche, mais le mot écrit dans l’article 2 est un autre : « sû… ».' },
-        {
-          text: 'liberté',
-          why: 'L’article 2 cite aussi la liberté, mais le droit contre les arrestations injustes a son propre nom.',
-        },
-        { text: 'devise', why: 'La devise est une phrase de trois mots, pas un droit de l’article 2.' },
-        { text: 'majorité', why: 'La majorité est un âge, pas un droit de l’article 2.' },
+        { text: 'sécurité', why: 'Le mot est proche, mais l’article 2 en emploie un autre.' },
+        { text: 'égalité', why: 'L’égalité n’est pas dans cette liste de l’article 2.' },
       ],
-      quote: DDHC,
-      explain: 'La sûreté, citée à l’article 2, protège chacun contre une arrestation injuste.',
+      quote: ARTICLE_2,
+      from: DDHC,
+      ...guide(
+        'Pense au droit qui protège contre une arrestation sans raison.',
+        'Retiens l’article 2 : liberté, propriété, résistance à l’oppression et ce droit. Son nom commence comme « sûr ».',
+      ),
     },
     {
-      q: 'Devenue majeure, une citoyenne peut se présenter à une élection. Ce droit d’être élue s’appelle l’… (un mot).',
-      accepted: ['éligibilité', 'eligibilite', 'l’éligibilité', 'l’eligibilite'],
+      q: 'Devenue adulte, Nadia peut se présenter à une élection. Écris le nom de ce droit.',
+      accepted: ecritures(
+        'éligibilité',
+        'l’éligibilité',
+        'droit d’éligibilité',
+        'le droit d’éligibilité',
+        'droit d’être élu',
+        'droit d’être élue',
+        'le droit d’être élu',
+        'le droit d’être élue',
+      ),
       traps: [
-        { text: 'éducation', why: 'L’éducation est un droit d’apprendre, pas le droit d’être élu.' },
-        { text: 'élection', why: 'L’élection est le vote lui-même : cherche le nom du droit de s’y présenter.' },
+        { text: 'droit de vote', why: 'Voter, c’est choisir. Se présenter porte un autre nom.' },
+        { text: 'éducation', why: 'L’éducation est le droit d’apprendre.' },
       ],
       quote: POLITIQUES,
-      explain: 'Le droit de vote et d’éligibilité sont des droits politiques.',
+      ...guide(
+        'Pense au droit qui va avec le droit de vote.',
+        'Retiens : voter, c’est choisir, mais Nadia veut être choisie. Un adulte « éligible » possède ce droit.',
+      ),
+    },
+    {
+      q: 'Les citoyens versent de l’argent pour les dépenses de tous. Écris le mot de la leçon.',
+      accepted: ecritures(
+        'impôt',
+        'impôts',
+        'l’impôt',
+        'les impôts',
+        'contribution',
+        'une contribution',
+        'la contribution',
+      ),
+      traps: [
+        { text: 'taxe', why: 'Pas encore : la leçon utilise un autre mot pour ce devoir.' },
+        { text: 'salaire', why: 'Un salaire est l’argent reçu pour un travail.' },
+      ],
+      quote: DEVOIRS,
+      ...guide(
+        'Pense à ce que paie un citoyen pour tout le monde.',
+        'Retiens l’article 13 de la DDHC : chacun contribue aux dépenses communes. Par exemple, cet argent finance des écoles publiques.',
+      ),
+    },
+    {
+      q: 'Un bébé a droit à un lien avec un pays, nommé d’après « nation ». Écris ce nom.',
+      accepted: ecritures('nationalité', 'la nationalité', 'une nationalité'),
+      traps: [
+        { text: 'commune', why: 'La commune est la ville ou le village où tu vis.' },
+        { text: 'majorité', why: 'La majorité est un âge.' },
+      ],
+      quote: NATIONALITE,
+      ...guide(
+        'Pense au droit qu’un enfant a dès sa naissance.',
+        'Retiens : un bébé peut devenir français, italien ou d’un autre pays. Change la fin du mot « nation ».',
+      ),
+    },
+    {
+      q: 'Les droits politiques arrivent quand la loi te considère comme adulte. Écris le nom de ce moment.',
+      accepted: ecritures('majorité', 'la majorité'),
+      traps: [
+        { text: 'éligibilité', why: 'L’éligibilité est un droit, pas un moment de la vie.' },
+        { text: 'nationalité', why: 'La nationalité est un lien avec un pays.' },
+      ],
+      quote: CIVILS,
+      ...guide(
+        'Pense à l’anniversaire des 18 ans.',
+        'Retiens : en France, on devient adulte à 18 ans. Ce jour-là, on est « majeur » et on peut voter.',
+      ),
+    },
+    {
+      q: 'Respecter les lois est une chose qu’on doit faire. Écris le mot de la leçon.',
+      accepted: ['devoir', 'un devoir', 'le devoir'],
+      traps: [
+        { text: 'droit', why: 'Un droit permet d’agir : ici, c’est une chose à faire.' },
+        { text: 'obligation', why: 'La leçon emploie un autre mot, qui s’oppose à « droit ».' },
+      ],
+      quote: DEVOIRS,
+      ...guide(
+        'Pense au contraire d’un droit.',
+        'Compare : donner son avis est permis. Respecter les lois est obligatoire : la leçon nomme cela autrement.',
+      ),
     },
   ],
   docs: [
     {
-      title: 'Au conseil des enfants',
+      title: 'La discussion de la classe',
       lines: [
-        'La classe de CM2 de Mina parle de ses droits.',
-        'Mina dit : « Tout le monde a le droit d’aller à l’école et d’être soigné. »',
-        'Hugo ajoute : « Moi, je peux dire ce que je pense, mais pas insulter. »',
-        'Leur maître dit : « Chacun doit respecter les droits des autres. »',
+        'La classe de Mina parle de la vie des enfants.',
+        'Mina dit : « Chaque enfant peut aller à l’école. »',
+        'Hugo ajoute : « Moi, je peux parler et écrire ce que je pense. »',
+        'Leur maître répond : « Oui, sans blesser les autres. »',
       ],
       qs: [
         {
-          q: 'Quel droit Mina cite-t-elle ?',
-          a: 'le droit à l’éducation et à la santé',
-          wrong: [
-            { label: 'le droit de vote', why: 'Mina ne parle pas de voter dans le texte.' },
-            { label: 'le droit de payer l’impôt', why: 'L’impôt est un devoir, pas un droit.' },
-            { label: 'le droit de ne jamais travailler', why: 'Ce droit n’est pas cité dans le texte.' },
+          q: 'Mina parle d’aller à l’école. Complète le nom de ce droit : le droit à l’…',
+          accepted: ecritures('éducation', 'instruction', 'enseignement'),
+          traps: [
+            { text: 'expression', why: 'L’expression, c’est la liberté dont parle Hugo.' },
+            { text: 'impôt', why: 'L’impôt est un devoir, pas ce droit.' },
           ],
           quote: DROITS_FRANCE,
-          explain: 'Mina cite l’école et les soins, deux droits dont bénéficie tout individu en France.',
+          ...guide(
+            'Pense à ce que Mina dit sur l’école.',
+            'Retiens : en France, chacun a le droit d’apprendre. À l’école, par exemple, tu apprends à lire.',
+          ),
         },
         {
-          q: 'Que veut dire le maître avec sa phrase ?',
-          a: 'ma liberté s’arrête là où commencent les droits des autres',
-          wrong: [
-            { label: 'seuls les adultes ont des droits', why: 'Tout enfant possède des droits dès sa naissance.' },
-            { label: 'on peut tout dire, même insulter', why: 'Respecter les droits des autres interdit d’insulter.' },
-            { label: 'les droits ne servent à rien', why: 'Les droits protègent chacun, y compris les enfants.' },
+          q: 'Hugo utilise une liberté de l’article 11. Complète son nom : la liberté d’…',
+          accepted: ['expression', 'd’expression', 'liberté d’expression', 'la liberté d’expression'],
+          traps: [
+            { text: 'opinion', why: 'L’opinion est à l’article 10. Hugo parle et écrit.' },
+            { text: 'éducation', why: 'L’éducation est le droit dont parle Mina.' },
           ],
-          quote: DROITS_AUTRES,
-          explain: 'Chaque citoyen doit respecter les droits des autres, qui sont identiques aux siens.',
+          quote: DDHC_PROGRAMME,
+          ...guide(
+            'Observe ce que fait Hugo : il parle et il écrit.',
+            'Retiens l’article 11 de la DDHC : on peut dire ses idées. Par exemple, tu écris ton avis dans un journal.',
+          ),
         },
       ],
     },
     {
-      title: 'Les préjugés de la cour',
+      title: 'Le match dans la cour',
       lines: [
-        'Dans la cour, Lucas dit : « Les filles ne savent pas jouer au foot. »',
-        'Sa camarade Inès marque trois buts.',
-        'La maîtresse explique : « C’est un préjugé. Il faut le combattre pour que chacun soit respecté. »',
+        'Lucas dit : « Les filles ne savent pas jouer au foot. »',
+        'Il ne les a jamais regardées jouer.',
+        'Il refuse qu’Inès entre dans son équipe.',
+        'Plus tard, Inès marque trois buts avec une autre équipe.',
       ],
       qs: [
         {
-          q: 'Comment appelle-t-on l’idée de Lucas sur les filles et le foot ?',
-          a: 'un préjugé',
-          wrong: [
-            {
-              label: 'un droit politique',
-              why: 'Un droit politique permet de voter. L’idée de Lucas n’est pas un droit.',
-            },
-            { label: 'une loi', why: 'Une loi est une règle du pays, pas une idée toute faite.' },
-            { label: 'une preuve', why: 'Les trois buts d’Inès montrent le contraire de l’idée de Lucas.' },
+          q: 'Lucas écarte Inès parce qu’elle est une fille. Écris le mot de la leçon pour ce traitement.',
+          accepted: [
+            'discrimination',
+            'une discrimination',
+            'la discrimination',
+            'sexisme',
+            'le sexisme',
+            'du sexisme',
+          ],
+          traps: [
+            { text: 'préjugé', why: 'Le préjugé est l’idée. Ici, on veut le traitement injuste.' },
+            { text: 'devoir', why: 'Un devoir est une chose à faire : ici, Inès est mal traitée.' },
           ],
           quote: PREJUGES,
-          explain: 'Un préjugé est une idée toute faite sur un groupe, sans l’avoir vérifiée.',
+          ...guide(
+            'Repère ce que Lucas fait à Inès.',
+            'Retiens : traiter moins bien quelqu’un pour ce qu’il est, c’est injuste. Ici, Inès est écartée car elle est une fille.',
+          ),
         },
         {
-          q: 'Que faut-il faire contre les préjugés ?',
-          a: 'les combattre pour lutter contre les discriminations',
-          wrong: [
-            { label: 'les répéter pour qu’ils soient vrais', why: 'Répéter un préjugé ne le rend pas vrai.' },
-            {
-              label: 'les ignorer et se moquer',
-              why: 'Ignorer ne combat rien, et se moquer ne respecte pas les autres.',
-            },
-            {
-              label: 'les écrire dans la loi',
-              why: 'Une loi ne doit pas traiter les personnes différemment : elle est la même pour tous.',
-            },
+          q: 'Complète avec un mot de la leçon : la loi garantit à Inès les mêmes … qu’à Lucas.',
+          accepted: ['droits'],
+          traps: [
+            { text: 'préjugés', why: 'Un préjugé est une idée toute faite : il ne se partage pas ainsi.' },
+            { text: 'goûts', why: 'Les goûts changent d’une personne à l’autre.' },
           ],
-          quote: PREJUGES,
-          explain: 'La lutte contre les discriminations suppose la déconstruction des préjugés et des stéréotypes.',
+          quote: DROITS_AUTRES,
+          ...guide(
+            'Compare Inès et Lucas : ils ont la même valeur.',
+            'Retiens : chacun doit respecter ce que la loi garantit aux autres. Par exemple, Inès peut aller à l’école comme Lucas.',
+          ),
+        },
+      ],
+    },
+    {
+      title: 'Les dix-huit ans de Sarah',
+      lines: [
+        'Sarah vient d’avoir 18 ans.',
+        'Elle reçoit sa carte électorale.',
+        'Elle pourra choisir ses représentants au bureau de vote.',
+        'La loi dit aussi qu’on ne peut pas l’arrêter sans raison prévue.',
+      ],
+      qs: [
+        {
+          q: 'Voter fait partie d’une famille de droits. Complète : les droits …',
+          accepted: ['politiques', 'civiques'],
+          traps: [
+            { text: 'sociaux', why: 'Les droits sociaux concernent l’école ou les soins.' },
+            { text: 'civils', why: 'Les droits civils ne demandent pas d’être majeur.' },
+          ],
+          quote: POLITIQUES,
+          ...guide(
+            'Repère ce que Sarah pourra faire au bureau de vote.',
+            'Retiens : voter permet de participer aux décisions pour le pays. La leçon nomme cette famille de droits.',
+          ),
+        },
+        {
+          q: 'La dernière ligne parle d’un droit de l’article 2 de la DDHC. Écris son nom.',
+          accepted: ecritures('sûreté', 'la sûreté', 'droit à la sûreté', 'le droit à la sûreté'),
+          traps: [
+            { text: 'sécurité', why: 'Le mot est proche, mais l’article 2 en emploie un autre.' },
+            { text: 'propriété', why: 'La propriété concerne ce qui t’appartient.' },
+          ],
+          quote: SURETE,
+          from: VP_SURETE,
+          ...guide(
+            'Observe : la loi protège Sarah contre une arrestation.',
+            'Retiens l’article 2 : liberté, propriété, résistance à l’oppression et un droit protecteur. Son nom commence comme « sûr ».',
+          ),
         },
       ],
     },
@@ -529,224 +899,400 @@ const droitsDeTous: Notion = {
 const communeElus: Notion = {
   id: 'emcm2-commune-elus',
   title: 'La commune et ses élus',
+  version: 2,
+  guide: true,
   hint: 'Pense à ta mairie : qui la dirige ? Qui l’aide ?',
   programme: PROGRAMME,
-  sources: [VP_MAIRE],
+  sources: [VP_MAIRE.id],
   credit: CREDIT,
   memo: [
-    'Ta **commune** est la ville ou le village où tu vis. Les électeurs élisent les **conseillers municipaux**. Ensuite, le conseil municipal élit le **maire**.',
-    'Le maire est un élu local. Il représente aussi l’État dans la commune. Rappel du CE2 : il s’occupe de l’**état civil**, de l’école et de l’environnement.',
-    'Les élus ont été **candidats** à une élection. Leur **mandat** dure un temps donné. Les conseillers municipaux juniors s’exercent à ce rôle.',
+    'La **commune**, ville ou village, a des **conseillers municipaux** ; les **électeurs** les élisent pour six ans.',
+    'Ce **conseil municipal** élit le **maire**, un **élu** local ; il représente l’État ; il s’occupe de l’**état civil**, de l’école, de l’environnement.',
+    'Un **candidat** se présente à l’élection pour un **mandat**, le temps de son rôle ; des conseillers municipaux juniors découvrent ce rôle.',
+  ],
+  sens: [
+    {
+      type: 'usage',
+      text: 'Rencontrer ton maire peut t’aider à découvrir l’engagement de citoyens actifs.',
+      source: 'emc-2024',
+      citation: ELUS_LOCAUX,
+    },
   ],
   faits: [
     {
       q: 'Qui est le maire ?',
       a: 'un élu local',
       wrong: [
-        { label: 'un élève de la classe', why: 'Le maire est un adulte élu, pas un élève.' },
-        { label: 'un policier qui vit dans la commune', why: 'Le maire n’est pas policier : c’est un élu.' },
-        {
-          label: 'le chef des commerçants',
-          why: 'Le maire est élu par le conseil municipal, pas par les commerçants.',
-        },
+        { label: 'un élève de la classe', why: 'Le maire est un adulte choisi par un vote.' },
+        { label: 'le chef de la police du pays', why: 'Le maire dirige une commune, pas la police du pays.' },
+        { label: 'un ministre', why: 'Un ministre travaille au Gouvernement, pas à la tête d’une commune.' },
       ],
-      gap: ['Le maire est un élu ', ' et le représentant de l’État dans la commune.', ['local']],
+      gap: [
+        'Le maire est un élu ',
+        ' et le représentant de l’État dans la commune.',
+        ['local', 'municipal', 'communal'],
+      ],
+      trou: [
+        'Pense à un mot qui veut dire « d’un lieu précis ».',
+        'Retiens : le maire est élu pour un lieu, pas pour tout le pays. Cherche un mot proche de « localité ».',
+      ],
       quote: MAIRE_ELU,
-      explain: 'Le maire est élu pour la commune. Il représente aussi l’État sur ce territoire.',
+      ...guide(
+        'Pense à la personne choisie par un vote pour ta commune.',
+        'Retiens : le maire est choisi par un vote, près de chez toi. Par exemple, il dirige ta mairie.',
+      ),
     },
     {
       q: 'Dans quels domaines le maire a-t-il un rôle ?',
       a: 'l’état civil, l’école et l’environnement',
       wrong: [
-        { label: 'l’armée, la monnaie et les prisons', why: 'Ces domaines dépendent de l’État, pas du maire.' },
-        {
-          label: 'le cinéma, le foot et la météo',
-          why: 'Pense à la mairie : le maire ne s’occupe pas du temps qu’il fait.',
-        },
-        {
-          label: 'les lois du pays et les impôts nationaux',
-          why: 'Les lois sont votées au Parlement, pas par le maire.',
-        },
+        { label: 'l’armée, la monnaie et les prisons', why: 'Ces domaines dépendent de l’État.' },
+        { label: 'les lois du pays et la monnaie', why: 'Les lois du pays ne sont pas votées par le maire.' },
+        { label: 'la météo, le cinéma et le football', why: 'La météo ne dépend de personne.' },
       ],
-      gap: ['Le maire s’occupe de l’état civil, de l’école et de l’', '.', ['environnement']],
+      gap: ['Le maire s’occupe de l’école. Pour protéger la nature, il agit pour l’', '.', ['environnement']],
+      trou: [
+        'Pense au mot pour la nature qui nous entoure.',
+        'Retiens trois domaines du maire : état civil, école et nature. Un parc propre protège ce qui nous entoure.',
+      ],
       quote: MAIRE_ROLE,
-      explain: 'À la tête de la commune, le maire a un rôle pour l’état civil, l’école et l’environnement.',
+      ...guide(
+        'Pense à ce qui concerne la vie proche : mairie, classes, nature.',
+        'Retiens trois exemples : une naissance notée à la mairie, l’école du village et un parc à protéger.',
+      ),
     },
     {
-      q: 'Qui sont les élus locaux que ta classe peut rencontrer ?',
-      a: 'le maire et les conseillers municipaux',
+      q: 'Qui élit le maire ?',
+      a: 'le conseil municipal',
       wrong: [
         {
-          label: 'le président et les ministres',
-          why: 'Ce sont des élus et responsables nationaux, pas des élus de la commune.',
+          label: 'tous les habitants, directement',
+          why: 'Les habitants élisent les conseillers, qui élisent le maire.',
         },
-        {
-          label: 'les enseignants et la directrice',
-          why: 'Ils travaillent à l’école : ils ne sont pas élus de la commune.',
-        },
-        {
-          label: 'les voisins et les commerçants',
-          why: 'Ils habitent la commune, mais ils ne sont pas élus pour la diriger.',
-        },
+        { label: 'le président de la République', why: 'Le président ne choisit pas le maire.' },
+        { label: 'les élèves de la commune', why: 'Les élèves ne votent pas à cette élection.' },
       ],
-      gap: ['Dans la commune, les élus locaux sont le maire et les conseillers ', '.', ['municipaux']],
-      quote: ELUS_LOCAUX,
-      explain:
-        'Ce sont des élus locaux : les électeurs choisissent les conseillers municipaux, puis le conseil élit le maire.',
+      gap: ['Le maire est élu par le conseil ', '.', ['municipal']],
+      trou: [
+        'Pense au conseil qui se réunit à la mairie.',
+        'Retiens : ce conseil réunit les élus de la mairie. Son nom ressemble au mot « municipalité ».',
+      ],
+      quote: MAIRE_CONSEIL,
+      from: VP_MUNICIPALES,
+      ...guide(
+        'Pense au groupe d’élus de la commune.',
+        'Retiens les deux votes : les habitants élisent des conseillers. Puis ces conseillers, réunis, choisissent le maire parmi eux.',
+      ),
     },
     {
-      q: 'Que fait une personne avant d’être élue au conseil municipal ?',
-      a: 'elle se présente comme candidate à une élection municipale',
+      q: 'Qui élit les conseillers municipaux ?',
+      a: 'les électeurs de la commune',
       wrong: [
-        {
-          label: 'elle attend qu’on la nomme sans élection',
-          why: 'Les conseillers municipaux sont choisis par un vote, pas nommés sans élection.',
-        },
-        { label: 'elle achète le poste', why: 'On ne peut pas acheter un poste d’élu.' },
-        {
-          label: 'elle tire au sort dans la classe',
-          why: 'Les électeurs votent pour choisir les conseillers municipaux : ce n’est pas un tirage au sort.',
-        },
+        { label: 'le maire tout seul', why: 'Le maire ne choisit pas les conseillers.' },
+        { label: 'les élèves de l’école', why: 'Les élèves ne sont pas encore électeurs.' },
+        { label: 'le préfet', why: 'Le préfet ne choisit pas les conseillers.' },
       ],
-      gap: ['Une personne se porte ', ' à une élection municipale pour être élue.', ['candidate', 'candidat']],
+      gap: [
+        'Les ',
+        ' de la commune élisent les conseillers municipaux.',
+        ecritures('électeurs', 'électrices', 'citoyens', 'habitants'),
+      ],
+      trou: [
+        'Pense à ceux qui ont le droit de voter.',
+        'Retiens : ces personnes choisissent les conseillers par leur vote. Leur nom ressemble au mot « élection ».',
+      ],
+      quote: HABITANTS,
+      from: VP_MUNICIPALES,
+      ...guide(
+        'Pense aux adultes de la commune qui ont le droit de voter.',
+        'Retiens : les habitants qui votent choisissent les conseillers. Par exemple, une voisine majeure glisse son bulletin.',
+      ),
+    },
+    {
+      q: 'Pour combien de temps les conseillers municipaux sont-ils élus ?',
+      a: 'six ans',
+      wrong: [
+        { label: 'un an', why: 'Un an est trop court pour ce rôle.' },
+        { label: 'toute leur vie', why: 'Un élu a un rôle limité dans le temps.' },
+        { label: 'dix ans', why: 'La durée est plus courte.' },
+      ],
+      gap: ['Les conseillers municipaux sont élus pour ', ' ans (en chiffres).', ['6', 'six']],
+      trou: [
+        'Pense à un nombre plus grand que cinq.',
+        'Compte les classes : CP, CE1, CE2, CM1, CM2, 6e. Un conseiller reste élu autant d’années.',
+      ],
+      quote: SIX_ANS,
+      from: VP_MUNICIPALES,
+      ...guide(
+        'Pense à un temps limité, plus long qu’un an.',
+        'Compte les classes : CP, CE1, CE2, CM1, CM2, 6e. Les conseillers restent élus autant d’années.',
+      ),
+    },
+    {
+      q: 'Que fait une personne qui veut entrer au conseil municipal ?',
+      a: 'elle se présente à l’élection',
+      wrong: [
+        { label: 'elle attend qu’on la nomme', why: 'Les conseillers sont choisis par un vote.' },
+        { label: 'elle achète sa place', why: 'Une place d’élu ne s’achète pas.' },
+        { label: 'elle tire au sort', why: 'Les électeurs votent : ce n’est pas le hasard.' },
+      ],
+      gap: ['Une personne qui se présente à une élection est un ', '.', ['candidat']],
+      trou: [
+        'Pense au nom d’une personne avant le vote.',
+        'Retiens : elle n’est pas encore élue, elle demande des voix. Par exemple, un élève veut être délégué.',
+      ],
       quote: CANDIDATS,
-      explain: 'Les élus de la commune se sont portés candidats à une élection municipale.',
+      ...guide(
+        'Pense à ce que fait une personne avant le vote.',
+        'Retiens : elle dit qu’elle veut être choisie, puis les habitants votent. Par exemple, madame Roux propose ses idées.',
+      ),
     },
     {
       q: 'À quoi servent les conseillers municipaux juniors ?',
-      a: 'à comprendre le rôle d’un citoyen qui participe à la vie de sa commune',
+      a: 'à découvrir le rôle d’un citoyen dans sa commune',
       wrong: [
-        { label: 'à remplacer le maire', why: 'Les juniors ne remplacent pas les élus : ils découvrent leur rôle.' },
-        { label: 'à voter les lois du pays', why: 'Les lois ne sont pas votées par les conseillers juniors.' },
-        { label: 'à gagner de l’argent', why: 'Ce n’est pas un métier : c’est une expérience citoyenne.' },
+        { label: 'à remplacer le maire', why: 'Les juniors ne remplacent pas les élus.' },
+        { label: 'à voter les lois du pays', why: 'Les lois du pays sont votées au Parlement.' },
+        { label: 'à gagner de l’argent', why: 'Ce n’est pas un métier : c’est une expérience.' },
       ],
       gap: [
-        'Les conseillers municipaux ',
-        ' permettent de comprendre le rôle du citoyen dans sa commune.',
-        ['juniors', 'junior', 'jeunes', 'enfants'],
+        'Des élèves découvrent la vie de la commune : ce sont des conseillers municipaux ',
+        '.',
+        ['juniors', 'jeunes', 'enfants'],
+      ],
+      trou: [
+        'Pense au mot qui dit que ces élus ne sont pas adultes.',
+        'Retiens : ces élèves découvrent le rôle d’élu avant d’être adultes. Leur nom veut dire « plus jeunes ».',
       ],
       quote: JUNIORS,
-      explain: 'Cette expérience aide à comprendre que, par son vote, le citoyen participe à la vie de sa cité.',
+      ...guide(
+        'Pense à des élèves qui s’entraînent à participer à la vie de la commune.',
+        'Imagine des enfants élus qui proposent un nouveau banc. Ainsi, ils découvrent comment un citoyen participe.',
+      ),
     },
   ],
   paires3: [
-    ['Maire', 'Élu local, représentant de l’État'],
-    ['Conseiller municipal', 'Élu qui participe aux décisions de la commune'],
-    ['Candidat', 'Personne qui se présente à une élection'],
+    ['Maire', 'Élu à la tête de la commune'],
+    ['Électeur', 'Personne qui vote'],
+    ['Candidat', 'Personne qui se présente'],
   ],
   paires5: [
-    ['Maire', 'Élu local, représentant de l’État'],
-    ['Conseiller municipal', 'Élu qui participe aux décisions de la commune'],
-    ['Candidat', 'Personne qui se présente à une élection'],
-    ['État civil', 'Naissances, mariages, décès enregistrés à la mairie'],
-    ['Mandat', 'Temps pendant lequel un élu exerce son rôle'],
+    ['Maire', 'Élu à la tête de la commune'],
+    ['Électeur', 'Personne qui vote'],
+    ['Candidat', 'Personne qui se présente'],
+    ['État civil', 'Naissances, mariages et décès'],
+    ['Mandat', 'Durée du rôle d’un élu'],
   ],
   libres: [
     {
-      q: 'À la mairie, les naissances et les mariages sont enregistrés par le service de l’état … (un mot).',
-      accepted: ['civil', 'état civil', 'etat civil'],
-      traps: [
-        { text: 'major', why: 'L’état-major est une affaire militaire, pas communale.' },
-        { text: 'national', why: 'Le service qui note les naissances porte un autre nom.' },
-      ],
-      quote: MAIRE_ROLE,
-      explain: 'L’état civil enregistre les naissances, les mariages et les décès.',
-    },
-    {
-      q: 'Madame Roux est élue pour un temps donné. Cette durée pendant laquelle elle exerce son rôle est son … (un mot).',
+      q: 'Écris le nom du temps pendant lequel un élu exerce son rôle.',
       accepted: ['mandat', 'un mandat', 'le mandat'],
       traps: [
-        { text: 'vote', why: 'Le vote sert à élire : cherche le nom du temps passé dans le rôle.' },
+        { text: 'vote', why: 'Le vote sert à choisir : on veut le nom du temps dans le rôle.' },
         { text: 'métier', why: 'Pour un élu, ce temps porte un nom précis.' },
       ],
       quote: CANDIDATS,
-      explain: 'Un élu exerce un mandat : un rôle confié par un vote pour un temps donné.',
+      ...guide(
+        'Pense à la durée confiée par les électeurs.',
+        'Retiens : un élu garde son rôle un temps limité. Pour un conseiller municipal, ce temps dure six ans.',
+      ),
     },
     {
-      q: 'Après les élections municipales, qui élit le maire ? Le … municipal (un mot).',
-      accepted: ['conseil', 'le conseil'],
+      q: 'Quel élu représente l’État dans la commune ? Écris son nom.',
+      accepted: ['maire', 'le maire', 'un maire'],
       traps: [
-        { text: 'bulletin', why: 'Le bulletin sert à voter : ce n’est pas lui qui élit le maire.' },
-        { text: 'préfet', why: 'Le préfet n’élit pas le maire.' },
+        { text: 'préfet', why: 'Le préfet n’est pas élu par la commune.' },
+        { text: 'président', why: 'Le président de la République dirige le pays.' },
       ],
       quote: MAIRE_ELU,
-      explain:
-        'Les électeurs élisent les conseillers municipaux, puis le conseil municipal élit le maire. Le site public Vie publique écrit : « Le maire est élu parmi les conseillers municipaux ».',
+      ...guide(
+        'Pense à la personne choisie pour diriger ta commune.',
+        'Retiens : cet élu dirige la mairie et représente l’État. Par exemple, il célèbre des mariages.',
+      ),
+    },
+    {
+      q: 'Des élèves découvrent le rôle d’élu. Complète : des conseillers municipaux …',
+      accepted: ['juniors', 'jeunes', 'enfants'],
+      traps: [
+        { text: 'adultes', why: 'Il s’agit d’enfants, pas d’adultes.' },
+        { text: 'candidats', why: 'Un candidat se présente à une élection d’adultes.' },
+      ],
+      quote: JUNIORS,
+      ...guide(
+        'Pense à l’expérience proposée avant l’âge adulte.',
+        'Retiens : ces élèves s’entraînent à participer à la vie de la commune. Leur nom veut dire « plus jeunes ».',
+      ),
+    },
+    {
+      q: 'Les habitants ont voté. Écris le nom du groupe d’élus qui choisit ensuite le maire.',
+      accepted: ['conseil municipal', 'le conseil municipal', 'conseil', 'le conseil'],
+      traps: [
+        { text: 'préfet', why: 'Le préfet n’élit pas le maire.' },
+        { text: 'Parlement', why: 'Le Parlement travaille pour le pays, pas pour choisir un maire.' },
+      ],
+      quote: MAIRE_PARMI,
+      from: VP_MAIRE,
+      ...guide(
+        'Pense aux élus réunis à la mairie.',
+        'Retiens les deux votes : les habitants élisent ces élus. Réunis en groupe, ils choisissent ensuite le maire.',
+      ),
+    },
+    {
+      q: 'Madame Roux se présente à l’élection de sa commune. Écris ce qu’elle est avant le vote.',
+      accepted: ['candidate', 'candidat', 'une candidate'],
+      traps: [
+        { text: 'élue', why: 'Le vote n’a pas encore eu lieu.' },
+        { text: 'maire', why: 'On devient maire après les votes.' },
+      ],
+      quote: CANDIDATS,
+      ...guide(
+        'Pense à une personne qui demande des voix.',
+        'Retiens : avant le vote, elle n’est pas encore élue. Comme un élève qui se présente, elle propose ses idées.',
+      ),
+    },
+    {
+      q: 'Quel mot désigne une ville ou un village qui a sa mairie ? Écris-le.',
+      accepted: ecritures(
+        'commune',
+        'la commune',
+        'une commune',
+        'municipalité',
+        'la municipalité',
+        'une municipalité',
+      ),
+      traps: [
+        { text: 'département', why: 'Un département réunit de nombreux villages et villes.' },
+        { text: 'région', why: 'Une région est bien plus grande.' },
+      ],
+      quote: ELUS_LOCAUX,
+      ...guide(
+        'Pense au mot qui désigne ton village ou ta ville.',
+        'Retiens : chaque village ou ville a un maire à sa tête. Cherche le mot écrit au début de la leçon.',
+      ),
     },
   ],
   docs: [
     {
-      title: 'La rencontre avec le maire',
+      title: 'La rencontre avec monsieur Bernard',
       lines: [
-        'La classe de Zoé rencontre le maire de la commune.',
-        'Il explique qu’il a été candidat à une élection municipale.',
-        'Il dit : « Je m’occupe de l’école, de l’état civil et de l’environnement. »',
-        'Zoé demande : « Qui vous a choisi comme maire ? »',
-        'Il répond : « Les électeurs ont élu le conseil municipal, puis le conseil m’a élu maire. »',
+        'La classe de Zoé rencontre monsieur Bernard.',
+        'Il raconte qu’il s’est présenté à une élection dans la commune.',
+        'Les habitants ont voté pour des élus.',
+        'Puis ces élus l’ont choisi pour diriger la commune.',
       ],
       qs: [
         {
-          q: 'Qui a élu le maire de la commune ?',
-          a: 'le conseil municipal',
-          wrong: [
-            { label: 'le tirage au sort', why: 'Le maire dit que le conseil municipal l’a élu.' },
-            {
-              label: 'tous les habitants, directement',
-              why: 'Les électeurs élisent le conseil municipal ; c’est le conseil qui élit le maire.',
-            },
-            { label: 'l’école', why: 'L’école ne choisit pas le maire.' },
+          q: 'Les élus ont choisi monsieur Bernard pour diriger. Écris le nom de ce rôle.',
+          accepted: ['maire', 'le maire', 'un maire'],
+          traps: [
+            { text: 'préfet', why: 'Le préfet n’est pas choisi par les élus de la commune.' },
+            { text: 'conseiller', why: 'Il y a plusieurs conseillers : un seul dirige.' },
           ],
-          quote: MAIRE_ELU,
-          explain:
-            'Le maire est élu par le conseil municipal, lui-même élu par les électeurs. Le site public Vie publique écrit : « Le maire est élu parmi les conseillers municipaux ».',
+          quote: MAIRE_PARMI,
+          from: VP_MAIRE,
+          ...guide(
+            'Observe qui a choisi monsieur Bernard.',
+            'Retiens : le conseil municipal élit une personne parmi ses élus. Cette personne dirige la commune et la mairie.',
+          ),
         },
         {
-          q: 'Quel domaine le maire cite-t-il dans son rôle ?',
-          a: 'l’école',
-          wrong: [
-            { label: 'l’armée', why: 'Le maire ne parle pas de l’armée.' },
-            { label: 'la monnaie', why: 'La monnaie ne dépend pas du maire.' },
-            { label: 'la météo', why: 'Le maire ne décide pas du temps qu’il fait.' },
+          q: 'Les habitants ont voté. Écris le mot de la leçon pour les personnes qui ont ce droit.',
+          accepted: ecritures(
+            'électeurs',
+            'les électeurs',
+            'électrices',
+            'électeur',
+            'votants',
+            'citoyens',
+            'les citoyens',
+          ),
+          traps: [
+            { text: 'candidats', why: 'Les candidats se présentent : ici, on cherche ceux qui votent.' },
+            { text: 'élus', why: 'Les élus sont choisis : on cherche ceux qui choisissent.' },
           ],
-          quote: MAIRE_ROLE,
-          explain: 'Le maire s’occupe de l’école, de l’état civil et de l’environnement.',
+          quote: HABITANTS,
+          from: VP_MUNICIPALES,
+          ...guide(
+            'Pense aux adultes qui glissent un bulletin.',
+            'Retiens : ceux qui ont le droit de voter ont un nom. Il ressemble au mot « élection ».',
+          ),
         },
       ],
     },
     {
-      title: 'Les conseillers juniors',
+      title: 'L’idée du composteur',
       lines: [
-        'Dans la commune de Karl, des enfants sont conseillers municipaux juniors.',
-        'Ils proposent d’installer un composteur près de l’école.',
-        'Un composteur est un bac où les restes de fruits et de légumes deviennent de l’engrais.',
-        'Le maire écoute leur idée, puis les élus en discutent ensemble.',
+        'Karl et ses amis proposent d’installer un composteur près de l’école.',
+        'Un composteur est un bac pour les restes de fruits et de légumes.',
+        'Le maire écoute leur idée.',
+        'Les élus de la commune en discutent ensemble.',
       ],
       qs: [
         {
-          q: 'Que font les conseillers juniors ?',
-          a: 'ils proposent des idées pour la commune',
-          wrong: [
-            {
-              label: 'ils dirigent la commune seuls',
-              why: 'Le maire et les élus continuent de décider. Les juniors proposent.',
-            },
-            { label: 'ils votent les lois du pays', why: 'Les lois ne sont pas votées par les juniors.' },
-            { label: 'ils remplacent les enseignants', why: 'Ce n’est pas leur rôle.' },
-          ],
-          quote: JUNIORS,
-          explain: 'L’expérience des conseillers juniors aide à comprendre le rôle d’un citoyen dans sa commune.',
-        },
-        {
-          q: 'Dans quel domaine le composteur aide-t-il la commune ?',
-          a: 'l’environnement',
-          wrong: [
-            { label: 'l’état civil', why: 'L’état civil enregistre naissances et mariages, pas les déchets.' },
-            { label: 'la justice', why: 'Un composteur n’a pas de lien avec la justice.' },
-            { label: 'l’armée', why: 'Un composteur n’a pas de lien avec l’armée.' },
+          q: 'Cette idée aide la nature. Écris le nom du domaine du maire concerné.',
+          accepted: ['environnement', 'l’environnement'],
+          traps: [
+            { text: 'état civil', why: 'L’état civil note les naissances et les mariages.' },
+            { text: 'école', why: 'Le composteur est près de l’école, mais il aide la nature.' },
           ],
           quote: MAIRE_ROLE,
-          explain:
-            'Les élus de la commune ont des compétences, par exemple l’environnement. Le composteur réduit les déchets : c’est une action pour l’environnement, domaine du maire.',
+          ...guide(
+            'Rappelle-toi les trois domaines du maire.',
+            'Retiens : état civil, école et un domaine lié à la nature. Trier les restes de légumes la protège.',
+          ),
+        },
+        {
+          q: 'Les élus discutent ensemble. Écris le nom de leur groupe, dans la commune.',
+          accepted: ['conseil municipal', 'le conseil municipal', 'conseil', 'le conseil'],
+          traps: [
+            { text: 'Parlement', why: 'Le Parlement travaille pour tout le pays.' },
+            { text: 'état civil', why: 'L’état civil note les naissances et les mariages.' },
+          ],
+          quote: MAIRE_PARMI,
+          from: VP_MAIRE,
+          ...guide(
+            'Pense aux élus réunis à la mairie.',
+            'Retiens : les habitants élisent des conseillers. Ces élus discutent ensemble en groupe, par exemple d’un composteur.',
+          ),
+        },
+      ],
+    },
+    {
+      title: 'Une naissance',
+      lines: [
+        'Ce matin, le petit frère d’Aya est né.',
+        'Son père va à la mairie pour déclarer la naissance.',
+        'La naissance est écrite dans un registre, un cahier officiel.',
+        'Le maire est responsable de ce registre.',
+        'Le maire représente aussi quelque chose dans la commune.',
+      ],
+      qs: [
+        {
+          q: 'Ce registre de la mairie a un nom en deux mots. Écris-les.',
+          accepted: ecritures('état civil', 'l’état civil', 'registre d’état civil'),
+          traps: [
+            { text: 'conseil municipal', why: 'Le conseil municipal réunit les élus.' },
+            { text: 'liste électorale', why: 'La liste électorale sert à voter.' },
+          ],
+          quote: MAIRE_ACTES,
+          from: VP_MAIRE,
+          ...guide(
+            'Pense au service qui note les naissances.',
+            'Retiens : le maire est responsable des actes de naissance, de mariage et de décès. Ce registre porte un nom.',
+          ),
+        },
+        {
+          q: 'Dans sa commune, le maire représente aussi quoi ? Écris : il représente l’…',
+          accepted: ecritures('État', 'l’État'),
+          traps: [
+            { text: 'école', why: 'Le maire s’occupe de l’école, mais il représente autre chose.' },
+            { text: 'Europe', why: 'On cherche ce que le maire représente pour la France.' },
+          ],
+          quote: MAIRE_ELU,
+          ...guide(
+            'Pense au pays tout entier, présent dans la commune.',
+            'Retiens : le maire agit pour sa commune et aussi pour le pays. Par exemple, il organise les élections.',
+          ),
         },
       ],
     },
@@ -758,213 +1304,346 @@ const communeElus: Notion = {
 const leVote: Notion = {
   id: 'emcm2-vote',
   title: 'Le vote',
-  hint: 'Pense à ce que permet le vote : choisir les représentants, donc faire entendre sa voix.',
+  version: 2,
+  guide: true,
+  hint: 'Pense à ce que permet le vote : choisir et faire entendre sa voix.',
   programme: PROGRAMME,
   credit: CREDIT,
   memo: [
-    'Voter est un **droit** et un **devoir civique**. Par leur **vote**, les électeurs choisissent leurs **représentants** et participent aux décisions.',
-    'La Constitution (article 3) dit que la **souveraineté** nationale appartient au peuple. Les électeurs sont à l’origine des lois par leurs représentants élus.',
-    'Un citoyen **éligible** peut aussi se présenter à une élection. Voter aide la démocratie à bien fonctionner.',
+    'Voter est un **droit** et un **devoir civique**, dit la carte électorale ; un citoyen **éligible** peut être **candidat**.',
+    'La **Constitution** donne la **souveraineté** au peuple ; les **électeurs** choisissent des **représentants**, qui font les lois ; ils participent ainsi aux décisions.',
+    'Voter fait vivre la **démocratie** ; l’**élection** présidentielle choisit le chef de l’État, comme une classe élit son **délégué**.',
+  ],
+  sens: [
+    {
+      type: 'usage',
+      text: 'En votant, les citoyens aident la démocratie à bien fonctionner.',
+      source: 'emc-2024',
+      citation: BON_FONCTIONNEMENT,
+    },
   ],
   faits: [
     {
       q: 'À qui appartient la souveraineté nationale ?',
       a: 'au peuple',
       wrong: [
-        { label: 'au maire seul', why: 'La souveraineté nationale appartient au peuple, pas à une seule personne.' },
-        { label: 'au plus riche', why: 'La richesse ne donne pas plus de pouvoir : le peuple est souverain.' },
-        { label: 'au plus fort', why: 'En République, la loi, pas la force, décide.' },
+        { label: 'au maire seul', why: 'Le pouvoir de décider pour le pays n’est pas à une seule personne.' },
+        { label: 'au président seul', why: 'Le président est élu, mais la souveraineté n’est pas à lui seul.' },
+        { label: 'au plus riche', why: 'La richesse ne donne pas ce pouvoir.' },
       ],
       gap: ['La souveraineté nationale appartient au ', '.', ['peuple']],
+      trou: [
+        'Pense à tous les citoyens réunis.',
+        'Retiens la Constitution : ce pouvoir n’est pas à une seule personne. Il est à tout l’ensemble du pays.',
+      ],
       quote: SOUVERAINETE,
-      explain:
-        'La Constitution (art. 3) dit que la souveraineté nationale appartient au peuple. La DDHC (art. 3), elle, la place dans la Nation.',
+      from: CONSTITUTION,
+      ...guide(
+        'Pense à l’ensemble des habitants d’un pays qui décident.',
+        'Retiens la Constitution : ce pouvoir n’est pas à une seule personne. Tous les citoyens ensemble le possèdent.',
+      ),
     },
     {
-      q: 'Que signifie la mention « Voter est un droit, c’est aussi un devoir civique » ?',
-      a: 'les électeurs ont le droit de voter, et c’est important de le faire pour la démocratie',
+      q: 'Voter est un droit. Qu’est-ce que c’est aussi ?',
+      a: 'un devoir civique',
       wrong: [
-        { label: 'voter est interdit', why: 'Le vote est un droit : personne ne l’interdit aux électeurs.' },
-        {
-          label: 'voter ne sert à rien',
-          why: 'Par leur vote, les citoyens assurent le bon fonctionnement de la démocratie.',
-        },
-        { label: 'seul le maire peut voter', why: 'Tous les électeurs peuvent voter, pas seulement le maire.' },
+        { label: 'un jeu', why: 'Voter sert à décider pour tous : ce n’est pas un jeu.' },
+        { label: 'une punition', why: 'Voter est un droit, pas une punition.' },
+        { label: 'un métier', why: 'Voter n’est pas un travail payé.' },
       ],
       gap: ['Voter est un droit, c’est aussi un ', ' civique.', ['devoir']],
+      trou: [
+        'Pense à ce que la carte électorale ajoute au droit.',
+        'Retiens : voter est permis, et c’est aussi à faire pour tous. La leçon oppose ce mot à « droit ».',
+      ],
       quote: DEVOIR_CIVIQUE,
-      explain: 'Le vote est un droit des électeurs et un devoir civique : il aide la démocratie à fonctionner.',
+      ...guide(
+        'Pense à la phrase écrite sur la carte électorale.',
+        'Lis cette phrase : « Voter est un droit, c’est aussi un devoir civique. » Voter sert la vie en commun.',
+      ),
     },
     {
-      q: 'Qui est à l’origine des lois par l’intermédiaire de ses représentants ?',
+      q: 'Qui est à l’origine des lois, grâce à ses représentants ?',
       a: 'les électeurs et les électrices',
       wrong: [
         { label: 'les élèves de la classe', why: 'Les élèves ne votent pas les lois du pays.' },
-        {
-          label: 'les commerçants',
-          why: 'Les commerçants sont des citoyens comme les autres : tous les électeurs comptent.',
-        },
-        { label: 'les voisins du maire', why: 'Ce sont les électeurs de tout le pays, pas les voisins du maire.' },
+        { label: 'le maire tout seul', why: 'Le maire ne fait pas les lois du pays.' },
+        { label: 'les commerçants seulement', why: 'Les commerçants votent comme les autres citoyens.' },
       ],
-      gap: [
-        'Les ',
-        ' sont à l’origine des lois par leurs représentants élus.',
-        ['électeurs', 'electeurs', 'électrices', 'electrices', 'citoyens', 'citoyennes'],
+      gap: ['Les électeurs choisissent leurs ', ', qui font les lois.', ecritures('représentants', 'élus', 'députés')],
+      trou: [
+        'Pense à ceux qui décident à la place des électeurs.',
+        'Retiens : on les élit pour parler au nom des autres. Par exemple, le délégué représente la classe.',
       ],
       quote: ELECTEURS,
-      explain:
-        'Les électeurs choisissent leurs représentants, qui élaborent les lois. Chacun doit ensuite les respecter.',
+      ...guide(
+        'Pense aux personnes qui ont le droit de voter.',
+        'Remarque : elles élisent des représentants, qui font les lois. Ainsi, les lois partent de leur vote.',
+      ),
     },
     {
       q: 'Que permet le droit de vote ?',
-      a: 'participer aux décisions de la vie publique',
+      a: 'de participer aux décisions publiques',
       wrong: [
-        {
-          label: 'être dispensé de respecter les lois',
-          why: 'Tout le monde doit respecter les lois, y compris ceux qui votent.',
-        },
-        { label: 'choisir le temps qu’il fera', why: 'Le vote n’agit pas sur la météo.' },
-        {
-          label: 'changer les règles de la classe seul',
-          why: 'Le vote sert à décider avec les autres, pas tout seul.',
-        },
+        { label: 'de ne plus suivre les lois', why: 'Tout le monde doit respecter les lois.' },
+        { label: 'de décider seul pour tous', why: 'Chaque voix compte : personne ne décide seul.' },
+        { label: 'de ne plus payer d’impôt', why: 'Payer l’impôt reste un devoir.' },
       ],
-      gap: ['Le droit de vote permet de participer aux décisions de la vie ', '.', ['publique', 'politique']],
+      gap: ['Le droit de vote permet de participer aux ', ' de la vie publique.', ecritures('décisions', 'choix')],
+      trou: [
+        'Pense à ce que l’on prend quand on tranche une question.',
+        'Imagine : la classe vote pour une sortie et décide. Pour le pays, les adultes font de même.',
+      ],
       quote: POLITIQUES,
-      explain: 'Le droit de vote et d’éligibilité permettent de participer aux décisions de la vie publique.',
+      ...guide(
+        'Pense à ce que ta voix change quand la classe vote.',
+        'Imagine la classe qui vote pour une sortie. Chaque voix compte ; les adultes participent ainsi pour le pays.',
+      ),
     },
     {
-      q: 'Que font les citoyens quand ils votent ?',
-      a: 'ils assurent le bon fonctionnement de la démocratie',
+      q: 'Que font les citoyens en allant voter ?',
+      a: 'ils font fonctionner la démocratie',
       wrong: [
         { label: 'ils arrêtent la démocratie', why: 'Le vote fait vivre la démocratie.' },
-        { label: 'ils paient leurs impôts', why: 'L’impôt est un autre devoir du citoyen, pas un vote.' },
-        { label: 'ils changent la devise', why: 'Voter ne change pas la devise de la République.' },
+        { label: 'ils paient leurs impôts', why: 'Payer l’impôt est un autre devoir.' },
+        { label: 'ils changent la devise', why: 'Voter ne change pas la devise.' },
       ],
-      gap: ['Par leur vote, les citoyens assurent le bon fonctionnement de la ', '.', ['démocratie', 'democratie']],
+      gap: ['Un pays où les citoyens participent aux décisions vit en ', '.', ecritures('démocratie', 'république')],
+      trou: [
+        'Pense à une façon de gouverner avec le vote.',
+        'Retiens : par leur vote, les citoyens la font bien fonctionner. Son nom commence comme « démo ».',
+      ],
       quote: BON_FONCTIONNEMENT,
-      explain: 'Voter est un devoir civique : cela aide la démocratie à bien fonctionner.',
+      ...guide(
+        'Pense à ce que le vote apporte à tout le pays.',
+        'Retiens : par leur vote, les citoyens assurent le bon fonctionnement de la démocratie. Voter la fait vivre.',
+      ),
+    },
+    {
+      q: 'Quelle élection, à l’école, aide à comprendre l’élection présidentielle ?',
+      a: 'l’élection des délégués de classe',
+      wrong: [
+        { label: 'le tirage au sort d’une équipe', why: 'Un tirage au sort laisse choisir le hasard.' },
+        { label: 'la distribution des cahiers', why: 'Distribuer des cahiers n’est pas voter.' },
+        { label: 'le choix de la maîtresse seule', why: 'Une élection fait voter les élèves.' },
+      ],
+      gap: ['À l’école, les élèves élisent leur ', ' de classe.', ecritures('délégué', 'déléguée')],
+      trou: [
+        'Pense à l’élève qui parle pour les autres.',
+        'Imagine : la classe vote, puis un élève la représente. Par exemple, il porte une demande aux adultes.',
+      ],
+      quote: DELEGUE,
+      ...guide(
+        'Pense à un vote que les élèves organisent pour la classe.',
+        'Imagine : des élèves se présentent, la classe vote, puis on compte les voix. Le président est aussi élu.',
+      ),
     },
   ],
   paires3: [
     ['Électeur', 'Personne qui vote'],
-    ['Candidat', 'Personne qui se présente à une élection'],
-    ['Droit de vote', 'Droit politique de choisir ses représentants'],
+    ['Candidat', 'Personne qui se présente'],
+    ['Élu', 'Personne choisie par le vote'],
   ],
   paires5: [
     ['Électeur', 'Personne qui vote'],
-    ['Candidat', 'Personne qui se présente à une élection'],
-    ['Droit de vote', 'Droit politique de choisir ses représentants'],
-    ['Éligibilité', 'Droit de se présenter à une élection'],
-    ['Souveraineté nationale', 'Pouvoir qui appartient au peuple'],
+    ['Candidat', 'Personne qui se présente'],
+    ['Élu', 'Personne choisie par le vote'],
+    ['Éligible', 'Qui a le droit d’être élu'],
+    ['Souveraineté', 'Pouvoir qui appartient au peuple'],
   ],
   libres: [
     {
-      q: 'Les citoyens élisent des personnes qui décident en leur nom : ce sont leurs … (un mot).',
-      accepted: ['représentants', 'representants', 'représentant', 'representant', 'élus', 'elus'],
+      q: 'Des personnes élues décident au nom des citoyens. Écris le mot de la leçon : leurs …',
+      accepted: ecritures('représentants', 'élus'),
       traps: [
-        { text: 'voisins', why: 'Les voisins habitent à côté : ils ne sont pas élus pour décider.' },
-        { text: 'candidats', why: 'Avant le vote, ils sont candidats ; une fois élus, ils portent un autre nom.' },
-        {
-          text: 'députés',
-          why: 'Les députés sont des représentants, mais il y en a d’autres : cherche le mot général.',
-        },
+        { text: 'voisins', why: 'Les voisins ne sont pas élus pour décider.' },
+        { text: 'candidats', why: 'Les candidats se présentent avant le vote.' },
       ],
       quote: ELECTEURS,
-      explain: 'Les représentants sont élus pour décider au nom des électeurs.',
+      ...guide(
+        'Pense à ceux qui parlent à la place des autres.',
+        'Retiens : les électeurs les choisissent par leur vote. Par exemple, des députés votent les lois à leur place.',
+      ),
     },
     {
-      q: 'Nadia remplit les conditions pour se présenter à une élection : on dit qu’elle est … (un mot).',
-      accepted: ['éligible', 'eligible'],
+      q: 'Nadia a le droit de se présenter à une élection. Complète : elle est …',
+      accepted: ecritures('éligible'),
       traps: [
         { text: 'élue', why: 'Elle n’est pas encore élue : elle peut seulement se présenter.' },
-        { text: 'mineure', why: 'Les droits politiques s’exercent à la majorité.' },
-        { text: 'candidate', why: 'Remplir les conditions ne suffit pas : on est candidate quand on se présente.' },
-        { text: 'majeure', why: 'La majorité est un âge : cherche le mot qui veut dire « qui peut être élue ».' },
+        { text: 'candidate', why: 'Avoir le droit ne suffit pas : candidate veut dire qu’on se présente.' },
       ],
       quote: POLITIQUES,
-      explain: 'Être éligible, c’est avoir le droit de se présenter à une élection.',
+      ...guide(
+        'Pense à une personne qui a le droit d’être choisie.',
+        'Retiens : avoir ce droit ne veut pas dire se présenter. Cherche l’adjectif de la même famille qu’« élection ».',
+      ),
     },
     {
-      q: 'Trois élèves se présentent à l’élection des délégués : ils sont … (un mot).',
-      accepted: ['candidats', 'candidat', 'candidates'],
+      q: 'Trois élèves se présentent à une élection. Écris le nom qu’on leur donne.',
+      accepted: ['candidats', 'candidat', 'candidates', 'des candidats'],
       traps: [
-        { text: 'élus', why: 'Le vote n’a pas encore eu lieu : ils ne sont pas élus.' },
-        { text: 'maires', why: 'Un maire dirige une commune, pas une classe.' },
+        { text: 'élus', why: 'Le vote n’a pas encore eu lieu.' },
+        { text: 'électeurs', why: 'Les électeurs votent : ici, les élèves se présentent.' },
       ],
-      quote: DELEGUE,
-      explain: 'Comme tu l’as vu en CE2 avec les délégués, une personne qui se présente à une élection est candidate.',
+      quote: CANDIDATS,
+      ...guide(
+        'Pense à ce qu’ils font : ils se proposent.',
+        'Retiens leur nom, avant le résultat du vote. Par exemple, trois élèves veulent être délégués.',
+      ),
+    },
+    {
+      q: 'La Constitution dit que ce pouvoir appartient au peuple. Complète : la … nationale.',
+      accepted: ecritures('souveraineté'),
+      traps: [
+        { text: 'démocratie', why: 'La démocratie est une façon de gouverner.' },
+        { text: 'devise', why: 'La devise est une phrase de trois mots.' },
+      ],
+      quote: SOUVERAINETE,
+      from: CONSTITUTION,
+      ...guide(
+        'Pense au pouvoir de décider pour le pays.',
+        'Retiens la Constitution : ce pouvoir appartient au peuple. Son nom vient du mot « souverain », celui qui décide.',
+      ),
+    },
+    {
+      q: 'Comment s’appelle l’élection qui choisit le président ? Écris : l’élection …',
+      accepted: ecritures('présidentielle', 'l’élection présidentielle', 'élection présidentielle'),
+      traps: [
+        { text: 'municipale', why: 'L’élection municipale choisit les élus de la commune.' },
+        { text: 'des délégués', why: 'Les délégués sont élus à l’école.' },
+      ],
+      quote: CHEF,
+      ...guide(
+        'Pense à l’élection du chef de l’État.',
+        'Retiens : en France, le chef de l’État est le président, et il est élu. Forme un adjectif avec « président ».',
+      ),
+    },
+    {
+      q: 'En République, à qui appartient la souveraineté ? Écris : au …',
+      accepted: ['peuple', 'au peuple'],
+      traps: [
+        { text: 'maire', why: 'Le maire est un élu : le pouvoir n’est pas à lui.' },
+        { text: 'président', why: 'Le président est élu, mais le pouvoir n’est pas à lui seul.' },
+      ],
+      quote: SOUVERAINETE,
+      from: CONSTITUTION,
+      ...guide(
+        'Pense à l’ensemble des citoyens d’un pays.',
+        'Retiens la Constitution : aucune personne seule n’a ce pouvoir. Il appartient à tous les citoyens réunis.',
+      ),
     },
   ],
   docs: [
     {
-      title: 'La carte électorale',
+      title: 'La carte de la mère de Clara',
       lines: [
-        'Chez Clara, sa mère reçoit une carte électorale.',
-        'On peut y lire : « Voter est un droit, c’est aussi un devoir civique. »',
-        'Clara demande : « Pourquoi voter ? » Sa mère répond : « Pour choisir ceux qui prennent des décisions pour tous. »',
+        'La mère de Clara montre à sa fille une carte officielle.',
+        'Dessus, une phrase commence par « Voter est un droit ».',
+        'Clara demande : « Pourquoi voter ? »',
+        'Sa mère répond : « Pour choisir ceux qui décident pour tous. »',
       ],
       qs: [
         {
-          q: 'Pourquoi la mère de Clara vote-t-elle ?',
-          a: 'pour choisir ceux qui prennent des décisions pour tous',
-          wrong: [
-            { label: 'pour gagner un prix', why: 'Voter ne rapporte pas de prix.' },
-            { label: 'pour éviter de respecter les lois', why: 'Tout le monde doit respecter les lois.' },
-            { label: 'pour choisir ses voisins', why: 'On choisit des représentants, pas ses voisins.' },
-          ],
-          quote: VOTE_ROLE,
-          explain: 'Le vote permet de participer à la vie politique et de choisir les représentants.',
-        },
-        {
-          q: 'Que dit la carte à propos du vote ?',
-          a: 'c’est un droit et un devoir civique',
-          wrong: [
-            {
-              label: 'c’est seulement une punition',
-              why: 'La carte parle de droit et de devoir civique, pas de punition.',
-            },
-            { label: 'c’est interdit', why: 'La carte parle d’un droit : voter n’est pas interdit.' },
-            { label: 'c’est un jeu', why: 'La carte parle d’un devoir civique, pas d’un jeu.' },
+          q: 'Écris le nom de cette carte officielle.',
+          accepted: ecritures('carte électorale', 'la carte électorale', 'carte d’électeur', 'carte d’électrice'),
+          traps: [
+            { text: 'carte d’identité', why: 'Elle prouve qui tu es : on veut la carte liée au vote.' },
+            { text: 'bulletin', why: 'Le bulletin est le papier du choix, mis dans la boîte.' },
           ],
           quote: DEVOIR_CIVIQUE,
-          explain: 'La phrase de la carte électorale dit que voter est un droit et un devoir civique.',
+          ...guide(
+            'Pense à la carte liée au droit de vote.',
+            'Retiens : une carte officielle porte la phrase sur le droit et le devoir. Son nom ressemble à « électeur ».',
+          ),
+        },
+        {
+          q: 'En votant, la mère de Clara utilise un droit. Complète : un droit …',
+          accepted: ['politique', 'civique'],
+          traps: [
+            { text: 'social', why: 'Un droit social concerne l’école ou les soins.' },
+            { text: 'civil', why: 'Un droit civil ne demande pas de voter.' },
+          ],
+          quote: POLITIQUES,
+          ...guide(
+            'Pense aux familles de droits.',
+            'Retiens : voter permet de participer aux décisions pour le pays. Ce n’est ni un droit à l’école, ni aux soins.',
+          ),
         },
       ],
     },
     {
-      title: 'Le délégué de classe',
+      title: 'Le vote de la classe',
       lines: [
-        'La classe de Théo élit son délégué. Trois élèves sont candidats.',
-        'Chaque élève vote avec un bulletin. Le résultat est lu à voix haute.',
-        'Le délégué élu portera la parole de la classe au conseil des élèves.',
+        'La classe de Théo vote aujourd’hui.',
+        'Trois élèves se sont présentés.',
+        'Chaque élève écrit un nom sur un bulletin, un petit papier.',
+        'Théo ne se présente pas. Il glisse son papier dans la boîte.',
+        'La maîtresse compte les voix.',
       ],
       qs: [
         {
-          q: 'Comment le délégué est-il choisi ?',
-          a: 'par un vote',
-          wrong: [
-            { label: 'par le tirage au sort', why: 'Le texte dit que chaque élève vote avec un bulletin.' },
-            { label: 'par la maîtresse seule', why: 'Chaque élève vote : la maîtresse ne choisit pas seule.' },
-            { label: 'par le premier arrivé', why: 'Le texte parle d’un vote, pas d’une course.' },
+          q: 'Écris le nom du rôle de Théo : il choisit, sans se présenter.',
+          accepted: ecritures('électeur', 'un électeur', 'votant', 'un votant'),
+          traps: [
+            { text: 'candidat', why: 'Théo ne se présente pas.' },
+            { text: 'élu', why: 'Un élu a été choisi : Théo, lui, choisit.' },
           ],
-          quote: DELEGUE,
-          explain: 'Rappel du CE2 : le délégué de classe est choisi par une élection, comme d’autres représentants.',
+          quote: ELECTEURS,
+          ...guide(
+            'Observe ce que fait Théo avec son papier.',
+            'Retiens : celui qui vote choisit parmi les candidats. Son nom ressemble au mot « élection ».',
+          ),
         },
         {
-          q: 'Que fait un élève qui se présente à l’élection ?',
-          a: 'il est candidat',
-          wrong: [
-            {
-              label: 'il est électeur seulement',
-              why: 'Un électeur vote ; ici, l’élève se présente : c’est un candidat.',
-            },
-            { label: 'il est maire', why: 'Un maire dirige une commune, pas une classe.' },
-            { label: 'il est président', why: 'Un président dirige le pays, pas une classe.' },
+          q: 'Complète le titre : l’élève qui a le plus de voix devient … de classe.',
+          accepted: ecritures('délégué', 'déléguée'),
+          traps: [
+            { text: 'maire', why: 'Un maire dirige une commune, pas une classe.' },
+            { text: 'président', why: 'Un président dirige le pays, pas une classe.' },
           ],
-          quote: POLITIQUES,
-          explain:
-            'Se présenter à une élection, c’est être candidat. Pour les élections de la vie publique, le droit de se présenter s’appelle l’éligibilité.',
+          quote: DELEGUE,
+          ...guide(
+            'Pense à l’élève qui parle pour la classe.',
+            'Retiens : la classe vote pour élire un élève. Il représente ses camarades, par exemple devant les adultes.',
+          ),
+        },
+      ],
+    },
+    {
+      title: 'La nouvelle règle',
+      lines: [
+        'Un pays veut une nouvelle règle pour tout le monde.',
+        'Les habitants ne la votent pas tous eux-mêmes.',
+        'Des personnes élues en discutent, puis la votent.',
+        'Sam demande à sa mère s’il faudra vraiment voter, plus tard.',
+        'Sa mère répond : « C’est un droit, et aussi autre chose. »',
+      ],
+      qs: [
+        {
+          q: 'Une fois votée, cette règle du pays porte un autre nom. Écris-le.',
+          accepted: ['loi', 'la loi', 'une loi'],
+          traps: [
+            { text: 'devise', why: 'La devise est une phrase de trois mots.' },
+            { text: 'hymne', why: 'Un hymne est un chant.' },
+          ],
+          quote: ELECTEURS,
+          ...guide(
+            'Pense à la règle que tout le pays doit respecter.',
+            'Retiens : des élus la discutent, puis la votent. Par exemple, rouler à droite est une telle règle.',
+          ),
+        },
+        {
+          q: 'Écris les deux mots qui disent cette autre chose.',
+          accepted: ['devoir civique', 'un devoir civique'],
+          traps: [
+            { text: 'droit politique', why: 'La mère parle d’une autre chose, en plus du droit.' },
+            { text: 'jeu', why: 'Voter n’est pas un jeu.' },
+          ],
+          quote: DEVOIR_CIVIQUE,
+          ...guide(
+            'Pense à la phrase écrite sur la carte électorale.',
+            'Lis cette phrase : « Voter est un droit, c’est aussi… » Ces mots parlent de ce qu’on doit faire pour tous.',
+          ),
         },
       ],
     },

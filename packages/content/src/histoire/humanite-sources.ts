@@ -61,6 +61,9 @@ export const PREUVES = {
     'Les précipitations étaient aussi plus régulièrement réparties au cours de l’année',
   ),
 
+  moulin: cnrs('cnrs-moulin-quignon', 'sur le site emblématique de Moulin Quignon dans la Somme'),
+  fossiles: cnrs('cnrs-sahelanthropus', 'un faible nombre de fossiles humains très anciens'),
+
   // La « révolution » néolithique
   neolithique: tlfi('cnrtl-neolithique', 'qui appartient à l’époque de la pierre polie, période de la préhistoire'),
   sedentaire: tlfi('cnrtl-sedentaire', 'Qui est attaché de manière fixe permanente à un lieu, une ville, un pays'),
@@ -121,6 +124,10 @@ export const PREUVES = {
     'Ils ont été gravés sur des tablettes et des morceaux de poteries livrant des dates et des informations administratives',
   ),
   papyrus: bnf('bnf-ecritures-egypte', 'Le papyrus resta le support essentiel du livre en Égypte'),
+  figuratifs: bnf(
+    'bnf-ecritures-egypte',
+    'Les caractères hiéroglyphiques, tout en étant figuratifs, se distinguent des images',
+  ),
   pharaon: tlfi('cnrtl-pharaon', 'Titre donné aux souverains absolus de l’Égypte ancienne'),
   scribe: tlfi('cnrtl-scribe', 'Celui qui occupait les fonctions de rédacteur ou de copiste des textes'),
 } satisfies Record<string, Preuve>;

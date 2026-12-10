@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { generate } from '../catalog.ts';
+import { generate, getChapter } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -14,6 +16,7 @@ import {
   PERSONNES,
   PHRASES_ETRE_AVOIR,
   PIEGES_IRREGULIERS,
+  SUJETS_GROUPES,
   VARIATIONS,
   VERBES,
   avecSujet,
@@ -86,6 +89,45 @@ describe('francais cm1 — conjuguer au présent', () => {
           else expect(q.answer.kind).toBe('match');
         }
       }
+    }
+  });
+});
+
+describe('repasse : explications, sens, versions', () => {
+  it('le détecteur de lisibilité ne signale plus rien', () => {
+    const chapter = getChapter('fcm1-present');
+    if (!chapter) throw new Error('chapitre absent');
+    for (const s of skills) expect(analyzeSkill(s, chapter).counts, s.id).toEqual({});
+  });
+
+  it('3 ou 4 bulles, la dernière donne la réponse en gras', () => {
+    for (const s of skills) {
+      for (const level of LEVELS) {
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          expect(String(q.steps.at(-1)), q.prompt).toMatch(/\*\*[^*]+\*\*/);
+        }
+      }
+    }
+  });
+
+  it('chaque notion a un sens conforme, dont la source est citée par la notion', () => {
+    for (const s of skills) {
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? []) expect(s.lesson.sources, s.id).toContain(x.source);
+    }
+  });
+
+  it('la version monte seulement pour les notions dont énoncés ou réponses changent', () => {
+    expect(skills.map((s) => s.version)).toEqual([2, 1, 2, 2, 2, 2]);
+  });
+
+  it('variations niveau 5 : deux groupes de noms au plus', () => {
+    for (const q of tirages('fcm1-present-variations', 5)) {
+      const groupes = lignes(q).filter((l) => SUJETS_GROUPES.some((s) => l.startsWith(`${s.texte} …`)));
+      expect(groupes.length).toBeLessThanOrEqual(2);
     }
   });
 });
@@ -181,6 +223,16 @@ describe('correction des réponses', () => {
     for (const a of cible.answer.accepted) expect(check(cible, saisie(a)).correct).toBe(true);
   });
 
+  it('pouvoir : « je puis » est accepté comme « je peux », source à l’appui', () => {
+    expect(faitPresent('je-puis').citation).toContain('je peux ou je puis');
+    const qs = ([4, 5] as const).flatMap((l) => tirages('fcm1-present-irreguliers', l));
+    const q = qs.find((x) => x.prompt.includes('« pouvoir »') && x.prompt.includes('Je …'));
+    if (!q) throw new Error('aucune question « je pouvoir »');
+    for (const a of ['peux', 'puis', 'Je puis']) expect(check(q, saisie(a)).correct, a).toBe(true);
+    expect(q.steps.map(String).join(' ')).not.toContain('puis');
+    expect(check(q, saisie('peus')).correct).toBe(false);
+  });
+
   it('variations : garder le radical de l’infinitif est refusé et expliqué', () => {
     const q = tirages('fcm1-present-variations', 3).find((x) => x.prompt.includes('« placer »'));
     if (!q) throw new Error('aucune question « placer »');
@@ -225,20 +277,36 @@ describe('correction des réponses', () => {
     }
   });
 
-  it('variations niveau 5 : au moins 3 lignes modifient le radical, chaque ligne est expliquée à juste titre', () => {
+  it('variations niveau 5 : au moins 3 lignes modifient le radical, une bulle par règle, lignes bien citées', () => {
     const terminaisons = ['e', 'es', 'e', 'ons', 'ez', 'ent'];
     for (const q of tirages('fcm1-present-variations', 5)) {
+      const bulles = q.steps.slice(1, -1).map(String);
       const modifiees = trous(q).map((acceptes, i) => {
         const x = VARIATIONS.find((y) => lignes(q)[i]?.includes(`(${y.verbe})`));
         if (!x) throw new Error(lignes(q)[i]);
         expect(lignes(q)[i]?.startsWith('Je ')).toBe(false);
         const change = !terminaisons.some((t) => acceptes[0] === x.verbe.slice(0, -2) + t);
-        const etape = q.steps.map(String).find((s) => s.startsWith(`Ligne ${i + 1} :`));
-        expect(etape?.includes('le radical ne change pas'), etape).toBe(!change);
-        expect(etape?.includes('paie ou il paye'), etape).toBe(change && x.verbe === 'payer');
+        const citant = bulles.filter((b) => new RegExp(`^Lignes? [^:]*${i + 1}`).test(b));
+        expect(citant, bulles.join(' ')).toHaveLength(change ? 1 : 0);
+        if (change) {
+          const devantO = x.famille === 'cer' || x.famille === 'ger';
+          expect(citant[0]).toContain(devantO ? 'devant le o' : 'muette');
+        }
+        if (x.verbe === 'payer') expect(String(q.steps.at(-1)).includes('« paie » ou « paye »')).toBe(change);
         return change;
       });
       expect(modifiees.filter(Boolean).length, lignes(q).join(' ')).toBeGreaterThanOrEqual(3);
+      expect(bulles.join(' ').includes('Ailleurs, garde le radical'), bulles.join(' ')).toBe(modifiees.includes(false));
+    }
+  });
+
+  it('variations : l’indice ne parle du o que pour les verbes en -cer et -ger', () => {
+    for (const level of [1, 2, 3, 4] as const) {
+      for (const q of tirages('fcm1-present-variations', level)) {
+        const x = VARIATIONS.find((y) => q.prompt.includes(`« ${y.verbe} »`));
+        if (!x) throw new Error(q.prompt);
+        expect(q.hint.includes('par un o'), q.prompt).toBe(x.famille === 'cer' || x.famille === 'ger');
+      }
     }
   });
 
