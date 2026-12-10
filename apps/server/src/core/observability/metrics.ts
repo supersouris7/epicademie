@@ -23,6 +23,10 @@ export interface Metrics {
   readonly rewards: Counter<'currency'>;
   /** Paiements clos, par issue. */
   readonly payments: Counter<'status'>;
+  /** Paiements commencés (entonnoir de conversion gratuit → payant : payés / commencés). */
+  readonly billingCheckouts: Counter;
+  /** Chapitres payants refusés faute d’abonnement (où le parcours gratuit bute). */
+  readonly premiumBlocks: Counter;
 }
 
 export function createMetrics(): Metrics {
@@ -77,6 +81,16 @@ export function createMetrics(): Metrics {
       name: 'epicademie_payments_total',
       help: 'Paiements clos',
       labelNames: ['status'],
+      registers: [registry],
+    }),
+    billingCheckouts: new Counter({
+      name: 'epicademie_billing_checkouts_total',
+      help: 'Paiements commencés (entonnoir de conversion)',
+      registers: [registry],
+    }),
+    premiumBlocks: new Counter({
+      name: 'epicademie_premium_blocks_total',
+      help: 'Accès premium refusés (chapitre payant sans abonnement)',
       registers: [registry],
     }),
     finishedGames: new Counter({

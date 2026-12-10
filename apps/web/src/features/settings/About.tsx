@@ -62,7 +62,12 @@ export function About() {
           </p>
         )}
       </GamePanel>
-      <p className="text-muted text-center text-sm">© 2026 Épicadémie — tous droits réservés.</p>
+      <p className="text-muted text-center text-sm">
+        © 2026 Épicadémie — tous droits réservés.{' '}
+        <a href="/cgv" className="underline">
+          Conditions générales de vente
+        </a>
+      </p>
     </PageShell>
   );
 }

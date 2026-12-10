@@ -1552,3 +1552,72 @@ describe('Titres portés (0058)', () => {
     }
   });
 });
+
+describe('Facturation de l’abonnement (0059)', () => {
+  it('depuis une base en 0058 : colonnes nullable et compteur de factures ; paiement existant intact ; retour arrière', async () => {
+    const dir = migrationsUpTo(58); // jusqu'à 0058
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into families (id) values ('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa')`);
+      await db.execute(sql`insert into subscriptions (id, family_id, offer, status, amount_cents, currency, period_end, provider, provider_ref, created_at)
+        values ('bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb', 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', 'famille-annee', 'payee', 2499, 'eur', '2027-08-31', 'stripe', 'cs_test_1', now())`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      // Colonnes nullable : un paiement existant n’a ni facture ni remboursement ni PaymentIntent.
+      expect(
+        rows(
+          await db.execute(
+            sql`select payment_ref, invoice_number, refunded_at from subscriptions where id = 'bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb'`,
+          ),
+        ),
+      ).toEqual([{ payment_ref: null, invoice_number: null, refunded_at: null }]);
+      // Compteur de factures : numéros séquentiels par année, sans trou.
+      const next = async (year: string) =>
+        rows<{ seq: number }>(
+          await db.execute(
+            sql.raw(
+              `insert into invoice_counters (year, seq) values ('${year}', 1)
+             on conflict (year) do update set seq = invoice_counters.seq + 1 returning seq`,
+            ),
+          ),
+        )[0]?.seq;
+      expect(await next('2026')).toBe(1);
+      expect(await next('2026')).toBe(2);
+      expect(await next('2027')).toBe(1);
+      // Unicité : pas deux paiements avec le même PaymentIntent ni la même facture.
+      await db.execute(
+        sql`update subscriptions set payment_ref = 'pi_1', invoice_number = 'FAC-2026-0001' where id = 'bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb'`,
+      );
+      // Unicité : pas deux paiements avec le même PaymentIntent…
+      await expect(
+        db.execute(sql`insert into subscriptions (id, family_id, offer, status, amount_cents, currency, period_end, provider, payment_ref, created_at)
+          values ('dddddddd-1111-4111-8111-dddddddddddd', 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', 'famille-annee', 'en-attente', 2499, 'eur', '2027-08-31', 'stripe', 'pi_1', now())`),
+      ).rejects.toThrow();
+      await expect(
+        db.execute(sql`insert into subscriptions (id, family_id, offer, status, amount_cents, currency, period_end, provider, invoice_number, created_at)
+          values ('eeeeeeee-1111-4111-8111-eeeeeeeeeeee', 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', 'famille-annee', 'payee', 2499, 'eur', '2027-08-31', 'simulateur', 'FAC-2026-0001', now())`),
+      ).rejects.toThrow();
+      // Retour arrière écrit dans le fichier : colonnes et table retirées, paiement intact.
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0059_facturation_abonnement.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((s) => s.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      await expect(db.execute(sql`select invoice_number from subscriptions`)).rejects.toThrow();
+      expect(
+        rows(
+          await db.execute(
+            sql`select status, amount_cents from subscriptions where id = 'bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb'`,
+          ),
+        ),
+      ).toEqual([{ status: 'payee', amount_cents: 2499 }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

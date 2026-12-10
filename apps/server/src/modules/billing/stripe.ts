@@ -39,6 +39,8 @@ export function stripeClient(secretKey: string, fetcher: typeof fetch = fetch) {
         'line_items[0][price_data][product_data][name]': r.label,
         client_reference_id: r.subscriptionId,
         'metadata[subscription_id]': r.subscriptionId,
+        // Le PaymentIntent hérite de la métadonnée : un remboursement (charge.refunded) se rattache au paiement.
+        'payment_intent_data[metadata][subscription_id]': r.subscriptionId,
         success_url: r.successUrl,
         cancel_url: r.cancelUrl,
       });
@@ -67,6 +69,28 @@ export function stripeClient(secretKey: string, fetcher: typeof fetch = fetch) {
         headers: { Authorization: `Bearer ${secretKey}` },
       });
       if (!res.ok && (res.status < 400 || res.status >= 500)) throw new Error(`Stripe : ${res.status}`);
+    },
+
+    /**
+     * Rembourse un paiement intégralement (paiement unique : toujours total). Clé d’idempotence :
+     * deux appels pour le même paiement ne débitent qu’une fois.
+     * https://docs.stripe.com/api/refunds/create
+     */
+    async createRefund(paymentIntentId: string): Promise<void> {
+      const form = new URLSearchParams({ payment_intent: paymentIntentId, reason: 'requested_by_customer' });
+      const res = await fetcher('https://api.stripe.com/v1/refunds', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Idempotency-Key': `refund-${paymentIntentId}`,
+        },
+        body: form,
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+        throw new Error(`Stripe : ${body?.error?.message ?? res.status}`);
+      }
     },
   };
 }

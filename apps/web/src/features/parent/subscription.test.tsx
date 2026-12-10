@@ -34,6 +34,32 @@ describe('version gratuite et abonnement', () => {
     expect(screen.getByText(/Payé/)).toBeInTheDocument();
   });
 
+  it('paiement accepté : prix TTC avec TVA, facture téléchargeable, remboursement dans la fenêtre', async () => {
+    const { user } = renderApp('/parent/abonnement', { premium: false });
+    await user.click(await screen.findByRole('button', { name: /Payer l’année scolaire — 24,99/ }));
+    await user.click(await screen.findByRole('button', { name: 'Paiement accepté' }));
+    expect(await screen.findByRole('heading', { name: 'Abonnement actif' })).toBeInTheDocument();
+    // Prix TTC décomposé (TVA 20 % incluse).
+    expect(screen.getByText(/TVA à 20 % = 4,16 €.*hors taxes 20,83 €/)).toBeInTheDocument();
+    // Facture du paiement payé, et lien vers les CGV + support.
+    const facture = await screen.findByRole('link', { name: /Facture FAC-2026-0001/ });
+    expect(facture).toHaveAttribute('href', expect.stringMatching(/\/parent\/abonnement\/facture\//));
+    expect(screen.getByRole('link', { name: 'Conditions générales de vente' })).toHaveAttribute('href', '/cgv');
+    expect(screen.getByRole('link', { name: 'support@test' })).toBeInTheDocument();
+    // Remboursement dans la fenêtre de 14 jours : accès révoqué, statut « Remboursé ».
+    await user.click(screen.getByRole('button', { name: /Rembourser ce paiement/ }));
+    expect(await screen.findByText(/Remboursé \(accès/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Version gratuite' })).toBeInTheDocument();
+  });
+
+  it('page CGV publique : éditeur, prix TTC, remboursement, support', async () => {
+    renderApp('/cgv');
+    expect(await screen.findByRole('heading', { name: 'Conditions générales de vente' })).toBeInTheDocument();
+    expect(await screen.findByText(/Version 1\.0 du 10 décembre 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Épicadémie \(test\)/)).toBeInTheDocument();
+    expect(screen.getByText(/14 jours suivant le paiement/)).toBeInTheDocument();
+  });
+
   it('paiement refusé : reste en version gratuite, l’échec est dans l’historique', async () => {
     const { user } = renderApp('/parent/abonnement', { premium: false });
     await user.click(await screen.findByRole('button', { name: /Payer l’année scolaire/ }));

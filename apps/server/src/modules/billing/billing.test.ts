@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Billing, LearningReport, Profile } from '@epicademie/shared';
+import type { Billing, Invoice, Legal, LearningReport, Profile } from '@epicademie/shared';
 import { createTestApp, profileInput, sessionCookie, TEST_PASSWORD } from '../../testing/harness.ts';
 import { signStripePayload } from './stripe.ts';
 
@@ -105,10 +105,22 @@ describe('version gratuite', () => {
       until: null,
       priceCents: 2499,
       currency: 'eur',
+      vatRateBps: 2000,
+      refundWindowDays: 14,
       wouldEnd: '2027-08-31',
       available: true,
       simulated: true,
       history: [],
+    });
+  });
+
+  it('mentions légales publiques : éditeur, version des CGV, support', async () => {
+    const legal = (await t.http.inject({ url: '/api/v1/legal', headers: { cookie: '' } })).json<Legal>();
+    expect(legal).toMatchObject({
+      sellerName: 'Épicadémie (test)',
+      sellerSiret: '12345678901234',
+      supportEmail: 'support@test',
+      cgvVersion: '1.0',
     });
   });
 });
@@ -202,6 +214,103 @@ describe('paiement (simulateur)', () => {
   });
 });
 
+describe('facture et remboursement (simulateur)', () => {
+  const invoice = (id: string) => t.http.inject(`/api/v1/billing/invoices/${id}`);
+  const refund = (id: string) => t.http.inject({ method: 'POST', url: `/api/v1/billing/payments/${id}/refund` });
+
+  it('paiement payé : facture numérotée FAC-AAAA-NNNN avec HT, TVA et TTC', async () => {
+    const { url } = await checkout();
+    const id = paymentId(url);
+    // Pas de facture tant que le paiement n’est pas clos.
+    expect((await invoice(id)).statusCode).toBe(404);
+    const paid = (await simulate(id, 'succes')).json<Billing>();
+    const sub = paid.history[0];
+    expect(sub).toMatchObject({ status: 'payee', invoiceNumber: 'FAC-2026-0001' });
+    const res = await invoice(id);
+    expect(res.statusCode).toBe(200);
+    expect(res.json<Invoice>()).toMatchObject({
+      number: 'FAC-2026-0001',
+      date: '2026-11-20',
+      amountCents: 2499,
+      vatRateBps: 2000,
+      netCents: 2083,
+      vatCents: 416,
+      currency: 'eur',
+      provider: 'simulateur',
+      sellerName: 'Épicadémie (test)',
+      sellerSiret: '12345678901234',
+      buyerEmail: t.family().email,
+      periodEnd: '2027-08-31',
+    });
+    // Deuxième paiement de l’année suivante : numéro suivant, sans trou (année du paiement).
+    t.clock.set('2027-09-01');
+    const login = await t.http.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      headers: { cookie: '' },
+      payload: { email: t.family().email, password: TEST_PASSWORD },
+    });
+    const device = t.as(sessionCookie(login));
+    const again = (await device.inject({ method: 'POST', url: '/api/v1/billing/checkout' })).json<{ url: string }>();
+    const second = (
+      await device.inject({
+        method: 'POST',
+        url: `/api/v1/billing/simulate/${paymentId(again.url)}`,
+        payload: { outcome: 'succes' },
+      })
+    ).json<Billing>();
+    expect(second.history[0]?.invoiceNumber).toBe('FAC-2027-0001');
+    t.clock.set('2026-11-20');
+  });
+
+  it('facture d’une autre famille introuvable ; remboursement dans la fenêtre : accès révoqué, facture conservée', async () => {
+    const { url } = await checkout();
+    const id = paymentId(url);
+    await simulate(id, 'succes');
+    const other = await t.signup('voisins@famille.test');
+    expect((await t.as(other.cookie).inject(`/api/v1/billing/invoices/${id}`)).statusCode).toBe(404);
+    expect(
+      (await t.as(other.cookie).inject({ method: 'POST', url: `/api/v1/billing/payments/${id}/refund` })).statusCode,
+    ).toBe(404);
+
+    const refunded = (await refund(id)).json<Billing>();
+    expect(refunded.premium).toBe(false);
+    expect(refunded.history[0]).toMatchObject({ status: 'remboursee', invoiceNumber: 'FAC-2026-0001' });
+    expect(refunded.history[0]?.refundedAt).toBeTruthy();
+    // L’accès premium est révoqué ; les progrès restent.
+    expect((await startSession('m5-relatifs')).statusCode).toBe(402);
+    // La facture du paiement remboursé reste disponible.
+    expect((await invoice(id)).json<Invoice>()).toMatchObject({ number: 'FAC-2026-0001', vatCents: 416 });
+    // Idempotent : un second remboursement est refusé (pas de double remboursement).
+    expect((await refund(id)).statusCode).toBe(409);
+  });
+
+  it('remboursement hors fenêtre (15 jours) : refusé avec le contact du support', async () => {
+    const { url } = await checkout();
+    const id = paymentId(url);
+    await simulate(id, 'succes');
+    t.clock.set('2026-12-05'); // 15 jours après le paiement
+    // Verrou parent expiré : le parent se reconnecte.
+    const login = await t.http.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      headers: { cookie: '' },
+      payload: { email: t.family().email, password: TEST_PASSWORD },
+    });
+    const device = t.as(sessionCookie(login));
+    const res = await device.inject({ method: 'POST', url: `/api/v1/billing/payments/${id}/refund` });
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toMatchObject({ code: 'FORBIDDEN' });
+    expect((await device.inject('/api/v1/billing')).json<Billing>().premium).toBe(true);
+  });
+
+  it('remboursement d’un paiement non payé : refusé', async () => {
+    const { url } = await checkout();
+    const id = paymentId(url);
+    expect((await refund(id)).statusCode).toBe(409);
+  });
+});
+
 describe('Stripe (mode test, aucune clé réelle)', () => {
   const secret = 'whsec_test_secret';
   let stripe: Awaited<ReturnType<typeof createTestApp>>;
@@ -218,16 +327,21 @@ describe('Stripe (mode test, aucune clé réelle)', () => {
           currency: 'eur',
           schoolYearEnd: '08-31',
           minDays: 60,
+          vatRateBps: 2000,
+          refundWindowDays: 14,
           stripeSecretKey: 'sk_test_factice',
           stripeWebhookSecret: secret,
         },
       },
       fetcher: async (input, init) => {
+        const url = input instanceof Request ? input.url : input.toString();
         sent.push({
-          url: input instanceof Request ? input.url : input.toString(),
+          url,
           body: init?.body instanceof URLSearchParams ? init.body.toString() : '',
           headers: init?.headers as Record<string, string>,
         });
+        if (url === 'https://api.stripe.com/v1/refunds')
+          return new Response(JSON.stringify({ id: 're_test_1', status: 'succeeded' }), { status: 200 });
         return new Response(
           JSON.stringify({ id: 'cs_test_123', url: 'https://checkout.stripe.com/c/pay/cs_test_123' }),
         );
@@ -252,12 +366,14 @@ describe('Stripe (mode test, aucune clé réelle)', () => {
     expect(call?.body).toContain('mode=payment');
     expect(call?.body).toContain('unit_amount%5D=2499');
     expect(call?.headers.Authorization).toBe('Bearer sk_test_factice');
+    // Le PaymentIntent hérite de la métadonnée (rattachement d’un remboursement).
+    expect(call?.body).toContain('payment_intent_data%5Bmetadata%5D%5Bsubscription_id%5D');
     const subId = new URLSearchParams(call?.body).get('metadata[subscription_id]') ?? '';
 
     const event = {
       id: 'evt_1',
       type: 'checkout.session.completed',
-      data: { object: { payment_status: 'paid', metadata: { subscription_id: subId } } },
+      data: { object: { payment_status: 'paid', payment_intent: 'pi_test_1', metadata: { subscription_id: subId } } },
     };
     const now = Math.floor(Date.now() / 1000);
     expect((await webhook(event, 't=1,v1=00')).statusCode).toBe(400);
@@ -270,6 +386,46 @@ describe('Stripe (mode test, aucune clé réelle)', () => {
     const status = (await stripe.http.inject('/api/v1/billing')).json<Billing>();
     expect(status).toMatchObject({ premium: true, simulated: false });
     expect(status.history.filter((h) => h.status === 'payee')).toHaveLength(1);
+    expect(status.history[0]?.invoiceNumber).toBe('FAC-2026-0001');
+
+    // Remboursement demandé par le parent : appel Stripe /v1/refunds sur le PaymentIntent, accès révoqué.
+    const subId2 = status.history[0]?.id ?? '';
+    const refund = await stripe.http.inject({ method: 'POST', url: `/api/v1/billing/payments/${subId2}/refund` });
+    expect(refund.statusCode).toBe(200);
+    const refundCall = sent.find((c) => c.url === 'https://api.stripe.com/v1/refunds');
+    expect(refundCall?.body).toContain('payment_intent=pi_test_1');
+    expect(refundCall?.headers['Idempotency-Key']).toBe('refund-pi_test_1');
+    const after = refund.json<Billing>();
+    expect(after.premium).toBe(false);
+    expect(after.history[0]).toMatchObject({ status: 'remboursee', invoiceNumber: 'FAC-2026-0001' });
+    // Idempotent.
+    expect(
+      (await stripe.http.inject({ method: 'POST', url: `/api/v1/billing/payments/${subId2}/refund` })).statusCode,
+    ).toBe(409);
+  });
+
+  it('remboursement déclenché depuis le tableau de bord Stripe (charge.refunded) : statut « remboursé »', async () => {
+    await stripe.http.inject({ method: 'POST', url: '/api/v1/billing/checkout' });
+    const call = sent.at(-1);
+    const subId = new URLSearchParams(call?.body).get('metadata[subscription_id]') ?? '';
+    const now = Math.floor(Date.now() / 1000);
+    const paid = {
+      id: 'evt_2',
+      type: 'checkout.session.completed',
+      data: { object: { payment_status: 'paid', payment_intent: 'pi_test_2', metadata: { subscription_id: subId } } },
+    };
+    expect((await webhook(paid, signStripePayload(JSON.stringify(paid), secret, now))).statusCode).toBe(200);
+    expect((await stripe.http.inject('/api/v1/billing')).json<Billing>().premium).toBe(true);
+
+    const refunded = {
+      id: 'evt_3',
+      type: 'charge.refunded',
+      data: { object: { payment_intent: 'pi_test_2' } },
+    };
+    expect((await webhook(refunded, signStripePayload(JSON.stringify(refunded), secret, now))).statusCode).toBe(200);
+    const status = (await stripe.http.inject('/api/v1/billing')).json<Billing>();
+    expect(status.premium).toBe(false);
+    expect(status.history.find((h) => h.id === subId)?.status).toBe('remboursee');
   });
 });
 
@@ -284,6 +440,8 @@ describe('paiement fermé', () => {
           currency: 'eur',
           schoolYearEnd: '08-31',
           minDays: 60,
+          vatRateBps: 2000,
+          refundWindowDays: 14,
           stripeSecretKey: null,
           stripeWebhookSecret: null,
         },

@@ -543,15 +543,31 @@ export const subscriptions = pgTable(
     provider: text('provider').$type<'stripe' | 'simulateur'>().notNull(),
     /** Référence chez le prestataire (session de paiement Stripe), unique. */
     providerRef: text('provider_ref'),
+    /** Identifiant du paiement chez le prestataire (PaymentIntent Stripe), pour le remboursement. */
+    paymentRef: text('payment_ref'),
+    /** Numéro de facture attribué à la clôture du paiement (« FAC-AAAA-NNNN »), unique. */
+    invoiceNumber: text('invoice_number'),
     createdAt: createdAt(),
     paidAt: at('paid_at'),
+    refundedAt: at('refunded_at'),
   },
   (t) => [
     index('subscriptions_family_idx').on(t.familyId),
     uniqueIndex('subscriptions_provider_ref_unique').on(t.providerRef),
+    uniqueIndex('subscriptions_payment_ref_unique').on(t.paymentRef),
+    uniqueIndex('subscriptions_invoice_number_unique').on(t.invoiceNumber),
     check('subscriptions_amount_positive', sql`${t.amountCents} > 0`),
   ],
 );
+
+/**
+ * Compteur de factures par année de paiement : numéro séquentiel sans trou
+ * (« FAC-2026-0001 », « FAC-2026-0002 »…), exigé pour la facturation.
+ */
+export const invoiceCounters = pgTable('invoice_counters', {
+  year: text('year').primaryKey(),
+  seq: integer('seq').notNull().default(0),
+});
 
 /**
  * Acad-Héros possédés : le héros de départ, puis ceux trouvés dans les coffres. Purement
@@ -822,6 +838,7 @@ export const ALL_TABLES = [
   'class_rewards',
   'mastery_rewards',
   'subscriptions',
+  'invoice_counters',
   'daily_quests',
   'fire_chests',
   'fire_steps',

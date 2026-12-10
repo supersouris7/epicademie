@@ -1,10 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { api } from '@epicademie/shared';
+import { api, CGV_UPDATED_AT, CGV_VERSION } from '@epicademie/shared';
 import { route } from '../../core/http/route.ts';
 import { send } from '../../core/http/errors.ts';
 import type { Metrics } from '../../core/observability/metrics.ts';
+import type { LegalConfig } from '../../config.ts';
 
 /**
  * Routes d'exploitation, hors version d'API (stables pour les sondes et la supervision) :
@@ -56,13 +57,23 @@ export function opsRoutes(deps: SystemDeps) {
   };
 }
 
-/** Routes versionnées d'information système (réseau, présence). */
+/** Routes versionnées d'information système (réseau, présence, mentions légales publiques). */
 export function systemRoutes(deps: {
   readonly publicUrl: () => string | null;
   readonly onlineIds: (familyId: string) => string[];
+  readonly legal: LegalConfig;
 }) {
   return async (app: FastifyInstance) => {
     route(app, api.network, async () => ({ publicUrl: deps.publicUrl() }));
     route(app, api.presence, async ({ actor }) => ({ online: deps.onlineIds(actor().familyId) }));
+    route(app, api.legal, async () => ({
+      sellerName: deps.legal.sellerName,
+      sellerAddress: deps.legal.sellerAddress,
+      sellerSiret: deps.legal.sellerSiret,
+      sellerVatNumber: deps.legal.sellerVatNumber,
+      supportEmail: deps.legal.supportEmail,
+      cgvVersion: CGV_VERSION,
+      cgvUpdatedAt: CGV_UPDATED_AT,
+    }));
   };
 }

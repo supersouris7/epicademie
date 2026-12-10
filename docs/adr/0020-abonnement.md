@@ -38,4 +38,5 @@
 - Ouvrir le compte Stripe (identité légale, IBAN), créer les clés de **test**, valider le
   parcours, puis seulement passer en clés réelles. Aucune clé n'est dans le dépôt.
 - Mentions légales, CGV (droit de rétractation pour un contenu numérique), facturation et TVA :
-  à valider juridiquement.
+  à valider juridiquement. Voir l'ADR 0072 pour la facturation (TVA, factures numérotées), le
+  remboursement et les CGV telles qu'implémentées (ticket #34).

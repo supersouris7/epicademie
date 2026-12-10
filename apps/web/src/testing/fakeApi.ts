@@ -602,14 +602,16 @@ function adminHandlers(
   };
 }
 
-/** Abonnement du faux serveur : simulateur de paiement, historique. */
+/** Abonnement du faux serveur : simulateur de paiement, historique, facture, remboursement. */
 function billingHandlers(premium: boolean, uuid: () => string): Partial<Record<keyof typeof api, Handler>> {
-  const state = { premium, history: [] as Record<string, unknown>[] };
+  const state = { premium, history: [] as Record<string, unknown>[], invoiceSeq: 0 };
   const status = () => ({
     premium: state.premium,
     until: state.premium ? '2027-08-31' : null,
     priceCents: 2499,
     currency: 'eur',
+    vatRateBps: 2000,
+    refundWindowDays: 14,
     wouldEnd: '2027-08-31',
     available: true,
     simulated: true,
@@ -617,6 +619,15 @@ function billingHandlers(premium: boolean, uuid: () => string): Partial<Record<k
   });
   return {
     billing: status,
+    legal: () => ({
+      sellerName: 'Épicadémie (test)',
+      sellerAddress: '1 rue des Tests, 75000 Paris',
+      sellerSiret: '12345678901234',
+      sellerVatNumber: null,
+      supportEmail: 'support@test',
+      cgvVersion: '1.0',
+      cgvUpdatedAt: '2026-12-10',
+    }),
     checkout: () => {
       const id = uuid();
       state.history.unshift({
@@ -628,6 +639,8 @@ function billingHandlers(premium: boolean, uuid: () => string): Partial<Record<k
         periodEnd: '2027-08-31',
         createdAt: '2026-11-20T10:00:00.000Z',
         paidAt: null,
+        invoiceNumber: null,
+        refundedAt: null,
       });
       return { url: `/parent/abonnement/simulateur?paiement=${id}` };
     },
@@ -635,8 +648,47 @@ function billingHandlers(premium: boolean, uuid: () => string): Partial<Record<k
       const sub = state.history.find((h) => h.id === params.id);
       if (!sub) throw new FakeError(404, 'NOT_FOUND', 'Paiement introuvable');
       const ok = (body as { outcome: string }).outcome === 'succes';
-      Object.assign(sub, ok ? { status: 'payee', paidAt: '2026-11-20T10:01:00.000Z' } : { status: 'echouee' });
+      Object.assign(
+        sub,
+        ok
+          ? {
+              status: 'payee',
+              paidAt: new Date().toISOString(),
+              invoiceNumber: `FAC-2026-${String(++state.invoiceSeq).padStart(4, '0')}`,
+            }
+          : { status: 'echouee' },
+      );
       if (ok) state.premium = true;
+      return status();
+    },
+    billingInvoice: ({ params }) => {
+      const sub = state.history.find((h) => h.id === params.id);
+      if (!sub?.invoiceNumber) throw new FakeError(404, 'NOT_FOUND', 'Facture introuvable');
+      return {
+        number: sub.invoiceNumber as string,
+        date: '2026-11-20',
+        offer: sub.offer as string,
+        periodEnd: sub.periodEnd as string,
+        currency: 'eur',
+        amountCents: 2499,
+        vatRateBps: 2000,
+        netCents: 2083,
+        vatCents: 416,
+        provider: 'simulateur',
+        sellerName: 'Épicadémie (test)',
+        sellerAddress: '1 rue des Tests, 75000 Paris',
+        sellerSiret: '12345678901234',
+        sellerVatNumber: null,
+        buyerEmail: 'famille@test',
+      };
+    },
+    refundPayment: ({ params }) => {
+      const sub = state.history.find((h) => h.id === params.id);
+      if (!sub) throw new FakeError(404, 'NOT_FOUND', 'Paiement introuvable');
+      if (sub.status === 'remboursee') throw new FakeError(409, 'CONFLICT', 'Ce paiement est déjà remboursé.');
+      if (sub.status !== 'payee') throw new FakeError(409, 'CONFLICT', 'Seul un paiement payé peut être remboursé.');
+      Object.assign(sub, { status: 'remboursee', refundedAt: new Date().toISOString() });
+      state.premium = false;
       return status();
     },
   };

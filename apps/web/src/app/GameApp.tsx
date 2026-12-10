@@ -54,6 +54,7 @@ const ParentSettings = lazyScreen(async () => (await import('../features/parent/
 const DeleteFamily = lazyScreen(async () => (await import('../features/parent/DeleteFamily.tsx')).DeleteFamily);
 const Subscription = lazyScreen(async () => (await import('../features/parent/Subscription.tsx')).Subscription);
 const PaymentSimulator = lazyScreen(async () => (await import('../features/parent/Subscription.tsx')).PaymentSimulator);
+const InvoicePage = lazyScreen(async () => (await import('../features/parent/Invoice.tsx')).InvoicePage);
 const Chapters = lazyScreen(async () => (await import('../features/training/Chapters.tsx')).Chapters);
 const Notions = lazyScreen(async () => (await import('../features/training/Notions.tsx')).Notions);
 const SkillIntro = lazyScreen(async () => (await import('../features/training/SkillIntro.tsx')).SkillIntro);
@@ -87,6 +88,7 @@ const Progress = lazyScreen(async () => (await import('../features/progress/Prog
 const SubjectProgress = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).SubjectProgress);
 const Dictionary = lazyScreen(async () => (await import('../features/dictionary/Dictionary.tsx')).Dictionary);
 const About = lazyScreen(async () => (await import('../features/settings/About.tsx')).About);
+const Cgv = lazyScreen(async () => (await import('../features/settings/Cgv.tsx')).Cgv);
 const Settings = lazyScreen(async () => (await import('../features/settings/Settings.tsx')).Settings);
 const Campus = lazyScreen(async () => (await import('../features/campus/Campus.tsx')).Campus);
 
@@ -237,6 +239,7 @@ export function GameApp() {
           <Route path="/mot-de-passe-oublie" element={<ForgotPasswordScreen />} />
           <Route path="/mot-de-passe/nouveau" element={<ResetPasswordScreen />} />
           <Route path="/a-propos" element={<About />} />
+          <Route path="/cgv" element={<Cgv />} />
           {/* Télé (navigateur sans compte) : affiche un code d'appairage, puis le Quiz TV de la famille qui l'a saisi. */}
           <Route path="/tv" element={<TvPage />} />
           {/* Tout le reste demande un appareil connecté au compte de la famille. */}
@@ -249,6 +252,7 @@ export function GameApp() {
             <Route path="/parent/enfant/:profileId" element={<ChildReport />} />
             <Route path="/parent/abonnement" element={<Subscription />} />
             <Route path="/parent/abonnement/simulateur" element={<PaymentSimulator />} />
+            <Route path="/parent/abonnement/facture/:id" element={<InvoicePage />} />
             <Route path="/parent/profils" element={<ParentProfiles />} />
             <Route path="/parent/profils/nouveau" element={<ParentProfileEditor />} />
             <Route path="/parent/profils/:id/modifier" element={<ParentProfileEditor />} />

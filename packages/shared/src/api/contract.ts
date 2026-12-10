@@ -88,7 +88,7 @@ import {
   TemporaryPasswordSchema,
 } from '../admin.ts';
 import type { AdminPermission } from '../admin-roles.ts';
-import { BillingSchema, CheckoutSchema, SimulatePaymentSchema } from '../billing.ts';
+import { BillingSchema, CheckoutSchema, InvoiceSchema, LegalSchema, SimulatePaymentSchema } from '../billing.ts';
 import {
   AdminErrorSchema,
   AdminStatsSchema,
@@ -470,6 +470,15 @@ export const api = {
     access: 'family',
     status: 200,
     response: z.object({ online: z.array(z.uuid()) }),
+  }),
+  legal: endpoint({
+    method: 'GET',
+    path: '/legal',
+    tag: 'systeme',
+    summary: 'Mentions légales publiques : éditeur, version des CGV, contact du support',
+    access: 'public',
+    status: 200,
+    response: LegalSchema,
   }),
 
   // ——— Profils ———
@@ -1063,6 +1072,27 @@ export const api = {
     status: 200,
     params: IdParamsSchema,
     body: SimulatePaymentSchema,
+    response: BillingSchema,
+  }),
+  billingInvoice: endpoint({
+    method: 'GET',
+    path: '/billing/invoices/:id',
+    tag: 'abonnement',
+    summary: 'Facture d’un paiement de la famille (montant HT, TVA, TTC ; éditeur légal)',
+    access: 'parent',
+    status: 200,
+    params: IdParamsSchema,
+    response: InvoiceSchema,
+  }),
+  refundPayment: endpoint({
+    method: 'POST',
+    path: '/billing/payments/:id/refund',
+    tag: 'abonnement',
+    summary:
+      'Rembourse un paiement payé dans la fenêtre prévue (statut « remboursé », accès premium révoqué) ; idempotent',
+    access: 'parent',
+    status: 200,
+    params: IdParamsSchema,
     response: BillingSchema,
   }),
 

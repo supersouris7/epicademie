@@ -58,8 +58,17 @@ export const testConfig = (overrides: Partial<AppConfig> = {}): AppConfig => ({
     currency: 'eur',
     schoolYearEnd: '08-31',
     minDays: 60,
+    vatRateBps: 2000,
+    refundWindowDays: 14,
     stripeSecretKey: null,
     stripeWebhookSecret: null,
+  },
+  legal: {
+    sellerName: 'Épicadémie (test)',
+    sellerAddress: '1 rue des Tests, 75000 Paris',
+    sellerSiret: '12345678901234',
+    sellerVatNumber: null,
+    supportEmail: 'support@test',
   },
   ...overrides,
 });

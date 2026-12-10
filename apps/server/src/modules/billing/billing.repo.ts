@@ -1,6 +1,6 @@
-import { and, desc, eq, gte } from 'drizzle-orm';
+import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/client.ts';
-import { subscriptions } from '../../db/schema.ts';
+import { accounts, invoiceCounters, subscriptions } from '../../db/schema.ts';
 
 /** Accès aux paiements de l'abonnement familial. */
 export function billingRepo(db: Executor) {
@@ -54,16 +54,57 @@ export function billingRepo(db: Executor) {
       await db.update(subscriptions).set({ providerRef }).where(eq(subscriptions.id, id));
     },
 
+    /** Identifiant du paiement chez le prestataire (PaymentIntent), pour le remboursement. */
+    async setPaymentRef(id: string, paymentRef: string): Promise<void> {
+      await db.update(subscriptions).set({ paymentRef }).where(eq(subscriptions.id, id));
+    },
+
+    async findByPaymentRef(paymentRef: string) {
+      const [row] = await db.select().from(subscriptions).where(eq(subscriptions.paymentRef, paymentRef));
+      return row;
+    },
+
+    /** E-mail du compte parent de la famille (acheteur sur la facture), ou null (famille autonome). */
+    async familyEmail(familyId: string): Promise<string | null> {
+      const [row] = await db
+        .select({ email: accounts.email })
+        .from(accounts)
+        .where(eq(accounts.familyId, familyId))
+        .limit(1);
+      return row?.email ?? null;
+    },
+
+    /**
+     * Attribue le prochain numéro de facture de l’année (« FAC-2026-0001 »…) : compteur verrouillé
+     * par la ligne (insert/update atomique), donc séquentiel même à deux paiements simultanés.
+     */
+    async allocateInvoiceNumber(year: string): Promise<string> {
+      const [row] = await db
+        .insert(invoiceCounters)
+        .values({ year, seq: 1 })
+        .onConflictDoUpdate({ target: invoiceCounters.year, set: { seq: sql`${invoiceCounters.seq} + 1` } })
+        .returning({ seq: invoiceCounters.seq });
+      return `FAC-${year}-${String(row?.seq ?? 1).padStart(4, '0')}`;
+    },
+
+    async setInvoiceNumber(id: string, invoiceNumber: string): Promise<void> {
+      await db.update(subscriptions).set({ invoiceNumber }).where(eq(subscriptions.id, id));
+    },
+
     /** Paiement verrouillé jusqu'à la fin de la transaction (deux notifications simultanées). */
     async findForUpdate(id: string) {
       const [row] = await db.select().from(subscriptions).where(eq(subscriptions.id, id)).for('update');
       return row;
     },
 
-    async settle(id: string, status: 'payee' | 'echouee', at: Date): Promise<void> {
+    async settle(id: string, status: 'payee' | 'echouee' | 'remboursee', at: Date): Promise<void> {
       await db
         .update(subscriptions)
-        .set({ status, paidAt: status === 'payee' ? at : null })
+        .set({
+          status,
+          paidAt: status === 'payee' ? at : undefined,
+          refundedAt: status === 'remboursee' ? at : null,
+        })
         .where(eq(subscriptions.id, id));
     },
   };

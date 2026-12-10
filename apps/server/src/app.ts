@@ -80,6 +80,7 @@ export type AppConfig = Pick<
   | 'cookieSecure'
   | 'sessionDays'
   | 'billing'
+  | 'legal'
   | 'mail'
   | 'google'
   | 'recette'
@@ -140,6 +141,28 @@ function requestForLog(request: FastifyRequest) {
     remoteAddress: request.ip,
     remotePort: request.socket.remotePort,
   };
+}
+
+/** Service d'abonnement : métriques de l'entonnoir de conversion (commencé → payé) et des refus. */
+function makeBillingService(
+  deps: Pick<AppDeps, 'database' | 'config' | 'fetcher'> & {
+    readonly clock: Clock;
+    readonly appUrl: () => string;
+    readonly metrics: Metrics;
+  },
+): BillingService {
+  const { database, clock, config, fetcher, appUrl, metrics } = deps;
+  return createBillingService({
+    db: database.db,
+    clock,
+    config: config.billing,
+    legal: config.legal,
+    appUrl,
+    fetcher,
+    onSettled: (status) => metrics.payments.inc({ status }),
+    onCheckout: () => metrics.billingCheckouts.inc(),
+    onPremiumBlock: () => metrics.premiumBlocks.inc(),
+  });
 }
 
 export async function buildApp(deps: AppDeps): Promise<App> {
@@ -277,14 +300,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const usage = createUsageService({ db, clock });
   const learning = createLearningService({ db, clock, timeZone: config.timeZone });
   const pedagogy = createPedagogyService({ db, clock });
-  const billing = createBillingService({
-    db,
-    clock,
-    config: config.billing,
-    appUrl,
-    fetcher: deps.fetcher,
-    onSettled: (status) => metrics.payments.inc({ status }),
-  });
+  const billing = makeBillingService({ database, clock, config, fetcher: deps.fetcher, appUrl, metrics });
 
   await http.register(
     opsRoutes({ ping: () => database.ping(), metrics, metricsToken: config.metricsToken, version: config.version }),
@@ -299,6 +315,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
             return config.publicUrl ?? (lan ? `http://${lan}:${config.port}` : null);
           },
           onlineIds: (familyId) => presence.onlineIds(familyId),
+          legal: config.legal,
         }),
       );
       await v1.register(

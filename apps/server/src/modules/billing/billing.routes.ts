@@ -13,6 +13,8 @@ export function billingRoutes(service: BillingService, webhookSecret: string | n
     route(app, api.simulatePayment, ({ params, body, actor }) =>
       service.simulate(actor().familyId, params.id, body.outcome),
     );
+    route(app, api.billingInvoice, ({ params, actor }) => service.invoice(actor().familyId, params.id));
+    route(app, api.refundPayment, ({ params, actor }) => service.refund(actor().familyId, params.id));
 
     // Webhook Stripe : corps brut (la signature porte sur les octets reçus), hors contrat JSON.
     await app.register(async (hook) => {

@@ -89,6 +89,61 @@ describe('configuration', () => {
     }
   });
 
+  it('Stripe : mode de la clé contrôlé — test hors production, réelle (sk_live_) exigée en production', () => {
+    const stripe = {
+      BILLING_PROVIDER: 'stripe',
+      STRIPE_WEBHOOK_SECRET: 'whsec_test',
+      SELLER_NAME: 'Academy Fighters',
+      SELLER_ADDRESS: '1 rue de Paris',
+      SELLER_SIRET: '12345678901234',
+    };
+    // Hors production : clé de test acceptée, clé réelle refusée (aucun débit réel hors prod).
+    expect(loadConfig({ ...stripe, STRIPE_SECRET_KEY: 'sk_test_abc' }).billing.stripeSecretKey).toBe('sk_test_abc');
+    expect(() => loadConfig({ ...stripe, STRIPE_SECRET_KEY: 'sk_live_abc' })).toThrow(/sk_test_/);
+    // Production : clé réelle exigée (vente réelle), identité légale exigée pour facturer.
+    expect(() =>
+      loadConfig({ ...PROD, DATABASE_URL: 'postgres://u:p@h/db', ...stripe, STRIPE_SECRET_KEY: 'sk_test_abc' }),
+    ).toThrow(/sk_live_/);
+    expect(() =>
+      loadConfig({
+        ...PROD,
+        DATABASE_URL: 'postgres://u:p@h/db',
+        ...stripe,
+        STRIPE_SECRET_KEY: 'sk_live_abc',
+        SELLER_SIRET: '',
+      }),
+    ).toThrow(/SELLER/);
+    const prod = loadConfig({
+      ...PROD,
+      DATABASE_URL: 'postgres://u:p@h/db',
+      ...stripe,
+      STRIPE_SECRET_KEY: 'sk_live_abc',
+    });
+    expect(prod.billing).toMatchObject({ provider: 'stripe', vatRateBps: 2000, refundWindowDays: 14 });
+    expect(prod.legal).toMatchObject({
+      sellerName: 'Academy Fighters',
+      sellerSiret: '12345678901234',
+      supportEmail: null,
+    });
+  });
+
+  it('TVA et fenêtre de remboursement réglables ; support et identité légale exposés', () => {
+    const c = loadConfig({
+      PREMIUM_VAT_BPS: '0',
+      PREMIUM_REFUND_WINDOW_DAYS: '30',
+      SUPPORT_EMAIL: 'support@epicademie.fr',
+      SELLER_VAT_NUMBER: 'FR12345678901',
+    });
+    expect(c.billing).toMatchObject({ vatRateBps: 0, refundWindowDays: 30 });
+    expect(c.legal).toMatchObject({
+      sellerName: 'Épicadémie',
+      sellerVatNumber: 'FR12345678901',
+      supportEmail: 'support@epicademie.fr',
+    });
+    expect(() => loadConfig({ PREMIUM_VAT_BPS: '20000' })).toThrow(/PREMIUM_VAT_BPS/);
+    expect(() => loadConfig({ SUPPORT_EMAIL: 'pas-un-email' })).toThrow();
+  });
+
   it('Google : actif seulement avec identifiant ET secret ; retour par défaut sous PUBLIC_URL', () => {
     expect(loadConfig({ GOOGLE_CLIENT_ID: 'id-google' }).google).toBeNull();
     const g = loadConfig({

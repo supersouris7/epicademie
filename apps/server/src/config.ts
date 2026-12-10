@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { z } from 'zod';
+import { DEFAULT_REFUND_WINDOW_DAYS, DEFAULT_VAT_RATE_BPS } from '@epicademie/shared';
 
 /**
  * Configuration du serveur, lue UNE fois depuis l'environnement et validée au démarrage :
@@ -84,6 +85,18 @@ const EnvSchema = z.object({
   BILLING_PROVIDER: z.enum(['stripe', 'simulateur', 'aucun']).optional(),
   STRIPE_SECRET_KEY: z.string().startsWith('sk_').optional(),
   STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
+  /** Taux de TVA sur le prix TTC, en points de base (2000 = 20 %). */
+  PREMIUM_VAT_BPS: z.coerce.number().int().min(0).max(10_000).default(DEFAULT_VAT_RATE_BPS),
+  /** Fenêtre de remboursement d’un paiement payé, en jours (0 = aucun remboursement en ligne). */
+  PREMIUM_REFUND_WINDOW_DAYS: z.coerce.number().int().min(0).max(365).default(DEFAULT_REFUND_WINDOW_DAYS),
+  /** Identité légale de l’éditeur (factures, CGV) : exigée en production si l’on vend. */
+  SELLER_NAME: z.string().trim().min(2).max(200).optional(),
+  SELLER_ADDRESS: z.string().trim().min(2).max(500).optional(),
+  SELLER_SIRET: z.string().trim().min(14).max(14).optional(),
+  /** Numéro de TVA intracommunautaire (FR…), si l’éditeur est assujetti à la TVA. */
+  SELLER_VAT_NUMBER: z.string().trim().min(13).max(15).optional(),
+  /** Adresse de contact du support familles (affichée dans l’Espace parent et les CGV). */
+  SUPPORT_EMAIL: z.email().optional(),
   /**
    * Environnement applicatif : `production` (par défaut si NODE_ENV=production) impose un
    * fournisseur d'e-mails et ne renvoie jamais de lien secret dans une réponse. Toute autre
@@ -143,6 +156,8 @@ export interface ServerConfig {
   readonly cookieSecure: boolean;
   readonly sessionDays: number;
   readonly billing: BillingConfig;
+  /** Identité légale de l’éditeur et contact du support (factures, CGV, endpoint /legal). */
+  readonly legal: LegalConfig;
   readonly mail: MailConfig;
   /**
    * Plateforme de test (APP_ENV=recette) : compte actif dès l'inscription, aucun e-mail envoyé,
@@ -179,12 +194,25 @@ export interface GoogleConfig {
 
 export interface BillingConfig {
   readonly provider: 'stripe' | 'simulateur' | 'aucun';
+  /** Prix TTC de l’offre, en centimes. */
   readonly priceCents: number;
   readonly currency: string;
   readonly schoolYearEnd: string;
   readonly minDays: number;
+  /** Taux de TVA appliqué au prix TTC, en points de base (2000 = 20 %). */
+  readonly vatRateBps: number;
+  /** Fenêtre de remboursement après un paiement, en jours. */
+  readonly refundWindowDays: number;
   readonly stripeSecretKey: string | null;
   readonly stripeWebhookSecret: string | null;
+}
+
+export interface LegalConfig {
+  readonly sellerName: string;
+  readonly sellerAddress: string | null;
+  readonly sellerSiret: string | null;
+  readonly sellerVatNumber: string | null;
+  readonly supportEmail: string | null;
 }
 
 export class ConfigError extends Error {}
@@ -225,6 +253,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     cookieSecure: e.COOKIE_SECURE ?? production,
     sessionDays: e.SESSION_DAYS,
     billing: billingConfig(e, production),
+    legal: legalConfig(e),
     mail: mailConfig(e),
     ...accessConfig(e),
     google: googleConfig(e),
@@ -305,13 +334,21 @@ function googleConfig(e: z.infer<typeof EnvSchema>): GoogleConfig | null {
   };
 }
 
-/** Paiement : jamais de simulateur en production ; Stripe exige ses deux clés. */
+/**
+ * Paiement : jamais de simulateur en production ; Stripe exige ses deux clés. Le mode de la clé
+ * est contrôlé : en production, seule une clé réelle (`sk_live_…`) est acceptée (vente réelle) ;
+ * hors production, seules les clés de test (`sk_test_…`) le sont (aucun débit réel hors prod).
+ * En production avec vente ouverte, l'identité légale de l'éditeur est exigée (factures, CGV).
+ */
 function billingConfig(e: z.infer<typeof EnvSchema>, production: boolean): BillingConfig {
   const provider = e.BILLING_PROVIDER ?? (production ? 'aucun' : 'simulateur');
   if (provider === 'simulateur' && production)
     throw new ConfigError('Le simulateur de paiement est interdit en production');
-  if (provider === 'stripe' && (!e.STRIPE_SECRET_KEY || !e.STRIPE_WEBHOOK_SECRET)) {
-    throw new ConfigError('BILLING_PROVIDER=stripe exige STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET');
+  if (provider === 'stripe') checkStripeKeys(e.STRIPE_SECRET_KEY, e.STRIPE_WEBHOOK_SECRET, production);
+  if (production && provider === 'stripe' && (!e.SELLER_NAME || !e.SELLER_ADDRESS || !e.SELLER_SIRET)) {
+    throw new ConfigError(
+      'La vente en production exige l’identité légale de l’éditeur : SELLER_NAME, SELLER_ADDRESS et SELLER_SIRET',
+    );
   }
   return {
     provider,
@@ -319,7 +356,37 @@ function billingConfig(e: z.infer<typeof EnvSchema>, production: boolean): Billi
     currency: e.PREMIUM_CURRENCY,
     schoolYearEnd: e.SCHOOL_YEAR_END,
     minDays: e.PREMIUM_MIN_DAYS,
+    vatRateBps: e.PREMIUM_VAT_BPS,
+    refundWindowDays: e.PREMIUM_REFUND_WINDOW_DAYS,
     stripeSecretKey: e.STRIPE_SECRET_KEY ?? null,
     stripeWebhookSecret: e.STRIPE_WEBHOOK_SECRET ?? null,
+  };
+}
+
+/**
+ * Clés Stripe : les deux sont exigées ; le mode de la clé est contrôlé — en production, seule une
+ * clé réelle (`sk_live_…`) est acceptée (vente réelle), hors production seules les clés de test
+ * (`sk_test_…`) le sont (aucun débit réel hors production).
+ */
+function checkStripeKeys(secretKey: string | undefined, webhookSecret: string | undefined, production: boolean): void {
+  if (!secretKey || !webhookSecret)
+    throw new ConfigError('BILLING_PROVIDER=stripe exige STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET');
+  const live = secretKey.startsWith('sk_live_');
+  if (production && !live)
+    throw new ConfigError(
+      'En production, BILLING_PROVIDER=stripe exige une clé réelle (sk_live_…) : le mode test reste réservé hors production',
+    );
+  if (!production && live)
+    throw new ConfigError('Hors production, seules les clés de test Stripe (sk_test_…) sont acceptées');
+}
+
+/** Identité légale affichée publiquement (CGV, factures) et contact du support. */
+function legalConfig(e: z.infer<typeof EnvSchema>): LegalConfig {
+  return {
+    sellerName: e.SELLER_NAME ?? 'Épicadémie',
+    sellerAddress: e.SELLER_ADDRESS ?? null,
+    sellerSiret: e.SELLER_SIRET ?? null,
+    sellerVatNumber: e.SELLER_VAT_NUMBER ?? null,
+    supportEmail: e.SUPPORT_EMAIL ?? null,
   };
 }
