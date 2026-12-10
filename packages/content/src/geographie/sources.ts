@@ -1210,7 +1210,7 @@ export const SOURCES: readonly Source[] = [
   { ...tlfi('camping', 'camping', 'camping'), consultedOn: '2026-11-28' },
   { ...tlfi('usine', 'usine', 'usine'), consultedOn: '2026-11-28' },
   { ...tlfi('fournil', 'fournil', 'fournil'), consultedOn: '2026-11-28' },
-  { ...tlfi('boulanger', 'boulanger, boulangère', 'boulang%C3%A8re'), consultedOn: '2026-11-28' },
+  { ...tlfi('boulanger-geographie', 'boulanger, boulangère', 'boulang%C3%A8re'), consultedOn: '2026-11-28' },
   { ...tlfi('hopital', 'hôpital', 'h%C3%B4pital'), consultedOn: '2026-11-28' },
   { ...tlfi('ouvrier', 'ouvrier', 'ouvrier'), consultedOn: '2026-11-28' },
 ];

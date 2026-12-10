@@ -57,7 +57,7 @@ export const P = {
     "Établissement de la grande industrie où s'effectue tout ou partie d'un processus de fabrication en série d'objets ou de produits, ou bien la transformation ou la conservation de matières premières, ou bien la production d'énergie, à l'aide de machines",
   ),
   fournil: tlfi('fournil', 'Local où se trouve le four (du boulanger).'),
-  boulanger: tlfi('boulanger', 'Celui qui fait et qui, le cas échéant, vend du pain.'),
+  boulanger: tlfi('boulanger-geographie', 'Celui qui fait et qui, le cas échéant, vend du pain.'),
   hopital: tlfi('hopital', 'Établissement public habilité à recevoir les malades, les blessés'),
   ouvrier: tlfi(
     'ouvrier',
