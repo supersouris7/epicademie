@@ -1,95 +1,382 @@
 import { choice, distinct, nonZero, num, traps } from '../../build.ts';
+import type { Rng } from '../../rng.ts';
 import { r } from '../../rational.ts';
-import { bossOf } from '../kit.ts';
+import type { Level, QuestionDraft, Rich, Sens, SensType, Skill } from '../../types.ts';
+import { bossOf, sgn } from '../kit.ts';
 import { S, C } from './commun.ts';
+
+/**
+ * Lot ma-3e-n04 : les notions du chapitre « Translations et vecteurs » passent à 5 niveaux.
+ * Programme de 3e en vigueur pour le brevet : cycle 4 (BOEN n° 31 du 30 juillet 2020, version Éduscol),
+ * extrait « Troisième — Translations et vecteurs ».
+ */
+const PROG = 'cycle4-2020';
+
+/** Phrase de « sens » appuyée sur un passage exact du programme du cycle 4 (2020). */
+const sens = (type: SensType, text: string, citation: string): Sens => ({ type, text, source: PROG, citation });
+
+/** Notion existante portée à 5 niveaux : identifiant conservé, version 2, sens et sources du registre. */
+const N5 = (
+  id: string,
+  title: string,
+  objective: string,
+  memo: readonly Rich[],
+  why: Sens | readonly Sens[],
+  generate: (rng: Rng, level: Level) => QuestionDraft,
+): Skill => {
+  const s = S(id, title, objective, memo, generate);
+  const list: readonly Sens[] = Array.isArray(why) ? (why as readonly Sens[]) : [why as Sens];
+  return { ...s, levels: 5, version: 2, sens: list, lesson: { ...s.lesson, sources: [PROG, 'maths-cycle4-2026'] } };
+};
 
 // ——— Translations et vecteurs ———
 
-const vecteurImage = S(
+/** « de 3 carreaux vers la droite et de 2 vers le haut » (composante nulle omise). */
+const depl = (dx: number, dy: number) =>
+  [
+    dx ? `de ${Math.abs(dx)} carreau${Math.abs(dx) > 1 ? 'x' : ''} vers la ${dx > 0 ? 'droite' : 'gauche'}` : '',
+    dy ? `de ${Math.abs(dy)} carreau${Math.abs(dy) > 1 ? 'x' : ''} vers le ${dy > 0 ? 'haut' : 'bas'}` : '',
+  ]
+    .filter(Boolean)
+    .join(' et ');
+
+/** Tire M et le déplacement (dx, dy) tels que l’image de M tient dans le quadrillage. */
+const tirage = (rng: Rng, lim: number, dx: number, dy: number) => {
+  for (;;) {
+    const m = { x: rng.int(-lim, lim), y: rng.int(-lim, lim) };
+    const img = { x: m.x + dx, y: m.y + dy };
+    if (Math.abs(img.x) > lim || Math.abs(img.y) > lim) continue;
+    return { m, img };
+  }
+};
+
+/** Question « touche l’image de M » pour un déplacement donné. */
+const imageDe = (
+  rng: Rng,
+  lim: number,
+  dx: number,
+  dy: number,
+  prompt: (m: { x: number; y: number }) => string,
+  coord: boolean,
+): QuestionDraft => {
+  const { m, img } = tirage(rng, lim, dx, dy);
+  return {
+    prompt: prompt(m),
+    figure: {
+      kind: 'grid',
+      xMin: -lim,
+      xMax: lim,
+      yMin: -lim,
+      yMax: lim,
+      axes: coord,
+      points: [{ name: 'M', x: m.x, y: m.y, color: 'accent' }],
+      pick: true,
+    },
+    answer: { kind: 'point', ...img },
+    traps: [
+      { point: { x: m.x - dx, y: m.y - dy }, why: 'Attention au sens du vecteur : on recule au lieu d’avancer.' },
+      ...(dx !== dy
+        ? [{ point: { x: m.x + dy, y: m.y + dx }, why: 'L’ordre compte : d’abord vers la droite, puis vers le haut.' }]
+        : []),
+    ].filter((t) => Math.abs(t.point.x) <= lim && Math.abs(t.point.y) <= lim),
+    hint: 'Fais subir à M le même déplacement que le vecteur u.',
+    steps: coord
+      ? [
+          `Repère les coordonnées de u : (${sgn(dx)} ; ${sgn(dy)}).`,
+          `Additionne-les à celles de M : (${sgn(m.x)} ; ${sgn(m.y)}).`,
+          `Conclus : M′ a pour coordonnées **(${img.x} ; ${img.y})**.`,
+        ]
+      : [
+          `Repère le déplacement de u : ${depl(dx, dy)}.`,
+          'Pars de M et applique ce même déplacement.',
+          `Touche le nœud **(${img.x} ; ${img.y})**.`,
+        ],
+    targetSeconds: 40,
+  };
+};
+
+const vecteurImage = N5(
   'm3-vecteur-image',
   'Translation de vecteur donné',
   'Définir et utiliser la translation : définition ponctuelle avec parallélogramme',
   [
-    'L’image de M par la translation de vecteur {AB} est M′ tel que ABM′M soit un parallélogramme : M glisse comme A va vers B.',
+    'L’**image** de M par la translation de **vecteur** u est le point M′ tel que ABM′M soit un **parallélogramme**.',
+    'M′ s’obtient en appliquant à M le même déplacement que celui de A vers B.',
   ],
-  (rng) => {
-    const lim = 5;
-    for (;;) {
+  sens(
+    'usage',
+    'Un vecteur modélise un déplacement : un pas de côté, un courant marin, une pente de toboggan.',
+    'Définir et utiliser la translation : définition ponctuelle avec parallélogramme.',
+  ),
+  (rng, level) => {
+    if (level === 1) {
       const dx = nonZero(rng, -4, 4);
-      const dy = rng.int(-4, 4);
-      const m = { x: rng.int(-4, 4), y: rng.int(-4, 4) };
-      const img = { x: m.x + dx, y: m.y + dy };
-      if (Math.abs(img.x) > lim || Math.abs(img.y) > lim) continue;
-      return {
-        prompt: `Le vecteur u se déplace de ${Math.abs(dx)} carreau${Math.abs(dx) > 1 ? 'x' : ''} vers la ${dx > 0 ? 'droite' : 'gauche'}${dy ? ` et de ${Math.abs(dy)} vers le ${dy > 0 ? 'haut' : 'bas'}` : ''}. Touche l’image de M par la translation de vecteur u.`,
-        figure: {
-          kind: 'grid',
-          xMin: -lim,
-          xMax: lim,
-          yMin: -lim,
-          yMax: lim,
-          axes: false,
-          points: [{ name: 'M', x: m.x, y: m.y, color: 'accent' }],
-          pick: true,
-        },
-        answer: { kind: 'point', ...img },
-        traps: [{ point: { x: m.x - dx, y: m.y - dy }, why: 'Attention au sens du vecteur.' }].filter(
-          (t) => Math.abs(t.point.x) <= lim && Math.abs(t.point.y) <= lim,
-        ),
-        hint: 'Fais le même déplacement que le vecteur, à partir de M.',
-        steps: [`On part de M et on applique le déplacement du vecteur u.`, 'L’image est **le nœud entouré en vert**.'],
-        targetSeconds: 30,
-      };
+      return imageDe(
+        rng,
+        5,
+        dx,
+        0,
+        () => `Le vecteur u se déplace ${depl(dx, 0)}. Touche l’image de M par la translation de vecteur u.`,
+        false,
+      );
     }
+    if (level === 2) {
+      const dy = nonZero(rng, -4, 4);
+      return imageDe(
+        rng,
+        5,
+        0,
+        dy,
+        () => `Le vecteur u se déplace ${depl(0, dy)}. Touche l’image de M par la translation de vecteur u.`,
+        false,
+      );
+    }
+    if (level === 3) {
+      const dx = nonZero(rng, -4, 4);
+      const dy = nonZero(rng, -4, 4);
+      return imageDe(
+        rng,
+        5,
+        dx,
+        dy,
+        () => `Le vecteur u se déplace ${depl(dx, dy)}. Touche l’image de M par la translation de vecteur u.`,
+        false,
+      );
+    }
+    if (level === 4) {
+      const dx = nonZero(rng, -5, 5);
+      const dy = nonZero(rng, -5, 5);
+      return imageDe(
+        rng,
+        6,
+        dx,
+        dy,
+        () =>
+          `Le vecteur u a pour coordonnées (${sgn(dx)} ; ${sgn(dy)}). Touche l’image de M par la translation de vecteur u.`,
+        true,
+      );
+    }
+    const dx = nonZero(rng, -5, 5);
+    const dy = nonZero(rng, -5, 5);
+    return imageDe(
+      rng,
+      6,
+      dx,
+      dy,
+      (m) =>
+        `Un pion est en M(${sgn(m.x)} ; ${sgn(m.y)}) sur un plan quadrillé. Il subit la translation de vecteur u = (${sgn(dx)} ; ${sgn(dy)}). Touche son image M′.`,
+      true,
+    );
   },
 );
 
-const chasles = S(
+const chasles = N5(
   'm3-chasles',
   'Somme de vecteurs, relation de Chasles',
   'Découvrir et utiliser la relation de Chasles',
-  ['Relation de Chasles : **{AB} + {BC} = {AC}** (le point du milieu « s’efface »). Et {AB} + {BA} = vecteur nul.'],
-  (rng) => {
-    const [a, b, c] = distinct(rng, 3, () => rng.pick(['A', 'B', 'C', 'D', 'E', 'M', 'N']));
-    const good = `→${a}${c}`;
+  [
+    '**Relation de Chasles** : →AB + →BC = →AC ; le point du milieu « s’efface ».',
+    '→AB + →BA = **vecteur nul** : un aller-retour ne déplace pas.',
+  ],
+  sens(
+    'usage',
+    'Chasles simplifie une chaîne de déplacements : seuls le départ et l’arrivée comptent.',
+    'Découvrir et utiliser la relation de Chasles.',
+  ),
+  (rng, level) => {
+    if (level === 1) {
+      return {
+        prompt: 'Simplifie →AB + →BC.',
+        ...choice(rng, '→AC', [
+          { label: '→CA', why: 'Attention au sens : on part de A, pas de C.' },
+          { label: '→BB', why: 'C’est B qui « s’efface », pas le résultat.' },
+          { label: '→ABC', why: 'Un vecteur n’a que deux extrémités.' },
+        ]),
+        hint: 'Le point du milieu s’efface : garde le départ et l’arrivée.',
+        steps: [
+          'Regarde le point B : il termine le 1er vecteur et commence le 2e.',
+          'Efface-le dans la somme.',
+          'Conclus : →AB + →BC = **→AC**.',
+        ],
+        targetSeconds: 25,
+      };
+    }
+    if (level === 2) {
+      const [a, b, c] = distinct(rng, 3, () => rng.pick(['A', 'B', 'C', 'D', 'E', 'M', 'N']));
+      const good = `→${a}${c}`;
+      return {
+        prompt: `Simplifie →${a}${b} + →${b}${c}.`,
+        ...choice(rng, good, [
+          { label: `→${c}${a}`, why: `Attention au sens : on part de ${a}.` },
+          { label: `→${b}${b}`, why: `C’est ${b} qui « s’efface ».` },
+          { label: `→${a}${b}${c}`, why: 'Un vecteur n’a que deux extrémités.' },
+        ]),
+        hint: 'Le point du milieu s’efface : garde le départ et l’arrivée.',
+        steps: [
+          `Regarde le point ${b} : il termine le 1er vecteur et commence le 2e.`,
+          'Efface-le dans la somme.',
+          `Conclus : →${a}${b} + →${b}${c} = **${good}**.`,
+        ],
+        targetSeconds: 25,
+      };
+    }
+    if (level === 3) {
+      const [a, b, c] = distinct(rng, 3, () => rng.pick(['A', 'B', 'C', 'D', 'E', 'M', 'N']));
+      const good = `→${c}${b}`;
+      return {
+        prompt: `Simplifie →${c}${a} + →${a}${b}.`,
+        ...choice(rng, good, [
+          { label: `→${a}${c}`, why: `Le départ du total est ${c}, pas ${a}.` },
+          { label: `→${b}${c}`, why: 'Attention au sens : on arrive en ' + String(b) + '.' },
+          { label: `→${c}${a}`, why: 'Il reste un vecteur à ajouter.' },
+        ]),
+        hint: 'Cherche le point partagé par les deux vecteurs.',
+        steps: [
+          `Regarde le point ${a} : il termine le 1er vecteur et commence le 2e.`,
+          'Efface-le dans la somme.',
+          `Conclus : la chaîne va de ${c} à ${b}, **${good}**.`,
+        ],
+        targetSeconds: 30,
+      };
+    }
+    if (level === 4) {
+      const [a, b, c, d] = distinct(rng, 4, () => rng.pick(['A', 'B', 'C', 'D', 'E', 'F']));
+      const good = `→${a}${d}`;
+      return {
+        prompt: `Simplifie →${a}${b} + →${b}${b} + →${b}${c} + →${c}${d}.`,
+        ...choice(rng, good, [
+          { label: `→${a}${c}`, why: 'Il reste encore un vecteur à ajouter.' },
+          { label: `→${d}${a}`, why: `Le départ est ${a}.` },
+          {
+            label: `→${b}${d}`,
+            why: `→${b}${b} est le vecteur nul : il ne compte pas, mais ${b} ne s’efface pas ici.`,
+          },
+        ]),
+        hint: '→BB est le vecteur nul : enlève-le d’abord.',
+        steps: [
+          `Repère le vecteur nul →${b}${b} au milieu de la somme.`,
+          'Enlève-le, puis applique Chasles.',
+          `Conclus : →${a}${b} + →${b}${c} + →${c}${d} = **${good}**.`,
+        ],
+        targetSeconds: 35,
+      };
+    }
+    const dx1 = rng.int(1, 5);
+    const dy1 = nonZero(rng, -5, 5);
+    const dx2 = nonZero(rng, -5, 5);
+    const dy2 = rng.int(1, 5);
+    const sx = dx1 + dx2;
+    const sy = dy1 + dy2;
+    const good = `(${sgn(sx)} ; ${sgn(sy)})`;
     return {
-      prompt: `Simplifie →${a}${b} + →${b}${c}.`,
+      prompt: `→AB a pour coordonnées (${sgn(dx1)} ; ${sgn(dy1)}) et →BC (${sgn(dx2)} ; ${sgn(dy2)}). Quelles sont les coordonnées de →AB + →BC ?`,
       ...choice(rng, good, [
-        { label: `→${c}${a}`, why: 'Attention au sens : on part de ' + String(a) + '.' },
-        { label: `→${b}${b}`, why: `C’est ${b} qui « s’efface ».` },
-        { label: `→${a}${b}${c}`, why: 'Un vecteur a deux extrémités.' },
+        {
+          label: `(${sgn(dx1 - dx2)} ; ${sgn(dy1 - dy2)})`,
+          why: 'On additionne les coordonnées une à une : x avec x, y avec y, signes compris.',
+        },
+        { label: `(${sgn(dx1)} ; ${sgn(sy)})`, why: 'Les deux abscisses s’additionnent aussi.' },
+        { label: `(${sgn(sx)} ; ${sgn(dy1)})`, why: 'Les deux ordonnées s’additionnent aussi.' },
       ]),
-      hint: 'Chasles : →AB + →BC = →AC.',
+      hint: 'Additionne les abscisses entre elles, puis les ordonnées entre elles.',
       steps: [
-        `Le point ${b} est à la fin du 1er vecteur et au début du 2e : il s’efface.`,
-        `→${a}${b} + →${b}${c} = **${good}**.`,
+        `Additionne les abscisses : ${sgn(dx1)} + ${sgn(dx2)} = ${sgn(sx)}.`,
+        `Additionne les ordonnées : ${sgn(dy1)} + ${sgn(dy2)} = ${sgn(sy)}.`,
+        `Conclus : **${good}**.`,
       ],
-      targetSeconds: 20,
+      targetSeconds: 40,
     };
   },
 );
 
-const vecteursEgaux = S(
+const vecteursEgaux = N5(
   'm3-vecteurs-egaux',
   'Vecteurs égaux et parallélogramme',
   'Définir et utiliser les notions de vecteur, de vecteurs égaux, de vecteur nul, d’opposé d’un vecteur',
-  ['→AB = →DC ⟺ ABCD est un parallélogramme (éventuellement aplati). L’opposé de →AB est →BA.'],
-  (rng) => {
-    const q = rng.pick([
-      { p: 'ABCD est un parallélogramme. Quel vecteur est égal à →AB ?', a: '→DC', w: ['→CD', '→BC', '→AD'] },
-      { p: 'ABCD est un parallélogramme. Quel vecteur est égal à →AD ?', a: '→BC', w: ['→CB', '→DC', '→AB'] },
-      { p: 'Quel est l’opposé du vecteur →EF ?', a: '→FE', w: ['→EF', '→EE', '→FF'] },
-    ]);
+  [
+    'Deux **vecteurs** égaux ont même direction, même sens et même longueur.',
+    'L’**opposé** de →AB est →BA ; dans un parallélogramme ABCD, →AB = →DC.',
+  ],
+  sens(
+    'usage',
+    'Dire que deux vecteurs sont égaux sert à reconnaître qu’un quadrilatère est un parallélogramme.',
+    'Définir et utiliser les notions de vecteur, de vecteurs égaux, de vecteur nul, d’opposé d’un vecteur.',
+  ),
+  (rng, level) => {
+    if (level === 1 || level === 2) {
+      const q =
+        level === 1
+          ? { p: 'ABCD est un parallélogramme. Quel vecteur est égal à →AB ?', a: '→DC', w: ['→CD', '→BC', '→AD'] }
+          : { p: 'ABCD est un parallélogramme. Quel vecteur est égal à →AD ?', a: '→BC', w: ['→CB', '→DC', '→AB'] };
+      return {
+        prompt: q.p,
+        ...choice(
+          rng,
+          q.a,
+          q.w.map((w) => ({ label: w, why: 'Vérifie direction, sens et longueur : l’ordre des lettres compte.' })),
+        ),
+        hint: 'Dans un parallélogramme, les côtés opposés sont parallèles et de même longueur.',
+        steps: [
+          'Rappelle-toi la règle des côtés opposés du parallélogramme.',
+          'Compare direction, sens et longueur des deux vecteurs.',
+          `Conclus : le vecteur égal est **${q.a}**.`,
+        ],
+        targetSeconds: 25,
+      };
+    }
+    if (level === 3) {
+      const [e, f] = distinct(rng, 2, () => rng.pick(['E', 'F', 'G', 'H', 'K', 'L']));
+      return {
+        prompt: `Quel est l’opposé du vecteur →${e}${f} ?`,
+        ...choice(rng, `→${f}${e}`, [
+          { label: `→${e}${f}`, why: 'L’opposé a le sens contraire : les lettres sont inversées.' },
+          { label: `→${e}${e}`, why: `→${e}${e} est le vecteur nul, pas l’opposé.` },
+          { label: `→${f}${f}`, why: `→${f}${f} est aussi le vecteur nul.` },
+        ]),
+        hint: 'Inverse les deux lettres du vecteur.',
+        steps: [
+          `Écris le vecteur à l’envers : de ${f} vers ${e}.`,
+          'Vérifie le sens : les lettres sont inversées.',
+          `Conclus : **→${f}${e}**.`,
+        ],
+        targetSeconds: 25,
+      };
+    }
+    if (level === 4) {
+      const [a, b, c] = distinct(rng, 3, () => rng.pick(['A', 'B', 'C', 'M', 'N', 'P']));
+      return {
+        prompt: 'Quel vecteur est égal au vecteur nul ?',
+        ...choice(rng, `→${a}${a}`, [
+          { label: `→${a}${b}`, why: 'Ses deux extrémités sont distinctes : ce n’est pas le vecteur nul.' },
+          { label: `→${b}${a}`, why: 'Le vecteur nul a ses deux extrémités confondues.' },
+          { label: `→${a}${c}`, why: 'Un vecteur nul s’écrit avec deux fois la même lettre.' },
+        ]),
+        hint: 'Le vecteur nul part d’un point et y revient.',
+        steps: [
+          'Cherche un vecteur dont les deux extrémités sont confondues.',
+          'Vérifie chaque proposition, lettre par lettre.',
+          `Conclus : seule **→${a}${a}** convient.`,
+        ],
+        targetSeconds: 25,
+      };
+    }
     return {
-      prompt: q.p,
-      ...choice(
-        rng,
-        q.a,
-        q.w.map((w) => ({ label: w, why: 'Même direction, même sens, même longueur : vérifie le sens.' })),
-      ),
-      hint: 'Deux vecteurs égaux ont même direction, même sens et même longueur.',
-      steps: ['On compare direction, sens et longueur.', `Réponse : **${q.a}**.`],
-      targetSeconds: 20,
+      prompt: 'ABCD est un parallélogramme et M est le milieu de [AC]. Quel vecteur est égal à →AM ?',
+      ...choice(rng, '→MC', [
+        { label: '→CM', why: '→CM est l’opposé de →MC : le sens est inversé.' },
+        {
+          label: '→AB',
+          why: 'Dans un parallélogramme, les diagonales se coupent en leur milieu : compare les directions.',
+        },
+        { label: '→AD', why: 'M est sur la diagonale [AC], pas sur le côté [AD].' },
+      ]),
+      hint: 'Les diagonales d’un parallélogramme se coupent en leur milieu.',
+      steps: [
+        'Place M, milieu de [AC] : A, M et C sont alignés, avec AM = MC.',
+        'Compare direction, sens et longueur de →AM et →MC.',
+        'Conclus : **→MC** est égal à →AM.',
+      ],
+      targetSeconds: 35,
     };
   },
 );

@@ -748,6 +748,15 @@ const REPRISES = [
   'm3-produit-nul',
   'm3-inequation',
   'm3-oppose-expression',
+  'm3-vecteur-image',
+  'm3-vecteurs-egaux',
+  'm3-chasles',
+  'm3-effectifs-cumules',
+  'm3-quartiles',
+  'm3-interpreter-stats',
+  'm3-proba-reunion',
+  'm3-independantes',
+  'm3-stabilisation',
 ];
 
 describe('détecteur : catalogue', () => {
