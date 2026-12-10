@@ -28,5 +28,9 @@ export function profilesRoutes(service: ProfilesService, owns: Ownership) {
       await owns.profile(actor(), params.id);
       await service.remove(params.id);
     });
+    route(app, api.setTitleChoice, async ({ params, body, actor }) => {
+      await owns.profile(actor(), params.id);
+      return service.setTitleChoice(params.id, body);
+    });
   };
 }

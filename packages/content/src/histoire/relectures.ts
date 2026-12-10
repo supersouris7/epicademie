@@ -114,7 +114,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'hcm1-henri-iv', version: 2, lot: 'rp-hi-cm1-02', date: '2026-11-27', verdict: 'ok' },
   { skillId: 'hcm1-francois-ier', version: 2, lot: 'rp-hi-cm1-02', date: '2026-11-27', verdict: 'ok' },
   { skillId: 'hcm1-louis-xiv', version: 2, lot: 'rp-hi-cm1-02', date: '2026-11-27', verdict: 'ok' },
-
+  { skillId: 'hcm1-1789-execution', version: 2, lot: 'rp-hi-cm1-03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'hcm1-nation', version: 2, lot: 'rp-hi-cm1-03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'hcm1-napoleon', version: 2, lot: 'rp-hi-cm1-03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'hcm1-heritages-revolution', version: 2, lot: 'rp-hi-cm1-03', date: '2026-12-10', verdict: 'ok' },
   { skillId: 'hcm1-ordonner-evenements', version: 2, lot: 'rp-hi-cm1-04', date: '2026-11-28', verdict: 'ok' },
   { skillId: 'hcm1-siecles-romains', version: 2, lot: 'rp-hi-cm1-04', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'hcm1-frise-chronologique', version: 2, lot: 'rp-hi-cm1-04', date: '2026-12-09', verdict: 'ok' },

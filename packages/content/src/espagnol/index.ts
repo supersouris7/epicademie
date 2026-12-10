@@ -4,6 +4,7 @@ import { COMPRENDRE_3E_CHAPTER } from './comprendre-3e.ts';
 import { COMPRENDRE_4E_CHAPTER } from './comprendre-4e.ts';
 import { ECOUTER_COMPRENDRE_CHAPTER } from './ecouter-comprendre.ts';
 import { FUTUR_CHAPTER } from './futur.ts';
+import { GERONDIF_FUTUR_IMPERATIF_CHAPTER } from './gerondif-futur-imperatif.ts';
 import { GROUPE_NOMINAL_CHAPTER } from './groupe-nominal.ts';
 import { GOUTS_QUANTITES_CHAPTER } from './gouts-quantites.ts';
 import { IMPARFAIT_CHAPTER } from './imparfait.ts';
@@ -32,6 +33,7 @@ export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   GOUTS_QUANTITES_CHAPTER,
   ECOUTER_COMPRENDRE_CHAPTER,
   PRESENT_IRREGULIERS_CHAPTER,
+  GERONDIF_FUTUR_IMPERATIF_CHAPTER,
   IMPARFAIT_CHAPTER,
   PASSE_SIMPLE_CHAPTER,
   COMPARER_OBLIGER_CHAPTER,

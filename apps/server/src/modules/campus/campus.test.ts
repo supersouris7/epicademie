@@ -7,12 +7,22 @@ import { createTestApp, profileInput } from '../../testing/harness.ts';
 
 let t: Awaited<ReturnType<typeof createTestApp>>;
 let profile: Profile;
+/** Horloge pilotée par le test (fenêtre de limitation des mauvaises réponses du chantier). */
+let nowMs = Date.parse('2026-12-10T10:00:00Z');
+const clock = {
+  today: () => '2026-12-10',
+  now: () => new Date(nowMs),
+  set: (day: string) => {
+    nowMs = Date.parse(`${day}T10:00:00Z`);
+  },
+};
 
 beforeAll(async () => {
-  t = await createTestApp();
+  t = await createTestApp({ clock });
 });
 afterAll(() => t.close());
 beforeEach(async () => {
+  nowMs = Date.parse('2026-12-10T10:00:00Z');
   await t.reset();
   profile = (await t.http.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput() })).json<Profile>();
 });
@@ -42,16 +52,16 @@ const profileRow = async () => {
 };
 
 /** Bonne réponse du chantier en cours, recalculée comme le serveur (la graine est en base : le client ne la connaît pas). */
-async function rightChoice(id: CampusBuildingId): Promise<'a' | 'b' | 'c'> {
-  const [site] = await t.database.db.select().from(campusSites).where(eq(campusSites.profileId, profile.id));
+async function rightChoice(id: CampusBuildingId, pid = profile.id): Promise<'a' | 'b' | 'c'> {
+  const [site] = await t.database.db.select().from(campusSites).where(eq(campusSites.profileId, pid));
   if (site?.building !== id) throw new Error('aucun chantier');
   return (['a', 'b', 'c'] as const)[choiceOrder(site.seed, site.position).indexOf(0)] ?? 'a';
 }
-const answerRight = async (id: CampusBuildingId, position: number) =>
-  post('/answer', { building: id, position, choice: await rightChoice(id) });
-async function answerWrong(id: CampusBuildingId, position: number) {
-  const right = await rightChoice(id);
-  return post('/answer', { building: id, position, choice: right === 'a' ? 'b' : 'a' });
+const answerRight = async (id: CampusBuildingId, position: number, pid = profile.id) =>
+  post('/answer', { building: id, position, choice: await rightChoice(id, pid) }, pid);
+async function answerWrong(id: CampusBuildingId, position: number, pid = profile.id) {
+  const right = await rightChoice(id, pid);
+  return post('/answer', { building: id, position, choice: right === 'a' ? 'b' : 'a' }, pid);
 }
 /** Termine le chantier en cours avec `errors` erreurs (une par question au plus). */
 async function finish(id: CampusBuildingId, errors = 0): Promise<CampusAnswerResult> {
@@ -296,5 +306,77 @@ describe('recommencer l’arbre', () => {
     const after = await profileRow();
     expect({ xp: after.xp, diamonds: after.diamonds }).toEqual({ xp: before.xp, diamonds: before.diamonds });
     expect(after.coins).toBe(before.coins - 80 + 40);
+  });
+});
+
+describe('limitation de débit des mauvaises réponses', () => {
+  beforeEach(async () => {
+    await finishAGame();
+    await unlock('nature', 1);
+  });
+
+  const siteErrors = async () => {
+    const [site] = await t.database.db.select().from(campusSites).where(eq(campusSites.profileId, profile.id));
+    return site?.errors;
+  };
+
+  it('au-delà de 10 mauvaises réponses par minute : 429 sans écriture ; une bonne réponse passe toujours', async () => {
+    for (let i = 0; i < 10; i++) expect((await answerWrong('nature', 0)).statusCode).toBe(200);
+    expect(await siteErrors()).toBe(10);
+    const blocked = await answerWrong('nature', 0);
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.json<{ code: string }>().code).toBe('RATE_LIMITED');
+    // L'écriture refusée n'a rien enregistré.
+    expect(await siteErrors()).toBe(10);
+    // Une bonne réponse n'est jamais limitée.
+    expect((await answerRight('nature', 0)).statusCode).toBe(200);
+  });
+
+  it('la fenêtre passe : après 61 secondes, une mauvaise réponse est de nouveau acceptée', async () => {
+    for (let i = 0; i < 10; i++) await answerWrong('nature', 0);
+    expect((await answerWrong('nature', 0)).statusCode).toBe(429);
+    nowMs += 61_000;
+    expect((await answerWrong('nature', 0)).statusCode).toBe(200);
+    expect(await siteErrors()).toBe(11);
+  });
+
+  it('la limite est par profil : un autre profil de la même famille n’est pas bloqué', async () => {
+    for (let i = 0; i < 10; i++) await answerWrong('nature', 0);
+    expect((await answerWrong('nature', 0)).statusCode).toBe(429);
+    const other = (
+      await t.http.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput() })
+    ).json<Profile>();
+    await t.database.db
+      .insert(sessions)
+      .values({ profileId: other.id, mode: 'entrainement', subject: 'maths', chapterId: 'x', finishedAt: new Date() });
+    expect((await post('/unlock', { building: 'nature', step: 1 }, other.id)).statusCode).toBe(200);
+    expect((await answerWrong('nature', 0, other.id)).statusCode).toBe(200);
+  });
+});
+
+describe('appels simultanés', () => {
+  beforeEach(async () => {
+    await finishAGame();
+    await setCoins(1000);
+  });
+
+  it('deux réponses finales simultanées : une seule écriture (niveau et étoiles une fois, chantier supprimé)', async () => {
+    await unlock('maths', 1);
+    expect((await answerRight('maths', 0)).statusCode).toBe(200);
+    expect((await answerRight('maths', 1)).statusCode).toBe(200);
+    const [one, two] = await Promise.all([answerRight('maths', 2), answerRight('maths', 2)]);
+    expect([one.statusCode, two.statusCode].sort()).toEqual([200, 409]);
+    const b = building(await state(), 'maths');
+    expect(b).toMatchObject({ level: 1, site: null });
+    expect(b.stars).toEqual([3, 0, 0]);
+  });
+
+  it('deux débloque simultanés de la première étape (offerte) : un seul chantier, aucun débit', async () => {
+    const before = (await profileRow()).coins;
+    const [one, two] = await Promise.all([unlock('robots', 1), unlock('robots', 1)]);
+    expect([one.statusCode, two.statusCode]).toEqual([200, 200]);
+    expect((await profileRow()).coins).toBe(before);
+    const sites = await t.database.db.select().from(campusSites).where(eq(campusSites.profileId, profile.id));
+    expect(sites).toHaveLength(1);
   });
 });
