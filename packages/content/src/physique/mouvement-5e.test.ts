@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
 import { createRng } from '../rng.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import type { Level, Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -190,5 +192,22 @@ describe('physique-chimie 5e : « Mouvement »', () => {
     expect(FAITS_MOUVEMENT.find((f) => f.id === 'sens')?.source).toBe('academie-sens');
     expect(getSource('cnrtl-sens')).toBeUndefined();
     expect(isDefined('mobile', SUBJECT_GLOSSARIES.sciences ?? [])).toBe(true);
+  });
+
+  it('repasse : un sens conforme par notion et aucun indice du détecteur', () => {
+    const chapitre = { id: 'p5-mouvement', subject: 'sciences', grade: '5e' } as const;
+    for (const s of notions) {
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(analyzeSkill(s, chapitre).counts, s.id).toEqual({});
+    }
+  });
+
+  it('référentiel en saisie : « mobile » et « au repos » sont acceptés quand ils sont justes', () => {
+    for (const q of tirages('p5-referentiel', 4)) {
+      const immobile = mot(q) === 'immobile';
+      expect(check(q, { kind: 'text', text: 'au repos' }).correct, q.prompt).toBe(immobile);
+      expect(check(q, { kind: 'text', text: 'mobile' }).correct, q.prompt).toBe(!immobile);
+    }
   });
 });

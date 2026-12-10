@@ -1,4 +1,4 @@
-import type { Chapter, Level, QuestionDraft, Skill } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import { CONJUGAISONS } from './conjugaisons.generated.ts';
@@ -55,6 +55,15 @@ const MEANINGS = [
   { es: 'ustedes', fr: 'vous, en vouvoyant plusieurs personnes' },
 ] as const;
 
+/** Niveau 1 : qui est désigné, et un exemple avec « cantar ». */
+const WHO: Readonly<Record<'yo' | 'tú' | 'él' | 'nosotros' | 'ellos', readonly [Person, string]>> = {
+  yo: ['yo', 'la personne qui parle'],
+  tú: ['tu', 'la personne à qui l’on parle'],
+  él: ['el', 'un garçon ou un homme dont on parle'],
+  nosotros: ['nosotros', 'un groupe avec la personne qui parle'],
+  ellos: ['ellos', 'plusieurs personnes dont on parle'],
+};
+
 /** Groupes à remplacer par un pronom : réponses admises et explication. */
 const REPLACE: readonly { readonly group: string; readonly accepted: readonly string[]; readonly why: string }[] = [
   { group: 'Antonio', accepted: ['él'], why: 'On parle d’un garçon (une seule personne).' },
@@ -62,11 +71,11 @@ const REPLACE: readonly { readonly group: string; readonly accepted: readonly st
   { group: 'Javier y Antonio', accepted: ['ellos'], why: 'On parle de deux garçons.' },
   { group: 'Alicia y Clara', accepted: ['ellas'], why: 'On parle de deux filles.' },
   { group: 'Clara y Javier', accepted: ['ellos'], why: 'Un groupe mixte prend le masculin pluriel.' },
-  { group: 'Javier y yo', accepted: ['nosotros'], why: 'Le groupe contient « moi » et un garçon.' },
+  { group: 'Javier y yo', accepted: ['nosotros'], why: 'Avec « moi » et un garçon, c’est « nous » au masculin.' },
   {
     group: 'Clara y yo',
     accepted: ['nosotros', 'nosotras'],
-    why: 'Le groupe contient « moi » : féminin seulement si « moi » est une fille.',
+    why: 'Avec « moi », c’est « nous » : féminin seulement si « moi » est une fille.',
   },
   {
     group: 'tú y Gonzalo (en Espagne)',
@@ -76,7 +85,7 @@ const REPLACE: readonly { readonly group: string; readonly accepted: readonly st
   {
     group: 'tú y Alicia (en Espagne)',
     accepted: ['vosotros', 'vosotras'],
-    why: 'En Espagne : féminin seulement si « toi » est une fille.',
+    why: 'En Espagne, avec « toi » : féminin seulement si « toi » est une fille.',
   },
 ];
 
@@ -100,11 +109,17 @@ const DEDUCE: readonly {
 const ADDRESS: readonly {
   readonly prompt: string;
   readonly right: string;
+  /** Explication : la situation, puis la règle. */
+  readonly clues: readonly [string, string];
   readonly wrong: readonly (readonly [string, string])[];
 }[] = [
   {
     prompt: 'En Espagne, tu vouvoies un voisin âgé. Quel pronom sujet emploies-tu pour lui dire « vous » ?',
     right: 'usted',
+    clues: [
+      'Repère à qui tu parles : une seule personne, avec politesse.',
+      'Retiens la règle : « usted » vouvoie une seule personne.',
+    ],
     wrong: [
       ['tú', '« tú » tutoie : ce n’est pas la forme de politesse.'],
       ['vosotros', '« vosotros » tutoie plusieurs personnes.'],
@@ -115,6 +130,10 @@ const ADDRESS: readonly {
     prompt:
       'En Espagne, tu t’adresses poliment à deux professeurs à la fois. Quel pronom sujet traduit ce « vous » de politesse ?',
     right: 'ustedes',
+    clues: [
+      'Repère à qui tu parles : deux personnes, avec politesse.',
+      'Retiens la règle : « ustedes » vouvoie plusieurs personnes.',
+    ],
     wrong: [
       ['vosotros', 'En Espagne, « vosotros » tutoie un groupe : ce n’est pas la forme de politesse.'],
       ['usted', '« usted » vouvoie une seule personne ; ici, elles sont deux.'],
@@ -124,6 +143,10 @@ const ADDRESS: readonly {
   {
     prompt: 'Au Mexique, tu parles à plusieurs amis à la fois. Quel pronom sujet emploie-t-on pour « vous » ?',
     right: 'ustedes',
+    clues: [
+      'Repère le pays et le nombre : au Mexique, plusieurs amis.',
+      'Retiens la règle : en Amérique, « ustedes » sert même entre amis.',
+    ],
     wrong: [
       ['vosotros', '« vosotros » ne s’emploie pas en Amérique.'],
       ['usted', '« usted » s’adresse à une seule personne.'],
@@ -133,6 +156,10 @@ const ADDRESS: readonly {
   {
     prompt: 'En Espagne, tu tutoies plusieurs camarades (un groupe mixte). Quel pronom sujet emploies-tu ?',
     right: 'vosotros',
+    clues: [
+      'Repère la situation : en Espagne, tu tutoies un groupe mixte.',
+      'Retiens la règle : « vosotros » sert à tutoyer ce groupe en Espagne.',
+    ],
     wrong: [
       ['ustedes', 'En Espagne, « ustedes » vouvoie un groupe ; ici, on tutoie.'],
       ['nosotros', '« nosotros » veut dire « nous ».'],
@@ -231,12 +258,17 @@ const PRONOUN_LEVELS: Readonly<Record<Level, (rng: Rng) => QuestionDraft>> = {
       m.fr,
       [a, b].map((o) => [o.fr, `« ${o.fr} » correspond au pronom « ${o.es} ».`]),
     );
+    const [person, who] = WHO[m.es as keyof typeof WHO];
     return {
       prompt: `Que veut dire le pronom « ${m.es} » ?`,
       answer,
       traps,
       hint: 'Demande-toi qui est désigné : celui qui parle, celui à qui on parle, ou celui dont on parle ?',
-      steps: ['Un pronom sujet indique qui fait l’action.', `« ${m.es} » veut dire **${m.fr}**.`],
+      steps: [
+        `Lis cet exemple avec « cantar » (chanter) : « ${m.es} ${present('cantar', person)} ».`,
+        `Cherche qui chante : ${who}.`,
+        `Retiens que « ${m.es} » veut dire **${m.fr}**.`,
+      ],
     };
   },
   2: (rng) => {
@@ -256,8 +288,9 @@ const PRONOUN_LEVELS: Readonly<Record<Level, (rng: Rng) => QuestionDraft>> = {
       ),
       hint: 'Repère d’abord le nombre (un ou plusieurs), puis la personne.',
       steps: [
-        'Les pronoms changent avec la personne, le nombre et souvent le genre.',
-        `Réponse : **${chosen.map((m) => `${m.es} = ${m.fr}`).join(' ; ')}**`,
+        'Compte d’abord : le pronom désigne-t-il une seule personne ou plusieurs ?',
+        'Cherche ensuite qui est désigné : qui parle, à qui, ou de qui.',
+        `Relie les paires : **${chosen.map((m) => `${m.es} = ${m.fr}`).join(' ; ')}**`,
       ],
     };
   },
@@ -272,7 +305,11 @@ const PRONOUN_LEVELS: Readonly<Record<Level, (rng: Rng) => QuestionDraft>> = {
       answer: { kind: 'text', accepted: dotted(...r.accepted) },
       traps: [...accentTraps(r.accepted), ...traps],
       hint: 'Le groupe contient-il « moi » ou « toi » ? Combien de personnes ? Des filles, des garçons ?',
-      steps: [r.why, `Réponse : **${r.accepted.join(' ou ')}**`],
+      steps: [
+        `Lis le groupe à remplacer : « ${r.group} ».`,
+        `Repère qui est dedans. ${r.why}`,
+        `Écris le pronom : **${r.accepted.join(' ou ')}**`,
+      ],
     };
   },
   4: (rng) => {
@@ -283,10 +320,7 @@ const PRONOUN_LEVELS: Readonly<Record<Level, (rng: Rng) => QuestionDraft>> = {
         answer: { kind: 'text', accepted: dotted(s.right) },
         traps: s.wrong.map(([text, why]) => ({ text, why })),
         hint: 'Regarde le pays, le nombre de personnes et le degré de politesse.',
-        steps: [
-          '« usted(es) » sert à vouvoyer ; « vosotros » tutoie un groupe en Espagne ; en Amérique, « ustedes » sert dans les deux cas.',
-          `Réponse : **${s.right}**`,
-        ],
+        steps: [...s.clues, `Écris le pronom : **${s.right}**`],
       };
     }
     const d = rng.pick(DEDUCE);
@@ -301,9 +335,9 @@ const PRONOUN_LEVELS: Readonly<Record<Level, (rng: Rng) => QuestionDraft>> = {
       ],
       hint: 'Observe la fin du verbe : elle indique qui fait l’action.',
       steps: [
-        'En espagnol, la terminaison du verbe suffit souvent à dire qui agit.',
-        `Ici, le verbe finit par « ${d.ending} » : c’est la terminaison qui va avec « ${d.accepted.join(' / ')} ».`,
-        `Réponse : **${d.accepted.join(' ou ')}**`,
+        `Observe le verbe « ${d.rest.split(' ')[0]} » : aucun pronom n’est écrit.`,
+        `Repère sa terminaison « ${d.ending} » : elle va avec « ${d.accepted.join(' / ')} ».`,
+        `Écris le pronom qui va avec : **${d.accepted.join(' ou ')}**`,
       ],
     };
   },
@@ -326,8 +360,8 @@ const PRONOUN_LEVELS: Readonly<Record<Level, (rng: Rng) => QuestionDraft>> = {
       },
       hint: 'Pour chaque phrase, cherche de qui on parle et qui prend la parole.',
       steps: [
-        ...items.map((i) => `Ligne ${i.line} : ${i.why}`),
-        `Réponse : **${items.map((i) => i.accepted[0]).join(' ; ')}**`,
+        ...items.map((i) => `Cherche qui agit à la ligne ${i.line}. ${i.why}`),
+        `Écris les pronoms dans l’ordre : **${items.map((i) => i.accepted[0]).join(' ; ')}**`,
       ],
     };
   },
@@ -338,11 +372,19 @@ const pronouns: Skill = {
   title: 'Les pronoms sujets',
   levels: 5,
   version: 1,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Un pronom sujet te sert à insister, ou à lever un doute sur la personne du verbe.',
+      source: 'espagnol-college-2025',
+      citation: 'Pronoms personnels sujets (pour insister, pour lever un doute sur la personne verbale).',
+    },
+  ],
   lesson: lesson(
     [
-      'Les **pronoms sujets** : yo, tú, él / ella, nosotros / nosotras, vosotros / vosotras, ellos / ellas. Pour le **vouvoiement** : usted (une personne), ustedes (plusieurs), avec le verbe à la 3e personne.',
-      'La terminaison du verbe suffit souvent : « Vivo en España. » Ajoute le pronom pour insister, opposer ou lever un doute : « Yo canto y tú bailas. »',
-      'Attention à l’accent écrit : tú (tu) et él (il). Dans la plus grande partie de l’Espagne, vosotros tutoie un groupe ; en Amérique, on dit ustedes.',
+      'Les **pronoms sujets** : yo, tú, él / ella, nosotros / nosotras, vosotros / vosotras, ellos / ellas ; garde l’accent de tú et él.',
+      'Au **vouvoiement**, dis usted ou ustedes, verbe à la 3e personne ; entre amis, vosotros en Espagne, ustedes en Amérique.',
+      'Le verbe suffit souvent : ajoute le pronom pour insister ou lever un doute, comme « yo canto, tú bailas ».',
     ],
     'Pronoms personnels sujets (pour insister, pour lever un doute sur la personne verbale).',
     ['rae-dpd-pronombres-tonicos', 'rae-dpd-usted', 'rae-dpd-vosotros', 'rae-dpd-tilde'],
@@ -355,8 +397,11 @@ const pronouns: Skill = {
 const present = (v: Verb, p: Person): string => CONJUGAISONS[v].present[p];
 const stem = (v: Verb) => v.slice(0, -2);
 const table = (v: Verb) => PERSONS.map((p) => `${PRONOUN[p]} ${present(v, p)}`).join(', ');
-const how = (g: Group, v: Verb, p: Person) =>
-  `On enlève -${g} de « ${v} » (radical « ${stem(v)}- ») et on ajoute « -${ENDINGS[g][p]} » pour « ${PRONOUN[p]} ».`;
+/** Les deux bulles de fabrication : le radical, puis la terminaison. */
+const how = (g: Group, v: Verb, p: Person): readonly [string, string] => [
+  `Enlève -${g} de « ${v} » : il reste le radical « ${stem(v)}- ».`,
+  `Ajoute « -${ENDINGS[g][p]} », la terminaison de « ${PRONOUN[p]} ».`,
+];
 const wrongPerson = (v: Verb, q: Person, p: Person) =>
   `« ${present(v, q)} » va avec « ${PRONOUN[q]} », pas avec « ${PRONOUN[p]} ».`;
 
@@ -500,7 +545,7 @@ function verbQuestion(g: Group, rng: Rng, level: Level): QuestionDraft {
       answer,
       traps,
       hint: `Les trois formes ont le même début : compare leur fin avec celle qui va avec « ${PRONOUN[p]} ».`,
-      steps: [how(g, v, p), `Réponse : **${right}**`],
+      steps: [...how(g, v, p), `Choisis la forme : **${right}**`],
     };
   }
   if (level === 2) {
@@ -517,7 +562,11 @@ function verbQuestion(g: Group, rng: Rng, level: Level): QuestionDraft {
       answer,
       traps,
       hint: `Vérifie deux choses : la personne (« ${PRONOUN[p]} ») et la voyelle propre aux verbes en -${g}.`,
-      steps: [how(g, v, p), `Réponse : **${right}**`],
+      steps: [
+        `Repère le sujet « ${PRONOUN[p]} » et un verbe en -${g}.`,
+        ...how(g, v, p),
+        `Choisis la forme : **${right}**`,
+      ],
     };
   }
   if (level === 3) {
@@ -531,7 +580,7 @@ function verbQuestion(g: Group, rng: Rng, level: Level): QuestionDraft {
         blanks: [{ mode: 'text', accepted: [...new Set([right, noAccent(right)])] }],
       },
       hint: `Enlève la fin « -${g} » de l’infinitif, puis ajoute la terminaison de « ${PRONOUN[p]} ».`,
-      steps: [how(g, v, p), `${v} au présent : ${table(v)}.`, `Réponse : **${right}**`],
+      steps: [...how(g, v, p), `Vérifie avec le modèle : ${table(v)}.`, `Écris la forme : **${right}**`],
     };
   }
   if (level === 4) {
@@ -553,7 +602,7 @@ function verbQuestion(g: Group, rng: Rng, level: Level): QuestionDraft {
         ...(odd ? [{ text: odd[0], why: odd[1] }] : []),
       ],
       hint: 'Remplace d’abord le sujet par un pronom, puis choisis la terminaison.',
-      steps: [s.why, how(g, v, p), `Réponse : **${right}**`],
+      steps: [`Remplace d’abord le sujet. ${s.why}`, ...how(g, v, p), `Écris le verbe : **${right}**`],
     };
   }
   const message = rng.pick(MESSAGES[g]);
@@ -577,20 +626,21 @@ function verbQuestion(g: Group, rng: Rng, level: Level): QuestionDraft {
     steps: [
       ...items.map(
         (i) =>
-          `Ligne ${i.line} : le verbe est « ${i.verb} » ; avec « ${i.before} » (${PRONOUN[i.person]}) : « ${present(i.verb, i.person)} ».`,
+          `Lis la ligne ${i.line} : repère le verbe « ${i.verb} ». « ${i.before} » : 3e personne du ${i.person === 'el' ? 'singulier' : 'pluriel'}, écris « ${present(i.verb, i.person)} ».`,
       ),
-      `Réponse : **${items.map((i) => present(i.verb, i.person)).join(' ; ')}**`,
+      `Recopie les deux verbes : **${items.map((i) => present(i.verb, i.person)).join(' ; ')}**`,
     ],
   };
 }
 
 export const capital = (s: string) => s.replace(/\p{L}/u, (c) => c.toUpperCase());
 
-const verbSkill = (g: Group, id: string, version: number, memo: readonly string[]): Skill => ({
+const verbSkill = (g: Group, id: string, version: number, sens: Sens, memo: readonly string[]): Skill => ({
   id,
   title: `Le présent des verbes en -${g}`,
   levels: 5,
   version,
+  sens: [sens],
   lesson: lesson(memo, `Présent de l’indicatif : verbes très usuels et réguliers en -${g}.`, [
     'rae-dpd-apendice-1',
     'rae-dpd-pronombres-tonicos',
@@ -602,20 +652,59 @@ const verbSkill = (g: Group, id: string, version: number, memo: readonly string[
 });
 
 // « e5-present-reguliers » garde son identifiant (progression des élèves) et porte désormais les verbes en -ar.
-const verbsAr = verbSkill('ar', 'e5-present-reguliers', 2, [
-  'Au présent de l’indicatif (la forme ordinaire pour dire ce qui se fait), enlève -ar de l’**infinitif** pour garder le **radical**, puis ajoute la **terminaison** : -o, -as, -a, -amos, -áis, -an.',
-  'hablar : hablo, hablas, habla, hablamos, habláis, hablan. Ne perds pas l’accent écrit de « habláis ».',
-]);
+const verbsAr = verbSkill(
+  'ar',
+  'e5-present-reguliers',
+  2,
+  {
+    type: 'usage',
+    text: 'Avec « desayunar » (petit-déjeuner) ou « estudiar » (étudier), tu peux parler de tes habitudes.',
+    source: 'espagnol-college-2025',
+    citation:
+      'Les habitudes, le quotidien A1 desayunar, comer, cenar, ducharse, prepararse, jugar, estudiar, ir a la cama',
+  },
+  [
+    'Au présent de l’indicatif, enlève -ar de l’**infinitif** : il reste le **radical**.',
+    'Ajoute ensuite la **terminaison** : -o, -as, -a, -amos, -áis, -an.',
+    'Avec tú, « hablar » donne « hablas » ; garde bien l’accent de -áis.',
+  ],
+);
 
-const verbsEr = verbSkill('er', 'e5-present-er', 1, [
-  'Au présent de l’indicatif (la forme ordinaire pour dire ce qui se fait), enlève -er de l’**infinitif** pour garder le **radical**, puis ajoute la **terminaison** : -o, -es, -e, -emos, -éis, -en.',
-  'comer : como, comes, come, comemos, coméis, comen. Ne perds pas l’accent écrit de « coméis ».',
-]);
+const verbsEr = verbSkill(
+  'er',
+  'e5-present-er',
+  1,
+  {
+    type: 'usage',
+    text: 'Le verbe « leer » te sert à parler de tes loisirs.',
+    source: 'espagnol-college-2025',
+    citation:
+      'lieux de loisirs (el cine, la piscina, el parque, el campo de fútbol, el patio de recreo), et activités (leer',
+  },
+  [
+    'Au présent de l’indicatif, enlève -er de l’**infinitif** : il reste le **radical**.',
+    'Ajoute ensuite la **terminaison** : -o, -es, -e, -emos, -éis, -en.',
+    'Avec tú, « comer » donne « comes » ; garde bien l’accent de -éis.',
+  ],
+);
 
-const verbsIr = verbSkill('ir', 'e5-present-ir', 1, [
-  'Au présent de l’indicatif (la forme ordinaire pour dire ce qui se fait), enlève -ir de l’**infinitif** pour garder le **radical**, puis ajoute la **terminaison** : -o, -es, -e, -imos, -ís, -en.',
-  'vivir : vivo, vives, vive, vivimos, vivís, viven. Les verbes en -er et en -ir ne diffèrent qu’avec nosotros et vosotros.',
-]);
+const verbsIr = verbSkill(
+  'ir',
+  'e5-present-ir',
+  1,
+  {
+    type: 'usage',
+    text: 'Quand tu te présentes, le verbe « vivir » te sert à dire où tu habites.',
+    source: 'espagnol-college-2025',
+    citation:
+      '(Se) présenter de manière très simple en indiquant son nom, son âge, quelques précisions sur sa famille, sa nationalité, d’où on vient et où on habite. Soy Inés. Soy española, soy de Sevilla. Mi padre es francés. No tengo hermanos. / Me llamo Antonio. Soy uruguayo y vivo en la capital, Montevideo.',
+  },
+  [
+    'Au présent de l’indicatif, enlève -ir de l’**infinitif** : il reste le **radical**.',
+    'Ajoute ensuite la **terminaison** : -o, -es, -e, -imos, -ís, -en.',
+    'Avec tú, « vivir » donne « vives » ; seuls nosotros et vosotros diffèrent des verbes en -er.',
+  ],
+);
 
 export const PRESENT_SKILLS: readonly Skill[] = [pronouns, verbsAr, verbsEr, verbsIr];
 

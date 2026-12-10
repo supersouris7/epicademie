@@ -20,6 +20,14 @@ const SORCIER: BossIdentity = {
   sky: ['#3b1d6e', '#8a5cd6'],
 };
 
+/** Docteur Plasma : le savant fou de la physique-chimie, avec sa fiole Glouglou (poses de combat). */
+const SAVANT: BossIdentity = {
+  id: 'savant',
+  name: 'Docteur Plasma',
+  mobs: ['fiole'],
+  sky: ['#1d4f6e', '#5cc4d6'],
+};
+
 /**
  * Boss de chaque matière (décision du 21/11/2026) : le Sorcier π et son π-bot seulement en maths.
  * Les autres matières ont leur boss et leur mob, affichés en cadre provisoire tant que leurs
@@ -36,7 +44,7 @@ export const SUBJECT_BOSSES: Record<string, BossIdentity> = {
   francais: boss('comtesse-virgule', 'Comtesse Virgule', 'point-final', ['#6e1d4f', '#d65cae']),
   anglais: boss('lord-blabla', 'Lord Blablabla', 'pipelette', ['#1d3b6e', '#5c8ad6']),
   espagnol: boss('senor-siesta', 'Señor Siesta', 'chili-bot', ['#6e1d1d', '#d6875c']),
-  sciences: boss('professeur-kaboum', 'Professeur Kaboum', 'electron-zinzin', ['#1d4f6e', '#5cc4d6']),
+  sciences: SAVANT,
   geographie: boss('capitaine-boussole', 'Capitaine Boussole-Folle', 'globule-perdu', ['#1d6e3b', '#7ed65c']),
   histoire: boss('chronos-grognon', 'Chronos le Grognon', 'sablier-fou', ['#5a3b1d', '#d6b35c']),
 };
@@ -65,7 +73,7 @@ const MOB_NAMES: Record<string, string> = {
   'pi-bot': 'π-bot',
   pipelette: 'Pipelette',
   'chili-bot': 'Chili-bot',
-  'electron-zinzin': 'Électron Zinzin',
+  fiole: 'Glouglou',
   'globule-perdu': 'Globule Perdu',
   'sablier-fou': 'Sablier Fou',
 };

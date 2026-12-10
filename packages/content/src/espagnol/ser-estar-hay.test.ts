@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -23,10 +25,10 @@ const typed = (q: Question, text: string) => check(q, { kind: 'text', text });
 describe('espagnol 5e : ser, estar, hay', () => {
   it('4 notions à 5 niveaux dans le chapitre, identifiant historique conservé, sources et termes définis', () => {
     expect(skills.map((s) => [s.id, s.version])).toEqual([
-      ['e5-ser', 1],
-      ['e5-estar', 1],
-      ['e5-ser-estar', 2],
-      ['e5-hay', 1],
+      ['e5-ser', 2],
+      ['e5-estar', 2],
+      ['e5-ser-estar', 3],
+      ['e5-hay', 2],
     ]);
     const chapter = ESPAGNOL_CHAPTERS.find((c) => c.id === 'e5-ser-estar-hay')!;
     expect(chapter.skills).toEqual(skills);
@@ -111,7 +113,7 @@ describe('espagnol 5e : ser, estar, hay', () => {
 
   it('hay niveau 4 : l’énoncé borne les verbes attendus', () => {
     for (const q of many('e5-hay', 4)) {
-      expect(q.prompt).toContain('Écris sans propositions « hay », « está » ou « están » (pense aux accents)');
+      expect(q.prompt).toContain('Écris le mot qui manque, « hay », « está » ou « están » (avec ses accents)');
       if (q.answer.kind !== 'text') throw new Error('saisie attendue');
       expect(['hay', 'está', 'están']).toContain(q.answer.accepted[0]);
     }
@@ -133,5 +135,32 @@ describe('espagnol 5e : ser, estar, hay', () => {
           expect(text, `${s.id} : ${b.accepted[0]} ${next}`).not.toContain(`${b.accepted[0]} ${next}`);
         });
       }
+  });
+
+  it('explications lisibles sans adulte : détecteur muet, réponse en gras dans la dernière bulle', () => {
+    for (const s of skills) {
+      const report = analyzeSkill(s, { id: 'e5-ser-estar-hay', subject: 'espagnol', grade: '5e' });
+      expect({ counts: report.counts, words: report.words }, s.id).toEqual({ counts: {}, words: [] });
+      for (const level of LEVELS)
+        for (const q of many(s.id, level, 50)) expect(q.steps.at(-1), `${s.id} ${level}`).toMatch(/\*\*.+\*\*$/);
+    }
+  });
+
+  it('chaque notion dit à quoi elle sert, avec une source citée', () => {
+    for (const s of skills) {
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('une seule réponse : temps précisé en saisie libre, « vosotros » situé en Espagne, pas de « tiene »', () => {
+    for (const id of ['e5-ser', 'e5-estar', 'e5-ser-estar'])
+      for (const q of many(id, 4, 50)) expect(q.prompt, id).toContain('au présent');
+    for (const id of ['e5-ser', 'e5-estar'])
+      for (const q of many(id, 5)) expect(q.prompt).not.toMatch(/« (?!En España)[^«»]*tú y [^«»]*…/);
+    for (const q of many('e5-ser-estar', 1)) {
+      if (q.answer.kind !== 'choice') throw new Error('QCM attendu');
+      expect(q.answer.options).not.toContain('tiene');
+    }
   });
 });

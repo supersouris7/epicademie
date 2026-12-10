@@ -10,8 +10,9 @@ const evolution = S(
   'Traduire une évolution en pourcentage',
   'Traduire une augmentation ou une diminution en pourcentages',
   ['Taux d’évolution = {valeur finale − valeur initiale/valeur initiale} × 100. De 80 à 100 : +20 ÷ 80 = +25 %.'],
-  (rng) => {
-    const v0 = rng.pick([20, 40, 50, 80, 200, 250]);
+  (rng, level) => {
+    // Niveaux 1-2 : valeurs de départ simples (le prix final reste de tête) ; 250 € vient au niveau 3.
+    const v0 = rng.pick(level < 3 ? [20, 40, 50, 80, 200] : [20, 40, 50, 80, 200, 250]);
     const t = rng.pick([-50, -25, -20, -10, 10, 20, 25, 50, 75]);
     const v1 = (v0 * (100 + t)) / 100;
     return {
@@ -40,10 +41,11 @@ const partageRatio = S(
   'Partager selon un ratio',
   'Partager une masse en trois parts selon un certain ratio (automatisme)',
   ['Ratio 2 : 3 : 5 → 10 parts égales. 200 g partagés : une part = 20 g, donc 40 g, 60 g et 100 g.'],
-  (rng) => {
+  (rng, level) => {
     const parts = [rng.int(1, 4), rng.int(1, 4), rng.int(1, 5)];
     const total = parts.reduce((a, b) => a + b, 0);
-    const unitPart = rng.int(5, 40);
+    // Niveaux 1-2 : masse totale de tête (au plus 130 g, puis 260 g) ; les masses plus grandes dès le niveau 3.
+    const unitPart = rng.int(5, level === 1 ? 10 : level === 2 ? 20 : 40);
     const k = rng.int(0, 2);
     return {
       prompt: `On partage ${total * unitPart} g de farine en trois parts selon le ratio ${parts.join(' : ')}. Combien pèse la part n°${k + 1} ?`,

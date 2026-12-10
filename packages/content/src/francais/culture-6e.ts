@@ -66,8 +66,7 @@ export const draft =
       case 3:
         return saisie(rng.pick(banque.ecrire), 'À toi d’écrire.', g.ecrire.methode, g.ecrire.hint);
       case 4:
-        if (unSurDeux(rng))
-          return saisie(rng.pick(banque.pieges), 'Attention au piège !', g.piege.methode, g.piege.hint);
+        if (unSurDeux(rng)) return saisie(rng.pick(banque.pieges), 'À toi d’écrire.', g.piege.methode, g.piege.hint);
         return banque.ordres.length > 0
           ? ordonner(
               rng,

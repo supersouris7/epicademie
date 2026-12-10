@@ -268,7 +268,7 @@ function complementDraft(rng: Rng, level: Level): QuestionDraft {
       const accepted = avecPoint(p.complement);
       const [, ...suite] = p.complement.split(' ');
       return {
-        prompt: `Attention au piège ! Écris le complément du nom « ${p.nom} » : « ${texteComplement(p)} »`,
+        prompt: `Écris le complément du nom « ${p.nom} » : « ${texteComplement(p)} »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, [
           [p.leurre, whyLeurre(p)],

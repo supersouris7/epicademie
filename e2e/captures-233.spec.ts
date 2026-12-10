@@ -18,7 +18,7 @@ test('captures : mon héros au menu du Mode Histoire', async ({ page }, info) =>
   await page.getByLabel('Date de naissance').fill('2014-03-09');
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
   await emperor
     .or(page.getByRole('button', { name: 'Maths', exact: true }))

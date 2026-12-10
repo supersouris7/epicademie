@@ -1,18 +1,47 @@
-import { render, screen, within } from '@testing-library/react';
-import { buildCampaign, type CardDef } from '@epicademie/content';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
+import { campusState, initialData, type CampusData } from '@epicademie/content';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../testing/renderApp.tsx';
-import { BuildingArt, MonumentArt } from './art.tsx';
+import { House } from './House.tsx';
+import { lookAt } from './look.ts';
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
 const open = { available: true } as const;
-const scene = () => screen.getByRole('group', { name: 'Vue du campus' });
-const building = (name: RegExp) => within(scene()).getByRole('button', { name });
-const wrongOf = (card: CardDef) =>
-  card.kind === 'ordre'
-    ? card.choices.map((c) => c.id).join(',')
-    : (card.choices.find((c) => c.id !== card.correct)?.id ?? '');
+const base = initialData();
+const withBuilding = (id: 'nature' | 'energie', patch: Partial<CampusData['buildings']['nature']>): CampusData => ({
+  ...base,
+  buildings: { ...base.buildings, [id]: { ...base.buildings[id], ...patch } },
+});
+/** Étape 1 de la Serre construite (3 étoiles) : prête à choisir une voie. */
+const choosing = withBuilding('nature', { level: 1, stars: [3, 0, 0] });
+/** Arbre terminé (voie Plantes, 230 pièces payées, 9 étoiles) avec sa variante en collection. */
+const finished: CampusData = {
+  ...withBuilding('nature', { level: 3, lane: 'a', stars: [3, 3, 3], lanePaid: 230 }),
+  collection: { 'nature-a': 9 },
+};
+
+const page = (name: RegExp) => screen.getByRole('article', { name });
+const node = (name: RegExp) =>
+  within(screen.getByRole('region', { name: /bâtiments du campus/ })).getByRole('button', { name });
+const dock = () =>
+  screen.getByRole('button', { name: /Débloquer|Choisir ma voie|Continuer|Rejouer|Voie fermée|D’abord|Jouer/ });
+
+/** Répond au chantier : essaie les réponses une à une (une erreur est expliquée et gratuite) jusqu'à la bonne. */
+async function playSite(user: UserEvent) {
+  const answers = () => [...document.querySelectorAll<HTMLButtonElement>('.cp-ans')];
+  for (let question = 0; question < 3; question++) {
+    await waitFor(() => expect(answers()).toHaveLength(3));
+    for (const label of answers().map((a) => a.textContent)) {
+      const button = answers().find((a) => a.textContent === label);
+      if (button) await user.click(button);
+      if (screen.queryByText(/^✓/)) break;
+      expect(screen.getByText(/Pas tout à fait/)).toBeInTheDocument();
+    }
+    await waitFor(() => expect(screen.queryByText(/^✓/)).not.toBeInTheDocument(), { timeout: 4000 });
+  }
+}
 
 describe('accueil : bande Campus', () => {
   it('absente avant la première partie terminée', async () => {
@@ -28,211 +57,205 @@ describe('accueil : bande Campus', () => {
     expect(address()).toBe('/campus');
   });
 
-  it('pastille d’information seulement quand un achat est possible', async () => {
-    renderApp('/hub', { campus: { ...open, coins: 0 } });
+  it('pastille d’information seulement quand une étape peut être débloquée', async () => {
+    renderApp('/hub', { campus: { ...open, coins: 0, data: choosing } });
     const band = await screen.findByRole('region', { name: 'Campus' });
     expect(within(band).queryByText('Nouveau projet')).not.toBeInTheDocument();
   });
 });
 
-describe('Campus : un bâtiment, cinq états', () => {
-  const art = (props: Partial<Parameters<typeof BuildingArt>[0]>) =>
-    render(
-      <BuildingArt id="tech-eolienne" color="orange" icon="icons-items-vitesse" level={1} {...props} />,
-    ).container.querySelector('svg');
+describe('Campus : rendus d’un bâtiment', () => {
+  const b = campusState(initialData(), 0, true).buildings.find((x) => x.id === 'energie');
+  if (!b) throw new Error('Énergie absente');
+  const renders = {
+    terrain: lookAt(b, 0, null),
+    etape1: lookAt(b, 1, null),
+    a2: lookAt(b, 2, 'a'),
+    a3: lookAt(b, 3, 'a'),
+    b2: lookAt(b, 2, 'b'),
+    b3: lookAt(b, 3, 'b'),
+  };
 
-  it('libre, niveau 1, 2, 3 et bâché : hauteur et éléments différents, rien d’un emoji', () => {
-    const states = [
-      art({ level: 0 }),
-      art({ level: 1 }),
-      art({ level: 2 }),
-      art({ level: 3 }),
-      art({ level: 0, tarp: true }),
+  it('terrain, étape 1, A2, A3, B2, B3 et chantier : couleur, toit ou icône distincts', () => {
+    const shots = [
+      ...Object.values(renders).map((look) => render(<House look={look} />).container.firstElementChild),
+      render(<House look={renders.a2} scaffold />).container.firstElementChild,
     ];
-    expect(states.map((s) => s?.getAttribute('data-state'))).toEqual(['free', 'built', 'built', 'built', 'tarp']);
-    const heights = states.slice(1, 4).map((s) => Number(s?.getAttribute('data-height')));
-    expect(heights[0]).toBeLessThan(heights[1] ?? 0);
-    expect(heights[1]).toBeLessThan(heights[2] ?? 0);
-    // Hauteur du corps : × 1, × 1,4, × 1,8.
-    [1, 1.4, 1.8].forEach((ratio, i) => expect((heights[i] ?? 0) / (heights[0] ?? 1)).toBeCloseTo(ratio, 1));
-    const parts = states.map((s) => s?.querySelectorAll('*').length);
-    expect(new Set(parts).size).toBe(5);
-    for (const s of states) expect(s?.textContent ?? '').not.toMatch(/\p{Extended_Pictographic}/u);
-  });
-
-  it.each(['house', 'garden', 'greenhouse', 'solar', 'stadium'] as const)(
-    'chaque forme grandit à chaque niveau (%s)',
-    (shape) => {
-      const id = {
-        house: 'tech-atelier',
-        garden: 'eco-jardin',
-        greenhouse: 'eco-serre',
-        solar: 'tech-solaire',
-        stadium: 'maths-stade',
-      }[shape] as Parameters<typeof BuildingArt>[0]['id'];
-      const count = (level: number) =>
-        render(<BuildingArt id={id} color="green" icon="" level={level} />).container.querySelectorAll('svg *').length;
-      expect(count(1)).toBeLessThan(count(3));
-      expect(new Set([count(1), count(2), count(3)]).size).toBe(3);
-    },
-  );
-
-  it('le chantier ajoute un échafaudage ; les monuments sont bâchés ou construits', () => {
-    const plain = art({ level: 2 })?.querySelectorAll('*').length ?? 0;
-    expect(art({ level: 2, constructing: true })?.querySelectorAll('*').length).toBeGreaterThan(plain);
-    const tarp = render(<MonumentArt id="tech-phare" color="orange" built={false} />).container.querySelector('svg');
-    const built = render(<MonumentArt id="tech-phare" color="orange" built />).container.querySelector('svg');
-    expect([tarp?.getAttribute('data-state'), built?.getAttribute('data-state')]).toEqual(['tarp', 'built']);
-  });
-});
-
-describe('Campus : vue de côté, quartiers et bâtiments', () => {
-  it('quartiers nommés, bâtiments aux libellés complets, Langues bâché, objectif de Questy', async () => {
-    renderApp('/campus', { campus: { ...open, coins: 340 } });
-    expect(await screen.findByRole('status', { name: '340 pièces' })).toBeInTheDocument();
-    expect(screen.getByRole('status', { name: '6 diamants' })).toBeInTheDocument();
-    const nav = screen.getByRole('navigation', { name: 'Quartiers' });
-    expect(
-      within(nav)
-        .getAllByRole('button')
-        .map((b) => b.getAttribute('aria-label')),
-    ).toEqual([
-      'Quartier précédent',
-      'Quartier Écologie',
-      'Quartier Technologie',
-      'Quartier Informatique',
-      'Quartier Maths appliquées',
-      'Quartier Langues (bientôt)',
-      'Quartier suivant',
-    ]);
-    expect(screen.getByText(/Bientôt : le quartier des Langues/)).toBeInTheDocument();
-    expect(building(/^Jardin expérimental, niveau 1 sur 3, campagne disponible/)).toBeInTheDocument();
-    expect(
-      building(/^Station de la mare, bâché, S’ouvre après une campagne avec Jardin expérimental/),
-    ).toBeInTheDocument();
-    expect(building(/^Atelier de fabrication, emplacement libre, construction à 40 pièces/)).toBeInTheDocument();
-    expect(building(/^Éolienne, bâché/)).toBeInTheDocument();
-    expect(
-      building(/^Biodôme, bâché, S’ouvre quand les 3 bâtiments du quartier Écologie sont au niveau 3/),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Lance la campagne : Jardin expérimental, niveau 1 (gratuite).')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Lancer : Jardin expérimental niv. 1' })).toBeEnabled();
-    expect(screen.getByText(/4 étudiants · 0 étoile · 1 bâtiment sur 12/)).toBeInTheDocument();
-  });
-
-  it('aucun emoji dans le campus', async () => {
-    renderApp('/campus', { campus: { ...open, coins: 340 } });
-    await screen.findByRole('group', { name: 'Vue du campus' });
-    expect(document.body.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
-  });
-
-  it('fiche d’un bâtiment : niveaux, règle, solde insuffisant écrit', async () => {
-    const { user } = renderApp('/campus', { campus: { ...open, coins: 15 } });
-    await screen.findByRole('group', { name: 'Vue du campus' });
-    await user.click(building(/^Atelier de fabrication/));
-    const sheet = screen.getByRole('dialog', { name: 'Atelier de fabrication' });
-    expect(within(sheet).getByText('Construis-le pour débloquer sa première campagne.')).toBeInTheDocument();
-    expect(within(sheet).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(sheet).getByRole('button', { name: 'Construire · 40 pièces' })).toBeDisabled();
-    expect(within(sheet).getByText('Il te manque 25 pièces. Tu les gagnes en jouant.')).toBeInTheDocument();
-  });
-
-  it('la nuit : bouton lune, bâtiments éclairés', async () => {
-    const { user } = renderApp('/campus', { campus: { ...open, coins: 0 } });
-    await screen.findByRole('group', { name: 'Vue du campus' });
-    await user.click(screen.getByRole('button', { name: 'Passer à la nuit' }));
-    expect(screen.getByRole('button', { name: 'Passer en plein jour' })).toHaveAttribute('aria-pressed', 'true');
-    expect(scene().querySelector('[data-night="true"]')).not.toBeNull();
-  });
-});
-
-describe('Campus : campagne, construction, carnet', () => {
-  it('parcours : campagne du Jardin avec une erreur et un nouvel essai, construction de l’Atelier, niveau qui change, carnet', async () => {
-    const { user } = renderApp('/campus', { campus: { ...open, coins: 100 } });
-    await user.click(await screen.findByRole('button', { name: 'Lancer : Jardin expérimental niv. 1' }));
-    const cards = buildCampaign({ target: 'eco-jardin', level: 1, seed: null }).cards;
-    let dialog = await screen.findByRole('dialog', { name: 'Jardin expérimental' });
-    for (const [i, card] of cards.entries()) {
-      expect(within(dialog).getByText(`Carte ${i + 1} / ${cards.length}`)).toBeInTheDocument();
-      expect(within(dialog).getByText(card.prompt)).toBeInTheDocument();
-      if (i === 0) {
-        // Une erreur : la conséquence apparaît, la carte reste, on peut réessayer.
-        const wrong = wrongOf(card);
-        await user.click(
-          within(dialog).getByRole('button', { name: card.choices.find((c) => c.id === wrong)?.label ?? '' }),
-        );
-        expect(await within(dialog).findByText(card.consequences[wrong] ?? '')).toBeInTheDocument();
-        await user.click(within(dialog).getByRole('button', { name: 'Réessayer' }));
-        expect(within(dialog).getByText(card.prompt)).toBeInTheDocument();
-      }
-      await user.click(
-        within(dialog).getByRole('button', { name: card.choices.find((c) => c.id === card.correct)?.label ?? '' }),
-      );
-      const last = i === cards.length - 1;
-      await user.click(await within(dialog).findByRole('button', { name: last ? 'Continuer' : 'Carte suivante' }));
-      if (!last) dialog = screen.getByRole('dialog');
-    }
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(await screen.findByText('Campagne enregistrée · 2 étoiles')).toBeInTheDocument();
-
-    // L'Atelier : emplacement libre, 40 pièces, niveau 1 ensuite.
-    await user.click(building(/^Atelier de fabrication/));
-    await user.click(
-      within(screen.getByRole('dialog', { name: 'Atelier de fabrication' })).getByRole('button', {
-        name: 'Construire · 40 pièces',
-      }),
+    const signature = shots.map((el) =>
+      [
+        el?.getAttribute('data-render'),
+        el?.getAttribute('data-roof'),
+        el?.getAttribute('data-color'),
+        el?.textContent,
+      ].join('|'),
     );
-    expect(await screen.findByText('Chantier terminé : tu peux lancer une campagne.')).toBeInTheDocument();
-    expect(screen.getByRole('status', { name: '60 pièces' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Fermer' }));
-    expect(building(/^Atelier de fabrication, niveau 1 sur 3, campagne disponible/)).toBeInTheDocument();
-    expect(scene().querySelector('[data-building="tech-atelier"] svg')).toHaveAttribute('data-constructing', 'true');
+    expect(new Set(signature).size).toBe(7);
+    expect(shots[6]?.querySelector('.cp-scaf')).not.toBeNull();
+    // Les deux voies finales ne diffèrent pas que par un détail : toit, couleur et enseigne changent.
+    expect(renders.a3.roof).not.toBe(renders.b3.roof);
+    expect(renders.a3.color).not.toBe(renders.b3.color);
+    expect(renders.a3.icon).not.toBe(renders.b3.icon);
+    expect(renders.a2.icon).not.toBe(renders.b2.icon);
+  });
+});
 
-    // Carnet de décisions : la phrase « J'ai décidé… ».
-    await user.click(screen.getByRole('button', { name: 'Carnet 1' }));
-    const book = screen.getByRole('dialog', { name: 'Carnet de décisions' });
-    expect(within(book).getByText(/Jardin expérimental · niveau 1/)).toBeInTheDocument();
-    expect(within(book).getByText(/J’ai /)).toBeInTheDocument();
-    expect(within(book).getByRole('img', { name: '2 étoiles sur 3' })).toBeInTheDocument();
+describe('Campus : un bâtiment par page', () => {
+  it('bâtiment, arbre de haut en bas, boutons de 44 px au libellé complet, un seul bouton principal', async () => {
+    renderApp('/campus', { campus: { ...open, coins: 200, data: choosing } });
+    await screen.findByRole('region', { name: /bâtiments du campus/ });
+    expect(screen.getAllByRole('article')).toHaveLength(5);
+    expect(page(/Serre, Nature, bâtiment 1 sur 5, niveau 1 sur 3/)).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '3 étoiles sur 45' })).toBeInTheDocument();
+    expect(node(/Potager, étape 1 sur 3 de Serre, construite, 3 étoiles sur 3/)).toBeInTheDocument();
+    expect(node(/Serre vitrée, étape 2 sur 3 de Serre, voie Plantes, à choisir, 80 pièces/)).toBeInTheDocument();
+    expect(node(/Biodôme, étape 3 sur 3 de Serre, voie Plantes, verrouillée, 150 pièces/)).toBeInTheDocument();
+    // « OU » entre les deux voies, jamais la couleur seule : les états sont écrits.
+    expect(within(page(/Serre/)).getByText('OU')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Débloquer|Choisir ma voie|Jouer|D’abord/ })).toHaveLength(1);
   });
 
-  it('carnet vide : un message d’attente', async () => {
-    const { user } = renderApp('/campus', { campus: { ...open, coins: 0 } });
-    await user.click(await screen.findByRole('button', { name: 'Carnet' }));
-    expect(screen.getByText(/Tes campagnes terminées apparaîtront ici/)).toBeInTheDocument();
-  });
-
-  it('album : titres et décors, achat puis placement sur un emplacement', async () => {
-    const { user } = renderApp('/campus', { campus: { ...open, coins: 100 } });
-    await user.click(await screen.findByRole('button', { name: 'Album' }));
-    const album = screen.getByRole('dialog', { name: 'Album du campus' });
+  it('flèches, pastilles et touches ← → changent de bâtiment ; le bouton du bas suit', async () => {
+    const { user } = renderApp('/campus', { campus: { ...open, coins: 200, data: choosing } });
+    await screen.findByRole('region', { name: /bâtiments du campus/ });
+    expect(dock()).toHaveTextContent('Choisir ma voie');
+    await user.click(screen.getByRole('button', { name: 'Bâtiment suivant' }));
+    expect(screen.getByRole('button', { name: /Énergie \(Centrale\), bâtiment 2 sur 5/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(dock()).toHaveTextContent(/D’abord « Atelier de l’énergie »|Débloquer/);
+    await user.keyboard('{ArrowRight}');
     expect(
-      within(album).getByText(/Premier coup de pelle · Construis un bâtiment avec tes pièces/),
-    ).toBeInTheDocument();
-    await user.click(within(album).getByRole('button', { name: 'Acheter Buisson fleuri · 20 pièces' }));
-    const select = await within(album).findByRole('combobox', { name: 'Emplacement de Buisson fleuri' });
-    await user.selectOptions(select, 'eco-1');
-    expect(within(album).getByText('Écologie · emplacement 1', { selector: 'small' })).toBeInTheDocument();
-    expect(scene().querySelector('[data-decor="eco-buisson"]')).not.toBeNull();
-    expect(screen.getByRole('status', { name: '80 pièces' })).toBeInTheDocument();
+      screen.getByRole('button', { name: /Labo, bâtiment 3 sur 5|Robots \(Labo\), bâtiment 3 sur 5/ }),
+    ).toHaveAttribute('aria-current', 'true');
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(screen.getByRole('button', { name: /Nature \(Serre\), bâtiment 1 sur 5/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: /Langues \(Maison du monde\), bâtiment 5 sur 5/ }));
+    expect(dock()).toHaveTextContent('Débloquer');
+    await user.click(screen.getByRole('button', { name: 'Bâtiment suivant' }));
+    expect(screen.getByRole('button', { name: /Nature \(Serre\), bâtiment 1 sur 5/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+  });
+});
+
+describe('Campus : choisir sa voie', () => {
+  it('carte « Si tu choisis… » puis confirmation ; « Non, je regarde encore » ne change rien', async () => {
+    const { user, server } = renderApp('/campus', { campus: { ...open, coins: 200, data: choosing } });
+    await screen.findByRole('region', { name: /bâtiments du campus/ });
+    await user.click(node(/Serre vitrée/));
+    const sheet = await screen.findByRole('dialog', { name: /Serre : choisis ta voie/ });
+    expect(within(sheet).getByText(/Si tu choisis/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Tu construis :/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Tu apprends :/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Tu gagnes :/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Choix pour de bon/)).toBeInTheDocument();
+    await user.click(within(sheet).getByRole('tab', { name: /Animaux/ }));
+    expect(within(sheet).getByText(/Ami des abeilles/)).toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: /Je choisis Animaux/ }));
+    const confirm = await screen.findByRole('dialog', { name: /C’est ton choix/ });
+    await user.click(within(confirm).getByRole('button', { name: 'Non, je regarde encore' }));
+    expect(await screen.findByRole('dialog', { name: /choisis ta voie/ })).toBeInTheDocument();
+    expect(server.calls.filter((c) => c.path.endsWith('/campus/unlock'))).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: /Je choisis Animaux/ }));
+    await user.click(await screen.findByRole('button', { name: 'Oui, je choisis Animaux' }));
+    expect(await screen.findByRole('dialog', { name: /Chantier : Hôtel à insectes/ })).toBeInTheDocument();
+    expect(server.calls.filter((c) => c.path.endsWith('/campus/unlock'))).toHaveLength(1);
   });
 
-  it('arbre du quartier : premier bâtiment, deux suivants, monument et projets', async () => {
+  it('solde insuffisant : le bouton du choix indique ce qui manque', async () => {
+    const { user } = renderApp('/campus', { campus: { ...open, coins: 50, data: choosing } });
+    await screen.findByRole('region', { name: /bâtiments du campus/ });
+    await user.click(node(/Hôtel à insectes/));
+    expect(await screen.findByText('Il te manque 30 pièces')).toBeInTheDocument();
+  });
+});
+
+describe('Campus : chantier', () => {
+  it('trois briques, une erreur expliquée sans coût, étoiles, puis le bâtiment est construit', async () => {
     const { user } = renderApp('/campus', { campus: { ...open, coins: 0 } });
-    await user.click(await screen.findByRole('button', { name: 'Arbre' }));
-    const tree = screen.getByRole('region', { name: 'Arbre de recherche' });
+    await screen.findByRole('region', { name: /bâtiments du campus/ });
+    expect(dock()).toHaveTextContent('Débloquer · offert');
+    await user.click(dock());
+    const site = await screen.findByRole('dialog', { name: /Chantier : Potager/ });
+    expect(within(site).getByText(/Chaque bonne réponse pose une brique \(0\/3\)/)).toBeInTheDocument();
     expect(
-      within(tree)
+      within(site)
         .getAllByRole('button')
-        .map((b) => b.getAttribute('aria-label')),
-    ).toEqual([
-      'Jardin expérimental, niveau 1 / 3',
-      'Station de la mare, verrouillé',
-      'Serre, verrouillé',
-      'Biodôme, bâché',
-    ]);
-    expect(
-      screen.getByText('S’ouvre quand Serre au niveau 2 et Arrosage automatique au niveau 2.'),
-    ).toBeInTheDocument();
+        .filter((x) => x.classList.contains('cp-ans')),
+    ).toHaveLength(3);
+    await playSite(user);
+    await user.click(await screen.findByRole('button', { name: 'Voir mon campus' }, { timeout: 4000 }));
+    expect(await screen.findByRole('status', { name: /étoiles sur 45/ })).toBeInTheDocument();
+    await waitFor(() => expect(node(/Potager, étape 1 sur 3 de Serre, construite/)).toBeInTheDocument());
+  }, 20000);
+
+  it('quitter le chantier le laisse ouvert : « Continuer le chantier », sans repayer', async () => {
+    const { user, server } = renderApp('/campus', { campus: { ...open, coins: 0 } });
+    await screen.findByRole('region', { name: /bâtiments du campus/ });
+    await user.click(dock());
+    await user.click(await screen.findByRole('button', { name: /Quitter le chantier/ }));
+    await user.click(await screen.findByRole('button', { name: /Continuer le chantier/ }));
+    expect(await screen.findByRole('dialog', { name: /Chantier : Potager/ })).toBeInTheDocument();
+    expect(server.calls.filter((c) => c.path.endsWith('/campus/unlock'))).toHaveLength(1);
+  });
+});
+
+describe('Campus : recommencer l’arbre et collection', () => {
+  it('confirmation en quatre lignes, moitié des pièces rendue, retour à l’étape 1, badge gardé', async () => {
+    const { user } = renderApp('/campus', { campus: { ...open, coins: 100, data: finished } });
+    await screen.findByRole('region', { name: /bâtiments du campus/ });
+    expect(node(/Biodôme, étape 3 sur 3 de Serre, voie Plantes, construite, 3 étoiles sur 3/)).toBeInTheDocument();
+    expect(node(/Hôtel à insectes, étape 2 sur 3 de Serre, voie Animaux, voie fermée/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Recommencer l’arbre de Serre' }));
+    const sheet = await screen.findByRole('dialog', { name: /Recommencer l’arbre/ });
+    expect(within(sheet).getByText(/Tu reviens à l’étape 1/)).toBeInTheDocument();
+    expect(within(sheet).getByText('115 pièces')).toBeInTheDocument();
+    expect(within(sheet).getByText(/ton badge « Main verte »/)).toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: 'Oui, recommencer' }));
+    expect(await screen.findByText(/Arbre recommencé : \+115 pièces/)).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '215 pièces' })).toBeInTheDocument();
+    expect(node(/Serre vitrée, étape 2 sur 3 de Serre, voie Plantes, à choisir/)).toBeInTheDocument();
+    expect(page(/Serre/)).toHaveAttribute('aria-label', expect.stringContaining('niveau 1 sur 3'));
+    expect(screen.getByRole('button', { name: /Collection : 1 variantes construites sur 10/ })).toBeInTheDocument();
+  });
+
+  it('« Non, je garde ma voie » ne change rien', async () => {
+    const { user, server } = renderApp('/campus', { campus: { ...open, coins: 100, data: finished } });
+    await screen.findByRole('region', { name: /bâtiments du campus/ });
+    await user.click(screen.getByRole('button', { name: 'Recommencer l’arbre de Serre' }));
+    await user.click(await screen.findByRole('button', { name: 'Non, je garde ma voie' }));
+    expect(server.calls.filter((c) => c.path.endsWith('/campus/reset'))).toHaveLength(0);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('collection : 10 variantes, « À découvrir » pour les autres', async () => {
+    const { user } = renderApp('/campus', { campus: { ...open, coins: 100, data: finished } });
+    await screen.findByRole('region', { name: /bâtiments du campus/ });
+    await user.click(screen.getByRole('button', { name: /Collection : 1 variantes/ }));
+    const sheet = await screen.findByRole('dialog', { name: /Ma collection · 1\/10/ });
+    expect(within(sheet).getByText('Biodôme')).toBeInTheDocument();
+    expect(within(sheet).getByText(/Main verte/)).toBeInTheDocument();
+    expect(within(sheet).getAllByText('À découvrir')).toHaveLength(9);
+  });
+});
+
+describe('Mes progrès : badges du Campus', () => {
+  it('une rangée « Mes badges » dans le bloc du titre, seulement pour les badges gagnés', async () => {
+    renderApp('/progres', { campus: { ...open, coins: 0, data: finished } });
+    const title = await screen.findByRole('region', { name: 'Mon titre' });
+    const badges = await within(title).findByRole('region', { name: 'Mes badges' });
+    expect(within(badges).getAllByRole('listitem')).toHaveLength(1);
+    expect(badges).toHaveTextContent('Main verte');
+  });
+
+  it('rien tant qu’aucun badge n’est gagné', async () => {
+    renderApp('/progres', { campus: { ...open, coins: 0, data: choosing } });
+    await screen.findByRole('region', { name: 'Mon titre' });
+    expect(screen.queryByRole('region', { name: 'Mes badges' })).not.toBeInTheDocument();
   });
 });

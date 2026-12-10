@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bossChest,
   defiBonusXp,
-  defiChest,
+  defiChestOfDay,
   defiRarity,
   fillChest,
   masteryChests,
@@ -146,11 +146,45 @@ describe('coffres d’équipement', () => {
     expect(defiRarity('chrono', 40)).toBe('legendaire');
     expect(defiRarity('survie', 4)).toBeNull();
     expect(defiRarity('survie', 10)).toBe('rare');
-    expect(defiChest('survie', 20, seq(0.5, 0.99))?.rarity).toBe('legendaire');
+    const day = { openedToday: false, reviewDue: false };
+    expect(defiChestOfDay('survie', 20, seq(0.5, 0.99), day).chest?.rarity).toBe('legendaire');
     // Pas de montée pour les défis : la matière suit le score.
-    expect(defiChest('survie', 5, seq(0))).toMatchObject({ rarity: 'commun', startRarity: 'commun' });
-    expect(defiChest('chrono', 3, seq(0.5))).toBeNull();
+    expect(defiChestOfDay('survie', 5, seq(0), day).chest).toMatchObject({
+      rarity: 'commun',
+      startRarity: 'commun',
+    });
+    expect(defiChestOfDay('chrono', 3, seq(0.5), day)).toEqual({ chest: null, coins: 0 });
     expect(defiBonusXp(10)).toBe(20);
     expect(defiBonusXp(100)).toBe(60);
+  });
+
+  it('défis : un seul coffre complet par notion et par jour, ensuite les pièces seules', () => {
+    const day = { openedToday: false, reviewDue: false };
+    let chests = 0;
+    for (let partie = 0; partie < 5; partie++) {
+      const reward = defiChestOfDay('chrono', 30, seq(0.5), day);
+      if (reward.chest) {
+        chests++;
+        expect(reward.coins).toBe(0);
+        day.openedToday = true;
+      } else {
+        // Coffre du jour déjà ouvert : les pièces seules du coffre, sans objet ni diamant.
+        expect(reward.coins).toBe(ECONOMY.chest.content.legendaire.coins);
+      }
+    }
+    expect(chests).toBe(1);
+  });
+
+  it('défis : le premier coffre du jour sur une notion à revoir monte d’un cran', () => {
+    expect(defiChestOfDay('survie', 5, seq(0), { openedToday: false, reviewDue: true }).chest).toMatchObject({
+      rarity: 'rare',
+      startRarity: 'rare',
+    });
+    // Déjà légendaire : pas au-delà.
+    expect(defiChestOfDay('survie', 20, seq(0), { openedToday: false, reviewDue: true }).chest?.rarity).toBe(
+      'legendaire',
+    );
+    // Sans notion à revoir : la matière suit le score.
+    expect(defiChestOfDay('survie', 5, seq(0), { openedToday: false, reviewDue: false }).chest?.rarity).toBe('commun');
   });
 });

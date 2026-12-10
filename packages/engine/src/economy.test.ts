@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AVAILABLE_HEROES,
-  CAMPUS_COSTS,
+  CAMPUS_STEP_PRICES,
   ITEM_PRICES,
   ITEMS,
   DIAMOND_PRICE,
@@ -9,10 +9,10 @@ import {
 } from '@epicademie/shared';
 import { CHEST_RARITIES } from '@epicademie/shared';
 import { ECONOMY, type ChestDraw } from './economy.ts';
-import { masteryChests } from './loot.ts';
+import { defiBonusXp, defiChestOfDay, masteryChests, type DefiChestDay } from './loot.ts';
 import { missingRewards } from './mastery.ts';
 import { SERIES_LENGTH, seriesScore } from './srs.ts';
-import { coinsForXp, PERFECT_BONUS } from './xp.ts';
+import { coinsForXp, defiXpForAnswer, PERFECT_BONUS, trainingXp } from './xp.ts';
 
 /**
  * Simulation de l'économie sur une année scolaire de joueurs fictifs (aucune donnée réelle).
@@ -214,7 +214,7 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
   const BEFORE: Gain = [469, 13_030, 66];
 
   /**
-   * Campus (docs/adr/0063) : pièces gagnées par jour de jeu = coffre du jour, coffres de la série de feu (4e et 7e
+   * Campus (docs/adr/0066) : pièces gagnées par jour de jeu = coffre du jour, coffres de la série de feu (4e et 7e
    * jour d'un cycle) et coffres de maîtrise de la simulation (la médiane de l'année, ramenée au jour). Le duel n'est pas
    * compté (il suppose un partenaire).
    */
@@ -222,31 +222,33 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
     expected(daily)[1] +
     (expected(streak[4])[1] + expected(streak[7])[1]) / 7 +
     median(population(player).map((o) => o.coins)) / SCHOOL_DAYS;
-  /** Un quartier complet : 3 bâtiments et leurs 6 améliorations (le Jardin de l'Écologie est gratuit), plus le monument. */
-  const BUILD = CAMPUS_COSTS.first + CAMPUS_COSTS.second + CAMPUS_COSTS.third;
-  const UPGRADES = 3 * (CAMPUS_COSTS.upgrade[0] + CAMPUS_COSTS.upgrade[1]);
-  const QUARTER = BUILD + UPGRADES;
-  /** v3a : Écologie (Jardin gratuit), Technologie, Informatique et Maths appliquées, tous les bâtiments au niveau 3 (monuments à part). */
-  const V3A = 4 * QUARTER - CAMPUS_COSTS.first;
+  /** Un bâtiment : étape commune, puis deux étapes de voie (30 + 80 + 150). */
+  const [FIRST, SECOND, THIRD] = CAMPUS_STEP_PRICES;
+  const BUILDING = FIRST + SECOND + THIRD;
+  /** v4 : une voie par bâtiment, la toute première étape du joueur étant offerte. */
+  const ONE_LANE_EACH = 5 * BUILDING - FIRST;
+  /** Toutes les variantes : l'autre voie de chaque bâtiment coûte 230, dont la moitié est rendue en recommençant. */
+  const ALL_VARIANTS = ONE_LANE_EACH + 5 * (SECOND + THIRD - Math.floor((SECOND + THIRD) / 2));
 
-  it('Campus : le 1er bâtiment de chaque quartier à portée d’un jour de jeu, même pour un élève en difficulté', () => {
+  it('Campus : une étape commune à portée d’un jour de jeu, même pour un élève en difficulté', () => {
     const struggling = coinsPerDay({ accuracy: 0.35, seriesPerDay: 1 });
-    expect(CAMPUS_COSTS.first).toBeLessThanOrEqual(struggling);
-    expect(CAMPUS_COSTS.first / coinsPerDay(REGULAR)).toBeLessThanOrEqual(1);
+    expect(FIRST).toBeLessThanOrEqual(struggling);
+    expect(FIRST / coinsPerDay(REGULAR)).toBeLessThanOrEqual(1);
   });
 
-  it('Campus : les 12 bâtiments de la v3a au niveau 3 se financent en 90 jours de jeu, même pour un élève en difficulté', () => {
+  it('Campus : une voie par bâtiment se finance en 90 jours de jeu, même pour un élève en difficulté', () => {
     const struggling = coinsPerDay({ accuracy: 0.35, seriesPerDay: 1 });
-    expect(V3A / struggling).toBeLessThanOrEqual(90);
-    // Un quartier complet : ≈ 1 060 pièces, plus 200 pour son monument ; jamais plus de la moitié des gains d'une année type.
-    expect(QUARTER).toBe(1060);
-    expect(V3A / coinsPerDay(REGULAR)).toBeLessThan(SCHOOL_DAYS / 2);
+    expect(ONE_LANE_EACH).toBe(1270);
+    expect(ONE_LANE_EACH / struggling).toBeLessThanOrEqual(90);
+    // Jamais plus de la moitié des gains d'une année type ; toutes les variantes restent un objectif de longue haleine.
+    expect(ONE_LANE_EACH / coinsPerDay(REGULAR)).toBeLessThan(SCHOOL_DAYS / 2);
+    expect(ALL_VARIANTS).toBe(1845);
+    expect(ALL_VARIANTS / coinsPerDay(REGULAR)).toBeLessThan(SCHOOL_DAYS / 2);
   });
 
-  it('Campus : prix du premier bâtiment, des suivants, des améliorations et du monument', () => {
-    expect([CAMPUS_COSTS.first, CAMPUS_COSTS.second, CAMPUS_COSTS.third]).toEqual([40, 120, 180]);
-    expect(CAMPUS_COSTS.upgrade).toEqual([90, 150]);
-    expect(CAMPUS_COSTS.monument).toBe(200);
+  it('Campus : prix des étapes 1, 2 et 3', () => {
+    expect([...CAMPUS_STEP_PRICES]).toEqual([30, 80, 150]);
+    expect(BUILDING).toBe(260);
   });
 
   it.each([
@@ -306,5 +308,116 @@ describe('économie simulée sur une année scolaire', () => {
 
   it('pas de « payer pour gagner » : les héros ne s’achètent pas (ils se choisissent librement)', () => {
     expect((ITEMS as readonly string[]).some((i) => (AVAILABLE_HEROES as readonly string[]).includes(i))).toBe(false);
+  });
+});
+
+/**
+ * Rééquilibrage des défis (décision du 09/12/2026, ticket de pilotage 255) : XP plafonnée par
+ * partie et combo d'XP à ×1,5, un seul coffre complet par notion et par jour. Durées supposées :
+ * une question d'entraînement prend ~12 s (lecture, réponse, retour, variante après une erreur)
+ * plus 10 s de bilan ; une question de défi ~6 s (flash de 350 ms), plus 10 s d'écrans
+ * d'intro et de bilan.
+ */
+describe('rééquilibrage des défis (décision du 09/12/2026)', () => {
+  const TRAIN_Q_S = 12;
+  const TRAIN_SERIES_S = SERIES * TRAIN_Q_S + 10;
+  const DEFI_Q_S = 6;
+  const DEFI_SCREENS_S = 10;
+  /** Durée de référence d'une question de défi (~5 s) : gain de temps = 0,5 × référence, borné [1,5 ; 10] s. */
+  const REF_S = 5;
+  const GAIN_S = Math.min(10, Math.max(1.5, 0.5 * REF_S));
+  const WRONG_S = 5;
+  const CHRONO_S = 60;
+  const SURVIE_HEARTS = 3;
+
+  /** XP par minute d'une série d'entraînement (barème `trainingXp`, variante et sans-faute compris). */
+  function trainingXpMin(accuracy: number, random: () => number): number {
+    let xp = 0;
+    let first = 0;
+    for (let q = 0; q < SERIES; q++) {
+      if (random() < accuracy) {
+        first++;
+        xp += trainingXp({ correct: true, variant: false, attempt: 1 });
+      } else {
+        if (random() < Math.min(0.95, accuracy + 0.15)) xp += trainingXp({ correct: true, variant: false, attempt: 2 });
+        if (random() < accuracy) xp += trainingXp({ correct: true, variant: true, attempt: 1 });
+      }
+    }
+    if (first === SERIES) xp += PERFECT_BONUS;
+    return (xp / TRAIN_SERIES_S) * 60;
+  }
+
+  /** Partie de défi simulée : XP totale (plafonnée à `ECONOMY.defiXpCap`, bonus compris) et durée en s. */
+  function defiParty(kind: 'chrono' | 'survie', accuracy: number, random: () => number) {
+    let elapsed = DEFI_SCREENS_S;
+    let adjust = 0;
+    let hearts = SURVIE_HEARTS;
+    let streak = 0;
+    let xp = 0;
+    let correct = 0;
+    let answered = 0;
+    for (;;) {
+      if (answered >= 200) break;
+      if (kind === 'chrono' && CHRONO_S + adjust - (elapsed + DEFI_Q_S) <= 0) break;
+      if (kind === 'survie' && hearts <= 0) break;
+      elapsed += DEFI_Q_S;
+      answered++;
+      if (random() < accuracy) {
+        correct++;
+        streak++;
+        if (kind === 'chrono') adjust += GAIN_S;
+        xp += defiXpForAnswer({
+          correct: true,
+          variant: false,
+          durationMs: DEFI_Q_S * 1000,
+          targetSeconds: REF_S,
+          streak,
+        });
+      } else {
+        streak = 0;
+        if (kind === 'chrono') adjust -= WRONG_S;
+        else hearts--;
+      }
+    }
+    return { xp: Math.min(ECONOMY.defiXpCap, xp + defiBonusXp(correct)), seconds: elapsed };
+  }
+
+  it.each([0.5, 0.75, 0.9] as const)('rapport XP/min Défi ≤ 2 × Entraînement (précision %s)', (accuracy) => {
+    const run = (f: (random: () => number) => number) => median(Array.from({ length: 300 }, (_, i) => f(rng(i + 1))));
+    const train = run((random) => trainingXpMin(accuracy, random));
+    for (const kind of ['chrono', 'survie'] as const) {
+      const defi = run((random) => {
+        const p = defiParty(kind, accuracy, random);
+        return (p.xp / p.seconds) * 60;
+      });
+      expect(defi / train).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('XP d’une partie de défi plafonnée à ECONOMY.defiXpCap, même pour un joueur parfait', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const p = defiParty('chrono', 1, rng(seed));
+      expect(p.xp).toBeLessThanOrEqual(ECONOMY.defiXpCap);
+    }
+    // Le plafond bite : sans lui, un joueur parfait dépasserait les 100 XP.
+    expect(defiParty('chrono', 1, rng(1)).xp).toBe(ECONOMY.defiXpCap);
+  });
+
+  it('un seul coffre complet par notion et par jour : 5 parties la même notion le même jour = 1 coffre max', () => {
+    const random = rng(7);
+    let day: DefiChestDay = { openedToday: false, reviewDue: false };
+    let chests = 0;
+    for (let partie = 0; partie < 5; partie++) {
+      const reward = defiChestOfDay('chrono', 30, random, day);
+      if (reward.chest) {
+        chests++;
+        expect(reward.coins).toBe(0);
+        day = { ...day, openedToday: true };
+      } else {
+        // Coffre du jour déjà ouvert : les pièces seules du coffre.
+        expect(reward.coins).toBe(ECONOMY.chest.content.legendaire.coins);
+      }
+    }
+    expect(chests).toBe(1);
   });
 });

@@ -89,7 +89,7 @@ const draft =
       case 4:
         return unSurDeux()
           ? apparier(rng, banque.cinq, 5, g)
-          : repondre(rng.pick(banque.pieges), 'Attention au piège ! Lis, puis écris.', g);
+          : repondre(rng.pick(banque.pieges), 'Lis, puis écris.', g);
       default: {
         const t = rng.pick(banque.longs);
         const preuves = t.trous.map((x) => x.preuve);

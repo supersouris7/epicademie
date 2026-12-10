@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../rng.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { SENS_MAX_LENGTH } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
 import { validateVariants } from '../validate.ts';
@@ -68,6 +70,28 @@ describe('géographie 4e — Les mobilités humaines transnationales', () => {
       for (const f of n.faits) expect(f.wrong.length, n.id).toBeGreaterThanOrEqual(3);
       for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
       for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('ne déclenche aucun indice du détecteur et donne un sens sourcé à chaque notion', () => {
+    for (const skill of SKILLS) {
+      const report = analyzeSkill(skill, { id: 'g4-mobilites-transnationales', subject: 'geographie', grade: '4e' });
+      expect(report.counts, skill.id).toEqual({});
+      expect(skill.version, skill.id).toBe(2);
+      expect(skill.sens?.length, skill.id).toBeGreaterThan(0);
+      for (const s of skill.sens ?? []) {
+        expect(s.text.length, skill.id).toBeLessThanOrEqual(SENS_MAX_LENGTH);
+        expect(skill.lesson.sources, skill.id).toContain(s.source);
+        expect(s.citation.length, skill.id).toBeGreaterThan(15);
+      }
+    }
+  });
+
+  it('ne souffle pas la réponse dans l’énoncé des questions sans proposition', () => {
+    for (const n of NOTIONS) {
+      for (const l of n.libres) {
+        for (const a of l.accepted) expect(l.q.toLowerCase(), l.q).not.toContain(a.toLowerCase());
+      }
     }
   });
 });

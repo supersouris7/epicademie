@@ -160,7 +160,9 @@ describe('chemin des matières', () => {
       },
     });
     const path = await screen.findByRole('list', { name: 'Chemin des matières' });
-    expect(path.tagName).toBe('OL');
+    expect(path.tagName).toBe('UL');
+    expect(within(path).getAllByRole('listitem')).toHaveLength(SUBJECTS.length);
+    const rewardsList = screen.getByRole('list', { name: 'Récompenses' });
     const maths = within(path).getByRole('button', { name: 'Maths' });
     const bosses = chapters5e('maths').filter((c) => c.boss).length;
     await waitFor(() => expect(maths).toHaveAccessibleDescription(`Éclats de la relique : 1/${bosses}`));
@@ -169,8 +171,9 @@ describe('chemin des matières', () => {
       `Éclats de la relique : 0/${chapters5e('anglais').filter((c) => c.boss).length}`,
     );
     expect(cupsIn(document.body)).toEqual([]);
-    const steps = within(path).getAllByRole('listitem');
-    expect(steps).toHaveLength(SUBJECTS.length + 2);
+    const steps = within(rewardsList).getAllByRole('listitem');
+    // Les 3 coffres, puis le titre de la classe (le titre de section est décoratif).
+    expect(steps).toHaveLength(2);
     expect(steps.at(-2)).toHaveTextContent('3 coffres de bronze');
     expect(steps.at(-2)).not.toHaveTextContent('Matières :');
     // Tuile du titre : le prochain contour à gagner, sans emblème.
@@ -187,7 +190,7 @@ describe('chemin des matières', () => {
 
   it('palier de classe gagné : prochain contour sur la tuile, 3 coffres d’argent ensuite', async () => {
     renderApp('/jouer/entrainement', { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }] });
-    const path = await screen.findByRole('list', { name: 'Chemin des matières' });
+    const path = await screen.findByRole('list', { name: 'Récompenses' });
     expect(await within(path).findByText('Prochain titre : Champion de 5e')).toBeInTheDocument();
     expect(path).toHaveTextContent('3 coffres d’argent');
     expect(path.querySelector('img[data-frame="argent"]')).not.toBeNull();
@@ -227,7 +230,7 @@ describe('chemin des matières', () => {
 
   it('titre de classe au diamant : contour diamant, « Grand maître de 5e »', async () => {
     renderApp('/jouer/entrainement', { rewards: [{ kind: 'classe', target: '5e', tier: 'diamant' }] });
-    const path = await screen.findByRole('list', { name: 'Chemin des matières' });
+    const path = await screen.findByRole('list', { name: 'Récompenses' });
     expect(await within(path).findByText('Grand maître de 5e')).toBeInTheDocument();
     expect(path.querySelector('img[data-frame="diamant"]')).not.toBeNull();
   });

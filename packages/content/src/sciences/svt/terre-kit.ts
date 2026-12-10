@@ -1,7 +1,7 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Rich } from '../../types.ts';
 import { association, saisie } from '../st/outils.ts';
-import type { Qcm } from './kit.ts';
+import { qcm, type Qcm } from './kit.ts';
 
 // ——— Outils communs aux notions du chapitre « La Terre interne » (4e) ———
 
@@ -78,3 +78,37 @@ export const document = (title: string, lines: string[]) => ({
   lines,
   credit: 'Document écrit pour l’exercice',
 });
+
+// Formes guidées (3 ou 4 bulles, chacune dit quoi faire) : la dernière donne la réponse en gras.
+
+type Guide = readonly [Rich, Rich];
+
+export function qcmGuide(rng: Rng, q: Qcm, targetSeconds: number): QuestionDraft {
+  return { ...qcm(rng, q, targetSeconds), steps: [...q.explication, `Choisis la réponse : **${q.bonne}**.`] };
+}
+
+export function ecrireGuide(q: Omit<Saisie, 'explication'> & { readonly guide: Guide }, targetSeconds: number) {
+  return {
+    ...ecrire({ ...q, explication: '' }, targetSeconds),
+    steps: [...q.guide, `Écris la réponse : **${q.accepted[0]}**.`],
+  };
+}
+
+export function associerGuide(
+  rng: Rng,
+  paires: readonly (readonly [string, string])[],
+  q: { readonly prompt: Rich; readonly indice: Rich; readonly guide: Guide },
+  targetSeconds: number,
+): QuestionDraft {
+  const [terme = '', reponse = ''] = paires[0] ?? [];
+  return {
+    ...associer(rng, paires, { ...q, explication: '' }, targetSeconds),
+    steps: [...q.guide, `Relie par exemple « ${terme} » à ceci : **${reponse}**.`],
+  };
+}
+
+/** Comme `termeQcm`, avec une explication qui dit quoi faire. */
+export const termeGuide = <T extends string>(...args: Parameters<typeof termeQcm<T>>): Qcm => {
+  const [defs, terme, , , repere] = args;
+  return { ...termeQcm(...args), explication: [`Lis la définition : ${defs[terme]}.`, repere] };
+};

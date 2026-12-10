@@ -338,7 +338,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       hint: 'Choisis d’abord les deux pots à comparer.',
       pas: [
         'Retiens : seuls A et B diffèrent par un unique facteur.',
-        'Soustrais la masse de B à celle de A, car le départ est identique.',
+        `Soustrais la masse de B à celle de A, car le départ est identique : ${finA} − ${finB}.`,
       ],
     });
   if (t === 1)

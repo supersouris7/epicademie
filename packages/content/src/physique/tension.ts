@@ -3,17 +3,21 @@ import { fmt, r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesElectricite } from './donnees-electricite.ts';
+import { referencesElectricite, sensElectricite } from './donnees-electricite.ts';
 
 // ——— La tension électrique (4e) ———
 
-const DIPOLES = ['la lampe', 'le moteur', 'la résistance', 'la DEL'] as const;
+const DIPOLES = ['la lampe', 'le moteur', 'la résistance', 'la sonnette'] as const;
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   const cas = rng.pick([
     {
       question: 'Avec quel appareil mesure-t-on une tension électrique ?',
       bon: 'Un voltmètre',
+      etapes: [
+        'Repère la grandeur demandée : la tension électrique.',
+        'Cherche l’appareil dont le nom rappelle l’unité, le volt.',
+      ],
       faux: [
         ['Un ampèremètre', 'L’ampèremètre mesure l’intensité du courant, pas la tension.'],
         ['Un chronomètre', 'Le chronomètre mesure une durée.'],
@@ -22,6 +26,10 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Quelle est l’unité de la tension électrique ?',
       bon: 'Le volt (V)',
+      etapes: [
+        'Repère la grandeur demandée : la tension électrique.',
+        'Pense à ce qui est écrit sur une pile, par exemple « 4,5 V ».',
+      ],
       faux: [
         ['L’ampère (A)', 'L’ampère est l’unité de l’intensité du courant.'],
         ['Le mètre (m)', 'Le mètre est une unité de longueur.'],
@@ -30,9 +38,46 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     {
       question: 'Comment branche-t-on un voltmètre pour mesurer la tension aux bornes d’une lampe ?',
       bon: 'En dérivation aux bornes de la lampe',
+      etapes: [
+        'Regarde ce qu’on mesure : une tension, entre deux points.',
+        'Relie donc le voltmètre aux deux bornes, sans ouvrir la boucle.',
+      ],
       faux: [
         ['En série avec la lampe', 'En série, c’est le branchement de l’ampèremètre.'],
         ['Sans le relier à la lampe', 'Le voltmètre doit être relié aux deux bornes de la lampe.'],
+      ],
+    },
+    {
+      question: 'Quel est le symbole du volt ?',
+      bon: 'V',
+      etapes: [
+        'Repère le mot : le volt est l’unité de la tension.',
+        'Prends la première lettre de ce mot, en majuscule.',
+      ],
+      faux: [
+        ['A', 'A est le symbole de l’ampère.'],
+        ['Ω', 'Ω est le symbole de l’ohm.'],
+      ],
+    },
+    {
+      question: 'Une lampe est marquée « 6 V ». Qu’indique ce nombre ?',
+      bon: 'Sa tension nominale',
+      etapes: [
+        'Regarde l’unité écrite sur la lampe : V, le volt.',
+        'Pense à la tension prévue pour que la lampe fonctionne normalement.',
+      ],
+      faux: [
+        ['Son intensité', 'Une intensité s’écrit en ampères (A), pas en volts.'],
+        ['Sa résistance', 'Une résistance s’écrit en ohms (Ω), pas en volts.'],
+      ],
+    },
+    {
+      question: 'Que mesure un voltmètre ?',
+      bon: 'Une tension',
+      etapes: ['Lis le début du nom de l’appareil : « volt ».', 'Cherche la grandeur qui s’exprime en volts.'],
+      faux: [
+        ['Une intensité', 'L’intensité se mesure avec un ampèremètre.'],
+        ['Une résistance', 'La résistance s’exprime en ohms.'],
       ],
     },
   ] as const);
@@ -46,7 +91,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Pense au nom de la grandeur, de son unité et de son appareil de mesure.',
-    steps: ['La tension se mesure en volts avec un voltmètre branché en dérivation.', `Réponse : **${cas.bon}**.`],
+    steps: [...cas.etapes, `Retiens la réponse : **${cas.bon}**.`],
     targetSeconds: 25,
   };
 };
@@ -71,8 +116,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Choisis d’abord l’appareil, puis sa place : sur la boucle ou entre deux points.',
     steps: [
-      `La tension aux bornes de ${d} se mesure entre ses deux bornes : on ajoute un voltmètre en dérivation.`,
-      `Réponse : **${bon}**.`,
+      `Cherche l’appareil : pour une tension, prends un voltmètre.`,
+      `Repère les deux bornes de ${d} : la tension se mesure entre elles.`,
+      'Place l’appareil sur une branche à part, sans ouvrir la boucle.',
+      `Retiens la réponse : **${bon}**.`,
     ],
     targetSeconds: 40,
   };
@@ -83,25 +130,33 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const v = rng.int(2, 12);
   if (rng.int(0, 1) === 0) {
     return {
-      prompt: `Pour mesurer la tension aux bornes de ${d}, qui doit valoir environ ${v} V, complète le protocole.`,
+      prompt: `La tension aux bornes de ${d} doit valoir environ ${v} V. Complète le protocole pour la mesurer.`,
       answer: {
         kind: 'cloze',
         parts: ['On utilise un ', ' branché en ', ' aux bornes du dipôle.'],
         blanks: [
-          { mode: 'text', accepted: ['voltmètre', 'voltmetre'] },
+          { mode: 'text', accepted: ['voltmètre', 'voltmetre', 'multimètre', 'multimetre'] },
           { mode: 'text', accepted: ['dérivation', 'derivation', 'parallèle', 'parallele'] },
         ],
       },
       hint: 'Le premier mot est un appareil ; le second dit où il se place.',
       steps: [
-        'La tension se mesure entre les deux bornes du dipôle, sans ouvrir la boucle.',
-        'Réponse : **voltmètre** en **dérivation**.',
+        'Choisis d’abord l’appareil qui mesure une tension.',
+        'Regarde ensuite où le placer : entre les deux bornes du dipôle.',
+        'Complète le protocole : **voltmètre**, en **dérivation**.',
       ],
       targetSeconds: 60,
     };
   }
   const { answer, traps: t } = saisie(
-    ['tension', 'la tension', 'tension électrique', 'la tension électrique'],
+    [
+      'tension',
+      'la tension',
+      'tension électrique',
+      'la tension électrique',
+      'différence de potentiel',
+      'la différence de potentiel',
+    ],
     [
       ['intensité', 'L’intensité se mesure en ampères, avec un ampèremètre.'],
       ['résistance', 'La résistance se mesure en ohms.'],
@@ -112,7 +167,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Regarde l’appareil utilisé et le symbole de l’unité affichée.',
-    steps: ['Le voltmètre donne une valeur en volts.', 'Cette valeur est la **tension** électrique.'],
+    steps: [
+      'Regarde l’appareil utilisé : c’est un voltmètre.',
+      `Lis l’unité affichée : ${v} V, donc des volts.`,
+      'Retiens la grandeur mesurée en volts : la **tension** électrique.',
+    ],
     targetSeconds: 40,
   };
 };
@@ -132,8 +191,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Commence par les deux mots qui comparent une tension à la normale.',
       steps: [
-        'Le préfixe aide : « sur » signale un excès, « sous » un manque.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b.toLowerCase()}`).join(' ; ')}**.`,
+        'Repère les deux mots qui comparent à la normale : surtension et sous-tension.',
+        'Associe « sur » à un excès, et « sous » à un manque.',
+        `Vérifie les cinq paires : **${paires.map(([a, b]) => `${a} → ${b.toLowerCase()}`).join(' ; ')}**.`,
       ],
       targetSeconds: 80,
     };
@@ -162,8 +222,13 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Le préfixe « milli » désigne le millième de l’unité.',
       steps: [
-        '1 V = 1 000 mV.',
-        versV ? `${fmt(r(mv))} ÷ 1 000 = **${fmt(volts)} V**.` : `${fmt(volts)} × 1 000 = **${fmt(r(mv))} mV**.`,
+        'Retiens l’égalité : 1 V = 1 000 mV.',
+        versV
+          ? 'Divise par 1 000, car le volt est plus grand.'
+          : 'Multiplie par 1 000, car le millivolt est plus petit.',
+        versV
+          ? `Écris le résultat : ${fmt(r(mv))} ÷ 1 000 = **${fmt(volts)} V**.`
+          : `Écris le résultat : ${fmt(volts)} × 1 000 = **${fmt(r(mv))} mV**.`,
       ],
       targetSeconds: 60,
     };
@@ -173,8 +238,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const appliquee = haute ? nominale * 2 : nominale / 3;
   const { answer, traps: t } = saisie(
     haute
-      ? ['surtension', 'la surtension', 'en surtension']
-      : ['sous-tension', 'sous tension', 'la sous-tension', 'en sous-tension'],
+      ? ['surtension', 'la surtension', 'une surtension', 'en surtension']
+      : ['sous-tension', 'sous tension', 'la sous-tension', 'une sous-tension', 'en sous-tension'],
     [
       [
         haute ? 'sous-tension' : 'surtension',
@@ -192,8 +257,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Compare la tension reçue à la tension nominale, puis choisis le préfixe qui convient.',
     steps: [
-      `La tension reçue (${fmt(r(appliquee))} V) est ${haute ? 'bien plus grande' : 'bien plus petite'} que la tension nominale (${nominale} V).`,
-      `C’est une **${haute ? 'surtension' : 'sous-tension'}** : la lampe ne fonctionne pas normalement.`,
+      `Repère la tension prévue pour la lampe : ${nominale} V.`,
+      `Compare avec la tension reçue : ${fmt(r(appliquee))} V, ${haute ? 'bien plus grande' : 'bien plus petite'}.`,
+      `Choisis le mot qui convient : **${haute ? 'surtension' : 'sous-tension'}**.`,
     ],
     targetSeconds: 50,
   };
@@ -236,9 +302,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Mets d’abord toutes les mesures dans la même unité que la tension nominale.',
     steps: [
-      '1 V = 1 000 mV : on convertit chaque mesure en volts, puis on compare à la tension nominale de la même lampe.',
-      nominales.map((n, i) => `${NOMS[i]} : ${fmt(r(recues[i] ?? 0, 1000))} V pour ${n} V`).join(' ; '),
-      `Réponse : **${bon}**.`,
+      'Convertis chaque mesure en volts : divise les millivolts par 1 000.',
+      `Compare à la tension nominale : ${nominales.map((n, i) => `${NOMS[i]}, ${fmt(r(recues[i] ?? 0, 1000))} V pour ${n} V`).join(' ; ')}.`,
+      `Choisis la seule lampe où les deux valeurs sont égales : **${bon}**.`,
     ],
     targetSeconds: 100,
   };
@@ -250,11 +316,19 @@ export const tensionNotion: Skill = {
   id: 'p4-tension',
   title: 'La tension électrique',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    sensElectricite(
+      'usage',
+      'Pour bien marcher, une lampe ou un moteur doit recevoir une tension proche de sa tension nominale.',
+      'nominale',
+    ),
+  ],
   lesson: {
     memo: [
-      'La **tension électrique** se note U, se mesure entre deux points et s’exprime en **volts** (V). On la lit sur un **voltmètre** branché **en dérivation** : borne V du côté où le courant arrive, borne COM de l’autre.',
-      'Pour fonctionner normalement, un appareil doit recevoir une tension proche de sa **tension nominale**. Exemple : 6 000 mV = 6 V, parfait pour une lampe « 6 V ». Bien au-dessus, c’est une **surtension** ; bien en dessous, une **sous-tension**.',
+      'La **tension électrique** U se mesure en **volts** (V), avec un **voltmètre** branché **en dérivation**.',
+      'Bien au-dessus de sa **tension nominale**, un appareil est en **surtension**, bien en dessous en **sous-tension**.',
+      'Exemple : une lampe « 6 V » qui reçoit 12 000 mV, soit 12 V, est en surtension.',
     ],
     ...referencesElectricite(
       'tension',

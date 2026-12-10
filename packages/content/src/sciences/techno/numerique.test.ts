@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../../glossaires.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import type { Level, Question, Skill } from '../../types.ts';
 import { validateVariants } from '../../validate.ts';
@@ -32,6 +34,15 @@ describe('technologie 5e : « Usages du numérique »', () => {
       't5-impacts-numerique',
     ]);
     for (const s of notions) expect(s.levels, s.id).toBe(5);
+  });
+
+  it('repasse : version 2, un sens conforme, rien à signaler par le détecteur', () => {
+    for (const s of notions) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(analyzeSkill(s, chapitre!).counts, s.id).toEqual({});
+    }
   });
 
   it('faits : identifiants uniques, source du registre, citation non vide', () => {

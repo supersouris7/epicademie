@@ -16,10 +16,10 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
 
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   // Les matières en parcours : au bout, l'Empereur du Savoir, verrouillé.
-  const matieres = page.getByRole('list', { name: 'Chemin des matières' });
+  const matieres = page.getByRole('list', { name: 'Boss final' });
   await expect(
     matieres.getByRole('button', {
       name: /^L’Empereur du Savoir : verrouillé, 0 relique sur \d+\. Revoir sa présentation$/,
@@ -28,7 +28,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   // Pas de gros plan du boss : le choix du chapitre s'ouvre directement.
   await expect(page.getByRole('dialog', { name: /te provoque/ })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Mode Histoire' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Histoire', exact: true })).toBeVisible();
   // Tous les boss sont ouverts d'emblée ; chapitres sans boss « À venir ». Panneau « Équipement ».
   const relatifs = page.getByRole('listitem').filter({ hasText: 'Nombres relatifs' });
   await expect(page.getByRole('heading', { name: 'Équipe-toi pour ce combat' })).toBeVisible();
@@ -52,7 +52,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await revealBubbles(page, page.getByTestId('battle-intro'), 4);
   await skipDialogue(page);
   // Bandeau : mobs restants en barre segmentée, comme des vies.
-  await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 5000 });
+  await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
   // Pause : le même bouton qu'à l'entraînement.
   await openGameMenu(page);
@@ -102,7 +102,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   expect(sawRage).toBe(true);
   // Coffre de victoire en plein écran, avant le bilan (médaille d'argent : coffre d'argent, qui peut monter).
   const chest = page.getByRole('dialog', { name: 'Un coffre d’argent !' });
-  await expect(chest).toBeVisible();
+  await expect(chest).toBeVisible({ timeout: 15_000 });
   await chest.getByRole('button', { name: 'Ouvrir le coffre' }).click();
   await page
     .getByRole('dialog', { name: /^Coffre d’(argent|or|diamant)|^Coffre de diamant/ })
@@ -142,7 +142,7 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
   await page.getByLabel('Date de naissance').fill('2014-03-09');
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));

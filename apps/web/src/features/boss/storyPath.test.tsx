@@ -36,13 +36,14 @@ describe('Mode Histoire : choix de la matière en parcours', () => {
     markEmperorSeen(makeProfile().id);
     renderApp('/jouer/boss', { setup: won([...bossIds('maths'), ...bossIds('anglais'), bossIds('histoire')[0]!]) });
     const path = await screen.findByRole('list', { name: 'Chemin des matières' });
-    expect(path.tagName).toBe('OL');
-    const emperor = await within(path).findByRole('button', {
+    expect(path.tagName).toBe('UL');
+    expect(within(path).getAllByRole('listitem')).toHaveLength(SUBJECTS.length);
+    const final = screen.getByRole('list', { name: 'Boss final' });
+    const emperor = await within(final).findByRole('button', {
       name: `L’Empereur du Savoir : verrouillé, 2 reliques sur ${withRelic.length}. Revoir sa présentation`,
     });
     expect(emperor).toHaveTextContent(`Verrouillé · Reliques reconstituées : 2/${withRelic.length}`);
-    const steps = within(path).getAllByRole('listitem');
-    expect(steps).toHaveLength(SUBJECTS.length + 1);
+    const steps = within(final).getAllByRole('listitem');
     expect(steps.at(-1)).toContainElement(emperor);
     expect(within(path).getByRole('button', { name: 'Maths' })).toHaveAccessibleDescription('Relique reconstituée !');
     expect(within(path).getByRole('button', { name: 'Histoire' })).toHaveAccessibleDescription(
