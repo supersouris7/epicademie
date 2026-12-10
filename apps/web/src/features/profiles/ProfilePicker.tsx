@@ -1,9 +1,10 @@
-import { api } from '@epicademie/shared';
+import { api, type Profile } from '@epicademie/shared';
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { useProfiles } from './api.ts';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
+import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { assetSrc } from '../../design/assets.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
@@ -137,54 +138,20 @@ export function ProfilePicker() {
       )}
 
       <ul className="flex flex-wrap items-start justify-center gap-x-3 gap-y-3 sm:gap-x-8">
-        {profiles?.map((p, i) => {
-          const ailleurs = busy.has(p.id);
-          return (
-            <motion.li
-              key={p.id}
-              className="relative w-[30%] max-w-40 sm:w-40"
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              animate={
-                chosen === p.id
-                  ? { opacity: 1, y: 0, scale: [1, 1.18, 1.12] }
-                  : chosen
-                    ? { opacity: 0.25, y: 0, scale: 0.92 }
-                    : { opacity: 1, y: 0, scale: 1 }
-              }
-              transition={
-                chosen
-                  ? { duration: CHOICE_MS / 1000, ease: 'easeOut' }
-                  : { delay: 0.05 * i, duration: 0.35, ease: 'easeOut' }
-              }
-              {...onIntent(() => prefetchPlayerData(qc, p.id))}
-            >
-              <button
-                type="button"
-                onClick={() => choose(p.id)}
-                aria-label={ailleurs ? `${p.name}, ouvert ailleurs` : p.name}
-                className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
-              >
-                <span className="relative flex w-full justify-center transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
-                  {chosen === p.id && !reduce && (
-                    <motion.span
-                      aria-hidden
-                      className="absolute top-1/2 left-1/2 aspect-square w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-                      style={{ boxShadow: '0 0 0 4px #ffd23f, 0 0 28px 8px rgba(255,210,63,0.75)' }}
-                      initial={{ scale: 0.8, opacity: 0 }}
-                      animate={{ scale: [0.85, 1.08], opacity: [0, 1, 0.9] }}
-                      transition={{ duration: CHOICE_MS / 1000, ease: 'easeOut' }}
-                    />
-                  )}
-                  <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={avatarSize} />
-                </span>
-                <span className="font-display text-toon text-lg leading-tight tracking-wide break-words sm:text-xl">
-                  {p.name}
-                </span>
-                {ailleurs && <span className="text-sm font-bold text-[var(--gold)]">Ouvert ailleurs</span>}
-              </button>
-            </motion.li>
-          );
-        })}
+        {profiles?.map((p, i) => (
+          <ProfileTile
+            key={p.id}
+            profile={p}
+            index={i}
+            elsewhere={busy.has(p.id)}
+            chosen={chosen}
+            reduce={reduce}
+            avatarSize={avatarSize}
+            onChoose={choose}
+            onEdit={(id) => void navigate(`/profils/${id}/modifier`, { state: { from: '/' } })}
+            onPrefetch={() => prefetchPlayerData(qc, p.id)}
+          />
+        ))}
         {!autonomous && (
           <li className={`w-[30%] max-w-40 transition-opacity duration-300 sm:w-40 ${chosen ? 'opacity-25' : ''}`}>
             <button
@@ -213,7 +180,7 @@ export function ProfilePicker() {
       </ul>
 
       {/* Actions secondaires : Espace parent (ou espace élève) et déconnexion, côte à côte et de même apparence.
-          Les profils se modifient dans les paramètres du joueur. */}
+          Chaque profil a aussi son bouton « Modifier » ; la modification se trouve également dans les paramètres. */}
       <div className="mx-auto mt-auto flex w-full max-w-md flex-wrap items-stretch gap-2 border-t-2 border-white/15 pt-3">
         {autonomous ? (
           <div className="basis-full">
@@ -234,5 +201,89 @@ export function ProfilePicker() {
       </div>
       {toast}
     </PageShell>
+  );
+}
+
+interface ProfileTileProps {
+  readonly profile: Profile;
+  readonly index: number;
+  /** Profil ouvert sur un autre appareil. */
+  readonly elsewhere: boolean;
+  /** Choix en cours (animation) : id du profil choisi, sinon null. */
+  readonly chosen: string | null;
+  readonly reduce: boolean | null;
+  readonly avatarSize: number;
+  readonly onChoose: (id: string) => void;
+  /** Ouvre « Modifier mon profil » (retour à cet écran). */
+  readonly onEdit: (id: string) => void;
+  readonly onPrefetch: () => void;
+}
+
+/** Tuile d'un joueur : toucher l'avatar le choisit ; « Modifier » à côté mène à « Modifier mon profil ». */
+function ProfileTile({
+  profile: p,
+  index,
+  elsewhere,
+  chosen,
+  reduce,
+  avatarSize,
+  onChoose,
+  onEdit,
+  onPrefetch,
+}: ProfileTileProps) {
+  return (
+    <motion.li
+      className="relative flex w-[30%] max-w-40 flex-col gap-1 sm:w-40"
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      animate={
+        chosen === p.id
+          ? { opacity: 1, y: 0, scale: [1, 1.18, 1.12] }
+          : chosen
+            ? { opacity: 0.25, y: 0, scale: 0.92 }
+            : { opacity: 1, y: 0, scale: 1 }
+      }
+      transition={
+        chosen
+          ? { duration: CHOICE_MS / 1000, ease: 'easeOut' }
+          : { delay: 0.05 * index, duration: 0.35, ease: 'easeOut' }
+      }
+      {...onIntent(onPrefetch)}
+    >
+      <button
+        type="button"
+        onClick={() => onChoose(p.id)}
+        aria-label={elsewhere ? `${p.name}, ouvert ailleurs` : p.name}
+        className="group flex w-full flex-col items-center gap-1 rounded-3xl p-1 outline-none focus-visible:ring-4 focus-visible:ring-[var(--gold)]"
+      >
+        <span className="relative flex w-full justify-center transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+          {chosen === p.id && !reduce && (
+            <motion.span
+              aria-hidden
+              className="absolute top-1/2 left-1/2 aspect-square w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={{ boxShadow: '0 0 0 4px #ffd23f, 0 0 28px 8px rgba(255,210,63,0.75)' }}
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: [0.85, 1.08], opacity: [0, 1, 0.9] }}
+              transition={{ duration: CHOICE_MS / 1000, ease: 'easeOut' }}
+            />
+          )}
+          <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={avatarSize} />
+        </span>
+        <span className="font-display text-toon text-lg leading-tight tracking-wide break-words sm:text-xl">
+          {p.name}
+        </span>
+        {elsewhere && <span className="text-sm font-bold text-[var(--gold)]">Ouvert ailleurs</span>}
+      </button>
+      {/* « Modifier » à côté de chaque profil : mène à « Modifier mon profil » (prénom, classe,
+          avatar et héros), qui revient ici. */}
+      <GameButton
+        variant="surface"
+        size="sm"
+        className="w-full"
+        aria-label={`Modifier le profil de ${p.name}`}
+        onClick={() => onEdit(p.id)}
+      >
+        Modifier
+      </GameButton>
+    </motion.li>
   );
 }
