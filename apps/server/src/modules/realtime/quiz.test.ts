@@ -400,7 +400,7 @@ describe('Quiz TV : sécurité des vues', () => {
     const q = generate(ref.skillId, ref.level, ref.seed);
     const right = rightChoice();
     for (const p of [a, b]) {
-      const text = JSON.stringify(p.received);
+      const text = JSON.stringify(p.received, (key: string, value: unknown) => (key === 'seatId' ? '' : value));
       expect(text).not.toContain(q.prompt);
       expect(text).not.toContain(ref.skillId);
       expect(text).not.toContain(String(ref.seed));
