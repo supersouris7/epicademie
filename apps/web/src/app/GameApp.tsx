@@ -80,13 +80,20 @@ const DuelSettingsPage = lazyScreen(
 );
 const Online = lazyScreen(async () => (await import('../features/realtime/Online.tsx')).Online);
 const Friends = lazyScreen(async () => (await import('../features/realtime/Friends.tsx')).Friends);
+const QuizEntry = lazyScreen(async () => (await import('../features/quiz/QuizEntry.tsx')).QuizEntry);
+const TvPage = lazyScreen(async () => (await import('../features/quiz/host/TvPage.tsx')).TvPage);
 const TvScreen = lazyScreen(async () => (await import('../features/tv/TvScreen.tsx')).TvScreen);
 const Progress = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).Progress);
 const SubjectProgress = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).SubjectProgress);
-const TrophiesPage = lazyScreen(async () => (await import('../features/progress/Progress.tsx')).TrophiesPage);
 const Dictionary = lazyScreen(async () => (await import('../features/dictionary/Dictionary.tsx')).Dictionary);
 const About = lazyScreen(async () => (await import('../features/settings/About.tsx')).About);
 const Settings = lazyScreen(async () => (await import('../features/settings/Settings.tsx')).Settings);
+const MentionsLegales = lazyScreen(async () => (await import('../features/legal/index.ts')).MentionsLegalesPage);
+const CguBeta = lazyScreen(async () => (await import('../features/legal/index.ts')).CguBetaPage);
+const Confidentialite = lazyScreen(async () => (await import('../features/legal/index.ts')).ConfidentialitePage);
+const ConsentementParental = lazyScreen(
+  async () => (await import('../features/legal/index.ts')).ConsentementParentalPage,
+);
 const Campus = lazyScreen(async () => (await import('../features/campus/Campus.tsx')).Campus);
 
 /** Atelier graphique : chargé à la demande, seulement en développement (absent du build de production). */
@@ -105,8 +112,8 @@ const DailyOpening = lazy(() =>
 /** Code téléchargé d'avance après la 1re ouverture : les voisins de l'accueil, puis tout le reste. */
 const PRELOAD = [
   [Hub, ProfilePicker, ModeSetup, Chapters, Notions, BossChapters, Progress, ParentHome],
-  [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, TrophiesPage, Shop, Today, Settings, Dictionary],
-  [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Duel, Online, Friends, TvScreen],
+  [SkillIntro, TrainingPlay, BossPlay, SubjectProgress, Shop, Today, Settings, Dictionary],
+  [DefiPlay, EvaluationHome, EvaluationPlay, EvaluationResults, Duel, Online, Friends, TvScreen, QuizEntry],
   [ChildReport, ParentProfiles, ParentProfileEditor, ParentSettings, Subscription, PaymentSimulator],
   [ProfileEditor, DeleteFamily, About],
 ];
@@ -236,11 +243,20 @@ export function GameApp() {
           <Route path="/mot-de-passe-oublie" element={<ForgotPasswordScreen />} />
           <Route path="/mot-de-passe/nouveau" element={<ResetPasswordScreen />} />
           <Route path="/a-propos" element={<About />} />
+          {/* Pages légales de la bêta : publiques, renvoyées depuis « À propos » et l'inscription. */}
+          <Route path="/legal/mentions" element={<MentionsLegales />} />
+          <Route path="/legal/cgu" element={<CguBeta />} />
+          <Route path="/legal/confidentialite" element={<Confidentialite />} />
+          <Route path="/legal/consentement-parental" element={<ConsentementParental />} />
+          {/* Télé (navigateur sans compte) : affiche un code d'appairage, puis le Quiz TV de la famille qui l'a saisi. */}
+          <Route path="/tv" element={<TvPage />} />
           {/* Tout le reste demande un appareil connecté au compte de la famille. */}
           <Route element={<ConnectedShell profileId={profileId} />}>
             <Route path="/" element={launching ? <LaunchEntry /> : <ProfilePicker />} />
             <Route path="/parent" element={<ParentHome />} />
-            <Route path="/tv" element={<TvScreen />} />
+            <Route path="/tv/arene" element={<TvScreen />} />
+            {/* Quiz TV : afficher sur une télé appairée (télécommande) ou utiliser cet écran (compte de la famille, aucun profil). */}
+            <Route path="/quiz-tv" element={<QuizEntry />} />
             <Route path="/parent/enfant/:profileId" element={<ChildReport />} />
             <Route path="/parent/abonnement" element={<Subscription />} />
             <Route path="/parent/abonnement/simulateur" element={<PaymentSimulator />} />
@@ -255,11 +271,8 @@ export function GameApp() {
             <Route path="/profils/:id/modifier" element={<ProfileEditor />} />
             <Route path="/hub" element={<WithProfile>{(p) => <Hub profile={p} />}</WithProfile>} />
             <Route path="/shop" element={<WithProfile>{(p) => <Shop profile={p} />}</WithProfile>} />
-            {/* Ancienne page « Mon héros » : le héros se choisit dans la modification du profil. */}
-            <Route
-              path="/heros"
-              element={<Navigate to={profileId ? `/profils/${profileId}/modifier` : '/'} replace />}
-            />
+            {/* Ancienne page « Mon héros » : le héros se choisit dans le Mode Histoire. */}
+            <Route path="/heros" element={<Navigate to="/jouer/boss" replace />} />
             <Route path="/dictionnaire" element={<WithProfile>{(p) => <Dictionary profile={p} />}</WithProfile>} />
             <Route path="/jour" element={<WithProfile>{(p) => <Today profile={p} />}</WithProfile>} />
             {/* Ancien onglet « Multi » : les modes multijoueur sont dans l'accueil. */}
@@ -331,10 +344,8 @@ export function GameApp() {
               }
             />
             <Route path="/progres" element={<WithProfile>{(p) => <Progress profile={p} />}</WithProfile>} />
-            <Route
-              path="/progres/trophees"
-              element={<WithProfile>{(p) => <TrophiesPage profile={p} />}</WithProfile>}
-            />
+            <Route path="/progres/trophees" element={<Navigate to="/progres" replace />} />
+            <Route path="/progres/parcours" element={<Navigate to="/progres" replace />} />
             <Route
               path="/progres/:subject"
               element={<WithProfile>{(p) => <SubjectProgress profile={p} />}</WithProfile>}

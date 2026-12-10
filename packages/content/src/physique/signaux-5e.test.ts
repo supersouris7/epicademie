@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
 import { createRng } from '../rng.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import type { Level, Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -38,7 +40,7 @@ describe('physique-chimie 5e : « Signaux et unités »', () => {
       'p5-prefixes',
     ]);
     for (const s of notions) expect(s.levels, s.id).toBe(5);
-    expect(notions.map((s) => s.version)).toEqual([1, 1, 2, 2]);
+    expect(notions.map((s) => s.version)).toEqual([2, 2, 3, 3]);
   });
 
   it('chaque source citée existe et porte un fait ; les mots en gras sont définis', () => {
@@ -68,6 +70,33 @@ describe('physique-chimie 5e : « Signaux et unités »', () => {
           ).toBe(false);
       const pieges = new Set(LEVELS.flatMap((l) => tirages(s.id, l).flatMap((q) => q.traps.map((t) => t.why))));
       expect(pieges.size, s.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('repasse : rien au détecteur de lisibilité, un sens conforme par notion', () => {
+    for (const s of notions) {
+      expect(analyzeSkill(s, { id: 'p5-unites', subject: 'sciences', grade: '5e' }).counts, s.id).toEqual({});
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('saisie : pluriel d’une unité et nombre en lettres acceptés ; l’indice ne souffle pas la réponse', () => {
+    const acceptees = (id: string) =>
+      tirages(id, 3).flatMap((q) =>
+        q.answer.kind === 'cloze' ? q.answer.blanks.flatMap((b) => (b.mode === 'text' ? b.accepted : [])) : [],
+      );
+    expect(acceptees('p5-unites')).toEqual(expect.arrayContaining(['mètres', 'hertz']));
+    expect(acceptees('p5-unites')).not.toContain('hertzs');
+    expect(acceptees('p5-prefixes')).toEqual(expect.arrayContaining(['mille', 'cent']));
+    for (const q of [...tirages('p5-propagation-lumiere', 3), ...tirages('p5-prefixes', 4)]) {
+      const reponses =
+        q.answer.kind === 'cloze'
+          ? q.answer.blanks.flatMap((b) => (b.mode === 'text' ? b.accepted.slice(0, 1) : []))
+          : q.answer.kind === 'text'
+            ? q.answer.accepted.slice(0, 1)
+            : [];
+      for (const r of reponses) expect(q.hint.toLowerCase().split(/[^\p{L}-]+/u), q.hint).not.toContain(r);
     }
   });
 

@@ -549,24 +549,25 @@ const cercleN5 = (rng: Rng): QuestionDraft => {
 
 // ——— Compléter par symétrie ———
 
-const LIM = 5;
-const QUADRILLAGE = { kind: 'grid', xMin: -LIM, xMax: LIM, yMin: -LIM, yMax: LIM, axes: false } as const;
-type Pt = { x: number; y: number };
+export const LIM = 5;
+export const QUADRILLAGE = { kind: 'grid', xMin: -LIM, xMax: LIM, yMin: -LIM, yMax: LIM, axes: false } as const;
+export type Pt = { x: number; y: number };
 
 /** Axe vertical (x = k) ou horizontal (y = k) et symétrique d'un point. */
-interface Axe {
+export interface Axe {
   readonly vertical: boolean;
   readonly k: number;
 }
-const symetrique = (p: Pt, a: Axe): Pt => (a.vertical ? { x: 2 * a.k - p.x, y: p.y } : { x: p.x, y: 2 * a.k - p.y });
-const traceAxe = (a: Axe) =>
+export const symetrique = (p: Pt, a: Axe): Pt =>
+  a.vertical ? { x: 2 * a.k - p.x, y: p.y } : { x: p.x, y: 2 * a.k - p.y };
+export const traceAxe = (a: Axe) =>
   a.vertical ? { x1: a.k, y1: -LIM, x2: a.k, y2: LIM } : { x1: -LIM, y1: a.k, x2: LIM, y2: a.k };
-const distanceAxe = (p: Pt, a: Axe) => Math.abs((a.vertical ? p.x : p.y) - a.k);
-const dansGrille = (p: Pt) => Math.abs(p.x) <= LIM && Math.abs(p.y) <= LIM;
-const memePoint = (p: Pt, q: Pt) => p.x === q.x && p.y === q.y;
+export const distanceAxe = (p: Pt, a: Axe) => Math.abs((a.vertical ? p.x : p.y) - a.k);
+export const dansGrille = (p: Pt) => Math.abs(p.x) <= LIM && Math.abs(p.y) <= LIM;
+export const memePoint = (p: Pt, q: Pt) => p.x === q.x && p.y === q.y;
 
 /** Tire un axe et un point qui n'est pas sur l'axe, dont le symétrique reste dans le quadrillage. */
-function tirage(rng: Rng, axeCentre: boolean, surAxe = false): { axe: Axe; a: Pt; img: Pt } {
+export function tirage(rng: Rng, axeCentre: boolean, surAxe = false): { axe: Axe; a: Pt; img: Pt } {
   for (let i = 0; i < 1000; i++) {
     const axe: Axe = { vertical: rng.int(0, 1) === 1, k: axeCentre ? 0 : rng.pick([-2, -1, 1, 2]) };
     const a = { x: rng.int(-4, 4), y: rng.int(-4, 4) };
@@ -613,7 +614,7 @@ function candidats(rng: Rng, a: Pt, axe: Axe, img: Pt, n: number) {
   return tous.map((t, i) => ({ ...t, nom: 'BCDE'.charAt(i) }));
 }
 
-const symetrieChoix = (rng: Rng, axeCentre: boolean, n: number): QuestionDraft => {
+export const symetrieChoix = (rng: Rng, axeCentre: boolean, n: number): QuestionDraft => {
   for (;;) {
     const { axe, a, img } = tirage(rng, axeCentre);
     const cands = candidats(rng, a, axe, img, n);
@@ -669,7 +670,7 @@ const symetrieN3 = (rng: Rng): QuestionDraft => {
   };
 };
 
-const symetrieN4 = (rng: Rng): QuestionDraft => {
+export const symetrieN4 = (rng: Rng): QuestionDraft => {
   const surAxe = rng.int(0, 4) === 0;
   const { axe, a, img } = tirage(rng, false, surAxe);
   const dist = distanceAxe(a, axe);
@@ -752,7 +753,7 @@ const DEF_SOLIDE: Readonly<Record<string, string>> = {
 };
 const pasCeSolide = (x: string) => `${x}, c’est ${DEF_SOLIDE[x] ?? 'un autre solide'}. Ce n’est pas le solide dessiné.`;
 
-const solidesN1 = (rng: Rng): QuestionDraft => {
+export const solidesN1 = (rng: Rng): QuestionDraft => {
   const s = rng.pick(SOLIDES_DESSINES);
   const loin: Record<Solide, readonly string[]> = {
     cube: ['Une boule', 'Un cylindre'],
@@ -899,7 +900,7 @@ const COMPTES: readonly { p: string; s: Solide; a: number; w: [number, string][]
   },
 ];
 
-const solidesN3 = (rng: Rng): QuestionDraft => {
+export const solidesN3 = (rng: Rng): QuestionDraft => {
   const q = rng.pick(COMPTES);
   return {
     prompt: `Écris la réponse. ${q.p}`,
@@ -1152,7 +1153,7 @@ const deplacementsN1 = (rng: Rng): QuestionDraft => {
   };
 };
 
-const deplacementsN2 = (rng: Rng): QuestionDraft => {
+export const deplacementsN2 = (rng: Rng): QuestionDraft => {
   for (;;) {
     const { start, moves, end } = programme(rng, 2, 3, true);
     const [a, b] = moves as [Pas, Pas];

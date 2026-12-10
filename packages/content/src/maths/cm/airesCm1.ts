@@ -290,7 +290,7 @@ const perimetreN5 = (rng: Rng): QuestionDraft => {
 
 // ——— Aire en carreaux ———
 
-const rectangleSurQuadrillage = (L: number, l: number): Figure => ({
+export const rectangleSurQuadrillage = (L: number, l: number): Figure => ({
   kind: 'grid',
   xMin: 0,
   xMax: L + 1,
@@ -312,7 +312,7 @@ const rectangleSurQuadrillage = (L: number, l: number): Figure => ({
 });
 
 /** Figure en L : rectangle L × l dont on a retiré un coin de a × b carreaux (en haut à droite). */
-const figureEnL = (L: number, l: number, a: number, b: number): Figure => ({
+export const figureEnL = (L: number, l: number, a: number, b: number): Figure => ({
   kind: 'grid',
   xMin: 0,
   xMax: L + 1,

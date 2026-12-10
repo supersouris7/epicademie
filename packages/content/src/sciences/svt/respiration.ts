@@ -1,6 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
-import { associer, choisir, completer, ecart, ecrire, generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecart, ecrire } from './nutrition5-kit.ts';
 
 // ——— Respiration des êtres vivants : échanges gazeux, organes respiratoires selon les êtres vivants ———
 
@@ -13,7 +14,7 @@ const NIVEAU1: readonly Modele[] = [
       ['La vapeur d’eau', 'L’air contient de la vapeur d’eau, mais ce n’est pas le gaz que la respiration absorbe.'],
     ],
     'C’est le gaz dont nos cellules ont besoin.',
-    'Respirer, c’est absorber du dioxygène et rejeter du dioxyde de carbone.',
+    ['Sépare les deux gaz : l’un entre, l’autre sort.', 'Cherche celui qui entre dans l’être vivant.'],
   ),
   choisir(
     'Quel gaz un être vivant rejette-t-il quand il respire ?',
@@ -23,7 +24,7 @@ const NIVEAU1: readonly Modele[] = [
       ['L’hydrogène', 'La respiration ne rejette pas d’hydrogène.'],
     ],
     'Un gaz entre, un autre sort : cherche celui qui sort.',
-    'La respiration élimine du dioxyde de carbone.',
+    ['Sépare les deux gaz : l’un entre, l’autre sort.', 'Cherche celui qui sort de l’être vivant.'],
   ),
   choisir(
     'Quel organe permet à un poisson de respirer ?',
@@ -33,7 +34,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Les trachées d’insecte', 'Ces petits tubes remplis d’air sont ceux des insectes.'],
     ],
     'Cet organe est propre aux animaux aquatiques.',
-    'Les branchies sont un organe respiratoire des animaux aquatiques.',
+    ['Repère le milieu de vie du poisson : l’eau.', 'Cherche l’organe propre aux animaux aquatiques.'],
   ),
   choisir(
     'Une plante respire-t-elle ?',
@@ -46,7 +47,7 @@ const NIVEAU1: readonly Modele[] = [
       ],
     ],
     'Une plante échange-t-elle des gaz avec l’air qui l’entoure ?',
-    'Les végétaux aussi respirent.',
+    ['Pense à l’air autour d’une plante.', 'Rappelle-toi : une plante échange aussi des gaz avec lui.'],
   ),
 ];
 
@@ -60,7 +61,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Des stomates', 'Les stomates se trouvent chez les végétaux.'],
     ],
     'Classe-le d’abord : est-ce un poisson ?',
-    'Le dauphin est un mammifère, et le poumon est l’organe respiratoire principal des mammifères.',
+    [
+      'Classe d’abord le dauphin : c’est un mammifère, pas un poisson.',
+      'Cherche l’organe respiratoire principal des mammifères.',
+    ],
   ),
   choisir(
     'Comment l’air circule-t-il pour la respiration chez un insecte ?',
@@ -68,10 +72,13 @@ const NIVEAU2: readonly Modele[] = [
     [
       ['Par des branchies', 'Les branchies sont un organe d’animaux aquatiques.'],
       ['Par des poumons', 'Les insectes ne respirent pas avec des poumons.'],
-      ['Par les vaisseaux de la sève', 'La sève est le liquide des plantes.'],
+      ['Par des stomates', 'Les stomates se trouvent sur les végétaux, pas chez les insectes.'],
     ],
     'Pense à des petits tubes remplis d’air.',
-    'Les insectes respirent par des trachées.',
+    [
+      'Pense au corps d’un insecte, comme un criquet.',
+      'Cherche des tubes remplis d’air qui vont partout dans le corps.',
+    ],
   ),
   choisir(
     'Quel organe respiratoire possède un têtard, larve d’amphibien ?',
@@ -82,7 +89,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Aucun : le têtard ne respire pas', 'Tout animal échange des gaz : le têtard respire.'],
     ],
     'Le têtard vit dans l’eau.',
-    'Les têtards, larves des amphibiens, ont des branchies.',
+    ['Repère où vit le têtard : dans l’eau.', 'Cherche l’organe des animaux aquatiques.'],
   ),
   choisir(
     'Quand une plante respire-t-elle ?',
@@ -93,7 +100,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Seulement au printemps', 'La respiration ne dépend pas d’une saison précise.'],
     ],
     'La plante a-t-elle besoin de lumière pour respirer, comme pour la photosynthèse ?',
-    'La respiration des végétaux est diurne et nocturne.',
+    ['Sépare la respiration de la photosynthèse.', 'Retiens que seule la photosynthèse a besoin de lumière.'],
   ),
   associer(
     'Associe chaque être vivant à son organe d’échanges gazeux',
@@ -103,7 +110,7 @@ const NIVEAU2: readonly Modele[] = [
       ['L’oiseau', 'les poumons'],
     ],
     'Pense au milieu de vie, puis au groupe de l’animal.',
-    'Chaque groupe possède des organes adaptés aux échanges gazeux.',
+    ['Commence par le poisson, qui vit dans l’eau.', 'Puis distingue l’insecte, avec ses tubes, et l’oiseau.'],
   ),
 ];
 
@@ -111,9 +118,9 @@ const NIVEAU3: readonly Modele[] = [
   completer(
     'Complète le bilan de la respiration.',
     ['Un être vivant qui respire absorbe du ', ' et rejette du ', ' de carbone.'],
-    [['dioxygène', 'dioxygene', 'oxygène', 'oxygene'], ['dioxyde']],
+    [['dioxygène', 'dioxygene', 'oxygène', 'oxygene', 'O2', 'O₂'], ['dioxyde']],
     'Le premier gaz entre, le second sort.',
-    'La respiration absorbe du dioxygène et élimine du dioxyde de carbone.',
+    ['Cherche d’abord le gaz qui entre.', 'Puis complète le nom du gaz qui sort.'],
   ),
   ecrire(
     'Écris le nom de l’organe respiratoire propre aux animaux aquatiques comme les poissons.',
@@ -123,17 +130,27 @@ const NIVEAU3: readonly Modele[] = [
       ['ouïes', 'L’organe cherché est situé à l’intérieur des ouïes : « ouïes » n’est pas son nom.'],
     ],
     'Chez le poisson, il est situé à l’intérieur des ouïes.',
-    'Les branchies sont l’organe respiratoire des animaux aquatiques.',
+    ['Pense à un poisson : il respire dans l’eau.', 'Cherche le nom de l’organe caché sous ses ouïes.'],
   ),
   ecrire(
     'Écris le nom des petits tubes remplis d’air qui permettent à un insecte de respirer.',
-    ['trachées', 'les trachées', 'des trachées', 'trachée', 'trachees', 'les trachees'],
+    [
+      'trachées',
+      'les trachées',
+      'des trachées',
+      'trachée',
+      'la trachée',
+      'une trachée',
+      'trachees',
+      'les trachees',
+      'des trachees',
+    ],
     [
       ['stomates', 'Les stomates concernent les végétaux.'],
       ['branchies', 'Les branchies sont des organes d’animaux aquatiques.'],
     ],
     'Le même mot désigne chez l’être humain un conduit de l’air.',
-    'Les trachées des insectes sont des tubes ramifiés remplis d’air.',
+    ['Repère les mots importants : insecte, tubes, air.', 'Pense au mot qui désigne aussi un conduit de ton cou.'],
   ),
   completer(
     'Complète avec les organes respiratoires.',
@@ -143,20 +160,62 @@ const NIVEAU3: readonly Modele[] = [
       ['branchies', 'branchie'],
     ],
     'L’un respire dans l’air, l’autre vit dans l’eau.',
-    'Les reptiles ont des poumons, les têtards des branchies.',
+    [
+      'Regarde le reptile : il respire de l’air avec le même organe que toi.',
+      'Puis regarde le têtard, qui vit dans l’eau.',
+    ],
+  ),
+  ecrire(
+    'Écris le nom de l’organe respiratoire principal des mammifères et des oiseaux.',
+    ['poumons', 'poumon', 'les poumons', 'des poumons', 'le poumon', 'un poumon'],
+    [
+      ['branchies', 'Les branchies sont un organe d’animaux aquatiques.'],
+      ['trachées', 'Les tubes d’air ramifiés dans tout le corps sont ceux des insectes.'],
+    ],
+    'Pense à ce qui se gonfle dans ta poitrine.',
+    ['Pense à ton propre corps : tu es un mammifère.', 'Cherche l’organe qui reçoit l’air dans ta poitrine.'],
+  ),
+  ecrire(
+    'Écris le nom du gaz qu’un être vivant absorbe quand il respire.',
+    [
+      'dioxygène',
+      'le dioxygène',
+      'du dioxygène',
+      'dioxygene',
+      'oxygène',
+      'l’oxygène',
+      'oxygene',
+      'de l’oxygène',
+      'de l’oxygene',
+      'O2',
+      'O₂',
+    ],
+    [
+      ['dioxyde de carbone', 'C’est le gaz rejeté par la respiration.'],
+      ['air', 'L’air est un mélange : écris le nom du gaz absorbé.'],
+    ],
+    'Les cellules en ont besoin.',
+    ['Sépare les deux gaz : l’un entre, l’autre sort.', 'Cherche le nom précis du gaz qui entre.'],
   ),
 ];
 
 const NIVEAU4: readonly Modele[] = [
   ecrire(
     'Une plante verte éclairée respire. Écris le nom de l’autre phénomène qu’elle réalise alors, et qui rejette du dioxygène.',
-    ['photosynthèse', 'la photosynthèse', 'photosynthese', 'la photosynthese'],
+    [
+      'photosynthèse',
+      'la photosynthèse',
+      'photosynthese',
+      'la photosynthese',
+      'photosynthèse chlorophyllienne',
+      'la photosynthèse chlorophyllienne',
+    ],
     [
       ['respiration', 'La respiration absorbe du dioxygène ; on cherche le phénomène qui en rejette.'],
       ['pollinisation', 'La pollinisation est un transport de pollen, pas un échange de gaz.'],
     ],
     'Ce phénomène a besoin de lumière.',
-    'La respiration a lieu jour et nuit ; à la lumière s’y ajoute la photosynthèse.',
+    ['Retiens que la plante continue de respirer à la lumière.', 'Cherche l’autre phénomène : il a besoin de lumière.'],
   ),
   associer(
     'Associe chaque phénomène ou organe à sa description',
@@ -168,27 +227,27 @@ const NIVEAU4: readonly Modele[] = [
       ['Les poumons', 'organe principal des mammifères pour respirer'],
     ],
     'Sépare d’abord les deux phénomènes, puis les trois organes.',
-    'Les deux phénomènes ont des échanges différents, et chaque organe appartient à des êtres vivants précis.',
+    ['Commence par les deux phénomènes : compare le gaz rejeté.', 'Puis classe les organes selon l’animal.'],
   ),
   ecrire(
     'Écris le nom du dispositif de la feuille qui intervient dans la respiration de la plante.',
-    ['stomate', 'stomates', 'les stomates', 'le stomate', 'des stomates'],
+    ['stomate', 'stomates', 'les stomates', 'le stomate', 'un stomate', 'des stomates'],
     [
       ['poumons', 'Les plantes n’ont pas de poumons.'],
       ['racines', 'La question porte sur un dispositif de la feuille.'],
     ],
     'Ce sont de toutes petites ouvertures de la surface de la feuille.',
-    'Les stomates interviennent dans les échanges gazeux de la plante.',
+    ['Cherche sur la feuille, et non sur la racine.', 'Pense à de très petites ouvertures où passent les gaz.'],
   ),
   ecrire(
-    'Quel gaz rejeté par la respiration des animaux et des végétaux les végétaux verts utilisent-ils pour se nourrir ? Écris son nom.',
-    ['dioxyde de carbone', 'le dioxyde de carbone', 'CO2', 'gaz carbonique'],
+    'Animaux et végétaux rejettent un gaz en respirant. Les végétaux verts s’en nourrissent. Écris son nom.',
+    ['dioxyde de carbone', 'le dioxyde de carbone', 'CO2', 'le CO2', 'CO₂', 'gaz carbonique', 'le gaz carbonique'],
     [
       ['dioxygène', 'Le dioxygène est absorbé par la respiration, pas rejeté.'],
       ['carbone', 'Précise le nom complet du gaz : le carbone seul n’est pas un gaz de l’air.'],
     ],
     'Il intervient dans la photosynthèse.',
-    'Le dioxyde de carbone rejeté par la respiration est repris par les végétaux verts.',
+    ['Trouve d’abord le gaz rejeté quand on respire.', 'Vérifie que la photosynthèse utilise bien ce gaz.'],
   ),
 ];
 
@@ -225,7 +284,7 @@ const NIVEAU5: readonly Modele[] = [
         b.o2Debut,
         b.o2Fin,
         'Compare la valeur de départ et la valeur finale du dioxygène.',
-        'On retire la valeur finale de la valeur de départ.',
+        ['Lis le dioxygène au début, puis après 2 heures.', 'Compare : il a diminué, donc soustrais.'],
       ),
     );
   },
@@ -239,7 +298,7 @@ const NIVEAU5: readonly Modele[] = [
         b.co2Fin,
         b.co2Debut,
         'Compare la valeur finale et la valeur de départ du dioxyde de carbone.',
-        'On retire la valeur de départ de la valeur finale.',
+        ['Lis le dioxyde de carbone au début, puis après 2 heures.', 'Compare : il a augmenté, donc soustrais.'],
       ),
     );
   },
@@ -257,7 +316,10 @@ const NIVEAU5: readonly Modele[] = [
           ['Aucun phénomène : les gaz sont stables', 'Les deux valeurs changent entre le début et la fin.'],
         ],
         'Regarde quel gaz diminue et quel gaz augmente.',
-        'Du dioxygène est absorbé et du dioxyde de carbone est rejeté.',
+        [
+          'Observe le dioxygène : il diminue, donc il est absorbé.',
+          'Observe le dioxyde de carbone : il augmente, donc il est rejeté.',
+        ],
       )(rng),
     );
   },
@@ -267,11 +329,12 @@ export const respiration: Skill = {
   id: 'v5-respiration-etres-vivants',
   title: 'La respiration des êtres vivants',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'La **respiration** est un échange de gaz : un être vivant absorbe du **dioxygène** et rejette du dioxyde de carbone. Animaux et végétaux respirent, de jour comme de nuit.',
-      'Les organes changent : **poumons** (mammifères, oiseaux, reptiles), **branchies** (poissons, têtards), **trachées** (insectes), stomates des feuilles chez les plantes.',
+      'La **respiration** est un échange de gaz : on absorbe du **dioxygène**, on rejette du **dioxyde de carbone**.',
+      'Animaux et végétaux respirent, de jour comme de nuit.',
+      'L’organe change : **poumons** (oiseau), **branchies** (poisson), **trachées** (insecte) ; les plantes échangent des gaz par leurs **stomates**.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « les végétaux verts se nourrissent du CO2 rejeté par la respiration des organismes (animaux et végétaux) ».`,
     sources: [
@@ -285,5 +348,14 @@ export const respiration: Skill = {
       'academie-photosynthese',
     ],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Les insectes respirent par des tubes remplis d’air, ramifiés dans tout leur corps.',
+      source: 'cnrtl-trachee',
+      citation:
+        "Les insectes respirent par des trachées, c'est-à-dire des tubes ramifiés dans tout le corps, remplis d'air",
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };

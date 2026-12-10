@@ -2,8 +2,7 @@ import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Skill } from '../../types.ts';
 import { ordre } from '../st/outils.ts';
 import { PROGRAMME } from './donnees-terre.ts';
-import { qcm } from './kit.ts';
-import { associer, document, ecrire, termeQcm, variantes } from './terre-kit.ts';
+import { associerGuide, document, ecrireGuide, qcmGuide, termeGuide, variantes } from './terre-kit.ts';
 
 // ——— Structure du globe : croûte, manteau, noyau, lithosphère et asthénosphère ———
 
@@ -22,15 +21,14 @@ const TERMES = Object.keys(DEFS) as Terme[];
 
 /** Pourquoi : le repère à retenir pour chaque terme. */
 const REPERES: Readonly<Record<Terme, string>> = {
-  croûte: 'Repère : c’est la couche sur laquelle nous vivons, au-dessus du Moho.',
-  manteau:
-    'Repère : il est sous la croûte et entoure le noyau ; ses roches sont solides, ce n’est pas un océan de magma.',
-  noyau: 'Repère : il occupe le centre, sous le manteau.',
-  'noyau externe': 'Repère : c’est la partie liquide et métallique du noyau, qui entoure la graine.',
-  graine: 'Repère : elle est tout au centre et, contrairement au noyau externe, elle est solide.',
-  lithosphère: 'Repère : « rigide » est le mot clé ; elle comprend la croûte et le haut du manteau.',
-  asthénosphère: 'Repère : « déformable » est le mot clé ; elle est juste sous la lithosphère.',
-  Moho: 'Repère : ce n’est pas une couche mais une limite, au bas de la croûte.',
+  croûte: 'Place-la tout en haut : nous vivons dessus, au-dessus du Moho.',
+  manteau: 'Place-le sous la croûte, autour du noyau. Retiens que ses roches sont solides.',
+  noyau: 'Place-le au centre de la Terre, sous le manteau.',
+  'noyau externe': 'Retiens que c’est du métal liquide qui entoure la graine.',
+  graine: 'Place-la tout au centre. Retiens que son métal est solide.',
+  lithosphère: 'Repère le mot « rigide ». Retiens qu’elle réunit la croûte et le haut du manteau.',
+  asthénosphère: 'Repère le mot « déformable » : elle est juste sous la lithosphère.',
+  Moho: 'Retiens que ce n’est pas une couche, mais une limite sous la croûte.',
 };
 
 const INDICE = 'Demande-toi si l’on parle d’une couche (laquelle, à quelle profondeur) ou d’une limite.';
@@ -90,7 +88,7 @@ const SAISIES: readonly {
 /** Indices indirects (profondeur, état, mouvement) : différents des définitions des niveaux 1 à 4. */
 const POINTS: readonly (readonly [string, Terme])[] = [
   ['des roches solides qui bougent très lentement (convection), sous le Moho', 'manteau'],
-  ['du fer et du nickel fondus, vers 3 500 km de profondeur', 'noyau externe'],
+  ['du fer et du nickel fondus, à environ 3 000 km de profondeur', 'noyau externe'],
   ['du métal solide, entouré de toutes parts par du métal liquide', 'graine'],
   ['des roches situées juste au-dessus du Moho', 'croûte'],
 ];
@@ -102,14 +100,14 @@ function carnet(rng: Rng): QuestionDraft {
     const lettre = rng.pick(['A', 'B', 'C']);
     const [indice, terme] = rng.pick(POINTS);
     const autres = rng.shuffle(['croûte', 'manteau', 'noyau externe', 'graine'] as const).filter((t) => t !== terme);
-    const q = qcm(
+    const q = qcmGuide(
       rng,
       {
         prompt: `Dans la maquette « ${nom} », le point ${lettre} correspond à : ${indice}. Dans quelle partie du globe se trouve-t-il ?`,
         bonne: terme,
         fausses: autres.slice(0, 3).map((a) => [a, `${a.charAt(0).toUpperCase()}${a.slice(1)} : ${DEFS[a]}.`]),
         indice: 'Repère deux informations : solide ou liquide, et position par rapport au centre.',
-        explication: [`La description correspond à ${DEFS[terme]}.`, REPERES[terme]],
+        explication: ['Relève les deux indices : l’état et la position.', REPERES[terme]],
       },
       45,
     );
@@ -123,7 +121,7 @@ function carnet(rng: Rng): QuestionDraft {
     };
   }
   const forage = rng.pick(['Orvan', 'Sarel', 'Veyrac']);
-  const q = qcm(
+  const q = qcmGuide(
     rng,
     {
       prompt: `Un forage imaginaire « ${forage} » traverse la croûte et franchit le Moho. Dans quelle partie du globe arrive-t-il ?`,
@@ -134,7 +132,10 @@ function carnet(rng: Rng): QuestionDraft {
         ['il reste dans la croûte', 'Le Moho est la limite qui sépare la croûte de la partie située en dessous.'],
       ],
       indice: 'Le Moho est une limite : cherche ce qui se trouve juste en dessous de la croûte.',
-      explication: ['Le Moho est la limite entre la croûte et le manteau : sous lui commence le manteau.'],
+      explication: [
+        'Repère le Moho : c’est une limite, pas une couche.',
+        'Regarde juste en dessous de la croûte : là commence le manteau.',
+      ],
     },
     45,
   );
@@ -152,11 +153,20 @@ export const structureGlobe: Skill = {
   id: 'v4-structure-globe',
   title: 'La structure du globe',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'À 3 000 km sous tes pieds, du fer liquide bouge dans le noyau externe de la Terre.',
+      source: 'insu-noyau',
+      citation: 'des mouvements du fer liquide dans le noyau externe, 3000 km sous nos pieds',
+    },
+  ],
   lesson: {
     memo: [
-      'De la surface au centre : la **croûte**, le **manteau** (roches solides), puis le **noyau** : externe (métal liquide), puis la **graine** (métal solide).',
-      'La **lithosphère**, enveloppe rigide d’environ 70 à 100 km, repose sur l’**asthénosphère**, plus déformable. Attention : le manteau n’est pas un océan de magma.',
+      'De la surface au centre : la **croûte**, le **manteau** (roches solides), puis le **noyau**.',
+      'Le noyau externe est en métal liquide ; au centre, la **graine** est en métal solide.',
+      'La **lithosphère** rigide repose sur l’**asthénosphère** déformable ; le manteau n’est pas un océan de magma.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « le globe terrestre (forme, rotation, dynamique interne et tectonique des plaques lithosphériques ».`,
     sources: [
@@ -175,9 +185,9 @@ export const structureGlobe: Skill = {
   generate: (rng, level) => {
     if (level === 1) {
       const t = rng.pick(SIMPLES);
-      return qcm(
+      return qcmGuide(
         rng,
-        termeQcm(
+        termeGuide(
           DEFS,
           t,
           SIMPLES.filter((x) => x !== t),
@@ -191,16 +201,16 @@ export const structureGlobe: Skill = {
       if (rng.int(0, 1) === 0) {
         const t = rng.pick(TERMES.filter((x) => x !== 'noyau'));
         const autres = rng.shuffle(TERMES.filter((x) => x !== t && x !== 'noyau')).slice(0, 3);
-        return qcm(rng, termeQcm(DEFS, t, autres, INDICE, REPERES[t]), 35);
+        return qcmGuide(rng, termeGuide(DEFS, t, autres, INDICE, REPERES[t]), 35);
       }
       const termes = rng.shuffle(TERMES.filter((x) => x !== 'noyau')).slice(0, 3);
-      return associer(
+      return associerGuide(
         rng,
         termes.map((t) => [t, DEFS[t]] as const),
         {
           prompt: `Associe chaque terme à sa description : ${termes.join(', ')}.`,
           indice: 'Classe les termes de la surface vers le centre.',
-          explication: 'Chaque terme a une position et un état (solide, liquide) précis.',
+          guide: ['Commence par le terme que tu connais le mieux.', 'Compare la position et l’état de chaque couche.'],
         },
         45,
       );
@@ -212,14 +222,15 @@ export const structureGlobe: Skill = {
         const vers = rng.int(0, 1) === 0;
         const suite = vers ? couches : [...couches].reverse();
         return {
-          prompt: `Range ces parties du globe ${vers ? 'de la surface vers le centre' : 'du centre vers la surface'} (${forme === 0 ? 'd’après leur nature' : 'd’après leur rigidité'}).`,
+          prompt: `Range ${forme === 0 ? 'ces parties du globe' : 'ces enveloppes et les deux parties du noyau'}, ${vers ? 'de la surface vers le centre' : 'du centre vers la surface'}.`,
           answer: ordre(rng, suite),
           hint: 'Imagine un forage : qu’est-ce que tu traverses en premier sous tes pieds ?',
           steps: [
+            'Imagine un forage qui part de tes pieds.',
             forme === 0
-              ? 'Repère : les roches (croûte puis manteau) sont à l’extérieur ; le métal, liquide puis solide, est au cœur.'
-              : 'L’enveloppe rigide est en surface et repose sur la couche déformable ; le noyau est bien plus profond.',
-            `Ordre attendu : **${suite.join(' → ')}**.`,
+              ? 'Place les roches à l’extérieur et le métal au cœur.'
+              : 'Place l’enveloppe rigide en surface, sur la couche déformable. Mets le noyau tout au fond.',
+            `Range ainsi : **${suite.join(' → ')}**.`,
           ],
           targetSeconds: 50,
         };
@@ -237,8 +248,9 @@ export const structureGlobe: Skill = {
           },
           hint: 'Les deux parties sont métalliques, mais pas dans le même état.',
           steps: [
-            'Le noyau comporte un océan de métal liquide qui entoure une boule de métal solide.',
-            'Noyau externe **liquide**, graine **solide**.',
+            'Repère les deux parties du noyau : elles sont en métal.',
+            'Imagine un océan de métal liquide autour d’une boule de métal solide.',
+            'Complète ainsi : noyau externe **liquide**, graine **solide**.',
           ],
           targetSeconds: 30,
         };
@@ -253,10 +265,11 @@ export const structureGlobe: Skill = {
             { mode: 'list', options: ['atmosphère', 'asthénosphère', 'écorce'], correct: 1 },
           ],
         },
-        hint: 'La couche rigide porte un nom construit sur le mot grec qui veut dire « pierre ».',
+        hint: 'La première enveloppe est rigide ; la couche du dessous se déforme.',
         steps: [
-          'La lithosphère est rigide ; la couche sur laquelle elle repose se déforme.',
-          'La **lithosphère** repose sur l’**asthénosphère**.',
+          'Cherche l’enveloppe rigide : elle est en surface.',
+          'Regarde dessous et trouve la couche qui se déforme.',
+          'Complète ainsi : la **lithosphère** repose sur l’**asthénosphère**.',
         ],
         targetSeconds: 30,
       };
@@ -268,25 +281,25 @@ export const structureGlobe: Skill = {
           serie === 0
             ? ['croûte', 'Moho', 'manteau', 'noyau externe', 'graine']
             : ['lithosphère', 'asthénosphère', 'manteau', 'graine', 'Moho'];
-        return associer(
+        return associerGuide(
           rng,
           termes.map((t) => [t, DEFS[t]] as const),
           {
             prompt: `Associe les cinq termes à leur description : ${termes.join(', ')}.`,
             indice: 'Commence par la limite, puis classe les couches de haut en bas.',
-            explication: 'On repère les couches, leur état et la limite.',
+            guide: ['Commence par la limite entre deux couches.', 'Classe ensuite les couches de haut en bas.'],
           },
           70,
         );
       }
       const s = rng.pick(SAISIES);
-      return ecrire(
+      return ecrireGuide(
         {
           prompt: `Écris le terme qui désigne ${s.def ?? DEFS[s.t]}.`,
           accepted: s.accepted,
           erreurs: s.erreurs.map(([texte, cle]) => [texte, `« ${texte} » désigne ${DEFS[cle]}.`]),
           indice: INDICE,
-          explication: `La définition décrit ${s.def ?? DEFS[s.t]}. ${REPERES[s.t]}`,
+          guide: [`Lis la définition : ${s.def ?? DEFS[s.t]}.`, REPERES[s.t]],
         },
         35,
       );

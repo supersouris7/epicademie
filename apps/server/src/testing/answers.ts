@@ -1,9 +1,13 @@
-import { fmt, generate, type Response } from '@epicademie/content';
+import { fmt, generate, type AnswerSpec, type Response } from '@epicademie/content';
 import type { QuestionRef } from '@epicademie/shared';
 
 /** La bonne réponse à une question (régénérée comme le ferait le client), pour les tests. */
 export function rightResponse({ skillId, level, seed }: QuestionRef): Response {
-  const { answer } = generate(skillId, level, seed);
+  return rightResponseTo(generate(skillId, level, seed).answer);
+}
+
+/** La bonne réponse à une réponse attendue déjà générée. */
+export function rightResponseTo(answer: AnswerSpec): Response {
   switch (answer.kind) {
     case 'number':
       return { kind: 'number', text: fmt(answer.value) };

@@ -16,10 +16,10 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
 
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   // Les matières en parcours : au bout, l'Empereur du Savoir, verrouillé.
-  const matieres = page.getByRole('list', { name: 'Chemin des matières' });
+  const matieres = page.getByRole('list', { name: 'Boss final' });
   await expect(
     matieres.getByRole('button', {
       name: /^L’Empereur du Savoir : verrouillé, 0 relique sur \d+\. Revoir sa présentation$/,
@@ -28,7 +28,9 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   // Pas de gros plan du boss : le choix du chapitre s'ouvre directement.
   await expect(page.getByRole('dialog', { name: /te provoque/ })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Mode Histoire' })).toBeVisible();
+  // Menu des modes : flèche de retour seule en haut, le titre reste lisible par les lecteurs d’écran (sr-only).
+  await expect(page.getByRole('heading', { name: 'Histoire', exact: true })).toHaveClass(/sr-only/);
+  await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
   // Tous les boss sont ouverts d'emblée ; chapitres sans boss « À venir ». Panneau « Équipement ».
   const relatifs = page.getByRole('listitem').filter({ hasText: 'Nombres relatifs' });
   await expect(page.getByRole('heading', { name: 'Équipe-toi pour ce combat' })).toBeVisible();
@@ -142,7 +144,7 @@ test('Défaite : 5 secondes pour recommencer, puis l’entraînement', async ({ 
   await page.getByLabel('Date de naissance').fill('2014-03-09');
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));

@@ -131,6 +131,7 @@ export const ICONS: readonly (readonly [sheet: string, rows: readonly IconRow[]]
   [
     'modes',
     [
+      ['icons/modes/campus', 'université violette à horloge et fanions à éclair (Campus)', 1],
       ['icons/modes/entrainement', 'haltère violet à bandes cyan', 1],
       ['icons/modes/boss', 'silhouette encapuchonnée aux yeux lumineux (Mode Histoire)', 1],
       ['icons/modes/chrono', 'chronomètre orange', 1],

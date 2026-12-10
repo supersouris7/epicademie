@@ -16,6 +16,7 @@ export * from './glossaires.ts';
 export * from './couverture.ts';
 export * from './apercu.ts';
 export * from './sens.ts';
+export * from './toolPolicy.ts';
 export * from './lisibilite.ts';
 export * from './strong-hint.ts';
 export * from './campus/index.ts';

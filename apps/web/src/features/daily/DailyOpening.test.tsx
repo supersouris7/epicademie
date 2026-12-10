@@ -7,8 +7,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../../shared/api/queryClient.ts';
 import { createFakeApi, makeDaily, makeStreak } from '../../testing/fakeApi.ts';
 import { DailyOpening } from './DailyOpening.tsx';
-import { Flame } from './Flame.tsx';
-import { flameScale } from './flameLook.ts';
 
 const small: Chest = {
   rarity: 'rare',
@@ -45,17 +43,18 @@ describe('ouverture du jour', () => {
     vi.useFakeTimers();
   });
 
-  it('une fois par jour : écran plein avec le nombre de jours et la barre de la série, sans message de coffre', async () => {
+  it('une fois par jour : écran plein avec le nombre de jours, sans barre ni message de coffre', async () => {
     const first = open();
     await wait(50);
     expect(shown()).toHaveTextContent('5jours d’affilée !');
     expect(shown()).toHaveTextContent('Touche l’écran pour jouer');
-    // La barre de la série (avec ses coffres), non cliquable : l'écran entier est le bouton.
-    expect(screen.getByRole('list', { name: /^Série quotidienne/ })).toBeInTheDocument();
-    expect(screen.getAllByTestId('streak-chest')).toHaveLength(2);
-    expect(screen.getByTestId('opening-fire')).toBeInTheDocument();
+    // Pas de barre de la série dans l'ouverture (elle reste sur l'accueil) : l'écran entier est le bouton.
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('streak-flame')).not.toBeInTheDocument();
+    expect(screen.getByTestId('opening-flame')).toBeInTheDocument();
+    // La grande flamme animée par les 8 sprites.
+    expect(screen.getByTestId('opening-flame').querySelector('img')!.className).toContain('flame-sprites');
     expect(shown()).not.toHaveTextContent(/coffre/i);
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     tap();
     expect(shown()).not.toBeInTheDocument();
     first.unmount();
@@ -112,34 +111,10 @@ describe('ouverture du jour', () => {
     await wait(50);
     expect(shown()).toHaveTextContent('5jours d’affilée !');
     expect(shown()).toHaveTextContent('Touche l’écran pour jouer');
-    expect(screen.getByRole('list', { name: 'Série quotidienne : 5 jours d’affilée' })).toBeInTheDocument();
-    expect(screen.getByTestId('opening-fire')).toHaveAttribute('data-still', 'true');
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.getByTestId('opening-flame')).toHaveAttribute('data-still', 'true');
+    // Animations réduites : première image figée, pas de défilement.
+    expect(screen.getByTestId('opening-flame').querySelector('img')!.className).not.toContain('flame-sprites');
     expect(screen.getByTestId('opening-count')).not.toHaveStyle({ opacity: '0' });
-  });
-});
-
-describe('flamme', () => {
-  const images = (reduced: boolean) => {
-    const view = render(
-      <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-        <Flame size={64} />
-      </MotionConfig>,
-    );
-    const found = [...view.container.querySelectorAll('img')].map((i) => ({
-      name: /flame\/(\w+)\.webp/.exec(i.src)?.[1],
-      animated: i.parentElement!.classList.contains('flame-flicker'),
-    }));
-    view.unmount();
-    return found;
-  };
-
-  it('la première image qui vacille ; figée avec les animations réduites', () => {
-    expect(images(false)).toEqual([{ name: 'strip', animated: true }]);
-    expect(images(true)).toEqual([{ name: 'strip', animated: false }]);
-  });
-
-  it('plus grande avec les jours joués', () => {
-    expect(flameScale(7)).toBe(1);
-    expect(flameScale(1)).toBeLessThan(flameScale(4));
   });
 });

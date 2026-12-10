@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fmt, generate } from '../packages/content/src/index.ts';
+import { chaptersOf, fmt, generate, isFreeChapter } from '../packages/content/src/index.ts';
+import { DEFI_MIN_MEDALS } from '../packages/engine/src/index.ts';
 import type { DuelView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
-import { capture, expectBarEnergy } from './fireChecks.ts';
+import { capture, expectBarEnergy, expectBarFire } from './fireChecks.ts';
 import { expectHud, expectLastLife, hiddenStatement, quitFromPause } from './hudChecks.ts';
 import { newPlayer } from './players.ts';
 
@@ -16,23 +17,39 @@ function typedAnswer(skillId: string, level: Parameters<typeof generate>[1], see
   return fmt(answer.value).replace('−', '-').replace(/\s/g, '');
 }
 
+/** La bonne réponse à poster à l'API, construite depuis la question générée (nombre ou QCM). */
+function apiResponse(skillId: string, level: Parameters<typeof generate>[1], seed: number) {
+  const { answer } = generate(skillId, level, seed);
+  if (answer.kind === 'number') return { kind: 'number', text: typedAnswer(skillId, level, seed) };
+  if (answer.kind === 'choice') return { kind: 'choice', index: answer.correct };
+  throw new Error(`réponse ${answer.kind} non gérée`);
+}
+
 /** Vraies médailles (le serveur les lit en base) : une série réussie par notion, via l'API. */
-async function earnMedals(page: Page, name: string): Promise<void> {
+async function earnMedals(
+  page: Page,
+  name: string,
+  subject = 'maths',
+  chapterId = 'm5-calcul',
+  skills: readonly string[] = SKILLS,
+): Promise<void> {
   const headers = { origin: new URL(page.url()).origin };
   const profiles = (await (await page.request.get('/api/v1/profiles')).json()) as { id: string; name: string }[];
   const profileId = profiles.find((p) => p.name === name)?.id;
-  for (const skillId of SKILLS) {
+  for (const skillId of skills) {
     const created = await page.request.post('/api/v1/sessions', {
       headers,
-      data: { profileId, mode: 'entrainement', subject: 'maths', chapterId: 'm5-calcul', skillId },
+      data: { profileId, mode: 'entrainement', subject, chapterId, skillId },
     });
     expect(created.status()).toBe(201);
     const { id } = (await created.json()) as { id: string };
+    // Notion à 5 niveaux : le Bronze demande une série montée au niveau 2 (1, 1, puis 2).
     for (let seed = 1; seed <= 5; seed++) {
-      const response = { kind: 'number', text: typedAnswer(skillId, 1, seed) };
+      const level = seed <= 2 ? 1 : 2;
+      const response = apiResponse(skillId, level, seed);
       const answered = await page.request.post(`/api/v1/sessions/${id}/answers`, {
         headers,
-        data: { skillId, level: 1, seed, variant: false, response, durationMs: 2000, attempt: 1 },
+        data: { skillId, level, seed, variant: false, response, durationMs: 2000, attempt: 1 },
       });
       expect(answered.status()).toBe(200);
     }
@@ -40,10 +57,11 @@ async function earnMedals(page: Page, name: string): Promise<void> {
   }
 }
 
-/** Écran unique du Duel : « Crée une partie » ; les joueurs liés la voient dans la liste. */
-async function openGame(page: Page): Promise<void> {
+/** Écran du Duel : on choisit la matière (étape 1), puis « Crée une partie » ; les joueurs liés la voient. */
+async function openGame(page: Page, subject = 'Maths'): Promise<void> {
   await page.goto('/arene');
   await expect(page.getByRole('heading', { name: 'Duel', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: subject, exact: true }).click();
   await page.getByRole('button', { name: 'Crée une partie' }).click();
   await expect(page.getByText('Ta partie est ouverte')).toBeVisible();
 }
@@ -57,6 +75,21 @@ async function joinGame(page: Page, host: string): Promise<void> {
 
 const duelOf = async (page: Page) =>
   (await page.evaluate(() => (window as unknown as { __duel?: DuelView }).__duel)) ?? null;
+
+/** Répond juste à la question du duel dans l'interface (bouton du QCM, ou pavé au clavier). */
+async function answerDuel(page: Page, q: NonNullable<DuelView['question']>): Promise<void> {
+  const { answer } = generate(q.skillId, q.level, q.seed);
+  const main = page.locator('main');
+  if (answer.kind === 'choice') {
+    await main.getByRole('button', { name: answer.options[answer.correct], exact: true }).click();
+  } else if (answer.kind === 'number') {
+    await openAnswer(page);
+    await page.keyboard.type(fmt(answer.value).replace('−', '-').replace(/\s/g, ''));
+    await page.keyboard.press('Enter');
+  } else {
+    throw new Error(`réponse ${answer.kind} non gérée`);
+  }
+}
 
 test('Duel complet : partie ouverte, salon, partie, bilan, revanche', async ({ browser }, info) => {
   test.setTimeout(180_000);
@@ -117,8 +150,11 @@ test('Duel complet : partie ouverte, salon, partie, bilan, revanche', async ({ b
     // Feu sur la barre de Léa seule : braises à 2 d'affilée, feu doux à 3.
     if (i < 3) {
       const level = ([null, 'arcs', 'dense'] as const)[i]!;
+      const flame = ([null, 'embers', 'flames'] as const)[i]!;
       await expectBarEnergy(lea, level);
       await expectBarEnergy(tom, null);
+      await expectBarFire(lea, flame);
+      await expectBarFire(tom, null);
       await capture(lea, info, `duel-${i + 1}-${['sans-serie', 'braises', 'feu'][i]}`);
     }
   }
@@ -141,6 +177,74 @@ test('Duel complet : partie ouverte, salon, partie, bilan, revanche', async ({ b
   // Départ volontaire : fin propre pour l'autre, sans vainqueur.
   await quitFromPause(lea, 'Quitter le duel');
   await expect(tom.getByRole('heading', { name: `${names.lea} a quitté le duel` })).toBeVisible();
+});
+
+test('Duel d’histoire de bout en bout : matière choisie, chapitres d’histoire affichés, salon, partie, bilan', async ({
+  browser,
+}, info) => {
+  test.skip(info.project.name !== 'tablette', 'profil tablette');
+  test.setTimeout(180_000);
+  const suffix = Date.now() % 10000;
+  const names = { lea: `Léa${suffix}`, tom: `Tom${suffix}` };
+  const family: { email?: string } = {};
+  const lea = await newPlayer(browser, names.lea, family);
+  const tom = await newPlayer(browser, names.tom, family);
+  // Médailles d'histoire pour les deux : le serveur débloque une matière en duel à partir de
+  // DEFI_MIN_MEDALS notions médaillées (chapitres gratuits, sans abonnement).
+  const freeChapters = chaptersOf('histoire').filter((c) => !c.retired && isFreeChapter(c.id));
+  const worked: { chapterId: string; skills: readonly string[] }[] = [];
+  let medalled = 0;
+  for (const c of freeChapters) {
+    if (medalled >= DEFI_MIN_MEDALS) break;
+    worked.push({ chapterId: c.id, skills: c.skills.map((s) => s.id) });
+    medalled += c.skills.length;
+  }
+  expect(medalled).toBeGreaterThanOrEqual(DEFI_MIN_MEDALS);
+  for (const { chapterId, skills } of worked) {
+    await earnMedals(lea, names.lea, 'histoire', chapterId, skills);
+    await earnMedals(tom, names.tom, 'histoire', chapterId, skills);
+  }
+
+  // Étape 1 : la tuile Histoire ; étape 3 : ce sont des chapitres d'histoire qui s'affichent.
+  await lea.goto('/arene');
+  await expect(lea.getByRole('heading', { name: 'Duel', exact: true })).toBeVisible();
+  await lea.getByRole('button', { name: 'Histoire', exact: true }).click();
+  const historyTitles = new Set(chaptersOf('histoire').map((c) => c.title));
+  const chapters = lea.getByRole('list', { name: /Chapitres de Histoire/ });
+  const firstChapter = chapters.getByRole('listitem').first();
+  await expect(firstChapter).toBeVisible();
+  const firstTitle = await firstChapter.locator('span').first().textContent();
+  expect(historyTitles.has(firstTitle ?? '')).toBe(true);
+  await lea.getByRole('button', { name: 'Crée une partie' }).click();
+  await expect(lea.getByText('Ta partie est ouverte')).toBeVisible();
+
+  // Tom rejoint depuis la liste : salon, puis la partie démarre quand les deux sont prêts.
+  await joinGame(tom, names.lea);
+  await expect(lea.getByRole('heading', { name: 'Duel · salon' })).toBeVisible();
+  await lea.getByRole('button', { name: 'Prêt !' }).click();
+  await tom.getByRole('button', { name: 'Prêt !' }).click();
+  for (const page of [lea, tom]) await expect(page.getByText('Manche 1', { exact: true })).toBeVisible();
+  expect((await duelOf(lea))?.subjects).toEqual(['histoire']);
+
+  // Léa répond juste à chaque question jusqu'au bout du duel.
+  for (let i = 0; i < 30; i++) {
+    await expect
+      .poll(
+        async () => {
+          const v = await duelOf(lea);
+          return v?.phase === 'over' || (v?.phase === 'playing' && v.question !== null);
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+    const view = await duelOf(lea);
+    const q = view?.question;
+    if (!q || view.phase === 'over') break;
+    await answerDuel(lea, q);
+    await expect.poll(async () => (await duelOf(lea))?.question?.seq ?? null).not.toBe(q.seq);
+  }
+  await expect(lea.getByRole('heading', { name: 'Victoire !' })).toBeVisible();
+  await expect(tom.getByRole('heading', { name: 'Pas encore !' })).toBeVisible();
 });
 
 test('salon ouvert pendant une série d’Entraînement : le rappel attend le bilan', async ({ browser }) => {

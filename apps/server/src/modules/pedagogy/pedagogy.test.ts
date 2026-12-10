@@ -36,7 +36,7 @@ describe('signalements des familles', () => {
         skillId: 'm5-tables',
         level: 1,
         seed: 4,
-        skillVersion: 1,
+        skillVersion: 2,
         reason: 'mauvaise-reponse',
         comment: '6 × 7 = 42, pas 43',
         status: 'nouveau',
@@ -86,14 +86,14 @@ describe('état des notions et désactivation', () => {
     const all = await content();
     expect(all.length).toBeGreaterThan(500);
     const tables = all.find((c) => c.skillId === 'm5-tables');
-    expect(tables).toMatchObject({ state: 'validee-auto', version: 1, subject: 'maths', grade: '5e', boss: false });
+    expect(tables).toMatchObject({ state: 'validee-auto', version: 2, subject: 'maths', grade: '5e', boss: false });
     expect(tables?.source).toMatch(/programme|BO/i);
     expect(all.filter((c) => c.autoIssues.length > 0)).toEqual([]);
 
     await report();
     expect((await content()).find((c) => c.skillId === 'm5-tables')?.state).toBe('signalee');
     const reviewed = (await update('m5-tables', { reviewed: true, note: 'Relu le 20/11' })).json<ContentSkill>();
-    expect(reviewed).toMatchObject({ reviewedVersion: 1, state: 'signalee' });
+    expect(reviewed).toMatchObject({ reviewedVersion: 2, state: 'signalee' });
   });
 
   it('notion désactivée : plus proposée à l’entraînement, historique conservé, puis réactivée', async () => {

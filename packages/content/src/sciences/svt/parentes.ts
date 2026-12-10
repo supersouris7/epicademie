@@ -1,9 +1,9 @@
 import type { Skill } from '../../types.ts';
-import { avecFiches, communs, compter, fiches, Maj } from './classification-kit.ts';
+import { avecFiches, communs, compter, fiches, Maj, qcmGuide } from './classification-kit.ts';
 import { ARBRE, CLASSER } from './donnees-classification.ts';
 import { PROGRAMME } from './donnees.ts';
-import { qcm } from './kit.ts';
-import { associer, choisir, completer, ecrire, generer, type Modele } from './nutrition-kit.ts';
+import { generer, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecrire } from './nutrition5-kit.ts';
 
 // ——— Parentés : ancêtres communs, arbre du vivant, place de l'espèce humaine ———
 
@@ -16,7 +16,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Les lieux où vivent les êtres vivants', 'Ce n’est pas une carte.'],
     ],
     'Pense à un arbre de famille.',
-    'L’arbre du vivant sert à montrer les relations de parenté.',
+    ['Pense à l’arbre d’une famille, avec ses branches.', 'Cherche ce que relient les branches entre des groupes.'],
   ),
   choisir(
     'Les êtres vivants ont-ils un lien de parenté entre eux ?',
@@ -26,7 +26,10 @@ const NIVEAU1: readonly Modele[] = [
       ['Non, les plantes et les animaux n’ont aucun lien', 'Tous les êtres vivants proviennent d’un ancêtre commun.'],
     ],
     'Remonte très loin dans le temps.',
-    'Tous les êtres vivants proviennent d’un même ancêtre : ils sont parents.',
+    [
+      'Regarde très loin dans le passé, branche après branche.',
+      'Remarque que toutes les branches partent d’un même ancêtre.',
+    ],
   ),
   choisir(
     'Comment appelle-t-on un être vivant du passé dont deux espèces descendent toutes les deux ?',
@@ -36,7 +39,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Une espèce voisine', 'Le voisinage ne parle pas de la descendance.'],
     ],
     'Il vit « avant » les deux espèces.',
-    'Un ancêtre commun est à l’origine des deux lignées.',
+    ['Pense à tes cousins : vous avez les mêmes grands-parents.', 'Cherche le mot pour celui qui vivait avant.'],
   ),
   choisir(
     'Les humains et les chimpanzés sont-ils parents ?',
@@ -46,7 +49,7 @@ const NIVEAU1: readonly Modele[] = [
       ['Oui, le chimpanzé est le père des humains', 'Les chimpanzés actuels ne sont pas nos ancêtres.'],
     ],
     'Ils sont plutôt « cousins ».',
-    'Humains et chimpanzés ont un ancêtre commun : ce sont des cousins.',
+    ['Distingue un père et un cousin.', 'Pense que les deux espèces vivent aujourd’hui, côte à côte.'],
   ),
 ];
 
@@ -60,7 +63,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Ils n’ont aucun ancêtre commun', 'Ils ont un ancêtre commun vieux de plusieurs millions d’années.'],
     ],
     'Pense à deux cousins.',
-    'Depuis leur ancêtre commun, les lignées des deux espèces ont suivi des chemins différents.',
+    ['Écarte l’idée qu’une espèce actuelle est la mère de l’autre.', 'Imagine une branche qui se divise en deux.'],
   ),
   choisir(
     'D’après l’arbre du vivant, de quel animal l’araignée est-elle le plus proche parente ?',
@@ -71,7 +74,10 @@ const NIVEAU2: readonly Modele[] = [
       ['La mésange', 'La mésange est un vertébré, une branche éloignée de l’araignée.'],
     ],
     'Cherche un animal qui a aussi un squelette externe articulé.',
-    'L’araignée et le crabe sont des arthropodes, plus apparentés entre eux qu’avec l’escargot.',
+    [
+      'Cherche un animal au squelette externe articulé, comme l’araignée.',
+      'Écarte les vertébrés et l’animal au corps mou.',
+    ],
   ),
   choisir(
     'De quel animal le crocodile est-il le plus proche parent : le lézard ou la mésange ?',
@@ -82,7 +88,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Aucun, il n’a pas de parents', 'Tous les êtres vivants ont des liens de parenté.'],
     ],
     'Méfie-toi de l’apparence.',
-    'Le crocodile est plus apparenté à la mésange qu’au lézard.',
+    [
+      'Oublie la forme du corps : elle peut tromper.',
+      'Retiens ce que montre l’arbre : crocodiles et oiseaux sont sur des branches proches.',
+    ],
   ),
   choisir(
     'De qui les champignons sont-ils les plus proches parents ?',
@@ -92,11 +101,14 @@ const NIVEAU2: readonly Modele[] = [
         'Des plantes',
         'Les champignons ont longtemps été rangés près des plantes, mais ils sont plus proches des animaux.',
       ],
-      ['Des pierres', 'Les pierres ne sont pas des êtres vivants.'],
+      ['Autant des plantes que des animaux', 'Les champignons sont plus proches d’un des deux groupes.'],
       ['D’aucun autre être vivant', 'Tous les êtres vivants sont apparentés.'],
     ],
     'L’apparence peut tromper.',
-    'Des études montrent que les champignons sont plus proches des animaux que des plantes.',
+    [
+      'Écarte l’apparence : un champignon ne bouge pas.',
+      'Rappelle-toi que des études l’ont comparé aux plantes et aux animaux.',
+    ],
   ),
   associer(
     'Associe chaque mot à sa signification',
@@ -106,7 +118,7 @@ const NIVEAU2: readonly Modele[] = [
       ['Arbre du vivant', 'schéma en branches des liens de parenté'],
     ],
     'Commence par le mot le plus facile.',
-    'Parenté, ancêtre commun et arbre du vivant vont ensemble.',
+    ['Distingue un lien, un être du passé et un schéma.', 'Commence par le mot qui désigne un dessin.'],
   ),
 ];
 
@@ -116,7 +128,7 @@ const NIVEAU3: readonly Modele[] = [
     ['Humains et chimpanzés ont un ', ' commun : ce sont des ', ' et non père et fils.'],
     [['ancêtre', 'ancetre'], ['cousins']],
     'Pense aux mots de la famille.',
-    'Un ancêtre commun fait des deux espèces des cousins.',
+    ['Pense aux mots d’une famille.', 'Écarte le père : aucune des deux espèces ne descend de l’autre.'],
   ),
   ecrire(
     'Écris le nom du groupe de mammifères auquel appartiennent les humains, les chimpanzés et les babouins.',
@@ -127,17 +139,34 @@ const NIVEAU3: readonly Modele[] = [
       ['mammifères', 'C’est le groupe encore plus large ; on cherche celui du pouce opposable.'],
     ],
     'Ses membres ont un pouce opposable.',
-    'Les humains sont des primates, comme les babouins et les chimpanzés.',
-  ),
-  choisir(
-    'Plusieurs espèces possèdent le même caractère. Comment appelle-t-on ce caractère ?',
-    'Un caractère partagé',
     [
-      ['Un caractère unique', 'Un caractère unique ne permet pas de relier deux espèces.'],
-      ['Un caractère absent', 'On compare ce que les espèces possèdent.'],
+      'Observe la main : le pouce vient en face des doigts.',
+      'Cherche le groupe des mammifères qui partagent ce pouce.',
     ],
-    'Plusieurs espèces le possèdent.',
-    'Les caractères partagés servent à établir des degrés de parenté.',
+  ),
+  ecrire(
+    'Les parentés entre groupes d’êtres vivants se dessinent avec des branches. Écris le nom de ce schéma.',
+    [
+      'arbre',
+      'un arbre',
+      'l’arbre',
+      'arbre de parenté',
+      'un arbre de parenté',
+      'arbre de parente',
+      'l’arbre de parenté',
+      'un arbre du vivant',
+      'l’arbre phylogénétique',
+      'arbre du vivant',
+      'l’arbre du vivant',
+      'arbre phylogénétique',
+      'un arbre phylogénétique',
+    ],
+    [
+      ['échelle', 'Une échelle place des êtres au-dessus des autres : elle n’a pas de branches.'],
+      ['clé', 'Une clé sert à trouver un nom, pas à montrer les parentés.'],
+    ],
+    'Pense à ce qui, dans la nature, porte des branches.',
+    ['Pense à un schéma qui se divise en branches.', 'Rappelle-toi son nom : il vient d’une plante à tronc.'],
   ),
   completer(
     'Complète la phrase avec ces deux animaux : escargot et crabe.',
@@ -147,7 +176,24 @@ const NIVEAU3: readonly Modele[] = [
       ['escargot', 'l’escargot'],
     ],
     'Un des deux animaux a une coquille.',
-    'L’araignée est plus apparentée au crabe qu’à l’escargot.',
+    ['Observe les squelettes : l’araignée et le crabe l’ont dehors.', 'Écarte l’animal qui porte une coquille.'],
+  ),
+  ecrire(
+    'Des êtres vivants descendent d’ancêtres communs. Écris le mot qui désigne ce lien entre eux.',
+    ['parenté', 'la parenté', 'une parenté', 'lien de parenté', 'un lien de parenté', 'parente', 'la parente'],
+    [
+      ['ressemblance', 'Deux êtres vivants peuvent se ressembler sans que cela dise leur lien.'],
+      ['espèce', 'Le lien dépasse l’espèce : il relie tous les êtres vivants.'],
+    ],
+    'On emploie ce mot aussi pour les membres d’une famille.',
+    ['Pense à ce qui relie des cousins.', 'Trouve le mot formé à partir de « parent ».'],
+  ),
+  ecrire(
+    'Les champignons ne sont pas les plus proches des plantes. De quel grand groupe sont-ils plus proches ? Écris son nom.',
+    ['animaux', 'des animaux', 'les animaux', 'aux animaux', 'plus proches des animaux', 'animal', 'le règne animal'],
+    [['plantes', 'Les champignons ont longtemps été rangés près des plantes, mais ils en sont plus éloignés.']],
+    'L’apparence peut tromper.',
+    ['Écarte l’apparence : un champignon reste immobile.', 'Retiens ce que montrent les études sur leurs parentés.'],
   ),
 ];
 
@@ -162,7 +208,10 @@ const NIVEAU4: readonly Modele[] = [
       ['Des algues, qui vivent aussi dans l’eau', 'Les algues sont bien plus éloignées.'],
     ],
     'La ressemblance liée au milieu de vie est trompeuse.',
-    'La truite est plus apparentée à l’être humain qu’au requin.',
+    [
+      'Écarte le milieu de vie : l’eau ne montre pas la parenté.',
+      'Retiens que l’arbre du vivant rapproche la truite d’un animal terrestre.',
+    ],
   ),
   choisir(
     'Peut-on dire que l’espèce humaine est « plus évoluée » que les autres et se trouve au sommet du vivant ?',
@@ -174,7 +223,7 @@ const NIVEAU4: readonly Modele[] = [
       ['Oui, c’est écrit dans l’arbre du vivant', 'L’idée d’une échelle avec l’humain en haut est reconnue fausse.'],
     ],
     'Un arbre n’est pas une échelle.',
-    'La classification en arbre ne place pas l’être humain au-dessus des autres espèces.',
+    ['Compare un arbre et une échelle.', 'Cherche un barreau du haut : un arbre n’en a pas.'],
   ),
   associer(
     'Associe chaque être vivant à son plus proche parent dans la liste de droite',
@@ -185,10 +234,13 @@ const NIVEAU4: readonly Modele[] = [
       ['Champignons', 'les animaux'],
     ],
     'Méfie-toi des ressemblances liées au milieu de vie.',
-    'L’arbre du vivant montre des degrés de parenté, qui ne suivent pas toujours l’apparence.',
+    [
+      'Prends chaque être vivant et écarte les ressemblances trompeuses.',
+      'Place d’abord l’araignée et les champignons.',
+    ],
   ),
   ecrire(
-    'Un caractère semblable chez plusieurs espèces actuelles a probablement été transmis par un… (deux mots).',
+    'Écris en deux mots qui a probablement transmis un caractère semblable à plusieurs espèces actuelles.',
     [
       'ancêtre commun',
       'un ancêtre commun',
@@ -202,7 +254,10 @@ const NIVEAU4: readonly Modele[] = [
       ['descendant commun', 'Les caractères se transmettent des ancêtres vers les descendants.'],
     ],
     'La transmission va du passé vers le présent.',
-    'Les caractères partagés sont hérités d’un ancêtre commun.',
+    [
+      'Pense au sens de la transmission : du passé vers le présent.',
+      'Cherche celui dont toutes ces espèces descendent.',
+    ],
   ),
   choisir(
     'Deux animaux se ressemblent beaucoup. Que peut-on en conclure avec certitude ?',
@@ -214,7 +269,7 @@ const NIVEAU4: readonly Modele[] = [
       ['Ils vivent dans le même milieu', 'Les ressemblances ne renseignent pas à coup sûr sur le milieu.'],
     ],
     'Pense au crocodile et au lézard.',
-    'La parenté se juge sur des caractères partagés, pas sur l’apparence générale.',
+    ['Pense au crocodile et au lézard, qui se ressemblent.', 'Cherche ce qu’il faut vérifier avant de conclure.'],
   ),
 ];
 
@@ -229,7 +284,7 @@ const procheParent: Modele = (rng) => {
     { de: m, bon: p, autres: [o, i, a] },
     { de: i, bon: a, autres: [p, m, o] },
   ]);
-  const q = qcm(
+  const q = qcmGuide(
     rng,
     {
       prompt: `D’après ces seuls caractères, quel est le plus proche parent ${cas.de.nom.replace(/^le /, 'du ')} ?`,
@@ -240,8 +295,8 @@ const procheParent: Modele = (rng) => {
       ]),
       indice: 'Compte les caractères que chaque animal partage avec lui.',
       explication: [
-        `Caractères que ${cas.bon.nom} partage avec ${cas.de.nom} : ${communs(cas.de.profil, cas.bon.profil).join(' et ')}.`,
-        'Plus deux animaux partagent de caractères hérités, plus leur parenté est proche.',
+        `Compte, pour chaque animal, les caractères partagés avec ${cas.de.nom}.`,
+        `Garde le plus grand nombre : ici ${communs(cas.de.profil, cas.bon.profil).join(' et ')}.`,
       ],
     },
     60,
@@ -266,8 +321,8 @@ const compterParente: Modele = (rng) => {
       ],
       'Un seul caractère commun suffit pour compter un animal.',
       [
-        'Les vertèbres sont partagées avec les autres vertébrés.',
-        'On ne compte pas les animaux sans caractère commun.',
+        `Cherche les vertèbres dans les autres fiches : ${p.nom} en a.`,
+        'Écarte les animaux qui n’ont aucun caractère commun avec lui.',
       ],
     ),
   );
@@ -279,11 +334,12 @@ export const parentes: Skill = {
   id: 'v5-parentes',
   title: 'Les liens de parenté',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Tous les êtres vivants ont des liens de **parenté** : ils descendent d’**ancêtres communs**. Un **arbre de parenté** montre qui est le plus proche de qui, grâce aux caractères partagés hérités.',
-      'Exemple : humains et chimpanzés, des **primates**, sont cousins : aucun ne descend de l’autre. L’apparence peut tromper : le crocodile est plus proche de la mésange que du lézard.',
+      'Les êtres vivants ont des liens de **parenté** : ils descendent d’**ancêtres communs**.',
+      'Lis un **arbre de parenté** pour voir qui est proche de qui.',
+      'Humains et chimpanzés, deux **primates**, sont cousins : aucun ne descend de l’autre.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Relier l’étude des relations de parenté entre les êtres vivants, et l’évolution. » ; Muséum national d’Histoire naturelle.`,
     sources: [
@@ -297,5 +353,13 @@ export const parentes: Skill = {
       'cnrtl-primate',
     ],
   },
+  sens: [
+    {
+      type: 'histoire',
+      text: 'En 1859, Charles Darwin a présenté son arbre du vivant.',
+      source: CLASSER,
+      citation: 'Charles Darwin a présenté son Arbre du vivant, en 1859',
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };
