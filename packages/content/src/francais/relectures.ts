@@ -494,4 +494,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f3-lexique-engagement-emotions', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-homophones', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-dictee-choix-formes', version: 1, lot: 'fr-3e-07', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-questions-comprehension', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-interpretation', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-procedes-ecriture', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-langue-sens', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
 ];
