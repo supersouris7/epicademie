@@ -36,6 +36,9 @@ import { useEntrance } from '../../shared/lib/entrance.ts';
 /** Mode Histoire et Défis : en-tête réduit à la flèche de retour (l’Entraînement affiche son titre en h1). */
 const COMPACT_MENUS: ReadonlySet<string> = new Set(['boss', 'chrono', 'survie']);
 
+const bannerAsset = (modeId: string) =>
+  assetSrc(modeId === 'boss' ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
+
 /** Après le choix du mode : choix de la matière. */
 export function ModeSetup({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
@@ -54,7 +57,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   if (!mode) return <Navigate to="/hub" replace />;
   const isBoss = mode.id === 'boss';
   const isTraining = mode.id === 'entrainement';
-  const bannerSrc = assetSrc(isBoss ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
+  const bannerSrc = bannerAsset(mode.id);
   const defiId = mode.id === 'chrono' || mode.id === 'survie' ? mode.id : null;
   const isDefi = defiId !== null;
   const isEvaluation = mode.id === 'evaluation';
