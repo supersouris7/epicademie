@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { chaptersOf, fmt, generate } from '../packages/content/src/index.ts';
+import { chaptersOf, fmt, generate, isFreeChapter } from '../packages/content/src/index.ts';
+import { DEFI_MIN_MEDALS } from '../packages/engine/src/index.ts';
 import type { DuelView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
 import { capture, expectBarEnergy } from './fireChecks.ts';
@@ -185,11 +186,21 @@ test('Duel d’histoire de bout en bout : matière choisie, chapitres d’histoi
   const family: { email?: string } = {};
   const lea = await newPlayer(browser, names.lea, family);
   const tom = await newPlayer(browser, names.tom, family);
-  // Médailles d'histoire pour les deux (premier chapitre, gratuit) : la matière Histoire se joue.
-  const chapter = chaptersOf('histoire')[0]!;
-  const skills = chapter.skills.map((s) => s.id);
-  await earnMedals(lea, names.lea, 'histoire', chapter.id, skills);
-  await earnMedals(tom, names.tom, 'histoire', chapter.id, skills);
+  // Médailles d'histoire pour les deux : le serveur débloque une matière en duel à partir de
+  // DEFI_MIN_MEDALS notions médaillées (chapitres gratuits, sans abonnement).
+  const freeChapters = chaptersOf('histoire').filter((c) => !c.retired && isFreeChapter(c.id));
+  const worked: { chapterId: string; skills: readonly string[] }[] = [];
+  let medalled = 0;
+  for (const c of freeChapters) {
+    if (medalled >= DEFI_MIN_MEDALS) break;
+    worked.push({ chapterId: c.id, skills: c.skills.map((s) => s.id) });
+    medalled += c.skills.length;
+  }
+  expect(medalled).toBeGreaterThanOrEqual(DEFI_MIN_MEDALS);
+  for (const { chapterId, skills } of worked) {
+    await earnMedals(lea, names.lea, 'histoire', chapterId, skills);
+    await earnMedals(tom, names.tom, 'histoire', chapterId, skills);
+  }
 
   // Étape 1 : la tuile Histoire ; étape 3 : ce sont des chapitres d'histoire qui s'affichent.
   await lea.goto('/arene');
