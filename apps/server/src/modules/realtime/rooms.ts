@@ -8,6 +8,8 @@ import {
   ROOM_LOBBY_TTL_MS,
   ROOM_MAX_TTL_MS,
   RoomCodeSchema,
+  ROOM_MAX_SEATS,
+  SEAT_CREATE_WINDOW_MS,
   SEAT_SETUP_MS,
   type QuizSetup,
 } from '@epicademie/shared';
@@ -40,9 +42,10 @@ export type { EnterResult, Room, Seat, TeamRule } from './rooms-model.ts';
 
 /**
  * Salles à code (docs/adr/0067-quiz-tv.md) : ouverture par l'écran d'une famille, places d'invités, reconnexion,
- * verrouillage, expirations, limitation des codes faux, équipes. Tout vit en mémoire et disparaît à la
- * fermeture : rien n'est écrit en base, rien n'est journalisé (ni code, ni pseudo, ni jeton, ni adresse). Les
- * règles du jeu et les vues sont ailleurs (orchestrateur) ; le modèle est dans `rooms-model.ts`.
+ * verrouillage, expirations, limitation des codes faux et des créations de places par adresse, équipes. Tout vit
+ * en mémoire et disparaît à la fermeture : rien n'est écrit en base, rien n'est journalisé (ni code, ni pseudo,
+ * ni jeton, ni adresse). Les règles du jeu et les vues sont ailleurs (orchestrateur) ; le modèle est dans
+ * `rooms-model.ts`.
  */
 
 export interface RoomsDeps {
@@ -71,6 +74,8 @@ export function createRooms(deps: RoomsDeps) {
   const newToken = deps.token ?? (() => randomBytes(SEAT_TOKEN_BYTES).toString('base64url'));
   const rooms = new Map<string, LiveRoom>();
   const attempts = createAttemptLimiter(clock);
+  // Créations de places par adresse, plafonnées : un détenteur du code ne remplit pas la salle en boucle.
+  const creations = createAttemptLimiter(clock, ROOM_MAX_SEATS, SEAT_CREATE_WINDOW_MS);
   const counted = () => deps.onCountChange?.(rooms.size);
   const pick = <T>(items: readonly T[]) => items[random.int(items.length)] as T;
   const changed = (room: LiveRoom) => deps.onChange?.(snapshot(room));
@@ -78,10 +83,7 @@ export function createRooms(deps: RoomsDeps) {
   /** Efface la salle, ses places, ses jetons et ses minuteurs. */
   const erase = (room: LiveRoom) => {
     for (const t of [room.lobby, room.idle, room.max, room.hostGrace]) clearTimeout(t);
-    for (const s of room.seats) {
-      clearTimeout(s.grace);
-      clearTimeout(s.setup);
-    }
+    for (const s of room.seats) for (const t of [s.grace, s.setup]) clearTimeout(t);
     const last = snapshot(room);
     room.seats.length = 0;
     rooms.delete(room.code);
@@ -154,7 +156,9 @@ export function createRooms(deps: RoomsDeps) {
       deps.onCodeFailure?.();
       return { ok: false, reason: refusal ?? 'unknownCode' };
     }
+    if (!mine && creations.blocked(key)) return { ok: false, reason: 'tooManySeats' };
     const seat = mine ?? newSeat(room);
+    if (!mine) creations.fail(key);
     touch(room);
     return { ok: true, room: snapshot(room), seat: copy(seat) };
   };
@@ -312,7 +316,7 @@ export function createRooms(deps: RoomsDeps) {
     /** Arrêt du serveur : tout est effacé, plus aucun minuteur. */
     dispose(): void {
       for (const room of [...rooms.values()]) erase(room);
-      attempts.dispose();
+      for (const limiter of [attempts, creations]) limiter.dispose();
     },
   };
 }

@@ -1,20 +1,9 @@
 /**
  * Dessin du feu continu (« feu doux ») : trois couches dont le bord ondule sous un bruit qui défile
- * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D : la série de l'accueil (repère :
- * les pastilles à la hauteur `TRACK_Y`, canvas de `VIEW_HEIGHT` unités) et l'ouverture du jour.
- * Les barres du HUD n'ont plus de feu : voir `../energy/`.
+ * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D. Deux usages : l'ouverture du
+ * jour, et la version basse des barres du HUD (`BarFire.tsx` : feu dans la partie remplie, bordure
+ * visible, seules quelques cendres sortent par le haut).
  */
-
-/** Hauteur du repère, et position du trait de la série dans ce repère. */
-export const VIEW_HEIGHT = 80;
-export const TRACK_Y = 54;
-
-/**
- * Feu de la série (accueil) : il brûle DANS le gris parcouru de la barre (décision client du 01/12), sans
- * jamais toucher la bordure noire. `track` : épaisseur du gris du trait ; `pill` : diamètre du disque gris d'une
- * pastille ; `embers` : cendres qui s'échappent par le haut. Unités du repère (1 unité = 1 px d'un téléphone).
- */
-export const TRAIL = { track: 6, pill: 22, embers: 4 } as const;
 
 export interface FireColors {
   readonly red: string;
@@ -47,15 +36,6 @@ export function noise(x: number) {
 
 /** Deux octaves de bruit. */
 const fbm = (x: number) => noise(x) * 0.65 + noise(x * 2.3 + 17) * 0.35;
-
-/** Demi-épaisseur du gris en `x` : le trait, ou le disque d'une pastille atteinte (centres en `reached`). */
-export function fireProfile(x: number, reached: readonly number[]) {
-  const r = TRAIL.pill / 2;
-  return reached.reduce<number>((half, center) => {
-    const d = x - center;
-    return Math.abs(d) < r ? Math.max(half, Math.sqrt(r * r - d * d)) : half;
-  }, TRAIL.track / 2);
-}
 
 /** Étendue du feu à remplir : de `from` à `to`, centré sur `y`, de demi-épaisseur `half(x)`. */
 export interface TongueArea {
@@ -106,33 +86,27 @@ function fillWithFire(ctx: CanvasRenderingContext2D, t: number, area: TongueArea
   drawTongues(ctx, t, area, colors, look);
 }
 
+/** Intérieur de la partie remplie d'une barre du HUD, dans le repère du canvas. */
+export interface BarFill {
+  readonly width: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly radius: number;
+}
+
 /**
- * Feu de la série de l'accueil : découpé dans le gris parcouru (capsule du trait du premier au dernier jour
- * atteint, plus le disque gris de chaque pastille atteinte, centres en `x`). Rien ne déborde sur la bordure.
+ * Feu d'une barre du HUD (version basse) : même technique que la série de l'accueil, découpé dans la
+ * partie remplie de la barre ; la bordure reste visible, seules les cendres en sortent (dessinées par
+ * l'appelant au-dessus de `top`).
  */
-export function drawTrailFire(
-  ctx: CanvasRenderingContext2D,
-  t: number,
-  reached: readonly number[],
-  colors: FireColors,
-  y: number,
-) {
-  const first = reached[0];
-  const last = reached.at(-1);
-  if (first === undefined || last === undefined) return;
-  const r = TRAIL.pill / 2;
+export function drawFillFire(ctx: CanvasRenderingContext2D, t: number, fill: BarFill, colors: FireColors, look: Look) {
+  const { width, top, bottom, radius } = fill;
+  const half = (bottom - top) / 2;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(first - TRAIL.track / 2, y - TRAIL.track / 2, last - first + TRAIL.track, TRAIL.track, TRAIL.track / 2);
-  for (const x of reached) {
-    ctx.moveTo(x + r, y);
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-  }
+  ctx.roundRect(0, top, width, bottom - top, radius);
   ctx.clip();
-  fillWithFire(ctx, t, { from: first - r, to: last + r, y, half: (x) => fireProfile(x, reached) }, colors, {
-    speed: 1,
-    power: 1,
-  });
+  fillWithFire(ctx, t, { from: 0, to: width, y: top + half, half: () => half }, colors, look);
   ctx.restore();
 }
 
