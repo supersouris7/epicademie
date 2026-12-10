@@ -21,8 +21,9 @@ questions (entraînement, combat, duel, défis, évaluation) :
   bas avec les outils prévus (Calculatrice, Brouillon, Conversion si prévue, Équipement) plus
   « Réponse » pour une réponse à saisir (pavé numérique ou clavier de l'appareil).
 - Une réponse à saisir est repliée au repos : seul un champ fin (bouton « Ta réponse », ≥ 44 px,
-  valeur saisie visible) reste au-dessus de la barre. Toucher ce champ ou l'icône « Réponse »
-  ouvre la saisie. La saisie reste montée (masquée) quand elle est repliée : rien n'est perdu.
+  valeur saisie visible) et la touche OK restent au-dessus de la barre. Toucher ce champ ou
+  l'icône « Réponse » ouvre la saisie. La saisie reste montée quand elle est repliée : rien
+  n'est perdu, et « OK » sans réponse (coup de pouce) reste possible au repos.
 - Les réponses données en touchant (QCM, zone, point, ordre, paires, texte à trous) restent toujours
   affichées ; elles n'ont pas d'icône « Réponse » et n'ont pas de barre quand aucun outil ne les
   accompagne.
@@ -35,7 +36,9 @@ questions (entraînement, combat, duel, défis, évaluation) :
 ## Conséquences
 
 - `QuestionTools.tsx` : état `tab` sans valeur par défaut ouverte sur téléphone, champ replié
-  (`foldedField`) remontant la valeur saisie via `onTextChange` d'`AnswerInput` ; `answerClass` et
+  (`foldedField`) remontant la valeur saisie via `onTextChange` d'`AnswerInput` ; quand la réponse
+  est repliée, `AnswerInput` ne rend plus que sa touche de validation (`collapsed`, `CollapsedSubmit`)
+  à côté du champ, pour garder « OK » actif au repos. `answerClass` et
   `useDockTabs` simplifiés. `e2e/answer.ts` (`openAnswer`) ouvre la réponse par l'onglet « Répondre ».
 - Cibles tactiles ≥ 44 px vérifiées en e2e smartphone (`telephone.spec.ts`), captures de recette dans
   `e2e/captures-154.spec.ts` (`CAPTURES_154`).

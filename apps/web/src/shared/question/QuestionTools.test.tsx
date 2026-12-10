@@ -259,23 +259,41 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
 
   it('réponse saisie repliée au repos ; le champ de réponse ou l’icône Réponse l’ouvrent, la retoucher la replie', async () => {
     const { user } = tools(generate('m5-disque', 1, 1));
-    // Au repos : aucun onglet ouvert, le pavé est masqué, seul le champ replié est visible.
+    // Au repos : aucun onglet ouvert, le pavé n'est pas rendu, seul le champ replié et OK sont là.
     expect(opened()).toEqual([]);
-    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    expect(keypad()).toBeNull();
+    expect(screen.getByRole('button', { name: 'OK' })).toBeInTheDocument();
     const field = screen.getByRole('button', { name: 'Ta réponse' });
     expect(field).toHaveTextContent('Ta réponse');
     // Le champ de réponse ouvre le pavé.
     await user.click(field);
     expect(opened()).toEqual(['Répondre']);
-    expect(keypad()?.closest('.hidden')).toBeNull();
+    expect(keypad()).not.toBeNull();
     // Retoucher l’icône Réponse replie le pavé.
     await user.click(tab('Répondre'));
     expect(opened()).toEqual([]);
-    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    expect(keypad()).toBeNull();
     // L’icône Réponse rouvre le pavé.
     await user.click(tab('Répondre'));
     expect(opened()).toEqual(['Répondre']);
-    expect(keypad()?.closest('.hidden')).toBeNull();
+    expect(keypad()).not.toBeNull();
+  });
+
+  it('au repos, « OK » replié reste actif : sans réponse saisie, il demande le coup de pouce', async () => {
+    const onBlank = vi.fn();
+    render(
+      <QuestionTools
+        question={generate('m5-disque', 1, 1)}
+        skill={getAnySkill('m5-disque')}
+        picked={null}
+        onSubmit={vi.fn()}
+        onBlank={onBlank}
+      />,
+    );
+    const ok = screen.getByRole('button', { name: 'OK' });
+    expect(ok).toBeEnabled();
+    await userEvent.setup().click(ok);
+    expect(onBlank).toHaveBeenCalledOnce();
   });
 
   it('la saisie est gardée quand le pavé se replie, et vue dans le champ replié', async () => {
@@ -284,8 +302,11 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
     await user.click(screen.getByRole('button', { name: '4' }));
     await user.click(tab('Brouillon'));
     expect(opened()).toEqual(['Brouillon']);
-    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    expect(keypad()).toBeNull();
     expect(screen.getByRole('button', { name: 'Ta réponse' })).toHaveTextContent('4');
+    // OK replié envoie la saisie gardée.
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '4' });
     await user.click(tab('Répondre'));
     await user.click(screen.getByRole('button', { name: 'OK' }));
     expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '4' });
@@ -341,7 +362,7 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
   it('réponse écrite (clavier de l’appareil) : repliée au repos comme le pavé, ouverte par le champ ou l’icône Réponse', async () => {
     const { user } = tools(find((x) => x.answer.kind === 'text' && !usesPad(x.answer) && x.skillId.startsWith('a')));
     expect(opened()).toEqual([]);
-    expect(screen.getByRole('textbox', { name: 'Ta réponse' }).closest('.hidden')).not.toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Ta réponse' })).toBeNull();
     const field = screen.getByRole('button', { name: 'Ta réponse' });
     await user.click(field);
     expect(opened()).toEqual(['Répondre']);

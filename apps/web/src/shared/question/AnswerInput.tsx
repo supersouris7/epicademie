@@ -24,12 +24,70 @@ interface AnswerInputProps {
   readonly onUnknown?: () => void;
   /** Valeur affichée remontée à chaque saisie (champ de réponse replié sur téléphone). */
   readonly onTextChange?: (text: string) => void;
+  /** Réponse repliée (téléphone au repos) : seule la touche de validation reste montée et visible. */
+  readonly collapsed?: boolean;
   /** Téléphone, outil ouvert : choix resserrés pour garder l'énoncé visible. */
   readonly compact?: boolean;
 }
 
 function unitLabel(unit?: string) {
   return unit ? <MathText text={unit} className="font-display text-muted text-3xl" /> : null;
+}
+
+/** Touche OK quand la réponse est repliée (téléphone) : à côté du champ « Ta réponse ». */
+const COLLAPSED_SUBMIT = 'cartoon cartoon-press font-display min-h-11 w-20 shrink-0 text-2xl';
+
+/**
+ * Réponse saisie repliée (téléphone au repos) : seule la touche de validation reste visible, à côté
+ * du champ replié — « OK » sans réponse (coup de pouce) reste possible. La saisie, elle, reste en
+ * mémoire dans `AnswerInput`.
+ */
+function CollapsedSubmit({
+  answer,
+  disabled,
+  text,
+  num,
+  den,
+  onSubmit,
+  onUnknown,
+}: {
+  readonly answer: Question['answer'];
+  readonly disabled: boolean;
+  readonly text: string;
+  readonly num: string;
+  readonly den: string;
+  readonly onSubmit: (r: Response) => void;
+  readonly onUnknown?: () => void;
+}) {
+  if (!isTyped(answer)) return null;
+  const help = disabled ? undefined : onUnknown;
+  const helpIf = (empty: boolean) => (empty ? help : undefined);
+  if (answer.kind === 'fraction')
+    return (
+      <SubmitKey
+        className={COLLAPSED_SUBMIT}
+        canSubmit={!disabled && num !== '' && num !== '−' && den !== ''}
+        onSubmit={() => onSubmit({ kind: 'fraction', num, den })}
+        onUnknown={helpIf(num === '' && den === '')}
+      />
+    );
+  if (answer.kind === 'text' && padSeparator(answer.accepted) === null)
+    return (
+      <SubmitKey
+        className={COLLAPSED_SUBMIT}
+        canSubmit={!disabled && text.trim() !== ''}
+        onSubmit={() => onSubmit({ kind: 'text', text })}
+        onUnknown={helpIf(text.trim() === '')}
+      />
+    );
+  return (
+    <SubmitKey
+      className={COLLAPSED_SUBMIT}
+      canSubmit={!disabled && text !== '' && text !== '−'}
+      onSubmit={() => onSubmit({ kind: answer.kind, text })}
+      onUnknown={helpIf(text === '')}
+    />
+  );
 }
 
 /** Saisie adaptée au type de réponse : pavé numérique, fraction, QCM, point. */
@@ -42,6 +100,7 @@ export function AnswerInput({
   excluded,
   onUnknown,
   onTextChange,
+  collapsed,
   compact,
 }: AnswerInputProps) {
   const help = disabled ? undefined : onUnknown;
@@ -68,6 +127,21 @@ export function AnswerInput({
   useEffect(() => {
     onTextChange?.(display);
   }, [display, onTextChange]);
+
+  // Réponse saisie repliée (téléphone) : la saisie reste en mémoire mais seul OK reste visible,
+  // à côté du champ replié (sinon « OK » sans réponse ne serait plus possible au repos).
+  if (collapsed)
+    return (
+      <CollapsedSubmit
+        answer={a}
+        disabled={disabled}
+        text={text}
+        num={num}
+        den={den}
+        onSubmit={onSubmit}
+        onUnknown={onUnknown}
+      />
+    );
 
   if (!isTyped(a))
     return (

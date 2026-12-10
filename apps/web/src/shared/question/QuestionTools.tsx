@@ -140,6 +140,7 @@ export function QuestionTools({
                 initialText={fill?.value}
                 onUnknown={unknown}
                 onTextChange={setAnswerText}
+                collapsed={foldedField}
                 compact={dock.phone && dock.active !== null}
               />
             </BlankAnswer.Provider>
@@ -187,7 +188,8 @@ export function QuestionTools({
 
 /**
  * Zone de réponse sur téléphone quand elle est repliée : le champ (valeur saisie, ou « Ta réponse »)
- * reste visible et s'ouvre au toucher ; la saisie elle-même reste montée, masquée (rien n'est perdu).
+ * reste visible et s'ouvre au toucher, avec la touche OK à côté (« OK » sans réponse reste possible
+ * au repos) ; la saisie elle-même reste montée, réduite à sa touche de validation (rien n'est perdu).
  */
 function AnswerArea({
   folded,
@@ -201,19 +203,19 @@ function AnswerArea({
   readonly children: ReactNode;
 }) {
   return (
-    <>
+    <div className={folded ? 'flex w-full shrink-0 items-center gap-2' : 'contents'}>
       {folded && (
         <button
           type="button"
           aria-label="Ta réponse"
           onClick={onOpen}
-          className="cartoon cartoon-press bg-surface font-display flex h-11 w-full shrink-0 items-center justify-center px-4 text-2xl"
+          className="cartoon cartoon-press bg-surface font-display flex h-11 min-w-0 flex-1 items-center justify-center px-4 text-2xl"
         >
           {value || <span className="text-muted text-base font-bold">Ta réponse</span>}
         </button>
       )}
-      <div className={folded ? 'hidden' : 'contents'}>{children}</div>
-    </>
+      {children}
+    </div>
   );
 }
 
