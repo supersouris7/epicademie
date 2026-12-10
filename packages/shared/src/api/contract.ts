@@ -90,10 +90,13 @@ import {
 import type { AdminPermission } from '../admin-roles.ts';
 import { BillingSchema, CheckoutSchema, SimulatePaymentSchema } from '../billing.ts';
 import {
+  AdminBusinessSchema,
   AdminErrorSchema,
   AdminStatsSchema,
   AdminTrendsSchema,
   AnomalySchema,
+  OperatingCostInputSchema,
+  OperatingCostSchema,
   WeakSkillStatSchema,
 } from '../insights.ts';
 import { FamilyFriendSchema, FriendRequestSchema, FriendsViewSchema } from '../friends.ts';
@@ -1293,6 +1296,37 @@ export const api = {
     permission: 'stats:lire',
     status: 200,
     response: z.array(WeakSkillStatSchema),
+  }),
+  adminBusiness: endpoint({
+    method: 'GET',
+    path: '/admin/business',
+    tag: 'admin',
+    summary: 'Tableau de bord commercial : inscriptions, activation, rétention, conversion, revenus, coûts (agrégés)',
+    access: 'admin',
+    permission: 'stats:lire',
+    status: 200,
+    response: AdminBusinessSchema,
+  }),
+  adminCosts: endpoint({
+    method: 'GET',
+    path: '/admin/costs',
+    tag: 'admin',
+    summary: 'Coûts d’exploitation saisis (du plus récent au plus ancien)',
+    access: 'admin',
+    permission: 'finances:lire',
+    status: 200,
+    response: z.array(OperatingCostSchema),
+  }),
+  adminAddCost: endpoint({
+    method: 'POST',
+    path: '/admin/costs',
+    tag: 'admin',
+    summary: 'Saisit un coût d’exploitation (même mois et poste : montant mis à jour)',
+    access: 'admin',
+    permission: 'finances:modifier',
+    status: 200,
+    body: OperatingCostInputSchema,
+    response: OperatingCostSchema,
   }),
   adminUsage: endpoint({
     method: 'GET',

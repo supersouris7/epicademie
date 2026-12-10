@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, type AccountSearch, type ReportStatus, type UsagePeriod } from '@epicademie/shared';
+import {
+  api,
+  type AccountSearch,
+  type OperatingCostInput,
+  type ReportStatus,
+  type UsagePeriod,
+} from '@epicademie/shared';
 
 export type AccountSearchInput = AccountSearch;
 import { request } from '../../shared/api/client.ts';
@@ -19,6 +25,22 @@ export const useAnomalies = (enabled = true) =>
   useQuery({ queryKey: ['admin', 'anomalies'], queryFn: () => request(api.adminAnomalies), enabled });
 
 export const useTrends = () => useQuery({ queryKey: ['admin', 'trends'], queryFn: () => request(api.adminTrends) });
+
+/** Tableau de bord commercial : inscriptions, activation, rétention, conversion, revenus, coûts. */
+export const useBusiness = () =>
+  useQuery({ queryKey: ['admin', 'business'], queryFn: () => request(api.adminBusiness) });
+
+/** Coûts d'exploitation saisis (montants : réservés au rôle avec `finances:lire`). */
+export const useCosts = (enabled: boolean) =>
+  useQuery({ queryKey: ['admin', 'costs'], queryFn: () => request(api.adminCosts), enabled });
+
+export function useAddCost() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: OperatingCostInput) => request(api.adminAddCost, { body: v }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
+  });
+}
 
 export const useUsage = (days: UsagePeriod) =>
   useQuery({

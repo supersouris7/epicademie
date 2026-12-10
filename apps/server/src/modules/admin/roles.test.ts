@@ -6,6 +6,7 @@ import {
   api,
   API_PREFIX,
   buildPath,
+  type AdminBusiness,
   type AdminPermission,
   type AdminRole,
   type AdminStats,
@@ -93,6 +94,7 @@ const MATRIX: Record<AdminPermission, readonly [boolean, boolean, boolean, boole
   'contenus:lire': [true, false, true, true],
   'contenus:modifier': [true, false, true, false],
   'finances:lire': [true, false, false, false],
+  'finances:modifier': [true, false, false, false],
   'audit:lire': [true, false, false, false],
 };
 
@@ -103,6 +105,7 @@ const BODIES: Partial<Record<keyof typeof api, object>> = {
   adminAudit: {},
   adminUpdateReport: { status: 'resolu' },
   adminUpdateContent: { reviewed: true },
+  adminAddCost: { month: '2026-11', label: 'hébergement', amountCents: 4900 },
 };
 const adminEndpoints = (Object.entries(api) as [keyof typeof api, AnyEndpoint][]).filter(
   ([, e]) => e.access === 'admin',
@@ -147,6 +150,7 @@ describe('matrice des rôles', () => {
       const send = await as(role);
       const stats = (await send({ url: `${API_PREFIX}/admin/stats` })).json<AdminStats>();
       const trends = (await send({ url: `${API_PREFIX}/admin/trends` })).json<AdminTrends>();
+      const business = (await send({ url: `${API_PREFIX}/admin/business` })).json<AdminBusiness>();
       const money = [
         stats.payments,
         stats.premiumFamilies,
@@ -154,10 +158,23 @@ describe('matrice des rôles', () => {
         trends.activeByOffer,
         trends.activeSubscriptionsByDay,
         trends.paymentProviders,
+        business.revenueCents,
+        business.revenueMonthCents,
+        business.refundedCents,
+        business.costsMonthCents,
+        business.costsTotalCents,
+        business.costsByMonth,
+        business.marginCents,
+        business.conversion.paying,
+        business.conversion.rate,
       ];
       if (role === 'proprietaire') expect(money).not.toContain(null);
-      else expect(money).toEqual([null, null, null, null, null, null]);
+      else expect(money).toHaveLength(15);
+      if (role !== 'proprietaire') for (const m of money) expect(m).toBeNull();
       expect(stats.families).toBe(1);
+      // Hors finances, les agrégats non financiers restent lisibles.
+      expect(business.accountsTotal).toBe(1);
+      expect(business.conversion.families).toBe(1);
     }
   });
 });

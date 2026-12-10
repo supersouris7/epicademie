@@ -32,6 +32,8 @@ export const ADMIN_PERMISSIONS = {
   'contenus:modifier': ['proprietaire', 'pedagogie'],
   /** Encaissements et abonnements. */
   'finances:lire': ['proprietaire'],
+  /** Saisir les coûts d'exploitation du tableau de bord commercial. */
+  'finances:modifier': ['proprietaire'],
   /** Journal d'audit et journal des erreurs. */
   'audit:lire': ['proprietaire'],
 } as const satisfies Record<string, readonly AdminRole[]>;

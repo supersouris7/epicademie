@@ -405,6 +405,69 @@ function authHandlers(options: FakeApiOptions) {
 }
 
 /** Administration du faux serveur : signalements reçus et quelques notions. */
+/** Tableau de bord commercial et coûts d'exploitation saisis (faux montants de test). */
+function businessHandlers(operatorOnly: () => void): Partial<Record<keyof typeof api, Handler>> {
+  return {
+    adminBusiness: () => ({
+      day: '2026-11-20',
+      accountsTotal: 14,
+      accounts7d: 3,
+      accounts30d: 9,
+      activation: { measured: 8, activated: 6, rate: 0.75 },
+      retention: { measured: 5, retained: 2, rate: 0.4 },
+      conversion: { families: 10, paying: 5, rate: 0.5 },
+      revenueCents: 12495,
+      revenueMonthCents: 4998,
+      refundedCents: 0,
+      costsMonthCents: 5900,
+      costsTotalCents: 10800,
+      costsByMonth: [
+        { month: '2026-11', amountCents: 5900 },
+        { month: '2026-10', amountCents: 4900 },
+      ],
+      marginCents: 12495 - 10800,
+    }),
+    adminCosts: () => [
+      {
+        id: 'cccccccc-cccc-4ccc-8ccc-000000000001',
+        month: '2026-11',
+        label: 'hébergement',
+        amountCents: 4900,
+        currency: 'EUR',
+        createdAt: '2026-11-02T08:00:00.000Z',
+      },
+      {
+        id: 'cccccccc-cccc-4ccc-8ccc-000000000002',
+        month: '2026-11',
+        label: 'outils',
+        amountCents: 1000,
+        currency: 'EUR',
+        createdAt: '2026-11-03T08:00:00.000Z',
+      },
+      {
+        id: 'cccccccc-cccc-4ccc-8ccc-000000000003',
+        month: '2026-10',
+        label: 'hébergement',
+        amountCents: 4900,
+        currency: 'EUR',
+        createdAt: '2026-10-02T08:00:00.000Z',
+      },
+    ],
+    adminAddCost: ({ body }) => {
+      operatorOnly();
+      const b = body as { month: string; label: string; amountCents: number; currency: string };
+      return {
+        id: `cccccccc-cccc-4ccc-8ccc-${String(b.label.length).padStart(12, '0')}`,
+        month: b.month,
+        label: b.label,
+        amountCents: b.amountCents,
+        currency: b.currency,
+        createdAt: '2026-11-20T12:00:00.000Z',
+      };
+    },
+  };
+}
+
 function adminHandlers(
   reports: Record<string, unknown>[],
   disabled: Set<string>,
@@ -573,6 +636,7 @@ function adminHandlers(
         ['nouveau', 'en-cours', 'resolu', 'rejete'].map((s) => [s, reports.filter((r) => r.status === s).length]),
       ),
     }),
+    ...businessHandlers(operatorOnly),
     adminAnomalies: () => [
       {
         rule: 'reponses-eclair',

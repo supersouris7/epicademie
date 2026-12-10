@@ -42,6 +42,25 @@
 - Sous 700 px, les listes de la console sont des cartes. Le texte des graphiques est en HTML,
   hors de l'échelle du dessin SVG.
 
+## Précisions (10/12/2026) — tableau de bord commercial (ticket pilotage #35)
+
+- **Rubrique « Commerce »** de la console (`GET /admin/business`, permission `stats:lire`) :
+  inscriptions (comptes créés : total, 7 j, 30 j), **activation** (première partie dans les 48 h
+  suivant la création du compte ; cohorte = comptes créés il y a au moins 48 h), **rétention à
+  7 jours** (une partie entre le 2e et le 7e jour ; cohorte = comptes créés il y a au moins
+  7 jours), **conversion** gratuit → payant (familles avec un abonnement actif), encaissements
+  (total, mois courant, remboursés), coûts saisis et marge. Agrégats uniquement : aucun nom,
+  aucun e-mail, aucun identifiant de compte dans la réponse. Les montants et la conversion
+  (`revenueCents`, `revenueMonthCents`, `refundedCents`, `costs*`, `marginCents`,
+  `conversion.paying/rate`) sont `null` sans la permission `finances:lire`.
+- **Coûts d'exploitation** : saisis à la main (hébergement, outils…) dans la table
+  `operating_costs` (migration 0059 ; un montant par mois comptable `AAAA-MM` et par poste,
+  index unique : la saisie est idempotente). `GET /admin/costs` (`finances:lire`) les liste ;
+  `POST /admin/costs` (`finances:modifier`, propriétaire seul) enregistre ou met à jour un
+  montant. Aucune donnée personnelle.
+- Ces indicateurs alimentent `KPI.md` (pilotage) : activation ≥ 70 %, rétention à 7 jours
+  ≥ 40 %, conversion ≥ 5 %, revenus et coûts mensuels d'exploitation.
+
 ## Conséquences
 
 - Les tableaux de bord externes (Grafana…) et les alertes se branchent sur `/api/metrics`

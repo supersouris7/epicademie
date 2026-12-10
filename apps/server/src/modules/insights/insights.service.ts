@@ -8,6 +8,7 @@ import {
   type AdminStats,
   type AdminTrends,
   type Anomaly,
+  type OperatingCostInput,
   type SubjectId,
   type WeakSkillStat,
   REVIEW_CHAPTER,
@@ -15,15 +16,16 @@ import {
 import type { Db } from '../../db/client.ts';
 import type { Clock } from '../../core/clock.ts';
 import {
+  accounts,
   attempts,
   bossRecords,
   families,
   profiles,
   questionReports,
   sessions,
-  accounts,
   subscriptions,
 } from '../../db/schema.ts';
+import { createBusinessReader } from './insights.business.ts';
 
 /**
  * Pilotage (docs/adr/0022-pilotage.md) : chiffres agrégés et anomalies de récompenses. Aucune
@@ -77,6 +79,7 @@ async function answersBySubject(db: Db, filter: SQL | undefined) {
 export function createInsightsService({ db, clock }: { db: Db; clock: Clock }) {
   const since = (days: number) => new Date(clock.now().getTime() - days * DAY_MS);
   const num = (v: unknown) => Number(v ?? 0);
+  const businessReader = createBusinessReader({ db, clock });
 
   async function answersStats(from: Date) {
     const firstIndividual = and(gte(attempts.createdAt, from), eq(attempts.attempt, 1), eq(attempts.collective, false));
@@ -183,6 +186,15 @@ export function createInsightsService({ db, clock }: { db: Db; clock: Clock }) {
         paymentProviders: [...new Set(paid.map((p) => p.provider))].sort(),
       };
     },
+
+    /** Tableau de bord commercial (voir insights.business.ts). */
+    business: () => businessReader.business(),
+
+    /** Coûts d'exploitation saisis, du plus récent au plus ancien. */
+    listCosts: () => businessReader.listCosts(),
+
+    /** Saisie d'un coût : même mois et même poste = montant mis à jour (idempotent). */
+    addCost: (input: OperatingCostInput) => businessReader.addCost(input),
 
     /**
      * Points faibles anonymes : notions les plus ratées (taux d'erreur au 1er essai) sur 90 jours,

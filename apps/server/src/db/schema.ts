@@ -554,6 +554,30 @@ export const subscriptions = pgTable(
 );
 
 /**
+ * Coûts d'exploitation saisis à la main (hébergement, outils…) pour le tableau de bord
+ * commercial : un montant par mois et par poste. Aucune donnée personnelle. La saisie est
+ * idempotente : même mois et même poste = montant mis à jour.
+ */
+export const operatingCosts = pgTable(
+  'operating_costs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** Mois comptable (AAAA-MM). */
+    month: text('month').notNull(),
+    /** Poste de dépense (ex. « hébergement »). */
+    label: text('label').notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    currency: text('currency').notNull().default('EUR'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('operating_costs_month_label_unique').on(t.month, t.label),
+    check('operating_costs_amount_positive', sql`${t.amountCents} > 0`),
+    check('operating_costs_month_format', sql`${t.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`),
+  ],
+);
+
+/**
  * Acad-Héros possédés : le héros de départ, puis ceux trouvés dans les coffres. Purement
  * cosmétiques (aucun avantage de jeu).
  */
@@ -835,6 +859,7 @@ export const ALL_TABLES = [
   'idempotent_requests',
   'question_reports',
   'client_errors',
+  'operating_costs',
   'content_events',
   'content_states',
   'admin_audit',

@@ -209,6 +209,34 @@ describe('pilotage', () => {
     }
   });
 
+  it('onglet « Commerce » : inscriptions, activation, rétention, conversion, revenus et coûts saisis', async () => {
+    const { user, server } = renderAdmin({ admin: true });
+    await user.click(await screen.findByRole('tab', { name: 'Commerce' }));
+    const kpis = await screen.findByRole('region', { name: 'Indicateurs commerciaux' });
+    expect(within(kpis).getByText('Inscriptions')).toBeInTheDocument();
+    expect(within(kpis).getByText('14')).toBeInTheDocument();
+    expect(within(kpis).getByText('75 %')).toBeInTheDocument(); // activation 48 h
+    expect(within(kpis).getByText('40 %')).toBeInTheDocument(); // rétention 7 jours
+    expect(within(kpis).getByText('50 %')).toBeInTheDocument(); // conversion
+    expect(within(kpis).getByText('6/8 comptes')).toBeInTheDocument();
+    const fin = await screen.findByRole('region', { name: 'Revenus et coûts' });
+    expect(within(fin).getAllByText(/124,95/).length).toBeGreaterThan(0); // encaissements depuis le début
+    expect(within(fin).getByText(/49,98/)).toBeInTheDocument(); // ce mois-ci
+    expect(within(fin).getByText(/59,00/)).toBeInTheDocument(); // coûts du mois
+    expect(within(fin).getByText(/16,95/)).toBeInTheDocument(); // marge
+    const costs = await screen.findByRole('table', { name: 'Coûts d’exploitation' });
+    expect(within(costs).getAllByRole('row')).toHaveLength(4); // en-tête + 3 coûts
+    expect(within(costs).getAllByText('hébergement')).toHaveLength(2);
+    // Saisie d'un coût (mois + poste + montant en euros → centimes).
+    await user.type(screen.getByLabelText('Poste'), 'outils');
+    await user.type(screen.getByLabelText('Montant (€)'), '12.50');
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le coût' }));
+    await waitFor(() => {
+      const post = server.calls.find((c) => c.method === 'POST' && c.path === '/admin/costs');
+      expect(post?.body).toMatchObject({ label: 'outils', amountCents: 1250 });
+    });
+  });
+
   it('signalements à traiter : compteur sur l’onglet, regroupés par notion, lien', async () => {
     const { user, server } = renderAdmin({ admin: true });
     server.reports.push(report('1', 'nouveau'), report('2', 'nouveau'), report('3', 'en-cours'));
@@ -226,14 +254,23 @@ describe('pilotage', () => {
     expect(screen.getAllByLabelText('Signalement Tables de multiplication')).toHaveLength(2);
   });
 
-  it('sept rubriques ; « Technique » réunit les outils et les erreurs ont un libellé français', async () => {
+  it('huit rubriques ; « Technique » réunit les outils et les erreurs ont un libellé français', async () => {
     const { user } = renderAdmin({ admin: true });
     const nav = await screen.findByRole('navigation', { name: 'Rubriques' });
     expect(
       within(nav)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Vue d’ensemble', 'Usages', 'Signalements', 'Familles', 'Notions', 'Points faibles', 'Technique']);
+    ).toEqual([
+      'Vue d’ensemble',
+      'Commerce',
+      'Usages',
+      'Signalements',
+      'Familles',
+      'Notions',
+      'Points faibles',
+      'Technique',
+    ]);
     const technical = within(nav).getByRole('tab', { name: 'Technique' });
     await user.click(technical);
     expect(technical).toHaveAttribute('aria-selected', 'true');
@@ -366,12 +403,15 @@ describe('administration : connexion et rôles', () => {
     expect(await screen.findByText('Marie Dupont · Lecture seule')).toBeInTheDocument();
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Vue d’ensemble',
+      'Commerce',
       'Usages',
       'Signalements',
       'Notions',
       'Points faibles',
     ]);
     expect(server.calls.map((c) => c.path)).not.toContain('/admin/anomalies');
+    // Le tableau de bord commercial est lisible, mais pas les coûts (finances).
+    expect(server.calls.map((c) => c.path)).not.toContain('/admin/costs');
     expect(screen.getByRole('button', { name: 'Se déconnecter' })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Notions' }));
     const notions = await screen.findByRole('table', { name: 'Notions' });

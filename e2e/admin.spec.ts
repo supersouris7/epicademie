@@ -19,6 +19,16 @@ test.describe('console d’administration (opérateur)', () => {
     await page.getByRole('button', { name: 'Rechercher' }).click();
     await expect(page.getByText('Aucun compte ne correspond.')).toBeVisible();
   });
+
+  test('rubrique « Commerce » : inscriptions, activation, rétention, conversion, revenus et coûts (agrégats)', async ({
+    page,
+  }) => {
+    await page.goto('/admin');
+    await page.getByRole('tab', { name: 'Commerce' }).click();
+    await expect(page.getByRole('region', { name: 'Indicateurs commerciaux' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Revenus et coûts' })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Coûts d’exploitation' })).toBeVisible();
+  });
 });
 
 test.describe('page à part', () => {

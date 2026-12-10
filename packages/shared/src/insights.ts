@@ -98,3 +98,78 @@ export const AdminTrendsSchema = z.object({
   paymentProviders: z.array(z.enum(PAYMENT_PROVIDERS)).nullable(),
 });
 export type AdminTrends = z.infer<typeof AdminTrendsSchema>;
+
+/**
+ * Tableau de bord commercial (alimente KPI.md) : inscriptions, activation, rétention,
+ * conversion, revenus et coûts. Agrégats uniquement : aucun nom, aucun e-mail. Les montants
+ * (revenus, coûts, marge, familles payantes) sont `null` pour un rôle sans `finances:lire`.
+ */
+export const AdminBusinessSchema = z.object({
+  /** Jour du calcul (AAAA-MM-JJ) ; « mois courant » = mois de ce jour. */
+  day: z.string(),
+  /** Inscriptions : comptes (familles) créés. */
+  accountsTotal: count,
+  accounts7d: count,
+  accounts30d: count,
+  /** Activation : première partie dans les 48 h suivant la création du compte. */
+  activation: z.object({
+    /** Comptes créés il y a au moins 48 h (cohorte mesurable aujourd'hui). */
+    measured: count,
+    activated: count,
+    /** `null` : aucune cohorte mesurable. */
+    rate: z.number().min(0).max(1).nullable(),
+  }),
+  /** Rétention à 7 jours : une partie entre le 2e et le 7e jour suivant la création. */
+  retention: z.object({
+    /** Comptes créés il y a au moins 7 jours. */
+    measured: count,
+    retained: count,
+    /** `null` : aucune cohorte mesurable. */
+    rate: z.number().min(0).max(1).nullable(),
+  }),
+  /** Conversion gratuit → payant : familles avec un abonnement actif. */
+  conversion: z.object({
+    families: count,
+    /** `null` sans accès aux finances. */
+    paying: count.nullable(),
+    /** `null` sans accès aux finances, ou sans famille. */
+    rate: z.number().min(0).max(1).nullable(),
+  }),
+  /** Encaissements (paiements « payés »), en centimes : total, mois courant, remboursés. `null` sans finances. */
+  revenueCents: count.nullable(),
+  revenueMonthCents: count.nullable(),
+  refundedCents: count.nullable(),
+  /** Coûts d'exploitation saisis (table `operating_costs`) : mois courant, total, par mois. `null` sans finances. */
+  costsMonthCents: count.nullable(),
+  costsTotalCents: count.nullable(),
+  /** 12 derniers mois renseignés, du plus récent au plus ancien. */
+  costsByMonth: z.array(z.object({ month: z.string(), amountCents: count })).nullable(),
+  /** Marge depuis le début : encaissements − coûts saisis (négative si les coûts dépassent). `null` sans finances. */
+  marginCents: z.number().int().nullable(),
+});
+export type AdminBusiness = z.infer<typeof AdminBusinessSchema>;
+
+/** Mois comptable (AAAA-MM). */
+export const COST_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** Coût d'exploitation saisi à la main (hébergement, outils…) : aucune donnée personnelle. */
+export const OperatingCostSchema = z.object({
+  id: z.uuid(),
+  /** Mois comptable (AAAA-MM). */
+  month: z.string().regex(COST_MONTH),
+  /** Poste de dépense (ex. « hébergement »). */
+  label: z.string().trim().min(1).max(80),
+  amountCents: z.number().int().positive(),
+  currency: z.string().trim().length(3).default('EUR'),
+  createdAt: z.string(),
+});
+export type OperatingCost = z.infer<typeof OperatingCostSchema>;
+
+/** Saisie d'un coût : même poste et même mois = montant mis à jour (idempotent). */
+export const OperatingCostInputSchema = z.object({
+  month: z.string().regex(COST_MONTH),
+  label: z.string().trim().min(1).max(80),
+  amountCents: z.number().int().positive(),
+  currency: z.string().trim().length(3).default('EUR'),
+});
+export type OperatingCostInput = z.infer<typeof OperatingCostInputSchema>;
