@@ -291,7 +291,9 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await titles.getByRole('button', { name: 'Fermer' }).click();
   await expect(titles).toHaveCount(0);
   await expect(tileButton).toBeFocused();
-  await expect(page.locator(CUPS)).toHaveCount(0);
+  // Fenêtre fermée : les seules coupes restantes sont les trophées des 6 matières disponibles (Français verrouillé).
+  await expect(subjects.locator(CUPS)).toHaveCount(6);
+  await expect(page.locator(CUPS)).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   const mine = page.getByRole('region', { name: 'Mon titre' });
