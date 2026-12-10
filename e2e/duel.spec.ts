@@ -3,7 +3,7 @@ import { chaptersOf, fmt, generate, isFreeChapter } from '../packages/content/sr
 import { DEFI_MIN_MEDALS } from '../packages/engine/src/index.ts';
 import type { DuelView } from '../packages/shared/src/index.ts';
 import { openAnswer } from './answer.ts';
-import { capture, expectBarEnergy } from './fireChecks.ts';
+import { capture, expectBarEnergy, expectBarFire } from './fireChecks.ts';
 import { expectHud, expectLastLife, hiddenStatement, quitFromPause } from './hudChecks.ts';
 import { newPlayer } from './players.ts';
 
@@ -150,8 +150,11 @@ test('Duel complet : partie ouverte, salon, partie, bilan, revanche', async ({ b
     // Feu sur la barre de Léa seule : braises à 2 d'affilée, feu doux à 3.
     if (i < 3) {
       const level = ([null, 'arcs', 'dense'] as const)[i]!;
+      const flame = ([null, 'embers', 'flames'] as const)[i]!;
       await expectBarEnergy(lea, level);
       await expectBarEnergy(tom, null);
+      await expectBarFire(lea, flame);
+      await expectBarFire(tom, null);
       await capture(lea, info, `duel-${i + 1}-${['sans-serie', 'braises', 'feu'][i]}`);
     }
   }

@@ -69,3 +69,15 @@ export async function expectBarEnergy(page: Page, level: 'arcs' | 'dense' | 'ove
   expect(box.y).toBeGreaterThanOrEqual(hud.y - 8);
   expect(box.y + box.height).toBeLessThanOrEqual(hud.y + hud.height + 8);
 }
+
+/** Feu d'une barre du HUD ou du score : absent (`null`), braises ou feu doux, contenu dans le HUD. */
+export async function expectBarFire(page: Page, level: 'embers' | 'flames' | null): Promise<void> {
+  const fire = page.getByTestId('bar-fire');
+  if (!level) return expect(fire).toHaveCount(0);
+  await expect(fire).toHaveAttribute('data-level', level);
+  // Hauteur bornée : jamais sous le HUD, donc jamais par-dessus la question ni les chiffres.
+  const box = (await fire.boundingBox())!;
+  const hud = (await page.locator('[data-hud]').boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(hud.y - 1);
+  expect(box.y + box.height).toBeLessThanOrEqual(hud.y + hud.height);
+}
