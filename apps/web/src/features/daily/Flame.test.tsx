@@ -17,7 +17,7 @@ describe('flamme en couches', () => {
     const frame = getByTestId('flame');
     expect(frame).toHaveStyle({ width: '64px', height: '64px' });
     expect(frame).toHaveAttribute('data-days', '3');
-    const names = [...container.querySelectorAll('img')].map((i) => /flame\/(\w+)\.webp/.exec(i.src)?.[1]);
+    const names = [...container.querySelectorAll('img')].map((i) => /flame\/([\w-]+)\.webp/.exec(i.src)?.[1]);
     expect(names).toEqual(['couche-rouge', 'couche-jaune', 'couche-volute', 'couche-etincelles']);
   });
 

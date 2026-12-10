@@ -161,7 +161,7 @@ describe('accueil : carte du jour', () => {
     expect(server.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/daily/chest'))).toHaveLength(1);
   });
 
-  it('coffre du jour déjà ouvert : en-tête « Coffre ouvert » coché, aucun bouton', async () => {
+  it('coffre du jour déjà ouvert : en-tête « Coffre ouvert » coché, coffre ouvert au bout de la rangée', async () => {
     const daily = makeDaily('2026-11-30', {
       quests: [questProgress('seul', 5), questProgress('boss', 1), questProgress('serie', 1)],
       chest: { ready: true, opened: true },
@@ -171,7 +171,8 @@ describe('accueil : carte du jour', () => {
     expect(within(region).getByRole('heading', { name: /Missions du jour · 3\/3 Coffre ouvert/ })).toBeInTheDocument();
     expect(within(region).getByTestId('coffre-ouvert')).toBeInTheDocument();
     expect(within(region).queryByTestId('mini-coffre')).not.toBeInTheDocument();
-    expect(within(region).queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
+    // Le coffre du jour reste au bout de la rangée des pastilles, ouvert et non rouvrable.
+    expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'claimed');
   });
 });
 
