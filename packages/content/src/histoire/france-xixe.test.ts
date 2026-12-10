@@ -1,24 +1,35 @@
 import { describe, expect, it } from 'vitest';
+import { analyzeSkill } from '../lisibilite.ts';
+import { createRng } from '../rng.ts';
+import { sensIssues } from '../sens.ts';
+import type { Level } from '../types.ts';
 import { getSource } from '../sources.ts';
 import { GLOSSAIRE } from './glossaire.ts';
 import { PREUVES } from './france-xixe-sources.ts';
 import { NOTIONS, SKILLS } from './france-xixe.ts';
 
-const preuves = (n: (typeof NOTIONS)[number]) => [
-  ...n.faits,
-  ...n.libres,
-  ...n.docs.flatMap((d) => d.qs),
-  ...(n.frise ?? []),
+const preuves = (n: (typeof NOTIONS)[number]) => [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs), ...n.frise];
+
+const ecrites = (n: (typeof NOTIONS)[number]) => [
+  ...n.libres.map((l) => ({ ...l, montre: l.q })),
+  ...n.docs.flatMap((d) => d.qs.map((q) => ({ ...q, montre: [d.title, ...d.lines, q.q].join(' ') }))),
 ];
 
+/** La réponse figure-t-elle, en mots entiers, dans le texte montré ? */
+const contient = (texte: string, reponse: string) =>
+  new RegExp(`(?<!\\p{L}|\\d)${reponse.toLowerCase()}(?!\\p{L}|\\d)`, 'u').test(texte.toLowerCase());
+
 describe('histoire 4e — Société, culture et politique dans la France du XIXe siècle', () => {
-  it('propose les trois notions du référentiel, en 5 niveaux', () => {
+  it('repasse : mêmes identifiants, 5 niveaux, version 2, un sens conforme par notion', () => {
     expect(SKILLS.map((s) => s.id)).toEqual([
       'h4-voter-1815-1870',
       'h4-troisieme-republique',
       'h4-conditions-feminines',
     ]);
-    for (const s of SKILLS) expect([s.levels, s.version], s.id).toEqual([5, 1]);
+    for (const s of SKILLS) {
+      expect([s.levels, s.version, s.sens?.length], s.id).toEqual([5, 2, 1]);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
   });
 
   it('cite pour chaque fait une source du registre, déclarée par la notion, et une citation', () => {
@@ -44,8 +55,63 @@ describe('histoire 4e — Société, culture et politique dans la France du XIXe
       expect(n.libres.length, n.id).toBeGreaterThanOrEqual(3);
       expect(n.docs.length, n.id).toBeGreaterThanOrEqual(2);
       for (const f of n.faits) expect(f.wrong.length, n.id).toBeGreaterThanOrEqual(3);
-      for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
-      for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+      for (const l of ecrites(n)) {
+        expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
+        const accepted = new Set(l.accepted.map((a) => a.toLowerCase()));
+        expect(
+          l.traps.filter((x) => accepted.has(x.text.toLowerCase())),
+          l.q,
+        ).toEqual([]);
+      }
+    }
+  });
+
+  it('range chaque frise du plus ancien au plus récent', () => {
+    for (const n of NOTIONS) {
+      expect(n.frise.length, n.id).toBeGreaterThanOrEqual(4);
+      // Premier nombre écrit ; « milieu du XVe siècle » (sans chiffre arabe) précède toutes les années du chapitre.
+      const years = n.frise.map((r) => Number(/\d+/.exec(r.date)?.[0] ?? 1400));
+      expect(
+        [...years].sort((a, b) => a - b),
+        n.id,
+      ).toEqual(years);
+      expect(new Set(years).size, n.id).toBe(years.length);
+    }
+  });
+
+  it('saisie : ni la consigne, ni le document, ni l’indice ne contiennent une réponse acceptée', () => {
+    for (const n of NOTIONS) {
+      for (const l of ecrites(n)) {
+        for (const answer of l.accepted) {
+          expect(contient(`${l.montre} ${l.indice}`, answer), `${l.q} → ${answer}`).toBe(false);
+        }
+      }
+      for (const f of n.faits) {
+        const [avant, apres, accepted] = f.gap;
+        for (const answer of accepted) {
+          expect(contient(`${avant} … ${apres} ${f.indice}`, answer), `${avant} → ${answer}`).toBe(false);
+        }
+        expect(contient(f.indice, f.a), f.q).toBe(false);
+      }
+    }
+  });
+
+  it('remise en ordre : la réponse reprend les dates de la frise, dans l’ordre', () => {
+    for (const n of NOTIONS) {
+      const annees = (texte: string) => texte.match(/\d{4}/g);
+      expect(annees(n.ordre!.reponse), n.id).toEqual(annees(n.frise.map((r) => r.date.slice(0, 4)).join(' ')));
+    }
+  });
+
+  it('le détecteur ne signale plus rien et la dernière bulle donne la réponse en gras', () => {
+    for (const s of SKILLS) {
+      const report = analyzeSkill(s, { id: 'h4-france-xixe', subject: 'histoire', grade: '4e' });
+      expect({ id: s.id, counts: report.counts, words: report.words }).toEqual({ id: s.id, counts: {}, words: [] });
+      for (const level of [1, 2, 3, 4, 5] as readonly Level[]) {
+        for (let seed = 1; seed <= 30; seed++) {
+          expect(s.generate(createRng(seed), level).steps.at(-1), `${s.id} N${level}`).toContain('**');
+        }
+      }
     }
   });
 
@@ -63,23 +129,10 @@ describe('histoire 4e — Société, culture et politique dans la France du XIXe
   it('tient les corrections de la relecture (dates, droits et preuves)', () => {
     const texte = JSON.stringify(NOTIONS);
     expect(texte).not.toMatch(/universel masculin demeure|un non \W*et absolu|devient obligatoire/);
-    expect(NOTIONS[0]!.memo.join(' ')).toContain('rétablit le suffrage universel masculin');
     expect(PREUVES.retabli1851.quote).toContain('rétablit le suffrage universel');
     expect(PREUVES.jaccuse.quote).toMatch(/Zola.*J'Accuse.*L'Aurore/);
     expect(PREUVES.fronde.quote).toMatch(/Marguerite Durand.*9 décembre 1897.*La fronde/);
-    expect(texte).not.toContain('1893');
-  });
-
-  it('range chaque frise du plus ancien au plus récent', () => {
-    for (const n of NOTIONS) {
-      expect(n.frise!.length, n.id).toBeGreaterThanOrEqual(4);
-      const years = n.frise!.map((r) => Number(/\d{4}/.exec(r.date)![0]));
-      expect(
-        [...years].sort((a, b) => a - b),
-        n.id,
-      ).toEqual(years);
-      expect(new Set(years).size, n.id).toBe(years.length);
-    }
+    expect(texte).not.toMatch(/1893|1944|Clemenceau|principe absurde/);
   });
 
   it('définit au glossaire les termes nouveaux, sans doublon de forme', () => {

@@ -20,7 +20,12 @@ describe('feu de l’Entraînement', () => {
     for (let i = 0; i < 5; i++) {
       await screen.findByRole('button', { name: 'OK' }, { timeout: 4000 });
       // Le niveau monte avec les réussites : la réponse attendue suit celui qui est affiché.
-      const shown = Number(screen.getByText(/^Niveau \d$/).textContent.slice(-1)) as 1 | 2 | 3;
+      const shown = Number(
+        screen
+          .getByRole('img', { name: /^Difficulté \d sur 5$/ })
+          .getAttribute('aria-label')!
+          .split(' ')[1],
+      ) as 1 | 2 | 3;
       const { answer } = generate('m5-tables', shown, 1);
       if (answer.kind !== 'number') throw new Error('réponse attendue : nombre');
       const before = sent().length;

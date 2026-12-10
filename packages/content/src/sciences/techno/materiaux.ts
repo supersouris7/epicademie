@@ -47,29 +47,54 @@ interface Procede {
   readonly nom: string;
   readonly famille: Famille;
   readonly description: string;
+  /** Indice court du geste, pour des explications courtes. */
+  readonly court: string;
 }
 
 const PROCEDES: readonly Procede[] = [
   {
     nom: 'l’impression 3D',
+    court: 'dépôt de matière',
     famille: 'ajout de matière',
     description: 'une imprimante dépose la matière pour construire la pièce',
   },
-  { nom: 'le perçage', famille: 'enlèvement de matière', description: 'un foret fait des trous dans la matière' },
+  {
+    nom: 'le perçage',
+    court: 'trous',
+    famille: 'enlèvement de matière',
+    description: 'un foret fait des trous dans la matière',
+  },
   {
     nom: 'l’usinage',
+    court: 'matière enlevée',
     famille: 'enlèvement de matière',
-    description: 'une machine façonne une pièce brute jusqu’à sa forme définitive',
+    description: 'une machine enlève de la matière à une pièce brute jusqu’à sa forme définitive',
   },
-  { nom: 'le pliage', famille: 'mise en forme', description: 'on plie une plaque pour obtenir un angle' },
+  {
+    nom: 'le pliage',
+    court: 'angle',
+    famille: 'mise en forme',
+    description: 'on plie une plaque pour obtenir un angle',
+  },
   {
     nom: 'le thermoformage',
+    court: 'chaleur',
     famille: 'mise en forme',
     description: 'on chauffe un matériau pour lui donner une forme',
   },
-  { nom: 'le boulonnage', famille: 'assemblage', description: 'on relie des pièces avec une vis à tête et un écrou' },
-  { nom: 'le soudage', famille: 'assemblage', description: 'on fait adhérer des pièces en un tout continu' },
-  { nom: 'le rivetage', famille: 'assemblage', description: 'on fixe des pièces avec des rivets' },
+  {
+    nom: 'le boulonnage',
+    court: 'vis et écrou',
+    famille: 'assemblage',
+    description: 'on relie des pièces avec une vis à tête et un écrou',
+  },
+  {
+    nom: 'le soudage',
+    court: 'tout continu',
+    famille: 'assemblage',
+    description: 'on fait adhérer des pièces en un tout continu',
+  },
+  { nom: 'le rivetage', court: 'rivets', famille: 'assemblage', description: 'on fixe des pièces avec des rivets' },
 ];
 
 const sansArticle = (s: string) => s.replace(/^(l’|le |la )/, '');
@@ -88,9 +113,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Repère les mots qui décrivent l’aspect, le poids ou l’origine.',
     steps: [
-      'On relie la description à un matériau connu.',
-      pourquoiMat(cible),
-      `La réponse est **${avecArticle(cible)}**.`,
+      'Repère les indices de la description.',
+      `Retiens ceci : ${avecArticle(cible)} est ${cible.description}.`,
+      `Choisis **${avecArticle(cible)}**.`,
     ],
     targetSeconds: 20,
   };
@@ -109,7 +134,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       })),
     ),
     hint: 'Demande-toi : la matière est-elle ajoutée, retirée, déformée ou réunie à une autre pièce ?',
-    steps: ['On observe ce qui arrive à la matière.', pourquoiProcede(p), `La famille est **${p.famille}**.`],
+    steps: [
+      'Observe ce qui arrive à la matière.',
+      `Retiens ceci : avec « ${p.famille} », ${SENS[p.famille]}.`,
+      `Choisis **${p.famille}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -126,14 +155,23 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Un seul mot suffit : pense à l’aspect et à l’origine décrits.',
-      steps: ['On repère les indices de la description.', pourquoiMat(m), `La réponse est **${m.nom}**.`],
+      steps: [
+        'Repère les indices de la description.',
+        `Retiens ceci : ${avecArticle(m)} est ${m.description}.`,
+        `Écris **${m.nom}**.`,
+      ],
       targetSeconds: 35,
     };
   }
   const p = rng.pick(PROCEDES.filter((x) => x.nom !== 'l’impression 3D'));
   const mot = sansArticle(p.nom);
   const { answer, traps } = saisie(
-    [mot, p.nom, ...(p.nom === 'le soudage' ? ['soudure', 'la soudure'] : [])],
+    [
+      mot,
+      p.nom,
+      ...(p.nom === 'le soudage' ? ['soudure', 'la soudure'] : []),
+      ...(p.nom === 'le perçage' ? ['percage', 'le percage'] : []),
+    ],
     [
       ...PROCEDES.filter((x) => x !== p).map((x) => [sansArticle(x.nom), pourquoiProcede(x)] as const),
       ...(p.nom === 'le boulonnage'
@@ -146,7 +184,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Le nom du procédé ressemble souvent au verbe de l’action décrite.',
-    steps: ['On repère l’action décrite.', pourquoiProcede(p), `La réponse est **${mot}**.`],
+    steps: [
+      'Repère l’action décrite dans la phrase.',
+      `Retiens ceci : avec ${p.nom}, ${p.description}.`,
+      `Écris **${mot}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -186,6 +228,8 @@ const ASSEMBLAGES: readonly { scene: string; demontable: boolean; why: string }[
 
 const MOT_DEMONTABLE = ['démontable', 'demontable'];
 
+const reponses = (choisis: readonly Procede[]) => choisis.map((p) => `${p.nom} → ${p.court}`).join(' ; ');
+
 const niveau4 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const choisis = rng.shuffle(PROCEDES).slice(0, 5);
@@ -195,8 +239,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Repère dans chaque description le geste principal : plier, trouer, chauffer, déposer, réunir.',
       steps: [
-        'Chaque procédé a un geste caractéristique.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis chaque principe et repère le geste.',
+        'Relie d’abord les gestes que tu connais.',
+        `Associe ainsi : **${reponses(choisis.slice(0, 3))}**.`,
+        `Termine avec : **${reponses(choisis.slice(3))}**.`,
       ],
       targetSeconds: 80,
     };
@@ -209,7 +255,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Peut-on séparer les pièces, puis les remonter, sans rien casser ?',
-    steps: ['On se demande si les pièces se séparent sans dommage.', cas.why, `La réponse est **${bon[0]}**.`],
+    steps: ['Imagine que tu veux séparer les pièces.', `Retiens ceci. ${cas.why}`, `Écris **${bon[0]}**.`],
     targetSeconds: 30,
   };
 };
@@ -254,7 +300,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     const bon = materiau(cas.bon);
     const rivaux = cas.rivaux.map(materiau);
     return {
-      prompt: `Tu choisis le matériau pour ${cas.objet}. Exigence du cahier des charges : ${cas.exigence}.`,
+      prompt: `Choisis le matériau pour ${cas.objet}. Exigence du cahier des charges : ${cas.exigence}.`,
       ...qcm(
         rng,
         avecArticle(bon),
@@ -262,9 +308,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Lis chaque mot de l’exigence, puis vérifie quel matériau le remplit.',
       steps: [
-        'On compare l’exigence aux propriétés des matériaux.',
-        pourquoiMat(bon),
-        `La réponse est **${avecArticle(bon)}**.`,
+        'Lis chaque mot de l’exigence.',
+        `Retiens ceci : ${avecArticle(bon)} est ${bon.description}.`,
+        `Choisis **${avecArticle(bon)}**.`,
       ],
       targetSeconds: 45,
     };
@@ -285,9 +331,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: etapes.flatMap((p, i) => (i === bonne ? [] : [{ option: i, why: pourquoiProcede(p) }])),
     hint: 'Pour chaque opération, demande-toi ce qui arrive à la matière.',
     steps: [
-      `Dans la famille « ${cible} », ${SENS[cible]}.`,
-      ...etapes.slice(bonne, bonne + 1).map(pourquoiProcede),
-      `La réponse est **${labels[bonne]}**.`,
+      `Retiens ceci : avec « ${cible} », ${SENS[cible]}.`,
+      `Repère l’opération où ${etapes[bonne]?.description ?? ''}.`,
+      `Choisis **${labels[bonne]}**.`,
     ],
     targetSeconds: 70,
   };
@@ -298,8 +344,9 @@ export const materiaux = notion(
     id: 't5-materiaux',
     title: 'Les matériaux et les procédés de réalisation',
     memo: [
-      'Un **matériau** est une matière qui entre dans la fabrication d’un objet : acier, aluminium, cuivre, verre ou bois.',
-      'Un **procédé** peut ajouter de la matière (impression 3D), en enlever (perçage), la **mettre en forme** (pliage) ou réaliser un **assemblage**, fixe (soudure) ou démontable (vis).',
+      'Un **matériau** est une matière qui entre dans la fabrication d’un objet : acier, verre ou bois, par exemple.',
+      'Un **procédé** peut ajouter de la matière, en enlever, la **mettre en forme** ou réaliser un **assemblage**.',
+      'Un assemblage est fixe (soudure) ou démontable (vis).',
     ],
     attendu: 'Identifier les principaux matériaux constitutifs d’un OST',
     sources: [
@@ -316,6 +363,15 @@ export const materiaux = notion(
       'cnrtl-souder',
       'cnrtl-riveter',
       'cnrtl-boulon',
+    ],
+    version: 2,
+    sens: [
+      {
+        type: 'savais-tu',
+        text: 'Le verre, transparent et cassant, s’obtient en faisant fondre un sable.',
+        source: 'cnrtl-verre',
+        citation: 'Substance solide, transparente et cassante, obtenue par la fusion d’un sable siliceux',
+      },
     ],
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],

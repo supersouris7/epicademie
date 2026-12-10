@@ -70,6 +70,9 @@ export const ProfileSchema = z.object({
   musicOn: z.boolean(),
   /** Matières cochées pour le Duel ; null : toutes les matières entraînées. */
   duelSubjects: z.array(z.enum(SUBJECT_IDS)).nullable().optional(),
+  /** Duels (arène) joués / gagnés : historique affiché sur la fiche du profil, sans classement public. */
+  duelGames: z.number().int().nonnegative().optional(),
+  duelWins: z.number().int().nonnegative().optional(),
   createdAt: z.string(),
   /** Palier du meilleur titre de classe gagné (contour de l'avatar) ; absent sans titre. */
   classTier: ClassTierSchema.optional(),

@@ -24,13 +24,13 @@ export const MODES: readonly ModeInfo[] = [
   {
     id: 'entrainement',
     name: 'Entraînement',
-    pitch: '4 questions sur un thème (5 en calcul de tête), à ton rythme',
+    pitch: '5 questions sur un thème, à ton rythme',
     category: 'apprendre',
     available: true,
   },
   {
     id: 'boss',
-    name: 'Mode Histoire',
+    name: 'Histoire',
     pitch: '4 mobs puis le boss du chapitre',
     category: 'apprendre',
     available: true,
@@ -42,7 +42,7 @@ export const MODES: readonly ModeInfo[] = [
     category: 'defis',
     available: true,
   },
-  { id: 'survie', name: 'Survie', pitch: 'Ça monte sans arrêt, 3 vies', category: 'defis', available: true },
+  { id: 'survie', name: 'Survie', pitch: 'La difficulté monte, 3 vies', category: 'defis', available: true },
   {
     id: 'evaluation',
     name: 'Arène d’évaluation',

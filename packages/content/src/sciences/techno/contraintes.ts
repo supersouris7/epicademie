@@ -44,7 +44,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       })),
     ),
     hint: 'Demande-toi qui ou quoi est protégé ou avantagé : le confort, la personne, ou la planète ?',
-    steps: ['On cherche le but principal du choix.', explication(c), `La bonne réponse est **${c.domaine}**.`],
+    steps: [
+      'Demande-toi quel est le but principal de ce choix.',
+      `Retiens ceci : pour ${c.domaine}, on cherche à ${IDEE[c.domaine]}.`,
+      `Choisis **${c.domaine}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -65,7 +69,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       autres.map((c) => ({ label: c.texte, why: explication(c) })),
     ),
     hint: 'Pour chaque proposition, trouve son but principal, puis compare avec le domaine demandé.',
-    steps: [`Pour ${cible}, on cherche à ${IDEE[cible]}.`, explication(bon), `La bonne réponse est **${bon.texte}**.`],
+    steps: [
+      `Retiens le but : pour ${cible}, on cherche à ${IDEE[cible]}.`,
+      'Compare chaque proposition à ce but.',
+      `Choisis **${bon.texte}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -93,6 +101,15 @@ const TERMES: Record<Terme, { definition: string; accepte: readonly string[] }> 
 };
 const MOTS = Object.keys(TERMES) as Terme[];
 
+/** Mots clés de chaque définition, pour des explications courtes. */
+const COURT: Record<Terme | 'sécurité', string> = {
+  norme: 'référence',
+  label: 'marque de qualité',
+  'cahier des charges': 'document d’exigences',
+  ergonomie: 'usage confortable',
+  sécurité: 'absence de danger',
+};
+
 const pourquoiTerme = (choisi: Terme, vrai: Terme) =>
   `« ${maj(choisi)} » désigne ${TERMES[choisi].definition}. La définition donnée est celle de « ${vrai} ».`;
 
@@ -109,9 +126,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Est-ce un document, une marque sur le produit, une référence technique ou une qualité d’usage ?',
       steps: [
-        'On repère le type de chose décrit : document, marque, référence ou qualité d’usage.',
-        `Il s’agit de la définition : ${TERMES[mot].definition}.`,
-        `Le terme est **${mot}**.`,
+        'Demande-toi si c’est un document, une marque, une référence ou une qualité.',
+        `Repère les mots clés : « ${COURT[mot]} ».`,
+        `Écris **${mot}**.`,
       ],
       targetSeconds: 35,
     };
@@ -131,25 +148,33 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       blanks: [a, b].map((m) => ({ mode: 'list' as const, options, correct: options.indexOf(m) })),
     },
     hint: 'Commence par la phrase que tu connais le mieux.',
-    steps: ['Chaque définition correspond à un seul terme.', `Réponse : **${a}**, puis **${b}**.`],
+    steps: [
+      'Lis chaque définition du document.',
+      'Commence par celle que tu connais le mieux.',
+      `Complète avec **${a}**, puis **${b}**.`,
+    ],
     targetSeconds: 45,
   };
 };
 
+const reponses = (paires: readonly (readonly [Terme | 'sécurité', string])[]) =>
+  paires.map(([terme]) => `${terme} → ${COURT[terme]}`).join(' ; ');
+
 const niveau4 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
-    const paires = MOTS.map((m) => [m, TERMES[m].definition] as const);
+    const paires = MOTS.map((m) => [m as Terme | 'sécurité', TERMES[m].definition] as const);
     const choisies = rng.shuffle([
       ...paires,
-      ['sécurité', 'une situation qui entraîne l’absence de dangers pour les personnes'] as const,
+      ['sécurité' as const, 'une situation qui entraîne l’absence de dangers pour les personnes'] as const,
     ]);
     return {
       prompt: `Associe chaque terme à sa définition : ${choisies.map((p) => p[0]).join(' ; ')}.`,
       answer: association(rng, choisies),
       hint: 'Place d’abord les mots dont tu es sûr, puis termine par élimination.',
       steps: [
-        'On distingue le document, la marque, la référence, la qualité d’usage et l’absence de danger.',
-        `Réponse : **${choisies.map(([m, d]) => `${m} → ${d}`).join(' ; ')}**.`,
+        'Lis chaque terme et place d’abord ceux que tu connais.',
+        `Associe ainsi : **${reponses(choisies.slice(0, 3))}**.`,
+        `Termine avec : **${reponses(choisies.slice(3))}**.`,
       ],
       targetSeconds: 80,
     };
@@ -167,7 +192,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Trois grands domaines guident les choix de conception : retrouve-les puis choisis.',
-    steps: ['On cherche le but principal du choix.', explication(c), `La réponse est **${court}**.`],
+    steps: [
+      'Demande-toi quel est le but principal de ce choix.',
+      `Retiens ceci : pour ${c.domaine}, on cherche à ${IDEE[c.domaine]}.`,
+      `Écris **${court}**.`,
+    ],
     targetSeconds: 40,
   };
 };
@@ -250,9 +279,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Vérifie les exigences une à une : un prototype est éliminé dès qu’une seule n’est pas respectée.',
     steps: [
-      'On compare chaque prototype à chaque exigence du cahier des charges.',
-      'Trois prototypes échouent chacun sur une exigence différente.',
-      `La réponse est **${labels[bonne]}**.`,
+      'Lis les exigences une à une.',
+      'Élimine chaque prototype qui en manque une seule.',
+      `Choisis **${labels[bonne]}**.`,
     ],
     targetSeconds: 90,
   };
@@ -263,8 +292,8 @@ export const contraintes = notion(
     id: 't5-contraintes',
     title: 'Les contraintes et les choix de conception',
     memo: [
-      'Le concepteur suit des contraintes écrites dans le **cahier des charges** ; une **norme** sert de référence et un **label** garantit une qualité.',
-      'Ses choix visent l’**ergonomie** (usage facile), la **sécurité** (protéger) ou le **développement durable** (ménager les ressources).',
+      'Les contraintes sont écrites dans le **cahier des charges** ; une **norme** sert de référence, un **label** garantit une qualité.',
+      'Les choix de conception visent l’**ergonomie** (usage facile), la **sécurité** (protéger) ou le **développement durable**.',
     ],
     attendu:
       'Repérer et expliquer les choix de conception dans les domaines de l’ergonomie et de la sécurité ou en lien avec des objectifs de développement durable',
@@ -275,6 +304,14 @@ export const contraintes = notion(
       'cnrtl-securite',
       'academie-ergonomie',
       'insee-developpement-durable',
+    ],
+    sens: [
+      {
+        type: 'metier',
+        text: 'En ergonomie, on met au point du matériel bien adapté à la personne qui travaille.',
+        source: 'academie-ergonomie',
+        citation: 'la mise au point des équipements et des matériels les mieux adaptés à la personne qui travaille',
+      },
     ],
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],

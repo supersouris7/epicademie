@@ -1,15 +1,20 @@
-import type { Chapter, Level, Skill } from '../types.ts';
-import { choice } from '../build.ts';
-import { CONJUGAISONS, RAE_FETCHED_ON } from './conjugaisons.generated.ts';
+import type { Chapter } from '../types.ts';
+import { COMPARER_OBLIGER_CHAPTER } from './comparer-obliger.ts';
+import { COMPRENDRE_3E_CHAPTER } from './comprendre-3e.ts';
+import { COMPRENDRE_4E_CHAPTER } from './comprendre-4e.ts';
 import { ECOUTER_COMPRENDRE_CHAPTER } from './ecouter-comprendre.ts';
+import { FUTUR_CHAPTER } from './futur.ts';
+import { GERONDIF_FUTUR_IMPERATIF_CHAPTER } from './gerondif-futur-imperatif.ts';
 import { GROUPE_NOMINAL_CHAPTER } from './groupe-nominal.ts';
 import { GOUTS_QUANTITES_CHAPTER } from './gouts-quantites.ts';
 import { IMPARFAIT_CHAPTER } from './imparfait.ts';
+import { PASSE_COMPOSE_CHAPTER } from './passe-compose.ts';
 import { PASSE_SIMPLE_CHAPTER } from './passe-simple.ts';
 import { PRESENT_IRREGULIERS_CHAPTER } from './present-irreguliers.ts';
 import { PRESENT_CHAPTER } from './present-reguliers.ts';
 import { SER_ESTAR_HAY_CHAPTER } from './ser-estar-hay.ts';
 import { SPANISH_PRESENTATION_CHAPTER } from './se-presenter.ts';
+import { SUBJ_IMPARFAIT_CHAPTER } from './subj-imparfait.ts';
 
 /**
  * Espagnol, de la 5e à la 3e (LV2 au cycle 4 ; docs/adr/0024-contenus-hors-maths.md).
@@ -20,120 +25,6 @@ import { SPANISH_PRESENTATION_CHAPTER } from './se-presenter.ts';
  *   de progression du cycle 4 en langues vivantes.
  */
 
-type Verb = keyof typeof CONJUGAISONS;
-type Tense = 'present' | 'futur' | 'passeCompose';
-const PERSONS = ['yo', 'tu', 'el', 'nosotros', 'vosotros', 'ellos'] as const;
-type Person = (typeof PERSONS)[number];
-const PRONOUN: Record<Person, string> = {
-  yo: 'yo',
-  tu: 'tú',
-  el: 'él / ella',
-  nosotros: 'nosotros',
-  vosotros: 'vosotros',
-  ellos: 'ellos / ellas',
-};
-const TENSE_NAME: Record<Tense, string> = {
-  present: 'présent',
-  futur: 'futur',
-  passeCompose: 'passé composé (pretérito perfecto compuesto)',
-};
-const SOURCE = (notion: string) =>
-  `Espagnol, cycle 4 : ${notion}. Formes : Real Academia Española, Diccionario de la lengua española (dle.rae.es, relevé du ${RAE_FETCHED_ON}).`;
-
-const REGULAR: readonly Verb[] = [
-  'hablar',
-  'trabajar',
-  'estudiar',
-  'cantar',
-  'bailar',
-  'escuchar',
-  'comer',
-  'beber',
-  'aprender',
-  'vivir',
-  'escribir',
-  'abrir',
-];
-
-const form = (v: Verb, t: Tense, p: Person): string => CONJUGAISONS[v][t][p];
-
-/** Personnes du niveau : yo, tú, él d'abord, puis toutes. */
-const personFor = (rng: { pick<T>(l: readonly T[]): T }, level: Level): Person =>
-  rng.pick(level === 1 ? (['yo', 'tu', 'el'] as const) : PERSONS);
-
-/** QCM : la bonne forme parmi celles des autres personnes du même temps (erreur de personne). */
-interface ConjugationSpec {
-  readonly id: string;
-  readonly title: string;
-  readonly memo: string[];
-  readonly notion: string;
-  readonly verbs: readonly Verb[];
-  readonly tense: Tense;
-}
-
-function conjugation({ id, title, memo, notion, verbs, tense }: ConjugationSpec): Skill {
-  return {
-    id,
-    title,
-    lesson: { memo, source: SOURCE(notion) },
-    generate: (rng, level) => {
-      const v = rng.pick(verbs);
-      const p = personFor(rng, level);
-      const right = form(v, tense, p);
-      const others = PERSONS.filter((q) => q !== p && form(v, tense, q) !== right);
-      const picked = rng.shuffle(others).slice(0, 3);
-      const { answer, traps } = choice(
-        rng,
-        right,
-        picked.map((q) => ({
-          label: form(v, tense, q),
-          why: `« ${form(v, tense, q)} » va avec « ${PRONOUN[q]} », pas avec « ${PRONOUN[p]} ».`,
-        })),
-      );
-      return {
-        prompt: `Conjugue **${v}** au ${TENSE_NAME[tense]} avec **${PRONOUN[p]}**.`,
-        answer,
-        traps,
-        hint: `Repère la terminaison qui va avec « ${PRONOUN[p]} ».`,
-        steps: [
-          `${v} au ${TENSE_NAME[tense]} : ${PERSONS.map((q) => `${PRONOUN[q]} ${form(v, tense, q)}`).join(', ')}.`,
-          `Avec « ${PRONOUN[p]} » : **${right}**.`,
-        ],
-      };
-    },
-  };
-}
-
-const future = conjugation({
-  id: 'e3-futur',
-  title: 'Le futur',
-  memo: [
-    'Futur des verbes réguliers : l’infinitif + é, ás, á, emos, éis, án (hablaré, comerás, vivirá).',
-    'Quelques verbes changent de radical : tener → tendré, hacer → haré, decir → diré.',
-  ],
-  notion: 'futur',
-  verbs: [...REGULAR, 'tener', 'hacer', 'decir', 'poder', 'querer', 'venir'],
-  tense: 'futur',
-});
-
-const pastCompound = conjugation({
-  id: 'e3-preterito-perfecto',
-  title: 'Le passé composé (pretérito perfecto compuesto)',
-  memo: ['haber au présent (he, has, ha, hemos, habéis, han) + participe passé : he hablado, has comido.'],
-  notion: 'pretérito perfecto compuesto',
-  verbs: [...REGULAR, 'ser', 'estar', 'tener', 'ir', 'poder', 'querer'],
-  tense: 'passeCompose',
-});
-
-const chapter = (id: string, grade: Chapter['grade'], title: string, skills: readonly Skill[]): Chapter => ({
-  id,
-  subject: 'espagnol',
-  grade,
-  domain: 'langue',
-  title,
-  skills,
-});
-
 export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   SPANISH_PRESENTATION_CHAPTER,
   PRESENT_CHAPTER,
@@ -142,8 +33,13 @@ export const ESPAGNOL_CHAPTERS: readonly Chapter[] = [
   GOUTS_QUANTITES_CHAPTER,
   ECOUTER_COMPRENDRE_CHAPTER,
   PRESENT_IRREGULIERS_CHAPTER,
+  GERONDIF_FUTUR_IMPERATIF_CHAPTER,
   IMPARFAIT_CHAPTER,
   PASSE_SIMPLE_CHAPTER,
-  chapter('e3-futur', '3e', 'Le futur', [future]),
-  chapter('e3-passe-compose', '3e', 'Le passé composé', [pastCompound]),
+  COMPARER_OBLIGER_CHAPTER,
+  COMPRENDRE_4E_CHAPTER,
+  FUTUR_CHAPTER,
+  PASSE_COMPOSE_CHAPTER,
+  SUBJ_IMPARFAIT_CHAPTER,
+  COMPRENDRE_3E_CHAPTER,
 ];

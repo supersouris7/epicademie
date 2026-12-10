@@ -31,7 +31,7 @@ const FAMILY_SCREENS = [
   '/parent/abonnement',
   '/parent/profils',
   '/parent/reglages',
-  '/tv',
+  '/tv/arene',
 ];
 
 /** Éléments qui dépassent à droite/à gauche de l'écran ou dont le texte est coupé. */

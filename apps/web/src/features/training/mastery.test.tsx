@@ -35,6 +35,9 @@ const chest = (rarity: 'commun' | 'rare', from = calcul.title): Chest => ({
   hero: null,
 });
 
+/** Enveloppe du contour d'avatar (span relatif) dans une tuile ou un élément de la fenêtre. */
+const frameWrap = (el: ParentNode): HTMLElement => el.querySelector('img[data-frame]')!.closest('span.relative')!;
+
 describe('chemin d’un chapitre', () => {
   it('notions avec médaille ou creux, puis seulement le coffre du prochain palier (grisé)', async () => {
     const [first] = calcul.skills;
@@ -160,7 +163,9 @@ describe('chemin des matières', () => {
       },
     });
     const path = await screen.findByRole('list', { name: 'Chemin des matières' });
-    expect(path.tagName).toBe('OL');
+    expect(path.tagName).toBe('UL');
+    expect(within(path).getAllByRole('listitem')).toHaveLength(SUBJECTS.length);
+    const rewardsList = screen.getByRole('list', { name: 'Récompenses' });
     const maths = within(path).getByRole('button', { name: 'Maths' });
     const bosses = chapters5e('maths').filter((c) => c.boss).length;
     await waitFor(() => expect(maths).toHaveAccessibleDescription(`Éclats de la relique : 1/${bosses}`));
@@ -169,32 +174,40 @@ describe('chemin des matières', () => {
       `Éclats de la relique : 0/${chapters5e('anglais').filter((c) => c.boss).length}`,
     );
     expect(cupsIn(document.body)).toEqual([]);
-    const steps = within(path).getAllByRole('listitem');
-    expect(steps).toHaveLength(SUBJECTS.length + 2);
+    const steps = within(rewardsList).getAllByRole('listitem');
+    // Les 3 coffres, puis le titre de la classe (le titre de section est décoratif).
+    expect(steps).toHaveLength(2);
     expect(steps.at(-2)).toHaveTextContent('3 coffres de bronze');
     expect(steps.at(-2)).not.toHaveTextContent('Matières :');
-    // Tuile du titre : le prochain contour à gagner, sans emblème.
+    // Tuile du titre : le prochain contour à gagner, sans emblème ni cadenas ni grisé.
     const tile = steps.at(-1)!;
     expect(tile).toHaveTextContent('Prochain titre : Coach de 5e');
     expect(tile).not.toHaveTextContent('Toutes les matières');
-    // Barre vers le prochain titre : aucune notion médaillée au départ.
+    expect(tile).toHaveTextContent('20 % des notions médaillées');
+    expect(within(tile).queryByTestId('lock-badge')).not.toBeInTheDocument();
+    const frame = tile.querySelector('img[data-frame="bronze"]')!;
+    expect(frame.getAttribute('src')).toContain('frames/bronze.webp');
+    expect(frameWrap(tile).style.filter).toBe('');
+    // Condition courte et progression vers le prochain titre : aucune notion médaillée au départ.
     expect(
       within(tile).getByRole('progressbar', { name: 'Avancée vers le prochain titre', hidden: true }),
     ).toBeInTheDocument();
     expect(tile).toHaveTextContent(/0 \/ \d+ notions médaillées/);
-    expect(tile.querySelector('img[data-frame="bronze"]')?.getAttribute('src')).toContain('frames/bronze.webp');
   });
 
   it('palier de classe gagné : prochain contour sur la tuile, 3 coffres d’argent ensuite', async () => {
     renderApp('/jouer/entrainement', { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }] });
-    const path = await screen.findByRole('list', { name: 'Chemin des matières' });
+    const path = await screen.findByRole('list', { name: 'Récompenses' });
     expect(await within(path).findByText('Prochain titre : Champion de 5e')).toBeInTheDocument();
     expect(path).toHaveTextContent('3 coffres d’argent');
+    expect(path).toHaveTextContent('40 % des notions médaillées');
     expect(path.querySelector('img[data-frame="argent"]')).not.toBeNull();
+    // Cadenas seulement sur les coffres verrouillés, pas sur la tuile du titre.
+    expect(within(within(path).getAllByRole('listitem').at(-1)!).queryByTestId('lock-badge')).not.toBeInTheDocument();
     expect(cupsIn(document.body)).toEqual([]);
   });
 
-  it('« Mes titres » : fenêtre modale, cinq contours, nom seul, halo sur le titre porté', async () => {
+  it('« Mes titres » : modale à fond violet, cinq contours, halo doré seul sur le titre porté, « Fermer »', async () => {
     const { user } = renderApp('/jouer/entrainement', {
       rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }],
     });
@@ -202,34 +215,51 @@ describe('chemin des matières', () => {
     await user.click(tile);
     const dialog = screen.getByRole('dialog', { name: 'Mes titres' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(within(dialog).queryByRole('button', { name: 'Fermer' })).not.toBeInTheDocument();
     expect(dialog).toHaveFocus();
     const items = within(dialog).getAllByRole('listitem');
     expect(items.map((i) => i.getAttribute('data-frame'))).toEqual(['base', 'bronze', 'argent', 'or', 'diamant']);
     expect(items[0]).toHaveTextContent('Débutant');
     expect(items[1]).toHaveTextContent('Coach');
     expect(items[1]).not.toHaveTextContent('de 5e');
+    // Le titre porté : halo doré, sans cadenas, et aucun texte « ton titre ».
     expect(items[1]).toHaveAttribute('aria-current', 'true');
     expect(items[0]).not.toHaveAttribute('aria-current');
-    // Non gagnés : verrouillés, sans texte de condition.
+    expect(within(items[1]!).queryByTestId('lock-badge')).not.toBeInTheDocument();
+    expect(frameWrap(items[1]!).style.filter).toContain('drop-shadow');
+    expect(dialog).not.toHaveTextContent(/ton titre/i);
+    // Non gagnés : grisés avec cadenas et libellé « verrouillé ».
     expect(items[2]).toHaveTextContent('Champion (verrouillé)');
     expect(items[3]).toHaveTextContent('Maître (verrouillé)');
-    expect(dialog).not.toHaveTextContent('Toutes les matières');
-    expect(items[3]).not.toHaveTextContent('Toutes les matières');
-    expect(items[0]).not.toHaveTextContent('Toutes les matières');
-    expect(dialog).not.toHaveTextContent(/ton titre/i);
+    expect(within(items[2]!).getByTestId('lock-badge')).toBeInTheDocument();
+    expect(frameWrap(items[2]!)).toHaveStyle({ filter: 'grayscale(1) brightness(0.6)' });
+    // Condition affichée seulement pour le prochain titre.
+    expect(items[2]).toHaveTextContent('40 % des notions médaillées');
+    expect(items[3]).not.toHaveTextContent('% des notions');
+    expect(items[0]).not.toHaveTextContent('% des notions');
+    expect(items[4]).not.toHaveTextContent('% des notions');
+    // Tab : le focus reste dans la fenêtre, sur « Fermer ».
     await user.tab();
-    expect(dialog).toHaveFocus();
+    const close = within(dialog).getByRole('button', { name: 'Fermer' });
+    expect(close).toHaveFocus();
+    // « Fermer » referme la fenêtre, le focus revient à la tuile.
+    await user.click(close);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(tile).toHaveFocus();
+    // Échap aussi ferme.
+    await user.click(tile);
+    const again = screen.getByRole('dialog', { name: 'Mes titres' });
+    expect(again).toHaveFocus();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(tile).toHaveFocus();
   });
 
-  it('titre de classe au diamant : contour diamant, « Grand maître de 5e »', async () => {
+  it('titre de classe au diamant : contour diamant, « Grand maître de 5e », sans cadenas', async () => {
     renderApp('/jouer/entrainement', { rewards: [{ kind: 'classe', target: '5e', tier: 'diamant' }] });
-    const path = await screen.findByRole('list', { name: 'Chemin des matières' });
+    const path = await screen.findByRole('list', { name: 'Récompenses' });
     expect(await within(path).findByText('Grand maître de 5e')).toBeInTheDocument();
     expect(path.querySelector('img[data-frame="diamant"]')).not.toBeNull();
+    expect(within(within(path).getAllByRole('listitem').at(-1)!).queryByTestId('lock-badge')).not.toBeInTheDocument();
   });
 
   it('3 coffres de classe à récupérer : ils s’ouvrent un à un, avec le nombre restant sous le coffre', async () => {

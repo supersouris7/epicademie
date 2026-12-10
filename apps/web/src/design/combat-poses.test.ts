@@ -13,7 +13,7 @@ const file = (path: string) => fileURLToPath(new URL(`../../public/assets/${path
 
 describe('poses de combat', () => {
   it('chaque héros et le Sorcier π ont leurs six poses et leurs huit gestes, les fichiers existent', () => {
-    for (const actor of [...HEROES, 'sorcier-pi']) {
+    for (const actor of [...HEROES, 'sorcier-pi', 'savant', 'fiole']) {
       expect(hasCombatPoses(actor)).toBe(true);
       for (const pose of POSES) {
         expect(poseImage(actor, pose), `${actor}/${pose}`).not.toBeNull();
@@ -28,7 +28,7 @@ describe('poses de combat', () => {
 
   it('toutes les poses d’un personnage partagent un même cadre, à l’échelle commune', () => {
     expect(STAND_HEIGHT).toBeGreaterThan(0);
-    for (const actor of [...HEROES, 'sorcier-pi']) {
+    for (const actor of [...HEROES, 'sorcier-pi', 'savant', 'fiole']) {
       const { width, height } = COMBAT_POSES[actor]!;
       // Debout, le personnage fait STAND_HEIGHT de haut dans un cadre à peine plus grand.
       expect(height).toBeGreaterThanOrEqual(STAND_HEIGHT);
@@ -49,7 +49,7 @@ describe('poses de combat', () => {
   });
 
   it('les visages livrés avec les poses existent (Pixel, Alex, Sorcier π), les autres personnages n’en ont pas encore', () => {
-    for (const id of ['pixel', 'alex', 'sorcier-pi'])
+    for (const id of ['pixel', 'alex', 'sorcier-pi', 'savant', 'fiole'])
       for (const e of HERO_EXPRESSIONS) {
         expect(combatHead(id, e), `${id} ${e}`).not.toBeNull();
         expect(existsSync(file(`combat/${id}/head-${e}.webp`)), `${id} ${e}`).toBe(true);

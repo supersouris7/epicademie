@@ -41,6 +41,9 @@ export function trainingRoutes(
       await owns.profile(actor(), body.profileId);
       // Chapitre payant : abonnement familial requis (le 1er chapitre de chaque classe est gratuit).
       await billing.requireChapter(actor().familyId, body.chapterId);
+      // Série « revisions » (pseudo-chapitre mélangeant des chapitres) : la notion visée est
+      // contrôlée dès le démarrage, comme à chaque réponse (requireSkill ci-dessous).
+      if (body.skillId) await billing.requireSkill(actor().familyId, body.skillId);
       return service.start(body, await usage.deviceFor(actor().familyId, request.headers));
     });
     route(app, api.answerSession, async ({ params, body, actor }) => {

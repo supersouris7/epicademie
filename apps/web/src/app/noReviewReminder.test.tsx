@@ -7,8 +7,14 @@ vi.mock('socket.io-client', async () => (await import('../testing/fakeSocket.ts'
 
 /** Aucun rappel de révision pour l'enfant (« prévision » reste permis). */
 const REMINDER = /à revoir|(?<!\p{L})révisions?(?!\p{L})/iu;
-/** Seule exception : la correction des erreurs en fin de Défi. */
-const ALLOWED: Readonly<Record<string, RegExp>> = { '../features/defis/DefiPlay.tsx': /Questions à revoir/g };
+/**
+ * Exceptions : la correction des erreurs en fin de Défi, et le raccourci « Révisions du jour »
+ * (décision client du 09/12, ticket 254 : un bouton, pas un mode ni une pastille).
+ */
+const ALLOWED: Readonly<Record<string, RegExp>> = {
+  '../features/defis/DefiPlay.tsx': /Questions à revoir/g,
+  '../features/training/TrainingShortcuts.tsx': /Révisions du jour|Rien à réviser aujourd’hui !/g,
+};
 
 const sources = import.meta.glob<string>(
   ['../**/*.{ts,tsx}', '!../**/*.test.{ts,tsx}', '!../design/**', '!../dev/**'],
@@ -57,7 +63,7 @@ describe('aucun rappel de révision', () => {
 
   // Chaque écran est contrôlé une fois la progression affichée.
   it.each([
-    ['/hub', /Mode Histoire/],
+    ['/hub', /^Histoire$/],
     ['/jouer/entrainement', /Entraîne-toi/],
     ['/jouer/entrainement/maths', /^1 \/ \d+ notions? acquises?$/],
     ['/jouer/entrainement/maths/m5-calcul', /^Acquise$/],
@@ -66,7 +72,8 @@ describe('aucun rappel de révision', () => {
     const { user } = renderApp(path, { skills: [overdue] });
     expect((await screen.findAllByText(loaded)).length).toBeGreaterThan(0);
     if (path.startsWith('/progres')) await user.click(screen.getByRole('button', { name: /^Nombres et calculs/ }));
-    expect(labels()).not.toMatch(REMINDER);
+    // Le raccourci « Révisions du jour » du choix de matière est le seul libellé de révision permis.
+    expect(labels().replace(/Révisions du jour( \(\d+\))?/g, '')).not.toMatch(REMINDER);
   });
 
   it.each(['/partie/entrainement/revisions/toutes', '/partie/entrainement/revisions/maths'])(

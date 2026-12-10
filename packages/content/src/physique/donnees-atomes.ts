@@ -4,6 +4,7 @@
  * Trésor de la langue française informatisé (CNRTL) et ressource Éduscol. Les masses, volumes et nombres de molécules des exercices sont
  * des données de l’exercice (masses choisies dans les proportions des réactions citées), pas des faits à retenir.
  */
+import type { Sens } from '../types.ts';
 import { PROGRAMME, referencesDe, type Fait } from './donnees-matiere.ts';
 
 const fait = (id: string, source: string, citation: string): Fait => ({ id, source, citation });
@@ -93,6 +94,10 @@ export const FAITS: readonly Fait[] = [
     'Au cours d’une transformation chimique, des espèces chimiques sont consommées (les réactifs) et de nouvelles espèces chimiques sont formées (les produits).',
   ),
   fait('conservation-atomes', 'eduscol-ethanol-4e', 'Il y a conservation des atomes.'),
+  prog(
+    'contextes',
+    'Ces différentes transformations chimiques peuvent servir de support pour introduire ou exploiter la notion de transformation chimique dans des contextes variés (vie quotidienne, vivant, industrie, santé, environnement).',
+  ),
   // Combustions.
   fait(
     'dioxygene-reactif',
@@ -119,6 +124,13 @@ export const FAITS: readonly Fait[] = [
 ];
 
 export const references = referencesDe(FAITS);
+
+/** « Sens » d’une notion, appuyé sur un des faits ci-dessus (source et citation reprises telles quelles). */
+export const sensDe = (type: Sens['type'], text: string, faitId: string): Sens => {
+  const f = FAITS.find((x) => x.id === faitId);
+  if (!f) throw new Error(`fait inconnu : ${faitId}`);
+  return { type, text, source: f.source, citation: f.citation };
+};
 
 // ——— Molécules étudiées (formules citées ci-dessus) ———
 

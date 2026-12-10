@@ -7,6 +7,7 @@ import { comingSoon } from '../../shared/lib/comingSoon.ts';
 import { ModeTile } from '../../shared/ui/ModeTile.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
+import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 
 /** Les deux grands modes jouables, chacun sa couleur. */
@@ -18,8 +19,14 @@ const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
 /** Couleur du bouton Campus, à côté du vert de l'Entraînement et du rouge des Boss. */
 const CAMPUS_COLOR = 'var(--af-blue-500)';
 
+/** Bouton des grands modes (Campus, Entraînement, Histoire) : même hauteur et même construction. */
+const MAIN_BUTTON =
+  'focus-visible:outline-gold focus-visible:outline-4 focus-visible:outline-offset-4 cartoon bevel cartoon-press flex min-h-28 w-full flex-1 flex-col items-center justify-center gap-1 p-3 text-center text-white hover:brightness-110 sm:min-h-36 sm:flex-row sm:justify-start sm:gap-4 sm:p-4 sm:text-left phone:min-h-20 phone:flex-row phone:justify-start phone:gap-4 phone:text-left';
+const MAIN_LABEL =
+  'font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:flex-1 sm:text-3xl lg:text-4xl phone:flex-1';
+
 /** Écran des modes qui n'ouvrent pas l'écran générique de choix de matière. */
-const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene' };
+const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene', quiz: '/quiz-tv' };
 
 /**
  * Accueil : l'encadré du jour à côté des deux grands modes (au-dessus sur téléphone), puis les Défis et
@@ -53,26 +60,23 @@ export function Hub({ profile }: { readonly profile: Profile }) {
 
       {/* Campus en tête de l'accueil (client, 06/12) : facultatif, ouvert après la première partie terminée. L'information « Nouveau projet » n'est pas une alerte. */}
       {campus?.available && (
-        <section aria-label="Campus">
-          {/* Même bouton que les deux grands modes (dégradé, relief, icône, typographie), sur toute la largeur. */}
-          <button
-            type="button"
-            onClick={() => void navigate('/campus')}
-            className="focus-visible:outline-gold cartoon bevel cartoon-press flex min-h-20 w-full items-center gap-4 p-3 text-left text-white hover:brightness-110 focus-visible:outline-4 focus-visible:outline-offset-4 sm:min-h-24 sm:p-4"
-            style={{
-              background: `linear-gradient(150deg, ${CAMPUS_COLOR}, color-mix(in srgb, ${CAMPUS_COLOR} 55%, var(--outline)))`,
-            }}
-          >
-            <GameIcon id="icons-navigation-home" size={64} className="shrink-0 drop-shadow-lg" />
-            <span className="font-display text-toon min-w-0 flex-1 text-xl leading-tight tracking-wide sm:text-3xl lg:text-4xl">
-              Campus
-            </span>
-            {campus.affordable && (
-              <span className="bg-gold text-on-light shrink-0 rounded-full px-3 py-1 text-sm font-bold">
-                Nouveau projet
-              </span>
-            )}
-          </button>
+        <section aria-label="Campus" className="grid gap-4 sm:grid-cols-2">
+          {/* Une colonne comme les grands modes ; la pastille « Nouveau projet » posée sur le coin, comme « À venir ». */}
+          <div className="relative">
+            {/* Même bouton que les deux grands modes (dégradé, relief, icône, typographie). */}
+            <button
+              type="button"
+              onClick={() => void navigate('/campus')}
+              className={MAIN_BUTTON}
+              style={{
+                background: `linear-gradient(150deg, ${CAMPUS_COLOR}, color-mix(in srgb, ${CAMPUS_COLOR} 55%, var(--outline)))`,
+              }}
+            >
+              <GameIcon id="icons-modes-campus" size={64} className="shrink-0 drop-shadow-lg" />
+              <span className={MAIN_LABEL}>Campus</span>
+            </button>
+            {campus.affordable && <SoonBadge>Nouveau projet</SoonBadge>}
+          </div>
         </section>
       )}
 
@@ -93,15 +97,13 @@ export function Hub({ profile }: { readonly profile: Profile }) {
                 <button
                   type="button"
                   onClick={() => void navigate(`/jouer/${mode.id}`)}
-                  className="focus-visible:outline-gold focus-visible:outline-4 focus-visible:outline-offset-4 cartoon bevel cartoon-press flex min-h-28 w-full flex-1 flex-col items-center justify-center gap-1 p-3 text-center text-white hover:brightness-110 sm:min-h-36 sm:flex-row sm:justify-start sm:gap-4 sm:p-4 sm:text-left phone:min-h-20 phone:flex-row phone:justify-start phone:gap-4 phone:text-left"
+                  className={MAIN_BUTTON}
                   style={{
                     background: `linear-gradient(150deg, ${m.color}, color-mix(in srgb, ${m.color} 55%, var(--outline)))`,
                   }}
                 >
                   <GameIcon id={`icons-modes-${mode.id}`} size={64} className="shrink-0 drop-shadow-lg" />
-                  <span className="font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:flex-1 sm:text-3xl lg:text-4xl phone:flex-1">
-                    {mode.name}
-                  </span>
+                  <span className={MAIN_LABEL}>{mode.name}</span>
                 </button>
               </motion.li>
             );
@@ -123,7 +125,7 @@ export function Hub({ profile }: { readonly profile: Profile }) {
               </span>
             )}
           </h2>
-          {/* Multijoueur (ancien onglet « Multi »). Les amis et le mode TV restent joignables par leur adresse. */}
+          {/* Multijoueur (ancien onglet « Multi »). Quiz TV : tuile verrouillée « À venir », mais l'écran de jeu reste joignable par son adresse. */}
           <ul className="grid grid-cols-2 gap-4 phone:grid-cols-1">
             {MODES.filter((m) => m.category === cat.id).map((mode, i) => (
               <ModeTile

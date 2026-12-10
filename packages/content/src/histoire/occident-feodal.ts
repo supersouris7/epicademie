@@ -135,7 +135,7 @@ function question(rng: Rng, n: Notion, level: Level): QuestionDraft {
       if (rng.int(0, 1) === 0) return match(rng, 'Associe chaque mot à ce qui lui correspond.', n.paires3);
       const f = rng.pick(n.faits);
       return {
-        prompt: `Attention aux pièges ! ${f.q}`,
+        prompt: f.q,
         ...choice(rng, f.a, f.wrong),
         hint: f.indice,
         steps: steps(f, f.a),
@@ -1460,7 +1460,7 @@ const etat: Notion = {
   faits: [
     {
       ...P.repere987,
-      q: 'Qui est couronné et sacré roi en 987 ?',
+      q: 'Qui devient roi en 987 et reçoit le sacre ?',
       a: 'Hugues Capet',
       wrong: [
         { label: 'Charlemagne', why: 'Charlemagne est couronné empereur en 800, pas roi en 987.' },

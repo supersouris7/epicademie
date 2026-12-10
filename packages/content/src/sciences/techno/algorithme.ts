@@ -1,5 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
+import { PROGRAMME } from './donnees.ts';
 import { association, maj, notion, ordre, qcm, saisie } from './outils.ts';
 
 // ——— Algorithme en langage naturel, programme, instructions, données utilisées et produites ———
@@ -67,9 +68,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Un algorithme dit quoi faire, et dans quel ordre.',
       steps: [
-        'Un algorithme est une suite finie d’étapes à appliquer dans un ordre précis.',
-        'Seule une proposition enchaîne des actions dans l’ordre.',
-        `La réponse est **${bonne}**`,
+        'Retiens : un algorithme est une suite d’étapes dans un ordre précis.',
+        'Cherche la proposition qui enchaîne des actions, l’une après l’autre.',
+        `Choisis la proposition qui dit : **${s.etapes.join(' → ')}**.`,
       ],
       targetSeconds: 35,
     };
@@ -79,10 +80,17 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `Pour ${s.nom}, un élève écrit avec des phrases la suite ordonnée des étapes à suivre. Comment appelle-t-on ce texte ?`,
     ...qcm(rng, bonne, [
       { label: 'un capteur', why: 'Un capteur est un appareil, pas un texte qui décrit des étapes.' },
-      { label: 'un matériau', why: 'Un matériau est la matière dont une pièce est faite.' },
+      {
+        label: 'une instruction',
+        why: 'Une instruction est une seule consigne ; ici il y a toute la suite des étapes.',
+      },
     ]),
     hint: 'C’est le nom d’une méthode écrite étape par étape.',
-    steps: ['Le texte décrit des étapes dans un ordre précis.', `C’est **${bonne}**.`],
+    steps: [
+      'Lis le texte : il décrit plusieurs étapes, dans un ordre précis.',
+      'Élimine l’appareil (capteur) et la consigne seule (instruction).',
+      `Retiens : ce texte est **${bonne}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -132,8 +140,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, DEFINITIONS),
       hint: 'Un seul de ces mots désigne une seule consigne ; un autre peut s’écrire avec des phrases.',
       steps: [
-        'On distingue la méthode, sa traduction pour la machine et chacune des consignes.',
-        `Réponse : **${DEFINITIONS.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Cherche la méthode : des étapes dans l’ordre, écrites par exemple avec des phrases.',
+        'Repère ensuite la version pour la machine, puis la consigne seule.',
+        'Associe ainsi : **algorithme → des étapes ordonnées ; programme → pour la machine ; instruction → une consigne**.',
       ],
       targetSeconds: 50,
     };
@@ -156,9 +165,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Utilisée : ce que le programme consulte pour décider. Produite : l’ordre qu’il donne en retour.',
     steps: [
-      'On cherche ce qui entre dans le programme et ce qui en sort.',
-      `Entrée : ${c.utilisee}. Sortie : ${c.produite}.`,
-      `La réponse est **${bonne}**.`,
+      `Repère ce qui entre dans le programme : ${c.utilisee}.`,
+      `Repère ce qui sort du programme : ${c.produite}.`,
+      `Choisis la donnée ${utilisee ? 'utilisée (l’entrée)' : 'produite (la sortie)'} : **${bonne}**.`,
     ],
     targetSeconds: 50,
   };
@@ -177,7 +186,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ],
       ),
       hint: 'Ce texte s’écrit avec des phrases, avant d’être traduit pour la machine.',
-      steps: ['Les étapes sont décrites dans l’ordre, avec des phrases.', 'La réponse est **algorithme**.'],
+      steps: [
+        'Lis la consigne : les étapes sont écrites dans l’ordre, avec des phrases.',
+        'Élimine le programme : il est écrit dans un langage informatique.',
+        'Écris le mot **algorithme**.',
+      ],
       targetSeconds: 30,
     };
   }
@@ -187,8 +200,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     answer: ordre(rng, s.etapes),
     hint: 'Que faut-il attendre avant d’agir ? Qu’est-ce qui doit être commencé avant d’être arrêté ?',
     steps: [
-      'Un algorithme s’exécute dans l’ordre : on attend, on agit, on laisse durer, puis on termine.',
-      `L’ordre est : **${s.etapes.join(' → ')}**.`,
+      `Cherche ce qu’il faut attendre avant d’agir : « ${s.etapes[0]} ».`,
+      'Place ensuite l’action qui commence, puis le temps pendant lequel elle dure.',
+      `Range ainsi : **${s.etapes.join(' → ')}**.`,
     ],
     targetSeconds: 55,
   };
@@ -276,9 +290,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps: [],
     hint: 'Le signe « > » se lit « est supérieur à » et « < » se lit « est inférieur à ».',
     steps: [
-      '« Répéter indéfiniment » signifie que le programme recommence sans arrêt.',
-      'La condition compare la mesure au seuil ; « alors » donne l’action si elle est vraie, « sinon » l’autre.',
-      `Il faut donc **${t.oui}** si la ${t.grandeur} est ${t.comparaison} à ${seuil} ${t.unite}, sinon **${t.non}**.`,
+      'Lis la première ligne : « répéter indéfiniment » veut dire recommencer sans arrêt.',
+      `Repère la condition : elle compare la ${t.grandeur} au seuil de ${seuil} ${t.unite}.`,
+      'Lis « alors » pour l’action si c’est vrai, et « sinon » pour l’autre.',
+      `Complète : si la ${t.grandeur} est ${t.comparaison} à ${seuil} ${t.unite}, **${t.oui}**, sinon **${t.non}**.`,
     ],
     targetSeconds: 80,
   };
@@ -319,9 +334,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'La condition est-elle vraie pour cette mesure ?',
       steps: [
-        `La condition est : ${t.grandeur} ${t.comparaison} à ${seuil} ${t.unite}.`,
-        `Avec ${mesure} ${t.unite}, elle est ${vraie ? 'vraie' : 'fausse'}.`,
-        `L’action commandée est : **${bonne}**.`,
+        `Lis la condition : ${t.grandeur} ${t.comparaison} à ${seuil} ${t.unite}.`,
+        `Compare ${mesure} ${t.unite} au seuil : la condition est ${vraie ? 'vraie' : 'fausse'}.`,
+        `Suis la ligne « ${vraie ? 'si' : 'sinon'} » et choisis : **${bonne}**.`,
       ],
       targetSeconds: 50,
     };
@@ -348,9 +363,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Remplace l’ancien seuil par le nouveau dans la condition, puis teste la mesure.',
     steps: [
-      `La nouvelle condition est : ${t.grandeur} ${t.comparaison} à ${nouveau} ${t.unite}.`,
-      `Avec ${entre} ${t.unite}, elle est ${apres ? 'vraie' : 'fausse'}, alors qu’elle était ${apres ? 'fausse' : 'vraie'} avant la modification.`,
-      `L’action commandée est : **${bonne}**.`,
+      `Remplace l’ancien seuil par le nouveau : ${t.grandeur} ${t.comparaison} à ${nouveau} ${t.unite}.`,
+      `Compare ${entre} ${t.unite} à ${nouveau} ${t.unite} : la condition est ${apres ? 'vraie' : 'fausse'}.`,
+      `Choisis l’action qui correspond : **${bonne}**.`,
     ],
     targetSeconds: 65,
   };
@@ -361,12 +376,23 @@ export const algorithme = notion(
     id: 't5-algorithme',
     title: 'Algorithme et programme',
     memo: [
-      'Un **algorithme** est une suite d’étapes à suivre dans un ordre précis pour résoudre un problème. On peut l’écrire avec des phrases. Traduit dans un langage informatique, il devient un **programme**, fait d’**instructions**.',
-      'Un programme utilise des données (une mesure, un appui) et en produit d’autres (un ordre « allumer »). Exemple : « si la pièce est sombre, alors allumer la lampe ».',
+      'Un **algorithme** est une suite d’étapes, dans un ordre précis, pour résoudre un problème.',
+      'Traduit dans un langage informatique, il devient un **programme**, fait d’**instructions**.',
+      'Un programme utilise des données (une mesure) et en produit d’autres (un ordre « allumer »).',
     ],
     attendu:
       'Comprendre et traduire en un algorithme en langage naturel le programme associé à une fonctionnalité d’un OST',
     sources: ['academie-algorithme', 'academie-programme', 'academie-instruction'],
+    version: 2,
+    sens: [
+      {
+        type: 'usage',
+        text: 'Face à un problème, on décrit la solution avec des phrases, puis on la traduit en langage informatique.',
+        source: PROGRAMME,
+        citation:
+          'concevoir un algorithme en langage naturel répondant au problème posé. Celui-ci est ensuite traduit dans un langage informatique',
+      },
+    ],
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );

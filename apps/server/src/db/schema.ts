@@ -18,8 +18,8 @@ import type {
   DefiRecord,
   AccessAction,
   AdminRole,
-  CampusEquipmentId,
-  CampusTargetId,
+  CampusBuildingId,
+  CampusLaneId,
   AccountRole,
   Offer,
   ReportReason,
@@ -208,6 +208,9 @@ export const profiles = pgTable(
     musicOn: boolean('music_on').notNull().default(true),
     /** Matières cochées pour le Duel (null : toutes les matières entraînées). */
     duelSubjects: jsonb('duel_subjects').$type<SubjectId[]>(),
+    /** Duels (arène) joués et gagnés : historique du profil, jamais de classement public. */
+    duelGames: integer('duel_games').notNull().default(0),
+    duelWins: integer('duel_wins').notNull().default(0),
     /** Objets équipés pour les combats de boss (3 au plus, pris dans l'inventaire). */
     equipped: jsonb('equipped').$type<ItemId[]>().notNull().default([]),
     /** Code ami (6 caractères), à donner en vrai à un copain d'une autre famille. */
@@ -218,6 +221,9 @@ export const profiles = pgTable(
     check('profiles_xp_nonnegative', sql`${t.xp} >= 0`),
     check('profiles_coins_nonnegative', sql`${t.coins} >= 0`),
     check('profiles_diamonds_nonnegative', sql`${t.diamonds} >= 0`),
+    check('profiles_duel_games_nonnegative', sql`${t.duelGames} >= 0`),
+    check('profiles_duel_wins_nonnegative', sql`${t.duelWins} >= 0`),
+    check('profiles_duel_wins_le_games', sql`${t.duelWins} <= ${t.duelGames}`),
     index('profiles_created_at_idx').on(t.createdAt),
     index('profiles_family_idx').on(t.familyId),
     uniqueIndex('profiles_friend_code_idx').on(t.friendCode),
@@ -329,12 +335,15 @@ export const skillStates = pgTable(
     maintained: integer('maintained').notNull().default(0),
     /** Meilleure série (voir `seriesScore` : 6 = sans aide) : fixe la médaille. */
     bestSeries: smallint('best_series').notNull().default(0),
+    /** Plus haut niveau de difficulté (1 à 5) auquel une série a été réussie ; 0 = inconnu (docs/adr/0069). */
+    bestLevel: smallint('best_level').notNull().default(0),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     primaryKey({ columns: [t.profileId, t.skillId] }),
     check('skill_states_stage_range', sql`${t.stage} between 0 and 3`),
     check('skill_states_best_range', sql`${t.bestSeries} between 0 and 6`),
+    check('skill_states_best_level_range', sql`${t.bestLevel} between 0 and 5`),
   ],
 );
 
@@ -799,9 +808,11 @@ export const idempotentRequests = pgTable(
 
 /** Toutes les tables, de la plus dépendante à la moins dépendante (remise à zéro des tests). */
 export const ALL_TABLES = [
-  'campus_runs',
-  'campus_notebook',
-  'campus_equipment',
+  'campus_v3_archive',
+  'campus_migration',
+  'campus_collection',
+  'campus_sites',
+  'campus_buildings',
   'class_rewards',
   'mastery_rewards',
   'subscriptions',
@@ -943,118 +954,113 @@ export const studiedChapters = pgTable(
 );
 
 /**
- * Campus (docs/adr/0063 et 0064, v3), tables propres à un profil, supprimées avec lui. Le Campus ne crédite jamais rien.
- * `campus_equipment` : une ligne par bâtiment construit (niveau, campagne terminée à ce niveau, capteur de pH, meilleures
- * étoiles par niveau) ; le Jardin, gratuit, est créé à la première action. La clé primaire garantit une seule construction.
+ * Campus v4 (docs/adr/0066), tables propres à un profil, supprimées avec lui. Le Campus ne crédite rien, sauf le
+ * remboursement de « Recommencer l'arbre » et celui de la migration depuis la v3.
+ * `campus_buildings` : une ligne par bâtiment commencé (étapes construites, voie choisie, étoiles des étapes, pièces payées
+ * pour la voie, dont la moitié est rendue si l'élève recommence).
  */
-export const campusEquipment = pgTable(
-  'campus_equipment',
+export const campusBuildings = pgTable(
+  'campus_buildings',
   {
     profileId: uuid('profile_id')
       .notNull()
       .references(() => profiles.id, { onDelete: 'cascade' }),
-    equipmentId: text('equipment_id').$type<CampusEquipmentId>().notNull(),
-    level: smallint('level').notNull(),
-    tested: boolean('tested').notNull().default(false),
-    phSensor: boolean('ph_sensor').notNull().default(false),
+    building: text('building').$type<CampusBuildingId>().notNull(),
+    level: smallint('level').notNull().default(0),
+    lane: text('lane').$type<CampusLaneId>(),
     stars: smallint('stars')
       .array()
       .notNull()
       .default(sql`'{0,0,0}'::smallint[]`),
-    builtAt: timestamp('built_at', { withTimezone: true }).notNull().defaultNow(),
+    lanePaid: integer('lane_paid').notNull().default(0),
   },
   (t) => [
-    primaryKey({ columns: [t.profileId, t.equipmentId] }),
-    check('campus_equipment_level', sql`${t.level} between 1 and 3`),
-    check('campus_equipment_stars', sql`cardinality(${t.stars}) = 3`),
+    primaryKey({ columns: [t.profileId, t.building] }),
+    check('campus_buildings_building', sql`${t.building} in ('nature', 'energie', 'robots', 'maths', 'langues')`),
+    check('campus_buildings_level', sql`${t.level} between 0 and 3`),
+    check('campus_buildings_lane', sql`${t.lane} is null or ${t.lane} in ('a', 'b')`),
+    check('campus_buildings_stars', sql`cardinality(${t.stars}) = 3`),
+    check('campus_buildings_paid', sql`${t.lanePaid} >= 0`),
+    // Une voie choisie suppose l'étape 1 construite.
+    check('campus_buildings_lane_level', sql`${t.lane} is null or ${t.level} >= 1`),
   ],
 );
 
-/** Carnet de décisions : une entrée par campagne terminée (cible, niveau, score, étoiles, phrase du carnet). 50 au plus par profil. */
-export const campusNotebook = pgTable(
-  'campus_notebook',
+/**
+ * Chantier en cours : au plus un par bâtiment et par profil (la clé primaire empêche un second paiement). Le serveur garde
+ * la graine (questions et ordre des réponses), les briques posées et les erreurs ; rien n'est repayé à la reprise.
+ */
+export const campusSites = pgTable(
+  'campus_sites',
   {
-    id: uuid('id').primaryKey().defaultRandom(),
     profileId: uuid('profile_id')
       .notNull()
       .references(() => profiles.id, { onDelete: 'cascade' }),
-    targetId: text('target_id').$type<CampusTargetId>().notNull(),
-    level: smallint('level').notNull(),
-    score: smallint('score').notNull(),
-    total: smallint('total').notNull(),
-    stars: smallint('stars').notNull().default(1),
-    journal: jsonb('journal').$type<{ decided: string; basedOn: string }>(),
-    createdAt: createdAt(),
+    building: text('building').$type<CampusBuildingId>().notNull(),
+    step: smallint('step').notNull(),
+    lane: text('lane').$type<CampusLaneId>(),
+    /** Rejeu gratuit d'une étape déjà construite. */
+    replay: boolean('replay').notNull().default(false),
+    seed: integer('seed').notNull(),
+    position: smallint('position').notNull().default(0),
+    errors: integer('errors').notNull().default(0),
+    paid: integer('paid').notNull().default(0),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('campus_notebook_profile').on(t.profileId, t.createdAt)],
+  (t) => [
+    primaryKey({ columns: [t.profileId, t.building] }),
+    check('campus_sites_building', sql`${t.building} in ('nature', 'energie', 'robots', 'maths', 'langues')`),
+    check('campus_sites_step', sql`${t.step} between 1 and 3`),
+    check('campus_sites_lane', sql`${t.lane} is null or ${t.lane} in ('a', 'b')`),
+    check('campus_sites_position', sql`${t.position} between 0 and 2`),
+    check('campus_sites_progress', sql`${t.errors} >= 0 and ${t.paid} >= 0`),
+    // Cohérence étape/voie (défense en profondeur) : l'étape 1 est commune (sans voie), les étapes 2 et 3 ont une voie.
+    check(
+      'campus_sites_step_lane',
+      sql`(${t.step} = 1 and ${t.lane} is null) or (${t.step} > 1 and ${t.lane} is not null)`,
+    ),
+  ],
 );
 
-/**
- * Campagne en cours : au plus une par profil. Le serveur garde la graine du scénario (nulle : scénario par défaut), le
- * capteur de pH au lancement, la carte courante, les cartes réussies du premier coup et les erreurs.
- */
-export const campusRuns = pgTable('campus_runs', {
-  profileId: uuid('profile_id')
-    .primaryKey()
-    .references(() => profiles.id, { onDelete: 'cascade' }),
-  targetId: text('target_id').$type<CampusTargetId>().notNull(),
-  level: smallint('level').notNull(),
-  seed: integer('seed'),
-  ph: boolean('ph').notNull().default(false),
-  position: integer('position').notNull().default(0),
-  score: integer('score').notNull().default(0),
-  errors: integer('errors').notNull().default(0),
-  /** La carte courante a déjà été ratée (pas de point si elle est réussie ensuite). */
-  missed: boolean('missed').notNull().default(false),
-  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
-});
-
-/**
- * Projets transverses (`done`), monuments (`built` puis `done`) et événements (`open`, `done`, `ignored`) d'un profil,
- * avec les meilleures étoiles de leur campagne. La clé primaire garantit un seul état par élément.
- */
-export const campusUnlocks = pgTable(
-  'campus_unlocks',
+/** Collection : une variante (bâtiment + voie) par voie terminée, avec le meilleur total d'étoiles (badge gagné). */
+export const campusCollection = pgTable(
+  'campus_collection',
   {
     profileId: uuid('profile_id')
       .notNull()
       .references(() => profiles.id, { onDelete: 'cascade' }),
-    unlockId: text('unlock_id').notNull(),
-    kind: text('kind').$type<'projet' | 'monument' | 'evenement'>().notNull(),
-    state: text('state').$type<'built' | 'done' | 'open' | 'ignored'>().notNull(),
-    stars: smallint('stars').notNull().default(0),
+    variantId: text('variant_id').notNull(),
+    bestStars: smallint('best_stars').notNull(),
     at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    primaryKey({ columns: [t.profileId, t.unlockId] }),
-    check('campus_unlocks_kind', sql`${t.kind} in ('projet', 'monument', 'evenement')`),
-    check('campus_unlocks_state', sql`${t.state} in ('built', 'done', 'open', 'ignored')`),
-    check('campus_unlocks_stars', sql`${t.stars} between 0 and 3`),
+    primaryKey({ columns: [t.profileId, t.variantId] }),
+    check(
+      'campus_collection_variant',
+      sql`${t.variantId} in ('nature-a', 'nature-b', 'energie-a', 'energie-b', 'robots-a', 'robots-b', 'maths-a', 'maths-b', 'langues-a', 'langues-b')`,
+    ),
+    check('campus_collection_stars', sql`${t.bestStars} between 0 and 9`),
   ],
 );
 
-/** Décors possédés par un profil et leur emplacement (nul : dans l'inventaire) ; un emplacement ne porte qu'un décor. */
-export const campusDecor = pgTable(
-  'campus_decor',
-  {
-    profileId: uuid('profile_id')
-      .notNull()
-      .references(() => profiles.id, { onDelete: 'cascade' }),
-    decorId: text('decor_id').notNull(),
-    slot: text('slot'),
-  },
-  (t) => [
-    primaryKey({ columns: [t.profileId, t.decorId] }),
-    uniqueIndex('campus_decor_slot')
-      .on(t.profileId, t.slot)
-      .where(sql`${t.slot} is not null`),
-  ],
-);
-
-/** Compteur de campagnes terminées (il déclenche les événements) : une ligne par profil. */
-export const campusProfile = pgTable('campus_profile', {
+/** Trace de la migration depuis le Campus v3 (une ligne par profil concerné) : pièces et diamants rendus. */
+export const campusMigration = pgTable('campus_migration', {
   profileId: uuid('profile_id')
     .primaryKey()
     .references(() => profiles.id, { onDelete: 'cascade' }),
-  campaigns: integer('campaigns').notNull().default(0),
+  refundedCoins: integer('refunded_coins').notNull(),
+  returnedDiamonds: integer('returned_diamonds').notNull(),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Archive des données du Campus v3 (tables supprimées) : une ligne JSON par profil. Purge datée (migration 0057,
+ * 2026-12-10, après accord du client) : la table reste, vide, et disparaît avec le profil.
+ */
+export const campusV3Archive = pgTable('campus_v3_archive', {
+  profileId: uuid('profile_id')
+    .primaryKey()
+    .references(() => profiles.id, { onDelete: 'cascade' }),
+  data: jsonb('data').notNull(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }).notNull().defaultNow(),
 });
