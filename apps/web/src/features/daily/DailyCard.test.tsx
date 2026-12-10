@@ -16,21 +16,16 @@ const line = (region: HTMLElement) => within(region).getByRole('list', { name: /
 const steps = (region: HTMLElement) => within(line(region)).getAllByRole('listitem');
 const missions = (region: HTMLElement) => within(region).getByRole('list', { name: 'Missions' });
 const streakDay = (days: number) => makeDaily('2026-12-12', { streak: makeStreak(days) });
-/** Ce que porte chaque pastille : C coffre pas gagné, A coffre à ouvrir, O coffre ouvert, . pastille grise, ~ atteinte. */
+/** Ce que porte chaque pastille : C coffre pas gagné, A coffre à ouvrir, O coffre ouvert, F flamme, . pastille grise. */
 const drawn = (region: HTMLElement) =>
   steps(region)
     .map((step) => {
       const chest = within(step).queryByTestId('streak-chest');
-      const pill = within(step).queryByTestId('fire-pill');
       if (chest) return { opened: 'O', ready: 'A', locked: 'C' }[chest.dataset.state ?? 'locked'];
-      return pill?.dataset.reached === 'true' ? '~' : '.';
+      if (within(step).queryByTestId('streak-flame')) return 'F';
+      return within(step).queryByTestId('fire-pill')?.dataset.reached === 'true' ? '~' : '.';
     })
     .join(' ');
-/** Les trois récompenses au-dessus des pastilles 2, 4 et 7. */
-const prizes = (region: HTMLElement) =>
-  within(region)
-    .getAllByTestId('streak-prize')
-    .map((p) => Number(p.dataset.day));
 /** La seule récompense sous la barre : « 4:C » (jour du coffre : C cadenas, A à ouvrir, O ouvert). */
 const next = (region: HTMLElement) => {
   const tile = within(region).getByTestId(/^coffre-serie-\d$/);
@@ -53,18 +48,15 @@ describe('accueil : carte du jour', () => {
     expect(within(region).getByRole('heading', { name: 'Série quotidienne' })).toBeInTheDocument();
     expect(line(region)).toHaveAccessibleName('Série quotidienne : 0 jour d’affilée');
     expect(steps(region)).toHaveLength(7);
-    // Seules les lettres des jours (et la valeur « 10 » des pièces) dans la liste, masquées sur téléphone.
-    expect(line(region).textContent.replace('10', '')).toBe('LMMJVSD');
+    expect(line(region)).toHaveTextContent(/^$/);
     expect(region).toHaveTextContent('0 jour d’affilée');
     expect(drawn(region)).toBe('. . . C . . C');
-    // Mini-récompenses sur la barre, non cliquables ; dessous, seulement la prochaine récompense, avec un cadenas.
+    // Mini-coffres sur la barre, non cliquables ; dessous, seulement la prochaine récompense, avec un cadenas.
     expect(within(line(region)).queryByRole('button')).toBeNull();
     expect(next(region)).toBe('4:C');
-    expect(prizes(region)).toEqual([2, 4, 7]);
-    // Trait jaune vide (0 jour), pas de flamme, pas de feu continu.
-    expect(within(region).getByTestId('fire-fill')).toHaveAttribute('data-days', '0');
-    expect(within(region).queryByTestId('streak-flame')).toBeNull();
-    expect(within(region).queryByTestId('fire-trail')).toBeNull();
+    // Plus de trait doré : la flamme seule remplace les pastilles atteintes (aucune à 0 jour).
+    expect(within(region).queryByTestId('fire-fill')).toBeNull();
+    expect(within(region).queryAllByTestId('streak-flame')).toHaveLength(0);
     expect(within(region).queryByRole('button')).not.toBeInTheDocument();
     expect(within(region).queryByRole('list', { name: 'Missions' })).not.toBeInTheDocument();
     expect(within(missions(list)).getAllByRole('listitem')).toHaveLength(3);
@@ -91,7 +83,7 @@ describe('accueil : carte du jour', () => {
     localStorage.setItem('epicademie.flamme.11111111-1111-4111-8111-111111111111', '2026-12-12');
     const { user, server } = renderApp('/jour', { daily: makeDaily('2026-12-12', { streak: makeStreak(4, [4]) }) });
     const region = await fire();
-    expect(drawn(region)).toBe('~ ~ ~ A . . C');
+    expect(drawn(region)).toBe('F F F A . . C');
     expect(next(region)).toBe('4:A');
     await user.click(within(region).getByTestId('coffre-serie-4'));
     const dialog = await screen.findByRole('dialog');
@@ -100,38 +92,44 @@ describe('accueil : carte du jour', () => {
     await user.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(server.calls.filter((c) => c.path.endsWith('/daily/streak/open'))).toHaveLength(1);
     await waitFor(() => expect(next(region)).toBe('7:C'));
-    expect(drawn(region)).toBe('~ ~ ~ O . . C');
+    expect(drawn(region)).toBe('F F F O . . C');
     expect(within(region).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it.each([
-    [1, 1, '~ . . C . . C', '4:C'],
-    [2, 2, '~ ~ . C . . C', '4:C'],
-    [3, 3, '~ ~ ~ C . . C', '4:C'],
-    [4, 4, '~ ~ ~ O . . C', '7:C'],
-    [7, 7, '~ ~ ~ O ~ ~ O', '7:O'],
+    [1, 1, 'F . . C . . C', '4:C'],
+    [2, 2, 'F F . C . . C', '4:C'],
+    [3, 3, 'F F F C . . C', '4:C'],
+    [4, 4, 'F F F O . . C', '7:C'],
+    [7, 7, 'F F F O F F O', '7:O'],
     // Nouveau cycle : le 8e jour revient à la première pastille, les deux coffres sont à regagner.
-    [8, 1, '~ . . C . . C', '4:C'],
+    [8, 1, 'F . . C . . C', '4:C'],
   ])(
-    '%i jours d’affilée : barre remplie en jaune, flamme sur le dernier jour, prochaine récompense dessous',
+    '%i jours d’affilée : flamme sur chaque pastille atteinte, prochaine récompense dessous',
     async (days, burning, expected, reward) => {
       renderApp('/jour', { daily: streakDay(days) });
       const region = await fire();
       expect(drawn(region)).toBe(expected);
       expect(next(region)).toBe(reward);
-      // Remplissage jaune jusqu'au dernier jour joué, flamme plate centrée dessus (une seule).
-      expect(within(region).getByTestId('fire-fill')).toHaveAttribute('data-days', String(burning));
-      const flame = within(region).getByTestId('streak-flame');
-      expect(flame).toHaveAttribute('data-day', String(burning));
-      expect(within(region).getAllByTestId('streak-flame')).toHaveLength(1);
-      expect(within(region).queryByTestId('flame')).toBeNull();
-      expect(within(region).queryByTestId('fire-trail')).toBeNull();
       expect(region).toHaveTextContent(`${days} ${days > 1 ? 'jours' : 'jour'} d’affilée`);
-      // Toutes les pastilles restent dans le DOM ; les atteintes sont jaunes.
+      // Toutes les pastilles restent dans le DOM (coffres au-dessus) ; la flamme recouvre entièrement les atteintes.
       const pills = within(line(region)).getAllByTestId('fire-pill');
       expect(pills).toHaveLength(7);
       expect(pills.filter((pill) => pill.dataset.reached === 'true')).toHaveLength(burning);
-      expect(prizes(region)).toEqual([2, 4, 7]);
+      const flames = within(line(region)).getAllByTestId('streak-flame');
+      // Une flamme par pastille atteinte sans coffre (les coffres posent par-dessus).
+      const withFlame = expected.split(' ').filter((c) => c === 'F').length;
+      expect(flames).toHaveLength(withFlame);
+      for (const flame of flames) {
+        // Taille couvrant entièrement la pastille (1,625 rem de diamètre, bordure comprise).
+        const box = within(flame).getByTestId('flame');
+        expect(box.style.width).toBe('2.1rem');
+        expect(box.style.height).toBe('2.1rem');
+        // renderApp simule « réduire les animations » : première image figée (boucle animée couverte par Flame.test.tsx).
+        expect(box).toHaveAttribute('data-still', 'true');
+        expect(box.querySelector('img')!.className).not.toContain('flame-sprites');
+      }
+      expect(within(region).queryByTestId('fire-fill')).toBeNull();
     },
   );
 
@@ -141,28 +139,15 @@ describe('accueil : carte du jour', () => {
     expect(images.map((i) => i.getAttribute('src')?.includes('-ouvert'))).toEqual([true, false]);
   });
 
-  it('les récompenses sont dites aux lecteurs d’écran, gagnées ou à gagner ; dessous, la prochaine récompense', async () => {
+  it('les coffres sont dits aux lecteurs d’écran, gagnés ou à gagner ; dessous, la prochaine récompense', async () => {
     renderApp('/jour', { daily: streakDay(5) });
     const region = await fire();
     const labels = steps(region).map((s) => s.getAttribute('aria-label'));
     expect(labels[3]).toBe('4 jours : atteint, coffre d’argent ouvert');
     expect(labels[6]).toBe('7 jours : pas encore, coffre d’or à gagner');
     expect(labels[0]).toBe('1 jour : atteint');
-    expect(labels[1]).toBe('2 jours : atteint, 10 pièces gagnées');
     expect(within(region).queryByTestId('coffre-serie-4')).not.toBeInTheDocument();
     expect(within(region).getByTestId('coffre-serie-7')).toHaveTextContent(/^Coffre du 7e jour$/);
-  });
-
-  it.each([
-    [1, 'false'],
-    [2, 'true'],
-  ])('récompense du 2e jour à %i jour(s) : gagnée = %s', async (days, won) => {
-    renderApp('/jour', { daily: streakDay(days) });
-    const region = await fire();
-    const coin = within(region)
-      .getAllByTestId('streak-prize')
-      .find((p) => p.dataset.day === '2');
-    expect(coin?.dataset.won).toBe(won);
   });
 
   it('seul un coffre gagné à ouvrir a son halo animé', async () => {

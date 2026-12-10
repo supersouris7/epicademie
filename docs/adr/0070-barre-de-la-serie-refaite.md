@@ -1,6 +1,6 @@
 # 0070 — Barre de la série refaite : style XP à pastilles, flamme plate centrée
 
-- Statut : Acceptée
+- Statut : Remplacée par [0070](0070-flamme-en-sprites.md) (flamme en sprites, ticket #175)
 - Date : 2026-12-10
 - Remplace : le point « Affichage » de [0054](0054-serie-de-feu.md) (retour client du 01/12 : « la barre flamme est très moche »)
 
