@@ -1512,3 +1512,43 @@ describe('relecture sécurité du Campus v4 (0057)', () => {
     }
   });
 });
+
+describe('Titres portés (0058)', () => {
+  const lea = 'ffffffff-7777-4777-8777-ffffffffffff';
+
+  it('colonne title_choice ajoutée, null par défaut ; retour arrière', async () => {
+    const dir = migrationsUpTo(58); // jusqu'à 0057
+    try {
+      database = await openDatabase('pglite://memory');
+      await runMigrations(database, dir);
+      const { db } = database;
+      await db.execute(sql`insert into profiles (id, name, avatar, hero) values
+        (${lea}, 'Léa', '{"style":"portrait","seed":"03"}', 'alex')`);
+      await runMigrations(database, MIGRATIONS_DIR);
+      expect((await schemaStatus(database, MIGRATIONS_DIR)).upToDate).toBe(true);
+      // Colonne présente, null sans choix : ceinture de base, aucun insigne.
+      expect(rows(await db.execute(sql`select title_choice from profiles where id = ${lea}`))).toEqual([
+        { title_choice: null },
+      ]);
+      // Un choix enregistré est relu tel quel.
+      await db.execute(
+        sql`update profiles set title_choice = '{"belt":{"grade":"5e","tier":"or"},"insignia":{"target":"maths:5e","tier":"argent"}}' where id = ${lea}`,
+      );
+      expect(rows(await db.execute(sql`select title_choice from profiles where id = ${lea}`))[0]).toMatchObject({
+        title_choice: { belt: { grade: '5e', tier: 'or' }, insignia: { target: 'maths:5e', tier: 'argent' } },
+      });
+      // Retour arrière écrit dans le fichier : la colonne est retirée, le profil est intact.
+      const rollback = readFileSync(path.join(MIGRATIONS_DIR, '0058_titres_portes.sql'), 'utf8')
+        .split('\n')
+        .filter((l) => l.startsWith('--   '))
+        .map((l) => l.slice(5))
+        .join(' ')
+        .split(';')
+        .filter((statement) => statement.trim() !== '');
+      for (const statement of rollback) await db.execute(sql.raw(statement));
+      expect(rows(await db.execute(sql`select name from profiles where id = ${lea}`))).toEqual([{ name: 'Léa' }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

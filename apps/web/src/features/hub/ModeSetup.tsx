@@ -9,6 +9,7 @@ import {
   playedGrade,
   subjectLabel,
   type Grade,
+  type ModeInfo,
   type Profile,
   type SubjectId,
 } from '@epicademie/shared';
@@ -16,9 +17,11 @@ import { evaluationHomeQuery } from '../evaluation/index.ts';
 import { onIntent } from '../../shared/lib/intent.ts';
 import { SubjectPath, TrainingShortcuts } from '../training/index.ts';
 import { EmperorScene, emperorDue } from '../boss/index.ts';
+import { HeroSelect } from '../profiles/index.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
 import { NudgeChevron } from '../../shared/ui/NudgeChevron.tsx';
+import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PathList, PathStep, RewardsHeading, RewardStep } from '../../shared/ui/Path.tsx';
 import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
@@ -33,8 +36,11 @@ import { DefiSubjects } from './DefiSubjects.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 
-/** Mode Histoire et Défis : en-tête réduit à la flèche de retour (l’Entraînement affiche son titre en h1). */
-const COMPACT_MENUS: ReadonlySet<string> = new Set(['boss', 'chrono', 'survie']);
+/** Menus des modes : en-tête réduit à la flèche de retour, le titre n’est lu que par les lecteurs d’écran. */
+const COMPACT_MENUS: ReadonlySet<string> = new Set(['entrainement', 'boss', 'chrono', 'survie', 'evaluation']);
+
+const bannerAsset = (modeId: string) =>
+  assetSrc(modeId === 'boss' ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
 
 /** Après le choix du mode : choix de la matière. */
 export function ModeSetup({ profile }: { readonly profile: Profile }) {
@@ -54,7 +60,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   if (!mode) return <Navigate to="/hub" replace />;
   const isBoss = mode.id === 'boss';
   const isTraining = mode.id === 'entrainement';
-  const bannerSrc = assetSrc(isBoss ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
+  const bannerSrc = bannerAsset(mode.id);
   const defiId = mode.id === 'chrono' || mode.id === 'survie' ? mode.id : null;
   const isDefi = defiId !== null;
   const isEvaluation = mode.id === 'evaluation';
@@ -112,19 +118,11 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           }
         />
       ) : (
-        <div className="flex items-center gap-4">
-          {/* En-tête du mode : l'icône de la planche ; Questy seulement en repli si l'image manque. */}
-          {assetSrc(`icons-modes-${mode.id}`) ? (
-            <GameIcon id={`icons-modes-${mode.id}`} size={130} className="shrink-0" />
-          ) : (
-            <Questy size={130} mood={MODE_MOODS[mode.id]} />
-          )}
-          <SpeechBubble>{setupBubble(mode)}</SpeechBubble>
-        </div>
+        <ModeHeader mode={mode} />
       )}
-      {isBoss && emperor && <EmperorScene profileId={profile.id} onDone={() => setEmperor(false)} />}
+      <BossIntro mode={mode} profile={profile} emperor={emperor} onEmperorDone={() => setEmperor(false)} />
 
-      {isTraining && <TrainingShortcuts profile={profile} />}
+      {isTraining && <TrainingShortcuts />}
       {defiId
         ? null
         : (paths[mode.id] ?? (
@@ -157,6 +155,64 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       )}
       {toast}
     </PageShell>
+  );
+}
+
+/**
+ * Mode Histoire : en plein écran à l'entrée — d'abord le choix du héros façon arcade (premier
+ * lancement seulement : profil qui n'a jamais choisi), puis la scène du méga boss (une fois par
+ * jour). « Sélectionner un héros », au-dessus des matières, rouvre l'écran arcade.
+ */
+function BossIntro({
+  mode,
+  profile,
+  emperor,
+  onEmperorDone,
+}: {
+  readonly mode: ModeInfo;
+  readonly profile: Profile;
+  readonly emperor: boolean;
+  readonly onEmperorDone: () => void;
+}) {
+  const isBoss = mode.id === 'boss';
+  // Premier lancement (héros jamais choisi) : l'écran arcade s'ouvre d'abord.
+  const [choosingHero, setChoosingHero] = useState(() => isBoss && !profile.heroChosen);
+  if (!isBoss) return null;
+  return (
+    <>
+      <GameButton
+        variant="surface"
+        icon="icons-navigation-swap"
+        className="self-start"
+        onClick={() => setChoosingHero(true)}
+      >
+        Sélectionner un héros
+      </GameButton>
+      {choosingHero && (
+        <HeroSelect
+          profile={profile}
+          onDone={() => setChoosingHero(false)}
+          // Au premier lancement, pas de « Retour » : le choix est l'étape à franchir.
+          onBack={profile.heroChosen ? () => setChoosingHero(false) : undefined}
+        />
+      )}
+      {/* La scène du méga boss attend la fin du choix du héros (premier lancement). */}
+      {!choosingHero && emperor && <EmperorScene profileId={profile.id} onDone={onEmperorDone} />}
+    </>
+  );
+}
+
+/** En-tête d'un mode : l'icône de la planche ; Questy seulement en repli si l'image manque. */
+function ModeHeader({ mode }: { readonly mode: ModeInfo }) {
+  return (
+    <div className="flex items-center gap-4">
+      {assetSrc(`icons-modes-${mode.id}`) ? (
+        <GameIcon id={`icons-modes-${mode.id}`} size={130} className="shrink-0" />
+      ) : (
+        <Questy size={130} mood={MODE_MOODS[mode.id]} />
+      )}
+      <SpeechBubble>{setupBubble(mode)}</SpeechBubble>
+    </div>
   );
 }
 
