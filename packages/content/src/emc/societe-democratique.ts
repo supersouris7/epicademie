@@ -20,6 +20,9 @@ const vp =
   (quote: string): Citation => ({ quote, from: { id, label: 'le site Vie publique' } });
 const prog = (quote: string): Citation => ({ quote });
 
+/** Explication guidée : l'indice, puis ce qu'il faut faire pour trouver (la réponse en gras suit). */
+const guide = (indice: string, ensuite: string) => ({ etapes: [indice, ensuite] as const });
+
 const citoyen = vp('vie-publique-citoyen');
 const journeeLaicite = vp('vie-publique-laicite-journee');
 const chronoLaicite = vp('vie-publique-laicite-chrono');
@@ -124,14 +127,24 @@ const DEVOIRS = prog(
 
 const citoyennete: Notion = {
   id: 'em6-citoyennete',
+  version: 2,
   title: 'La citoyenneté : élire, représenter, servir l’intérêt général',
   hint: 'Repense au mémo : qui est citoyen, comment on désigne un représentant et pour qui il agit.',
   programme: PROGRAMME,
   credit: CREDIT,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Pour certaines élections, des étrangers de l’Union européenne peuvent aussi voter en France.',
+      source: 'vie-publique-citoyen',
+      citation: ETRANGERS.quote,
+    },
+  ],
   memo: [
-    'Un **citoyen** français a la **nationalité** française : il a des **droits politiques** (voter, être candidat) et des devoirs, comme payer ses **impôts**.',
-    'Les **représentants**, choisis par un **vote**, portent la parole des autres et participent aux **délibérations**. Ils sont responsables devant ceux qui les ont élus.',
-    'Ils visent l’**intérêt général**, l’intérêt commun de tous, générations futures comprises. Exemple : ton **délégué** de classe parle pour la classe, pas seulement pour ses amis.',
+    'Un **citoyen** français a la **nationalité** française et des **droits politiques** : voter, être candidat.',
+    'Un **représentant**, choisi par un vote, porte la parole des autres : le **délégué** de classe.',
+    'Les élus visent l’**intérêt général**, l’intérêt de tous, y compris des générations futures.',
   ],
   faits: [
     {
@@ -153,6 +166,10 @@ const citoyennete: Notion = {
         },
       ],
       gap: ['Les représentants, choisis par un ', ', portent la parole des autres.', ['vote', 'scrutin', 'suffrage']],
+      ...guide(
+        'Pense à ton délégué de classe : pour qui parle-t-il ?',
+        'Retrouve son rôle : il a été choisi par un vote et il redit ce que la classe pense.',
+      ),
       explain: 'Choisi par un vote, le représentant parle au nom des autres et participe aux décisions collectives.',
     },
     {
@@ -171,6 +188,10 @@ const citoyennete: Notion = {
         },
       ],
       gap: ['L’intérêt ', ' est l’intérêt commun de tous les membres de la société.', ['général', 'general']],
+      ...guide(
+        'Compare un choix pour toi seul et un choix qui sert toute la classe.',
+        'Repère le bon sens du mot : ce qui profite à tous, pas à une seule personne.',
+      ),
       explain: 'L’intérêt général dépasse les envies particulières : il concerne tous les membres de la société.',
     },
     {
@@ -189,6 +210,10 @@ const citoyennete: Notion = {
         },
       ],
       gap: ['L’intérêt général prend en compte les ', ' futures.', ['générations', 'generations']],
+      ...guide(
+        'Pense à un arbre planté aujourd’hui : qui en profitera dans vingt ans ?',
+        'Repère qui est concerné : les enfants d’aujourd’hui et ceux qui naîtront plus tard.',
+      ),
       explain: 'Protéger l’environnement aujourd’hui, c’est aussi penser aux personnes qui vivront demain.',
     },
     {
@@ -211,6 +236,10 @@ const citoyennete: Notion = {
         ' et suivent les règles de leur assemblée.',
         ['électeurs', 'electeurs', 'électrices et électeurs', 'citoyens', 'autres'],
       ],
+      ...guide(
+        'Imagine un délégué élu : à qui doit-il rendre des comptes ?',
+        'Retiens : il redit la parole de ceux qui l’ont élu et il suit les règles du conseil.',
+      ),
       explain: 'Être responsable, c’est rendre fidèlement la parole des électeurs en respectant les règles.',
     },
     {
@@ -226,6 +255,10 @@ const citoyennete: Notion = {
         },
       ],
       gap: ['Le citoyen français a nécessairement la ', ' française.', ['nationalité', 'nationalite']],
+      ...guide(
+        'Pense au pays auquel tu appartiens officiellement.',
+        'Élimine ce qui ne change pas ton pays : une maison ou une ville ne font pas un citoyen.',
+      ),
       explain: 'La nationalité française donne le statut juridique de citoyen, avec des droits et des devoirs.',
     },
     {
@@ -242,12 +275,16 @@ const citoyennete: Notion = {
         '.',
         ['politiques', 'politique', 'civiques', 'civique'],
       ],
+      ...guide(
+        'Cherche le droit qui sert à choisir ou à devenir un représentant.',
+        'Élimine les droits de la vie de tous les jours : école, mariage, maison.',
+      ),
       explain: 'Les droits politiques permettent de participer à la vie publique : voter et être candidat.',
     },
     {
       ...IMPOTS,
       q: 'À quoi servent les impôts que le citoyen doit payer ?',
-      a: 'à financer les charges supportées par l’État',
+      a: 'à financer les dépenses de l’État, au service de tous',
       wrong: [
         { label: 'à acheter le droit de vote', why: 'Le droit de vote ne s’achète pas.' },
         {
@@ -260,6 +297,10 @@ const citoyennete: Notion = {
         },
       ],
       gap: ['Payer ses ', ' est un devoir du citoyen.', ['impôts', 'impots', 'impôt', 'impot']],
+      ...guide(
+        'Pense à ce que paient tous les habitants pour l’école et les secours.',
+        'Retiens : l’argent des impôts finance les dépenses de l’État, au service de tous.',
+      ),
       explain: 'Les impôts permettent de participer au financement des dépenses de l’État, au service de tous.',
     },
     {
@@ -283,6 +324,10 @@ const citoyennete: Notion = {
         ' peuvent aussi voter en France.',
         ['européenne', 'europeenne'],
       ],
+      ...guide(
+        'Pense au lien entre le droit de vote et la citoyenneté.',
+        'Retiens : le vote est réservé aux citoyens français, et à des Européens pour certaines élections.',
+      ),
       explain: 'Le vote est lié à la citoyenneté, avec une ouverture à l’Union européenne pour certains scrutins.',
     },
   ],
@@ -301,12 +346,16 @@ const citoyennete: Notion = {
   libres: [
     {
       ...INTERET,
-      q: 'Comment appelle-t-on l’intérêt commun de tous les membres de la société ? (deux mots)',
+      q: 'Comment appelle-t-on ce qui profite à tous les membres de la société, et que les élus doivent servir ? (deux mots)',
       accepted: ['intérêt général', 'l’intérêt général', 'interet general'],
       traps: [
         { text: 'intérêt particulier', why: 'L’intérêt particulier est celui d’une personne ou d’un petit groupe.' },
         { text: 'intérêt personnel', why: 'L’intérêt personnel ne concerne qu’une personne.' },
       ],
+      ...guide(
+        'Cherche le nom de ce qui profite à tous les membres de la société.',
+        'Retrouve les deux mots : ce qui sert tout le monde, à l’opposé de l’intérêt d’une personne.',
+      ),
       explain: 'On parle d’intérêt général quand le but est le bien commun de tous.',
     },
     {
@@ -329,6 +378,10 @@ const citoyennete: Notion = {
         { text: 'tirage au sort', why: 'Le programme parle de représentants choisis par un vote.' },
         { text: 'impôt', why: 'L’impôt finance des dépenses : il ne désigne personne.' },
       ],
+      ...guide(
+        'Pense à ce que tu fais en classe pour choisir un délégué.',
+        'Retiens le mot : on choisit un représentant en votant, c’est un vote ou un scrutin.',
+      ),
       explain: 'Les représentants sont choisis par un vote.',
     },
     {
@@ -346,6 +399,10 @@ const citoyennete: Notion = {
         { text: 'résidence', why: 'Résider en France ne suffit pas pour être citoyen français.' },
         { text: 'impôt', why: 'Payer l’impôt est un devoir, pas ce qui fait la citoyenneté.' },
       ],
+      ...guide(
+        'Cherche ce qui relie une personne à son pays, en droit.',
+        'Retrouve le mot : être français, c’est avoir la nationalité française.',
+      ),
       explain: 'Le citoyen français a la nationalité française.',
     },
   ],
@@ -368,6 +425,10 @@ const citoyennete: Notion = {
             { label: 'décider sans écouter personne', why: 'Représenter, c’est porter la parole des autres.' },
             { label: 'obliger les élèves à voter pour elle', why: 'Un vote doit laisser chacun libre de choisir.' },
           ],
+          ...guide(
+            'Relis ce que promet Inès : pour qui parle-t-elle ?',
+            'Compare avec Noa : Inès porte les demandes de toute la classe, donc elle représente.',
+          ),
           explain: 'Inès promet de porter la parole de tous : c’est le rôle d’une représentante.',
         },
         {
@@ -379,6 +440,10 @@ const citoyennete: Notion = {
             { label: 'elle parle de casiers', why: 'Le sujet n’est pas le problème : le problème est qui en profite.' },
             { label: 'elle est faite avant le vote', why: 'Faire des propositions avant un vote est normal.' },
           ],
+          ...guide(
+            'Regarde à qui profitent les casiers neufs dans la proposition de Noa.',
+            'Compare : une mesure qui sert seulement des amis ne sert pas tout le monde.',
+          ),
           explain: 'L’intérêt général est commun à tous : une mesure réservée à quelques amis ne le sert pas.',
         },
       ],
@@ -401,6 +466,10 @@ const citoyennete: Notion = {
             { label: 'aux élus d’autrefois', why: 'Elle regarde vers l’avenir, pas vers le passé.' },
             { label: 'à elle seule', why: 'Sa phrase concerne d’autres personnes, à venir.' },
           ],
+          ...guide(
+            'Relis la dernière phrase de l’élue : de qui parle-t-elle ?',
+            'Repère « plus tard » : elle pense à des enfants qui ne sont pas encore là.',
+          ),
           explain: 'Une décision d’intérêt général pense aussi aux générations futures.',
         },
         {
@@ -412,6 +481,10 @@ const citoyennete: Notion = {
             { label: 'le fait de préparer un avis', why: 'Préparer un avis est la manière de délibérer.' },
             { label: 'le terrain vide', why: 'Un terrain vide n’est pas un intérêt défendu par quelqu’un.' },
           ],
+          ...guide(
+            'Cherche l’idée qui ne profite qu’à une seule personne.',
+            'Compare le parking pour une boutique et les bancs ouverts à tous.',
+          ),
           explain: 'Le parking sert une seule boutique, alors que le parc profite à tous.',
         },
       ],
@@ -423,14 +496,24 @@ const citoyennete: Notion = {
 
 const laicite: Notion = {
   id: 'em6-laicite',
+  version: 2,
   title: 'La laïcité à l’École',
   hint: 'Demande-toi ce que la loi permet à chaque personne et ce qu’elle demande à l’État.',
   programme: PROGRAMME,
   credit: CREDIT,
+  guide: true,
+  sens: [
+    {
+      type: 'histoire',
+      text: 'Le 9 décembre rappelle la loi de 1905 sur la séparation des Églises et de l’État.',
+      source: 'vie-publique-laicite-journee',
+      citation: LOI_1905.quote,
+    },
+  ],
   memo: [
-    'La **laïcité** garantit la **liberté de conscience** : croire, ne pas croire ou changer de religion. La loi de 1905 sépare les Églises et l’État, qui reste neutre : c’est la **neutralité**.',
-    'L’école publique est un espace à l’abri du **prosélytisme** : la loi de 2004 interdit aux élèves les signes religieux portés **ostensiblement**. Exemple : une médaille discrète reste autorisée.',
-    'La laïcité est un principe **juridique**, pas une opinion : elle protège le libre exercice des **cultes**.',
+    'La **laïcité** garantit la **liberté de conscience** : croire, ne pas croire ou changer de religion.',
+    'Selon la loi de 1905, l’État est neutre : c’est la **neutralité** envers les religions.',
+    'À l’école, la loi de 2004 interdit aux élèves les signes religieux portés **ostensiblement** ; le **prosélytisme** (insister pour convertir) y est écarté.',
   ],
   faits: [
     {
@@ -453,6 +536,10 @@ const laicite: Notion = {
         ', c’est-à-dire le droit de croire, de ne pas croire ou de changer de religion.',
         ['conscience'],
       ],
+      ...guide(
+        'Pense à ce que chacun peut choisir librement dans sa tête et son cœur.',
+        'Retiens : la laïcité protège le choix de croire, de ne pas croire ou de changer.',
+      ),
       explain:
         'Chacun reste libre de ses croyances, et tous les citoyens sont égaux, quelles que soient leurs opinions.',
     },
@@ -473,6 +560,10 @@ const laicite: Notion = {
         ' de religion.',
         ['changer'],
       ],
+      ...guide(
+        'Compte les choix possibles : croire, et quoi d’autre ?',
+        'Retiens les trois choix : croire, ne pas croire, ou passer d’une croyance à une autre.',
+      ),
       explain: 'La liberté de conscience protège trois choix : croire, ne pas croire, changer.',
     },
     {
@@ -491,6 +582,10 @@ const laicite: Notion = {
         },
       ],
       gap: ['La loi de 1905 fonde la ', ' de l’État à l’égard des religions.', ['neutralité', 'neutralite']],
+      ...guide(
+        'Imagine un arbitre de match : il ne soutient aucune équipe.',
+        'Compare avec l’État : il ne favorise ni ne combat aucune religion.',
+      ),
       explain: 'L’État ne favorise ni ne combat aucune religion : il est neutre.',
     },
     {
@@ -504,6 +599,10 @@ const laicite: Notion = {
         { label: 'elle reconnaît un culte officiel', why: 'Elle n’en reconnaît aucun.' },
       ],
       gap: ['La République ne reconnaît, ne salarie ni ne ', ' aucun culte.', ['subventionne', 'finance']],
+      ...guide(
+        'Lis la loi mot à mot : elle écarte trois choses pour les cultes.',
+        'Retiens : la République ne reconnaît, ne paie et ne finance aucun culte.',
+      ),
       explain: 'C’est le principe de séparation : aucun culte n’est officiel ni financé par la République.',
     },
     {
@@ -525,6 +624,10 @@ const laicite: Notion = {
         },
       ],
       gap: ['La loi de 1905 concerne la ', ' des Églises et de l’État.', ['séparation', 'separation']],
+      ...guide(
+        'Observe les mots « Églises » et « État » : que fait la loi entre eux ?',
+        'Retiens : la loi de 1905 sépare les Églises et l’État. Chaque 9 décembre, on fête la laïcité.',
+      ),
       explain: 'La loi du 9 décembre 1905 sépare les Églises et l’État ; le 9 décembre est la journée de la laïcité.',
     },
     {
@@ -541,6 +644,10 @@ const laicite: Notion = {
         ' une appartenance religieuse sont interdits aux élèves.',
         ['ostensiblement'],
       ],
+      ...guide(
+        'Pense à un signe très visible, qu’on remarque tout de suite.',
+        'Retiens : la loi interdit les signes très visibles, pas la croyance elle-même.',
+      ),
       explain: 'La loi de 2004 interdit ce qui manifeste ostensiblement, c’est-à-dire très visiblement, une religion.',
     },
     {
@@ -557,6 +664,10 @@ const laicite: Notion = {
         },
       ],
       gap: ['Les signes ', ' d’appartenance religieuse restent autorisés pour les élèves.', ['discrets', 'discret']],
+      ...guide(
+        'Pense à un petit objet porté sous un vêtement.',
+        'Retiens : un signe discret, que personne ne remarque, reste autorisé pour un élève.',
+      ),
       explain: 'Seuls les signes portés de façon ostensible sont interdits.',
     },
     {
@@ -574,6 +685,10 @@ const laicite: Notion = {
         ' avec l’élève.',
         ['dialogue', 'échange', 'echange', 'entretien'],
       ],
+      ...guide(
+        'Pense à ce qui vient avant la sanction, quand l’élève et l’adulte se retrouvent.',
+        'Retiens : on discute d’abord avec l’élève, la sanction vient après.',
+      ),
       explain: 'On commence par discuter avec l’élève avant toute sanction.',
     },
     {
@@ -589,6 +704,10 @@ const laicite: Notion = {
         },
       ],
       gap: ['La laïcité est un principe ', ' et non une opinion.', ['juridique']],
+      ...guide(
+        'Demande-toi si la laïcité est une croyance ou une règle écrite.',
+        'Retiens : c’est une règle de droit, valable pour tous, pas un avis personnel.',
+      ),
       explain: 'La laïcité est inscrite dans le droit : elle diffère des convictions personnelles.',
     },
   ],
@@ -613,6 +732,10 @@ const laicite: Notion = {
         { text: '14 juillet', why: 'Le 14 juillet est la fête nationale.' },
         { text: '20 novembre', why: 'Le 20 novembre est la journée des droits de l’enfant.' },
       ],
+      ...guide(
+        'Rappelle-toi la date de la loi de séparation de 1905.',
+        'Retiens : c’est le jour anniversaire de la loi de 1905, fêté dans les écoles.',
+      ),
       explain: 'Le 9 décembre rappelle la loi de 1905.',
     },
     {
@@ -623,6 +746,10 @@ const laicite: Notion = {
         { text: 'circulation', why: 'La liberté de circulation est un autre droit.' },
         { text: 'la presse', why: 'La liberté de la presse concerne les journaux.' },
       ],
+      ...guide(
+        'Rappelle-toi le mot qui désigne le droit de croire ou non.',
+        'Retiens : on parle de liberté de conscience, pas de liberté de la presse ou de circulation.',
+      ),
       explain: 'La laïcité protège la liberté de conscience.',
     },
     {
@@ -636,6 +763,10 @@ const laicite: Notion = {
         },
         { text: 'programme', why: 'Le programme dit ce qu’on apprend.' },
       ],
+      ...guide(
+        'Rappelle-toi le mémo : le mot a 12 lettres, il commence par « prosé » et finit par « -tisme ».',
+        'Retiens le mot : cette pression pour convaincre s’appelle le prosélytisme.',
+      ),
       explain: 'Le prosélytisme cherche à convaincre d’adopter une religion : l’école laïque en protège les élèves.',
     },
   ],
@@ -658,6 +789,10 @@ const laicite: Notion = {
             { label: 'non, seuls les adultes peuvent en porter', why: 'La loi permet les signes discrets aux élèves.' },
             { label: 'oui, parce qu’un cadeau est toujours permis', why: 'Ce qui compte est la discrétion du signe.' },
           ],
+          ...guide(
+            'Regarde où Yanis porte sa médaille : est-elle visible ?',
+            'Compare avec la loi : seuls les signes ostensibles sont interdits aux élèves.',
+          ),
           explain: 'Cachée sous le pull, la médaille ne manifeste pas ostensiblement une religion.',
         },
         {
@@ -669,6 +804,10 @@ const laicite: Notion = {
             { label: 'elle concerne la couleur de son pull', why: 'La remarque concerne les croyances.' },
             { label: 'elle l’empêche de rentrer chez lui', why: 'Il n’est pas question de se déplacer.' },
           ],
+          ...guide(
+            'Relis la phrase du camarade : que demande-t-il à Yanis ?',
+            'Repère la pression : il veut que Yanis croie comme lui, ce que l’école doit empêcher.',
+          ),
           explain: 'Faire pression pour qu’un élève croie comme soi, c’est du prosélytisme, que l’école doit empêcher.',
         },
       ],
@@ -694,6 +833,10 @@ const laicite: Notion = {
             { label: 'l’État choisit une seule religion', why: 'L’État ne reconnaît aucun culte.' },
             { label: 'seule la religion de la majorité est permise', why: 'La liberté concerne tous les cultes.' },
           ],
+          ...guide(
+            'Relis la question de Lou, puis la réponse de la professeure.',
+            'Retiens : l’État ne choisit aucun culte et chacun pratique librement le sien.',
+          ),
           explain: 'La laïcité associe la neutralité de l’État et le libre exercice des cultes.',
         },
         {
@@ -708,6 +851,10 @@ const laicite: Notion = {
             { label: 'aux seuls élèves croyants', why: 'Les règles sont les mêmes pour tous.' },
             { label: 'à la professeure uniquement', why: 'La règle ne concerne pas qu’une personne.' },
           ],
+          ...guide(
+            'Relis la dernière ligne du texte : à qui s’appliquent les règles ?',
+            'Retiens : les mêmes règles valent pour tous les membres de l’établissement.',
+          ),
           explain: 'La laïcité impose des règles à tous les membres de la communauté scolaire.',
         },
       ],
@@ -719,14 +866,24 @@ const laicite: Notion = {
 
 const institutions: Notion = {
   id: 'em6-institutions-proximite',
+  version: 2,
   title: 'Les institutions de proximité : collège, commune, département, région',
   hint: 'Repère l’échelle : le collège, la commune, le département ou la région, puis sa mission.',
   programme: PROGRAMME,
   credit: CREDIT,
+  guide: true,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Un collège public est construit, entretenu et équipé par le département.',
+      source: 'vie-publique-departement',
+      citation: COLLEGES.quote,
+    },
+  ],
   memo: [
-    'La **commune** est la **collectivité territoriale** la plus proche : le **conseil municipal** élu la gère avec le maire, qu’il élit. Elle s’occupe des écoles primaires.',
-    'Le **département** gère les collèges et les secours contre les incendies ; la **région** gère les lycées et les transports.',
-    'Au collège, tu es représenté par le **délégué** de classe, l’**éco-délégué** et les élus du **conseil de la vie collégienne**. Exemple : le délégué porte la parole de la classe.',
+    'La **commune** est la **collectivité territoriale** la plus proche : son **conseil municipal** élit le maire.',
+    'Les écoles dépendent de la commune, les collèges du **département**, les lycées de la **région**.',
+    'Au collège, le **délégué** de classe et l’**éco-délégué** portent la parole des élèves.',
   ],
   faits: [
     {
@@ -746,6 +903,10 @@ const institutions: Notion = {
         ', des représentants répondent à des besoins collectifs.',
         ['échelles', 'echelles', 'niveaux'],
       ],
+      ...guide(
+        'Pense à la plus petite échelle, ta classe, puis aux plus grandes.',
+        'Retiens la liste : classe, collège, commune, département, région, pays, Union européenne.',
+      ),
       explain:
         'Classe, collège, commune, département, région, pays, Union européenne : chaque échelle a ses représentants.',
     },
@@ -759,6 +920,10 @@ const institutions: Notion = {
         { label: 'le département', why: 'Un département comprend de nombreuses communes.' },
       ],
       gap: ['La collectivité qui agit sur le plus petit territoire est la ', '.', ['commune']],
+      ...guide(
+        'Imagine des cercles autour de chez toi, du plus petit au plus grand.',
+        'Compare : le département, la région et l’Union européenne couvrent chacun beaucoup de communes.',
+      ),
       explain: 'La commune est l’échelon le plus proche des habitants.',
     },
     {
@@ -771,6 +936,10 @@ const institutions: Notion = {
         { label: 'le conseil départemental et son président', why: 'Ils gèrent le département.' },
       ],
       gap: ['La commune est gérée par le conseil ', ' et par le maire.', ['municipal']],
+      ...guide(
+        'Pense à l’assemblée installée à la mairie de ta ville.',
+        'Retiens : le conseil municipal et le maire gèrent la commune.',
+      ),
       explain: 'Le conseil municipal et le maire gèrent la commune.',
     },
     {
@@ -786,6 +955,10 @@ const institutions: Notion = {
         },
       ],
       gap: ['Le maire est élu par le conseil ', '.', ['municipal']],
+      ...guide(
+        'Pense à qui vote d’abord : les habitants élisent une assemblée.',
+        'Retiens : les habitants élisent le conseil, puis ce conseil élit le maire.',
+      ),
       explain: 'Les habitants élisent le conseil municipal, qui choisit à son tour le maire.',
     },
     {
@@ -802,6 +975,10 @@ const institutions: Notion = {
         ' de la commune.',
         ['habitants', 'citoyens', 'électeurs', 'electeurs'],
       ],
+      ...guide(
+        'Demande-toi de qui les conseillers municipaux portent la parole.',
+        'Retiens : le conseil réunit des élus qui représentent les habitants de la commune.',
+      ),
       explain: 'Les conseillers municipaux représentent les habitants de la commune.',
     },
     {
@@ -814,6 +991,10 @@ const institutions: Notion = {
         { label: 'l’Union européenne', why: 'Ce n’est pas son rôle.' },
       ],
       gap: ['Les écoles publiques maternelles et élémentaires sont gérées par la ', '.', ['commune']],
+      ...guide(
+        'Pense à l’école de ton quartier : quelle collectivité est la plus proche ?',
+        'Retiens : écoles, commune ; collèges, département ; lycées, région.',
+      ),
       explain: 'Écoles : la commune ; collèges : le département ; lycées : la région.',
     },
     {
@@ -830,6 +1011,10 @@ const institutions: Notion = {
         '.',
         ['département', 'departement', 'conseil départemental'],
       ],
+      ...guide(
+        'Pense à la suite des établissements : écoles, collèges, lycées.',
+        'Retiens : le département construit, entretient et équipe les collèges.',
+      ),
       explain: 'Les collèges relèvent du département.',
     },
     {
@@ -842,6 +1027,10 @@ const institutions: Notion = {
         { label: 'le conseil de la vie collégienne', why: 'Ce conseil ne construit pas d’établissement.' },
       ],
       gap: ['Les lycées sont construits et équipés par la ', '.', ['région', 'region']],
+      ...guide(
+        'Pense à la collectivité qui couvre le plus grand territoire des trois.',
+        'Retiens : la région construit, entretient et équipe les lycées.',
+      ),
       explain: 'Les lycées relèvent de la région.',
     },
     {
@@ -855,6 +1044,10 @@ const institutions: Notion = {
         { label: 'le conseil de la vie collégienne', why: 'Il représente les élèves.' },
       ],
       gap: ['Le service départemental d’incendie et de ', ' protège contre les incendies.', ['secours']],
+      ...guide(
+        'Pense aux pompiers : à quelle échelle sont-ils organisés ?',
+        'Retiens : au niveau du département, le SDIS protège contre les incendies.',
+      ),
       explain: 'Le département organise les secours contre les incendies.',
     },
     {
@@ -868,6 +1061,10 @@ const institutions: Notion = {
         { label: 'les pompiers', why: 'Les secours contre l’incendie sont départementaux.' },
       ],
       gap: ['Le premier poste de dépenses des régions est le ', '.', ['transport', 'transports']],
+      ...guide(
+        'Pense à ce qui permet de se déplacer d’une ville à l’autre.',
+        'Retiens : le transport est le premier poste budgétaire des régions.',
+      ),
       explain: 'Les régions consacrent leur premier budget au transport.',
     },
     {
@@ -880,6 +1077,10 @@ const institutions: Notion = {
         { label: 'construire les lycées', why: 'Les lycées relèvent de la région.' },
       ],
       gap: ['Le conseil municipal vote le ', ' de la commune.', ['budget']],
+      ...guide(
+        'Pense à un plan qui compte l’argent reçu et l’argent dépensé.',
+        'Retiens : le conseil municipal vote ce plan pour la commune.',
+      ),
       explain: 'Le budget prévoit les recettes et les dépenses : le conseil municipal le vote.',
     },
     {
@@ -893,6 +1094,10 @@ const institutions: Notion = {
         { label: 'toute la vie', why: 'Un mandat est limité dans le temps.' },
       ],
       gap: ['Les conseillers départementaux sont élus pour ', ' ans.', ['six', '6']],
+      ...guide(
+        'Pense à un mandat : une durée fixée, ni un an ni toute la vie.',
+        'Retiens : les conseillers départementaux sont élus pour six ans.',
+      ),
       explain: 'Un mandat dure un temps fixé : six ans pour les conseillers départementaux.',
     },
   ],
@@ -912,11 +1117,22 @@ const institutions: Notion = {
     {
       ...COLLEGES,
       q: 'Quelle collectivité territoriale s’occupe des bâtiments des collèges ?',
-      accepted: ['département', 'le département', 'departement', 'le departement', 'le conseil départemental'],
+      accepted: [
+        'département',
+        'le département',
+        'departement',
+        'le departement',
+        'conseil départemental',
+        'le conseil départemental',
+      ],
       traps: [
         { text: 'la commune', why: 'La commune gère les écoles maternelles et élémentaires.' },
         { text: 'la région', why: 'La région s’occupe des lycées.' },
       ],
+      ...guide(
+        'Pense à l’échelle intermédiaire : plus grande que la commune, plus petite que la région.',
+        'Retiens : le département construit et entretient les collèges.',
+      ),
       explain: 'C’est le département qui construit et entretient les collèges.',
     },
     {
@@ -927,16 +1143,24 @@ const institutions: Notion = {
         { text: 'conseil régional', why: 'Le conseil régional gère la région.' },
         { text: 'conseil départemental', why: 'Le conseil départemental gère le département.' },
       ],
+      ...guide(
+        'Pense à l’assemblée élue par les habitants de la commune.',
+        'Retiens : le maire est élu par le conseil municipal.',
+      ),
       explain: 'Le maire est élu par le conseil municipal.',
     },
     {
       ...LYCEES,
       q: 'Quelle collectivité territoriale s’occupe des lycées ?',
-      accepted: ['région', 'la région', 'region', 'la region', 'le conseil régional'],
+      accepted: ['région', 'la région', 'region', 'la region', 'conseil régional', 'le conseil régional'],
       traps: [
         { text: 'le département', why: 'Le département s’occupe des collèges.' },
         { text: 'la commune', why: 'La commune s’occupe des écoles primaires.' },
       ],
+      ...guide(
+        'Pense à la collectivité qui couvre le plus grand territoire des trois.',
+        'Retiens : la région s’occupe des lycées.',
+      ),
       explain: 'La région construit et équipe les lycées.',
     },
   ],
@@ -959,6 +1183,10 @@ const institutions: Notion = {
             { label: 'à la région', why: 'La région s’occupe des lycées.' },
             { label: 'au délégué de classe', why: 'Le délégué porte la parole, il n’entretient pas les bâtiments.' },
           ],
+          ...guide(
+            'Cherche le mot « collège » : quelle collectivité l’entretient ?',
+            'Retiens : écoles, commune ; collèges, département ; lycées, région.',
+          ),
           explain: 'L’entretien des collèges est une mission du département.',
         },
         {
@@ -970,6 +1198,10 @@ const institutions: Notion = {
             { label: 'la région', why: 'La région s’occupe des lycées.' },
             { label: 'le conseil de la vie collégienne', why: 'Il concerne la vie au collège.' },
           ],
+          ...guide(
+            'Cherche l’école maternelle dans le texte, puis la collectivité qui la gère.',
+            'Retiens : écoles, commune ; collèges, département ; lycées, région.',
+          ),
           explain: 'La commune gère les écoles publiques de son territoire.',
         },
         {
@@ -981,6 +1213,10 @@ const institutions: Notion = {
             { label: 'le département', why: 'Le département gère les collèges.' },
             { label: 'la lycéenne', why: 'Elle signale le problème, la collectivité le traite.' },
           ],
+          ...guide(
+            'Cherche le mot « lycée » dans le texte, puis la collectivité qui l’entretient.',
+            'Retiens : écoles, commune ; collèges, département ; lycées, région.',
+          ),
           explain: 'La région entretient les lycées.',
         },
       ],
@@ -1006,6 +1242,10 @@ const institutions: Notion = {
             },
             { label: 'les conseillers régionaux', why: 'Ils agissent à l’échelle de la région.' },
           ],
+          ...guide(
+            'Relis les personnes citées dans le texte : qui parle pour les élèves ?',
+            'Retiens : au collège, les délégués et le conseil de la vie collégienne représentent les élèves.',
+          ),
           explain:
             'Au collège, les délégués, les éco-délégués et les élus du conseil de la vie collégienne représentent les élèves.',
         },
@@ -1018,6 +1258,10 @@ const institutions: Notion = {
             { label: 'pour décider sans écouter la classe', why: 'Représenter, c’est porter la parole des autres.' },
             { label: 'pour éviter tout débat', why: 'Les représentants participent aux délibérations.' },
           ],
+          ...guide(
+            'Regarde ce que propose l’élève qui veut décider seul.',
+            'Compare : des représentants portent la parole de tous et discutent avant de décider.',
+          ),
           explain: 'La démocratie représentative organise la parole de tous et la discussion avant la décision.',
         },
       ],
@@ -1029,14 +1273,24 @@ const institutions: Notion = {
 
 const droitsEnfant: Notion = {
   id: 'em6-droits-enfant',
+  version: 2,
   title: 'Les droits de l’enfant et la CIDE',
   hint: 'Pense à la Convention internationale : qui est un enfant, quels droits il a, qui doit les faire respecter.',
   programme: PROGRAMME,
   credit: CREDIT,
+  guide: true,
+  sens: [
+    {
+      type: 'histoire',
+      text: 'La Convention des droits de l’enfant a été adoptée le 20 novembre 1989 aux Nations unies.',
+      source: 'vie-publique-cide',
+      citation: ADOPTION.quote,
+    },
+  ],
   memo: [
-    'La **Convention internationale des droits de l’enfant** (CIDE), adoptée le 20 novembre 1989, concerne tout être humain de moins de 18 ans. La France l’a **ratifiée** en 1990.',
-    'Elle garantit des droits : éducation, nom et **nationalité**, protection contre la violence, loisirs, respect de ses opinions. Les États qui l’ont ratifiée doivent la respecter.',
-    'Les droits s’accompagnent de **devoirs** : respecter ceux des autres. Exemple : tu as le droit de donner ton avis, et le devoir d’écouter celui des autres.',
+    'La **Convention internationale des droits de l’enfant** (CIDE), adoptée en 1989, protège les moins de 18 ans.',
+    'Elle garantit, par exemple, l’éducation, un nom, les loisirs et la protection contre la violence.',
+    'Les États qui l’ont **ratifiée**, dont la France en 1990, doivent la respecter.',
   ],
   faits: [
     {
@@ -1049,6 +1303,10 @@ const droitsEnfant: Notion = {
         { label: 'le 7 août 1990', why: 'C’est la date à laquelle la France l’a ratifiée.' },
       ],
       gap: ['La Convention internationale des droits de l’enfant a été adoptée en ', ' (l’année).', ['1989']],
+      ...guide(
+        'Rappelle-toi la date de la journée internationale des droits de l’enfant.',
+        'Retiens : la CIDE a été adoptée le 20 novembre 1989, aux Nations unies.',
+      ),
       explain: 'La CIDE a été adoptée aux Nations unies le 20 novembre 1989.',
     },
     {
@@ -1060,11 +1318,15 @@ const droitsEnfant: Notion = {
         { label: 'seulement les élèves de l’école primaire', why: 'Être élève n’est pas le critère.' },
         {
           label: 'toute personne de moins de 21 ans',
-          why: 'La CIDE fixe la limite à 18 ans, sauf majorité plus précoce.',
+          why: 'La CIDE fixe la limite à 18 ans.',
         },
       ],
       gap: ['Pour la CIDE, un enfant est un être humain âgé de moins de ', ' ans.', ['18', 'dix-huit', 'dix huit']],
-      explain: 'La CIDE retient 18 ans, sauf si la loi du pays fixe la majorité plus tôt.',
+      ...guide(
+        'Cherche la limite d’âge, au-delà de laquelle on n’est plus protégé comme enfant.',
+        'Retiens : pour la CIDE, un enfant a moins de 18 ans.',
+      ),
+      explain: 'La CIDE retient 18 ans.',
     },
     {
       ...EDUCATION,
@@ -1079,6 +1341,10 @@ const droitsEnfant: Notion = {
         { label: 'le droit d’être élu maire', why: 'Un enfant ne peut pas être élu maire.' },
       ],
       gap: ['La CIDE reconnaît à l’enfant le droit à l’', '.', ['éducation', 'education', 'instruction']],
+      ...guide(
+        'Pense à ce que tu fais chaque jour au collège.',
+        'Élimine les droits d’adultes : voter, être élu. Retiens : l’éducation est un droit de l’enfant.',
+      ),
       explain: 'Le droit à l’éducation est l’un des droits énoncés par la CIDE.',
     },
     {
@@ -1098,7 +1364,11 @@ const droitsEnfant: Notion = {
         ' de l’enfant sur toute question qui le concerne.',
         ['opinions', 'opinion', 'avis'],
       ],
-      explain: 'C’est l’un des quatre principes de la Convention.',
+      ...guide(
+        'Pense à une décision qui te concerne : doit-on t’écouter ?',
+        'Retiens : la CIDE demande de respecter l’opinion de l’enfant, sans qu’il décide seul.',
+      ),
+      explain: 'La Convention demande de respecter les opinions de l’enfant.',
     },
     {
       ...NOM,
@@ -1113,6 +1383,10 @@ const droitsEnfant: Notion = {
         { label: 'garder un nom secret pour tous', why: 'Il s’agit d’avoir un nom reconnu.' },
       ],
       gap: ['Tout enfant a le droit d’avoir un nom, une ', ' et une identité.', ['nationalité', 'nationalite']],
+      ...guide(
+        'Pense à ce qui te fait reconnaître officiellement : prénom, nom, et quoi encore ?',
+        'Retiens : un nom, une nationalité et une identité aident à être reconnu et protégé.',
+      ),
       explain: 'Un nom et une nationalité permettent d’être reconnu et protégé.',
     },
     {
@@ -1125,6 +1399,10 @@ const droitsEnfant: Notion = {
         { label: 'tout désaccord avec un camarade', why: 'Un désaccord n’est pas une violence.' },
       ],
       gap: ['L’enfant a le droit d’être protégé de la violence et de la ', '.', ['maltraitance']],
+      ...guide(
+        'Pense à ce dont un enfant doit être protégé pour grandir en sécurité.',
+        'Retiens : la CIDE protège de la violence, de la maltraitance et de l’exploitation.',
+      ),
       explain: 'La protection contre la violence est un droit fondamental de l’enfant.',
     },
     {
@@ -1133,10 +1411,14 @@ const droitsEnfant: Notion = {
       a: 'jouer et avoir des loisirs',
       wrong: [
         { label: 'travailler à plein temps à tout âge', why: 'La CIDE protège les enfants de l’exploitation.' },
-        { label: 'faire la guerre', why: 'La CIDE reconnaît le droit de ne pas la faire.' },
+        { label: 'faire la guerre', why: 'La CIDE protège l’enfant de la violence : ce n’est pas un de ses droits.' },
         { label: 'conduire une voiture', why: 'Ce n’est pas un droit énoncé par la CIDE.' },
       ],
       gap: ['L’enfant a le droit de jouer et d’avoir des ', '.', ['loisirs', 'loisir']],
+      ...guide(
+        'Élimine ce qui ferait du mal à un enfant ou qui est hors de son âge.',
+        'Retiens : jouer et avoir des loisirs sont des droits de l’enfant.',
+      ),
       explain: 'Se reposer et jouer comptent aussi pour grandir.',
     },
     {
@@ -1150,6 +1432,10 @@ const droitsEnfant: Notion = {
         { label: 'c’est un texte sans effet', why: 'Les États sont responsables du respect de ces droits.' },
       ],
       gap: ['Pour les États qui l’ont ratifiée, la CIDE est un texte ', '.', ['contraignant', 'obligatoire']],
+      ...guide(
+        'Demande-toi si un État peut ignorer un texte qu’il a ratifié.',
+        'Retiens : un texte contraignant oblige les États qui l’ont ratifié à le respecter.',
+      ),
       explain: 'Ratifier la Convention engage l’État à faire respecter les droits des enfants.',
     },
     {
@@ -1163,6 +1449,10 @@ const droitsEnfant: Notion = {
         { label: '2005', why: 'La ratification est antérieure.' },
       ],
       gap: ['La France a ratifié la Convention en ', ' (l’année).', ['1990']],
+      ...guide(
+        'Souviens-toi : ratifier vient après l’adoption du texte, pas en même temps.',
+        'Retiens : adopté en 1989, le texte est ratifié par la France le 7 août 1990.',
+      ),
       explain: 'La France l’a ratifiée le 7 août 1990, un an après son adoption.',
     },
     {
@@ -1175,6 +1465,10 @@ const droitsEnfant: Notion = {
         { label: 'droits et devoirs n’ont aucun rapport', why: 'Les devoirs découlent des droits.' },
       ],
       gap: ['Des ', ' découlent des droits : respecter ceux des autres.', ['devoirs', 'devoir', 'obligations']],
+      ...guide(
+        'Pense à ton droit de parler : que doivent faire les autres quand tu parles ?',
+        'Retiens : tes droits s’accompagnent de devoirs, par exemple écouter l’avis des autres.',
+      ),
       explain: 'Si tu as un droit, les autres l’ont aussi : tu as le devoir de le respecter.',
     },
   ],
@@ -1193,13 +1487,24 @@ const droitsEnfant: Notion = {
   libres: [
     {
       ...ADOPTION,
-      q: 'Quel est le sigle de la Convention internationale des droits de l’enfant ? (quatre lettres)',
-      accepted: ['CIDE', 'la CIDE'],
+      q: 'Quel texte, adopté aux Nations unies en 1989, protège les droits des moins de 18 ans ? Écris son sigle.',
+      accepted: [
+        'CIDE',
+        'la CIDE',
+        'Convention internationale des droits de l’enfant',
+        'la Convention internationale des droits de l’enfant',
+        "Convention internationale des droits de l'enfant",
+        "la Convention internationale des droits de l'enfant",
+      ],
       traps: [
         { text: 'DDHC', why: 'La DDHC est la Déclaration des droits de l’homme et du citoyen de 1789.' },
-        { text: 'ONU', why: 'L’ONU est l’organisation qui a adopté la Convention.' },
+        { text: 'ONU', why: 'L’ONU, les Nations unies, est l’organisation où la Convention a été adoptée.' },
       ],
-      explain: 'La Convention internationale des droits de l’enfant se note CIDE.',
+      ...guide(
+        'Cherche une convention faite pour les enfants, puis prends l’initiale de ses mots importants.',
+        'Prends l’initiale de chaque mot : Convention, Internationale, Droits, Enfant.',
+      ),
+      explain: 'La Convention internationale des droits de l’enfant, adoptée en 1989, se note CIDE.',
     },
     {
       ...JOURNEE,
@@ -1209,6 +1514,10 @@ const droitsEnfant: Notion = {
         { text: '9 décembre', why: 'Le 9 décembre est la journée de la laïcité.' },
         { text: '14 juillet', why: 'Le 14 juillet est la fête nationale française.' },
       ],
+      ...guide(
+        'Rappelle-toi la date d’adoption de la Convention.',
+        'Retiens : on célèbre la journée le jour anniversaire de l’adoption, le 20 novembre.',
+      ),
       explain: 'La journée rappelle l’adoption de la Convention le 20 novembre 1989.',
     },
     {
@@ -1217,8 +1526,12 @@ const droitsEnfant: Notion = {
       accepted: ['18', '18 ans', 'dix-huit', 'dix-huit ans', 'dix huit', 'dix huit ans'],
       traps: [
         { text: '16', why: 'La CIDE retient 18 ans.' },
-        { text: '15', why: '15 ans est l’âge de la majorité numérique en France, pas la limite de la CIDE.' },
+        { text: '15', why: 'La CIDE retient 18 ans, pas 15.' },
       ],
+      ...guide(
+        'Cherche l’âge de la majorité retenu par la Convention.',
+        'Retiens : sous 18 ans, on est un enfant pour la CIDE.',
+      ),
       explain: 'La CIDE protège les êtres humains de moins de 18 ans.',
     },
   ],
@@ -1241,6 +1554,10 @@ const droitsEnfant: Notion = {
             { label: 'le droit à une nationalité', why: 'Ce droit n’est pas en jeu ici.' },
             { label: 'le droit de jouer', why: 'Le texte parle de donner son avis.' },
           ],
+          ...guide(
+            'Relis ce que demande Camille : sur quel sujet veut-elle parler ?',
+            'Compare : la cantine la concerne, donc son opinion doit être respectée.',
+          ),
           explain: 'Les horaires de la cantine concernent Camille : son opinion doit être respectée.',
         },
         {
@@ -1252,6 +1569,10 @@ const droitsEnfant: Notion = {
             { label: 'garder le silence', why: 'Le droit de s’exprimer reste entier.' },
             { label: 'choisir seul les horaires', why: 'Ce n’est pas un devoir, et la décision est collective.' },
           ],
+          ...guide(
+            'Imagine que Camille parle : que font les autres élèves ?',
+            'Retiens : le même droit existe pour chacun, donc on s’écoute.',
+          ),
           explain: 'Chacun a le même droit : on doit donc écouter les autres.',
         },
       ],
@@ -1274,6 +1595,10 @@ const droitsEnfant: Notion = {
             { label: 'non, à partir de 12 ans on n’est plus un enfant', why: 'La CIDE protège jusqu’à 18 ans.' },
             { label: 'oui, mais seulement le 20 novembre', why: 'Les droits valent toute l’année.' },
           ],
+          ...guide(
+            'Compare l’âge de l’élève avec la limite fixée par la Convention.',
+            'Retiens : à 16 ans, on a moins de 18 ans, donc on reste un enfant.',
+          ),
           explain: 'À 16 ans, on reste un enfant au sens de la CIDE.',
         },
         {
@@ -1285,6 +1610,10 @@ const droitsEnfant: Notion = {
             { label: 'les auteurs de l’affiche', why: 'Ils informent, mais ne sont pas responsables du texte.' },
             { label: 'personne', why: 'La légende dit que l’État doit respecter le texte.' },
           ],
+          ...guide(
+            'Relis la légende de l’affiche : qui doit respecter le texte ?',
+            'Retiens : les États qui ont ratifié la CIDE sont responsables de son respect.',
+          ),
           explain: 'Les États qui ont ratifié la CIDE sont directement responsables.',
         },
       ],

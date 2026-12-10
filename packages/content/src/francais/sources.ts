@@ -1301,4 +1301,83 @@ export const SOURCES: readonly Source[] = [
   { ...academie('fantastique', 'fantastique'), consultedOn: '2026-12-06' },
   { ...academie('anticipation', 'anticipation'), consultedOn: '2026-12-06' },
   { ...academie('conflit', 'conflit'), consultedOn: '2026-12-06' },
+  // Lot fr-3e-03 : paroles rapportées et registres (3e).
+  {
+    ...tlfi('indirect', 'indirect', 'indirect'),
+    url: 'https://www.cnrtl.fr/lexicographie/indirect',
+    consultedOn: '2026-12-06',
+  },
+  // Lot fr-3e-05 : voix, modes et valeurs (3e), copies d’archive consultées le 06/12/2026.
+  { ...academie('avant', 'avant'), consultedOn: '2026-12-06' },
+  { ...academie('afin', 'afin'), consultedOn: '2026-12-06' },
+  { ...academie('jusque', 'jusque'), consultedOn: '2026-12-06' },
+  { ...tlfi('quoique', 'quoique', 'quoique'), consultedOn: '2026-12-06' },
+  // Lot fr-3e-06 : les accords (3e), pages consultées le 07/12/2026 (copies d’archive).
+  { ...tlfi('plupart', 'plupart', 'plupart'), consultedOn: '2026-12-07' },
+  { ...academie('chacun', 'chacun'), consultedOn: '2026-12-07' },
+  // Lot fr-3e-07 : vocabulaire et orthographe (3e), articles consultés le 07/12/2026 (copies d’archive).
+  ...(
+    [
+      ['anthropo', 'anthropo-'],
+      ['philo', 'philo-'],
+      ['omni', 'omni-'],
+      ['anthropologie', 'anthropologie'],
+      ['philanthrope', 'philanthrope'],
+      ['polyglotte', 'polyglotte'],
+      ['antithese', 'antithèse'],
+      ['hyperbole', 'hyperbole'],
+      ['gradation', 'gradation'],
+      ['maison', 'maison'],
+      ['demeure', 'demeure'],
+      ['bicoque', 'bicoque'],
+      ['foule', 'foule'],
+      ['cohue', 'cohue'],
+      ['enfant', 'enfant'],
+      ['marmaille', 'marmaille'],
+      ['rafiot', 'rafiot'],
+      ['militer', 'militer'],
+      ['revendiquer', 'revendiquer'],
+      ['denoncer', 'dénoncer'],
+      ['pamphlet', 'pamphlet'],
+      ['indignation', 'indignation'],
+      ['ferveur', 'ferveur'],
+      ['empathie', 'empathie'],
+      ['cense', 'censé'],
+      ['sense', 'sensé'],
+      ['cession', 'cession'],
+      ['session', 'session'],
+      ['eminent', 'éminent'],
+      ['imminent', 'imminent'],
+      ['amande', 'amande'],
+      ['amende', 'amende'],
+      ['cygne', 'cygne'],
+      ['signe', 'signe'],
+    ] as const
+  ).map(([id, word]) => ({ ...academie(id, word), consultedOn: '2026-12-07' })),
+  ...['omniscient', 'polychrome'].map((w) => ({ ...academie(w, w), consultedOn: '2026-12-07' })),
+  ...(
+    [
+      ['herbivore', 'herbivore'],
+      ['herbicide', 'herbicide'],
+      ['bactericide', 'bactéricide'],
+      ['francophile', 'francophile'],
+    ] as const
+  ).map(([id, word]) => ({
+    ...academie(id, word),
+    url: `https://www.cnrtl.fr/definition/academie9/${encodeURIComponent(word)}/adjectif`,
+    consultedOn: '2026-12-07',
+  })),
+  {
+    ...academie('plaidoyer', 'plaidoyer'),
+    url: 'https://www.cnrtl.fr/definition/academie9/plaidoyer/nom',
+    consultedOn: '2026-12-07',
+  },
+  // Lot fr-3e-09 : lire et comprendre (3e), articles consultés le 07/12/2026.
+  { ...academie('conditionnel', 'conditionnel'), consultedOn: '2026-12-07' },
+  { ...academie('exclamation', 'exclamation'), consultedOn: '2026-12-07' },
+  { ...academie('canasson', 'canasson'), consultedOn: '2026-12-07' },
+  { ...academie('paperasse', 'paperasse'), consultedOn: '2026-12-07' },
+  { ...academie('guimbarde', 'guimbarde'), consultedOn: '2026-12-07' },
+  { ...academie('gribouillis', 'gribouillis'), consultedOn: '2026-12-07' },
+  { ...tlfi('rafiot', 'rafiot', 'rafiot'), consultedOn: '2026-12-07' },
 ];

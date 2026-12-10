@@ -41,9 +41,13 @@ test('Entraînement : la barre de série se charge d’énergie à 5 bonnes rép
   await page.goto('/partie/entrainement/m5-calcul/m5-tables');
   const levels = [null, null, null, 'arcs', 'dense'] as const;
   for (const [i, level] of levels.entries()) {
-    const shown = page.getByText(/^Niveau \d$/);
+    const shown = page.getByRole('img', { name: /^Difficulté \d sur 5$/ });
     await expect(shown).toHaveCount(1);
-    const { answer } = generate('m5-tables', Number((await shown.innerText()).slice(-1)) as 1 | 2 | 3, 1);
+    const { answer } = generate(
+      'm5-tables',
+      Number(((await shown.getAttribute('aria-label')) ?? '').split(' ')[1]) as 1 | 2 | 3,
+      1,
+    );
     if (answer.kind !== 'number') throw new Error('réponse attendue : nombre');
     const sent = page.waitForResponse((r) => r.url().endsWith('/answers'));
     await type(page, String(answer.value.n));
@@ -74,7 +78,7 @@ async function drawTables(page: Page, seed: number, action: () => Promise<void>)
   // Le retour sur la réponse dure 350 ms avant la question suivante.
   await page.waitForTimeout(700);
   await page.evaluate(() => (Math.random = (window as unknown as { random: () => number }).random));
-  const asked = ([1, 2, 3] as const).map((level) => generate('m5-tables', level, seed));
+  const asked = ([1, 2, 3, 4, 5] as const).map((level) => generate('m5-tables', level, seed));
   const shown = (await page.getByRole('main').getByRole('heading', { level: 1 }).innerText()).trim();
   const question = asked.find((q) => q.prompt === shown);
   if (question?.answer.kind !== 'number') throw new Error(`question inattendue : ${shown}`);
@@ -149,7 +153,7 @@ test('Mode Histoire : la vie du boss se charge d’énergie au 3e coup d’affil
   test.setTimeout(120_000);
   await newPlayer(page, 'Eclair');
   await createFirstProfile(page);
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   const started = page.waitForResponse((r) => r.url().endsWith('/api/v1/battles'));

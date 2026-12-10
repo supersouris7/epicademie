@@ -102,7 +102,7 @@ export function carteLieux(
     const steps = [...l.bulles, `Retiens la réponse : **${nom(l.zone)}**.`];
     if (level <= 2) {
       return {
-        prompt: `${level === 1 ? '' : 'Attention aux pièges ! '}${l.question}`,
+        prompt: l.question,
         figure: { kind: 'map', map, ...(l.surligne ? { highlight: [l.zone] } : {}) },
         ...choice(
           rng,

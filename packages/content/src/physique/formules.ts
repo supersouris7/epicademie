@@ -3,7 +3,7 @@ import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { ELEMENTS, MOLECULES, SYMBOLES, composition, references, type Molecule } from './donnees-atomes.ts';
+import { ELEMENTS, MOLECULES, SYMBOLES, composition, references, sensDe, type Molecule } from './donnees-atomes.ts';
 
 // ——— Les formules chimiques (4e) ———
 
@@ -25,7 +25,13 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Un symbole est une lettre qui rappelle souvent le nom de l’élément.',
-    steps: ['Chaque élément a un symbole dans le tableau périodique.', `**${s}** est le symbole de l’élément ${bon}.`],
+    steps: [
+      versNom ? `Regarde le symbole **${s}**.` : `Regarde le nom de l’élément : ${bon}.`,
+      'Cherche-le dans le tableau périodique. Il associe chaque nom à un symbole.',
+      versNom
+        ? `Conclus : le symbole ${s} désigne l’élément **${bon}**.`
+        : `Conclus : l’élément ${bon} a pour symbole **${s}**.`,
+    ],
     targetSeconds: 20,
   };
 };
@@ -69,8 +75,12 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: `Quelle est la formule chimique d’une molécule ${m.de} ?`,
     answer,
     traps: t,
-    hint: 'Quels atomes la molécule contient-elle, et combien de chaque sorte ?',
-    steps: [`Une molécule ${m.de} contient ${composition(m)}.`, `Sa formule est **${m.formule}**.`],
+    hint: 'Cherche quels atomes contient la molécule, et combien de chaque sorte.',
+    steps: [
+      `Lis la composition d’une molécule ${m.de} : ${composition(m)}.`,
+      'Écris le symbole de chaque sorte d’atome. Place son nombre juste après, en petit.',
+      `Vérifie : sans petit chiffre, il y a un seul atome. La formule est **${m.formule}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -80,7 +90,8 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const f = ascii(m.formule);
   const inverse = m.atomes.length > 1 ? [...m.atomes].reverse() : m.atomes;
   const autreOrdre = inverse.map(([s, n]) => s + (n > 1 ? String(n) : '')).join('');
-  const accepted = [...new Set([m.formule, f, autreOrdre])];
+  const indices = autreOrdre.replace('2', '₂').replace('4', '₄');
+  const accepted = [...new Set([m.formule, f, autreOrdre, indices])];
   const sansChiffre = m.atomes.map(([s]) => s).join('');
   const colle = m.atomes.map(([s, n]) => (n > 1 ? `${n}${s}` : s)).join('');
   const { answer, traps: t } = saisie(accepted, [
@@ -93,8 +104,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Écris chaque symbole, suivi de son nombre d’atomes s’il y en a plus d’un.',
     steps: [
-      'Une formule indique la nature et le nombre des atomes de la molécule.',
-      `La formule est **${m.formule}**.`,
+      `Repère les atomes : ${composition(m)}.`,
+      'Écris chaque symbole. Ajoute après lui le nombre d’atomes, seulement s’il dépasse 1.',
+      `Vérifie ta formule : **${m.formule}**.`,
     ],
     targetSeconds: 45,
   };
@@ -115,8 +127,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Compte les atomes d’une molécule, puis tiens compte du nombre de molécules.',
     steps: [
-      `Dans ${m.formule}, il y a ${parMolecule} atome${parMolecule > 1 ? 's' : ''} ${ELEMENTS[s].de}.`,
-      `Pour ${k} molécules : ${k} × ${parMolecule} = **${n}**.`,
+      `Regarde ${m.formule} : une molécule contient ${parMolecule} atome${parMolecule > 1 ? 's' : ''} ${ELEMENTS[s].de}.`,
+      `Lis le grand chiffre devant : il compte ${k} molécules.`,
+      `Multiplie : ${k} × ${parMolecule} = **${n}**.`,
     ],
     targetSeconds: 60,
   };
@@ -129,14 +142,16 @@ const tableau = () => [
 
 const niveau5 = (rng: Rng): QuestionDraft => {
   const m = rng.pick(MOLECULES.filter((x) => x.atomes.length > 1 && x.atomes.some(([, n]) => n > 1)));
-  const lignes = m.atomes.map(([s, n]) => `${n} atome${n > 1 ? 's' : ''} de numéro atomique ${ELEMENTS[s].numero}`);
+  // L’ordre des atomes sur la fiche varie : la formule se construit avec les symboles, pas avec l’ordre de lecture.
+  const fiche = rng.int(0, 1) === 0 ? m.atomes : [...m.atomes].reverse();
+  const lignes = fiche.map(([s, n]) => `${n} atome${n > 1 ? 's' : ''} de numéro atomique ${ELEMENTS[s].numero}`);
   const f = ascii(m.formule);
   const accepted = [...new Set([m.formule, f])];
   const inverse = [...m.atomes]
     .reverse()
     .map(([s, n]) => s + (n > 1 ? String(n) : ''))
     .join('');
-  accepted.push(inverse);
+  accepted.push(inverse, inverse.replace('2', '₂').replace('4', '₄'));
   const nombres = m.atomes.map(([, n]) => n).reverse();
   const echange = m.atomes.map(([s], i) => s + ((nombres[i] ?? 1) > 1 ? String(nombres[i]) : '')).join('');
   const { answer, traps: t } = saisie(accepted, [
@@ -154,8 +169,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Cherche d’abord le symbole qui correspond à chaque numéro atomique.',
     steps: [
-      `Numéros atomiques → symboles : ${m.atomes.map(([s]) => `${ELEMENTS[s].numero} → ${s}`).join(' ; ')}.`,
-      `La formule est **${m.formule}**.`,
+      `Cherche chaque numéro atomique dans le tableau : ${fiche.map(([s]) => `${ELEMENTS[s].numero} → ${s}`).join(' ; ')}.`,
+      'Relève pour chaque symbole son nombre d’atomes sur la fiche.',
+      `Écris les symboles avec leur nombre : **${m.formule}**.`,
     ],
     targetSeconds: 110,
   };
@@ -165,12 +181,19 @@ export const formulesChimiques: Skill = {
   id: 'p4-formules-chimiques',
   title: 'Les formules chimiques',
   levels: 5,
-  version: 1,
+  version: 2,
   advice: 'brouillon',
+  sens: [
+    sensDe(
+      'usage',
+      'Une formule dit en quelques signes quels atomes contient une molécule, et combien.',
+      'formule-brute',
+    ),
+  ],
   lesson: {
     memo: [
-      'Chaque élément a un **symbole** : C (carbone), H (hydrogène), N (azote), O (oxygène). Le tableau périodique, ou classification périodique, donne aussi son numéro atomique : le nombre qui le repère dans ce tableau.',
-      'Une **formule chimique** indique les atomes d’une molécule et leur nombre : H₂O contient 2 atomes d’hydrogène et 1 d’oxygène. Pas de chiffre veut dire 1.',
+      'Retiens chaque **symbole** : C (carbone), H (hydrogène), N (azote), O (oxygène) ; le tableau périodique donne aussi le **numéro atomique**.',
+      'Une **formule chimique** donne les atomes d’une molécule : H₂O contient 2 atomes d’hydrogène et 1 d’oxygène (sans chiffre, c’est 1).',
       'Un grand chiffre devant compte les molécules : 3 H₂O représente 3 molécules d’eau.',
     ],
     ...references(

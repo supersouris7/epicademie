@@ -10,7 +10,7 @@ async function capture(page: Page, name: string, project: string): Promise<void>
   await page.screenshot({ path: `${dir}/${project}-${name}.png`, fullPage: true });
 }
 
-test('héros : choisi à la création du profil, changé dans « Modifier », sans écran de choix à l’entrée du Mode Histoire (le héros y est dans « Mon héros »)', async ({
+test('héros : choisi à la création du profil, changé dans « Modifier » et dans le Mode Histoire (« Sélectionner un héros »)', async ({
   page,
 }, info) => {
   const name = `Heros${Date.now() % 10000}`;
@@ -50,11 +50,12 @@ test('héros : choisi à la création du profil, changé dans « Modifier », sa
   await select.getByRole('button', { name: 'Choisir' }).click();
   await expect(page).toHaveURL(/\/hub$/);
 
-  // Paramètres du joueur : « Modifier mon profil ».
-  await page.goto('/parametres');
-  const modify = page.getByRole('button', { name: 'Modifier mon profil' });
+  // Choix du joueur : « Modifier » à côté du profil.
+  await page.getByRole('button', { name: 'Changer de joueur' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  const modify = page.getByRole('button', { name: `Modifier le profil de ${name}` });
   expect((await modify.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await shot('2-parametres');
+  await shot('2-choix-du-joueur');
   await modify.click();
   await expect(page.getByRole('heading', { name: 'Modifier mon profil' })).toBeVisible();
   const hero = page.getByRole('group', { name: 'Ton héros' });
@@ -69,15 +70,72 @@ test('héros : choisi à la création du profil, changé dans « Modifier », sa
   // Le nouveau choix est gardé.
   await page.reload();
   await expect(hero).toContainText('Lina');
+  // Le retour ramène à l'écran de choix du joueur, d'où l'on entre dans le jeu.
   await page.getByRole('button', { name: 'Retour' }).click();
-  await page.getByRole('button', { name: 'Changer de joueur' }).first().click();
+  await expect(page).toHaveURL(/\/$/);
   await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+  await expect(page).toHaveURL(/\/hub$/);
 
-  // Mode Histoire : directement la scène du méga boss puis les matières, sans écran de choix imposé (le héros est dans l'encadré « Mon héros », ouvert à la demande).
-  await page.getByRole('button', { name: /^Mode Histoire/ }).click();
+  // Mode Histoire (héros déjà choisi à la création) : la scène du méga boss, puis les matières avec « Sélectionner un héros ».
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   await skipEmperor(page);
   await expect(page.getByRole('button', { name: 'Maths', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sélectionner un héros' })).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await shot('5-mode-histoire');
+  const change = page.getByRole('button', { name: 'Sélectionner un héros' });
+  expect((await change.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await change.click();
+  await expect(select).toBeVisible();
+  await expect(lina).toBeChecked(); // héros choisi dans « Modifier »
+  await expect(select.getByRole('button', { name: 'Retour' })).toBeVisible();
+  await shot('5-mode-histoire-choix');
+  await alex.click();
+  await select.getByRole('button', { name: 'Choisir' }).click();
+  await expect(select).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Maths', exact: true })).toBeVisible();
+  await shot('6-mode-histoire');
+});
+
+test('héros : premier lancement du Mode Histoire (profil ajouté par le parent, héros jamais choisi) — écran arcade, puis scène du méga boss, puis matières', async ({
+  page,
+}, info) => {
+  const name = `Heros${Date.now() % 10000}`;
+  const shot = (screen: string) => capture(page, screen, info.project.name);
+  await signupFamily(page);
+
+  // Le parent ajoute un enfant : pas d'écran arcade (le choix se fera au premier lancement du Mode Histoire).
+  await page.goto('/parent/profils/nouveau');
+  await page.getByPlaceholder('Ex. Léa').fill(name);
+  await page.getByRole('button', { name: 'Un garçon' }).click();
+  await page.getByLabel('Date de naissance').fill('2014-03-09');
+  await page.getByRole('button', { name: 'Oui', exact: true }).click();
+  await page.getByRole('button', { name: 'Ajouter cet enfant' }).click();
+  await expect(page).toHaveURL(/\/parent\/profils$/);
+  await expect(page.getByRole('dialog', { name: 'Choisis ton héros' })).toHaveCount(0);
+
+  // L'enfant prend l'appareil et ouvre le Mode Histoire : écran arcade d'abord (pas de « Retour »), seul dialogue à l'écran.
+  await page.getByRole('button', { name: 'Retour au jeu' }).click();
+  await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+  await expect(page).toHaveURL(/\/hub$/);
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
+  const select = page.getByRole('dialog', { name: 'Choisis ton héros' });
+  await expect(select).toBeVisible();
+  await expect(select.getByRole('button', { name: 'Retour' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'L’Empereur du Savoir' })).toHaveCount(0);
+  await shot('7-premier-lancement-choix');
+
+  // Choisir : le héros est enregistré, puis la scène du méga boss (une fois par jour), puis les matières.
+  await select.getByRole('radio', { name: /Lina/ }).click();
+  await select.getByRole('button', { name: 'Choisir' }).click();
+  await expect(select).toHaveCount(0);
+  await skipEmperor(page);
+  await expect(page.getByRole('button', { name: 'Maths', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sélectionner un héros' })).toBeVisible();
+  await shot('8-premier-lancement-matieres');
+
+  // Lancements suivants : directement les matières, sans écran de choix imposé.
+  await page.goto('/hub');
+  await page.getByRole('button', { name: 'Histoire', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Maths', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Choisis ton héros' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'L’Empereur du Savoir' })).toHaveCount(0);
 });

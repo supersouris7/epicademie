@@ -14,7 +14,7 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 | `profiles` | choix et création de profil, héros ; profil choisi (`session.ts`)                                                                                                                          |
 | `hub`      | menu principal, choix du mode et de la matière, modes multijoueur                                                                                                                          |
 | `daily`    | carte du jour de l’accueil : quêtes, coffre du jour, série de feu                                                                                                                          |
-| `campus`   | Campus : vue de côté dessinée en code, quartiers, fiches, campagnes, carnet, album ([ADR 0065](../adr/0065-campus-v3.md))                                                                  |
+| `campus`   | Campus : un bâtiment par page, arbre de haut en bas, choix de voie, chantier de questions, collection ([ADR 0066](../adr/0066-campus-v4.md))                                               |
 | `training` | chapitres, notions, partie d'entraînement et bilan                                                                                                                                         |
 | `boss`     | chapitres de boss, combat, choix du héros, Empereur du Savoir, boutique                                                                                                                    |
 | `arena`    | arène multijoueur (salon, tour par tour)                                                                                                                                                   |
@@ -28,7 +28,8 @@ Aucun rappel de révision n'est montré à l'enfant (ni pastille, ni mode dédi�
 partie). L'ancienne adresse `/partie/entrainement/revisions/…` renvoie à l'Entraînement. La répétition
 espacée reste active dans le moteur (médailles, tirage des questions).
 
-Parcours d'une notion : chemin des matières (`SubjectPath` : reliques, méga coffre et titre de classe, ADR 0053) →
+Parcours d'une notion : chemin des matières (`SubjectPath` : relique et trophée de chaque matière — coupe du
+palier gagné, grisée « pas encore » sinon — puis méga coffre et titre de classe, ADR 0053) →
 chemin des chapitres (`Chapters` : médaille de chaque chapitre, grand coffre, titre) →
 chemin du chapitre (`Notions` : médailles, coffre, médaille du chapitre) → fiche
 `/jouer/entrainement/<matière>/<chapitre>/<notion>` (`SkillIntro`) → série `/partie/entrainement/…` → bilan en deux

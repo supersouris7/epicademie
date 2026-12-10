@@ -7,7 +7,7 @@ import { GameIcon } from './game/GameIcon.tsx';
 /**
  * Menus en tuiles (Entraînement, Mode Histoire, chapitres, notions) : refonte du 02/12, plus de chemin ni de traits de
  * liaison. Téléphone : une liste ; tablette : une grille de 2 colonnes (3 sur grand écran). Les récompenses du bout
- * (coffres, titre, coupe, relique, Empereur) sont regroupées en bas, chacune sur toute la largeur.
+ * (coffres, titre, relique, Empereur) sont regroupées en bas, chacune sur toute la largeur.
  */
 
 /**
@@ -27,20 +27,17 @@ const STEP: Variants = {
 export function PathList({
   label,
   wide = false,
-  compact = false,
   children,
 }: {
   readonly label: string;
   readonly wide?: boolean;
-  /** Tuiles courtes (matières) : deux colonnes dès les petites tablettes (`sm`). */
-  readonly compact?: boolean;
   readonly children: ReactNode;
 }) {
   const enter = useEntrance();
   return (
     <motion.ol
       aria-label={label}
-      className={`grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 ${compact ? 'sm:grid-cols-2' : ''} ${wide ? '' : 'xl:grid-cols-3'}`}
+      className={`grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 ${wide ? '' : 'xl:grid-cols-3'}`}
       variants={LIST}
       initial={enter ? 'hidden' : false}
       animate="show"
@@ -68,7 +65,7 @@ export function PathStep({
   return (
     <motion.li
       variants={STEP}
-      className={`flex flex-col ${prize ? `col-span-full ${reward ? 'md:col-span-1 md:col-start-1' : 'md:[.reward-step+&]:col-span-1'} reward-step` : ''}`}
+      className={`flex flex-col ${prize ? `col-span-full ${reward ? 'sm:col-span-1 sm:col-start-1' : 'sm:[.reward-step+&]:col-span-1'} reward-step` : ''}`}
     >
       {children}
     </motion.li>

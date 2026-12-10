@@ -13,8 +13,8 @@ import type { Competence } from './types.ts';
  * (vérifiée par Origines et Maîtres), `o` = non essentielle ; les identifiants suivants sont les prérequis
  * (même classe ou antérieure, sans cycle, le premier étant le principal). `referentiel.test.ts` contrôle
  * tout référentiel enregistré : rattachement exact des chapitres, unicité, prérequis, cycles, 6 à 9
- * essentielles par classe (au moins la moitié des chapitres si la classe en compte moins de 12) sur
- * 3 domaines au moins (ou tous ceux de la matière s'il y en a moins), couverture des domaines.
+ * essentielles par classe sur 3 domaines au moins (moins si la classe a peu de chapitres ou de domaines),
+ * couverture des domaines.
  */
 export const E = (id: string, ...prerequisites: string[]): Competence => ({ id, essential: true, prerequisites });
 export const o = (id: string, ...prerequisites: string[]): Competence => ({ id, essential: false, prerequisites });

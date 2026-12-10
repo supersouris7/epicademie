@@ -193,7 +193,7 @@ function quiDraft(rng: Rng, level: Level): QuestionDraft {
       const t = rng.pick(TEXTES_PIEGES);
       const q = rng.pick(t.questions);
       return saisir(q.accepted, q.pieges, {
-        prompt: `Lis bien : il y a des pièges ! Écris la réponse. ${q.question}`,
+        prompt: `Écris la réponse. ${q.question}`,
         figure: document(t.titre, t.lignes),
         hint: 'Repère les mots de la question dans le texte. Puis lis cette ligne.',
         steps: [

@@ -1,14 +1,16 @@
 import type { SubjectId } from '@epicademie/shared';
+import { ESPAGNOL_REFERENTIAL } from './espagnol.ts';
 import { GEOGRAPHIE_REFERENTIAL } from './geographie.ts';
 import { MATHS_REFERENTIAL } from './maths.ts';
 import type { Competence, Referential, ReferentialGrade } from './types.ts';
 
 export type { Competence, Referential, ReferentialGrade } from './types.ts';
+export { ESPAGNOL_REFERENTIAL } from './espagnol.ts';
 export { GEOGRAPHIE_REFERENTIAL } from './geographie.ts';
 export { MATHS_REFERENTIAL } from './maths.ts';
 
-/** Référentiels d'évaluation disponibles, par matière. */
-export const REFERENTIALS: readonly Referential[] = [MATHS_REFERENTIAL, GEOGRAPHIE_REFERENTIAL];
+/** Référentiels d'évaluation disponibles, par matière (ajoutées au fil des contenus). */
+export const REFERENTIALS: readonly Referential[] = [MATHS_REFERENTIAL, ESPAGNOL_REFERENTIAL, GEOGRAPHIE_REFERENTIAL];
 
 export const getReferential = (subject: SubjectId): Referential | undefined =>
   REFERENTIALS.find((r) => r.subject === subject);

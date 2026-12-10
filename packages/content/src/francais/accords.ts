@@ -770,7 +770,7 @@ function sujetVerbeDraft(rng: Rng, level: Level): QuestionDraft {
       const bon = conjuguer(x.infinitif, x.personne);
       const accepted = [bon];
       return {
-        prompt: `Attention, piège ! Écris le verbe « ${x.infinitif} » au présent : « ${x.debut} … ${x.fin}. »`,
+        prompt: `Écris le verbe « ${x.infinitif} » au présent : « ${x.debut} … ${x.fin}. »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, [
           [conjuguer(x.infinitif, x.fausse), `${x.raison} ${MARQUES[x.personne]}`],

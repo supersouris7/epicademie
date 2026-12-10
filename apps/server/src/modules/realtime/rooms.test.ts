@@ -1,18 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CODE_ATTEMPT_WINDOW_MS,
-  GUEST_PSEUDOS,
+  PSEUDO_REFUSED,
+  SEAT_SETUP_MS,
+  GUEST_AVATARS,
   MATCH_GRACE_MS,
+  QUIZ_TEAMS,
+  type Grade,
   ROOM_CODE_ALPHABET,
   ROOM_HOST_GRACE_MS,
   ROOM_IDLE_TTL_MS,
   ROOM_LOBBY_TTL_MS,
   ROOM_MAX_TTL_MS,
-  type Profile,
+  ROOM_MAX_SEATS,
+  SEAT_CREATE_WINDOW_MS,
 } from '@epicademie/shared';
 import { systemRandom } from '../../core/random.ts';
 import { createAttemptLimiter } from './attempt-limiter.ts';
-import { createRooms, type EnterResult, type RoomsDeps } from './rooms.ts';
+import { createRooms, isJoined, type EnterResult, type RoomsDeps } from './rooms.ts';
 
 const IP = '203.0.113.7';
 const EMPTY = { rooms: 0, seats: 0, tokens: 0, addresses: 0 };
@@ -44,8 +49,7 @@ const entered = (r: EnterResult) => {
 };
 /** Un code bien formé qui n'est celui d'aucune des salles données. */
 const wrongCode = (...taken: string[]) =>
-  Array.from(ROOM_CODE_ALPHABET, (l) => l.repeat(4)).find((c) => !taken.includes(c)) ?? '';
-const profile = { id: 'p1', name: 'Léa', avatar: { style: 'portrait', seed: '03' }, grade: 'cm2' } as Profile;
+  Array.from(ROOM_CODE_ALPHABET, (l) => l.repeat(5)).find((c) => !taken.includes(c)) ?? '';
 
 beforeEach(() => vi.useFakeTimers({ now: new Date('2026-11-27T12:00:00Z') }));
 afterEach(() => {
@@ -54,22 +58,22 @@ afterEach(() => {
 });
 
 describe('salles : codes', () => {
-  it('4 lettres de l’alphabet', () => {
+  it('5 lettres de l’alphabet', () => {
     const { open } = setup();
     for (let i = 0; i < 200; i++) {
-      expect(open(`famille-${i}`).code).toMatch(new RegExp(`^[${ROOM_CODE_ALPHABET}]{4}$`));
+      expect(open(`famille-${i}`).code).toMatch(new RegExp(`^[${ROOM_CODE_ALPHABET}]{5}$`));
     }
   });
 
   it('jamais deux salles ouvertes avec le même code ; abandon si aucun n’est libre', () => {
-    // Tirages : BBBB, puis encore BBBB (déjà pris), puis CCCC.
-    const draws = [...Array<number>(8).fill(0), ...Array<number>(4).fill(1)];
+    // Tirages : BBBBB, puis encore BBBBB (déjà pris), puis CCCCC.
+    const draws = [...Array<number>(10).fill(0), ...Array<number>(5).fill(1)];
     const { rooms, open } = setup({ random: { int: () => draws.shift() ?? 0 } });
-    expect(open('famille-a').code).toBe('BBBB');
-    expect(open('famille-b').code).toBe('CCCC');
+    expect(open('famille-a').code).toBe('BBBBB');
+    expect(open('famille-b').code).toBe('CCCCC');
     expect(rooms.open('famille-c', 'tv-c')).toBeNull();
-    rooms.close('BBBB');
-    expect(open('famille-c').code).toBe('BBBB');
+    rooms.close('BBBBB');
+    expect(open('famille-c').code).toBe('BBBBB');
   });
 
   it('une salle par famille : l’écran rechargé retrouve la sienne', () => {
@@ -87,41 +91,109 @@ describe('salles : codes', () => {
 });
 
 describe('salles : places', () => {
-  it('invité : pseudo proposé et unique, jeton de 32 octets, classe de repli', () => {
+  /** Un invité qui a fini son arrivée : pseudo et niveau choisis. */
+  const arrive = (rooms: ReturnType<typeof createRooms>, code: string, pseudo: string, grade: Grade = '5e') => {
+    const { seat } = entered(rooms.joinGuest(IP, code));
+    expect(rooms.setup(code, seat.seatId, { pseudo, grade })).toEqual({ ok: true });
+    return seat;
+  };
+
+  it('invité : place sans pseudo ni niveau, jeton de 32 octets, portrait tiré', () => {
     const { rooms, open } = setup();
     const { code } = open();
-    const seats = Array.from({ length: 8 }, () => entered(rooms.joinGuest(IP, code)).seat);
-    expect(new Set(seats.map((s) => s.name)).size).toBe(8);
+    const seats = Array.from({ length: 10 }, () => entered(rooms.joinGuest(IP, code)).seat);
     for (const s of seats) {
-      expect(GUEST_PSEUDOS).toContain(s.name);
-      expect(Buffer.from(s.token ?? '', 'base64url')).toHaveLength(32);
-      expect(s.grade).toBe('5e');
+      expect(Buffer.from(s.token, 'base64url')).toHaveLength(32);
+      expect(s).toMatchObject({ name: '', grade: null, team: null });
+      expect(GUEST_AVATARS).toContain(s.avatar);
+      expect(isJoined(s)).toBe(false);
     }
-    expect(new Set(seats.map((s) => s.token)).size).toBe(8);
+    expect(new Set(seats.map((s) => s.token)).size).toBe(10);
   });
 
-  it('salle pleine (8) ou verrouillée : refus', () => {
+  it('11e joueur : « salle complète » ; partie lancée : « partie en cours » ; ni l’un ni l’autre ne créent de place', () => {
     const { rooms, open } = setup();
     const full = open('famille-a');
-    for (let i = 0; i < 8; i++) entered(rooms.joinGuest(IP, full.code));
-    expect(rooms.joinGuest(IP, full.code)).toEqual({ ok: false, reason: 'roomUnavailable' });
-    expect(rooms.joinProfile(IP, full.code, { profile, familyId: 'famille-b' }).ok).toBe(false);
+    for (let i = 0; i < 10; i++) entered(rooms.joinGuest(IP, full.code));
+    expect(rooms.joinGuest(IP, full.code)).toEqual({ ok: false, reason: 'roomFull' });
     const locked = open('famille-b');
     rooms.start(locked.code);
-    expect(rooms.joinGuest(IP, locked.code)).toEqual({ ok: false, reason: 'roomUnavailable' });
+    expect(rooms.joinGuest(IP, locked.code)).toEqual({ ok: false, reason: 'inProgress' });
     expect(rooms.get(locked.code)).toMatchObject({ locked: true, seats: [] });
+    expect(rooms.get(full.code)?.seats).toHaveLength(10);
+  });
+
+  it('créations de places plafonnées par adresse et par fenêtre : un détenteur du code ne remplit pas la salle en boucle', () => {
+    const { rooms, open } = setup();
+    const { code } = open();
+    const first = entered(rooms.joinGuest(IP, code)).seat;
+    for (let i = 0; i < ROOM_MAX_SEATS - 1; i++) {
+      const { seat } = entered(rooms.joinGuest(IP, code));
+      rooms.leave(code, seat.seatId);
+    }
+    // 10 créations faites : la 11e est refusée même si la salle n'est pas pleine.
+    expect(rooms.get(code)?.seats).toHaveLength(1);
+    expect(rooms.joinGuest(IP, code)).toEqual({ ok: false, reason: 'tooManySeats' });
+    // La reprise de sa propre place par jeton passe encore.
+    expect(entered(rooms.joinGuest(IP, code, first.token)).seat.seatId).toBe(first.seatId);
+    // Une autre adresse n'est pas touchée.
+    expect(rooms.joinGuest('198.51.100.9', code).ok).toBe(true);
+    // Après la fenêtre, de nouveau accepté (la salle peut avoir expiré entre-temps : on la rouvre).
+    vi.advanceTimersByTime(SEAT_CREATE_WINDOW_MS);
+    const again = open('famille-a');
+    expect(rooms.joinGuest(IP, again.code).ok).toBe(true);
+  });
+
+  it('pseudo libre : accepté, refusé s’il est grossier ou déjà pris (accents et casse ignorés)', () => {
+    const { rooms, open } = setup();
+    const { code } = open();
+    const a = arrive(rooms, code, 'Léo');
+    const b = entered(rooms.joinGuest(IP, code)).seat;
+    for (const bad of ['m3rde', 'M E R D E', 'léo', 'LEO', 'l e o']) {
+      expect(rooms.setup(code, b.seatId, { pseudo: bad, grade: '4e' })).toEqual({ ok: false, message: PSEUDO_REFUSED });
+    }
+    expect(rooms.get(code)?.seats.map((s) => s.name)).toEqual(['Léo', '']);
+    expect(rooms.setup(code, b.seatId, { pseudo: 'Renard bleu', grade: '4e' })).toEqual({ ok: true });
+    // Son propre pseudo n'est pas « déjà pris ».
+    expect(rooms.setup(code, a.seatId, { pseudo: 'Léo' })).toEqual({ ok: true });
+  });
+
+  it('3 changements de pseudo au plus, le premier choix ne compte pas', () => {
+    const { rooms, open } = setup();
+    const { code } = open();
+    const a = arrive(rooms, code, 'Un');
+    for (const p of ['Deux', 'Trois', 'Quatre'])
+      expect(rooms.setup(code, a.seatId, { pseudo: p })).toEqual({ ok: true });
+    expect(rooms.setup(code, a.seatId, { pseudo: 'Cinq' })).toMatchObject({ ok: false });
+    expect(rooms.get(code)?.seats[0]?.name).toBe('Quatre');
+  });
+
+  it('arrivée inachevée : place libérée après le délai ; au lancement aussi', () => {
+    const { rooms, open, removed } = setup();
+    const { code } = open();
+    const slow = entered(rooms.joinGuest(IP, code)).seat;
+    rooms.attach(code, slow.seatId, 'c1');
+    rooms.attach(code, arrive(rooms, code, 'Zoé').seatId, 'c2');
+    vi.advanceTimersByTime(SEAT_SETUP_MS - 1);
+    expect(rooms.get(code)?.seats).toHaveLength(2);
+    vi.advanceTimersByTime(1);
+    expect(removed).toEqual(['left']);
+    expect(rooms.get(code)?.seats.map((s) => s.name)).toEqual(['Zoé']);
+    entered(rooms.joinGuest(IP, code));
+    rooms.start(code);
+    expect(rooms.get(code)?.seats.map((s) => s.name)).toEqual(['Zoé']);
   });
 
   it('jeton valide : même place dans les 30 s (même salle verrouillée), refusé après', () => {
     const { rooms, open, removed } = setup();
     const { code } = open();
-    const { seat } = entered(rooms.joinGuest(IP, code));
+    const seat = arrive(rooms, code, 'Zoé');
     rooms.attach(code, seat.seatId, 'c1');
     rooms.start(code);
     rooms.disconnect(code, seat.seatId, 'c1');
     vi.advanceTimersByTime(MATCH_GRACE_MS - 1);
-    const back = entered(rooms.joinGuest(IP, code, seat.token ?? ''));
-    expect(back.seat.seatId).toBe(seat.seatId);
+    const back = entered(rooms.joinGuest(IP, code, seat.token));
+    expect(back.seat).toMatchObject({ seatId: seat.seatId, name: 'Zoé', grade: '5e' });
     rooms.attach(code, seat.seatId, 'c2');
     // La fermeture tardive de l'ancienne connexion ne compte plus.
     rooms.disconnect(code, seat.seatId, 'c1');
@@ -130,7 +202,7 @@ describe('salles : places', () => {
     rooms.disconnect(code, seat.seatId, 'c2');
     vi.advanceTimersByTime(MATCH_GRACE_MS);
     expect(removed).toEqual(['disconnected']);
-    expect(rooms.joinGuest(IP, code, seat.token ?? '').ok).toBe(false);
+    expect(rooms.joinGuest(IP, code, seat.token).ok).toBe(false);
     expect(rooms.stats()).toMatchObject({ seats: 0, tokens: 0 });
   });
 
@@ -139,7 +211,7 @@ describe('salles : places', () => {
     const a = open('famille-a');
     const b = open('famille-b');
     const { seat } = entered(rooms.joinGuest(IP, a.code));
-    expect(rooms.joinGuest(IP, b.code, seat.token ?? '').ok).toBe(false);
+    expect(rooms.joinGuest(IP, b.code, seat.token)).toEqual({ ok: false, reason: 'roomUnavailable' });
     expect(rooms.joinGuest(IP, a.code, 'faux').ok).toBe(false);
     expect(rooms.stats().seats).toBe(1);
   });
@@ -152,32 +224,15 @@ describe('salles : places', () => {
     expect(rooms.get(code)?.seats).toEqual([]);
   });
 
-  it('profil : son prénom et sa classe, une seule place, sans jeton', () => {
+  it('niveau, portrait et libellés ; au salon seulement (les libellés se demandent en cours de partie)', () => {
     const { rooms, open } = setup();
     const { code } = open();
-    const player = { profile, familyId: 'famille-b' };
-    const first = entered(rooms.joinProfile(IP, code, player)).seat;
-    expect(first).toMatchObject({ name: 'Léa', grade: 'cm2', avatar: '03', token: null });
+    const a = arrive(rooms, code, 'Zoé', 'cm2');
+    rooms.setup(code, a.seatId, { avatar: '07', grade: '3e' });
+    expect(rooms.get(code)?.seats[0]).toMatchObject({ avatar: '07', grade: '3e', labels: false });
     rooms.start(code);
-    expect(entered(rooms.joinProfile(IP, code, player)).seat.seatId).toBe(first.seatId);
-    expect(rooms.stats()).toMatchObject({ seats: 1, tokens: 0 });
-  });
-
-  it('réglages au salon : pseudo retiré au sort, avatar, classe, équipe', () => {
-    const { rooms, open } = setup();
-    const { code } = open();
-    const guest = entered(rooms.joinGuest(IP, code)).seat;
-    const kid = entered(rooms.joinProfile(IP, code, { profile, familyId: 'famille-b' })).seat;
-    const msg = { rerollPseudo: true, avatar: '07', grade: '3e', team: 'orange' } as const;
-    rooms.setup(code, guest.seatId, msg);
-    rooms.setup(code, kid.seatId, msg);
-    const [g, k] = rooms.get(code)?.seats ?? [];
-    expect(g).toMatchObject({ avatar: '07', grade: '3e', team: 'orange' });
-    expect(g?.name).not.toBe(guest.name);
-    expect(k).toMatchObject({ name: 'Léa', grade: 'cm2', avatar: '07', team: 'orange' });
-    rooms.start(code);
-    rooms.setup(code, guest.seatId, { avatar: '09' });
-    expect(rooms.get(code)?.seats[0]?.avatar).toBe('07');
+    rooms.setup(code, a.seatId, { avatar: '09', grade: 'cm1', pseudo: 'Autre', labels: true });
+    expect(rooms.get(code)?.seats[0]).toMatchObject({ avatar: '07', grade: '3e', name: 'Zoé', labels: true });
   });
 
   it('départ et retrait par l’hôte : la place et son jeton disparaissent', () => {
@@ -190,6 +245,77 @@ describe('salles : places', () => {
     expect(removed).toEqual(['left', 'kicked']);
     expect(rooms.stats()).toMatchObject({ seats: 0, tokens: 0 });
   });
+
+  it('rouvrir après la partie : les nouveaux peuvent entrer', () => {
+    const { rooms, open } = setup();
+    const { code } = open();
+    arrive(rooms, code, 'Zoé');
+    rooms.start(code);
+    expect(rooms.joinGuest(IP, code).ok).toBe(false);
+    rooms.reopen(code);
+    expect(rooms.joinGuest(IP, code).ok).toBe(true);
+  });
+});
+
+describe('salles : équipes', () => {
+  const team = (rooms: ReturnType<typeof createRooms>, code: string) => rooms.get(code)?.seats.map((s) => s.team) ?? [];
+  const arriveN = (rooms: ReturnType<typeof createRooms>, code: string, n: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const { seat } = entered(rooms.joinGuest(IP, code));
+      rooms.setup(code, seat.seatId, { pseudo: `Joueur ${i}`, grade: '5e' });
+      return seat;
+    });
+  const gap = (rooms: ReturnType<typeof createRooms>, code: string, count: number) => {
+    const sizes = QUIZ_TEAMS.slice(0, count).map((t) => team(rooms, code).filter((x) => x === t).length);
+    return Math.max(...sizes) - Math.min(...sizes);
+  };
+
+  it('répartition auto : écart d’un joueur au plus aux arrivées, aux départs et au changement du nombre d’équipes', () => {
+    const { rooms, open } = setup();
+    const { code } = open();
+    rooms.configureTeams(code, { count: 3, split: 'auto' });
+    const seats = arriveN(rooms, code, 7);
+    expect(gap(rooms, code, 3)).toBeLessThanOrEqual(1);
+    for (const s of seats.slice(0, 3)) {
+      rooms.leave(code, s.seatId);
+      expect(gap(rooms, code, 3)).toBeLessThanOrEqual(1);
+    }
+    for (const count of [2, 4, 3]) {
+      rooms.configureTeams(code, { count, split: 'auto' });
+      expect(gap(rooms, code, count)).toBeLessThanOrEqual(1);
+      expect(team(rooms, code).every((t) => t !== null)).toBe(true);
+    }
+    rooms.configureTeams(code, { count: 0, split: 'auto' });
+    expect(team(rooms, code).every((t) => t === null)).toBe(true);
+  });
+
+  it('« chacun choisit » : équipe vide au départ, choix refusé si l’équipe a 2 joueurs de plus que la plus petite', () => {
+    const { rooms, open } = setup();
+    const { code } = open();
+    rooms.configureTeams(code, { count: 2, split: 'choice' });
+    const [a, b, c] = arriveN(rooms, code, 3);
+    expect(team(rooms, code)).toEqual([null, null, null]);
+    expect(rooms.setup(code, a?.seatId ?? '', { team: 'dragons' })).toEqual({ ok: true });
+    expect(rooms.setup(code, b?.seatId ?? '', { team: 'dragons' })).toEqual({ ok: true });
+    // 2 contre 0 : une troisième place chez les Dragons romprait l'équilibre.
+    expect(rooms.setup(code, c?.seatId ?? '', { team: 'dragons' })).toMatchObject({ ok: false });
+    expect(rooms.setup(code, c?.seatId ?? '', { team: 'requins' })).toEqual({ ok: true });
+    expect(rooms.setup(code, c?.seatId ?? '', { team: 'lezards' })).toMatchObject({ ok: false });
+    expect(team(rooms, code)).toEqual(['dragons', 'dragons', 'requins']);
+  });
+
+  it('hôte : un joueur passe à l’équipe suivante, au salon seulement', () => {
+    const { rooms, open } = setup();
+    const { code } = open();
+    rooms.configureTeams(code, { count: 2, split: 'auto' });
+    const [a] = arriveN(rooms, code, 2);
+    expect(team(rooms, code)).toEqual(['dragons', 'requins']);
+    rooms.moveTeam(code, a?.seatId ?? '');
+    expect(team(rooms, code)).toEqual(['requins', 'requins']);
+    rooms.start(code);
+    rooms.moveTeam(code, a?.seatId ?? '');
+    expect(team(rooms, code)).toEqual(['requins', 'requins']);
+  });
 });
 
 describe('salles : codes faux', () => {
@@ -198,13 +324,12 @@ describe('salles : codes faux', () => {
     const { rooms, open } = setup({ onCodeFailure });
     const { code } = open();
     for (let i = 0; i < 10; i++) {
-      expect(rooms.joinGuest(IP, wrongCode(code))).toEqual({ ok: false, reason: 'roomUnavailable' });
+      expect(rooms.joinGuest(IP, wrongCode(code))).toEqual({ ok: false, reason: 'unknownCode' });
       vi.advanceTimersByTime(1000);
     }
     expect(rooms.joinGuest(IP, wrongCode(code))).toEqual({ ok: false, reason: 'tooManyAttempts' });
     // Même un code juste est refusé ; un code mal formé compte comme les autres.
     expect(rooms.joinGuest(IP, code)).toEqual({ ok: false, reason: 'tooManyAttempts' });
-    expect(rooms.joinProfile(IP, code, { profile, familyId: 'famille-b' }).ok).toBe(false);
     expect(onCodeFailure).toHaveBeenCalledTimes(10);
     // Une autre adresse n'est pas touchée.
     expect(rooms.joinGuest('198.51.100.1', code).ok).toBe(true);
@@ -219,23 +344,23 @@ describe('salles : codes faux', () => {
   it('fenêtre glissante : des échecs espacés ne bloquent pas', () => {
     const { rooms } = setup();
     for (let i = 0; i < 30; i++) {
-      expect(rooms.joinGuest(IP, 'zzz')).toEqual({ ok: false, reason: 'roomUnavailable' });
+      expect(rooms.joinGuest(IP, 'zzz')).toEqual({ ok: false, reason: 'unknownCode' });
       vi.advanceTimersByTime(CODE_ATTEMPT_WINDOW_MS / 5);
     }
   });
 
   it('changer d’adresse dans le même préfixe IPv6 ne remet pas le compteur à zéro', () => {
     const { rooms } = setup();
-    for (let i = 0; i < 10; i++) rooms.joinGuest(`2001:db8:1:2::${i}`, 'ZZZZ');
-    expect(rooms.joinGuest('2001:db8:1:2:ffff::1', 'ZZZZ')).toEqual({ ok: false, reason: 'tooManyAttempts' });
+    for (let i = 0; i < 10; i++) rooms.joinGuest(`2001:db8:1:2::${i}`, 'ZZZZZ');
+    expect(rooms.joinGuest('2001:db8:1:2:ffff::1', 'ZZZZZ')).toEqual({ ok: false, reason: 'tooManyAttempts' });
   });
 
   it('adresse bloquée : un joueur déjà placé reprend quand même sa place', () => {
     const { rooms, open } = setup();
     const { code } = open();
     const { seat } = entered(rooms.joinGuest(IP, code));
-    for (let i = 0; i < 10; i++) rooms.joinGuest(IP, 'ZZZ');
-    expect(entered(rooms.joinGuest(IP, code, seat.token ?? '')).seat.seatId).toBe(seat.seatId);
+    for (let i = 0; i < 10; i++) rooms.joinGuest(IP, 'ZZZZZ');
+    expect(entered(rooms.joinGuest(IP, code, seat.token)).seat.seatId).toBe(seat.seatId);
     expect(rooms.joinGuest(IP, code, 'faux')).toEqual({ ok: false, reason: 'tooManyAttempts' });
   });
 });
@@ -247,7 +372,7 @@ describe('salles : expirations et effacement', () => {
     const { code } = s.open();
     const { seat } = entered(s.rooms.joinGuest(IP, code));
     s.rooms.attach(code, seat.seatId, 'c1');
-    s.rooms.joinGuest(IP, 'ZZZ');
+    s.rooms.joinGuest(IP, 'ZZZZZ');
     return { ...s, code, seat };
   };
   const elapse = (ms: number, rooms: ReturnType<typeof createRooms>, code: string) => {
@@ -286,17 +411,17 @@ describe('salles : expirations et effacement', () => {
     expect(rooms.stats()).toEqual(EMPTY);
   });
 
-  it('hôte absent 30 s : fermée ; revenu à temps : gardée', () => {
+  it('hôte absent : la salle survit bien au-delà de 60 s et ferme après la grâce', () => {
     const { rooms, open, code, closed } = busy();
+    rooms.start(code);
     rooms.hostDisconnected('tv');
-    vi.advanceTimersByTime(ROOM_HOST_GRACE_MS - 1);
-    expect(open('famille-a', 'tv-2').code).toBe(code);
-    // L'ancienne connexion de l'écran ne compte plus.
-    rooms.hostDisconnected('tv');
-    vi.advanceTimersByTime(ROOM_HOST_GRACE_MS);
+    // Longtemps après l'ancienne grâce de 60 s : toujours là, et l'écran revenu retrouve sa salle.
+    elapse(ROOM_HOST_GRACE_MS - 60_000, rooms, code);
     expect(closed).toEqual([]);
+    expect(open('famille-a', 'tv-2').code).toBe(code);
+    // Sans retour sous la grâce : fermée.
     rooms.hostDisconnected('tv-2');
-    vi.advanceTimersByTime(ROOM_HOST_GRACE_MS);
+    elapse(ROOM_HOST_GRACE_MS, rooms, code);
     expect(closed).toEqual(['host-left']);
     expect(rooms.stats()).toMatchObject({ rooms: 0, seats: 0, tokens: 0 });
   });
@@ -307,8 +432,9 @@ describe('salles : expirations et effacement', () => {
     expect(closed).toEqual(['host']);
     expect(rooms.get(code)).toBeNull();
     expect(rooms.stats()).toEqual({ ...EMPTY, addresses: 1 });
-    expect(vi.getTimerCount()).toBe(1);
-    expect(rooms.joinGuest('198.51.100.1', code, seat.token ?? '').ok).toBe(false);
+    // Deux minuteurs : un par limiteur (échecs de code, créations de places).
+    expect(vi.getTimerCount()).toBe(2);
+    expect(rooms.joinGuest('198.51.100.1', code, seat.token).ok).toBe(false);
     vi.advanceTimersByTime(CODE_ATTEMPT_WINDOW_MS);
     expect(rooms.stats()).toEqual(EMPTY);
     expect(vi.getTimerCount()).toBe(0);
@@ -318,7 +444,7 @@ describe('salles : expirations et effacement', () => {
     const onCountChange = vi.fn();
     const { rooms, open } = setup({ onCountChange });
     open('famille-a');
-    rooms.joinGuest(IP, 'ZZZ');
+    rooms.joinGuest(IP, 'ZZZZZ');
     expect(onCountChange).toHaveBeenLastCalledWith(1);
     rooms.dispose();
     expect(onCountChange).toHaveBeenLastCalledWith(0);

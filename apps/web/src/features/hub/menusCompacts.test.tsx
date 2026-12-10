@@ -12,10 +12,11 @@ describe('menus de modes', () => {
     ['/jouer/entrainement', 'Entraînement : choisis ta matière'],
     ['/jouer/entrainement/maths', 'Entraînement · Maths'],
     ['/jouer/entrainement/maths/m5-calcul', /Calcul/],
-    ['/jouer/boss', 'Mode Histoire'],
-    ['/jouer/boss/maths', 'Mode Histoire'],
+    ['/jouer/boss', 'Histoire'],
+    ['/jouer/boss/maths', 'Histoire'],
     ['/jouer/chrono', 'Contre-la-montre'],
     ['/jouer/survie', 'Survie'],
+    ['/jouer/evaluation', 'Arène d’évaluation'],
   ])('%s : titre masqué visuellement, bouton « Retour » conservé', async (path, name) => {
     localStorage.clear();
     renderApp(path);

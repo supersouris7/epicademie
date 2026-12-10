@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { generate } from '../../catalog.ts';
 import { glossaryIssues, sourceIssues } from '../../couverture.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import { FAITS_NUTRITION } from './donnees-nutrition.ts';
 import { SVT_CHAPTERS } from './index.ts';
@@ -43,5 +45,30 @@ describe('sciences 5e, SVT : nutrition des êtres vivants', () => {
         expect(generate(skill.id, 1, seed).traps.length, skill.id).toBeGreaterThanOrEqual(2);
         expect(generate(skill.id, 5, seed).figure?.kind, skill.id).toBe('document');
       }
+  });
+});
+
+describe('sciences 5e, SVT : repasse de la nutrition des êtres vivants', () => {
+  it('le détecteur de lisibilité ne relève rien', () => {
+    for (const skill of chapitre.skills) expect(analyzeSkill(skill, chapitre).counts, skill.id).toEqual({});
+  });
+
+  it('chaque explication finit par la réponse en gras', () => {
+    for (const skill of chapitre.skills)
+      for (const level of [1, 2, 3, 4, 5] as const)
+        for (let seed = 1; seed <= 30; seed++)
+          expect(generate(skill.id, level, seed).steps.at(-1), skill.id).toMatch(/\*\*.+\*\*/);
+  });
+
+  it('chaque notion a un sens, appuyé sur un fait cité', () => {
+    for (const skill of chapitre.skills) {
+      expect(sensIssues(skill), skill.id).toEqual([]);
+      expect(skill.sens?.length, skill.id).toBeGreaterThan(0);
+      for (const s of skill.sens ?? [])
+        expect(
+          FAITS_NUTRITION.some((f) => f.source === s.source && f.citation === s.citation),
+          skill.id,
+        ).toBe(true);
+    }
   });
 });

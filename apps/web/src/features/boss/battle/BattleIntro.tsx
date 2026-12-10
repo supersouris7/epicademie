@@ -14,15 +14,15 @@ import type { bossOf } from '../../../design/bosses.ts';
  * Cadence des bulles (ms) : la première une fois les personnages entrés ; ensuite une fois la précédente écrite
  * et lue (un toucher va plus vite).
  */
-const FACE_OFF_AT_MS = { first: 1000, then: 1300 };
-const ARRIVAL_AT_MS = { first: 1800, then: 1100 };
+const FACE_OFF_AT_MS = { first: 1500, then: 1300 };
+const ARRIVAL_AT_MS = { first: 2400, then: 1100 };
 
 /** Côté de la bulle selon celui qui parle, et hauteur : juste au-dessus de sa tête (Questy, hors scène : au centre). */
 const SIDE = { hero: 'left', boss: 'right', questy: 'center' } as const;
 const ABOVE = {
   hero: 'calc(var(--ground) + var(--hero) * 1.12)',
-  boss: 'calc(var(--ground) + var(--boss) * 1.12)',
-  questy: 'calc(var(--ground) + var(--boss) * 1.12)',
+  boss: 'calc(var(--ground) + var(--boss) * 1.05)',
+  questy: 'calc(var(--ground) + var(--boss) * 1.05)',
 } as const;
 
 /** Une réplique de la bande dessinée. */
@@ -50,6 +50,7 @@ export function BattleIntro({
   arrival,
   exchange,
   arrivalLines,
+  summoned,
   onContinue,
 }: {
   readonly hero: HeroId;
@@ -62,6 +63,7 @@ export function BattleIntro({
   readonly arrival: boolean;
   readonly exchange: readonly Exchange[];
   readonly arrivalLines: ArrivalLines | null;
+  readonly summoned: ArenaEnemy | null;
   readonly onContinue: () => void;
 }) {
   const replies = buildReplies({ arrival, arrivalLines, exchange, bossName: boss.name, hero });
@@ -76,7 +78,7 @@ export function BattleIntro({
   const talking = introStage === 'boss' || arrival;
   return (
     <div className="relative min-h-0 flex-1" data-testid={arrival ? 'boss-arrival' : 'battle-intro'}>
-      <Shake delay={arrival ? 0.9 : 0} key={arrival ? 'arrival' : 'intro'}>
+      <Shake delay={arrival ? 1.2 : 0} key={arrival ? 'arrival' : 'intro'}>
         <BattleArena
           hero={hero}
           heroState={heroState}
@@ -86,8 +88,9 @@ export function BattleIntro({
           riposte={0}
           shield={shield}
           heroEntrance={!arrival}
-          entrance={arrival || introStage !== 'exit'}
-          entranceSeconds={arrival ? 1.8 : 0.9}
+          entrance={arrival || introStage === 'boss'}
+          entranceSeconds={arrival ? 2.3 : 1.3}
+          summon={summoned}
           heroGesture={talking && heroState === 'idle' ? heroGesture : null}
           enemyGesture={talking && enemyState === 'idle' ? enemyGesture : null}
         >

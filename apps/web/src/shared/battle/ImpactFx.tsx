@@ -39,7 +39,7 @@ export function ImpactBurst({
         }}
         initial={{ scale: 0.2, opacity: 0 }}
         animate={{ scale: [0.2, 1, 1.15], opacity: [0, 1, 0] }}
-        transition={{ delay, duration: heavy ? 0.32 : 0.2, times: [0, 0.35, 1], ease: 'easeOut' }}
+        transition={{ delay, duration: heavy ? 0.5 : 0.32, times: [0, 0.35, 1], ease: 'easeOut' }}
       />
       {/* Étincelles : traits courts dorés qui partent dans toutes les directions. */}
       {Array.from({ length: SPARK_COUNT }, (_, i) => {
@@ -60,7 +60,7 @@ export function ImpactBurst({
               scaleX: [0.2, 1.2, 0.3],
               opacity: [0, 1, 0],
             }}
-            transition={{ delay, duration: heavy ? 0.55 : 0.4, ease: 'easeOut' }}
+            transition={{ delay, duration: heavy ? 0.85 : 0.6, ease: 'easeOut' }}
           />
         );
       })}
@@ -84,7 +84,7 @@ export function ScreenFlash({ delay }: { readonly delay: number }) {
 }
 
 /**
- * Grosse annonce qui « claque » au centre de l'écran (En garde !, K.O. !) : arrive en grand et retombe à sa taille,
+ * Grosse annonce qui « claque » au centre de l'écran (K.O. !) : arrive en grand et retombe à sa taille,
  * puis s'efface. Annoncée aux lecteurs d'écran.
  */
 export function Announce({

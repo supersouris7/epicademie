@@ -495,4 +495,31 @@ export const SOURCES: readonly Source[] = [
     academie('caryotype', 'caryotype'),
     inserm('drepanocytose', 'Drépanocytose', 'drepanocytose', '2020-10-26'),
   ].map((s) => ({ ...s, consultedOn: '2026-12-06' })),
+  // ——— SVT 3e (lot sv-3e-02) ———
+  ...[academie('selection', 'sélection'), academie('hasard', 'hasard'), academie('mutation', 'mutation')].map((s) => ({
+    ...s,
+    consultedOn: '2026-12-06',
+  })),
+  // ——— SVT 3e (lot sv-3e-03) ; pathogène : déjà au registre (sciences) ———
+  ...[
+    academie('antigene', 'antigène'),
+    academie('anticorps', 'anticorps'),
+    academie('microbe', 'microbe'),
+    academie('bacterie', 'bactérie'),
+    academie('hygiene', 'hygiène'),
+    tlfi('vaccin', 'vaccin', 'vaccin'),
+    tlfi('antibiotique', 'antibiotique', 'antibiotique'),
+    tlfi('antiseptique', 'antiseptique', 'antiseptique'),
+    tlfi('virus', 'virus', 'virus'),
+    tlfi('phagocytose', 'phagocytose', 'phagocytose'),
+    inserm('vaccins', 'Vaccins et vaccinations', 'vaccins-et-vaccinations', '2022-03-29'),
+    inserm('resistance-antibiotiques', 'Résistance aux antibiotiques', 'resistance-antibiotiques', '2017-07-11'),
+    inserm(
+      'microbiote',
+      'Microbiote intestinal (flore intestinale)',
+      'microbiote-intestinal-flore-intestinale',
+      '2021-10-18',
+    ),
+    inserm('nosocomiales', 'Infections nosocomiales', 'infections-nosocomiales', '2024-07-04'),
+  ].map((s) => ({ ...s, consultedOn: '2026-12-06' })),
 ];
