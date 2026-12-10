@@ -21,6 +21,17 @@ const ecartTraits = (texte: string) => {
   return fin! - debut!;
 };
 
+describe('sciences CM1 : lot rp-st-cm1-02 (repasse)', () => {
+  it('chaque notion du chapitre a un sens conforme et ne déclenche pas le détecteur', () => {
+    for (const skill of chapitre.skills) {
+      expect(skill.sens?.length, skill.id).toBeGreaterThan(0);
+      expect(sensIssues(skill), skill.id).toEqual([]);
+      const report = analyzeSkill(skill, chapitre);
+      expect({ counts: report.counts, words: report.words }, skill.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+});
+
 describe('sciences CM1 : mesurer un déplacement', () => {
   it('a un sens conforme et ne déclenche pas le détecteur', () => {
     expect(notion.sens?.length).toBeGreaterThan(0);

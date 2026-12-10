@@ -66,9 +66,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Cherche un mot-clé : en haut, qui bouge, ou courant dans les fils.',
     steps: [
-      'Chaque forme d’énergie a son indice : la hauteur, le mouvement ou le courant.',
-      `Ici, ${FORMES[f].regle}.`,
-      `Forme d’énergie : **${FORMES[f].nom}**.`,
+      'Repère l’indice de la scène : haut, mouvement ou courant.',
+      `Vérifie : ${FORMES[f].regle}.`,
+      `Écris la forme : **${FORMES[f].nom}**.`,
     ],
     targetSeconds: 20,
   };
@@ -85,9 +85,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Haut et immobile, qui bouge, courant dans un fil : trois indices, trois formes.',
       steps: [
-        'On cherche l’indice de chaque situation.',
-        'Haut : pesanteur. Mouvement : cinétique. Courant dans un fil : électrique.',
-        'Chaque situation est reliée à **sa** forme.',
+        'Repère l’indice de chaque situation.',
+        'Relie chaque indice à sa forme.',
+        'Associe chaque situation à **sa** forme.',
       ],
       targetSeconds: 45,
     };
@@ -107,9 +107,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps,
     hint: FORMES[f].regle.replace(/^./, (m) => m.toUpperCase()) + '.',
     steps: [
-      `Pour ${FORMES[f].nom}, ${FORMES[f].regle}.`,
-      'On garde la situation qui montre cet indice.',
-      `Bonne situation : **${bonne}**`,
+      'Repère l’indice cherché dans les situations.',
+      `Vérifie : ${FORMES[f].regle}.`,
+      `Choisis la situation : **${bonne}**`,
     ],
     targetSeconds: 30,
   };
@@ -127,8 +127,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, juste),
       hint: 'Au début, la bille est haut placée et ne bouge pas.',
       steps: [
-        'La bille part de tout en haut (énergie de pesanteur) et finit en mouvement (énergie cinétique).',
-        `Ordre : **${juste.join(' → ')}**.`,
+        'Repère la bille en haut, immobile.',
+        'Regarde la bille qui descend et prend de la vitesse.',
+        `Remets l’ordre : **${juste.join(' → ')}**.`,
       ],
       targetSeconds: 35,
     };
@@ -146,9 +147,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Les trois formes du CM : pesanteur, cinétique, électrique.',
     steps: [
-      'On relie la définition au nom de la forme.',
-      `${FORMES[f].def} : ${FORMES[f].regle}.`,
-      `Forme d’énergie : **${FORMES[f].nom}**.`,
+      'Relis la définition et cherche son nom.',
+      `Vérifie : ${FORMES[f].regle}.`,
+      `Écris la forme : **${FORMES[f].nom}**.`,
     ],
     targetSeconds: 30,
   };
@@ -201,7 +202,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'L’énergie cinétique est liée au mouvement : est-ce que ça bouge ?',
-      steps: ['L’énergie cinétique est liée au mouvement.', cas.why, `Réponse : **${cas.oui ? 'oui' : 'non'}**.`],
+      steps: ['Repère si l’objet bouge ou non.', `Vérifie : ${cas.why}`, `Écris : **${cas.oui ? 'oui' : 'non'}**.`],
       targetSeconds: 25,
     };
   }
@@ -223,9 +224,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'L’énergie de pesanteur dépend de l’altitude : plus c’est haut, plus il y en a.',
     steps: [
-      'On regarde si l’altitude de l’objet monte ou descend.',
-      monte ? 'L’objet monte : son altitude augmente.' : 'L’objet descend : son altitude diminue.',
-      `Son énergie de pesanteur **${bonne}**.`,
+      monte ? 'Repère : l’objet monte.' : 'Repère : l’objet descend.',
+      `Vérifie : l’altitude ${monte ? 'augmente' : 'diminue'}.`,
+      `Écris le verbe : **${bonne}**.`,
     ],
     targetSeconds: 30,
   };
@@ -249,9 +250,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, juste),
       hint: 'D’abord l’eau est en haut, puis elle bouge, puis le courant part.',
       steps: [
-        'L’eau retenue en haut a de l’énergie de pesanteur.',
-        'En dévalant le tuyau, elle bouge : énergie cinétique.',
-        `Le courant dans les fils : énergie électrique. Ordre : **${juste.join(' → ')}**.`,
+        'Repère l’eau en haut : énergie de pesanteur.',
+        'Regarde l’eau dans le tuyau : énergie cinétique.',
+        `Remets l’ordre : **${juste.join(' → ')}**.`,
       ],
       targetSeconds: 50,
     };
@@ -284,9 +285,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Relève le mot-clé de la question : altitude, mouvement ou courant.',
     steps: [
-      'On repère dans le texte ce que fait l’objet ou l’eau à cet instant.',
-      `Ici, ${FORMES[cas.f].regle}.`,
-      `Forme d’énergie : **${FORMES[cas.f].nom}**.`,
+      'Lis le texte et repère l’instant demandé.',
+      `Vérifie : ${FORMES[cas.f].regle}.`,
+      `Écris la forme : **${FORMES[cas.f].nom}**.`,
     ],
     targetSeconds: 45,
   };
@@ -298,14 +299,23 @@ export const formesEnergie: Skill = {
   id: 'pcm1-formes-energie',
   title: 'Les formes d’énergie',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'L’**énergie** existe sous plusieurs formes. L’**énergie de pesanteur** dépend de l’**altitude** : une bille tout en haut d’un toboggan en a beaucoup.',
-      'L’**énergie cinétique** est liée au mouvement : plus ça bouge, plus il y en a. L’**énergie électrique** est celle du courant qui circule dans les fils.',
+      'L’**énergie** existe sous plusieurs formes.',
+      'L’**énergie de pesanteur** dépend de l’**altitude** ; l’**énergie cinétique** du mouvement.',
+      'L’**énergie électrique** vient du courant dans les fils.',
     ],
     source: `${PROGRAMME} : « énergie de pesanteur (dépendant de l’altitude sur Terre), énergie cinétique (liée au mouvement) et énergie électrique, par exemple dans le contexte de la production d’électricité par une centrale hydro-électrique ou une éolienne ».`,
     sources: [PROGRAMME],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En haut d’un toboggan, une bille immobile a déjà de l’énergie de pesanteur.',
+      source: PROGRAMME,
+      citation: 'énergie de pesanteur (dépendant de l’altitude sur Terre)',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };

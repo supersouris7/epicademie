@@ -87,9 +87,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Cherche le mot-clé de la scène : lumière, air qui bouge, eau, bûches, roche noire ou liquide noir.',
     steps: [
-      'Une source d’énergie, c’est ce dont on tire de l’énergie.',
-      `Ici, ${SOURCES[c].regle}.`,
-      `Source d’énergie : **${SOURCES[c].nom}**.`,
+      'Repère ce qui apporte l’énergie dans la scène.',
+      `Vérifie : ${SOURCES[c].regle}.`,
+      `Écris la source : **${SOURCES[c].nom}**.`,
     ],
     targetSeconds: 20,
   };
@@ -104,11 +104,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         rng,
         trois.map((c) => [SOURCES[c].nom, SOURCES[c].appareil] as const),
       ),
-      hint: 'Commence par la source qui t’évoque tout de suite un appareil, puis termine par élimination.',
+      hint: 'Commence par l’appareil le plus évident.',
       steps: [
-        'Chaque appareil utilise une source précise.',
-        'On relie ce que l’appareil reçoit : lumière, air, eau, bûches, roche noire ou liquide noir.',
-        'Chaque source est reliée à **son** appareil.',
+        'Repère l’appareil de chaque source.',
+        'Relie ce que l’appareil reçoit : lumière, air, eau, bûches, roche ou liquide.',
+        'Associe chaque source à **son** appareil.',
       ],
       targetSeconds: 45,
     };
@@ -121,9 +121,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Repère ce qui fait avancer ou chauffer l’objet dans la scène.',
     steps: [
-      'On repère ce qui apporte l’énergie dans la scène.',
-      `Ici, ${SOURCES[c].regle}.`,
-      `Source d’énergie : **${SOURCES[c].nom}**.`,
+      'Repère ce qui fait avancer ou chauffer l’objet.',
+      `Vérifie : ${SOURCES[c].regle}.`,
+      `Écris la source : **${SOURCES[c].nom}**.`,
     ],
     targetSeconds: 25,
   };
@@ -151,7 +151,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         : 'De l’eau du barrage jusqu’à la lampe, remets les étapes dans l’ordre.',
       answer: ordre(rng, juste),
       hint: 'Pars de la source d’énergie et finis par l’appareil qui s’allume.',
-      steps: ['On suit l’énergie depuis sa source jusqu’à l’appareil.', `Ordre : **${juste.join(' → ')}**.`],
+      steps: [
+        'Pars de la source d’énergie.',
+        'Suis le chemin de l’énergie étape par étape.',
+        `Remets l’ordre : **${juste.join(' → ')}**.`,
+      ],
       targetSeconds: 40,
     };
   }
@@ -170,11 +174,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: `${SOURCES[c].scene2} Écris le nom de la source d’énergie.`,
     answer,
     traps,
-    hint: 'Pense à ce qui apporte l’énergie : de la lumière, de l’air, de l’eau, ou quelque chose que l’on brûle ou que l’on pompe.',
+    hint: 'Cherche ce qui apporte l’énergie dans la scène.',
     steps: [
-      'On repère ce qui apporte l’énergie dans la scène.',
-      `Ici, ${SOURCES[c].regle}.`,
-      `Source d’énergie : **${SOURCES[c].nom}**.`,
+      'Repère ce qui apporte l’énergie dans la scène.',
+      `Vérifie : ${SOURCES[c].regle}.`,
+      `Écris la source : **${SOURCES[c].nom}**.`,
     ],
     targetSeconds: 30,
   };
@@ -189,11 +193,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         rng,
         cinq.map((c) => [SOURCES[c].nom, SOURCES[c].regle.replace(/^./, (m) => m.toUpperCase())] as const),
       ),
-      hint: 'Les trois sources que l’on brûle ou que l’on pompe se ressemblent : cherche la couleur et l’origine.',
+      hint: 'Les sources que l’on brûle ou pompe se ressemblent : couleur et origine.',
       steps: [
-        'Chaque source a un trait qui la distingue des autres.',
-        'On élimine les descriptions que l’on est sûr d’avoir reconnues.',
-        'Chaque source est reliée à **sa** description.',
+        'Repère le trait qui distingue chaque source.',
+        'Élimine les descriptions déjà sûres.',
+        'Associe chaque source à **sa** description.',
       ],
       targetSeconds: 60,
     };
@@ -210,9 +214,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     },
     hint: 'C’est l’astre qui éclaire le jour et qui chauffe la Terre.',
     steps: [
-      'Sans cet astre, la Terre serait noire et glacée.',
-      'Il envoie son énergie jusqu’à nous en émettant de la lumière.',
-      'La Terre reçoit de l’énergie du **Soleil** par la **lumière** qu’il émet.',
+      'Imagine la Terre sans cet astre : elle serait glacée.',
+      'Cherche comment son énergie arrive jusqu’à nous.',
+      'Complète : du **Soleil** par la **lumière**.',
     ],
     targetSeconds: 30,
   };
@@ -227,7 +231,7 @@ const RECITS: readonly { c: Cle; titre: string; lignes: readonly string[]; pourq
       'Quand l’air ne bouge pas, elles s’arrêtent.',
       'Le courant qu’elles produisent part vers le village.',
     ],
-    pourquoi: 'Les éoliennes tournent quand l’air bouge : elles utilisent le vent.',
+    pourquoi: 'Remarque : les éoliennes tournent quand l’air bouge, elles utilisent le vent.',
   },
   {
     c: 'eau',
@@ -237,7 +241,7 @@ const RECITS: readonly { c: Cle; titre: string; lignes: readonly string[]; pourq
       'Une partie de l’eau descend dans un tuyau et fait tourner une turbine.',
       'Plus l’eau tombe de haut, plus la turbine tourne fort.',
     ],
-    pourquoi: 'C’est l’eau qui tombe qui fait tourner la turbine : la source est l’eau.',
+    pourquoi: 'Remarque : c’est l’eau qui tombe qui fait tourner la turbine.',
   },
   {
     c: 'bois',
@@ -247,7 +251,7 @@ const RECITS: readonly { c: Cle; titre: string; lignes: readonly string[]; pourq
       'Les flammes chauffent toute la pièce.',
       'Le matin, il reste de la cendre grise.',
     ],
-    pourquoi: 'Les bûches viennent des arbres : on brûle du bois pour se chauffer.',
+    pourquoi: 'Remarque : on brûle du bois venu des arbres pour se chauffer.',
   },
   {
     c: 'soleil',
@@ -257,7 +261,7 @@ const RECITS: readonly { c: Cle; titre: string; lignes: readonly string[]; pourq
       'Par temps clair, ils reçoivent beaucoup de lumière.',
       'Quand le ciel est très sombre, ils produisent moins.',
     ],
-    pourquoi: 'Les panneaux fonctionnent grâce à la lumière du ciel : la source est le Soleil.',
+    pourquoi: 'Remarque : les panneaux prennent la lumière du ciel, source Soleil.',
   },
 ];
 
@@ -271,9 +275,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Relève dans le texte ce qui apporte l’énergie : lumière, air, eau qui tombe, bûches…',
     steps: [
-      'On cherche dans le texte ce qui apporte l’énergie.',
+      'Lis le texte et relève ce qui apporte l’énergie.',
       t.pourquoi,
-      `Source d’énergie : **${SOURCES[t.c].nom}**.`,
+      `Écris la source : **${SOURCES[t.c].nom}**.`,
     ],
     targetSeconds: 40,
   };
@@ -285,14 +289,23 @@ export const sourcesEnergie: Skill = {
   id: 'pcm1-sources-energie',
   title: 'Les sources d’énergie',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Une **source d’énergie**, c’est ce dont on tire de l’**énergie** : le Soleil, le vent, l’eau, le bois, le charbon, le pétrole. Une éolienne utilise le vent, un barrage utilise l’eau !',
-      'Le Soleil joue un rôle essentiel : la Terre reçoit de l’énergie du Soleil par la lumière qu’il émet. Cette énergie est importante pour la vie sur Terre et pour les activités humaines.',
+      'Une **source d’énergie**, c’est ce dont on tire de l’**énergie**.',
+      'Le Soleil, le vent, l’eau, le bois, le charbon, le pétrole en sont.',
+      'Une éolienne utilise le vent.',
     ],
     source: `${PROGRAMME} : « différentes ressources en énergie (Soleil, eau, vent, pétrole, bois, charbon, dihydrogène, combustible nucléaire (uranium), etc.) » ; « L’importance de l’énergie reçue du Soleil pour la vie sur Terre et pour les activités humaines est mentionnée » ; « la Terre reçoit de l’énergie du Soleil par la lumière qu’il émet ».`,
     sources: [PROGRAMME],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Chauffer ta maison, rouler en voiture ou allumer une lampe utilise de l’énergie.',
+      source: PROGRAMME,
+      citation: '(chauffage, moyens de transport, production d’électricité, etc.)',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };
