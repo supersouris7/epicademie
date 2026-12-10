@@ -14,7 +14,7 @@ import {
 } from '@epicademie/shared';
 import { evaluationHomeQuery } from '../evaluation/index.ts';
 import { onIntent } from '../../shared/lib/intent.ts';
-import { SubjectPath } from '../training/index.ts';
+import { SubjectPath, TrainingShortcuts } from '../training/index.ts';
 import { EmperorScene, emperorDue } from '../boss/index.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
@@ -33,8 +33,8 @@ import { DefiSubjects } from './DefiSubjects.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 
-/** Entraînement, Mode Histoire et Défis : en-tête réduit à la flèche de retour. */
-const COMPACT_MENUS: ReadonlySet<string> = new Set(['entrainement', 'boss', 'chrono', 'survie']);
+/** Mode Histoire et Défis : en-tête réduit à la flèche de retour (l’Entraînement affiche son titre en h1). */
+const COMPACT_MENUS: ReadonlySet<string> = new Set(['boss', 'chrono', 'survie']);
 
 /** Après le choix du mode : choix de la matière. */
 export function ModeSetup({ profile }: { readonly profile: Profile }) {
@@ -124,6 +124,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       )}
       {isBoss && emperor && <EmperorScene profileId={profile.id} onDone={() => setEmperor(false)} />}
 
+      {isTraining && <TrainingShortcuts profile={profile} />}
       {defiId
         ? null
         : (paths[mode.id] ?? (
