@@ -118,7 +118,7 @@ const sphere = N2(
       { name: 'Une bille', rad: 1, u: 'cm' },
     ]);
     return {
-      prompt: `${planet.name} est modélisée par une boule de rayon ${planet.rad} ${planet.u}. L’équateur est un grand cercle de cette boule : écris son rayon (en ${planet.u}).`,
+      prompt: `On modélise ${planet.name.charAt(0).toLowerCase() + planet.name.slice(1)} par une boule de rayon ${planet.rad} ${planet.u}. L’équateur est un grand cercle de cette boule : écris son rayon (en ${planet.u}).`,
       answer: num(planet.rad, planet.u),
       traps: traps(r(planet.rad), [
         [2 * planet.rad, 'Le double du rayon, c’est le diamètre.'],
