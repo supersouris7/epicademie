@@ -1,83 +1,135 @@
 /**
- * Flamme de la série de feu : découpe la planche fournie par le client (4 colonnes × 2 lignes, déjà
- * détourée, assets-src/originals/effects/flame/flamme-sprites-4x2.png) en une bande de 8 images carrées,
- * dans l'ordre de lecture. Les images sont recalées sur leur base (milieu et bas) : sans cela, la flamme
- * tremblerait d'une image à l'autre.
+ * Flamme du feu de la semaine : découpe la planche fournie par le client
+ * (assets-src/originals/effects/flame/flamme-planche-couches.png, 2×2 : grande flamme rouge, flamme
+ * jaune intérieure, volute, étincelles) en quatre couches posées dans un même repère carré, plus
+ * l'image complète (flamme-complete.png) qui sert de repère et d'image figée quand les animations
+ * sont réduites. Les quatre couches ont exactement la même taille : elles se superposent telles
+ * quelles (`absolute inset-0`) dans Flame.tsx.
  *
  * Usage : pnpm --filter @epicademie/web assets:flame
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { splitSheet, type Rgba } from './image.ts';
+import type { Rgba } from './image.ts';
 
-const WEB = fileURLToPath(new URL('../../', import.meta.url));
-const SRC = join(WEB, 'assets-src/originals/effects/flame/flamme-sprites-4x2.png');
-const OUT = join(WEB, 'public/assets/effects/flame');
-
-const COLS = 4;
-const ROWS = 2;
-/** En dessous de cette opacité, un pixel est un résidu de détourage (points rouges du contour). */
-const MIN_ALPHA = 64;
-/** Part basse de la flamme (sa base, presque immobile) qui donne son milieu. */
-const BASE = 0.2;
-/** Marge autour de la plus grande image : une image ne déborde jamais sur sa voisine. */
-const MARGIN = 1.04;
-/** Côté d'une image de la bande (px) : net en plein écran, bande légère. */
-const SIDE = 384;
-
-/** Milieu horizontal de la base d'une image recadrée sur son contenu. */
-function baseCenter({ data, width, height }: Rgba): number {
-  let min = width;
-  let max = 0;
-  for (let y = Math.floor(height * (1 - BASE)); y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (!data[(y * width + x) * 4 + 3]) continue;
-      min = Math.min(min, x);
-      max = Math.max(max, x);
-    }
-  }
-  return (min + max + 1) / 2;
+/** Une image posée dans le repère (forme attendue par `sharp.composite`). */
+interface Pose {
+  readonly input: Buffer;
+  readonly raw: { readonly width: number; readonly height: number; readonly channels: 3 | 4 };
+  readonly left: number;
+  readonly top: number;
 }
 
-const { data, info } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) < MIN_ALPHA) data[i] = 0;
-const frames = splitSheet({ data, width: info.width, height: info.height }, COLS, ROWS).map((frame, i) => {
-  if (!frame) throw new Error(`flamme : image ${i + 1} vide`);
-  return { ...frame, center: Math.round(baseCenter(frame)) };
+const WEB = fileURLToPath(new URL('../../', import.meta.url));
+const DIR = 'assets-src/originals/effects/flame';
+const PLANCHE = join(WEB, DIR, 'flamme-planche-couches.png');
+const COMPLETE = join(WEB, DIR, 'flamme-complete.png');
+const OUT = join(WEB, 'public/assets/effects/flame');
+
+/** En dessous de cette opacité, un pixel est un résidu de détourage. */
+const MIN_ALPHA = 64;
+/** Côté des images produites (px) : net en plein écran, fichiers légers. */
+const SIDE = 512;
+/** Marge autour de la flamme dans le repère commun (part de la hauteur de la flamme). */
+const MARGIN = 0.14;
+
+/** Boîte englobante des pixels opaques. */
+function bounds({ data, width, height }: Rgba) {
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if ((data[(y * width + x) * 4 + 3] ?? 0) < MIN_ALPHA) continue;
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+    }
+  }
+  if (maxX < 0) throw new Error('image vide');
+  return { minX, minY, maxX, maxY };
+}
+
+async function load(path: string): Promise<Rgba> {
+  const { data, info } = await sharp(path).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) < MIN_ALPHA) data[i] = 0;
+  return { data, width: info.width, height: info.height };
+}
+
+/** Extrait un rectangle d'un tampon RGBA. */
+function crop(img: Rgba, left: number, top: number, width: number, height: number): Rgba {
+  const src = Buffer.isBuffer(img.data) ? img.data : Buffer.from(img.data);
+  const data = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    src.copy(data, y * width * 4, ((top + y) * img.width + left) * 4, ((top + y) * img.width + left + width) * 4);
+  }
+  return { data, width, height };
+}
+
+/** Ramène une image à sa boîte englobante opaque. */
+function trim(img: Rgba): Rgba {
+  const b = bounds(img);
+  return crop(img, b.minX, b.minY, b.maxX - b.minX + 1, b.maxY - b.minY + 1);
+}
+
+const complete = trim(await load(COMPLETE));
+const cw = complete.width;
+const ch = complete.height;
+
+/** Repère commun carré : la flamme complète y est posée avec `MARGIN` tout autour. */
+const cell = Math.ceil(ch * (1 + 2 * MARGIN));
+const originX = Math.round((cell - cw) / 2);
+const originY = Math.round(cell - ch * (1 + MARGIN));
+/** Centre horizontal et bas de la flamme dans le repère. */
+const baseX = originX + cw / 2;
+const baseY = originY + ch;
+
+/** Pose une couche dans le repère : son bas à `bottom`, son milieu à `centerX`. */
+const place = (layer: Rgba, centerX: number, bottom: number): Pose => ({
+  input: Buffer.isBuffer(layer.data) ? layer.data : Buffer.from(layer.data),
+  raw: { width: layer.width, height: layer.height, channels: 4 },
+  left: Math.round(centerX - layer.width / 2),
+  top: Math.round(bottom - layer.height),
 });
 
-const tallest = Math.max(...frames.map((f) => f.height));
-const widest = 2 * Math.max(...frames.map((f) => Math.max(f.center, f.width - f.center)));
-const cell = Math.ceil(Math.max(tallest, widest) * MARGIN);
-/** Ligne de base commune : la plus grande image est centrée dans son carré. */
-const floor = Math.round((cell + tallest) / 2);
+const planche = await load(PLANCHE);
+const half = Math.floor(planche.width / 2);
+const rouge = trim(crop(planche, 0, 0, half, half));
+const jaune = trim(crop(planche, half, 0, half, half));
+const volute = trim(crop(planche, 0, half, half, half));
+const etincelles = trim(crop(planche, half, half, half, half));
 
-const resized = await Promise.all(
-  frames.map(async (f) => {
-    const square = await sharp({
-      create: { width: cell, height: cell, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
-    })
-      .composite([
-        {
-          input: Buffer.from(f.data),
-          raw: { width: f.width, height: f.height, channels: 4 },
-          left: Math.round(cell / 2) - f.center,
-          top: floor - f.height,
-        },
-      ])
-      .png()
-      .toBuffer();
-    return sharp(square).resize(SIDE, SIDE).png().toBuffer();
-  }),
-);
+/**
+ * Pose des couches dans le repère : les deux flammes sur la base (centrées), la volute qui flotte
+ * au milieu de la flamme (un peu à gauche), les étincelles en haut à droite — elles montent ensuite
+ * dans l'animation (Flame.tsx).
+ */
+const noms = ['couche-rouge', 'couche-jaune', 'couche-volute', 'couche-etincelles'] as const;
+const poses: Record<(typeof noms)[number], Pose> = {
+  'couche-rouge': place(rouge, baseX, baseY),
+  'couche-jaune': place(jaune, baseX, baseY),
+  'couche-volute': place(volute, baseX - cw * 0.08, baseY - ch * 0.42),
+  'couche-etincelles': place(etincelles, baseX + cw * 0.22, baseY - ch * 0.52),
+};
+
+/** Aplatit une couche dans le repère puis produit le webp cadré. */
+async function render(name: string, op: Pose): Promise<void> {
+  const cellPng = await sharp({
+    create: { width: cell, height: cell, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .composite([op])
+    .png()
+    .toBuffer();
+  const out = await sharp(cellPng).resize(SIDE, SIDE).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer();
+  await sharp(out).toFile(join(OUT, `${name}.webp`));
+  console.log(`✓ ${name}.webp ${SIDE}px, ${Math.round(out.length / 1024)} Ko`);
+}
 
 mkdirSync(OUT, { recursive: true });
-const out = await sharp({
-  create: { width: SIDE * frames.length, height: SIDE, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
-})
-  .composite(resized.map((input, i) => ({ input, left: i * SIDE, top: 0 })))
-  .webp({ quality: 82, alphaQuality: 90, effort: 6 })
-  .toFile(join(OUT, 'strip.webp'));
-console.log(`✓ strip.webp ${out.width}×${out.height}, ${Math.round(out.size / 1024)} Ko`);
+rmSync(join(OUT, 'strip.webp'), { force: true });
+for (const name of noms) await render(name, poses[name]);
+await render('complete', place(complete, baseX, baseY));

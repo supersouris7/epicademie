@@ -33,15 +33,15 @@ async function burst(page: Page, name: string, count: number): Promise<void> {
 
 async function openBattle(page: Page): Promise<BattleView> {
   await page.goto('/hub');
-  // Série quotidienne du jour (une fois par jour) : un toucher.
-  const daily = page.getByText('Touche l’écran pour jouer');
+  // Ouverture du jour (une fois par jour) : un toucher sur l'écran de la flamme.
+  const opening = page.getByTestId('daily-opening');
   if (
-    await daily.waitFor({ state: 'visible', timeout: 2500 }).then(
+    await opening.waitFor({ state: 'visible', timeout: 2500 }).then(
       () => true,
       () => false,
     )
   )
-    await daily.click();
+    await opening.click();
   await page.getByRole('button', { name: 'Histoire', exact: true }).click();
   const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
   const met = await emperor.waitFor({ state: 'visible', timeout: 3000 }).then(

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
-import type { Chest, Daily } from '../packages/shared/src/index.ts';
-import { capture, captureFrame, expectSmoothFire } from './fireChecks.ts';
+import type { Chest, Daily, WeekFire } from '../packages/shared/src/index.ts';
+import { weekDays, weekOf } from '../packages/engine/src/index.ts';
+import { capture, captureFrame } from './fireChecks.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
 /** Crée le 1er profil depuis l'écran de création qui suit l'inscription. */
@@ -368,8 +369,24 @@ test('Vocabulaire : le dictionnaire explique « quotient » avec la division pos
   await expect(page.getByRole('dialog').getByLabel(/le lien entre cm, cm² et cm³/)).toBeVisible();
 });
 
-const fireFrame = (page: Page) => page.getByRole('region', { name: 'Série quotidienne' });
+const fireFrame = (page: Page) => page.getByRole('region', { name: 'Feu de la semaine' });
 const questsFrame = (page: Page) => page.getByRole('region', { name: /^Missions du jour/ });
+
+/** Feu de la semaine simulé : `logs` jours joués (les premiers de la semaine). */
+function fireOf(day: string, logs: number): WeekFire {
+  const week = weekOf(day);
+  return {
+    week: week[0] ?? day,
+    days: weekDays(week, new Set(week.slice(0, logs))),
+    logs,
+    steps: ([2, 4, 7] as const).map((rank) => ({
+      days: rank,
+      granted: logs >= rank,
+      opened: rank === 4 ? logs >= rank : true,
+      item: rank === 7 && logs >= rank ? 'soin' : null,
+    })),
+  };
+}
 
 /**
  * Accueil (sans encadré du jour depuis l'onglet « Aujourd'hui ») : les modes ; sur un téléphone tenu droit, un mode
@@ -415,7 +432,7 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
     });
   await expect(quests).toContainText('0 sur 3 faites');
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
-  await expectStreakBar(page);
+  await expectWeekLine(page);
   await capture('coffres-fermes');
 
   // Quêtes faites : les règles sont couvertes par les tests du serveur ; ici ses réponses sont
@@ -457,12 +474,12 @@ async function readDaily(page: Page): Promise<Daily> {
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
 }
 
-test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
+test('Accueil : feu de la semaine à 0, 3, 4 et 7 jours joués ; coffre montré d’office', async ({ page }, testInfo) => {
   // Le plus étroit des téléphones visés.
   if (testInfo.project.name === 'smartphone') await page.setViewportSize({ width: 360, height: 780 });
   await signupFamily(page);
-  await createProfile(page, `Ser${Date.now() % 10000}`);
-  // Sept jours d'affilée ne tiennent pas dans un parcours : les réponses du serveur sont simulées.
+  await createProfile(page, `Feu${Date.now() % 10000}`);
+  // Plusieurs jours de la semaine ne tiennent pas dans un parcours : les réponses du serveur sont simulées.
   const real = await readDaily(page);
   // L'ouverture du jour (écran plein) a ses propres tests : ici elle est déjà passée.
   await page.addInitScript((day) => {
@@ -471,30 +488,35 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
       return key.startsWith('epicademie.flamme.') ? day : get(key);
     };
   }, real.day);
-  let days = 0;
+  let logs = 0;
   await page.route('**/api/v1/profiles/*/daily', (route) => {
-    const chests = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank, opened: days >= rank }));
-    return route.fulfill({ json: { ...real, streak: { days, chests } } satisfies Daily });
+    return route.fulfill({ json: { ...real, fire: fireOf(real.day, logs) } satisfies Daily });
   });
   await page.goto('/jour');
   for (const count of [0, 3, 4, 7]) {
-    days = count;
+    logs = count;
     await page.reload();
-    const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
-    await expect(fireFrame(page).getByRole('list', { name: `Série quotidienne : ${label}` })).toBeVisible();
-    await expectStreakBar(page);
-    await testInfo.attach(`serie-${count}-jours`, {
+    const label = `${count} ${count > 1 ? 'jours joués' : 'jour joué'}`;
+    await expect(fireFrame(page).getByRole('list', { name: `Feu de la semaine : ${label}` })).toBeVisible();
+    await expectWeekLine(page, count);
+    await testInfo.attach(`feu-semaine-${count}-jours`, {
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
     });
-    await captureFrame(fireFrame(page), testInfo, `ma-serie-${count}-jours`);
+    await captureFrame(fireFrame(page), testInfo, `feu-semaine-${count}-jours`);
   }
 
-  const won = { rarity: 'epique', startRarity: 'epique', from: 'Série quotidienne', items: { indice: 1 }, coins: 40 };
-  await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
-    route.fulfill({
-      json: { chests: [{ ...won, diamonds: 0, hero: null }], keys: [{ cycle: real.day, days: 7 }] },
-    }),
+  const won = {
+    rarity: 'epique',
+    startRarity: 'epique',
+    from: 'Feu de la semaine',
+    items: { indice: 1 },
+    coins: 65,
+    diamonds: 0,
+    hero: null,
+  };
+  await page.route('**/api/v1/profiles/*/daily/fire/catch-up', (route) =>
+    route.fulfill({ json: { chests: [won], weeks: [weekOf(real.day)[0]!], steps: [] } }),
   );
   await page.reload();
   await page
@@ -502,91 +524,75 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     .getByRole('button', { name: /Ouvrir le coffre/ })
     .click();
   await page.getByRole('button', { name: 'Continuer' }).click();
-  await expect(fireFrame(page)).toContainText('Coffre d’or');
+  await expect(fireFrame(page)).toBeVisible();
 });
 
 /**
- * Barre de la série : trait, pastilles, coffres et feu en place, sur toute la largeur de l'encadré ;
- * coffres au moins aussi grands que la pastille qu'ils remplacent et posés sur la barre ; texte masqué
- * sur un téléphone tenu droit.
+ * Ligne du feu de la semaine en « plan de métro » : sept stations alignées sur la ligne, la flamme
+ * posée sur le dernier jour joué (`logs`), les trois objectifs sous la ligne.
  */
-async function expectStreakBar(page: Page): Promise<void> {
+async function expectWeekLine(page: Page, logs = 0): Promise<void> {
   const card = fireFrame(page);
-  const view = page.viewportSize()!;
-  const phone = view.width <= 640 && view.height > view.width;
-  await expect(card.getByText(/d’affilée$/)).toBeVisible({ visible: !phone });
   await expect(async () => {
     const boxes = await card.evaluate((root) => {
       const box = (e: Element) => {
         const r = e.getBoundingClientRect();
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height };
       };
-      const list = root.querySelector('ol[aria-label^="Série quotidienne"]')!;
-      const trail = root.querySelector('[data-testid="fire-trail"]');
+      const list = root.querySelector('ol[aria-label^="Feu de la semaine"]')!;
+      const stations = [...list.querySelectorAll('[data-testid="week-station"]')];
+      const flame = root.querySelector('[data-flame-target]');
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
-        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
-        // Diamètre d’une pastille, contour compris (bordure 30 unités de 1/16 rem = 1,875 rem).
-        pill: 1.875 * parseFloat(getComputedStyle(document.documentElement).fontSize),
-        barTop: list.parentElement!.getBoundingClientRect().top,
-        lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => box(e).y),
-        trail: trail && { ...box(trail), days: Number(trail.getAttribute('data-days')) },
-        steps: [...list.children].map((step) => ({
-          ...box(step),
-          reached: !step.getAttribute('aria-label')!.includes('pas encore'),
-          pills: step.querySelectorAll('[data-testid="fire-pill"]').length,
-          chests: [...step.querySelectorAll('[data-testid="streak-chest"]')].map(box),
-        })),
+        stations: stations.map(box),
+        played: stations.map((s) => s.getAttribute('data-played') === 'true'),
+        flame: flame && {
+          ...box(flame),
+          days: Number(flame.querySelector('[data-testid="flame"]')?.getAttribute('data-days')),
+        },
+        goals: [
+          ...root.querySelectorAll(
+            '[data-testid="fire-goal-2"], [data-testid="coffre-flamme"], [data-testid="fire-goal-7"]',
+          ),
+        ].map(box),
       };
     });
-    // La barre s'arrête un peu avant le bord droit (le dernier coffre, plus gros, dépasse de sa pastille).
-    expect(Math.abs(boxes.list + 0.4375 * boxes.rem - boxes.inner)).toBeLessThanOrEqual(1);
-    expect(boxes.steps).toHaveLength(7);
-    for (const y of [...boxes.lines, ...boxes.steps.map((s) => s.y)]) {
-      expect(Math.abs(y - boxes.steps[0]!.y)).toBeLessThanOrEqual(1);
+    expect(boxes.stations).toHaveLength(7);
+    // Toutes les stations sont centrées sur la ligne.
+    for (const st of boxes.stations) expect(Math.abs(st.y - boxes.stations[0]!.y)).toBeLessThanOrEqual(1);
+    // La ligne tient dans l'encadré.
+    expect(boxes.list).toBeLessThanOrEqual(boxes.inner + 1);
+    // Jours joués allumés : les `logs` premières stations.
+    expect(boxes.played).toEqual(Array.from({ length: 7 }, (_, i) => i < logs));
+    // La flamme est posée sur la dernière station jouée, centrée dessus.
+    if (logs > 0) {
+      expect(boxes.flame?.days).toBe(logs);
+      const last = boxes.stations[logs - 1]!;
+      expect(Math.abs(boxes.flame!.x - last.x)).toBeLessThanOrEqual(1);
+      expect(boxes.flame!.y).toBeLessThanOrEqual(last.y);
+    } else {
+      expect(boxes.flame).toBeNull();
     }
-    for (const step of boxes.steps) {
-      for (const chest of step.chests) {
-        expect(Math.abs(chest.x - step.x)).toBeLessThanOrEqual(1);
-        // Centré sur sa pastille (décision client).
-        expect(Math.abs(chest.y - step.y)).toBeLessThanOrEqual(1);
-        expect(Math.min(chest.width, chest.height)).toBeGreaterThanOrEqual(boxes.pill);
-      }
-    }
-    // Toutes les pastilles gardent leur bordure et leur disque ; le feu brûle dedans, les coffres sont au-dessus.
-    expect(boxes.steps.map((s) => s.pills)).toEqual(Array(7).fill(1));
-    const reached = boxes.steps.filter((s) => s.reached);
-    expect(boxes.trail?.days ?? 0).toBe(reached.length);
-    // Le canvas du feu couvre les pastilles atteintes, avec la place des cendres au-dessus.
-    if (boxes.trail) {
-      const { x, y, width, height } = boxes.trail;
-      expect(x - width / 2).toBeLessThanOrEqual(reached[0]!.x - boxes.pill / 2);
-      expect(x + width / 2).toBeGreaterThanOrEqual(reached.at(-1)!.x + boxes.pill / 2);
-      expect(y + height / 2).toBeGreaterThanOrEqual(reached[0]!.y + boxes.pill / 2);
-      // Seules les cendres montent au-dessus des pastilles.
-      expect(y - height / 2).toBeLessThan(reached[0]!.y - boxes.pill / 2);
-      // Le feu ne monte plus au-dessus de la barre : le canvas tient dans la marge haute réduite (pt-1).
-      expect(y - height / 2).toBeGreaterThanOrEqual(boxes.barTop - 0.25 * boxes.rem - 1);
-    }
+    // Trois objectifs sous la ligne.
+    expect(boxes.goals).toHaveLength(3);
   }).toPass();
 }
 
-/** Réponses du jour simulées : `days` jours d'affilée, et les coffres de la série encore à ouvrir. */
-async function mockStreak(page: Page, days: number, chests: Chest[] = []) {
+/** Feu de la semaine simulé : `logs` jours joués, et les coffres de flamme rattrapés à montrer. */
+async function mockFire(page: Page, logs: number, chests: Chest[] = []) {
   const real = await readDaily(page);
   await page.route('**/api/v1/profiles/*/daily', (route) => {
-    const granted = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank, opened: days >= rank }));
-    return route.fulfill({ json: { ...real, streak: { days, chests: granted } } satisfies Daily });
+    return route.fulfill({ json: { ...real, fire: fireOf(real.day, logs) } satisfies Daily });
   });
   // Une fois montrés (et signalés vus), les coffres rattrapés ne reviennent plus, comme avec le serveur.
   let served = false;
-  await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) => {
+  await page.route('**/api/v1/profiles/*/daily/fire/catch-up', (route) => {
     const now = served ? [] : chests;
     served = true;
-    return route.fulfill({ json: { chests: now, keys: now.map(() => ({ cycle: real.day, days: 4 })) } });
+    return route.fulfill({ json: { chests: now, weeks: now.map(() => weekOf(real.day)[0]!), steps: [] } });
   });
-  await page.route('**/api/v1/profiles/*/daily/streak/seen', (route) => route.fulfill({ status: 204 }));
+  await page.route('**/api/v1/profiles/*/daily/fire/seen', (route) => route.fulfill({ status: 204 }));
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith('epicademie.flamme.')) localStorage.removeItem(key);
@@ -597,19 +603,17 @@ async function mockStreak(page: Page, days: number, chests: Chest[] = []) {
 test('Accueil : ouverture du jour, une fois par jour, sans récompense', async ({ page }, info) => {
   await signupFamily(page);
   await createProfile(page, `Ouv${Date.now() % 10000}`);
-  await mockStreak(page, 5);
+  await mockFire(page, 5);
   const opening = page.getByTestId('daily-opening');
   await page.reload();
-  await expect(opening).toContainText('5');
-  await expect(opening).toContainText('jours d’affilée !');
-  await expect(opening).toContainText('Touche l’écran pour jouer');
+  // La flamme naît au centre et rejoint sa place sur la ligne, en bas ; aucun texte de pression.
+  await expect(opening.getByTestId('opening-flame')).toBeVisible();
+  await expect(opening.locator('[data-testid="week-station"]')).toHaveCount(7);
+  await expect(opening.locator('[data-flame-target]')).toHaveCount(1);
+  expect((await opening.textContent())?.trim()).toBe('');
   await expect(opening).not.toContainText(/coffre/i);
-  // Pas de barre de la série dans l'ouverture (décision du 01/12) : elle reste sur l'accueil.
-  await expect(opening.getByRole('list')).toHaveCount(0);
-  await expect(opening.getByTestId('fire-trail')).toHaveCount(0);
-  await page.waitForTimeout(2800);
+  await page.waitForTimeout(2200);
   await capture(page, info, 'ouverture');
-  await expectSmoothFire(page, info, page.getByTestId('opening-fire'), 'ouverture');
   await opening.click();
   await expect(opening).toHaveCount(0);
   await page.reload();
@@ -622,31 +626,30 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
   await expect(fireFrame(page)).toBeVisible();
 });
 
-test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async ({ page }, info) => {
+test('Accueil : ouverture du 4e jour joué, coffre ouvert puis retour au jeu', async ({ page }, info) => {
   await signupFamily(page);
   await createProfile(page, `Cof${Date.now() % 10000}`);
   const won = {
-    rarity: 'rare',
-    from: 'Série quotidienne',
+    rarity: 'epique',
+    startRarity: 'epique',
+    from: 'Feu de la semaine',
     items: { indice: 1 },
-    coins: 20,
+    coins: 65,
     diamonds: 0,
     hero: null,
   } as const;
-  await mockStreak(page, 4, [won]);
+  await mockFire(page, 4, [won]);
   const opening = page.getByTestId('daily-opening');
   await page.reload();
-  await expect(opening).toContainText('Touche pour récupérer ta récompense');
-  // Pas de barre de la série dans l'ouverture : seul le message de récompense apparaît.
-  await expect(opening.getByRole('list')).toHaveCount(0);
-  await page.waitForTimeout(2800);
+  await expect(opening.getByTestId('opening-flame')).toBeVisible();
+  await page.waitForTimeout(2200);
   await capture(page, info, 'ouverture-recompense');
   await opening.click();
   await page
     .getByRole('dialog')
     .getByRole('button', { name: /Ouvrir le coffre/ })
     .click();
-  await expect(page.getByText('+20 pièces')).toBeVisible();
+  await expect(page.getByText('+65 pièces')).toBeVisible();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(opening).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -655,11 +658,11 @@ test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async (
     .getByRole('button', { name: 'Missions', exact: true })
     .click();
   await expect(fireFrame(page)).toBeVisible();
-  // Le coffre n'est pas montré une seconde fois sur la barre.
+  // Le coffre n'est pas montré une seconde fois sur la ligne.
   await expect(page.getByRole('button', { name: 'Ouvrir le coffre', exact: true })).toHaveCount(0);
 });
 
-test('Accueil : missions et série de feu ; après une série, jour joué côté parent', async ({ page }, info) => {
+test('Accueil : missions et feu de la semaine ; après une série, jour joué côté parent', async ({ page }) => {
   await signupFamily(page);
   const name = `Jou${Date.now() % 10000}`;
   await createProfile(page, name);
@@ -673,7 +676,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   for (const row of await missions.all()) {
     await expect.poll(async () => (await row.boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
   }
-  await expect(card.getByRole('list', { name: 'Série quotidienne : 0 jour d’affilée' })).toBeVisible();
+  await expect(card.getByRole('list', { name: 'Feu de la semaine : 0 jour joué' })).toBeVisible();
 
   // Une série d'une réponse, posée directement par l'API (le jeu est couvert par training.spec).
   const headers = { origin: new URL(page.url()).origin };
@@ -700,9 +703,11 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   expect((await page.request.post(`/api/v1/sessions/${id}/finish`, { headers })).status()).toBe(200);
 
   await page.reload();
-  await expect(card.getByRole('list', { name: 'Série quotidienne : 1 jour d’affilée' })).toBeVisible();
-  await expectStreakBar(page);
-  await expectSmoothFire(page, info, fireFrame(page).getByTestId('fire-trail'), 'accueil');
+  await expect(card.getByRole('list', { name: 'Feu de la semaine : 1 jour joué' })).toBeVisible();
+  await expectWeekLine(page, 1);
+  // La flamme animée est posée sur la station du jour (4 couches, transform seulement).
+  await expect(fireFrame(page).getByTestId('flame')).toHaveAttribute('data-days', '1');
+  await expect(fireFrame(page).getByTestId('flame').locator('img')).toHaveCount(4);
   await page.goto('/parent');
   await page.getByRole('link', { name: /Voir les progrès de/ }).click();
   await expect(page.getByRole('region', { name: 'Jours joués' })).toContainText('Cette semaine : 1 jour joué');

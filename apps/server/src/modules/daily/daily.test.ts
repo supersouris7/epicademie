@@ -4,11 +4,11 @@ import type {
   Daily,
   DailyChestResult,
   FamilyExport,
+  FireCatchUp,
   PlayedDays,
   PlayedMonth,
   Profile,
   QuestId,
-  StreakCatchUp,
 } from '@epicademie/shared';
 import { addDays } from '@epicademie/engine';
 import { dayIn } from '../../core/clock.ts';
@@ -18,6 +18,7 @@ import {
   duelDailyRewards,
   fireChests,
   fireSteps,
+  inventory,
   medalRewards,
   sessions,
   skillStates,
@@ -208,176 +209,180 @@ describe('calendrier des activités', () => {
   });
 });
 
-describe('série de feu', () => {
+describe('feu de la semaine', () => {
   const claim = async () =>
-    (await t.http.inject({ method: 'POST', url: url('daily/streak/catch-up') })).json<StreakCatchUp>();
-  const open = (days: number) => t.http.inject({ method: 'POST', url: url('daily/streak/open'), payload: { days } });
-  const see = (keys: StreakCatchUp['keys']) =>
-    t.http.inject({ method: 'POST', url: url('daily/streak/seen'), payload: { keys } });
-  /** Les `n` jours d'affilée à partir de `first`. */
+    (await t.http.inject({ method: 'POST', url: url('daily/fire/catch-up') })).json<FireCatchUp>();
+  const openFire = () => t.http.inject({ method: 'POST', url: url('daily/fire/chest') });
+  const see = (weeks: string[]) => t.http.inject({ method: 'POST', url: url('daily/fire/seen'), payload: { weeks } });
+  /** Les `n` jours à partir de `first` (peu importe la consécutivité). */
   const run = (first: string, n: number) => Array.from({ length: n }, (_, i) => addDays(first, i));
   const playDays = async (...days: string[]) => {
     for (const day of days) await play({ at: new Date(`${day}T10:00:00Z`) });
   };
-  const streak = async () => (await daily()).streak;
-  const rows = () => t.database.db.select().from(streakChests);
+  const fire = async () => (await daily()).fire;
+  const stepRows = () => t.database.db.select().from(fireSteps);
 
-  it('jours consécutifs, sans remise à zéro le lundi', async () => {
-    await playDays(...run('2026-12-04', 5));
-    clock.set('2026-12-08');
-    expect((await streak()).days).toBe(5);
-    // Le lendemain pas encore joué : la série tient.
-    clock.set('2026-12-09');
-    expect((await streak()).days).toBe(5);
-  });
-
-  it('un jour manqué : zéro, puis reprise à 1 ; les coffres gagnés restent acquis', async () => {
-    await playDays(...run('2026-12-01', 4));
-    clock.set('2026-12-04');
-    const coins = (await profile()).coins;
-    // Gagné, pas encore ouvert : aucun butin.
-    expect((await claim()).chests).toEqual([]);
-    expect((await profile()).coins).toBe(coins);
-    clock.set('2026-12-06');
-    expect(await streak()).toEqual({
-      days: 0,
-      chests: [
-        { days: 4, granted: false, opened: false },
-        { days: 7, granted: false, opened: false },
-      ],
-    });
-    // Le cycle est fini : le coffre non ouvert s'ouvre d'office, il n'est pas perdu.
-    expect((await claim()).chests).toHaveLength(1);
-    expect((await profile()).coins).toBe(coins + 120);
-    await playDays('2026-12-06');
-    expect((await streak()).days).toBe(1);
-    await claim();
-    expect((await profile()).coins).toBe(coins + 120);
-    expect(await rows()).toHaveLength(1);
-  });
-
-  it('petit coffre au 4e jour : gagné sans butin, ouvert une seule fois, même en demandes simultanées', async () => {
-    await playDays(...run('2026-12-01', 3));
+  it('les jours joués allument leur station, même non consécutifs ; le lundi remet à zéro', async () => {
+    await playDays('2026-11-30', '2026-12-01', '2026-12-03');
     clock.set('2026-12-03');
-    expect((await claim()).chests).toEqual([]);
-    clock.set('2026-12-04');
-    await playDays('2026-12-04');
-    const before = await profile();
-    for (const r of await Promise.all([claim(), claim(), claim()])) expect(r).toEqual({ chests: [], keys: [] });
-    expect((await profile()).coins).toBe(before.coins);
-    expect(await rows()).toHaveLength(1);
-    expect((await streak()).chests).toEqual([
-      { days: 4, granted: true, opened: false },
-      { days: 7, granted: false, opened: false },
+    const f = await fire();
+    expect(f.week).toBe('2026-11-30');
+    expect(f.logs).toBe(3);
+    expect(f.days.map((d) => [d.day, d.played])).toEqual([
+      ['2026-11-30', true],
+      ['2026-12-01', true],
+      ['2026-12-02', false],
+      ['2026-12-03', true],
+      ['2026-12-04', false],
+      ['2026-12-05', false],
+      ['2026-12-06', false],
     ]);
-    await daily();
-    const results = await Promise.all([open(4), open(4), open(4)]);
+    expect(f.steps).toEqual([
+      { days: 2, granted: false, opened: true, item: null },
+      { days: 4, granted: false, opened: false, item: null },
+      { days: 7, granted: false, opened: true, item: null },
+    ]);
+    // Semaine suivante : plus rien.
+    clock.set('2026-12-10');
+    const next = await fire();
+    expect(next.week).toBe('2026-12-07');
+    expect(next.logs).toBe(0);
+  });
+
+  it('étape à 2 jours : 10 pièces attribuées d’office, une seule fois par semaine', async () => {
+    await playDays('2026-11-30', '2026-12-02');
+    clock.set('2026-12-02');
+    const before = (await profile()).coins;
+    const first = await claim();
+    expect(first.steps).toEqual([{ week: '2026-11-30', days: 2 }]);
+    expect((await profile()).coins).toBe(before + 10);
+    expect((await fire()).steps[0]).toMatchObject({ days: 2, granted: true, item: null });
+    // Rejouer le même jour ne redonne rien ; la semaine suivante, l'étape repart.
+    expect((await claim()).steps).toEqual([]);
+    expect((await profile()).coins).toBe(before + 10);
+    await playDays('2026-12-07', '2026-12-08');
+    clock.set('2026-12-08');
+    expect((await claim()).steps).toEqual([{ week: '2026-12-07', days: 2 }]);
+    expect((await profile()).coins).toBe(before + 20);
+  });
+
+  it('étape à 4 jours : coffre de flamme gagné, ouvert une seule fois par semaine, même en demandes simultanées', async () => {
+    await playDays(...run('2026-11-30', 4));
+    clock.set('2026-12-03');
+    const before = await profile();
+    // Attribué par le serveur (rattrapage compris), sans butin : le coffre attend l'appui du joueur.
+    const claimed = await claim();
+    expect(claimed.steps).toEqual([
+      { week: '2026-11-30', days: 2 },
+      { week: '2026-11-30', days: 4 },
+    ]);
+    expect(claimed.chests).toEqual([]);
+    expect((await profile()).coins).toBe(before.coins + 10);
+    expect((await fire()).steps[1]).toEqual({ days: 4, granted: true, opened: false, item: null });
+    const results = await Promise.all([openFire(), openFire(), openFire()]);
     expect(results.map((r) => r.statusCode).toSorted()).toEqual([200, 409, 409]);
     const won = results.find((r) => r.statusCode === 200)?.json<DailyChestResult>();
-    expect(won?.chest).toMatchObject({
-      startRarity: 'rare',
-      rarity: 'legendaire',
-      coins: 120,
-      from: 'Série quotidienne',
-    });
-    expect(won?.daily.streak.chests[0]).toEqual({ days: 4, granted: true, opened: true });
-    expect((await profile()).coins).toBe(before.coins + 120);
-    // Ouvert : il le reste d'une visite à l'autre, sans nouveau butin.
-    expect((await open(4)).statusCode).toBe(409);
+    expect(won?.chest).toMatchObject({ startRarity: 'epique', from: 'Feu de la semaine' });
+    expect(won?.chest.items.indice).toBeGreaterThanOrEqual(1);
+    expect(won?.daily.fire.steps[1]).toEqual({ days: 4, granted: true, opened: true, item: null });
+    const gained = won?.chest.coins ?? 0;
+    expect((await profile()).coins).toBe(before.coins + 10 + gained);
+    // Ouvert : il le reste, sans nouveau butin ; la semaine en cours ne se rouvre pas.
+    expect((await openFire()).statusCode).toBe(409);
     await claim();
-    expect((await streak()).chests[0]).toEqual({ days: 4, granted: true, opened: true });
-    expect((await profile()).coins).toBe(before.coins + 120);
+    expect((await profile()).coins).toBe(before.coins + 10 + gained);
   });
 
-  it('un coffre pas encore gagné ne s’ouvre pas', async () => {
-    await playDays(...run('2026-12-01', 3));
-    clock.set('2026-12-03');
-    await claim();
-    expect((await open(4)).statusCode).toBe(409);
-    expect((await open(7)).statusCode).toBe(409);
-    expect(await rows()).toHaveLength(0);
-  });
-
-  it('coffre d’or au 7e jour ; le 8e ouvre un nouveau cycle, avec de nouveau les deux coffres', async () => {
-    await playDays(...run('2026-12-01', 7));
-    clock.set('2026-12-07');
-    const before = await profile();
-    expect(await claim()).toEqual({ chests: [], keys: [] });
-    expect((await profile()).coins).toBe(before.coins);
-    // La carte du jour est affichée (quêtes tirées) avant d'appuyer sur le coffre.
+  it('un coffre de flamme non gagné ne s’ouvre pas', async () => {
+    await playDays(...run('2026-11-30', 3));
+    clock.set('2026-12-02');
     await daily();
-    const small = (await open(4)).json<DailyChestResult>();
-    const gold = (await open(7)).json<DailyChestResult>();
-    expect([small.chest, gold.chest].map((c) => [c.startRarity, c.rarity, c.coins])).toEqual([
-      ['rare', 'legendaire', 120],
-      ['epique', 'legendaire', 120],
+    expect((await openFire()).statusCode).toBe(409);
+    expect(await t.database.db.select().from(fireChests)).toHaveLength(0);
+  });
+
+  it('étape à 7 jours : un objet bonus ; sac plein, l’étape reste à attribuer (jamais perdue)', async () => {
+    await playDays(...run('2026-11-30', 7));
+    clock.set('2026-12-06');
+    // Sac plein : pas d'objet bonus tant qu'il n'y a pas de place.
+    await t.database.db
+      .insert(inventory)
+      .values([
+        { profileId, item: 'bouclier', count: 9 },
+        { profileId, item: 'soin', count: 9 },
+        { profileId, item: 'indice', count: 9 },
+      ])
+      .onConflictDoUpdate({
+        target: [inventory.profileId, inventory.item],
+        set: { count: 9 },
+      });
+    expect((await claim()).steps).toEqual([
+      { week: '2026-11-30', days: 2 },
+      { week: '2026-11-30', days: 4 },
     ]);
-    expect((await profile()).coins).toBe(before.coins + 240);
-    await playDays('2026-12-08');
-    clock.set('2026-12-08');
-    expect(await streak()).toEqual({
-      days: 8,
-      chests: [
-        { days: 4, granted: false, opened: false },
-        { days: 7, granted: false, opened: false },
-      ],
-    });
-    expect((await claim()).chests).toEqual([]);
-    await playDays(...run('2026-12-09', 6));
-    clock.set('2026-12-14');
-    expect(await claim()).toEqual({ chests: [], keys: [] });
-    expect(await rows()).toHaveLength(4);
-    await daily();
-    expect((await open(4)).statusCode).toBe(200);
-    expect((await open(7)).statusCode).toBe(200);
-    expect((await profile()).coins).toBe(before.coins + 480);
+    expect((await fire()).steps[2]).toMatchObject({ days: 7, granted: false });
+    // Une place se libère : l'objet est attribué à la demande suivante.
+    await t.database.db.update(inventory).set({ count: 8 }).where(eq(inventory.item, 'soin'));
+    const claimed = await claim();
+    expect(claimed.steps).toEqual([{ week: '2026-11-30', days: 7 }]);
+    expect((await fire()).steps[2]).toMatchObject({ days: 7, granted: true, item: 'soin' });
+    expect((await stepRows()).find((r) => r.days === 7)?.item).toBe('soin');
   });
 
-  it('rattrapage : les coffres d’une série passée sont donnés à la connexion suivante, une fois', async () => {
-    await playDays(...run('2026-12-01', 7));
-    clock.set('2026-12-22');
-    const before = await profile();
-    expect((await claim()).chests).toHaveLength(2);
-    expect((await claim()).chests).toHaveLength(2);
-    expect((await profile()).coins).toBe(before.coins + 240);
-    expect((await streak()).days).toBe(0);
-  });
-
-  it('réponse perdue : le butin est revu jusqu’à ce qu’il soit marqué vu', async () => {
-    await playDays(...run('2026-12-01', 7));
-    clock.set('2026-12-22');
+  it('rattrapage : semaine passée au feu complet, le coffre s’ouvre d’office et est montré jusqu’à ce qu’il soit vu', async () => {
+    await playDays(...run('2026-11-30', 4));
+    clock.set('2026-12-10'); // semaine suivante
+    const before = (await profile()).coins;
     const lost = await claim();
-    expect(await claim()).toEqual(lost);
-    expect((await see(lost.keys.slice(0, 1))).statusCode).toBe(204);
-    expect((await claim()).keys).toEqual(lost.keys.slice(1));
-    await see(lost.keys);
-    expect(await claim()).toEqual({ chests: [], keys: [] });
-    expect(await rows()).toHaveLength(2);
+    // Semaines passées : étapes rattrapées et coffre de flamme ouvert d'office, jamais perdu.
+    expect(lost.steps).toEqual([
+      { week: '2026-11-30', days: 2 },
+      { week: '2026-11-30', days: 4 },
+    ]);
+    expect(lost.weeks).toEqual(['2026-11-30']);
+    expect(lost.chests).toHaveLength(1);
+    expect(lost.chests[0]).toMatchObject({ startRarity: 'epique', from: 'Feu de la semaine' });
+    expect((await profile()).coins).toBe(before + 10 + (lost.chests[0]?.coins ?? 0));
+    // Réponse perdue : le coffre est revu jusqu'à ce qu'il soit marqué vu (les étapes, déjà attribuées, ne reviennent pas).
+    const again = await claim();
+    expect(again.chests).toEqual(lost.chests);
+    expect(again.weeks).toEqual(lost.weeks);
+    expect(again.steps).toEqual([]);
+    expect((await see(['2026-11-30'])).statusCode).toBe(204);
+    expect((await claim()).chests).toEqual([]);
+    expect((await claim()).steps).toEqual([]);
+    // La semaine en cours n'a pas de coffre à ouvrir d'office (la carte du jour est affichée avant).
+    await daily();
+    expect((await openFire()).statusCode).toBe(409);
   });
 
   it('un duel fait un jour joué', async () => {
-    await playDays(...run('2026-12-01', 3));
-    await t.database.db.insert(duelDailyRewards).values({ profileId, day: '2026-12-04' });
-    clock.set('2026-12-04');
+    await playDays(...run('2026-11-30', 3));
+    await t.database.db.insert(duelDailyRewards).values({ profileId, day: '2026-12-03' });
+    clock.set('2026-12-03');
     await claim();
-    expect((await rows()).map((r) => [r.cycle, r.days])).toEqual([['2026-12-01', 4]]);
+    expect((await stepRows()).map((r) => [r.week, r.days])).toEqual([
+      ['2026-11-30', 2],
+      ['2026-11-30', 4],
+    ]);
   });
 
   it('les jours suivent le fuseau de la famille', async () => {
-    await playDays(...run('2026-12-01', 2));
+    await playDays('2026-12-01', '2026-12-02');
     // 23 h 30 UTC le 2 : déjà le 3 à Paris.
     await play({ at: new Date('2026-12-02T23:30:00Z') });
     // 22 h 30 UTC le 4 : encore le 4 à Paris.
     await play({ at: new Date('2026-12-04T22:30:00Z') });
     now = new Date('2026-12-04T22:45:00Z');
-    expect((await streak()).days).toBe(4);
+    const f = await fire();
+    expect(f.week).toBe('2026-11-30');
+    expect(f.logs).toBe(4);
+    expect(f.days.find((d) => d.day === '2026-12-03')?.played).toBe(true);
     await claim();
-    expect(await rows()).toHaveLength(1);
-    // 23 h 01 UTC : le 5 à Paris, pas encore joué ; puis le 6 : un jour manqué.
+    expect((await stepRows()).map((r) => r.days).toSorted()).toEqual([2, 4]);
+    // 23 h 01 UTC : le 5 à Paris.
     now = new Date('2026-12-04T23:01:00Z');
-    expect((await streak()).days).toBe(4);
-    now = new Date('2026-12-05T23:01:00Z');
-    expect((await streak()).days).toBe(0);
+    expect((await fire()).logs).toBe(4);
   });
 });
 
@@ -386,12 +391,10 @@ describe('données de la famille', () => {
     const other = t.as((await t.signup()).cookie);
     expect((await other.inject(url())).statusCode).toBe(404);
     expect((await other.inject({ method: 'POST', url: url('daily/chest') })).statusCode).toBe(404);
-    expect((await other.inject({ method: 'POST', url: url('daily/streak/catch-up') })).statusCode).toBe(404);
-    const keys = [{ cycle: '2026-11-30', days: 4 }];
-    const seen = { method: 'POST', url: url('daily/streak/seen'), payload: { keys } } as const;
+    expect((await other.inject({ method: 'POST', url: url('daily/fire/catch-up') })).statusCode).toBe(404);
+    expect((await other.inject({ method: 'POST', url: url('daily/fire/chest') })).statusCode).toBe(404);
+    const seen = { method: 'POST', url: url('daily/fire/seen'), payload: { weeks: ['2026-11-30'] } } as const;
     expect((await other.inject(seen)).statusCode).toBe(404);
-    const opening = { method: 'POST', url: url('daily/streak/open'), payload: { days: 4 } } as const;
-    expect((await other.inject(opening)).statusCode).toBe(404);
     expect((await other.inject(url('played-days'))).statusCode).toBe(404);
     expect((await other.inject(url('daily/calendar/2026-11'))).statusCode).toBe(404);
   });

@@ -63,7 +63,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0051](0051-coffre-de-flamme.md)                       | Coffre de flamme : un coffre par semaine au feu complet                                                 | Remplacée par 0054  |
 | [0052](0052-etapes-du-feu.md)                          | Feu de la semaine : ligne à sept stations, étapes et flamme animée                                      | Remplacée par 0054  |
 | [0053](0053-recompenses-de-classe.md)                  | Récompenses de classe (méga coffre, titre) et parcours des matières                                     | Acceptée            |
-| [0054](0054-serie-de-feu.md)                           | Série de feu : jours d’affilée, un coffre au 4e et au 7e jour                                           | Acceptée            |
+| [0054](0054-serie-de-feu.md)                           | Série de feu : jours d’affilée, un coffre au 4e et au 7e jour                                           | Remplacée par 0070  |
 | [0055](0055-titres-portes.md)                          | Titres portés : ceinture (classe) et insigne (matière) choisis par profil                               | Remplacée           |
 | [0056](0056-contour-d-avatar.md)                       | Contour d’avatar : le meilleur titre de classe, sans choix                                              | Acceptée            |
 | [0057](0057-coffres-matiere.md)                        | Coffres : une seule échelle, celle des matières (nom, image, contenu, montée à l’ouverture)             | Acceptée            |
@@ -79,6 +79,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0067](0067-quiz-tv.md)                                | Quiz TV : niveaux à tour de rôle, pseudo libre filtré, équipes équitables (remplace 0040)               | Acceptée            |
 | [0068](0068-outils-de-reponse.md)                      | Outils de réponse : une politique explicite par notion (poser, calculatrice, aucune)                    | Acceptée            |
 | [0069](0069-medailles-par-difficulte.md)               | Médailles par difficulté réussie (bronze niv. 2 … diamant niv. 5 sans aide), médailles acquises gardées | Acceptée            |
+| [0070](0070-feu-de-la-semaine-metro.md)                | Feu de la semaine en « plan de métro », flamme animée en couches, missions en pastilles                 | Acceptée            |
 
 ## Modèle
 
