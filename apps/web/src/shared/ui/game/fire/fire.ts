@@ -1,7 +1,7 @@
 /**
  * Dessin du feu continu (« feu doux ») : trois couches dont le bord ondule sous un bruit qui défile
  * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D. Trois usages : la série de
- * l'accueil (repère : les pastilles à la hauteur `TRACK_Y`, canvas de `VIEW_HEIGHT` unités),
+ * l'accueil (repère : le trait à la hauteur `TRACK_Y`, canvas de `VIEW_HEIGHT` unités),
  * l'ouverture du jour, et la version basse des barres du HUD (`BarFire.tsx` : feu dans la partie
  * remplie, bordure visible, seules quelques cendres sortent par le haut).
  */
