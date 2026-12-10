@@ -18,13 +18,16 @@ describe('PassZone', () => {
     expect(onPass).toHaveBeenCalledTimes(1);
   });
 
-  it('un changement d’étape relance le délai', async () => {
+  it('après le délai du début, chaque toucher compte, même si la suite change', async () => {
     vi.useFakeTimers();
-    const onPass = vi.fn();
-    const { rerender } = render(<PassZone onPass={onPass} step="a" />);
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(<PassZone onPass={first} />);
     await act(() => vi.advanceTimersByTimeAsync(700));
-    rerender(<PassZone onPass={onPass} step="b" />);
     fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
-    expect(onPass).not.toHaveBeenCalled();
+    rerender(<PassZone onPass={second} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(1);
   });
 });

@@ -27,12 +27,15 @@ import {
 } from './modules/accounts/index.ts';
 import { createProfilesService, profilesRoutes, type ProfilesService } from './modules/profiles/index.ts';
 import { createLearningService, learningRoutes } from './modules/learning/index.ts';
+import { dailyRoutes } from './modules/daily/index.ts';
 import { createPedagogyService, pedagogyRoutes } from './modules/pedagogy/index.ts';
 import { billingRoutes, createBillingService, type BillingService } from './modules/billing/index.ts';
 import { createEvaluationService, evaluationRoutes } from './modules/evaluation/index.ts';
 import { createTrainingService, trainingRoutes } from './modules/training/index.ts';
+import { createDuelRewards, type DuelRewards } from './modules/duel-rewards/index.ts';
 import { battlesRoutes, createBattlesService } from './modules/battles/index.ts';
 import { createShopService, inventoryRoutes } from './modules/inventory/index.ts';
+import { campusRoutes, createCampusService } from './modules/campus/index.ts';
 import {
   adminAuthRoutes,
   adminRoutes,
@@ -41,10 +44,11 @@ import {
   createOidc,
 } from './modules/admin/index.ts';
 import { createInsightsService, insightsRoutes } from './modules/insights/index.ts';
-import { createPresence, type Presence } from './modules/realtime/index.ts';
+import { createPresence, medalsReader, type Presence } from './modules/realtime/index.ts';
 import { opsRoutes, systemRoutes } from './modules/system/index.ts';
 import { createFriendsService, friendsRoutes, type FriendsService } from './modules/friends/index.ts';
 import { createTelemetryService, telemetryRoutes } from './modules/telemetry/index.ts';
+import { createUsageService, usageRoutes } from './modules/usage/index.ts';
 
 /**
  * Racine de composition : construit l'application HTTP à partir de ses dépendances.
@@ -81,6 +85,8 @@ export type AppConfig = Pick<
   | 'recette'
   | 'passwordMinLength'
   | 'portalLogoutUrl'
+  | 'portalLogin'
+  | 'portalProxySecret'
 >;
 
 export interface AppDeps {
@@ -111,6 +117,9 @@ export interface App {
   /** Résolu quand les e-mails détachés en cours sont partis (tests, arrêt propre). */
   readonly mailIdle: () => Promise<void>;
   readonly billing: BillingService;
+  readonly duelRewards: DuelRewards;
+  /** Médailles d'un joueur, pour le verrou du Duel. */
+  readonly medalsOf: ReturnType<typeof medalsReader>;
   readonly friends: FriendsService;
 }
 
@@ -119,6 +128,8 @@ const BODY_LIMIT = 64 * 1024;
 
 /** `/admin` et ses sous-adresses (avec ou sans paramètres). */
 const ADMIN_PATH = /^\/admin(\/|\?|$)/;
+/** `/rejoindre` : la page légère des invités du Quiz TV (rejoindre.html), sans le reste du jeu. */
+const JOIN_PATH = /^\/rejoindre(\/|\?|$)/;
 
 /** Requête telle que journalisée ; le retour du fournisseur d'identité n'y laisse ni code ni state. */
 function requestForLog(request: FastifyRequest) {
@@ -163,9 +174,14 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     now: () => clock.now(),
     counter: metrics.errors,
   });
-  const rewarded = ({ coins, rubies }: { coins: number; rubies: number }) => {
+  const rewarded = ({ coins, diamonds }: { coins: number; diamonds: number }) => {
     metrics.rewards.inc({ currency: 'pieces' }, coins);
-    metrics.rewards.inc({ currency: 'rubis' }, rubies);
+    metrics.rewards.inc({ currency: 'diamant' }, diamonds);
+  };
+  /** Partie terminée : comptée par mode, avec la monnaie distribuée. */
+  const finished = (kind: string) => (r: Parameters<typeof rewarded>[0]) => {
+    metrics.finishedGames.inc({ kind });
+    rewarded(r);
   };
 
   registerErrorHandling(http, reporter);
@@ -206,6 +222,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     sessionDays: config.sessionDays,
     recette: config.recette,
     passwordMinLength: config.passwordMinLength,
+    portalLogin: config.portalLogin,
     createStudentProfile: (input, familyId) => profiles.createStudent(input, familyId),
     // `billing` est créé plus bas : résolu à l'appel, jamais à la construction.
     cancelPayments: (familyId) => billing.cancelPending(familyId),
@@ -244,31 +261,20 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     clock,
     random,
     timeZone: config.timeZone,
-    onFinished: (r) => {
-      metrics.finishedGames.inc({ kind: 'entrainement' });
-      rewarded(r);
-    },
+    onFinished: finished('entrainement'),
   });
   const evaluation = createEvaluationService({
     db,
     clock,
     random,
     timeZone: config.timeZone,
-    onFinished: (r) => {
-      metrics.finishedGames.inc({ kind: 'evaluation' });
-      rewarded(r);
-    },
+    onFinished: finished('evaluation'),
   });
-  const battles = createBattlesService({
-    db,
-    clock,
-    random,
-    onFinished: (r) => {
-      metrics.finishedGames.inc({ kind: 'boss' });
-      rewarded(r);
-    },
-  });
+  const duelRewards = createDuelRewards({ db, clock, random, onFinished: finished('arene') });
+  const battles = createBattlesService({ db, clock, random, onFinished: finished('boss') });
   const shop = createShopService(db);
+  const campus = createCampusService({ db, random, clock });
+  const usage = createUsageService({ db, clock });
   const learning = createLearningService({ db, clock, timeZone: config.timeZone });
   const pedagogy = createPedagogyService({ db, clock });
   const billing = createBillingService({
@@ -308,21 +314,25 @@ export async function buildApp(deps: AppDeps): Promise<App> {
             recette: config.recette,
             passwordMinLength: config.passwordMinLength,
             portalLogoutUrl: config.portalLogoutUrl,
+            portalSecret: config.portalLogin ? config.portalProxySecret : null,
           },
         ),
       );
       await v1.register(profilesRoutes(profiles, owns));
-      await v1.register(trainingRoutes(training, owns, billing));
-      await v1.register(evaluationRoutes(evaluation, owns));
+      await v1.register(trainingRoutes(training, owns, billing, usage));
+      await v1.register(evaluationRoutes(evaluation, owns, usage));
       await v1.register(learningRoutes(learning, owns));
+      await v1.register(dailyRoutes({ db, clock, random, config, billing, onChest: rewarded }, owns));
       await v1.register(pedagogyRoutes(pedagogy, owns));
-      await v1.register(battlesRoutes(battles, owns, billing));
+      await v1.register(battlesRoutes(battles, owns, billing, usage));
       await v1.register(billingRoutes(billing, config.billing.stripeWebhookSecret));
       await v1.register(inventoryRoutes(shop, owns));
+      await v1.register(campusRoutes(campus, owns));
       await v1.register(friendsRoutes(friends, owns));
       await v1.register(adminRoutes(createAdminService({ db, clock })));
       await v1.register(adminAuthRoutes(adminAuth, sso));
       await v1.register(insightsRoutes(createInsightsService({ db, clock }), () => reporter.recent()));
+      await v1.register(usageRoutes(usage));
       await v1.register(telemetryRoutes(reporter, createTelemetryService({ db, clock })));
     },
     { prefix: API_PREFIX },
@@ -339,6 +349,8 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     profiles,
     accounts,
     billing,
+    duelRewards,
+    medalsOf: medalsReader(db),
     friends,
     mailIdle: mailer.idle,
   };
@@ -346,16 +358,23 @@ export async function buildApp(deps: AppDeps): Promise<App> {
 
 /**
  * Front buildé (production) : fichiers statiques et repli SPA (le jeu : index.html ; la console
- * `/admin` : admin.html). Les fichiers à empreinte (`-abcd1234.js`) sont mis en cache un an ; les
+ * `/admin` : admin.html ; les invités du Quiz TV : rejoindre.html). Les fichiers à empreinte (`-abcd1234.js`) sont mis en cache un an ; les
  * pages HTML jamais (nouvelle version visible immédiatement).
  */
+const pageOf = (url: string) =>
+  ADMIN_PATH.test(url) ? 'admin.html' : JOIN_PATH.test(url) ? 'rejoindre.html' : 'index.html';
+
 async function registerWeb(http: FastifyInstance, webDir: string | null): Promise<void> {
   const hasWeb = webDir !== null && fs.existsSync(path.join(webDir, 'index.html'));
   if (hasWeb) {
     await http.register(fastifyStatic, {
       root: webDir,
       wildcard: false,
-      setHeaders: (res, file) => {
+      // `.br` / `.gz` produits au build (apps/web/vite.config.ts) : envoyés selon `Accept-Encoding`.
+      preCompressed: true,
+      setHeaders: (res, sent) => {
+        // Le fichier envoyé peut être sa version compressée (`x.js.br`) : on juge le fichier d'origine.
+        const file = sent.replace(/\.(br|gz)$/, '');
         if (file.endsWith('.html')) res.header('cache-control', 'no-cache');
         else if (/-[\w-]{8,}\.(js|css)$/.test(file)) res.header('cache-control', 'public, max-age=31536000, immutable');
         else res.header('cache-control', 'public, max-age=86400');
@@ -365,9 +384,6 @@ async function registerWeb(http: FastifyInstance, webDir: string | null): Promis
   http.setNotFoundHandler((request, reply) =>
     request.url.startsWith('/api/') || !hasWeb
       ? send(reply, request, 'NOT_FOUND', 'Route inconnue')
-      : reply
-          .type('text/html')
-          .header('cache-control', 'no-cache')
-          .sendFile(ADMIN_PATH.test(request.url) ? 'admin.html' : 'index.html'),
+      : reply.type('text/html').header('cache-control', 'no-cache').sendFile(pageOf(request.url)),
   );
 }

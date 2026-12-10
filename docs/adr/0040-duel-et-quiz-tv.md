@@ -1,7 +1,8 @@
 # 0040 — Duel à distance et Quiz TV : salles temps réel, invités sans compte
 
-- Statut : Proposée
+- Statut : Proposée ; le Quiz TV est remplacé par [0067](0067-quiz-tv.md) (écarts listés dans 0067)
 - Date : 2026-11-27
+- Duel : invitation et files de questions remplacées par [0060](0060-duel-salon.md)
 - Complète [0006](0006-temps-reel.md), [0016](0016-multijoueur-fiable.md), [0023](0023-raid-et-tv.md) ; respecte [0013](0013-suivi-des-apprentissages.md)
 
 ## Contexte
@@ -13,7 +14,7 @@ Deux modes s'ajoutent à l'arène tour par tour :
 - **Quiz TV** : un écran partagé ouvert par une famille inscrite affiche un QR code et un code de
   salle ; des téléphones servent de manettes, y compris pour des **invités sans compte**.
 
-Contraintes : chacun reçoit des questions **de sa classe** ; reconnexion de 30 s ; aucune
+Contraintes : chacun reçoit des questions **à sa portée** ; reconnexion de 30 s ; aucune
 discussion libre ; aucune donnée d'invité conservée ; une seule instance serveur (ADR 0006).
 
 ## Décision
@@ -32,13 +33,28 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
   message entrant est validé et limité en débit (`tokenBucket`), comme aujourd'hui. Aucun
   événement de discussion n'est ouvert dans ces modes ; les invités n'ont accès à aucun
   gestionnaire existant (`chat`, `arena:*`).
-- **Équité « questions de sa classe »** : l'hôte choisit une **matière** (parmi celles proposées à
+- **Équité du Duel** (remplace « questions de sa classe » pour le Duel, règle des
+  [Défis verrouillés](0048-defis-verrouilles.md)) : le duel est **1 contre 1** et porte sur les
+  **matières communes** : pour chaque joueur, matières débloquées (`defiAccess` : 5 notions médaillées,
+  bronze ou mieux, toutes classes, chapitres jouables par sa famille, hors notions désactivées)
+  ∩ matières qu'il a cochées dans ses paramètres (absent : toutes). `duel:challenge` et
+  `duel:respond` portent `subjects` (les cochées de chaque joueur). Au défi, il faut au moins une
+  matière commune (cochées et débloquées du joueur qui défie, débloquées de l'invité) ; à
+  l'acceptation et à la revanche, l'intersection est recalculée avec les cochées de l'invité. Vide : refus
+  `duel:locked` (« Pas de matière en commun avec ce joueur pour l'instant. »), au seul joueur qui défie
+  puis aux deux à l'acceptation. Chacun tire ses questions parmi **ses** notions médaillées des matières
+  communes, au niveau de sa médaille (bronze 1, argent 2, or et diamant 3, borné par la notion ; les
+  premières questions restent au niveau 1). Un joueur n'apprend jamais les matières de l'autre : ni
+  l'invitation, ni le refus, ni la vue du duel (matières communes seulement) ne les révèlent. Aucune
+  médaille n'est gagnée en Duel.
+- **Équité « questions de sa classe »** (Quiz TV) : l'hôte choisit une **matière** (parmi celles proposées à
   toutes les classes présentes). Chaque joueur tire dans les chapitres de cette matière à
   `playedGrade(sa classe)`, limités aux chapitres que la **famille qui paie** peut jouer
   (`canPlayChapter`) : sa propre famille pour un joueur inscrit, la famille hôte pour un invité.
-  Le chapitre gratuit garantit une réserve non vide. Fonction pure partagée par les deux modes
-  (`classPool(subject, grade, allowed)` puis tirage par graine). Pas de handicap d'âge (`duelHandicaps`)
-  dans ces modes : la classe suffit.
+  Le chapitre gratuit garantit une réserve non vide. Fonction pure
+  (`classPool(subject, grade, allowed)`), puis tirage par graine (`drawFromPool`, aussi utilisé
+  par le Duel). Pas de handicap d'âge (`duelHandicaps`)
+  dans ces modes.
 - **Reconnexion (ADR 0016)** : `MATCH_GRACE_MS = 30 000`. Le joueur garde sa place, marqué
   « Déconnecté… » ; le temps continue de s'écouler (aucun avantage à couper le réseau). Au-delà :
   Duel = fin propre ; Quiz = la place est libérée, le score reste affiché jusqu'à la fin.
@@ -51,12 +67,21 @@ discussion libre ; aucune donnée d'invité conservée ; une seule instance serv
 
 - Défi uniquement vers un joueur **lié** (`presence.linked` : famille, ou ami accepté avec accord
   parental), en ligne et libre ; invitation, acceptation, refus, comme l'arène. Pas de code de salle.
+  5 s minimum entre deux invitations d'un même joueur. Le lien est revérifié à chaque événement
+  (réponse, revanche, reconnexion, retrait) : s'il n'existe plus, le duel est effacé, bilan compris.
+- Une invitation (Duel en direct ou Arène) ne couvre **jamais** une partie en cours : l'appareil de
+  l'invité la garde en attente et l'affiche à la fin si elle est encore valable ; expirée, elle
+  suit le refus neutre habituel, sans rien dire de son activité. « En partie » : signal de
+  `useBackGuard`, sinon adresse `/partie/…`, ou arène en cours (`useInGame`). Le rappel « duel
+  commencé » suit la même règle.
 - Questions **simultanées et indépendantes** : chaque joueur a sa file, une question chassant
   l'autre. Bonne réponse : tir immédiat (plus rapide = plus de tirs). Mauvaise réponse ou temps
-  écoulé : tir dévié, sans perte de vie. 3 bonnes réponses d'affilée : un **bouclier** (un seul à
-  la fois) qui bloque le tir suivant reçu.
+  écoulé : tir dévié, sans perte de vie, et 2,5 s avant la question suivante. Tir juste et rapide
+  (temps serveur dans la durée de référence) : « critique » visuel ([ADR 0046](0046-sensation-de-combat.md)). 3 bonnes réponses
+  d'affilée : un **bouclier** (un seul à la fois) qui bloque le tir suivant reçu.
 - 5 vies par manche, manche de 150 s, 2 manches gagnantes. Fin de manche : plus de vies, puis plus
-  de tirs réussis ; égalité parfaite : la manche compte pour les deux. Paramètres dans le moteur.
+  de tirs réussis (arrêtés par un bouclier compris) ; égalité parfaite : la manche compte pour les
+  deux. Paramètres dans le moteur.
 - Fin : bilan personnel (tirs réussis, boucliers, bonnes réponses), libellés « pas encore » ;
   « Revanche ? » valable 60 s, nouvelle partie si les deux acceptent. Départ volontaire ou
   reconnexion manquée : fin propre, sans vainqueur, bilan affiché au joueur restant.

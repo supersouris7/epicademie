@@ -258,8 +258,7 @@ export const FORMULAS: readonly Formula[] = [
 
 // ——— Se présenter ———
 
-export const PERSONS = ['yo', 'tu', 'el', 'nosotros', 'vosotros', 'ellos'] as const;
-export type Person = (typeof PERSONS)[number];
+export type Person = 'yo' | 'tu' | 'el' | 'nosotros' | 'vosotros' | 'ellos';
 
 export const PRONOUN: Readonly<Record<Person, string>> = {
   yo: 'yo',

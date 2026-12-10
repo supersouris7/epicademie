@@ -1,16 +1,7 @@
 import type { Skill } from '../../types.ts';
 import { PROGRAMME } from './donnees.ts';
-import {
-  associer,
-  choisir,
-  completer,
-  ecart,
-  ecrire,
-  generer,
-  ranger,
-  surDocument,
-  type Modele,
-} from './nutrition-kit.ts';
+import { generer, surDocument, type Modele } from './nutrition-kit.ts';
+import { associer, choisir, completer, ecart, ecrire, ranger } from './nutrition5-kit.ts';
 
 // ——— Besoins des végétaux chlorophylliens : matières prélevées, photosynthèse, sèves, stockage ———
 
@@ -23,17 +14,23 @@ const NIVEAU1: readonly Modele[] = [
       ['Par ses fruits', 'Les fruits ne sont pas l’organe qui prélève l’eau du sol.'],
     ],
     'Pense à la partie de la plante qui est dans le sol.',
-    'Les racines fixent la plante et assurent son alimentation en eau.',
+    [
+      'Repère les parties de la plante : laquelle est enfoncée dans le sol ?',
+      'Pense à son travail : elle fixe la plante et prélève l’eau.',
+    ],
   ),
   choisir(
     'Quelle source d’énergie une plante verte utilise-t-elle pour fabriquer sa matière ?',
     'La lumière',
     [
-      ['Le bruit', 'Le son n’apporte pas l’énergie de la photosynthèse.'],
-      ['L’obscurité', 'Sans lumière, la photosynthèse n’a pas lieu.'],
+      ['L’eau du sol', 'L’eau est une matière prélevée par la plante, pas sa source d’énergie.'],
+      ['Les sels minéraux', 'Les sels minéraux sont des matières prélevées, pas une source d’énergie.'],
     ],
     'Pense à ce que reçoit une plante placée près d’une fenêtre.',
-    'La photosynthèse se réalise sous l’action de la lumière.',
+    [
+      'Cherche ce qui apporte de l’énergie, et non une matière.',
+      'Pense à une plante dans le noir : sa photosynthèse s’arrête.',
+    ],
   ),
   choisir(
     'Quel gaz une plante verte prélève-t-elle pour la photosynthèse ?',
@@ -43,7 +40,10 @@ const NIVEAU1: readonly Modele[] = [
       ['Le dioxygène', 'La photosynthèse rejette du dioxygène : ce n’est pas le gaz qu’elle prélève.'],
     ],
     'C’est aussi un gaz rejeté par la respiration.',
-    'La photosynthèse utilise l’eau, les sels minéraux et le dioxyde de carbone.',
+    [
+      'Compte les matières utilisées : eau, sels minéraux et un gaz.',
+      'Distingue le gaz qui entre du dioxygène, qui sort.',
+    ],
   ),
   choisir(
     'Quel pigment vert permet à une plante de réaliser la photosynthèse ?',
@@ -53,7 +53,10 @@ const NIVEAU1: readonly Modele[] = [
       ['La sève', 'La sève est un liquide qui transporte des matières dans la plante.'],
     ],
     'Ce pigment donne leur couleur verte aux feuilles.',
-    'La chlorophylle est le pigment vert qui assure la photosynthèse.',
+    [
+      'Cherche un pigment, c’est-à-dire une substance colorée.',
+      'Écarte l’amidon, une réserve, et la sève, un liquide.',
+    ],
   ),
 ];
 
@@ -67,7 +70,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Aucun gaz', 'La photosynthèse s’accompagne d’un rejet de dioxygène.'],
     ],
     'C’est aussi le gaz que les organismes absorbent pour respirer.',
-    'La photosynthèse s’accompagne d’un rejet de dioxygène.',
+    [
+      'Sépare ce que la photosynthèse prélève de ce qu’elle rejette.',
+      'Souviens-toi : le dioxyde de carbone entre, un autre gaz sort.',
+    ],
   ),
   choisir(
     'Par quels dispositifs de la feuille les gaz passent-ils entre l’air et l’intérieur de la plante ?',
@@ -78,7 +84,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Les vaisseaux du bois', 'Ces canaux transportent la sève brute, pas les gaz de l’air.'],
     ],
     'Ils sont situés dans la « peau » de la feuille, notamment sur sa face inférieure.',
-    'Les stomates permettent une diffusion rapide des gaz entre le milieu extérieur et l’intérieur de la feuille.',
+    [
+      'Cherche un dispositif de la feuille, et non de la racine.',
+      'Pense à de très petites ouvertures où les gaz passent.',
+    ],
   ),
   choisir(
     'Quel liquide monte dans la plante en transportant l’eau et les sels minéraux ?',
@@ -86,13 +95,16 @@ const NIVEAU2: readonly Modele[] = [
     [
       [
         'La sève élaborée',
-        'La sève élaborée contient des matières fabriquées grâce à la photosynthèse : ce n’est pas elle qu’on appelle le flot qui monte.',
+        'La sève élaborée contient des matières issues de la photosynthèse : c’est l’autre sève qui monte.',
       ],
       ['L’amidon', 'L’amidon est une réserve solide en grains, pas un liquide qui circule.'],
       ['La chlorophylle', 'La chlorophylle est un pigment : elle ne transporte rien.'],
     ],
     'Elle n’a pas encore été « transformée » par la photosynthèse.',
-    'On appelle sève brute le flot qui monte.',
+    [
+      'Distingue les deux sèves : l’une monte, l’autre descend.',
+      'Cherche celle qui part des racines avec l’eau et les sels minéraux.',
+    ],
   ),
   choisir(
     'Que signifie qu’une plante verte est « autotrophe » ?',
@@ -103,7 +115,10 @@ const NIVEAU2: readonly Modele[] = [
       ['Elle peut se passer de lumière', 'Une plante verte a besoin de lumière pour la photosynthèse.'],
     ],
     'Compare avec un animal : doit-il manger d’autres êtres vivants ? Et la plante ?',
-    'Un être autotrophe élabore des substances organiques à partir d’éléments minéraux.',
+    [
+      'Compare avec un animal, qui doit manger d’autres êtres vivants.',
+      'Observe la plante : elle fabrique sa matière avec des matières minérales.',
+    ],
   ),
   associer(
     'Associe chaque élément à son rôle',
@@ -113,7 +128,7 @@ const NIVEAU2: readonly Modele[] = [
       ['La chlorophylle', 'permet d’utiliser la lumière'],
     ],
     'Cherche ce qui est dans le sol, ce qui est une ouverture et ce qui est un pigment.',
-    'Chaque élément a une fonction précise dans la nutrition de la plante.',
+    ['Commence par la racine : elle est dans le sol.', 'Puis distingue l’ouverture de la feuille et le pigment vert.'],
   ),
 ];
 
@@ -125,9 +140,9 @@ const NIVEAU3: readonly Modele[] = [
       ' pour fabriquer de la matière organique, et elle rejette du ',
       '.',
     ],
-    [['carbone'], ['dioxygène', 'dioxygene', 'oxygène', 'oxygene']],
+    [['carbone'], ['dioxygène', 'dioxygene', 'oxygène', 'oxygene', 'O2', 'O₂']],
     'Le premier gaz entre dans la feuille, le second en sort.',
-    'La photosynthèse consomme du dioxyde de carbone et rejette du dioxygène.',
+    ['Cherche d’abord le gaz que la feuille prélève dans l’air.', 'Puis cherche le gaz qu’elle rejette à la lumière.'],
   ),
   completer(
     'Complète les noms des deux sèves.',
@@ -138,7 +153,10 @@ const NIVEAU3: readonly Modele[] = [
     ],
     [['brute'], ['élaborée', 'elaboree', 'élaboree', 'elaborée']],
     'L’une n’est pas encore transformée, l’autre l’a été.',
-    'La sève brute monte ; la sève élaborée contient des matières issues de la photosynthèse.',
+    [
+      'Repère le premier trou : cette sève monte depuis les racines.',
+      'Repère le second : cette sève a reçu des matières fabriquées.',
+    ],
   ),
   ranger(
     'Remets dans l’ordre le trajet qui mène de l’eau du sol à la matière organique d’une feuille.',
@@ -149,17 +167,27 @@ const NIVEAU3: readonly Modele[] = [
       'La feuille l’utilise à la lumière pour fabriquer de la matière organique',
     ],
     'Pars du sol et monte jusqu’à la feuille.',
-    'L’eau est prélevée par les racines puis transportée jusqu’aux feuilles, lieu de la photosynthèse.',
+    ['Pars du sol, où se trouve l’eau.', 'Suis son chemin : racines, vaisseaux, puis feuille.'],
   ),
   ecrire(
     'Écris le nom du phénomène par lequel une plante verte fabrique de la matière organique à la lumière.',
-    ['photosynthèse', 'la photosynthèse', 'photosynthese', 'la photosynthese'],
+    [
+      'photosynthèse',
+      'la photosynthèse',
+      'photosynthese',
+      'la photosynthese',
+      'photosynthèse chlorophyllienne',
+      'la photosynthèse chlorophyllienne',
+    ],
     [
       ['respiration', 'La respiration est un échange de gaz : absorption de dioxygène et rejet de dioxyde de carbone.'],
       ['chlorophylle', 'La chlorophylle est le pigment qui permet ce phénomène, pas le phénomène.'],
     ],
     'Son nom associe l’idée de lumière et celle de fabrication.',
-    'C’est la synthèse de substances organiques sous l’action de la lumière.',
+    [
+      'Repère les indices : une plante verte, de la lumière, une fabrication.',
+      'Distingue ce phénomène de la respiration, qui est un échange de gaz.',
+    ],
   ),
 ];
 
@@ -172,10 +200,13 @@ const NIVEAU4: readonly Modele[] = [
       ['sève', 'La sève transporte des matières ; elle n’est pas la réserve en grains.'],
     ],
     'Cette substance se présente sous forme de grains blancs.',
-    'L’amidon constitue la réserve alimentaire de nombreux végétaux.',
+    [
+      'Cherche une réserve de nourriture, et non un pigment ou un liquide.',
+      'Pense aux céréales, qui en contiennent beaucoup.',
+    ],
   ),
   ecrire(
-    'Écris le nom de l’association entre les racines d’une plante et les filaments d’un champignon.',
+    'Les racines d’une plante et les filaments d’un champignon forment une symbiose. Écris son nom précis.',
     [
       'mycorhize',
       'une mycorhize',
@@ -193,17 +224,23 @@ const NIVEAU4: readonly Modele[] = [
       ['racine', 'La racine ne désigne que la partie de la plante, pas l’association avec le champignon.'],
     ],
     'Il commence par la lettre « m » et se forme sous terre.',
-    'Une mycorhize associe les racines d’un végétal et les filaments (le mycélium) d’un champignon.',
+    [
+      'Repère les deux partenaires : des racines et un champignon.',
+      'Cherche un mot qui commence par « myco », qui évoque le champignon.',
+    ],
   ),
   ecrire(
     'Une plante est bien éclairée et reçoit eau et sels minéraux, mais son air est privé d’un gaz : la photosynthèse s’arrête. Écris le nom de ce gaz.',
-    ['dioxyde de carbone', 'le dioxyde de carbone', 'CO2', 'gaz carbonique'],
+    ['dioxyde de carbone', 'le dioxyde de carbone', 'CO2', 'le CO2', 'CO₂', 'gaz carbonique', 'le gaz carbonique'],
     [
       ['dioxygène', 'La photosynthèse rejette du dioxygène : ce n’est pas la matière qui lui manque.'],
       ['lumière', 'La plante est éclairée, et la lumière n’est pas un gaz.'],
     ],
     'Liste les matières utilisées par la photosynthèse, puis cherche celle qui vient de l’air.',
-    'La photosynthèse utilise l’eau, les sels minéraux et un gaz de l’air, le dioxyde de carbone.',
+    [
+      'Cherche les besoins : lumière, eau, sels minéraux et un gaz.',
+      'Élimine ce que la plante reçoit déjà : il reste le gaz.',
+    ],
   ),
   associer(
     'Associe chaque lieu ou transport à son rôle',
@@ -215,7 +252,10 @@ const NIVEAU4: readonly Modele[] = [
       ['La graine de céréale', 'met de l’amidon en réserve'],
     ],
     'Distingue les lieux de prélèvement, de fabrication, de transport et de stockage.',
-    'La plante prélève, transporte, fabrique et stocke de la matière dans des lieux différents.',
+    [
+      'Commence par les lieux : feuille, racine et graine.',
+      'Puis sépare les deux sèves : l’une monte, l’autre transporte des matières fabriquées.',
+    ],
   ),
 ];
 
@@ -247,7 +287,10 @@ const NIVEAU5: readonly Modele[] = [
         s.haut,
         s.bas,
         'Compare les deux pots qui ne diffèrent que par les sels minéraux.',
-        'On soustrait la production du pot B de celle du pot A.',
+        [
+          'Lis la production du pot A, puis celle du pot B.',
+          'Compare-les : un écart se calcule avec une soustraction.',
+        ],
       ),
     );
   },
@@ -271,7 +314,10 @@ const NIVEAU5: readonly Modele[] = [
           ['La plante produit plus à l’obscurité', 'Le pot C ne produit rien, contrairement au pot A.'],
         ],
         'Repère la seule différence entre les deux pots.',
-        'Une seule condition change entre A et C : la lumière.',
+        [
+          'Compare les pots A et C, ligne par ligne.',
+          'Repère la seule condition qui change : c’est elle que l’on teste.',
+        ],
       )(rng),
     );
   },
@@ -288,7 +334,10 @@ const NIVEAU5: readonly Modele[] = [
           ['B et C', 'Entre B et C, deux conditions changent à la fois : on ne peut pas conclure.'],
         ],
         'Il faut deux pots qui ne diffèrent que par une seule condition.',
-        'Seuls les sels minéraux diffèrent entre A et B.',
+        [
+          'Cherche deux pots qui diffèrent par une seule condition.',
+          'Vérifie que cette condition est bien la présence des sels minéraux.',
+        ],
       )(rng),
     );
   },
@@ -298,11 +347,12 @@ export const vegetaux: Skill = {
   id: 'v5-besoins-vegetaux',
   title: 'Les besoins des végétaux',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Une plante verte prélève de l’eau et des sels minéraux par ses racines, et du dioxyde de carbone par les **stomates** de ses feuilles. Avec la lumière captée par la **chlorophylle**, elle fabrique sa matière : c’est la **photosynthèse**, qui rejette du dioxygène. Elle est **autotrophe** : à partir de **matières minérales** (eau, sels minéraux, dioxyde de carbone), elle fabrique de la **matière organique** (la matière des êtres vivants).',
-      'La **sève brute** monte l’eau et les sels minéraux ; la **sève élaborée** transporte des matières fabriquées. Une partie est mise en réserve, souvent sous forme d’**amidon**. Beaucoup de racines s’associent aux filaments d’un champignon : c’est une **mycorhize**.',
+      'Une plante verte prélève eau et sels minéraux par ses racines ; ses **stomates** laissent passer le **dioxyde de carbone**.',
+      'Avec la lumière et la **chlorophylle**, elle fabrique sa **matière organique** et rejette du dioxygène : c’est la **photosynthèse** ; elle est **autotrophe**.',
+      'La **sève brute** monte, la **sève élaborée** transporte des matières fabriquées ; l’**amidon** est une réserve ; une **mycorhize** unit racines et champignon.',
     ],
     source: `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020) : « Relier les besoins des cellules d’une plante chlorophyllienne (CO2, eau, sels minéraux et énergie lumineuse), les lieux de production ou de prélèvement de matière et de stockage et les systèmes de transport au sein de la plante. »`,
     sources: [
@@ -317,5 +367,13 @@ export const vegetaux: Skill = {
       'academie-mycorhize',
     ],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'De nombreux végétaux, notamment les céréales, gardent des réserves d’amidon.',
+      source: 'cnrtl-amidon',
+      citation: 'constituant la réserve alimentaire de nombreux végétaux, notamment des céréales',
+    },
+  ],
   generate: generer([NIVEAU1, NIVEAU2, NIVEAU3, NIVEAU4, NIVEAU5]),
 };

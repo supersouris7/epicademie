@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -158,6 +160,45 @@ describe('banques et réponses de la phrase complexe', () => {
       const attendu = lignes(q).flatMap((ligne) => [lienDe(ligne).mot, lienDe(ligne).classe]);
       expect(trous(q)).toEqual(attendu);
       expect(new Set(attendu.filter((x) => x.startsWith('conjonction'))).size).toBe(2);
+    }
+  });
+});
+
+describe('repasse : explications, saisies et sens', () => {
+  it('aucune notion ne déclenche le détecteur de lisibilité', () => {
+    for (const s of skills) {
+      const report = analyzeSkill(s, { id: 'fcm2-phrase-complexe', subject: 'francais', grade: 'cm2' });
+      expect({ counts: report.counts, words: report.words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) expect(q.steps.at(-1), `${s.id} N${level}`).toMatch(/\*\*[^*]+\*\*/);
+  });
+
+  it('chaque notion est en version 2 avec un sens conforme', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('les écritures correctes sont acceptées : point final, virgule, accent oublié', () => {
+    for (const q of tirages('fcm2-verbes-conjugues', 4)) {
+      const verbe = phraseDe(q.prompt).verbes[0] ?? '';
+      expect(check(q, { kind: 'text', text: `${verbe}.` }).correct).toBe(true);
+    }
+    for (const q of tirages('fcm2-phrase-simple-complexe', 4)) {
+      const x = REUNIONS.find((y) => q.prompt.includes(`« ${y.a}. »`));
+      expect(check(q, { kind: 'text', text: `${x?.a}, ${x?.mot} ${x?.b}.` }).correct).toBe(true);
+    }
+    for (const q of tirages('fcm2-mots-qui-relient', 3)) {
+      const { mot } = lienDe(q.prompt);
+      for (const text of [`${mot}.`, mot.replace('è', 'e')])
+        expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
     }
   });
 });

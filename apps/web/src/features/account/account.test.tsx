@@ -190,6 +190,7 @@ describe('passage de l’appareil à l’enfant', () => {
     expect(start).toHaveFocus();
     expect(screen.queryByRole('group', { name: 'Mon joueur' })).not.toBeInTheDocument();
     await user.click(start);
+    await user.click(await screen.findByRole('button', { name: 'Choisir' }));
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toHaveTextContent('Noé');
   });
 
@@ -197,6 +198,7 @@ describe('passage de l’appareil à l’enfant', () => {
     const { user } = renderApp('/profils/nouveau', { profiles: [], profileId: null });
     await fill(user);
     await user.click(screen.getByRole('button', { name: /C’est parti/ }));
+    await user.click(await screen.findByRole('button', { name: 'Choisir' }));
     expect(await screen.findByRole('group', { name: 'Mon joueur' })).toHaveTextContent('Noé');
     expect(screen.queryByText(/Passez maintenant l’appareil/)).not.toBeInTheDocument();
   });

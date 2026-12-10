@@ -2,6 +2,7 @@
  * Données du chapitre « Le groupe nominal » (CM1) : faits cités et banques de phrases écrites pour l'exercice.
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -132,9 +133,27 @@ export const GROUPES_LONGS: readonly PhraseGn[] = [
   p('nous admirons', 'un|immense|navire|gris', ''),
   p('elle caresse', 'un|gros|lapin|gris', ''),
   p('tu ramasses', 'une|jolie|feuille|jaune', ''),
-  { ...p('sous le lit dort', 'un|vieux|matou|roux', ''), autre: { det: 'le', nom: 'lit' } },
+  { ...p('sous le lit dort', 'un|vieux|chat|roux', ''), autre: { det: 'le', nom: 'lit' } },
   p('ils réparent', 'la|vieille|barque|verte', ''),
   p('je choisis', 'une|petite|valise|noire', ''),
+];
+
+/** Niveau 5 du nom noyau : deux groupes nominaux par phrase, un seul avec un ou deux adjectifs. */
+const recit = (debut: string, groupe: string, fin: string, det: string, nom: string): PhraseGn => ({
+  ...p(debut, groupe, fin),
+  autre: { det, nom },
+});
+
+export const GROUPES_RECIT: readonly PhraseGn[] = [
+  recit('le facteur apporte', 'un|gros|colis|brun', '', 'le', 'facteur'),
+  recit('', 'une|petite|fille|', 'ouvre la porte', 'la', 'porte'),
+  recit('', 'le|vieux|chien|', 'garde la maison', 'la', 'maison'),
+  recit('la voisine arrose', 'les||tulipes|rouges', '', 'la', 'voisine'),
+  recit('', 'un||cheval|noir', 'traverse le pré', 'le', 'pré'),
+  recit('le boulanger sort', 'une|longue|baguette|dorée', '', 'le', 'boulanger'),
+  recit('mon oncle répare', 'une|vieille|moto|', '', 'mon', 'oncle'),
+  recit('', 'des||oiseaux|bavards', 'quittent le toit', 'le', 'toit'),
+  recit('le pêcheur tire', 'un|lourd|filet|', '', 'le', 'pêcheur'),
 ];
 
 // ───────────────────────── Constructions ─────────────────────────
@@ -150,54 +169,60 @@ export const NOM_CONSTRUCTION: Record<Construction, string> = {
 
 export const GROUPES_PAR_CONSTRUCTION: Record<Construction, readonly string[]> = {
   dn: ['un cahier', 'la porte', 'des cerises', 'mon vélo', 'cette rivière', 'les bottes'],
-  dan: ['un petit cahier', 'la grande porte', 'deux belles cerises', 'mon vieux vélo', 'cette longue rivière'],
+  dan: ['un petit cahier', 'la grande porte', 'les belles cerises', 'mon vieux vélo', 'cette longue rivière'],
   dna: ['un cahier rouge', 'la porte étroite', 'des cerises mûres', 'mon vélo vert', 'cette rivière calme'],
   dana: ['un petit cahier rouge', 'la grande porte étroite', 'mon vieux vélo vert', 'cette longue rivière calme'],
 };
 
-/** Une phrase par ligne, un seul groupe nominal chacune, avec sa construction. */
-export const LIGNES_CONSTRUCTIONS: readonly (readonly [string, Construction])[] = [
-  ['Nous voyons un phare.', 'dn'],
-  ['Le facteur arrive.', 'dn'],
-  ['Tu ouvres la boîte.', 'dn'],
-  ['Mes cousines dansent.', 'dn'],
-  ['Elle trouve une jolie coquille.', 'dan'],
-  ['Le petit renard court.', 'dan'],
-  ['Ils poussent un gros rocher.', 'dan'],
-  ['La grande roue tourne.', 'dan'],
-  ['Je porte un manteau chaud.', 'dna'],
-  ['Le ciel gris menace.', 'dna'],
-  ['Vous lisez une histoire drôle.', 'dna'],
-  ['Une barque verte flotte.', 'dna'],
+/** Une phrase et tous ses groupes nominaux (un ou deux), chacun avec sa construction. */
+export type Ligne = readonly [string, readonly (readonly [string, Construction])[]];
+
+export const LIGNES_CONSTRUCTIONS: readonly Ligne[] = [
+  ['Nous voyons un phare.', [['un phare', 'dn']]],
+  ['Tu ouvres la boîte.', [['la boîte', 'dn']]],
+  [
+    'Le facteur apporte une grosse lettre.',
+    [
+      ['Le facteur', 'dn'],
+      ['une grosse lettre', 'dan'],
+    ],
+  ],
+  [
+    'Mes cousines chantent une chanson gaie.',
+    [
+      ['Mes cousines', 'dn'],
+      ['une chanson gaie', 'dna'],
+    ],
+  ],
+  ['Elle trouve une jolie coquille.', [['une jolie coquille', 'dan']]],
+  [
+    'Le petit renard suit un chemin étroit.',
+    [
+      ['Le petit renard', 'dan'],
+      ['un chemin étroit', 'dna'],
+    ],
+  ],
+  ['Ils poussent un gros rocher.', [['un gros rocher', 'dan']]],
+  ['La grande roue tourne.', [['La grande roue', 'dan']]],
+  ['Je porte un manteau chaud.', [['un manteau chaud', 'dna']]],
+  [
+    'Le ciel gris cache la lune.',
+    [
+      ['Le ciel gris', 'dna'],
+      ['la lune', 'dn'],
+    ],
+  ],
+  ['Vous lisez une histoire drôle.', [['une histoire drôle', 'dna']]],
+  [
+    'Une barque verte longe la rive.',
+    [
+      ['Une barque verte', 'dna'],
+      ['la rive', 'dn'],
+    ],
+  ],
 ];
 
 // ───────────────────────── Épithète ─────────────────────────
-
-/** Le même adjectif, épithète dans une phrase et séparé du nom par un verbe dans les autres. */
-export interface Contraste {
-  readonly adjectif: string;
-  readonly nom: string;
-  readonly epithete: string;
-  readonly separes: readonly [string, string, string];
-}
-
-const contraste = (det: string, nom: string, adjectif: string, verbe: string): Contraste => ({
-  adjectif,
-  nom,
-  epithete: `${det} ${nom} ${adjectif} ${verbe}.`,
-  separes: [`${det} ${nom} est ${adjectif}.`, `${det} ${nom} semble ${adjectif}.`, `${det} ${nom} reste ${adjectif}.`],
-});
-
-export const CONTRASTES: readonly Contraste[] = [
-  contraste('Le', 'chien', 'calme', 'dort'),
-  contraste('La', 'porte', 'lourde', 'grince'),
-  contraste('Le', 'ciel', 'gris', 'menace'),
-  contraste('La', 'soupe', 'chaude', 'fume'),
-  contraste('Le', 'chemin', 'étroit', 'monte'),
-  contraste('La', 'lampe', 'neuve', 'brille'),
-  contraste('Le', 'linge', 'humide', 'pend'),
-  contraste('La', 'mer', 'froide', 'gronde'),
-];
 
 /** Une phrase avec un seul adjectif, épithète du nom indiqué. */
 export interface Epithete {
@@ -227,53 +252,35 @@ export const EPITHETES: readonly Epithete[] = [
   ep('Le vieux pêcheur répare son filet.', 'pêcheur', 'vieux', 'répare'),
 ];
 
-/**
- * Deux adjectifs : l'un est épithète du nom indiqué, l'autre est séparé de son propre nom (`nomSepare`) par un verbe.
- * `place` dit si l'épithète se trouve avant ou après le verbe.
- */
-export interface EpithetePiege extends Epithete {
-  readonly separe: string;
-  readonly nomSepare: string;
-  readonly place: 'avant' | 'apres';
+/** Une phrase à deux groupes nominaux ; chaque nom a son adjectif épithète. Noms et adjectifs en ordre de lecture. */
+export interface PaireEpithetes {
+  readonly texte: string;
+  readonly noms: readonly [string, string];
+  readonly adjectifs: readonly [string, string];
+  readonly verbe: string;
 }
 
-/** Épithète avant le verbe : les deux adjectifs se rapportent au même nom. */
-const piege = (texte: string, nom: string, adjectif: string, verbe: string, separe: string): EpithetePiege => ({
-  ...ep(texte, nom, adjectif, verbe),
-  separe,
-  nomSepare: nom,
-  place: 'avant',
+const paire = (texte: string, verbe: string, [n1, a1]: Duo, [n2, a2]: Duo): PaireEpithetes => ({
+  texte,
+  noms: [n1, n2],
+  adjectifs: [a1, a2],
+  verbe,
 });
 
-/** Épithète après le verbe : l'autre adjectif, placé avant elle, se rapporte au sujet. */
-const piegeApres = (
-  texte: string,
-  nom: string,
-  adjectif: string,
-  verbe: string,
-  [separe, nomSepare]: readonly [string, string],
-): EpithetePiege => ({ ...ep(texte, nom, adjectif, verbe), separe, nomSepare, place: 'apres' });
+/** Un nom et son adjectif. */
+type Duo = readonly [nom: string, adjectif: string];
 
-export const EPITHETES_PIEGES: readonly EpithetePiege[] = [
-  piege('La vieille tour paraît solide.', 'tour', 'vieille', 'paraît', 'solide'),
-  piege('Le chemin étroit semble long.', 'chemin', 'étroit', 'semble', 'long'),
-  piege('Ce gros gâteau est délicieux.', 'gâteau', 'gros', 'est', 'délicieux'),
-  piege('La mer calme devient grise.', 'mer', 'calme', 'devient', 'grise'),
-  piege('Un petit chiot reste sage.', 'chiot', 'petit', 'reste', 'sage'),
-  piege('La robe neuve est élégante.', 'robe', 'neuve', 'est', 'élégante'),
-  piege('Le grand sapin paraît triste.', 'sapin', 'grand', 'paraît', 'triste'),
-  piege('Une rivière profonde devient dangereuse.', 'rivière', 'profonde', 'devient', 'dangereuse'),
-  piegeApres('Le chaton est ravi de sa balle rouge.', 'balle', 'rouge', 'est', ['ravi', 'chaton']),
-  piegeApres('La rue devient calme après le dernier bus.', 'bus', 'dernier', 'devient', ['calme', 'rue']),
-  piegeApres('Le jardin semble joli avec ce grand arbre.', 'arbre', 'grand', 'semble', ['joli', 'jardin']),
-  piegeApres('La classe reste silencieuse devant le film passionnant.', 'film', 'passionnant', 'reste', [
-    'silencieuse',
-    'classe',
-  ]),
-  piegeApres('Le chien est content de son os énorme.', 'os', 'énorme', 'est', ['content', 'chien']),
-  piegeApres('La salle paraît gaie grâce aux rideaux jaunes.', 'rideaux', 'jaunes', 'paraît', ['gaie', 'salle']),
-  piegeApres('Le marin est fier de son nouveau bateau.', 'bateau', 'nouveau', 'est', ['fier', 'marin']),
-  piegeApres('Le gâteau devient joli avec des fraises mûres.', 'fraises', 'mûres', 'devient', ['joli', 'gâteau']),
+export const PAIRES_EPITHETES: readonly PaireEpithetes[] = [
+  paire('Le petit chat attrape une balle rouge.', 'attrape', ['chat', 'petit'], ['balle', 'rouge']),
+  paire('Un vieux marin raconte une histoire drôle.', 'raconte', ['marin', 'vieux'], ['histoire', 'drôle']),
+  paire('La jeune fermière nourrit les poules rousses.', 'nourrit', ['fermière', 'jeune'], ['poules', 'rousses']),
+  paire('Un gros nuage cache la lune ronde.', 'cache', ['nuage', 'gros'], ['lune', 'ronde']),
+  paire('Le grand garçon porte un sac lourd.', 'porte', ['garçon', 'grand'], ['sac', 'lourd']),
+  paire('Une petite abeille visite une fleur jaune.', 'visite', ['abeille', 'petite'], ['fleur', 'jaune']),
+  paire('Le chien noir garde la vieille ferme.', 'garde', ['chien', 'noir'], ['ferme', 'vieille']),
+  paire('Ma jolie cousine dessine un cheval blanc.', 'dessine', ['cousine', 'jolie'], ['cheval', 'blanc']),
+  paire('Le vent froid agite les longues herbes.', 'agite', ['vent', 'froid'], ['herbes', 'longues']),
+  paire('Un écureuil agile ramasse une grosse noisette.', 'ramasse', ['écureuil', 'agile'], ['noisette', 'grosse']),
 ];
 
 // ───────────────────────── Remplacer par un pronom ─────────────────────────
@@ -446,3 +453,35 @@ export const REPRISES: readonly Reprise[] = [
     pronom: 'la',
   },
 ];
+
+// ───────────────────────── Sens ─────────────────────────
+
+/** « Sens » de chaque notion (README §9) : une phrase montrée à l’enfant et le passage exact qui l’appuie. */
+export const SENS_GN = {
+  noyau: {
+    type: 'usage',
+    text: 'Dans le groupe nominal, c’est le nom noyau qui donne l’accord.',
+    source: PROGRAMME,
+    citation: 'Repérer le donneur d’accord du groupe nominal : le nom noyau',
+  },
+  composition: {
+    type: 'savais-tu',
+    text: 'Le déterminant précise le genre et le nombre du mot placé à côté de lui.',
+    source: 'cnrtl-determinant',
+    citation:
+      "placé à côté d'un autre mot ou groupe de mots (ou déterminé) a pour fonction de le déterminer, c'est-à-dire d'en préciser le genre, le nombre",
+  },
+  epithete: {
+    type: 'usage',
+    text: 'On travaille aussi la langue quand on améliore un texte qu’on a écrit.',
+    source: PROGRAMME,
+    citation:
+      'L’étude de la langue s’intègre aux activités de productions d’écrits : par exemple lors de gammes d’écriture, mais aussi lors des phases d’amélioration des textes',
+  },
+  pronom: {
+    type: 'savais-tu',
+    text: 'Le mot « pronom » vient du latin « pronomen ».',
+    source: 'cnrtl-etym-pronom',
+    citation: 'Empr. au lat. pronomen «pronom»',
+  },
+} as const satisfies Record<string, Sens>;

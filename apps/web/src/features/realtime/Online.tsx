@@ -26,12 +26,12 @@ export function Online({ profile }: { readonly profile: Profile }) {
   };
 
   return (
-    <PageShell title="Joueurs connectés" back="/multi" nav={profile}>
+    <PageShell title="Joueurs connectés" back="/hub" nav={profile}>
       <div className="flex items-center gap-3">
         <Questy mood={others.length ? 'wow' : 'happy'} size={80} />
         <SpeechBubble>
           {others.length
-            ? 'Envoie un message ou invite tes amis dans les Duels !'
+            ? 'Envoie un message ou retrouve tes amis dans les Duels !'
             : 'Personne d’autre pour l’instant. Ouvre l’appli sur une autre tablette !'}
         </SpeechBubble>
       </div>
@@ -39,7 +39,7 @@ export function Online({ profile }: { readonly profile: Profile }) {
       <ul className="flex flex-col gap-3" aria-label="Joueurs connectés">
         {others.map((p) => (
           <li key={p.id} className="cartoon bg-surface flex flex-wrap items-center gap-3 p-3">
-            <CharacterAvatar avatar={p.avatar} size={52} />
+            <CharacterAvatar avatar={p.avatar} frame={p.classTier ?? 'base'} size={96} />
             <HeroFace hero={p.hero} expression="joie" size={44} />
             <span className="font-display min-w-0 flex-1 text-xl tracking-wide">
               {p.name}
@@ -57,8 +57,8 @@ export function Online({ profile }: { readonly profile: Profile }) {
               size="sm"
               variant="danger"
               disabled={p.busy}
-              onClick={() => void navigate(`/arene?invite=${p.id}`)}
-              aria-label={`Inviter ${p.name} dans les Duels`}
+              onClick={() => void navigate('/arene')}
+              aria-label={`Duels avec ${p.name}`}
             >
               ⚔️ Duels
             </GameButton>

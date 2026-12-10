@@ -4,10 +4,23 @@ import {
   accounts,
   attempts,
   bossRecords,
+  campusBuildings,
+  campusCollection,
+  campusMigration,
+  campusSites,
+  campusV3Archive,
   chapterRewards,
+  classRewards,
+  dailyQuests,
+  defiRecords,
+  masteryRewards,
+  medalRewards,
+  duelDailyRewards,
   evaluationCompetences,
   evaluations,
   families,
+  fireChests,
+  fireSteps,
   friendships,
   inventory,
   ownedHeroes,
@@ -15,6 +28,7 @@ import {
   questionReports,
   sessions,
   skillStates,
+  streakChests,
   studiedChapters,
   subscriptions,
 } from '../../db/schema.ts';
@@ -49,8 +63,40 @@ export function erasureRepo(db: Executor) {
           chapterRewards: await byProfile((i) =>
             db.select().from(chapterRewards).where(inArray(chapterRewards.profileId, i)),
           ),
+          defiRecords: await byProfile((i) => db.select().from(defiRecords).where(inArray(defiRecords.profileId, i))),
+          medalRewards: await byProfile((i) =>
+            db.select().from(medalRewards).where(inArray(medalRewards.profileId, i)),
+          ),
+          masteryRewards: await byProfile((i) =>
+            db.select().from(masteryRewards).where(inArray(masteryRewards.profileId, i)),
+          ),
+          classRewards: await byProfile((i) =>
+            db.select().from(classRewards).where(inArray(classRewards.profileId, i)),
+          ),
+          dailyQuests: await byProfile((i) => db.select().from(dailyQuests).where(inArray(dailyQuests.profileId, i))),
+          fireChests: await byProfile((i) => db.select().from(fireChests).where(inArray(fireChests.profileId, i))),
+          fireSteps: await byProfile((i) => db.select().from(fireSteps).where(inArray(fireSteps.profileId, i))),
+          streakChests: await byProfile((i) =>
+            db.select().from(streakChests).where(inArray(streakChests.profileId, i)),
+          ),
+          duelDailyRewards: await byProfile((i) =>
+            db.select().from(duelDailyRewards).where(inArray(duelDailyRewards.profileId, i)),
+          ),
           studiedChapters: await byProfile((i) =>
             db.select().from(studiedChapters).where(inArray(studiedChapters.profileId, i)),
+          ),
+          campusBuildings: await byProfile((i) =>
+            db.select().from(campusBuildings).where(inArray(campusBuildings.profileId, i)),
+          ),
+          campusSites: await byProfile((i) => db.select().from(campusSites).where(inArray(campusSites.profileId, i))),
+          campusCollection: await byProfile((i) =>
+            db.select().from(campusCollection).where(inArray(campusCollection.profileId, i)),
+          ),
+          campusMigration: await byProfile((i) =>
+            db.select().from(campusMigration).where(inArray(campusMigration.profileId, i)),
+          ),
+          campusV3Archive: await byProfile((i) =>
+            db.select().from(campusV3Archive).where(inArray(campusV3Archive.profileId, i)),
           ),
           evaluations: evals,
           evaluationCompetences:

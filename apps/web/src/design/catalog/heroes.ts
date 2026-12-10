@@ -1,3 +1,4 @@
+import { HERO_NAMES } from '@epicademie/shared';
 import { a } from './kinds.ts';
 
 /**
@@ -13,6 +14,8 @@ export interface CharacterSpec {
   readonly role: string;
   readonly look: string;
   readonly weapon: string;
+  /** Dessiné directement en bandes de combat (`assets:combat`) : pas d'images à demander dans le catalogue. */
+  readonly combat?: true;
 }
 
 export const CHARACTERS: readonly CharacterSpec[] = [
@@ -29,6 +32,14 @@ export const CHARACTERS: readonly CharacterSpec[] = [
     role: 'L’électrique',
     look: 'Lina, fille aux longs cheveux violets en queue de cheval, barrette étoile dorée, veste violette et blanche à liserés dorés, jupe plissée violette, chaussettes rayées, baskets blanches à étoile',
     weapon: 'gants chargés d’éclairs violets (boule d’énergie, bouclier)',
+  },
+  {
+    id: 'pixel',
+    name: HERO_NAMES.pixel,
+    role: 'Le ninja',
+    look: 'Pixel, chat ninja gris à capuche violette, grande écharpe violette, yeux dorés, shuriken d’énergie',
+    weapon: 'shuriken d’énergie',
+    combat: true,
   },
 ];
 
@@ -64,7 +75,7 @@ const POSE_LABELS: Record<(typeof HERO_POSES)[number], string> = {
   defeat: 'K.-O.',
 };
 
-export const characterAssets = CHARACTERS.flatMap((ch) => {
+export const characterAssets = CHARACTERS.filter((ch) => !ch.combat).flatMap((ch) => {
   const base = `characters/${ch.id}`;
   return [
     ...HERO_ANIMS.map((anim) =>

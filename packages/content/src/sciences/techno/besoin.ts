@@ -1,6 +1,6 @@
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft } from '../../types.ts';
-import { CYCLE3 } from './donnees.ts';
+import { CYCLE3, PROGRAMME } from './donnees.ts';
 import { association, formes, maj, notion, qcm, saisie } from './outils.ts';
 
 // ——— Le besoin, les fonctions techniques et les solutions (programme de 5e, acquis du cycle 3 réinvestis) ———
@@ -115,9 +115,9 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Imagine la personne sans cet objet : qu’est-ce qui lui manquerait ?',
     steps: [
-      'On cherche le manque que l’objet vient combler, pas ce dont il est fait.',
-      pourquoiBesoin(cible.objet, cible.besoin),
-      `La bonne réponse est **${cible.besoin}**.`,
+      'Imagine une personne privée de cet objet.',
+      `Cherche ce qui lui manque : ${cible.objet} sert à ${cible.besoin}.`,
+      `Choisis **${cible.besoin}**.`,
     ],
     targetSeconds: 20,
   };
@@ -140,9 +140,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'Pour chaque objet, demande-toi à quoi sert celui qui l’utilise.',
       steps: [
-        `On cherche l’objet qui aide à ${cible.besoin}.`,
-        pourquoiBesoin(bon, cible.besoin),
-        `La bonne réponse est **${bon}**.`,
+        `Cherche l’objet qui sert à ${cible.besoin}.`,
+        `Vérifie son usage : ${bon} sert bien à ${cible.besoin}.`,
+        `Choisis **${bon}**.`,
       ],
       targetSeconds: 25,
     };
@@ -154,8 +154,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer: association(rng, paires),
     hint: 'Commence par l’objet dont l’usage te semble le plus évident.',
     steps: [
-      'Un besoin est un manque ; l’objet y répond.',
-      `Réponse : **${paires.map(([o, b]) => `${o} → ${b}`).join(' ; ')}**.`,
+      'Lis chaque objet et demande-toi à quoi il sert.',
+      'Relie d’abord l’objet le plus facile.',
+      `Vérifie ta réponse : **${paires.map(([o, b]) => `${o} → ${b}`).join(' ; ')}**.`,
     ],
     targetSeconds: 40,
   };
@@ -203,9 +204,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Pose-toi trois questions : pourquoi l’objet existe, ce qu’il doit faire, avec quoi il le fait.',
     steps: [
-      'On distingue le « pourquoi » (besoin), le « quoi faire » (fonction) et le « avec quoi » (solution).',
-      DEFINITION[mot],
-      `La bonne réponse est **${mot}**.`,
+      'Demande-toi si la phrase montre un manque, un rôle ou un élément.',
+      `Retiens ceci : ${DEFINITION[mot].charAt(0).toLowerCase()}${DEFINITION[mot].slice(1)}`,
+      `Écris **${mot}**.`,
     ],
     targetSeconds: 35,
   };
@@ -216,6 +217,8 @@ const ligne = (s: Solution) => `${s.solution} (${s.objet})`;
 /** « sert » ou « servent », selon le nombre de la solution. */
 const role = (s: Solution) => `${s.solution} ${s.solution.startsWith('les ') ? 'servent' : 'sert'} à ${s.fonction}`;
 
+const reponses = (choisies: readonly Solution[]) => choisies.map((s) => `${s.solution} → ${s.fonction}`).join(' ; ');
+
 const niveau4 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
     const choisies = rng.shuffle(SOLUTIONS).slice(0, 5);
@@ -225,8 +228,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Pour chaque élément, imagine ce qui ne marcherait plus s’il disparaissait.',
       steps: [
-        'Chaque élément assure un rôle précis dans l’objet.',
-        `Réponse : **${paires.map(([a, f]) => `${a} → ${f}`).join(' ; ')}**.`,
+        'Lis chaque élément et imagine ce qu’il fait.',
+        'Commence par les éléments que tu connais le mieux.',
+        `Associe ainsi : **${reponses(choisies.slice(0, 3))}**.`,
+        `Termine avec : **${reponses(choisies.slice(3))}**.`,
       ],
       targetSeconds: 70,
     };
@@ -246,9 +251,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Passe en revue les éléments de l’objet et leur rôle, un par un.',
     steps: [
-      `On cherche la solution technique qui réalise la fonction « ${s.fonction} ».`,
-      `Les autres éléments ont un autre rôle : ${memeObjet.map(role).join(' ; ')}.`,
-      `La réponse est **${s.solution}**.`,
+      `Cherche l’élément qui a ce rôle : « ${s.fonction} ».`,
+      `Retiens ceci : ${role(s)}.`,
+      `Écris **${s.solution}**.`,
     ],
     targetSeconds: 45,
   };
@@ -344,9 +349,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: ordre.flatMap((p, i) => (p.why ? [{ option: i, why: p.why }] : [])),
     hint: 'Note chaque condition du besoin, puis vérifie-les une à une pour chaque proposition.',
     steps: [
-      'On liste les conditions écrites dans le besoin.',
-      'Une proposition convient seulement si elle les respecte toutes.',
-      `La réponse est **${labels[bonne]}** : ${ordre[bonne]?.texte ?? ''}.`,
+      'Note chaque condition écrite dans le besoin.',
+      'Vérifie ces conditions pour chaque proposition, une à une.',
+      `Choisis **${labels[bonne]}** : ${ordre[bonne]?.texte ?? ''}.`,
     ],
     targetSeconds: 70,
   };
@@ -357,11 +362,20 @@ export const besoin = notion(
     id: 't5-besoin',
     title: 'Le besoin et les fonctions d’un objet',
     memo: [
-      'Un objet technique répond à un **besoin** : un manque, comme « se déplacer ». Son **usage**, c’est la façon de s’en servir pour combler ce manque.',
-      'Une **fonction technique** est un rôle à assurer (« éclairer »). La **solution technique** est l’élément choisi pour le faire (l’ampoule).',
+      'Un objet technique répond à un **besoin** : un manque, comme « se déplacer ».',
+      'Son **usage** est la façon de s’en servir pour combler ce manque.',
+      'Une **fonction technique** est un rôle à assurer ; la **solution technique** est l’élément choisi pour cela.',
     ],
     attendu: 'Choisir un OST parmi plusieurs propositions en vue de répondre à un besoin',
     sources: [CYCLE3, 'cnrtl-besoin', 'cnrtl-usage'],
+    sens: [
+      {
+        type: 'usage',
+        text: 'Connaître ton besoin t’aide à choisir le bon objet parmi plusieurs propositions.',
+        source: PROGRAMME,
+        citation: 'Choisir un OST parmi plusieurs propositions en vue de répondre à un besoin',
+      },
+    ],
   },
   [niveau1, niveau2, niveau3, niveau4, niveau5],
 );

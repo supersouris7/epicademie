@@ -33,6 +33,13 @@ describe('signaler un souci', () => {
     ]);
   });
 
+  it('menu principal : drapeau masqué sur téléphone seulement (sous `sm`)', async () => {
+    renderApp('/parametres');
+    expect(await screen.findByRole('button', { name: 'Signaler un problème sur cet écran' })).toHaveClass(
+      'max-sm:hidden',
+    );
+  });
+
   it('depuis l’Espace parent', async () => {
     const { user, server } = renderApp('/parent', { parent: true });
     await user.click(await screen.findByRole('button', { name: 'Signaler un problème sur cet écran' }));

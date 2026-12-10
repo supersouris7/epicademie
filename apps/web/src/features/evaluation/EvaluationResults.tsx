@@ -175,7 +175,7 @@ function Body(p: {
         />
         {r.prerequisitesToRework.length > 0 && (
           <>
-            <p className="text-lg font-bold">Des bases plus anciennes à revoir :</p>
+            <p className="text-lg font-bold">Des bases plus anciennes à consolider :</p>
             <Chips ids={r.prerequisitesToRework} empty="" />
           </>
         )}

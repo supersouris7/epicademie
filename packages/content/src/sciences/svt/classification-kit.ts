@@ -2,7 +2,9 @@ import { num, traps } from '../../build.ts';
 import { r } from '../../rational.ts';
 import type { Rng } from '../../rng.ts';
 import type { QuestionDraft, Rich } from '../../types.ts';
+import { qcm, type Qcm } from './kit.ts';
 import { surDocument } from './nutrition-kit.ts';
+import type { Guide } from './nutrition5-kit.ts';
 
 /** Fiches d'animaux imaginaires : les caractères sont réels, les noms et les animaux sont inventés. */
 export type Profil = 'vertebre' | 'oiseau' | 'mammifere' | 'primate' | 'insecte' | 'arachnide';
@@ -56,12 +58,18 @@ export const compter = (
   attendu: number,
   erreurs: readonly (readonly [number, Rich])[],
   indice: Rich,
-  etapes: readonly Rich[],
+  etapes: Guide,
 ): QuestionDraft => ({
   prompt,
   answer: num(attendu),
   traps: traps(r(attendu), erreurs),
   hint: indice,
-  steps: [...etapes, `Réponse : **${attendu}**.`],
+  steps: [...etapes, `Compte ce que tu as gardé : **${attendu}**.`],
   targetSeconds: 70,
+});
+
+/** QCM sur document : deux bulles guidées, puis la réponse. */
+export const qcmGuide = (rng: Rng, q: Qcm & { readonly explication: Guide }, targetSeconds: number): QuestionDraft => ({
+  ...qcm(rng, q, targetSeconds),
+  steps: [...q.explication, `Retiens la réponse : **${q.bonne}**.`],
 });

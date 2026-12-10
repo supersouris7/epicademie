@@ -13,9 +13,17 @@ function parseFraction(num: string, den: string): Rational | null {
 
 const ROUND_NAMES = ['à l’unité', 'au dixième', 'au centième', 'au millième'];
 
-/** Normalisation d'une réponse écrite : minuscules, apostrophe droite, espaces simples. */
+/**
+ * Normalisation d'une réponse écrite : minuscules, accents composés, apostrophe droite (toutes les
+ * formes que produit le clavier d'un appareil), espaces simples (insécables comprises).
+ */
 export function normalizeText(text: string): string {
-  return text.toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
+  return text
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[‘’ʼ′`´]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 type Answer = Question['answer'];

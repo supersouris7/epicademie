@@ -3,7 +3,7 @@ import { dec, fmt, mul, r, type Rational } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { references } from './donnees-matiere.ts';
+import { PROGRAMME, references } from './donnees-matiere.ts';
 
 // ——— Solubilité et miscibilité (5e) ———
 
@@ -12,8 +12,15 @@ const SOLUTIONS: readonly { solute: string; boisson: string }[] = [
   { solute: 'sucre', boisson: 'eau sucrée' },
 ];
 
+const RECIPIENTS: readonly { de: string; nom: string }[] = [
+  { de: 'un verre', nom: 'verre' },
+  { de: 'une casserole', nom: 'casserole' },
+  { de: 'un bol', nom: 'bol' },
+];
+
 const niveau1 = (rng: Rng): QuestionDraft => {
   const s = rng.pick(SOLUTIONS);
+  const recipient = rng.pick(RECIPIENTS);
   const solvant = rng.int(0, 1) === 0;
   const bon = solvant ? 'L’eau' : `Le ${s.solute}`;
   const { answer, traps: t } = choice(rng, bon, [
@@ -23,16 +30,21 @@ const niveau1 = (rng: Rng): QuestionDraft => {
         ? 'C’est la substance dissoute : le soluté.'
         : 'C’est la substance qui dissout l’autre : le solvant.',
     },
-    { label: 'Le verre', why: 'Le verre est le récipient : il ne se dissout pas et ne dissout rien ici.' },
+    {
+      label: `La ${recipient.nom}`.replace('La verre', 'Le verre').replace('La bol', 'Le bol'),
+      why: 'C’est le récipient : il ne se dissout pas et ne dissout rien ici.',
+    },
   ]);
   return {
-    prompt: `Dans un verre d’${s.boisson}, quel est le ${solvant ? 'solvant' : 'soluté'} ?`,
+    prompt: `Dans ${recipient.de} d’${s.boisson}, quel est le ${solvant ? 'solvant' : 'soluté'} ?`,
     answer,
     traps: t,
     hint: 'Le solvant dissout ; le soluté est dissous.',
     steps: [
-      'Le solvant est la substance qui dissout ; le soluté est celle qui est dissoute.',
-      `C’est **${bon.toLowerCase()}**.`,
+      'Lis la question : on te demande le solvant ou le soluté ?',
+      'Retiens : le solvant est la substance qui dissout ; le soluté est celle qui est dissoute.',
+      `Repère ce qui dissout : l’eau. Repère ce qui est dissous : le ${s.solute}.`,
+      `Choisis : c’est **${bon.toLowerCase()}**.`,
     ],
     targetSeconds: 25,
   };
@@ -101,15 +113,34 @@ const OBSERVATIONS: readonly {
   },
 ];
 
+/** Variantes d'observation (sel dissous, sable qui reste) : mêmes conclusions et mêmes pièges que les deux premières. */
+const [SOLUBLE, INSOLUBLE] = OBSERVATIONS;
+const AUTRES_OBSERVATIONS = [
+  ...(SOLUBLE ? [{ ...SOLUBLE, texte: 'Après agitation, des grains de sel ne se voient plus dans l’eau.' }] : []),
+  ...(INSOLUBLE
+    ? [
+        {
+          ...INSOLUBLE,
+          texte: 'Après agitation, des grains de sable restent en entier au fond de l’eau, sans changer.',
+        },
+      ]
+    : []),
+];
+
 const niveau2 = (rng: Rng): QuestionDraft => {
-  const o = rng.pick(OBSERVATIONS);
+  const o = rng.pick([...OBSERVATIONS, ...AUTRES_OBSERVATIONS]);
   const { answer, traps: t } = choice(rng, o.bon, o.faux);
   return {
     prompt: `${o.texte} Quelle conclusion tires-tu ?`,
     answer,
     traps: t,
     hint: 'Soluble parle d’une substance qui se dissout ; miscible parle d’un mélange homogène, ici entre liquides.',
-    steps: [o.pourquoi, `Conclusion : **${o.bon.toLowerCase()}**.`],
+    steps: [
+      'Lis l’observation : que devient la substance ajoutée ?',
+      `Note : ${o.pourquoi.charAt(0).toLowerCase()}${o.pourquoi.slice(1)}`,
+      'Rappelle-toi : soluble se dit d’un corps qui se dissout ; miscible, de deux liquides qui se mélangent de façon homogène.',
+      `Conclus : **${o.bon.toLowerCase()}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -117,36 +148,45 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 const niveau3 = (rng: Rng): QuestionDraft => {
   const s = rng.pick(SOLUTIONS);
   if (rng.int(0, 1) === 0) {
+    const eauDabord = rng.int(0, 1) === 0;
     return {
-      prompt: `Complète les phrases à propos de l’${s.boisson}.`,
+      prompt: `Complète les phrases à propos de l’${s.boisson} (${eauDabord ? 'l’eau' : `le ${s.solute}`} en premier).`,
       answer: {
         kind: 'cloze',
-        parts: [`L’eau est le `, `. Le ${s.solute} est le `, '.'],
+        parts: eauDabord
+          ? [`L’eau est le `, `. Le ${s.solute} est le `, '.']
+          : [`Le ${s.solute} est le `, `. L’eau est le `, '.'],
         blanks: [
-          { mode: 'list', options: ['soluté', 'solvant'], correct: 1 },
-          { mode: 'list', options: ['soluté', 'solvant'], correct: 0 },
+          { mode: 'list', options: ['soluté', 'solvant'], correct: eauDabord ? 1 : 0 },
+          { mode: 'list', options: ['soluté', 'solvant'], correct: eauDabord ? 0 : 1 },
         ],
       },
       hint: 'L’un dissout, l’autre est dissous.',
-      steps: ['L’eau dissout, elle est le solvant.', `Réponse : **solvant**, puis **soluté** pour le ${s.solute}.`],
+      steps: [
+        'Cherche ce qui dissout : c’est l’eau.',
+        `Cherche ce qui est dissous : c’est le ${s.solute}.`,
+        `Complète : l’eau est le **solvant**, le ${s.solute} est le **soluté**.`,
+      ],
       targetSeconds: 35,
     };
   }
   const { answer, traps: t } = saisie(
-    ['saturée', 'saturee', 'saturé', 'sature'],
+    ['saturée', 'saturee', 'saturé', 'sature', 'solution saturée', 'une solution saturée', 'la solution est saturée'],
     [
       ['miscible', 'Miscible se dit de deux corps qui se mélangent de façon homogène.'],
       ['insoluble', 'Le solide s’est d’abord dissous : il n’est pas insoluble.'],
     ],
   );
+  const recipient = rng.pick(RECIPIENTS);
   return {
-    prompt: `On ajoute du ${s.solute} dans de l’eau jusqu’à ce qu’il ne se dissolve plus : un dépôt reste au fond. Comment qualifie-t-on la solution ?`,
+    prompt: `On ajoute du ${s.solute} dans ${recipient.de} d’eau jusqu’à ce qu’il ne se dissolve plus : un dépôt reste au fond. Comment qualifie-t-on la solution ?`,
     answer,
     traps: t,
     hint: 'La solution contient le maximum de substance dissoute possible.',
     steps: [
-      'L’eau contient le maximum de substance qu’elle peut dissoudre à cette température.',
-      'La solution est **saturée**.',
+      'Observe : un dépôt reste au fond, plus rien ne se dissout.',
+      'Retiens : l’eau contient alors le maximum de substance qu’elle peut dissoudre à cette température.',
+      'Conclus : la solution est **saturée**.',
     ],
     targetSeconds: 40,
   };
@@ -175,7 +215,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [dec(sol * 10 + v.n * (10 / v.d), 1), 'On multiplie la solubilité par le volume (on n’additionne pas).'],
       ]),
       hint: 'La masse dissoute maximale est proportionnelle au volume d’eau.',
-      steps: [`Pour 1 L : ${sol} g.`, `Pour ${texte} L : ${sol} × ${texte} = **${fmt(max)} g**.`],
+      steps: [
+        `Lis la solubilité : on peut dissoudre ${sol} g dans 1 L d’eau.`,
+        'Rappelle-toi : la masse maximale dissoute est proportionnelle au volume d’eau.',
+        `Calcule : ${sol} × ${texte} = **${fmt(max)} g**.`,
+      ],
       targetSeconds: 70,
     };
   }
@@ -191,8 +235,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Calcule d’abord la masse maximale que cette eau peut dissoudre.',
       steps: [
-        `Masse maximale dissoute : ${sol} × ${texte} = ${fmt(max)} g.`,
-        `Reste : ${fmt(r(verse))} − ${fmt(max)} = **${surplus} g**.`,
+        `Calcule d’abord la masse maximale dissoute : ${sol} × ${texte} = ${fmt(max)} g.`,
+        `Repère la masse versée : ${fmt(r(verse))} g.`,
+        `Soustrais : ${fmt(r(verse))} − ${fmt(max)} = **${surplus} g** restent au fond.`,
       ],
       targetSeconds: 90,
     };
@@ -208,8 +253,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Commence par les mots en « sol… » : qui dissout, qui est dissous ?',
     steps: [
-      'Le solvant dissout, le soluté est dissous.',
-      'Réponse : **soluté → dissous ; solvant → dissout ; saturée → maximum dissous ; insoluble → ne se dissout pas ; miscible → mélange homogène**.',
+      'Commence par les mots que tu connais : soluté et solvant.',
+      'Retiens : le solvant dissout, le soluté est dissous.',
+      'Relie : **soluté → substance dissoute ; solvant → substance qui dissout ; solution saturée → maximum de substance dissoute ; insoluble → ne peut pas être dissous ; miscible → se mélange de façon homogène**.',
     ],
     targetSeconds: 70,
   };
@@ -239,7 +285,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [masse * volume, 'On ne multiplie pas la masse par le nombre de mL.'],
       ]),
       hint: `Combien de fois ${volume} mL tient-il dans 1 000 mL ?`,
-      steps: [`1 L = 1 000 mL = ${diviseur} × ${volume} mL.`, `Solubilité : ${masse} × ${diviseur} = **${sol} g/L**.`],
+      steps: [
+        `Convertis : 1 L = 1 000 mL = ${diviseur} × ${volume} mL.`,
+        `Repère la masse dissoute dans ${volume} mL : ${masse} g.`,
+        `Multiplie par ${diviseur} : ${masse} × ${diviseur} = **${sol} g/L**.`,
+      ],
       targetSeconds: 100,
     };
   }
@@ -285,8 +335,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Compare les deux solides pour la même quantité d’eau.',
     steps: [
-      `Pour 100 mL d’eau, P : ${pour100(p)} g ; Q : ${pour100(q)} g.`,
-      p.s === q.s ? 'Les deux masses sont égales : **les deux autant**.' : `**${bon}** est le plus soluble.`,
+      'Repère le volume d’eau de chaque solide : ils sont différents.',
+      `Calcule la masse dissoute pour 100 mL d’eau : P ${pour100(p)} g ; Q ${pour100(q)} g.`,
+      'Compare les deux masses : la plus grande désigne le solide le plus soluble.',
+      p.s === q.s
+        ? 'Conclus : les deux masses sont égales, donc **les deux autant**.'
+        : `Conclus : **${bon}** est le plus soluble.`,
     ],
     targetSeconds: 100,
   };
@@ -298,10 +352,19 @@ export const solubiliteNotion: Skill = {
   levels: 5,
   version: 1,
   advice: 'brouillon',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'La solubilité permet d’étudier comment un gaz, comme le CO2, se dissout dans l’eau.',
+      source: PROGRAMME,
+      citation:
+        'Ces études sont l’occasion d’aborder la dissolution de gaz (notamment celle du CO2) dans l’eau au regard de problématiques liées à la santé et l’environnement.',
+    },
+  ],
   lesson: {
     memo: [
-      'Dans une solution, le **solvant** (souvent l’eau) dissout le **soluté**. Un solide qui se dissout est **soluble** ; sinon il est insoluble.',
-      'Quand plus rien ne se dissout, la solution est **saturée**. La **solubilité** est la masse maximale dissoute dans un volume donné, à une température donnée : 36 g dans 100 mL, c’est 360 g/L.',
+      'Le **solvant** (souvent l’eau) dissout le **soluté** : le sucre, qui se dissout dans l’eau, est un solide **soluble**.',
+      'Quand plus rien ne se dissout, la solution est **saturée** ; la **solubilité** est la masse maximale dissoute dans un volume d’eau donné, à une température donnée.',
       'Deux liquides qui forment un mélange homogène sont **miscibles**.',
     ],
     ...references(

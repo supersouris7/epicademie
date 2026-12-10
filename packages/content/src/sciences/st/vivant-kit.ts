@@ -13,21 +13,23 @@ export type Faux = readonly [string, string];
 interface Commun {
   readonly prompt: string;
   readonly hint: string;
-  /** Pourquoi la réponse est juste : première et deuxième bulles de la correction. */
-  readonly pourquoi: readonly string[];
+  /** Ancien format : pourquoi la réponse est juste. */
+  readonly pourquoi?: readonly string[];
+  /** Bulles guidées : chacune dit quoi faire ; la bulle de réponse est ajoutée. */
+  readonly pas?: readonly string[];
   readonly figure?: Figure;
 }
 
-const commun = (c: Commun, reponse: string, targetSeconds: number) => ({
+const commun = (c: Commun, verbe: string, reponse: string, targetSeconds: number) => ({
   prompt: c.prompt,
   hint: c.hint,
-  steps: [...c.pourquoi, `Réponse : **${reponse}**.`],
+  steps: c.pas ? [...c.pas, `${verbe} : **${reponse}**.`] : [...(c.pourquoi ?? []), `Réponse : **${reponse}**.`],
   targetSeconds,
   ...(c.figure ? { figure: c.figure } : {}),
 });
 
 export const qcm = (rng: Rng, c: Commun & { bon: string; faux: readonly Faux[] }): QuestionDraft => ({
-  ...commun(c, c.bon, c.figure ? 70 : 35),
+  ...commun(c, 'Choisis', c.bon, c.figure ? 70 : 35),
   ...choice(
     rng,
     c.bon,
@@ -44,24 +46,24 @@ export const formes = (mot: string, ...articles: readonly string[]): string[] =>
 };
 
 export const ecrit = (c: Commun & { accepte: readonly string[]; faux: readonly Faux[] }): QuestionDraft => ({
-  ...commun(c, c.accepte[0] ?? '', c.figure ? 75 : 40),
+  ...commun(c, 'Écris', c.accepte[0] ?? '', c.figure ? 75 : 40),
   ...saisie(c.accepte, c.faux),
 });
 
 export const associer = (rng: Rng, c: Commun & { paires: readonly (readonly [string, string])[] }): QuestionDraft => ({
-  ...commun(c, c.paires.map(([a, b]) => `${a} → ${b}`).join(' ; '), 15 * c.paires.length),
+  ...commun(c, 'Relie ainsi', c.paires.map(([a, b]) => `${a} → ${b}`).join(' ; '), 15 * c.paires.length),
   answer: association(rng, c.paires),
 });
 
 export const ranger = (rng: Rng, c: Commun & { enOrdre: readonly string[] }): QuestionDraft => ({
-  ...commun(c, c.enOrdre.join(' → '), 50),
+  ...commun(c, 'Range ainsi', c.enOrdre.join(' → '), 50),
   answer: ordre(rng, c.enOrdre),
 });
 
 export const compter = (
   c: Commun & { valeur: number; unite?: string; faux: readonly (readonly [number, string])[] },
 ): QuestionDraft => ({
-  ...commun(c, `${c.valeur}${c.unite ? ` ${c.unite}` : ''}`, c.figure ? 75 : 45),
+  ...commun(c, 'Écris le résultat', `${c.valeur}${c.unite ? ` ${c.unite}` : ''}`, c.figure ? 75 : 45),
   answer: num(c.valeur, c.unite),
   traps: traps(
     r(c.valeur),
@@ -74,7 +76,7 @@ export const completer = (
   rng: Rng,
   c: Commun & { parts: readonly string[]; trous: readonly (readonly string[])[] },
 ): QuestionDraft => ({
-  ...commun(c, c.trous.map((t) => t[0]).join(' ; '), 45),
+  ...commun(c, 'Complète avec', c.trous.map((t) => t[0]).join(' ; '), 45),
   answer: {
     kind: 'cloze',
     parts: c.parts,
@@ -96,13 +98,21 @@ export const paires = (
   banque: readonly (readonly [string, string])[],
   n: number,
   consigne: string,
+  guide = false,
 ): QuestionDraft => {
   const choisies = rng.shuffle(banque).slice(0, n);
   return associer(rng, {
     prompt: `${consigne} : ${liste(choisies.map((p) => p[0]))}.`,
     paires: choisies,
     hint: 'Commence par les paires dont tu es sûr, puis procède par élimination.',
-    pourquoi: choisies.map(([a, b]) => `${maj(a)} : ${b}.`),
+    ...(guide
+      ? {
+          pas: [
+            'Lis chaque élément de gauche, puis sa description possible.',
+            `Commence par une paire sûre : ${choisies[0]?.[0]} → ${choisies[0]?.[1]}.`,
+          ],
+        }
+      : { pourquoi: choisies.map(([a, b]) => `${maj(a)} : ${b}.`) }),
   });
 };
 
@@ -113,12 +123,15 @@ export const notion = (s: {
   title: string;
   memo: readonly string[];
   faits: readonly string[];
+  version?: number;
+  sens?: Skill['sens'];
   niveaux: readonly [Niveau, Niveau, Niveau, Niveau, Niveau];
 }): Skill => ({
   id: s.id,
   title: s.title,
   levels: 5,
-  version: 1,
+  version: s.version ?? 1,
+  ...(s.sens ? { sens: s.sens } : {}),
   lesson: { memo: s.memo, ...referencesVivant(...s.faits) },
   generate: (rng, level) => (s.niveaux[level - 1] ?? s.niveaux[0])(rng),
 });
