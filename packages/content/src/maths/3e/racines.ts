@@ -180,7 +180,7 @@ const problemesRacine = N2(
     ),
     sens(
       'savais-tu',
-      'Les paraboles servent à capter les chaînes de télévision par satellite.',
+      'Les paraboles servent à capter les chaînes de télévision.',
       'Lien avec les paraboles pour capter les chaines de télévision.',
     ),
   ],
