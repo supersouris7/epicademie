@@ -9,6 +9,7 @@ import {
   playedGrade,
   subjectLabel,
   type Grade,
+  type ModeInfo,
   type Profile,
   type SubjectId,
 } from '@epicademie/shared';
@@ -101,26 +102,14 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           onPick={pickSubject}
           onIntent={prepare}
         />
-      ) : banner ? (
-        <ModeBanner
-          src={bannerSrc}
-          onBack={() => void navigate(back)}
-          tagline={
-            isBoss
-              ? 'Bats les boss des matières, reprends le savoir à l’Empereur !'
-              : 'Entraîne-toi, gagne des médailles et des coffres !'
-          }
-        />
       ) : (
-        <div className="flex items-center gap-4">
-          {/* En-tête du mode : l'icône de la planche ; Questy seulement en repli si l'image manque. */}
-          {assetSrc(`icons-modes-${mode.id}`) ? (
-            <GameIcon id={`icons-modes-${mode.id}`} size={130} className="shrink-0" />
-          ) : (
-            <Questy size={130} mood={MODE_MOODS[mode.id]} />
-          )}
-          <SpeechBubble>{setupBubble(mode)}</SpeechBubble>
-        </div>
+        <ModeVisual
+          mode={mode}
+          isBoss={isBoss}
+          banner={banner}
+          bannerSrc={bannerSrc}
+          onBack={() => void navigate(back)}
+        />
       )}
       {isBoss && emperor && <EmperorScene profileId={profile.id} onDone={() => setEmperor(false)} />}
 
@@ -157,6 +146,48 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       )}
       {toast}
     </PageShell>
+  );
+}
+
+/**
+ * En-tête du mode : bannière plein écran (Histoire, Entraînement) ou icône de la planche
+ * avec bulle (Questy seulement en repli si l'image manque).
+ */
+function ModeVisual({
+  mode,
+  isBoss,
+  banner,
+  bannerSrc,
+  onBack,
+}: {
+  readonly mode: ModeInfo;
+  readonly isBoss: boolean;
+  readonly banner: boolean;
+  readonly bannerSrc: string | null;
+  readonly onBack: () => void;
+}) {
+  if (banner && bannerSrc !== null) {
+    return (
+      <ModeBanner
+        src={bannerSrc}
+        onBack={onBack}
+        tagline={
+          isBoss
+            ? 'Bats les boss des matières, reprends le savoir à l’Empereur !'
+            : 'Entraîne-toi, gagne des médailles et des coffres !'
+        }
+      />
+    );
+  }
+  return (
+    <div className="flex items-center gap-4">
+      {assetSrc(`icons-modes-${mode.id}`) ? (
+        <GameIcon id={`icons-modes-${mode.id}`} size={130} className="shrink-0" />
+      ) : (
+        <Questy size={130} mood={MODE_MOODS[mode.id]} />
+      )}
+      <SpeechBubble>{setupBubble(mode)}</SpeechBubble>
+    </div>
   );
 }
 
