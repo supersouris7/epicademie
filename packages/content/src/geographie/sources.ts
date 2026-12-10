@@ -157,14 +157,6 @@ export const SOURCES: readonly Source[] = [
     consultedOn: '2026-11-28',
   },
   {
-    id: 'insee-cog-2025-regions',
-    title: 'Code officiel géographique au 1er janvier 2025, fichier « Régions » (CSV)',
-    publisher: 'INSEE',
-    url: 'https://www.insee.fr/fr/statistiques/fichier/8377162/v_region_2025.csv',
-    textDate: '2025-01-01',
-    consultedOn: '2026-11-28',
-  },
-  {
     id: 'ue-connectivite',
     title: 'Bâtir l’avenir numérique de l’Europe, « Connectivité »',
     publisher: 'Commission européenne',
