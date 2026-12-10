@@ -1,26 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { check, getChapter, getChapterOfSkill, getSkill, maxLevelOf, type Response } from '@epicademie/content';
-import {
-  EPREUVE_LENGTH,
-  isFinished,
-  nextQuestion,
-  regularCount,
-  seriesLength,
-  startTraining,
-  type TrainingState,
-} from '@epicademie/engine';
+import { check, getChapter, getSkill, maxLevelOf, type Response } from '@epicademie/content';
+import { isFinished, nextQuestion, seriesLength, startTraining, type TrainingState } from '@epicademie/engine';
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { ApiError } from '../../shared/api/client.ts';
-import {
-  chapterTrophiesKey,
-  finishSession,
-  journeyKey,
-  markConfused,
-  skillsKey,
-  startSession,
-  submitAnswer,
-} from './api.ts';
+import { finishSession, journeyKey, markConfused, masteryKey, skillsKey, startSession, submitAnswer } from './api.ts';
 import { localToday, randomSeed } from '../../shared/lib/dates.ts';
 import { heroSays } from '../../shared/lib/dialogue.ts';
 import { freshQuestion, recentPrompts, rememberPrompt } from '../../shared/lib/recent.ts';
@@ -30,7 +14,6 @@ import {
   createTrainingReducer,
   initialTrainingScreen,
   isFirstAttempt,
-  type Help,
   type TrainingScreen,
 } from './state.ts';
 
@@ -45,36 +28,24 @@ const nextSeed = () => randomSeed() % 2_000_000_000;
 export interface TrainingSetup {
   readonly profile: Profile;
   readonly chapterId: string;
-  /** Notions de la série (une seule, ou tout le chapitre). */
+  /** Notions de la série. */
   readonly skills: readonly string[];
-  /** Progression du joueur par notion (niveau de départ, notions à revoir, dernière pratique). */
+  /** Progression du joueur par notion (niveau de départ, échéances, dernière pratique). */
   readonly states: ReadonlyMap<string, SkillProgress>;
-  /** Page où revenir en quittant la série (liste des notions, ou matière pour les révisions). */
+  /** Page où revenir en quittant la série (liste des notions). */
   readonly exitTo: string;
-  /** Épreuve du chapitre : série mélangée plus longue, validée côté serveur à 80 %. */
-  readonly epreuve?: boolean;
 }
 
-export function useTraining(
-  { profile, chapterId, skills, states, epreuve = false }: TrainingSetup,
-  notify: (message: string) => void,
-) {
+export function useTraining({ profile, chapterId, skills, states }: TrainingSetup, notify: (message: string) => void) {
   const qc = useQueryClient();
-  const chapter = getChapter(chapterId);
   const today = localToday();
-  // Révisions : plusieurs chapitres ; la matière est celle de la 1re notion.
-  const subject = (chapter ?? getChapterOfSkill(skills[0] ?? ''))?.subject ?? 'maths';
+  const subject = getChapter(chapterId)?.subject ?? 'maths';
   // Dernier jour de pratique de chaque notion : le moteur espace les répétitions.
   const lastPracticed = useMemo(() => new Map([...states.values()].map((s) => [s.skillId, s.lastPracticed])), [states]);
   const reducer = useMemo(() => createTrainingReducer((moment) => heroSays(profile.hero, moment)), [profile.hero]);
   const [state, dispatch] = useReducer(reducer, undefined, () =>
     initialTrainingScreen(
-      startTraining(
-        [...skills],
-        states,
-        epreuve ? EPREUVE_LENGTH : seriesLength(skills.every((id) => getSkill(id)?.mental === true)),
-        maxLevelOf,
-      ),
+      startTraining([...skills], states, seriesLength(skills.every((id) => getSkill(id)?.mental === true)), maxLevelOf),
       heroSays(profile.hero, 'start'),
     ),
   );
@@ -119,7 +90,8 @@ export function useTraining(
       dispatch({
         type: 'drawn',
         current: { plan, question, advise },
-        lastOne: !plan.variant && regularCount(t) === t.length - 1,
+        // Dernière question de la série (5 au total, variantes comprises).
+        lastOne: t.answers.length === t.length - 1,
       });
     },
     [states, today, profile.id, lastPracticed],
@@ -132,14 +104,12 @@ export function useTraining(
     startSession({
       profileId: profile.id,
       mode: 'entrainement',
-      // Révisions : plusieurs chapitres ; la matière est celle de la 1re notion.
       subject,
       chapterId,
-      skillId: !epreuve && skills.length === 1 ? (skills[0] ?? null) : null,
-      ...(epreuve && { epreuve: true }),
+      skillId: skills.length === 1 ? (skills[0] ?? null) : null,
     })
-      .then(({ id }) => {
-        dispatch({ type: 'started', sessionId: id });
+      .then(({ id, hints }) => {
+        dispatch({ type: 'started', sessionId: id, hints });
         draw(latest.current.training);
       })
       .catch((err: unknown) =>
@@ -152,7 +122,10 @@ export function useTraining(
               : 'Impossible de démarrer la partie. Le serveur est-il joignable ?',
         }),
       );
-  }, [subject, chapterId, draw, profile.id, skills, epreuve]);
+  }, [subject, chapterId, draw, profile.id, skills]);
+
+  /** Dernière réponse envoyée : un « OK » sans réponse tapé juste après (double toucher) est ignoré. */
+  const lastSent = useRef(-Infinity);
 
   const submit = (response: Response) => {
     const s = latest.current;
@@ -164,7 +137,9 @@ export function useTraining(
       return;
     }
     const durationMs = Math.round(performance.now() - shownAt.current);
-    playSound(answerSound(s, result.correct));
+    lastSent.current = performance.now();
+    // « OK » sans réponse : pas de son d'erreur, c'est un coup de pouce.
+    if (response.kind !== 'unknown') playSound(answerSound(s, result.correct));
     dispatch({ type: 'answered', result, response, durationMs });
     // Le second essai (après l'indice) est aussi enregistré : « réussite avec aide » au suivi.
     const attempt = isFirstAttempt(s) ? 1 : 2;
@@ -178,20 +153,17 @@ export function useTraining(
         response,
         durationMs,
         attempt,
-        helped: s.help.length > 0,
       }).catch(() => notify('Réponse non enregistrée (problème de connexion).')),
     );
   };
 
-  /** Moment où l'explication complète a été ouverte (son temps de lecture ne compte pas). */
-  const explainedAt = useRef<number | null>(null);
-  const askHelp = (help: Help) => {
-    if (help === 'explanation') explainedAt.current = performance.now();
-    dispatch({ type: 'helpAsked', help });
-  };
-  const closeExplanation = () => {
-    if (explainedAt.current !== null) shownAt.current += performance.now() - explainedAt.current;
-    explainedAt.current = null;
+  /**
+   * « OK » sans réponse : tentative ratée (« je ne sais pas », sans récompense), présentée comme un coup de pouce.
+   * Ignoré juste après une réponse (double toucher) : il ne doit pas brûler le 2e essai.
+   */
+  const blank = () => {
+    if (performance.now() - lastSent.current < 1000) return;
+    submit({ kind: 'unknown' });
   };
 
   /**
@@ -220,13 +192,13 @@ export function useTraining(
       void qc.invalidateQueries({ queryKey: skillsKey(profile.id) });
       void qc.invalidateQueries({ queryKey: journeyKey(profile.id) });
       void qc.invalidateQueries({ queryKey: ['profiles'] });
-      if (summary.epreuve) void qc.invalidateQueries({ queryKey: chapterTrophiesKey(profile.id) });
+      void qc.invalidateQueries({ queryKey: masteryKey(profile.id) });
     } catch {
       dispatch({ type: 'failed', error: 'Impossible d’enregistrer la fin de partie.' });
     }
   };
 
-  /** « Je n'ai pas compris » : signalé une fois par notion (la notion repassera à revoir). */
+  /** « Je n'ai pas compris » : signalé une fois par notion (la notion sera reprise plus tôt). */
   const reportConfused = () => {
     const { current, sessionId } = latest.current;
     if (!current || !sessionId) return;
@@ -240,8 +212,7 @@ export function useTraining(
     state,
     submit,
     next: (skipSimilar?: boolean) => void next(skipSimilar),
-    askHelp,
-    closeExplanation,
+    blank,
     reportConfused,
     pick: (point: { readonly x: number; readonly y: number } | null) => dispatch({ type: 'picked', point }),
   };

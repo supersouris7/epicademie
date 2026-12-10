@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -27,7 +29,7 @@ const refuses = (q: Question, ...answers: string[]) => {
 describe('anglais 6e : be et have', () => {
   it('4 notions à 5 niveaux, identifiant historique conservé, sources et mots en gras définis', () => {
     expect(skills.map((s) => s.id)).toEqual(['a6-be-present', 'a6-have', 'a6-be-preterit', 'a6-there-was-were']);
-    expect(skills.map((s) => s.version)).toEqual([1, 1, 2, 1]);
+    expect(skills.map((s) => s.version)).toEqual([2, 2, 3, 2]);
     for (const s of skills) {
       expect(skillLevels(s)).toBe(5);
       expect(s.lesson.sources).toContain('anglais-college-2025');
@@ -85,6 +87,70 @@ describe('anglais 6e : be et have', () => {
       }
   });
 
+  it('détecteur : aucune notion ne déclenche d’indice', () => {
+    for (const s of skills) {
+      const report = analyzeSkill(s, ENGLISH_BE_HAVE_CHAPTER);
+      expect({ id: s.id, counts: report.counts, words: report.words }).toEqual({ id: s.id, counts: {}, words: [] });
+    }
+  });
+
+  it('explications : 3 ou 4 bulles, la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const l of LEVELS)
+        for (const q of questions(s.id, l)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          expect(q.steps.at(-1), q.prompt).toMatch(/\*\*.+\*\*/);
+        }
+  });
+
+  it('sens : un par notion, conforme, appuyé mot pour mot sur un fait cité', () => {
+    for (const s of skills) {
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS.some((f) => f.sourceId === x.source && f.quote === x.citation),
+          s.id,
+        ).toBe(true);
+    }
+  });
+
+  it('have : pas de frère ni de sœur pour des parents', () => {
+    for (const l of LEVELS)
+      for (const q of questions('a6-have', l)) expect(q.prompt).not.toMatch(/My parents.*(sister|brother)/);
+  });
+
+  it('have : forme courte acceptée ; niveau 5, un sujet pluriel parmi les trous', () => {
+    accepts(find('a6-have', 3, '« Tom … '), 'has', 'has got', '’s got', "'s got");
+    for (const q of questions('a6-have', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('texte à trous attendu');
+      expect(q.answer.blanks).toHaveLength(4);
+      expect(check(q, { kind: 'cloze', answers: ['has', 'hasn’t', 'have', 'feeds'] }).correct).toBe(true);
+      expect(check(q, { kind: 'cloze', answers: ['has', 'hasn’t', 'has', 'feeds'] }).correct).toBe(false);
+    }
+  });
+
+  it('niveau 5 : la forme courte ’s est acceptée là où is est attendu', () => {
+    for (const [id, blank] of [
+      ['a6-be-present', 0],
+      ['a6-be-preterit', 3],
+      ['a6-there-was-were', 3],
+    ] as const)
+      for (const q of questions(id, 5)) {
+        const b = q.answer.kind === 'cloze' ? q.answer.blanks[blank] : undefined;
+        expect(b?.mode === 'text' && b.accepted, id).toEqual(['is', '’s']);
+      }
+  });
+
+  it('was / were : le moment en tête de la phrase négative est accepté', () => {
+    const q = find('a6-be-preterit', 4, 'négative : « Lisa was ');
+    const m = /« Lisa was (.+) (yesterday|last week|last Saturday)\. »/.exec(q.prompt)!;
+    const time = m[2]!.charAt(0).toUpperCase() + m[2]!.slice(1);
+    accepts(q, `${time}, Lisa wasn’t ${m[1]!}.`, `${time} Lisa was not ${m[1]!}`);
+    refuses(q, `${time}, Lisa weren’t ${m[1]!}.`);
+  });
+
   it('be au présent : formes pleines et courtes, question avec be devant le sujet', () => {
     const no = find('a6-be-present', 4, 'négative : « She is happy.');
     accepts(no, 'She is not happy.', 'She isn’t happy', "She's not happy");
@@ -92,7 +158,7 @@ describe('anglais 6e : be et have', () => {
     const me = find('a6-be-present', 4, 'négative : « I am happy.');
     accepts(me, 'I’m not happy', 'I am not happy.');
     refuses(me, 'I amn’t happy.');
-    const ask = find('a6-be-present', 4, 'oui ou non) : « My sister is late.');
+    const ask = find('a6-be-present', 4, 'avec le même sujet : « My sister is late.');
     accepts(ask, 'Is my sister late?', 'Is your sister late');
     refuses(ask, 'Does my sister be late?');
   });
@@ -101,7 +167,7 @@ describe('anglais 6e : be et have', () => {
     const no = find('a6-have', 4, 'négative : « Tom has a dog.');
     accepts(no, 'Tom doesn’t have a dog.', 'Tom does not have a dog', "Tom hasn't got a dog.", 'Tom hasn’t a dog');
     refuses(no, 'Tom doesn’t has a dog.', 'Tom don’t have a dog.');
-    const ask = find('a6-have', 4, 'oui ou non) : « Tom has a dog.');
+    const ask = find('a6-have', 4, 'avec le même sujet : « Tom has a dog.');
     accepts(ask, 'Does Tom have a dog?', 'Has Tom got a dog?', 'Has Tom a dog');
     refuses(ask, 'Does Tom has a dog?', 'Do Tom have a dog?');
   });
@@ -112,7 +178,7 @@ describe('anglais 6e : be et have', () => {
     refuses(plural, 'was', 'are');
     const no = find('a6-be-preterit', 4, 'négative : « Lisa was ');
     expect(no.answer.kind === 'text' && no.answer.accepted.some((a) => a.startsWith('Lisa wasn’t'))).toBe(true);
-    const ask = find('a6-be-preterit', 4, 'oui ou non) : « Tom and Ana were ');
+    const ask = find('a6-be-preterit', 4, 'avec le même sujet : « Tom and Ana were ');
     expect(ask.answer.kind === 'text' && ask.answer.accepted[0]!.startsWith('Were Tom and Ana ')).toBe(true);
   });
 

@@ -2,6 +2,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { HeroId } from '@epicademie/shared';
 import { assetSrc, HERO_ANIMS, type AnimationState } from '../../../design/assets.ts';
 import { CHARACTER_MOTION } from '../../../design/motion.ts';
+import { hasCombatPoses, type Gesture } from '../../../design/combat-poses.ts';
+import { PoseFigure, type FigureState } from './PoseFigure.tsx';
 import { Sprite } from './Sprite.tsx';
 
 interface CharacterSpriteProps {
@@ -11,7 +13,20 @@ interface CharacterSpriteProps {
   readonly height?: number | string;
   /** Retourne le personnage (face à gauche). */
   readonly flip?: boolean;
+  /** Dialogue : geste fixe à la place de la pose (héros qui ont leurs poses de combat). */
+  readonly gesture?: Gesture | null;
 }
+
+/** Pose animée en code de chaque état d'un héros qui a ses poses de combat (`assets:poses`). */
+const FIGURE: Record<AnimationState, FigureState> = {
+  idle: 'idle',
+  victory: 'victory',
+  run: 'run',
+  shoot: 'attack',
+  shield: 'shield',
+  hurt: 'hurt',
+  defeat: 'ko',
+};
 
 const isAnim = (s: AnimationState): s is (typeof HERO_ANIMS)[number] => (HERO_ANIMS as readonly string[]).includes(s);
 
@@ -20,8 +35,18 @@ const isAnim = (s: AnimationState): s is (typeof HERO_ANIMS)[number] => (HERO_AN
  * pose fixe pour le reste (course, tir, bouclier, touché, K.-O.), avec seulement une secousse aux impacts.
  * Point d'ancrage : bas centre (pieds).
  */
-export function CharacterSprite({ hero, state, height = 240, flip = false }: CharacterSpriteProps) {
+export function CharacterSprite({ hero, state, height = 240, flip = false, gesture = null }: CharacterSpriteProps) {
   const reduce = useReducedMotion();
+  // Personnage de combat : pose fixe animée en code.
+  if (hasCombatPoses(hero)) {
+    const stand = typeof height === 'number' ? `${height}px` : height;
+    // Le cadre d'une pose dépasse un peu la taille debout (marge, bras levés) : le conteneur la contient en entier.
+    return (
+      <div className="flex items-end justify-center" style={{ height: `calc(${stand} * 1.12)` }}>
+        <PoseFigure actor={hero} state={FIGURE[state]} stand={stand} flip={flip} gesture={gesture} />
+      </div>
+    );
+  }
   if (isAnim(state)) {
     return (
       <div className="flex items-end justify-center" style={{ height }}>

@@ -15,7 +15,8 @@ const divisionEuclidienne = S(
   ],
   (rng, level) => {
     const d = level === 1 ? rng.int(2, 9) : rng.int(11, level === 2 ? 25 : 99);
-    const q = rng.int(level === 1 ? 5 : 3, level === 1 ? 30 : 60);
+    // Niveaux 1-2 : dividende de tête (moins de 100, puis moins de 300) ; les grands dividendes dès le niveau 3.
+    const q = rng.int(3, level === 1 ? Math.floor(90 / d) : level === 2 ? Math.min(12, Math.floor(280 / d)) : 60);
     const rest = rng.int(1, d - 1);
     const n = d * q + rest;
     const askRest = rng.int(0, 1) === 1;
@@ -52,7 +53,7 @@ const divisionDecimale = S(
   ],
   (rng, level) => {
     const d = rng.int(2, 9);
-    const q = exactDecimal(rng, 1, level === 1 ? 9 : 99, level === 3 ? 2 : 1);
+    const q = exactDecimal(rng, 1, level === 1 ? 9 : level === 2 ? 30 : 99, level === 3 ? 2 : 1);
     const n = mul(q, r(d));
     return {
       prompt: `Calcule ${fmt(n)} ÷ ${d}.`,
@@ -81,7 +82,7 @@ const problemesDivision = S(
   ],
   (rng, level) => {
     const size = rng.int(4, 9);
-    const groups = rng.int(5, 20);
+    const groups = rng.int(5, level === 1 ? 15 : 20);
     const rest = level === 1 ? 0 : rng.int(1, size - 1);
     const n = size * groups + rest;
     const ctx = rng.pick([

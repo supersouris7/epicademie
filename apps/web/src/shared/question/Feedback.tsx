@@ -6,6 +6,7 @@ import { formatAnswer, formatResponse } from './answers.ts';
 import { GameButton } from '../ui/game/GameButton.tsx';
 import { GameIcon } from '../ui/game/GameIcon.tsx';
 import { MathText } from './MathText.tsx';
+import { MatchCorrection } from './MatchLines.tsx';
 import { Questy } from '../ui/mascot/Questy.tsx';
 import type { MoodId } from '../ui/mascot/moods.ts';
 import { DemoView } from './demos/DemoView.tsx';
@@ -49,7 +50,7 @@ export function Feedback(props: FeedbackProps) {
 /** Après une bonne réponse, on enchaîne vite tout seul après l'annonce des XP : aucun bouton. */
 export const AUTO_NEXT_MS = 1200;
 
-function Success({ question, retried, xp, streak, gender, onNext }: FeedbackProps) {
+function Success({ question, given, retried, xp, streak, gender, onNext }: FeedbackProps) {
   const short = isShort();
   // onNext change à chaque rendu du parent : on garde la dernière version sans relancer le minuteur.
   const next = useRef(onNext);
@@ -83,11 +84,12 @@ function Success({ question, retried, xp, streak, gender, onNext }: FeedbackProp
           </h2>
           <p className="text-lg font-bold">
             {retried
-              ? 'Tu as trouvé avec l’indice. Tu progresses !'
+              ? `Tu as trouvé avec l’indice. Tu progresses !${xp > 0 ? ` +${xp} XP` : ''}`
               : `+${xp} XP${streak >= 3 ? ` · série de ${streak} !` : ''}`}
           </p>
         </div>
       </div>
+      <Correction question={question} given={given} />
     </motion.section>
   );
 }
@@ -113,23 +115,25 @@ function Explanation({ question, why, given, similar = false, onMemo, onNext, on
     <motion.section
       initial={{ y: 30, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="cartoon flex min-h-0 flex-1 flex-col gap-2 bg-[color-mix(in_srgb,var(--danger)_12%,var(--surface))] p-3 sm:p-4"
+      className="cartoon flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-[color-mix(in_srgb,var(--danger)_12%,var(--surface))] p-3 sm:p-4"
       aria-live="polite"
       aria-label="Explication de Questy"
     >
       <div className="flex shrink-0 items-center gap-3">
         <Questy mood={why ? 'wink' : 'ok'} size={short ? 56 : 80} />
         <h2 className="sr-only">On regarde ensemble</h2>
-        <span className="flex-1" />
-        <ExplanationDraft question={question} steps={steps.slice(0, shown)} />
-        <button
-          type="button"
-          onClick={onMemo}
-          className="cartoon cartoon-press bg-surface-2 flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold whitespace-nowrap"
-        >
-          <GameIcon id="icons-navigation-hint" size="xs" />
-          Le truc à retenir
-        </button>
+        {/* Panneau étroit (téléphone, colonne de tablette) : les boutons passent l'un sous l'autre. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
+          <ExplanationDraft question={question} steps={steps.slice(0, shown)} />
+          <button
+            type="button"
+            onClick={onMemo}
+            className="cartoon cartoon-press bg-surface-2 flex min-h-11 shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold whitespace-nowrap"
+          >
+            <GameIcon id="icons-navigation-hint" size="xs" />
+            Le truc à retenir
+          </button>
+        </div>
       </div>
 
       <div ref={box} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto scroll-smooth pr-1 [&>*]:shrink-0">
@@ -140,6 +144,7 @@ function Explanation({ question, why, given, similar = false, onMemo, onNext, on
             </>
           )}
           La bonne réponse : <MathText text={formatAnswer(question)} className="font-bold" />.
+          <Correction question={question} given={given} />
           {why && (
             <span className="mt-1 block">
               <MathText text={why} terms />
@@ -190,6 +195,13 @@ function Explanation({ question, why, given, similar = false, onMemo, onNext, on
       </div>
     </motion.section>
   );
+}
+
+/** « Relier » : les traits donnés, verts si justes et rouges si faux, avec un signe ; rien pour les autres types. */
+function Correction({ question, given }: { readonly question: Question; readonly given?: Response }) {
+  const a = question.answer;
+  if (a.kind !== 'match' || given?.kind !== 'match') return null;
+  return <MatchCorrection spec={a} given={given.pairs} />;
 }
 
 function Bubble({ step, children }: { readonly step?: number; readonly children: React.ReactNode }) {

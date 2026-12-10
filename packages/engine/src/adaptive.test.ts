@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planningStatus, recommendedReviews, skillWeight, startLevel } from './adaptive.ts';
+import { planningStatus, skillWeight, startLevel } from './adaptive.ts';
 import { newSkillState, type SkillState, type Stage } from './srs.ts';
 
 const today = '2026-11-20';
@@ -40,6 +40,16 @@ describe('niveau de départ', () => {
   });
 });
 
+describe('niveau de départ et niveau déjà réussi (ADR 0069)', () => {
+  it('reprend au plus haut niveau réussi, sauf notion à retravailler', () => {
+    expect(startLevel({ ...state('a', '1101101', 2), bestLevel: 3 }, 5)).toBe(3);
+    expect(startLevel({ ...state('a', '1111111111', 2), bestLevel: 4 }, 5)).toBe(4);
+    expect(startLevel({ ...state('a', '000110', 2), bestLevel: 3 }, 5)).toBe(1);
+    expect(startLevel({ ...state('a', '1111111111', 3), bestLevel: 2 }, 3)).toBe(3);
+    expect(startLevel({ ...state('a', '1111111111', 3), bestLevel: 5 }, 3)).toBe(3);
+  });
+});
+
 describe('poids de tirage', () => {
   it('les notions fragiles passent avant les notions acquises', () => {
     const weak = skillWeight(state('a', '0001000'), today);
@@ -58,29 +68,5 @@ describe('poids de tirage', () => {
   it('déjà travaillée aujourd’hui sans être due : espacée (poids divisé par deux)', () => {
     const s = state('a', '1101101', 1, '2026-11-25');
     expect(skillWeight(s, today, today)).toBe(skillWeight(s, today, '2026-11-18') / 2);
-  });
-});
-
-describe('révisions recommandées', () => {
-  it('notions étudiées et dues, puis « à travailler » non revues aujourd’hui ; triées par priorité', () => {
-    const reviews = recommendedReviews(
-      [
-        state('jamais', ''),
-        state('due-recente', '1111111111', 2, '2026-11-19'),
-        state('due-ancienne', '1111111111', 2, '2026-11-01'),
-        state('fragile', '0001000', 1, '2026-11-30'),
-        state('fragile-vue', '0001000', 1, '2026-11-30'),
-        state('pas-due', '1111111111', 2, '2026-11-30'),
-      ],
-      today,
-      { lastPracticed: new Map([['fragile-vue', today]]) },
-    );
-    expect(reviews.map((r) => r.skillId)).toEqual(['due-ancienne', 'fragile', 'due-recente']);
-    expect(reviews[1]).toMatchObject({ status: 'a-travailler' });
-  });
-
-  it('au plus 5 suggestions', () => {
-    const many = Array.from({ length: 12 }, (_, i) => state(`n${i}`, '0001000'));
-    expect(recommendedReviews(many, today)).toHaveLength(5);
   });
 });

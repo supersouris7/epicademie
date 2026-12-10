@@ -1,5 +1,5 @@
 /** Outils communs aux notions d’anglais de 4e (lot an-4e-01) : personnes, verbes, saisies acceptées. */
-import type { QuestionDraft } from '../types.ts';
+import type { QuestionDraft, Sens } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice, type Option } from '../build.ts';
 import { dotted, type TextTrap } from './outils-5e.ts';
@@ -142,3 +142,15 @@ export function story(gaps: readonly Gap[]) {
 }
 export const gap = (before: string, after: string, ...accepted: string[]): Gap => ({ before, after, accepted });
 export const solutions = (gaps: readonly Gap[]) => gaps.map((g) => g.accepted[0] ?? '').join(' ; ');
+
+/** Phrase « sens de la matière » et son passage cité. */
+export const sens = (type: Sens['type'], text: string, source: string, citation: string): Sens => ({
+  type,
+  text,
+  source,
+  citation,
+});
+
+/** Référence officielle d’une notion de 4e. */
+export const reference4e = (detail: string, pages: string) =>
+  `Programme d’anglais du collège (arrêté du 5 mai 2025), classe de 4e — ${detail}. Règles : British Council, ${pages}.`;

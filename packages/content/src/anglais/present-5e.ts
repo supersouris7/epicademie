@@ -14,6 +14,7 @@ import {
   isThird,
   listed,
   mids,
+  withPronoun,
   type Person,
 } from './outils-5e.ts';
 
@@ -113,8 +114,10 @@ function formsSpot(rng: Rng): QuestionDraft {
     traps,
     hint: 'Observe le début et la fin de chaque phrase : un mot pour dire non ? un point d’interrogation ?',
     steps: [
-      'Affirmative : sujet puis verbe. Négative : don’t ou doesn’t. Question : Do ou Does devant le sujet.',
-      `Réponse : **${right.text}**`,
+      'Cherche un point d’interrogation : une question commence ici par Do ou Does.',
+      'Repère don’t ou doesn’t : ces mots servent à dire non.',
+      'Vérifie la phrase sans ces mots : sujet puis verbe, elle affirme.',
+      `Choisis : **${right.text}**`,
     ],
   };
 }
@@ -148,7 +151,7 @@ function formsChoose(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Vérifie deux choses : le petit mot choisi pour ce sujet, puis la fin du verbe.',
-    steps: [WHY_AUX(p), 'Le verbe qui suit reste à la base.', `Réponse : **${good}**`],
+    steps: [`Regarde le sujet. ${WHY_AUX(p)}`, 'Garde ensuite le verbe à la base, sans -s.', `Choisis : **${good}**`],
   };
 }
 
@@ -171,9 +174,9 @@ function formsGaps(rng: Rng): QuestionDraft {
     },
     hint: 'Remplace le sujet par un pronom (he, she, they, we) pour choisir le petit mot. Puis regarde le verbe.',
     steps: [
-      WHY_AUX(p),
-      'Le verbe qui suit reste à la base.',
-      `Réponse : **${negate(p, a, when)}** puis **${ask(p, a, when)}**`,
+      `Regarde le sujet. ${WHY_AUX(p)}`,
+      'Garde le verbe à la base après ce petit mot.',
+      `Écris : **${negate(p, a, when)}** puis **${ask(p, a, when)}**`,
     ],
   };
 }
@@ -187,32 +190,43 @@ function formsTransform(rng: Rng): QuestionDraft {
     const build = (to: Person, aux: string, form: string) => `${aux} ${to.mid} ${form} ${tail}`;
     return {
       prompt: `Transforme en question (réponse attendue : oui ou non) : « ${affirm(p, a, when)} »`,
-      answer: { kind: 'text', accepted: asked(mids(p).map((to) => build(to, cap(doFor(p)), a.base))) },
+      answer: { kind: 'text', accepted: asked(withPronoun(p, mids(p)).map((to) => build(to, cap(doFor(p)), a.base))) },
       traps: askedTraps(
-        mids(p).flatMap((to) => [
+        withPronoun(p, mids(p)).flatMap((to) => [
           { text: build(to, isThird(p) ? 'Do' : 'Does', a.base), why: WHY_AUX(p) },
           { text: build(to, cap(doFor(p)), a.s), why: WHY_NO_S },
           { text: `${cap(formFor(p, a))} ${to.mid} ${tail}`, why: WHY_DO },
         ]),
       ),
       hint: 'La question commence par un petit mot placé avant le sujet. Puis vérifie la fin du verbe.',
-      steps: [WHY_AUX(p), WHY_NO_S, `Réponse : **${ask(p, a, when)}**`],
+      steps: [
+        `Regarde le sujet. ${WHY_AUX(p)}`,
+        'Place ce petit mot devant le sujet, puis garde le verbe à la base.',
+        `Écris : **${ask(p, a, when)}**`,
+      ],
     };
   }
-  const build = (aux: string, form: string) => `${p.text} ${aux} ${form} ${tail}`;
+  const subjects = withPronoun(p, [p]);
+  const build = (to: Person, aux: string, form: string) => `${to.text} ${aux} ${form} ${tail}`;
   return {
     prompt: `Mets à la forme négative : « ${affirm(p, a, when)} »`,
     answer: {
       kind: 'text',
-      accepted: dotted([build(dontFor(p), a.base), build(`${doFor(p)} not`, a.base)]),
+      accepted: dotted(subjects.flatMap((to) => [build(to, dontFor(p), a.base), build(to, `${doFor(p)} not`, a.base)])),
     },
-    traps: dottedTraps([
-      { text: build(isThird(p) ? 'don’t' : 'doesn’t', a.base), why: WHY_AUX(p) },
-      { text: build(dontFor(p), a.s), why: WHY_NO_S },
-      { text: build('not', formFor(p, a)), why: WHY_DO },
-    ]),
+    traps: dottedTraps(
+      subjects.flatMap((to) => [
+        { text: build(to, isThird(p) ? 'don’t' : 'doesn’t', a.base), why: WHY_AUX(p) },
+        { text: build(to, dontFor(p), a.s), why: WHY_NO_S },
+        { text: build(to, 'not', formFor(p, a)), why: WHY_DO },
+      ]),
+    ),
     hint: 'Il faut un petit mot qui dit non entre le sujet et le verbe. Que devient la fin du verbe ?',
-    steps: [WHY_AUX(p), WHY_NO_S, `Réponse : **${negate(p, a, when)}**`],
+    steps: [
+      `Regarde le sujet. ${WHY_AUX(p)}`,
+      'Place ce petit mot après le sujet, puis garde le verbe à la base.',
+      `Écris : **${negate(p, a, when)}**`,
+    ],
   };
 }
 
@@ -249,10 +263,10 @@ function formsDocument(rng: Rng): QuestionDraft {
     },
     hint: `Lis seulement le message de ce prénom : ${p.text}. Ce message dit « I » ; toi, tu parles de ${p.text} à la 3e personne.`,
     steps: [
-      `Message : « ${says(yes, true)} » → à la 3e personne : **${yes.s}**.`,
-      `Message : « ${says(no, false)} » → **doesn’t ${no.base}**.`,
-      WHY_NO_S,
-      `Réponse : **${yes.s}** ; **doesn’t ${no.base}** ; **Does**, **${no.base}** ; **doesn’t**`,
+      `Lis « ${says(yes, true)} », puis mets le verbe à la 3e personne : **${yes.s}**.`,
+      `Lis « ${says(no, false)} », puis écris la négation : **doesn’t ${no.base}**.`,
+      'Garde le verbe à la base après Does et doesn’t.',
+      `Écris : **${yes.s}** ; **doesn’t ${no.base}** ; **Does**, **${no.base}** ; **doesn’t**`,
     ],
   };
 }
@@ -261,16 +275,24 @@ const forms: Skill = {
   id: 'a5-present-formes',
   title: 'Présent simple : affirmer, nier, questionner',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Le **présent simple** dit une habitude ou ce qui est vrai : She plays football every weekend.',
-      'Non : don’t ou doesn’t (he, she, it) puis la **base verbale** : She doesn’t play.',
-      'Question : Do ou Does, le sujet, puis la base : Does she play? Be fait exception : il se passe de do.',
+      'Le **présent simple** dit une habitude : She plays football every weekend.',
+      'Dis non avec don’t ou doesn’t (he, she, it), puis la **base verbale** : She doesn’t play.',
+      'Pour une question, mets Do ou Does, le sujet, puis la base : Does she play?',
     ],
     source: source('présent simple : forme affirmative, négative et interrogative'),
     sources: ['anglais-college-2025', 'bc-present-simple', 'bc-questions-negatives', 'bck-present-simple-continuous'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec le présent simple, tu peux dire en anglais ce que tu fais régulièrement.',
+      source: 'bck-present-simple-continuous',
+      citation: 'We can use the present simple to talk about things we do regularly.',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return formsSpot(rng);
     if (level === 2) return formsChoose(rng);
@@ -290,7 +312,7 @@ function context(rng: Rng, p: Person, a: Activity) {
     now ? `${n.before}${p.text} ${verb} ${a.obj}${n.after}.` : `${p.text} ${verb} ${a.obj} ${when}.`;
   const right = now ? `${beFor(p)} ${a.ing}` : formFor(p, a);
   const clue = now
-    ? `« ${(n.before || n.after).trim()} » : l’action se passe maintenant.`
+    ? `« ${(n.before || n.after).replace('!', '').trim()} » : l’action se passe maintenant.`
     : `« ${when} » : c’est une habitude.`;
   return { now, sentence, right, clue, why: now ? WHY_NOW : WHY_HABIT };
 }
@@ -311,7 +333,7 @@ function tenseSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche le mot qui dit quand : est-ce que cela se répète, ou est-ce que cela se passe maintenant ?',
-    steps: [c.clue, c.why, `Réponse : **${c.sentence(c.right)}**`],
+    steps: [`Repère le moment. ${c.clue}`, `Choisis le temps. ${c.why}`, `Choisis : **${c.sentence(c.right)}**`],
   };
 }
 
@@ -329,7 +351,7 @@ function tenseChoose(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Commence par le moment (habitude ou maintenant), puis vérifie que la forme est complète.',
-    steps: [c.clue, c.why, `Réponse : **${c.sentence(c.right)}**`],
+    steps: [`Repère le moment. ${c.clue}`, `Choisis le temps. ${c.why}`, `Choisis : **${c.sentence(c.right)}**`],
   };
 }
 
@@ -349,7 +371,7 @@ function tenseType(rng: Rng): QuestionDraft {
       { text: a.ing, why: c.now ? WHY_ING_ALONE : WHY_HABIT },
     ],
     hint: 'Repère le mot qui dit quand. Si la forme demande deux mots, écris les deux.',
-    steps: [c.clue, c.why, `Réponse : **${c.sentence(c.right)}**`],
+    steps: [`Repère le moment. ${c.clue}`, `Choisis le temps. ${c.why}`, `Écris : **${c.sentence(c.right)}**`],
   };
 }
 
@@ -380,7 +402,11 @@ function tenseTricky(rng: Rng): QuestionDraft {
       answer: { kind: 'text', accepted: [s.form] },
       traps: [{ text: s.ing, why: WHY_STATE }],
       hint: 'Ce verbe décrit-il une action que l’on voit se faire, ou un état (goût, envie, savoir) ?',
-      steps: [WHY_STATE, `Réponse : **${p.text} ${s.form} ${s.rest} ${when}.**`],
+      steps: [
+        `Regarde le sens du verbe « ${s.base} » : il dit un goût, une envie ou un savoir.`,
+        'Garde le présent simple : ce **verbe d’état** ne prend en général pas -ing.',
+        `Écris : **${p.text} ${s.form} ${s.rest} ${when}.**`,
+      ],
     };
   }
   const p = rng.pick(SUBJECTS);
@@ -401,9 +427,11 @@ function tenseTricky(rng: Rng): QuestionDraft {
     ],
     hint: 'Choisis d’abord le temps d’après le moment. Chaque temps a sa façon de dire non.',
     steps: [
-      now ? WHY_NOW : WHY_HABIT,
-      now ? 'Pour nier be + ing, on place not après am, is ou are.' : WHY_DO,
-      `Réponse : **${p.text} ${right} ${a.obj} ${when}.**`,
+      `Repère « ${when} ». ${now ? WHY_NOW : WHY_HABIT}`,
+      now
+        ? 'Place not après am, is ou are, puis garde la forme en -ing.'
+        : 'Mets don’t ou doesn’t, puis garde la base du verbe.',
+      `Écris : **${p.text} ${right} ${a.obj} ${when}.**`,
     ],
   };
 }
@@ -429,15 +457,15 @@ function tenseDocument(rng: Rng): QuestionDraft {
       blanks: [
         { mode: 'text', accepted: [usual.s] },
         { mode: 'text', accepted: [`is ${today.ing}`, `’s ${today.ing}`] },
-        { mode: 'text', accepted: [`isn’t ${usual.ing}`, `is not ${usual.ing}`] },
+        { mode: 'text', accepted: [`isn’t ${usual.ing}`, `is not ${usual.ing}`, `’s not ${usual.ing}`] },
       ],
     },
-    hint: '« usually » annonce une habitude ; « look! » et « right now » montrent ce qui se passe maintenant. La dernière phrase dit ce qui ne se passe pas.',
+    hint: 'Repère « usually » pour l’habitude, puis « look! » et « right now ». La dernière phrase dit non.',
     steps: [
-      `Habitude : ${WHY_HABIT} → **${usual.s}**.`,
-      `En ce moment : ${WHY_NOW} → **is ${today.ing}**.`,
-      `En ce moment, on ne fait pas l’activité habituelle → **isn’t ${usual.ing}**.`,
-      `Réponse : **${usual.s}** ; **is ${today.ing}** ; **isn’t ${usual.ing}**`,
+      `Repère « usually » : c’est une habitude. Écris le présent simple : **${usual.s}**.`,
+      `Repère « look » : l’action est en cours. Écris be + ing : **is ${today.ing}**.`,
+      `Ajoute not pour l’activité qui n’a pas lieu : **isn’t ${usual.ing}**.`,
+      `Écris : **${usual.s}** ; **is ${today.ing}** ; **isn’t ${usual.ing}**`,
     ],
   };
 }
@@ -446,16 +474,24 @@ const tense: Skill = {
   id: 'a5-present-ou-be-ing',
   title: 'Présent simple ou be + ing ?',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Habitude : **présent simple**. I play basketball every Sunday.',
-      'Maintenant : **présent be + ing** (am, is, are puis verbe en -ing). I’m playing hockey now.',
-      'Les **verbes d’état** (like, want, know, understand) restent en général au présent simple.',
+      'Mets une habitude au **présent simple** : I play basketball every Sunday.',
+      'Mets une action en cours au **présent be + ing** (am, is, are + -ing) : I’m playing now.',
+      'Garde en général les **verbes d’état** (like, want, know, understand) au présent simple.',
     ],
     source: source('présent simple et présent be + ing'),
     sources: ['anglais-college-2025', 'bck-present-simple-continuous', 'bc-present-continuous', 'bc-present-simple'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec be + ing, tu peux dire en anglais ce que tu es en train de faire.',
+      source: 'bck-present-simple-continuous',
+      citation: 'We can use the present continuous to talk about things we are doing now.',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return tenseSpot(rng);
     if (level === 2) return tenseChoose(rng);
@@ -499,7 +535,11 @@ function adverbSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Place les trois mots sur une échelle : à chaque fois, de temps en temps, pas une seule fois.',
-    steps: ['Un adverbe de fréquence dit combien de fois.', `Réponse : **${w.en}** = **${w.fr}**`],
+    steps: [
+      'Pense à la question « combien de fois ? » : un adverbe de fréquence y répond.',
+      'Place les mots sur une échelle : always (toujours), sometimes (parfois), never (jamais).',
+      `Choisis : **${w.en}** = **${w.fr}**`,
+    ],
   };
 }
 
@@ -510,10 +550,11 @@ function adverbScale(rng: Rng): QuestionDraft {
   return {
     prompt: `Range du plus fréquent au moins fréquent : ${listed(items)}.`,
     answer: { kind: 'order', items, correct: sorted.map((w) => items.indexOf(w)) },
-    hint: 'Commence par les deux bouts : celui qui veut dire « à chaque fois », celui qui veut dire « aucune fois ».',
+    hint: 'Pense à une échelle : « à chaque fois » en haut, « aucune fois » en bas.',
     steps: [
-      'Ordre du plus fréquent au moins fréquent : always, usually, often, sometimes, never.',
-      `Réponse : **${sorted.join(' → ')}**`,
+      'Imagine une échelle : always (à chaque fois) en haut, never (aucune fois) en bas.',
+      'Place entre les deux, dans cet ordre : usually, often, sometimes.',
+      `Range seulement les mots proposés : **${sorted.join(' → ')}**`,
     ],
   };
 }
@@ -530,7 +571,11 @@ function adverbOrder(rng: Rng): QuestionDraft {
     prompt: `Remets la phrase dans l’ordre : ${listed(items)}.`,
     answer: { kind: 'order', items, correct: words.map((w) => items.indexOf(w)) },
     hint: 'Regarde le verbe : est-ce be, ou un autre verbe ? La place de l’adverbe en dépend.',
-    steps: [withBe ? WHY_AFTER_BE : WHY_BEFORE, `Réponse : **${words.join(' ')}.**`],
+    steps: [
+      'Cherche le verbe : est-ce be (is) ou un autre verbe ?',
+      `Place l’adverbe. ${withBe ? WHY_AFTER_BE : WHY_BEFORE}`,
+      `Range : **${words.join(' ')}.**`,
+    ],
   };
 }
 
@@ -545,15 +590,24 @@ function adverbInsert(rng: Rng): QuestionDraft {
   const good = withBe ? `${p.text} ${verb} ${adverb} ${end}` : `${p.text} ${adverb} ${verb} ${end}`;
   const misplaced = withBe ? `${p.text} ${adverb} ${verb} ${end}` : `${p.text} ${verb} ${adverb} ${end}`;
   const negated = withBe ? `${p.text} ${verb}n’t never ${end}` : `${p.text} ${dontFor(p)} never ${a.base} ${end}`;
+  // Forme courte de be : « Tom’s always late », « They’re never happy ».
+  const short = isThird(p) ? '’s' : ['They', 'We'].includes(p.text) ? '’re' : '';
   return {
-    prompt: `Réécris la phrase en ajoutant « ${adverb} » à sa place : « ${p.text} ${verb} ${end}. »`,
-    answer: { kind: 'text', accepted: dotted([good]) },
+    prompt: `Écris la phrase en ajoutant « ${adverb} » à sa place : « ${p.text} ${verb} ${end}. »`,
+    answer: {
+      kind: 'text',
+      accepted: dotted([good, ...(short && withBe ? [`${p.text}${short} ${adverb} ${end}`] : [])]),
+    },
     traps: dottedTraps([
       { text: misplaced, why: withBe ? WHY_AFTER_BE : WHY_BEFORE },
       ...(adverb === 'never' ? [{ text: negated, why: WHY_NEVER }] : []),
     ]),
     hint: 'Trouve le verbe, puis demande-toi si c’est be : l’adverbe se met d’un côté ou de l’autre.',
-    steps: [withBe ? WHY_AFTER_BE : WHY_BEFORE, `Réponse : **${good}.**`],
+    steps: [
+      'Cherche le verbe : est-ce be ou un autre verbe ?',
+      `Place l’adverbe. ${withBe ? WHY_AFTER_BE : WHY_BEFORE}`,
+      `Écris : **${good}.**`,
+    ],
   };
 }
 
@@ -586,13 +640,12 @@ function adverbDiary(rng: Rng): QuestionDraft {
         { mode: 'text' as const, accepted: [r.a.s] },
       ]),
     },
-    hint: 'Compte les jours sur 7 : tous, quelques-uns ou aucun ? Puis accorde le verbe avec he ou she.',
+    hint: 'Compte les jours sur 7 : tous, quelques-uns ou aucun ? Puis accorde le verbe.',
     steps: [
-      ...rows.map(
-        (r) => `${r.a.base} ${r.a.obj} : ${r.days ? `${r.days} jours` : 'aucun jour'} sur 7 → **${r.adverb}**.`,
-      ),
-      'Avec he ou she, le verbe prend -s ou -es, même avec never.',
-      `Réponse : **${rows.map((r) => `${r.adverb} ${r.a.s}`).join(' ; ')}**`,
+      'Compte les jours sur 7 : tous = always, quelques-uns = sometimes, aucun = never.',
+      `Associe chaque ligne : ${rows.map((r) => `${r.a.base} → **${r.adverb}**`).join(' ; ')}.`,
+      'Ajoute -s ou -es au verbe avec he ou she, même avec never.',
+      `Écris : **${rows.map((r) => `${r.adverb} ${r.a.s}`).join(' ; ')}**`,
     ],
   };
 }
@@ -601,16 +654,25 @@ const adverbs: Skill = {
   id: 'a5-adverbes-frequence',
   title: 'Les adverbes de fréquence',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       'Un **adverbe de fréquence** dit combien de fois : always, usually, often, sometimes, never.',
-      'Il se place avant le verbe (She always does her homework), mais après be (He is sometimes late).',
-      'never est déjà négatif : He never forgets his homework (sans not).',
+      'Place-le avant le verbe (She always reads), mais après be (He is sometimes late).',
+      'Emploie never sans not, car il est déjà négatif : He never forgets.',
     ],
     source: source('adverbes de fréquence'),
     sources: ['anglais-college-2025', 'bck-adverbs-frequency', 'bct-adverbs-frequency'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec « always » ou « never », tu dis si une chose arrive à chaque fois ou aucune fois.',
+      source: 'bck-adverbs-frequency',
+      citation:
+        'Always means every time. Usually means most times. Sometimes means a small number of times. Never means no times.',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return adverbSpot(rng);
     if (level === 2) return adverbScale(rng);
@@ -669,7 +731,11 @@ function markerSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Traduis chaque marqueur dans ta tête, puis place-le : avant, maintenant ou après.',
-    steps: [meaning(right), `Réponse : **${right.en}**`],
+    steps: [
+      'Traduis chaque marqueur : avant, maintenant ou après ?',
+      `Retiens le sens utile. ${meaning(right)}`,
+      `Choisis : **${right.en}**`,
+    ],
   };
 }
 
@@ -706,7 +772,11 @@ function markerRecognise(rng: Rng): QuestionDraft {
       prompt: `Associe chaque marqueur de temps à son sens : ${listed(left)}.`,
       answer: { kind: 'match', left, right, pairs: rows.map((m) => right.indexOf(m.fr)) },
       hint: 'Repère les petits mots « last », « ago » et « in » : ils changent la direction dans le temps.',
-      steps: [...rows.map(meaning), `Réponse : **${rows.map((m) => `${m.en} → ${m.fr}`).join(', ')}**`],
+      steps: [
+        'Repère les petits mots « last », « ago » et « in » : ils donnent la direction.',
+        `Traduis chaque marqueur : ${rows.map((m) => `${m.en} = ${m.fr}`).join(' ; ')}.`,
+        `Associe : **${rows.map((m) => `${m.en} → ${m.fr}`).join(', ')}**`,
+      ],
     };
   }
   const group = rng.pick(FRAMES);
@@ -723,7 +793,11 @@ function markerRecognise(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde d’abord le verbe : à quel temps est-il ?',
-    steps: [TENSE_OF[group.moment], `Réponse : **${frame.replace('…', `${good}.`)}**`],
+    steps: [
+      'Regarde le verbe de la phrase : à quel temps est-il ?',
+      `Cherche le moment qui convient. ${TENSE_OF[group.moment]}`,
+      `Choisis : **${frame.replace('…', `${good}.`)}**`,
+    ],
   };
 }
 
@@ -739,8 +813,12 @@ function markerType(rng: Rng): QuestionDraft {
     prompt: `Écris en anglais le marqueur de temps « ${m.fr} ».`,
     answer: { kind: 'text', accepted: [m.en, ...(m.alt ?? [])] },
     traps,
-    hint: 'Demande-toi si l’on regarde en arrière, maintenant, ou en avant ; puis retrouve le petit mot qui va avec.',
-    steps: [meaning(m), `Réponse : **${m.en}**`],
+    hint: 'Demande-toi si l’on regarde en arrière, maintenant ou en avant. Puis retrouve le petit mot.',
+    steps: [
+      'Pense au moment : passé, présent, habitude ou avenir ?',
+      `Retrouve les mots anglais. ${meaning(m)}`,
+      `Écris : **${m.en}**`,
+    ],
   };
 }
 
@@ -772,9 +850,11 @@ function markerCount(rng: Rng): QuestionDraft {
     ],
     hint: 'Compte les jours entre aujourd’hui et l’évènement, puis place le petit mot du bon côté.',
     steps: [
-      `Entre ${at(DAYS_FR, past ? event : today)} et ${at(DAYS_FR, past ? today : event)}, il y a ${gap} jours.`,
-      past ? '« il y a » se dit avec la durée puis **ago**.' : '« dans » se dit **in** puis la durée.',
-      `Réponse : **${good}**`,
+      `Compte les jours de ${at(DAYS_FR, past ? event : today)} à ${at(DAYS_FR, past ? today : event)} : il y en a ${gap}.`,
+      past
+        ? 'Mets la durée, puis **ago** : cela veut dire « il y a ».'
+        : 'Mets **in** avant la durée : cela veut dire « dans ».',
+      `Écris : **${good}**`,
     ],
   };
 }
@@ -819,10 +899,10 @@ function markerDiary(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque phrase, regarde le temps du verbe, puis retrouve la ligne des notes qui correspond.',
     steps: [
-      `« … days ago » est du passé : **${event.past}**.`,
-      `De ${at(DAYS_FR, today - gap)} à ${at(DAYS_FR, today)} : **${at(NUMBERS, gap)}** jours.`,
-      'Habitude (présent simple) : **every day**. Action en cours (be + ing) : **right now**.',
-      `Réponse : **${event.past}** ; **${at(NUMBERS, gap)}** ; **every day** ; **right now**`,
+      `Repère « … days ago » : c’est du passé, écris **${event.past}**.`,
+      `Compte de ${at(DAYS_FR, today - gap)} à ${at(DAYS_FR, today)} : **${at(NUMBERS, gap)}** jours.`,
+      'Associe l’habitude à **every day** et l’action en cours à **right now**.',
+      `Écris : **${event.past}** ; **${at(NUMBERS, gap)}** ; **every day** ; **right now**`,
     ],
   };
 }
@@ -835,8 +915,8 @@ const markers: Skill = {
   lesson: {
     memo: [
       'Un **marqueur de temps** dit quand : every day (habitude), now (maintenant), yesterday (passé).',
-      '« ago » (il y a) suit la durée : two days ago. « in » (dans) la précède : in two years.',
-      'Le marqueur aide à choisir le temps du verbe : présent simple, be + ing ou **prétérit**.',
+      'Mets « ago » (il y a) après la durée, « in » (dans) avant : two days ago, in two years.',
+      'Sers-toi du marqueur pour choisir le temps : présent simple, be + ing ou **prétérit**.',
     ],
     source: source('marqueurs temporels'),
     sources: [
@@ -847,6 +927,14 @@ const markers: Skill = {
       'bc-present-simple',
     ],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Des repères comme « yesterday » accompagnent souvent le prétérit, le temps du passé.',
+      source: 'bct-past-regular',
+      citation: 'It is often used with past time references (e.g. yesterday, two years ago).',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return markerSpot(rng);
     if (level === 2) return markerRecognise(rng);

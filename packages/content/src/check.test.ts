@@ -69,6 +69,15 @@ describe('réponses écrites', () => {
     expect(check(q, { kind: 'text', text: 'Hospital' }).correct).toBe(true);
   });
 
+  it('accepte ce que produit le clavier d’un appareil', () => {
+    for (const apostrophe of ['’', '‘', 'ʼ', '′', '`', '´']) {
+      expect(check(q, { kind: 'text', text: `l${apostrophe}hôpital` }).correct).toBe(true);
+    }
+    // Accent tapé à part (forme décomposée), espaces insécables.
+    expect(check(q, { kind: 'text', text: 'l’hôpital' }).correct).toBe(true);
+    expect(normalizeText(' Mon gâteau ')).toBe('mon gâteau');
+  });
+
   it('erreur prévue et saisie vide', () => {
     expect(check(q, { kind: 'text', text: 'hopital' }).why).toMatch(/accent/);
     expect(check(q, { kind: 'text', text: '  ' }).invalid).toBe(true);

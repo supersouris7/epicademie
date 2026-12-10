@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
+import { sensIssues } from '../sens.ts';
 import { GLOSSAIRE } from './glossaire.ts';
 import { PREUVES } from './occident-feodal-sources.ts';
 import { NOTIONS, SKILLS } from './occident-feodal.ts';
@@ -35,7 +36,7 @@ describe('histoire 5e — Société, Église et pouvoir politique dans l’occid
       'h5-eglise-feodale',
       'h5-etat-monarchique',
     ]);
-    for (const s of SKILLS) expect([s.levels, s.version], s.id).toEqual([5, 1]);
+    for (const s of SKILLS) expect([s.levels, s.version], s.id).toEqual([5, 2]);
   });
 
   it('cite pour chaque fait une source du registre, déclarée par la notion, et une citation', () => {
@@ -85,12 +86,27 @@ describe('histoire 5e — Société, Église et pouvoir politique dans l’occid
     expect(annee('seconde moitié du IXe siècle')).toBe(800);
   });
 
-  it('annonce le programme de cinquième et nomme l’auteur de la citation dans la correction', () => {
-    const etat = SKILLS[3]!;
-    expect(etat.lesson.source).toContain('cycle 4');
-    expect(etat.lesson.source).toContain('classe de cinquième');
-    const steps = Array.from({ length: 20 }, (_, seed) => etat.generate(createRng(seed), 1).steps[0]);
-    expect(steps.some((s) => s?.includes('La ressource d’accompagnement d’Éduscol écrit'))).toBe(true);
+  it('annonce le programme de cinquième et explique en bulles guidées dont la dernière donne la réponse', () => {
+    for (const s of SKILLS) {
+      expect(s.lesson.source, s.id).toContain('cycle 4');
+      expect(s.lesson.source, s.id).toContain('classe de cinquième');
+      for (let level = 1; level <= 5; level++) {
+        for (let seed = 0; seed < 10; seed++) {
+          const q = s.generate(createRng(seed), level as 1 | 2 | 3 | 4 | 5);
+          expect(q.steps.length, s.id).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, s.id).toBeLessThanOrEqual(4);
+          if (q.answer.kind !== 'match') expect(q.steps.at(-1), s.id).toMatch(/\*\*.+\*\*/);
+        }
+      }
+    }
+  });
+
+  it('donne à chaque notion un sens sourcé, conforme aux règles', () => {
+    for (const s of SKILLS) {
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(s.lesson.sources, s.id).toContain(s.sens![0]!.source);
+    }
   });
 
   it('définit au glossaire les termes nouveaux, sans doublon de forme', () => {

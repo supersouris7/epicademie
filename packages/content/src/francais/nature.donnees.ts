@@ -2,6 +2,7 @@
  * Données du chapitre « Nature des mots » (CM1) : faits cités et banques de phrases écrites pour l'exercice.
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -91,6 +92,48 @@ export const sourcesDe = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitNature(id).source)]),
 ];
 
+/** « Pourquoi apprendre ça ? » (README §9) : une phrase par notion, citation exacte. */
+export const SENS_NATURE = {
+  natureFonction: {
+    type: 'savais-tu',
+    text: '« Fonction » vient d’un mot latin, « functio » : « accomplissement, exécution ».',
+    source: 'academie-fonction',
+    citation: 'Emprunté du latin functio, « accomplissement, exécution »',
+  },
+  articles: {
+    type: 'savais-tu',
+    text: '« Article » vient du latin « articulus », formé sur « artus » : « articulation ».',
+    source: 'academie-article',
+    citation: 'Emprunté du latin articulus, diminutif de artus, « articulation »',
+  },
+  determinants: {
+    type: 'usage',
+    text: 'Quand tu écris, les déterminants changent : tu choisis entre « mon » et « mes », « ce » et « ces ».',
+    source: PROGRAMME,
+    citation:
+      'Retenir et restituer les variations des déterminants : articles, déterminants possessifs et démonstratifs',
+  },
+  conjonctions: {
+    type: 'savais-tu',
+    text: '« Conjonction » vient d’un mot latin, « conjunctio », qui veut dire « union ».',
+    source: 'academie-conjonction',
+    citation: 'Emprunté du latin conjunctio, « union »',
+  },
+  adverbes: {
+    type: 'savais-tu',
+    text: '« Adverbe » vient du latin : « ad », « auprès de », et « verbum », « verbe ».',
+    source: 'academie-adverbe',
+    citation: 'Emprunté du latin adverbium, composé de ad, « auprès de », et verbum, « verbe »',
+  },
+  pronoms: {
+    type: 'usage',
+    text: 'Quand tu lis une histoire, les pronoms qui reprennent des mots sont à regarder de près.',
+    source: PROGRAMME,
+    citation:
+      'Enfin, lecture et étude de la langue doivent être constamment articulées, tant pour ce qui concerne l’appropriation du lexique que l’observation du fonctionnement des phrases et des textes. Dans cette perspective, les reprises pronominales et le choix des temps verbaux constituent notamment un point d’attention.',
+  },
+} as const satisfies Record<string, Sens>;
+
 // Aucun prénom dans les phrases ; les verbes qui suivent un pronom complément commencent par une consonne.
 
 // ───────────────────────── Nature et fonction ─────────────────────────
@@ -152,9 +195,9 @@ const nv = (nom: string, genre: 'm' | 'f', verbe: string, pluriel = false): NomV
 
 export const NOMS_VERBES: readonly NomVerbe[] = [
   nv('chien', 'm', 'aboie'),
-  nv('soleil', 'm', 'brille'),
+  nv('coq', 'm', 'chante'),
   nv('bébé', 'm', 'dort'),
-  nv('lune', 'f', 'se lève'),
+  nv('porte', 'f', 'grince'),
   nv('voiture', 'f', 'démarre'),
   nv('fille', 'f', 'chante'),
   nv('moineaux', 'm', 'volent', true),
@@ -236,7 +279,7 @@ export const DEMONSTRATIFS = ['ce', 'cet', 'cette', 'ces'];
 /** Un nom, avec ce qu'il faut pour choisir « ce, cet, cette, ces ». */
 export const NOMS_DEMONSTRATIFS: readonly { readonly nom: string; readonly det: string; readonly pourquoi: string }[] =
   [
-    ...(['chien', 'vélo', 'livre', 'ballon'] as const).map((nom) => ({
+    ...(['chien', 'vélo', 'cahier', 'ballon'] as const).map((nom) => ({
       nom,
       det: 'ce',
       pourquoi: `« ${nom} » est masculin singulier et commence par une consonne`,
@@ -368,6 +411,16 @@ export const PHRASES_CONJ: readonly PhraseConj[] = [
   pc('Je voulais entrer, or j’avais oublié la clé.', 'or', ['voulais', 'entrer', 'clé']),
 ];
 
+/** Le rôle en un mot, pour la dernière bulle de l'explication. */
+export const ROLES_COURTS: Record<keyof typeof ROLES, string> = {
+  et: 'ajout',
+  ou: 'choix',
+  mais: 'opposition',
+  car: 'explication',
+  donc: 'conséquence',
+  ni: 'négation',
+};
+
 /** Mots qui ne sont pas des conjonctions de coordination. */
 export const MOTS_NON_CONJ = [
   'chat',
@@ -419,21 +472,34 @@ const pa = (texte: string, adverbe: string, autres: PhraseAdverbe['autres']): Ph
   autres,
 });
 
-/** Un seul adverbe par phrase. */
+/** Un seul adverbe par phrase. Le premier distracteur est l’adjectif (erreur typique). */
 export const PHRASES_ADVERBES: readonly PhraseAdverbe[] = [
-  pa('Le chien dort souvent.', 'souvent', ['Le', 'chien', 'dort']),
-  pa('Ma sœur court vite.', 'vite', ['Ma', 'sœur', 'court']),
-  pa('Nous partirons en train demain.', 'demain', ['Nous', 'partirons', 'train']),
-  pa('Ce gâteau est très bon.', 'très', ['gâteau', 'est', 'bon']),
-  pa('Le bébé pleure beaucoup.', 'beaucoup', ['Le', 'bébé', 'pleure']),
-  pa('Tu chantes bien cette chanson.', 'bien', ['Tu', 'chantes', 'chanson']),
-  pa('Hier, nous avons joué.', 'Hier', ['nous', 'avons', 'joué']),
-  pa('Pose ton sac ici.', 'ici', ['Pose', 'ton', 'sac']),
-  pa('Le train est déjà parti.', 'déjà', ['train', 'est', 'parti']),
-  pa('La soupe est trop chaude.', 'trop', ['soupe', 'est', 'chaude']),
-  pa('Mon voisin sourit toujours.', 'toujours', ['Mon', 'voisin', 'sourit']),
-  pa('Je lis, ensuite je dors.', 'ensuite', ['Je', 'lis', 'dors']),
-  pa('Aujourd’hui, la piscine ouvre.', 'Aujourd’hui', ['la', 'piscine', 'ouvre']),
+  pa('Le petit chien dort souvent.', 'souvent', ['petit', 'chien', 'dort']),
+  pa('Ma grande sœur court vite.', 'vite', ['grande', 'sœur', 'court']),
+  pa('Nous verrons le vieux pont demain.', 'demain', ['vieux', 'pont', 'verrons']),
+  pa('Ce gâteau est très bon.', 'très', ['bon', 'gâteau', 'est']),
+  pa('Le petit bébé pleure beaucoup.', 'beaucoup', ['petit', 'bébé', 'pleure']),
+  pa('Tu chantes bien cette jolie chanson.', 'bien', ['jolie', 'chanson', 'chantes']),
+  pa('Hier, nous avons lu un long conte.', 'Hier', ['long', 'conte', 'lu']),
+  pa('Pose ton gros sac ici.', 'ici', ['gros', 'sac', 'Pose']),
+  pa('Le petit train est déjà parti.', 'déjà', ['petit', 'train', 'parti']),
+  pa('La soupe chaude fume trop.', 'trop', ['chaude', 'fume', 'soupe']),
+  pa('Mon gentil voisin sourit toujours.', 'toujours', ['gentil', 'voisin', 'sourit']),
+  pa('Je mets la table, ensuite je mange une bonne soupe.', 'ensuite', ['bonne', 'table', 'mange']),
+  pa('Aujourd’hui, la grande piscine ouvre.', 'Aujourd’hui', ['grande', 'piscine', 'ouvre']),
+];
+
+export const ADJECTIFS_PHRASES: readonly string[] = [
+  'petit',
+  'grande',
+  'vieux',
+  'bon',
+  'jolie',
+  'long',
+  'gros',
+  'chaude',
+  'gentil',
+  'bonne',
 ];
 
 /** Adverbes dont la catégorie est donnée par la source (sens sans ambiguïté). */
@@ -464,12 +530,15 @@ export const PLURIELS: readonly Pluriel[] = [
   pl('La fille court vite.', 'Les filles courent vite.', 'vite'),
   pl('Le chien dort beaucoup.', 'Les chiens dorment beaucoup.', 'beaucoup'),
   pl('Le garçon chante bien.', 'Les garçons chantent bien.', 'bien'),
-  pl('La voisine sourit souvent.', 'Les voisines sourient souvent.', 'souvent'),
+  pl('La voisine chante souvent.', 'Les voisines chantent souvent.', 'souvent'),
   pl('Le coq chante déjà.', 'Les coqs chantent déjà.', 'déjà'),
   pl('Le chat miaule toujours.', 'Les chats miaulent toujours.', 'toujours'),
   pl('La tortue reste ici.', 'Les tortues restent ici.', 'ici'),
   pl('Le robot parle trop.', 'Les robots parlent trop.', 'trop'),
 ];
+
+/** Tous les adverbes employés dans les lignes à compter. */
+export const ADVERBES_DES_LIGNES = ['hier', 'beaucoup', 'demain', 'ici', 'très', 'souvent', 'vite', 'trop', 'déjà'];
 
 export interface LigneAdverbes {
   readonly texte: string;
@@ -509,7 +578,7 @@ export const PHRASES_PRONOMS: readonly PhrasePronom[] = [
   pp('Papa me regarde.', 'me', false),
   pp('Le chien te suit.', 'te', false),
   pp('Mon frère le range.', 'le', false),
-  pp('Ma sœur la porte.', 'la', false),
+  pp('Ma sœur la pousse.', 'la', false),
   pp('Le voisin les salue.', 'les', false),
   pp('La maîtresse lui parle.', 'lui', false),
   pp('Grand-père leur raconte une histoire.', 'leur', false),

@@ -1,6 +1,7 @@
 import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
+import type { TexteLong } from './lecture.donnees.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import {
   DEFINITIONS,
   DERIVES,
@@ -28,6 +29,7 @@ import {
   RECITS_DANS_LE_DESORDRE,
   RECITS_MOTS,
   REPRISES,
+  SENS_LECTURE_CM2,
   SUJETS,
   TEXTES_TROMPEURS,
   faitLectureCm2,
@@ -36,11 +38,12 @@ import {
   type Extrait,
   type Genre,
   type Mot,
+  type Choix,
   type Saisie,
-  type Suite,
+  type SuiteGuidee,
 } from './lecture-cm2.donnees.ts';
 import { associer, avecSansArticle, ecrire, qcm, ranger, saisir, tolerer, trous } from './lecture-outils.ts';
-import { document, pickN, textTraps } from './outils.ts';
+import { at, document, pickN, textTraps } from './outils.ts';
 
 /**
  * Chapitre « Lire et comprendre » (CM2). Programme de français du cycle 3 (BO du 17 avril 2025), lecture : textes et
@@ -59,17 +62,34 @@ const unSur = (rng: Rng, n: number) => rng.int(1, n) === 1;
 
 // ───────────────────────── Formes communes ─────────────────────────
 
-const ordonner = (rng: Rng, s: Suite, prompt: string, etapes: readonly Rich[]): QuestionDraft =>
+/** Les trois bulles d'une réponse : où regarder, quoi relier, puis la réponse en gras. */
+const bulles = (q: QuestionDraft, ...steps: Rich[]): QuestionDraft => ({ ...q, steps });
+const enGras = (verbe: string, reponses: readonly string[]): Rich => `${verbe} : **${reponses.join(' ; ')}**.`;
+
+const ordonner = (rng: Rng, s: SuiteGuidee, prompt: string): QuestionDraft =>
   ranger(rng, s.ordre, {
     prompt: `${prompt} (${s.titre})`,
     ...(s.lignes.length > 0 ? { figure: document(s.titre, s.lignes) } : {}),
     hint: 'Cherche d’abord le tout premier fait. Les mots de temps t’aident.',
-    steps: [...etapes, s.preuve, `L’ordre juste : **${s.ordre.map(sansPoint).join(' ; ')}**.`],
+    steps: [...s.aide, enGras('Range', s.resume)],
   });
+
+/** Texte long : une bulle pour les trous 1 et 2, une pour les trous 3 et 4, puis les réponses. */
+function texteLong(rng: Rng, t: TexteLong, q: { readonly prompt: string; readonly hint: string }): QuestionDraft {
+  const preuves = t.trous.map((x) => x.preuve);
+  return bulles(
+    trous(rng, t, t.trous, { ...q, etapes: [] }),
+    preuves.slice(0, 2).join(' '),
+    preuves.slice(2).join(' '),
+    enGras(
+      'Choisis dans l’ordre',
+      t.trous.map((x) => x.bon),
+    ),
+  );
+}
 
 // ───────────────────────── 1. Texte narratif ─────────────────────────
 
-const DEF_NARRATIF = 'Un **texte narratif** raconte : des personnages vivent des événements.';
 const ACTIONS: Readonly<Record<Genre, string>> = {
   recit: 'Il raconte une histoire.',
   documentaire: 'Il informe sur un sujet réel.',
@@ -78,12 +98,17 @@ const ACTIONS: Readonly<Record<Genre, string>> = {
 };
 const GENRES_TOUS: readonly Genre[] = ['recit', 'poeme', 'theatre', 'documentaire'];
 
+const LIRE_GENRE = 'Lis le texte. Cherche des événements, des informations ou des répliques.';
+
 function queFait(rng: Rng, x: Extrait): QuestionDraft {
   const autres = (['recit', 'documentaire', 'theatre'] as const).filter((g) => g !== x.genre);
   const { answer, traps } = choice(
     rng,
     ACTIONS[x.genre],
-    autres.map((g) => ({ label: ACTIONS[g], why: `Non : ça, c’est le cas quand ${GENRES[g].critere}.` })),
+    autres.map((g) => ({
+      label: ACTIONS[g],
+      why: `Pas encore. Ce serait juste pour un texte où ${GENRES[g].critere}.`,
+    })),
   );
   return {
     prompt: 'Lis ce texte. Que fait-il ?',
@@ -91,7 +116,7 @@ function queFait(rng: Rng, x: Extrait): QuestionDraft {
     answer,
     traps,
     hint: 'Demande-toi : y a-t-il une aventure, des informations ou des répliques ?',
-    steps: [DEF_NARRATIF, `Ici, ${GENRES[x.genre].critere}.`, `Réponse : **${sansPoint(ACTIONS[x.genre])}**.`],
+    steps: [LIRE_GENRE, x.indice, `Choisis : **${sansPoint(ACTIONS[x.genre])}**.`],
     targetSeconds: 45,
   };
 }
@@ -102,7 +127,7 @@ function quelGenre(rng: Rng, x: Extrait): QuestionDraft {
     GENRES[x.genre].nom,
     GENRES_TOUS.filter((g) => g !== x.genre).map((g) => ({
       label: GENRES[g].nom,
-      why: `Non. Voici comment on reconnaît ${GENRES[g].nom} : ${GENRES[g].critere}.`,
+      why: `Pas encore. Voici comment on reconnaît ${GENRES[g].nom} : ${GENRES[g].critere}.`,
     })),
   );
   return {
@@ -112,9 +137,9 @@ function quelGenre(rng: Rng, x: Extrait): QuestionDraft {
     traps,
     hint: 'Regarde la mise en page : vers, noms avant les paroles, ou phrases à la suite ?',
     steps: [
-      'Le genre se reconnaît à des critères.',
-      `Ici, ${GENRES[x.genre].critere}.`,
-      `C’est **${GENRES[x.genre].nom}**.`,
+      'Observe la mise en page, puis ce que dit le texte.',
+      x.indice,
+      `Retiens : ${GENRES[x.genre].critere}. Choisis **${GENRES[x.genre].nom}**.`,
     ],
     targetSeconds: 45,
   };
@@ -122,18 +147,36 @@ function quelGenre(rng: Rng, x: Extrait): QuestionDraft {
 
 function associerGenres(rng: Rng): QuestionDraft {
   const choisis = pickN(rng, GENRES_TOUS, 3).map((g) => rng.pick(EXTRAITS.filter((x) => x.genre === g)));
-  return associer(
-    rng,
-    `Associe chaque extrait à son genre. Débuts : ${choisis.map((x) => `« ${x.lignes[0]} »`).join(' ')}`,
-    choisis.map((x) => [x.lignes.join(' / '), GENRES[x.genre].nom]),
-    'Cherche les vers, les répliques ou les événements.',
-    choisis.map((x) => `« ${x.lignes[0]} » : ${GENRES[x.genre].critere}.`),
+  return bulles(
+    associer(
+      rng,
+      `Associe chaque extrait à son genre. Débuts : ${choisis.map((x) => `« ${x.lignes[0]} »`).join(' ')}`,
+      choisis.map((x) => [x.lignes.join(' / '), GENRES[x.genre].nom]),
+      'Cherche les vers, les répliques ou les événements.',
+      [],
+    ),
+    'Observe la forme : lignes en vers, ou noms avant les paroles ?',
+    'Cherche ensuite des événements vécus, ou des informations sur le réel.',
+    enGras(
+      'Associe',
+      choisis.map((x) => `${x.cle} → ${GENRES[x.genre].nom}`),
+    ),
   );
 }
 
 const SAISIE_GENRE: Readonly<Record<'recit' | 'documentaire', readonly string[]>> = {
-  recit: ['récit', 'un récit', 'recit', 'un recit', 'texte narratif', 'un texte narratif', 'narratif'],
-  documentaire: ['documentaire', 'un documentaire', 'texte documentaire', 'un texte documentaire'],
+  recit: [
+    'récit',
+    'un récit',
+    'le récit',
+    'recit',
+    'un recit',
+    'le recit',
+    'texte narratif',
+    'un texte narratif',
+    'narratif',
+  ],
+  documentaire: ['documentaire', 'un documentaire', 'le documentaire', 'texte documentaire', 'un texte documentaire'],
 };
 
 function genreTrompeur(rng: Rng): QuestionDraft {
@@ -142,7 +185,7 @@ function genreTrompeur(rng: Rng): QuestionDraft {
   return ecrire(
     tolerer(SAISIE_GENRE[t.genre]),
     avecSansArticle([
-      [GENRES[autre].nom, `Non : relis la fin. Un seul événement vécu, ou des faits qui valent toujours ?`],
+      [GENRES[autre].nom, `Pas encore : relis la fin. Un seul événement vécu, ou des faits toujours vrais ?`],
       ['un poème', 'Le texte n’est pas écrit en vers.'],
       ['une pièce de théâtre', 'Aucun nom de personnage ne précède des paroles.'],
     ]),
@@ -150,7 +193,11 @@ function genreTrompeur(rng: Rng): QuestionDraft {
       prompt: 'Attention, ce texte peut tromper ! Écris son genre : récit ou documentaire.',
       figure: document(t.titre, t.lignes),
       hint: 'Un événement unique arrive-t-il à quelqu’un ?',
-      steps: [DEF_NARRATIF, t.preuve, `C’est **${GENRES[t.genre].nom}**.`],
+      steps: [
+        'Lis jusqu’à la fin. Cherche un événement précis, arrivé à quelqu’un.',
+        t.preuve,
+        `Écris **${GENRES[t.genre].nom}**.`,
+      ],
     },
   );
 }
@@ -162,10 +209,7 @@ function narratifDraft(rng: Rng, level: Level): QuestionDraft {
     case 2:
       return unSur(rng, 3) ? associerGenres(rng) : quelGenre(rng, rng.pick(EXTRAITS));
     case 3:
-      return ordonner(rng, rng.pick(RECITS_A_CONSTRUIRE), 'Construis un récit : remets les phrases dans l’ordre.', [
-        DEF_NARRATIF,
-        'Dans un récit, les faits s’enchaînent : début, événements, fin.',
-      ]);
+      return ordonner(rng, rng.pick(RECITS_A_CONSTRUIRE), 'Construis un récit : remets les phrases dans l’ordre.');
     case 4:
       return unSur(rng, 2)
         ? genreTrompeur(rng)
@@ -173,139 +217,172 @@ function narratifDraft(rng: Rng, level: Level): QuestionDraft {
             rng,
             rng.pick(RECITS_DANS_LE_DESORDRE),
             'Le récit ne suit pas l’ordre ! Range les faits du premier au dernier.',
-            ['Un récit peut revenir en arrière : « la veille », « auparavant ».'],
           );
-    default: {
-      const t = rng.pick(LONGS_RECITS);
-      return trous(rng, t, t.trous, {
+    default:
+      return texteLong(rng, rng.pick(LONGS_RECITS), {
         prompt: 'Lis ce long récit. Complète chaque phrase.',
         hint: 'Relis le texte : qui agit, que se passe-t-il, comment ça finit ?',
-        etapes: [DEF_NARRATIF],
       });
-    }
   }
 }
 
 // ───────────────────────── 2. Texte documentaire ─────────────────────────
 
-const DEF_DOC = 'Un **texte documentaire** donne des informations sur le réel.';
-const DEF_COMPOSITE = 'Un **document composite** réunit plusieurs éléments : titre, texte, schéma, légende, source.';
+const LIRE_DOCS = 'Lis les deux documents. Cherche ce qui les relie.';
 
 function associerSousTitres(rng: Rng): QuestionDraft {
   const d = rng.pick(DOSSIERS);
-  return associer(
-    rng,
-    `Dossier « ${d.sujet} ». Associe chaque phrase à son sous-titre.`,
-    d.paragraphes.map((p) => [p.phrase, p.titre]),
-    'Quelle question ou quel thème la phrase traite-t-elle ?',
-    [DEF_DOC, ...d.paragraphes.map((p) => `« ${p.phrase} » va sous « ${p.titre} ».`)],
+  return bulles(
+    associer(
+      rng,
+      `Dossier « ${d.sujet} ». Associe chaque phrase à son sous-titre.`,
+      d.paragraphes.map((p) => [p.phrase, p.titre]),
+      'Quelle question ou quel thème la phrase traite-t-elle ?',
+      [],
+    ),
+    'Lis chaque sous-titre : il annonce un thème.',
+    'Cherche à quel thème répond chaque phrase. Commence par la plus sûre.',
+    enGras(
+      'Associe',
+      d.paragraphes.map((p) => `${p.cle} → ${p.titre.replace(' ?', '')}`),
+    ),
   );
 }
+
+/** Saisie avec une explication en trois bulles : méthode, indice du texte, réponse. */
+const enquete = (s: Saisie, consigne: string, methode: Rich, hint: string): QuestionDraft =>
+  bulles(saisir(s, consigne, [], hint), methode, s.preuve, `Écris **${at(s.accepted, 0)}**.`);
+
+/** QCM avec une explication en trois bulles. */
+const choisir = (rng: Rng, c: Choix, methode: Rich, consigne: string, hint: string): QuestionDraft =>
+  bulles(
+    qcm(rng, c, 2, { consigne, definition: methode, hint }),
+    methode,
+    c.preuve,
+    `Choisis **${sansPoint(c.bon)}**.`,
+  );
 
 function documentaireDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1:
-      return qcm(rng, rng.pick(SUJETS), 2, {
-        consigne: 'Lis le document.',
-        definition: DEF_DOC,
-        hint: 'Quel mot ou quel animal revient dans les phrases ?',
-      });
+      return choisir(
+        rng,
+        rng.pick(SUJETS),
+        'Lis les deux phrases. Cherche ce qui revient.',
+        'Lis le document.',
+        'Quel mot ou quel animal revient dans les phrases ?',
+      );
     case 2:
       return associerSousTitres(rng);
     case 3:
-      return saisir(
+      return enquete(
         rng.pick(INFOS_A_PRELEVER),
         'Cherche l’information dans le document.',
-        [DEF_DOC, 'On repère les mots de la question, puis on lit la bonne ligne.'],
+        'Lis la question. Repère ses mots importants.',
         'Repère le mot de la question dans une ligne.',
       );
     case 4: {
       if (unSur(rng, 3)) {
-        return associer(
-          rng,
-          'Associe chaque élément d’un document à son rôle.',
-          ELEMENTS,
-          'Imagine un document sur les volcans : à quoi sert chaque partie ?',
-          [DEF_COMPOSITE, ...ELEMENTS.map(([e, r]) => `« ${e} » ${r}.`)],
+        return bulles(
+          associer(
+            rng,
+            'Associe chaque élément d’un document à son rôle.',
+            ELEMENTS.map(([e, r]) => [e, r]),
+            'Imagine un document sur les volcans : à quoi sert chaque partie ?',
+            [],
+          ),
+          'Imagine une page sur les volcans, avec toutes ses parties.',
+          'Demande-toi à quoi sert chaque partie. Commence par la plus sûre.',
+          enGras(
+            'Associe',
+            ELEMENTS.map(([, , court]) => court),
+          ),
         );
       }
-      return saisir(
+      return enquete(
         rng.pick(DEUX_DOCUMENTS),
         'Rapproche les deux documents.',
-        [DEF_COMPOSITE, 'La réponse naît de l’union des deux informations.'],
-        'Quel mot est commun aux deux documents ?',
+        LIRE_DOCS,
+        'Quelle information relie les deux documents ?',
       );
     }
-    default: {
-      const t = rng.pick(LONGS_DOCUMENTS);
-      return trous(rng, t, t.trous, {
+    default:
+      return texteLong(rng, rng.pick(LONGS_DOCUMENTS), {
         prompt: 'Lis ce document composite en entier. Complète chaque phrase.',
         hint: 'Chaque réponse se trouve dans une ligne du document, ou se déduit de plusieurs.',
-        etapes: [DEF_COMPOSITE],
       });
-    }
   }
 }
 
 // ───────────────────────── 3. Inférences ─────────────────────────
 
-const DEF_INFERENCE = 'Faire une **inférence**, c’est comprendre ce que le texte ne dit pas, grâce à des **indices**.';
-const indices = (e: Saisie): Saisie => ({ ...e, preuve: `Indices : ${e.preuve}.` });
+const LIRE_INDICES = 'Lis les indices un par un.';
 
 function apparierPhrases(rng: Rng, n: 3 | 5, prompt: string): QuestionDraft {
   const paires = pickN(rng, PAIRES, n);
-  return associer(
-    rng,
-    `${prompt} Phrases : ${paires.map(([p]) => p).join(' ')}`,
-    paires,
-    'Pour chaque phrase, demande-toi : qu’est-ce que cela montre ?',
-    [DEF_INFERENCE, ...paires.map(([p, d]) => `« ${p} » → ${d}`)],
+  return bulles(
+    {
+      ...associer(
+        rng,
+        prompt,
+        paires.map(([p, d]) => [p, d]),
+        'Pour chaque phrase, demande-toi : qu’est-ce que cela montre ?',
+        [],
+      ),
+      figure: document(
+        'Les phrases',
+        paires.map(([p]) => p),
+      ),
+    },
+    'Lis chaque phrase. Repère le détail qui parle.',
+    'Demande-toi ce que ce détail montre. Commence par le plus sûr.',
+    enGras(
+      'Associe',
+      paires.map(([, , court]) => court),
+    ),
   );
 }
 
 function inferenceDraft(rng: Rng, level: Level): QuestionDraft {
   const hint = 'Relie les indices à ce que tu connais.';
+  const devinette = 'Lis les deux phrases. Relève les indices.';
   switch (level) {
     case 1:
-      return qcm(rng, rng.pick(DEVINETTES), 2, {
-        consigne: 'Lis comme un détective.',
-        definition: DEF_INFERENCE,
-        hint,
-      });
-    case 2:
-      return unSur(rng, 2)
-        ? apparierPhrases(rng, 3, 'Associe chaque phrase à ce qu’elle laisse comprendre.')
-        : qcm(rng, rng.pick(DEVINETTES), 3, { consigne: 'Lis entre les lignes.', definition: DEF_INFERENCE, hint });
+      return choisir(rng, rng.pick(DEVINETTES), devinette, 'Lis comme un détective.', hint);
+    case 2: {
+      if (unSur(rng, 2)) return apparierPhrases(rng, 3, 'Associe chaque phrase à ce qu’elle laisse comprendre.');
+      const c = rng.pick(DEVINETTES);
+      return bulles(
+        qcm(rng, c, 3, { consigne: 'Lis entre les lignes.', definition: devinette, hint }),
+        devinette,
+        c.preuve,
+        `Choisis **${sansPoint(c.bon)}**.`,
+      );
+    }
     case 3:
-      return saisir(indices(rng.pick(ENIGMES)), 'À toi de deviner et d’écrire.', [DEF_INFERENCE], hint);
+      return enquete(rng.pick(ENIGMES), 'À toi de deviner et d’écrire.', LIRE_INDICES, hint);
     case 4:
       return unSur(rng, 2)
-        ? apparierPhrases(rng, 5, 'Cinq indices à démêler ! Associe chaque phrase à sa déduction.')
-        : saisir(
-            indices(rng.pick(ENIGMES_PIEGES)),
+        ? apparierPhrases(rng, 5, 'Associe chaque phrase à sa déduction.')
+        : enquete(
+            rng.pick(ENIGMES_PIEGES),
             'Gare à la fausse piste !',
-            [DEF_INFERENCE],
+            'Compare tous les indices : un détail peut tromper.',
             'Un détail trompe : compare tous les indices.',
           );
-    default: {
-      const t = rng.pick(LONGS_INFERENCE);
-      return trous(rng, t, t.trous, {
+    default:
+      return texteLong(rng, rng.pick(LONGS_INFERENCE), {
         prompt: 'Lis cette histoire en entier. Complète avec ce que tu déduis.',
         hint: 'Plusieurs lignes se complètent : relie-les.',
-        etapes: [DEF_INFERENCE],
       });
-    }
   }
 }
 
 // ───────────────────────── 4. Sens d'un mot ─────────────────────────
 
-const DEF_CONTEXTE = 'Le **contexte**, ce sont les mots autour : ils aident à comprendre un mot.';
-const DEF_POLYSEMIE = 'Un **mot polysémique** a plusieurs sens : le contexte choisit le bon.';
 const MOTS_FACILES = MOTS_RARES.filter((m) =>
   ['pénombre', 'vacarme', 'embarcation', 'murmure', 'dérobé'].includes(m.mot),
 );
-const explique = (m: Mot, indice = m.indice) => `Ici, « ${m.mot} » veut dire **${m.sens}**. Indices : ${indice}.`;
 
 /** Autres écritures justes d'un mot du texte : avec article, ou à l'infinitif. */
 const VARIANTES: Readonly<Record<string, readonly string[]>> = {
@@ -334,19 +411,32 @@ function sensChoix(rng: Rng, m: Mot, n: 2 | 3, prompt: string): QuestionDraft {
     answer,
     traps,
     hint: 'Essaie chaque proposition à la place du mot. Laquelle va avec les mots autour ?',
-    steps: [n === 3 ? DEF_POLYSEMIE : DEF_CONTEXTE, explique(m), `La bonne réponse est **${m.sens}**.`],
+    steps: [
+      n === 3 ? 'Souviens-toi : ce mot a plusieurs sens.' : 'Lis les mots autour du mot : c’est le **contexte**.',
+      `Repère ${m.indice}.`,
+      `Choisis **${m.sens}**.`,
+    ],
     targetSeconds: 45,
   };
 }
 
 function apparierSens(rng: Rng): QuestionDraft {
   const trois = pickN(rng, POLYSEMIE, 3);
-  return associer(
-    rng,
-    `Mots à plusieurs sens ! Associe chaque phrase au sens du mot en jeu. Phrases : ${trois.map((m) => m.lignes[0]).join(' ')}`,
-    trois.map((m) => [m.lignes.join(' '), m.sens]),
-    'Lis la phrase entière avant de choisir.',
-    [DEF_POLYSEMIE, ...trois.map((m) => explique(m))],
+  const phrase = (m: Mot) => `« ${m.mot} » : ${m.lignes.join(' ')}`;
+  return bulles(
+    associer(
+      rng,
+      `Associe chaque phrase au sens du mot cité. Phrases : ${trois.map((m) => m.lignes[0]).join(' ')}`,
+      trois.map((m) => [phrase(m), m.sens]),
+      'Lis la phrase entière avant de choisir.',
+      [],
+    ),
+    'Lis chaque phrase en entier.',
+    'Cherche les mots autour : ils choisissent le bon sens.',
+    enGras(
+      'Associe',
+      trois.map((m) => `${m.cle} → ${m.court}`),
+    ),
   );
 }
 
@@ -368,12 +458,10 @@ function retrouver(m: Mot): QuestionDraft {
       autresMots(m).map((w) => [w, `« ${w} » est dans le texte, mais il ne veut pas dire « ${m.sens} ».`] as const),
     ),
     hint: 'Essaie chaque mot du texte à la place du sens demandé.',
-    steps: [DEF_CONTEXTE, explique(m), `Le mot à écrire est **${m.mot}**.`],
+    steps: ['Cherche le mot qui irait bien avec ce sens.', `Repère ${m.indice}.`, `Écris **${m.mot}**.`],
     targetSeconds: 60,
   };
 }
-
-const DEF_PREFIXE = 'Un **préfixe** se place devant un mot et change son sens : il fabrique un nouveau mot.';
 
 function fabriquer(d: Derive): QuestionDraft {
   const [premiere = '', trou = ''] = d.lignes;
@@ -392,9 +480,9 @@ function fabriquer(d: Derive): QuestionDraft {
       figure: document('Le mot à fabriquer', [premiere, trou.replace(d.mot, '…')]),
       hint: 'Ajoute devant le mot un préfixe qui veut dire « ne… pas ».',
       steps: [
-        DEF_PREFIXE,
-        `Le préfixe « in- » dit le contraire ; il s’écrit parfois « il- » ou « im- ». On part de « ${d.base} ».`,
-        `On obtient **${d.mot}** : ${d.sens}.`,
+        `Pars du mot « ${d.base} ».`,
+        'Ajoute devant un **préfixe** qui veut dire « ne… pas » : « in- », « il- » ou « im- ».',
+        `Écris **${d.mot}** : ${d.ecriture}.`,
       ],
     },
   );
@@ -411,19 +499,27 @@ function sensDraft(rng: Rng, level: Level): QuestionDraft {
     case 4: {
       if (unSur(rng, 2)) return fabriquer(rng.pick(DERIVES));
       const mots = pickN(rng, MOTS_RARES, 5);
-      return {
-        ...associer(
-          rng,
-          `Cinq mots à démêler ! Associe chaque mot à son sens : ${mots.map((m) => m.mot).join(', ')}.`,
-          mots.map((m) => [m.mot, m.sens]),
-          'Lis la ligne de chaque mot. Commence par le plus sûr.',
-          [DEF_CONTEXTE, ...mots.map((m) => explique(m))],
+      return bulles(
+        {
+          ...associer(
+            rng,
+            `Associe chaque mot à son sens : ${mots.map((m) => m.mot).join(', ')}.`,
+            mots.map((m) => [m.mot, m.sens]),
+            'Lis la ligne de chaque mot. Commence par le plus sûr.',
+            [],
+          ),
+          figure: document(
+            'Phrases',
+            mots.map((m) => m.lignes.join(' ')),
+          ),
+        },
+        'Lis la phrase de chaque mot.',
+        'Commence par le mot le plus sûr, puis continue.',
+        enGras(
+          'Associe',
+          mots.map((m) => `${m.mot} → ${m.court}`),
         ),
-        figure: document(
-          'Phrases',
-          mots.map((m) => m.lignes.join(' ')),
-        ),
-      };
+      );
     }
     default: {
       const t = rng.pick(RECITS_MOTS);
@@ -432,20 +528,30 @@ function sensDraft(rng: Rng, level: Level): QuestionDraft {
         if (!m) throw new RangeError(`mot inconnu : ${mot}`);
         return { ...m, indice };
       });
-      return trous(
-        rng,
-        t,
-        mots.map((m) => ({
-          etiquette: `« ${m.mot} » veut dire`,
-          bon: m.sens,
-          faux: [m.faux[0][0], m.faux[1][0]],
-          preuve: explique(m),
-        })),
-        {
-          prompt: 'Lis ce récit. Choisis le sens de chaque mot.',
-          hint: 'Retrouve la ligne du mot. Les mots autour te guident.',
-          etapes: [DEF_CONTEXTE],
-        },
+      const relire = (xs: readonly Mot[]) => xs.map((m) => `Pour « ${m.mot} », relis ${m.indice}.`).join(' ');
+      return bulles(
+        trous(
+          rng,
+          t,
+          mots.map((m, i) => ({
+            etiquette: `« ${m.mot} » veut dire`,
+            bon: m.sens,
+            // Un des pièges est le sens d'un autre mot du récit : il faut relier chaque mot à sa ligne.
+            faux: [at(mots, (i + 1) % mots.length).sens, m.faux[0][0]],
+            preuve: m.indice,
+          })),
+          {
+            prompt: 'Lis ce récit. Choisis le sens de chaque mot.',
+            hint: 'Retrouve la ligne du mot. Les mots autour te guident.',
+            etapes: [],
+          },
+        ),
+        relire(mots.slice(0, 2)),
+        relire(mots.slice(2)),
+        enGras(
+          'Choisis dans l’ordre',
+          mots.map((m) => m.court),
+        ),
       );
     }
   }
@@ -453,69 +559,84 @@ function sensDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 5. Personnages et narrateur ─────────────────────────
 
-const DEF_NARRATEUR = 'Le **narrateur** est celui qui raconte. Quand il dit « je », il est souvent un **personnage**.';
-const DEF_REPRISE = 'Une **reprise** désigne un personnage d’une autre façon : « il », « la commerçante »…';
-
 function associerReprises(rng: Rng): QuestionDraft {
   const r = rng.pick(REPRISES);
-  return {
-    ...associer(
-      rng,
-      'Lis le texte. Associe chaque groupe de mots au personnage qu’il désigne.',
-      r.paires,
-      'Qui a ce métier, cet âge ou cette espèce dans le texte ?',
-      [DEF_REPRISE, r.preuve],
+  return bulles(
+    {
+      ...associer(
+        rng,
+        'Lis le texte. Associe chaque groupe de mots au personnage qu’il désigne.',
+        r.paires,
+        'Qui a ce métier, cet âge ou cette espèce dans le texte ?',
+        [],
+      ),
+      figure: document('Les personnages', r.lignes),
+    },
+    'Lis le texte en entier. Repère les noms des personnages.',
+    r.preuve,
+    enGras(
+      'Associe',
+      r.paires.map(([a, b]) => `${a} → ${b}`),
     ),
-    figure: document('Les personnages', r.lignes),
-  };
+  );
 }
 
 function personnagesDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
     case 1:
-      return qcm(rng, rng.pick(QUI_RACONTE), 2, {
-        consigne: 'Lis le texte.',
-        definition: DEF_NARRATEUR,
-        hint: 'Qui est appelé ? Qui répond avec « je » ?',
-      });
+      return choisir(
+        rng,
+        rng.pick(QUI_RACONTE),
+        'Cherche le **narrateur** : qui dit « je » ?',
+        'Lis le texte.',
+        'Qui est appelé ? Qui répond avec « je » ?',
+      );
     case 2:
       return associerReprises(rng);
     case 3:
-      return saisir(
+      return enquete(
         rng.pick(QUI_SE_CACHE),
         'Retrouve le bon personnage.',
-        [DEF_REPRISE, 'Un pronom prend le genre (masculin ou féminin) de la personne qu’il remplace.'],
+        'Cherche qui parle et qui agit.',
         'Cherche qui parle et qui agit. « Il » et « elle » t’indiquent aussi le genre.',
       );
     case 4: {
       if (unSur(rng, 2)) {
         const paires = pickN(rng, MOTIVATIONS, 5);
-        return associer(
-          rng,
-          `Pourquoi agit-il ou elle ainsi ? Associe chaque action à sa raison. ${paires.map(([a]) => a).join(' ')}`,
-          paires,
-          'Imagine ce que le personnage veut obtenir ou éviter.',
-          [
-            'Un **personnage** agit pour une raison : c’est sa motivation.',
-            ...paires.map(([a, r]) => `« ${a} » → ${r}`),
-          ],
+        return bulles(
+          {
+            ...associer(
+              rng,
+              'Pourquoi agissent-ils ainsi ? Associe chaque action à sa raison.',
+              paires.map(([a, r]) => [a, r]),
+              'Imagine ce que le personnage veut obtenir ou éviter.',
+              [],
+            ),
+            figure: document(
+              'Les actions',
+              paires.map(([a]) => a),
+            ),
+          },
+          'Lis chaque action. Imagine ce que veut le personnage.',
+          'Demande-toi ce qu’il veut obtenir ou éviter : c’est sa **motivation**.',
+          enGras(
+            'Associe',
+            paires.map(([, , court]) => court),
+          ),
         );
       }
-      return saisir(
+      return enquete(
         rng.pick(NARRATEURS_CACHES),
         'Le narrateur ne se présente pas ! Mène l’enquête.',
-        [DEF_NARRATEUR],
-        'Qui est appelé par son prénom, juste avant « je » ?',
+        'Cherche le prénom dit à la personne qui raconte avec « je ».',
+        'Qui est appelé par son prénom, près de « je » ?',
       );
     }
-    default: {
-      const t = rng.pick(LONGS_PERSONNAGES);
-      return trous(rng, t, t.trous, {
+    default:
+      return texteLong(rng, rng.pick(LONGS_PERSONNAGES), {
         prompt: 'Lis ce récit. Qui raconte, qui agit, pourquoi ? Complète les phrases.',
         hint: 'Cherche d’abord s’il y a un « je » qui raconte.',
-        etapes: [DEF_NARRATEUR, DEF_REPRISE],
       });
-    }
   }
 }
 
@@ -527,6 +648,7 @@ interface Notion {
   readonly memo: readonly Rich[];
   readonly factId: string;
   readonly faits: readonly string[];
+  readonly sens: Sens;
   readonly generate: Skill['generate'];
 }
 
@@ -534,7 +656,8 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [n.sens],
   lesson: {
     memo: n.memo,
     source: programme(n.factId),
@@ -550,9 +673,10 @@ export const FCM2_LECTURE: readonly Skill[] = [
     id: 'fcm2-texte-narratif',
     title: 'Le texte narratif',
     memo: [
-      'Un **texte narratif** est un **récit** : des personnages vivent des événements. Exemple : « Léa ouvrit la porte. »',
-      'Ne confonds pas : un poème a des vers, une pièce de théâtre a des noms avant les paroles.',
+      'Un **texte narratif** est un **récit** : des personnages vivent des événements.',
+      'Exemple : « Léa ouvrit la porte. » Un poème, lui, a des vers.',
     ],
+    sens: SENS_LECTURE_CM2.narratif,
     factId: 'l2-prog-genres',
     faits: DEFINITIONS.narratif,
     generate: narratifDraft,
@@ -561,9 +685,10 @@ export const FCM2_LECTURE: readonly Skill[] = [
     id: 'fcm2-texte-documentaire',
     title: 'Le texte documentaire',
     memo: [
-      'Un **texte documentaire** t’informe sur le réel. Exemple : « La baleine est un mammifère. »',
+      'Un **texte documentaire** informe sur le réel, comme une fiche sur la baleine.',
       'Un **document composite** mêle titre, texte, schéma, **légende** et **source**. Lis chaque partie !',
     ],
+    sens: SENS_LECTURE_CM2.documentaire,
     factId: 'l2-prog-composite',
     faits: ['l2-prog-rapprocher', ...DEFINITIONS.documentaire],
     generate: documentaireDraft,
@@ -572,9 +697,10 @@ export const FCM2_LECTURE: readonly Skill[] = [
     id: 'fcm2-inferences',
     title: 'Les inférences',
     memo: [
-      'Un texte ne dit pas tout ! Fais une **inférence** : rassemble les **indices** et conclus.',
-      'Exemple : « Zoé claque des dents. » Tu comprends qu’elle a sans doute froid.',
+      'Un texte ne dit pas tout : fais une **inférence** avec les **indices**.',
+      'Exemple : « Zoé claque des dents. » Elle a sans doute froid.',
     ],
+    sens: SENS_LECTURE_CM2.inferences,
     factId: 'l2-prog-inferences',
     faits: ['l2-prog-essentiel', ...DEFINITIONS.inferences],
     generate: inferenceDraft,
@@ -584,8 +710,9 @@ export const FCM2_LECTURE: readonly Skill[] = [
     title: 'Le sens d’un mot',
     memo: [
       'Un mot inconnu ? Lis le **contexte** et regarde sa forme : « illisible » contient « lisible ».',
-      'Un **mot polysémique** a plusieurs sens. « La glace » : eau gelée, miroir ou dessert ?',
+      'Un **mot polysémique** a plusieurs sens, comme « glace ».',
     ],
+    sens: SENS_LECTURE_CM2.motInconnu,
     factId: 'l2-prog-contexte',
     faits: ['l2-prog-polysemie', ...DEFINITIONS.sens, ...faitsDes([...POLYSEMIE, ...MOTS_RARES, ...DERIVES])],
     generate: sensDraft,
@@ -594,9 +721,11 @@ export const FCM2_LECTURE: readonly Skill[] = [
     id: 'fcm2-personnages-narrateur',
     title: 'Les personnages et le narrateur',
     memo: [
-      'Un **personnage** est un être inventé qui agit dans l’histoire. Le **narrateur** est celui qui raconte.',
-      'Une **reprise** évite de répéter : « Mme Roux… la boulangère… elle ». L’auteur, lui, écrit le livre.',
+      'Un **personnage** agit dans l’histoire ; le **narrateur** la raconte.',
+      'Une **reprise** évite de répéter : « Mme Roux », puis « la boulangère ».',
+      'L’**auteur**, lui, écrit le livre.',
     ],
+    sens: SENS_LECTURE_CM2.personnages,
     factId: 'l2-prog-motivations',
     faits: ['l2-prog-reprises', ...DEFINITIONS.personnages],
     generate: personnagesDraft,

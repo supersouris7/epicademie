@@ -21,6 +21,15 @@ export const parentWeekQuery = (profileId: string) =>
     meta: { parentOnly: true },
   });
 
+/** Jours joués (cette semaine et la précédente). */
+export const playedDaysQuery = (profileId: string) =>
+  queryOptions({
+    queryKey: ['played-days', profileId] as const,
+    queryFn: () => request(api.playedDays, { params: { id: profileId } }),
+    staleTime: 0,
+    meta: { parentOnly: true },
+  });
+
 export const evaluationSummaryQuery = (profileId: string) =>
   queryOptions({
     queryKey: ['evaluation-summary', profileId] as const,
@@ -33,6 +42,7 @@ export function prefetchParentData(qc: QueryClient, profileIds: readonly string[
   for (const id of profileIds) {
     void qc.query(learningQuery(id)).catch(noop);
     void qc.query(parentWeekQuery(id)).catch(noop);
+    void qc.query(playedDaysQuery(id)).catch(noop);
     void qc.query(evaluationSummaryQuery(id)).catch(noop);
     prefetchPlayerData(qc, id);
   }

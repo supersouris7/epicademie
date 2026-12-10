@@ -90,4 +90,7 @@ test('Page d’un enfant épurée : synthèse, cartes matière, notions à renfo
   await expect(page.getByRole('heading', { name: 'Notions à renforcer' })).toBeVisible();
   for (const gone of ['Recommander un entraînement', 'Lancer la séance', 'Bilan de la semaine'])
     await expect(page.getByText(gone)).toHaveCount(0);
+  // Sans épreuve passée : pas de réponses ni de « Bilans » (aucun second tableau de bord).
+  await expect(page.getByRole('region', { name: 'Où en est mon enfant ?' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Bilans' })).toHaveCount(0);
 });

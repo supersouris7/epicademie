@@ -1,6 +1,8 @@
+import { MAX_AIDED_QUESTIONS } from './help.ts';
+
 /**
- * Médaille d'une notion : sa meilleure série de 5 questions (tout réussi sans aide : Diamant ;
- * tout réussi avec aide : Or ; 4/5 Argent, 3/5 Bronze). Une médaille gagnée n'est jamais perdue.
+ * Médaille d'une notion : fixée par le niveau de difficulté auquel une série a été réussie et par
+ * l'aide demandée (`seriesMedalScore`, docs/adr/0068). Une médaille gagnée n'est jamais perdue.
  * En arrière-plan, la répétition espacée (J0, J+2, J+7, puis mensuel) propose les notions
  * « à revoir » ; une série pas encore réussie remet la notion à revoir le lendemain.
  */
@@ -20,10 +22,14 @@ export interface SkillState {
   readonly maintained: number;
   /**
    * Meilleure série sur cette notion, quelle que soit sa longueur (4 questions, ou 5 en calcul de
-   * tête) : 6 = tout réussi sans aide (Diamant), 5 = tout réussi avec aide (Or), 4 = une question
-   * pas encore réussie (Argent), 3 = deux (Bronze).
+   * tête) : 6 = tout réussi sans aide (Diamant), 5 = tout réussi avec au plus 1 question aidée
+   * (Or), 4 = une question pas encore réussie ou plusieurs aidées (Argent), 3 = deux (Bronze).
+   * Depuis l'ADR 0069, cette échelle est la médaille acquise (maximum de l'ancienne règle et de la
+   * règle par niveau), jamais abaissée.
    */
   readonly best: number;
+  /** Plus haut niveau de difficulté (1 à 5) auquel une série a été réussie ; 0 = inconnu. */
+  readonly bestLevel?: number;
 }
 
 export interface SkillSessionResult {
@@ -46,7 +52,7 @@ export function toStage(value: number): Stage {
 }
 
 export function newSkillState(skillId: string): SkillState {
-  return { skillId, stage: 0, due: null, attempts: 0, correct: 0, recent: [], maintained: 0, best: 0 };
+  return { skillId, stage: 0, due: null, attempts: 0, correct: 0, recent: [], maintained: 0, best: 0, bestLevel: 0 };
 }
 
 /** Nombre de jours d'un jour AAAA-MM-JJ à un autre. */
@@ -68,12 +74,35 @@ export const SERIES_LENGTH = 5;
 export const UNAIDED_SERIES = SERIES_LENGTH + 1;
 
 /**
+ * ANCIENNE règle (avant l'ADR 0069, voir `seriesMedalScore`), gardée pour les simulations d'économie.
  * Note d'une série complète : 5 − questions pas encore réussies (une série de 4 toute réussie vaut
  * 5, comme une de 5). `solved` compte les réussites avec ou sans aide ; `unaided` (toutes justes
- * du premier coup, sans indice ni explication) donne la note Diamant.
+ * du premier coup, sans indice) donne la note Diamant. Au-delà de `MAX_AIDED_QUESTIONS` questions
+ * aidées (`aided` : indice demandé ou rattrapage au 2e essai), l'Or n'est pas atteint.
  */
-export const seriesScore = (solved: number, length: number, unaided = false) =>
-  unaided && solved >= length ? UNAIDED_SERIES : Math.max(0, SERIES_LENGTH - (length - solved));
+export function seriesScore(solved: number, length: number, unaided = false, aided = 0): number {
+  if (unaided && solved >= length) return UNAIDED_SERIES;
+  const score = Math.max(0, SERIES_LENGTH - (length - solved));
+  return aided > MAX_AIDED_QUESTIONS ? Math.min(score, SERIES_LENGTH - 1) : score;
+}
+
+/** Série réussie : au moins 80 % des questions trouvées (même seuil que la répétition espacée). */
+export const isSeriesPassed = (solved: number, length: number) => length > 0 && solved / length >= SUCCESS_RATE;
+
+/**
+ * Note de médaille d'une série réussie (échelle de `best` : 3 Bronze, 4 Argent, 5 Or, 6 Diamant), selon
+ * le niveau `level` où elle s'est jouée et le niveau maximal `maxLevel` de la notion (3 ou 5) :
+ * 5 niveaux : 2 Bronze, 3 Argent, 4 Or, 5 sans aide Diamant (5 avec aide : Or) ;
+ * 3 niveaux : 1 Bronze, 2 Argent, 3 avec aide Or, 3 sans aide Diamant.
+ * Plus de `MAX_AIDED_QUESTIONS` questions aidées : pas au-delà de l'Argent. 0 si le niveau est trop bas.
+ */
+export function seriesMedalScore(level: number, maxLevel: number, unaided: boolean, aided: number): number {
+  const rank = level - (maxLevel > 3 ? 1 : 0); // 1 Bronze, 2 Argent, 3 Or, 4 Diamant (5 niveaux)
+  if (rank < 1) return 0;
+  const diamond = rank >= 3 && level >= maxLevel && unaided;
+  const score = diamond ? UNAIDED_SERIES : SERIES_LENGTH - 3 + Math.min(rank, 3);
+  return aided > MAX_AIDED_QUESTIONS ? Math.min(score, SERIES_LENGTH - 1) : score;
+}
 
 /**
  * Détails facultatifs du bilan d'une série sur une notion (voir `applySession`).
@@ -91,6 +120,13 @@ export interface SessionDetails {
    * mêlait plusieurs notions ; la meilleure fixe la médaille.
    */
   readonly series?: number;
+  /** Niveau de difficulté (1 à 5) de la série réussie ; absent si la série n'est pas réussie. */
+  readonly seriesLevel?: number;
+  /**
+   * Défis : une erreur sous le chrono ne fait jamais redescendre une notion acquise (palier et
+   * date de révision inchangés ; les réponses restent comptées).
+   */
+  readonly protectAcquired?: boolean;
 }
 
 /** Applique le bilan d'une série sur une notion (au plus une progression par jour). */
@@ -98,7 +134,7 @@ export function applySession(
   state: SkillState,
   result: SkillSessionResult,
   today: string,
-  { answers = [], reviewSoon = false, series }: SessionDetails = {},
+  { answers = [], reviewSoon = false, series, seriesLevel, protectAcquired = false }: SessionDetails = {},
 ): SkillState {
   const recent = [...state.recent, ...answers].slice(-RECENT_WINDOW);
   const base = {
@@ -107,8 +143,10 @@ export function applySession(
     correct: state.correct + result.correct,
     recent,
     best: Math.max(state.best, Math.min(UNAIDED_SERIES, series ?? 0)),
+    bestLevel: Math.max(state.bestLevel ?? 0, Math.min(5, seriesLevel ?? 0)),
   };
   if (result.answered === 0) return state;
+  if (protectAcquired && acquired(state) && result.correct / result.answered < SUCCESS_RATE) return base;
   const next = schedule(state, base, result, today);
   // Explication demandée : la notion est reproposée dès demain, sans rien retirer à l'élève.
   return reviewSoon ? { ...next, due: addDays(today, GAP_AFTER_STAGE[0]) } : next;
@@ -176,6 +214,24 @@ export function medal(state: Pick<SkillState, 'best'> | undefined): Medal {
   if (best === SERIES_LENGTH - 1) return 'argent';
   if (best === SERIES_LENGTH - 2) return 'bronze';
   return 'aucune';
+}
+
+/** Ce qu'il faut réussir pour gagner la médaille suivante (null : Diamant déjà gagné). */
+export interface NextMedal {
+  readonly medal: Exclude<Medal, 'aucune'>;
+  readonly level: number;
+  /** Série à réussir sans aucune aide (Diamant). */
+  readonly unaided: boolean;
+}
+
+export function nextMedal(state: Pick<SkillState, 'best'> | undefined, maxLevel: number): NextMedal | null {
+  const have = MEDALS.indexOf(medal(state)); // -1 si aucune
+  const target = MEDALS[have + 1] as Exclude<Medal, 'aucune'> | undefined;
+  if (target === undefined) return null;
+  const shift = maxLevel > 3 ? 1 : 0;
+  const rank = Math.min(have + 2, 3); // rang de niveau : 1 Bronze, 2 Argent, 3 Or et Diamant (haut niveau)
+  const level = target === 'diamant' ? maxLevel : rank + shift;
+  return { medal: target, level, unaided: target === 'diamant' };
 }
 
 /** Notion acquise : médaille d'or ou de diamant (série entièrement réussie). */

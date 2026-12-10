@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, type Profile, type ProfileCreate, type ProfileUpdate } from '@epicademie/shared';
+import { api, type Profile, type ProfileCreate, type ProfileUpdate, type TitleChoice } from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
 import { LONG_FRESH_MS } from '../../shared/api/queryClient.ts';
 
@@ -47,6 +47,18 @@ export function useUpdateProfile(id: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (patch: ProfileUpdate) => request(api.updateProfile, { params: { id }, body: patch }),
+    onSuccess: (profile) => {
+      qc.setQueryData(keys.one(id), profile);
+      void qc.invalidateQueries({ queryKey: keys.all });
+    },
+  });
+}
+
+/** Enregistre les titres portés (ceinture + insigne) ; le serveur contrôle que les titres sont gagnés. */
+export function useSetTitleChoice(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (choice: TitleChoice) => request(api.setTitleChoice, { params: { id }, body: choice }),
     onSuccess: (profile) => {
       qc.setQueryData(keys.one(id), profile);
       void qc.invalidateQueries({ queryKey: keys.all });

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../check.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
 import { boldTerms, isDefined, SUBJECT_GLOSSARIES } from '../glossaires.ts';
@@ -36,7 +38,8 @@ describe('histoire cm2 — Se repérer dans le temps', () => {
       'hcm2-durees',
       'hcm2-reperes-cycle3',
     ]);
-    for (const s of SKILLS) expect([s.levels, s.version], s.id).toEqual([5, 1]);
+    for (const s of SKILLS) expect([s.levels, s.version, s.sens?.length], s.id).toEqual([5, 2, 1]);
+    for (const s of SKILLS) expect(sensIssues(s), s.id).toEqual([]);
   });
 
   it('cite pour chaque fait une source du registre et une citation ; termes du mémo définis', () => {
@@ -175,7 +178,7 @@ describe('histoire cm2 — Se repérer dans le temps', () => {
         .map((o) => REPERES.find((r) => o.startsWith(r.label))!)
         .sort((a, b) => a.t - b.t)
         .map((r) => r.date);
-      expect(q.steps.at(-2), q.prompt).toBe(`Rangés : ${dates.join(', puis ')}.`);
+      expect(q.steps.at(-2), q.prompt).toBe(`Range les dates : ${dates.join(', puis ')}.`);
     }
   });
 
@@ -253,10 +256,57 @@ describe('histoire cm2 — Se repérer dans le temps', () => {
       if (q.answer.kind === 'choice') expect(q.answer.options[q.answer.correct]).toBe(wrong[0]);
       else {
         const label = wrong[0]!.replace(/ en \d+\.$/, '');
-        expect(q.answer.kind === 'text' && q.answer.accepted).toEqual([
+        expect(q.answer.kind === 'text' && q.answer.accepted[0]).toEqual(
           String(REPERES.find((r) => r.label === label)!.t),
-        ]);
+        );
       }
+    }
+  });
+
+  it('le détecteur ne signale plus rien', () => {
+    for (const s of SKILLS) {
+      const report = analyzeSkill(s, { id: 'hcm2-se-reperer', subject: 'histoire', grade: 'cm2' });
+      expect({ id: s.id, counts: report.counts, words: report.words }).toEqual({ id: s.id, counts: {}, words: [] });
+    }
+  });
+
+  it('explique en 3 ou 4 bulles, la dernière donnant la réponse en gras', () => {
+    for (const s of SKILLS) {
+      for (const q of LEVELS.flatMap((level) => questions(s.id, level))) {
+        expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+        expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+        const last = q.steps.at(-1)!;
+        expect(last, q.prompt).toMatch(/\*\*.+\*\*/);
+        if (q.answer.kind === 'choice') expect(last, q.prompt).toContain(q.answer.options[q.answer.correct]);
+      }
+    }
+  });
+
+  it('ne montre que des calculs justes dans les explications', () => {
+    let seen = 0;
+    for (const s of SKILLS) {
+      for (const q of LEVELS.flatMap((level) => questions(s.id, level))) {
+        for (const [, a, op, b, result] of q.steps.join(' ').matchAll(/(\d+) ([−+]) (\d+) = (\d+)/g)) {
+          expect(Number(a) + (op === '+' ? 1 : -1) * Number(b), q.prompt).toBe(Number(result));
+          seen++;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(100);
+  });
+
+  it('accepte les écritures d’une année et ne souffle pas la réponse dans l’indice', () => {
+    for (const q of LEVELS.flatMap((level) => questions('hcm2-reperes-cycle3', level))) {
+      if (q.answer.kind !== 'text') continue;
+      const [year] = q.answer.accepted;
+      for (const text of [`en ${year}`, `l’an ${year}`]) {
+        expect(check(q, { kind: 'text', text }).correct, q.prompt).toBe(true);
+      }
+      expect(q.hint, q.prompt).not.toContain(year);
+    }
+    for (const q of questions('hcm2-durees', 1)) {
+      if (q.answer.kind !== 'choice') continue;
+      expect(q.hint, q.prompt).not.toMatch(/cent|mille/);
     }
   });
 });
