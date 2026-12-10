@@ -26,7 +26,7 @@ const drawn = (region: HTMLElement) =>
       return pill?.dataset.reached === 'true' ? '~' : '.';
     })
     .join(' ');
-/** La seule récompense sous la barre : « 4:C » (jour du coffre : C cadenas, A à ouvrir, O ouvert). */
+/** Le coffre à côté de la barre : « 4:C » (jour du coffre : C fermé, A à ouvrir, O ouvert). */
 const next = (region: HTMLElement) => {
   const tile = within(region).getByTestId(/^coffre-serie-\d$/);
   const state = { claimed: 'O', ready: 'A', locked: 'C' }[tile.dataset.state ?? ''];
@@ -47,7 +47,7 @@ describe('accueil : carte du jour', () => {
     expect(line(region)).toHaveTextContent(/^$/);
     expect(region).toHaveTextContent('0 jour d’affilée');
     expect(drawn(region)).toBe('. . . C . . C');
-    // Mini-coffres sur la barre, non cliquables ; dessous, seulement la prochaine récompense, avec un cadenas.
+    // Mini-coffres sur la barre, non cliquables ; à côté, le prochain coffre, fermé avec son avancement.
     expect(within(line(region)).queryByRole('button')).toBeNull();
     expect(next(region)).toBe('4:C');
     // Plus de trait doré : le feu seul remplit.
@@ -65,6 +65,10 @@ describe('accueil : carte du jour', () => {
       expect(box).toHaveAttribute('data-checked', 'false');
     }
     expect(screen.queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
+    // Coffre du jour à côté des quêtes, fermé et assombri tant que les missions ne sont pas faites.
+    const chestSlot = within(list).getByTestId('coffre-du-jour');
+    expect(chestSlot).toHaveAttribute('data-state', 'locked');
+    expect(chestSlot.querySelector('img')?.className).toMatch(/grayscale/);
     expect(list).not.toHaveTextContent(/·|\/3/);
     for (const frame of [region, list]) {
       expect(frame.textContent).not.toMatch(/Fais les quêtes|bûche/);
@@ -72,7 +76,7 @@ describe('accueil : carte du jour', () => {
     }
   });
 
-  it('coffre gagné à ouvrir : sous la barre, un appui l’ouvre (butin montré), puis il reste ouvert', async () => {
+  it('coffre gagné à ouvrir : à côté de la barre, un appui l’ouvre (butin montré), puis il reste ouvert', async () => {
     localStorage.setItem('epicademie.flamme.11111111-1111-4111-8111-111111111111', '2026-12-12');
     const { user, server } = renderApp('/jour', { daily: makeDaily('2026-12-12', { streak: makeStreak(4, [4]) }) });
     const region = await fire();
@@ -89,6 +93,36 @@ describe('accueil : carte du jour', () => {
     expect(within(region).queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('coffre de la série à côté du feu : fermé avec « 2/4 », sans bouton', async () => {
+    renderApp('/jour', { daily: streakDay(2) });
+    const region = await fire();
+    const slot = within(region).getByTestId('coffre-serie-4');
+    expect(slot).toHaveAttribute('data-state', 'locked');
+    expect(slot).toHaveTextContent('2/4');
+    expect(slot.querySelector('img')?.className).toMatch(/grayscale/);
+    expect(within(slot).queryByRole('button')).toBeNull();
+    expect(within(region).queryByRole('button', { name: /^Ouvrir/ })).not.toBeInTheDocument();
+  });
+
+  it('coffre du jour à côté des quêtes : brillant « Ouvrir » une fois les missions faites, ouvert ensuite', async () => {
+    const daily = makeDaily('2026-11-30', {
+      quests: [questProgress('seul', 5), questProgress('boss', 1), questProgress('serie', 1)],
+      chest: { ready: true, opened: false },
+    });
+    const { user } = renderApp('/jour', { daily });
+    const region = await quests();
+    const slot = within(region).getByTestId('coffre-du-jour');
+    // La liste des missions et le coffre partagent la même rangée.
+    expect(missions(region).parentElement?.parentElement).toBe(slot.parentElement);
+    expect(slot).toHaveAttribute('data-state', 'ready');
+    expect(slot).toHaveAccessibleName('Ouvrir le coffre du jour');
+    expect(slot.querySelector('img')?.className).toMatch(/chest-ready/);
+    await user.click(slot);
+    await waitFor(() => expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'claimed'));
+    expect(within(region).getByTestId('coffre-du-jour')).toHaveTextContent('Ouvert');
+    expect(within(region).getByTestId('coffre-du-jour').querySelector('img')?.getAttribute('src')).toContain('-ouvert');
+  });
+
   it.each([
     [1, 1, '~ . . C . . C', '4:C'],
     [3, 3, '~ ~ ~ C . . C', '4:C'],
@@ -97,7 +131,7 @@ describe('accueil : carte du jour', () => {
     // Nouveau cycle : le 8e jour revient à la première pastille, les deux coffres sont à regagner.
     [8, 1, '~ . . C . . C', '4:C'],
   ])(
-    '%i jours d’affilée : feu sur la partie parcourue, prochaine récompense dessous',
+    '%i jours d’affilée : feu sur la partie parcourue, prochain coffre à côté',
     async (days, burning, expected, reward) => {
       renderApp('/jour', { daily: streakDay(days) });
       const region = await fire();
@@ -121,7 +155,7 @@ describe('accueil : carte du jour', () => {
     expect(images.map((i) => i.getAttribute('src')?.includes('-ouvert'))).toEqual([true, false]);
   });
 
-  it('les coffres sont dits aux lecteurs d’écran, gagnés ou à gagner ; dessous, la prochaine récompense', async () => {
+  it('les coffres sont dits aux lecteurs d’écran, gagnés ou à gagner ; à côté, le prochain coffre', async () => {
     renderApp('/jour', { daily: streakDay(5) });
     const region = await fire();
     const labels = steps(region).map((s) => s.getAttribute('aria-label'));
@@ -129,7 +163,7 @@ describe('accueil : carte du jour', () => {
     expect(labels[6]).toBe('7 jours : pas encore, coffre d’or à gagner');
     expect(labels[0]).toBe('1 jour : atteint');
     expect(within(region).queryByTestId('coffre-serie-4')).not.toBeInTheDocument();
-    expect(within(region).getByTestId('coffre-serie-7')).toHaveTextContent(/^Coffre du 7e jour$/);
+    expect(within(region).getByTestId('coffre-serie-7')).toHaveTextContent('5/7');
   });
 
   it('seul un coffre gagné à ouvrir a son halo animé', async () => {
@@ -143,7 +177,8 @@ describe('accueil : carte du jour', () => {
     renderApp('/jour', { daily: makeDaily('2026-12-12', { streak: makeStreak(5, [4]) }) });
     const tile = within(await fire()).getByTestId('coffre-serie-4');
     expect(tile).toHaveAttribute('data-state', 'ready');
-    expect(tile).toHaveTextContent('Touche pour ouvrir');
+    expect(tile).toHaveTextContent('Ouvrir');
+    expect(tile).toHaveAccessibleName('Ouvrir le coffre du 4e jour');
   });
 
   it('une mission mène au jeu qui la remplit', async () => {

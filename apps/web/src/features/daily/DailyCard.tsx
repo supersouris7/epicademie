@@ -5,9 +5,9 @@ import { DailyQuests } from './DailyQuests.tsx';
 import { StreakRow } from './StreakRow.tsx';
 
 /**
- * Carte du jour, sur l'accueil, en deux encadrés empilés : la Série de feu (barre et coffres),
- * puis les missions (un toucher mène au jeu qui les remplit) et le coffre du jour. Rien n'est annoncé
- * comme perdu.
+ * Carte du jour, en deux encadrés côte à côte : la Série de feu (la barre et, à côté, le coffre
+ * de la série avec son avancement), puis les missions (un toucher mène au jeu qui les remplit) avec
+ * le coffre du jour à côté. Rien n'est annoncé comme perdu.
  */
 export function DailyCard({ profile }: { readonly profile: Profile }) {
   const { data: daily } = useQuery(dailyQuery(profile.id));

@@ -187,13 +187,14 @@ remplie selon le rang atteint dans le cycle de 7 jours ; le feu brûle dans le g
 au-dessus. Les coffres
 (petit au 4e jour, d’or au 7e ; assombris puis ouverts) sont posés sur leur pastille et la cachent entièrement ;
 la flamme, animée en boucle (figée avec les animations réduites), remplace celle du jour atteint et dépasse autour
-du coffre quand ils se rencontrent. « n jours d’affilée » en petit dessous (masqué sur téléphone). Aucun texte
-d’explication.
+du coffre quand ils se rencontrent. « n jours d’affilée » en petit dessous (masqué sur téléphone). À côté de la
+barre, le prochain coffre de la série : image du coffre fermée et assombrie avec son avancement (« 2/4 »),
+brillante avec « Ouvrir » quand il est gagné, ouverte ensuite. Aucun texte d’explication.
 
-Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
-(« Coffre ouvert » coché ensuite) ; une ligne d'au moins 44 px par mission (case à cocher, libellé court,
-avancement à droite) qui lance le jeu ; le bouton « Ouvrir le coffre du jour » n'apparaît que sous la liste,
-quand le coffre est gagné.
+Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » ; une ligne d’au moins 44 px par mission
+(case à cocher, libellé court, avancement à droite) qui lance le jeu ; à côté de la liste, le coffre du jour :
+image assombrie tant que les missions ne sont pas toutes faites, brillante avec « Ouvrir » quand elles le sont
+(une seule fois par jour, tenu par le serveur), ouverte ensuite (« Ouvert »).
 
 ## Écran de jeu : écran coupé
 

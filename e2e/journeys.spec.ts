@@ -414,6 +414,8 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
       contentType: 'image/png',
     });
   await expect(quests).toContainText('0 sur 3 faites');
+  // Coffre du jour à côté des quêtes, fermé tant que les missions ne sont pas faites.
+  await expect(quests.getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'locked');
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await expectStreakBar(page);
   await capture('coffres-fermes');
@@ -433,7 +435,7 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
     return route.fulfill({ json: { chest: { ...chest, rarity: 'rare' }, daily } });
   });
   await page.reload();
-  // Coffre du jour sous la ligne « Récompenses » : il brille et s'ouvre d'un toucher.
+  // Coffre du jour à côté des quêtes : il brille et s'ouvre d'un toucher.
   await expect(quests.getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'ready');
   await expect(quests).toContainText('3 sur 3 faites');
   await capture('coffres-a-ouvrir');
@@ -482,6 +484,14 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
     await expect(fireFrame(page).getByRole('list', { name: `Série quotidienne : ${label}` })).toBeVisible();
+    if (count < 4) {
+      // Coffre de la série à côté du feu : fermé avec son avancement (« 3/4 » à 3 jours).
+      await expect(fireFrame(page).getByTestId('coffre-serie-4')).toHaveAttribute('data-state', 'locked');
+      await expect(fireFrame(page).getByTestId('coffre-serie-4')).toContainText(`${count}/4`);
+    } else {
+      // Coffre du 4e jour déjà ouvert à 4 jours : c'est celui du 7e qui est montré.
+      await expect(fireFrame(page).locator('[data-testid="coffre-serie-4"]')).toHaveCount(0);
+    }
     await expectStreakBar(page);
     await testInfo.attach(`serie-${count}-jours`, {
       body: await page.screenshot({ animations: 'disabled' }),
@@ -506,9 +516,9 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
 });
 
 /**
- * Barre de la série : trait, pastilles, coffres et feu en place, sur toute la largeur de l'encadré ;
- * coffres au moins aussi grands que la pastille qu'ils remplacent et posés sur la barre ; texte masqué
- * sur un téléphone tenu droit.
+ * Barre de la série : trait, pastilles, coffres et feu en place, sur toute la largeur de sa rangée
+ * (à côté du coffre de la série) ; coffres au moins aussi grands que la pastille qu'ils remplacent et
+ * posés sur la barre ; texte masqué sur un téléphone tenu droit.
  */
 async function expectStreakBar(page: Page): Promise<void> {
   const card = fireFrame(page);
@@ -524,7 +534,8 @@ async function expectStreakBar(page: Page): Promise<void> {
       const list = root.querySelector('ol[aria-label^="Série quotidienne"]')!;
       const trail = root.querySelector('[data-testid="fire-trail"]');
       return {
-        inner: root.querySelector('h2')!.getBoundingClientRect().width,
+        // Le conteneur de la barre (la barre est à côté du coffre de la série, dans la même rangée).
+        inner: list.parentElement!.parentElement!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
         rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
         // Diamètre d’une pastille, contour compris (bordure 30 unités de 1/16 rem = 1,875 rem).
