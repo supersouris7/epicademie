@@ -748,6 +748,13 @@ const REPRISES = [
   'm3-quotient-puissances',
   'm3-notation-scientifique',
   'm3-problemes-scientifique',
+  'm3-equation-carre',
+  'm3-problemes-racine',
+  'm3-double-distributivite',
+  'm3-identites',
+  'm3-produit-nul',
+  'm3-inequation',
+  'm3-oppose-expression',
 ];
 
 describe('détecteur : catalogue', () => {

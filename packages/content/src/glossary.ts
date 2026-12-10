@@ -1276,6 +1276,40 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'algebre',
   },
   {
+    id: 'inequation',
+    word: 'inéquation',
+    forms: ['inéquation', 'inéquations'],
+    definition:
+      'Une inégalité avec une **inconnue** (souvent x), par exemple 2x ≥ 5. La résoudre, c’est trouver toutes les valeurs de x qui rendent l’inégalité vraie.',
+    example: 'x ≥ 3 est la solution de 2x ≥ 6.',
+    family: 'algebre',
+  },
+  {
+    id: 'identite-remarquable',
+    word: 'identité remarquable',
+    forms: ['identité remarquable', 'identités remarquables'],
+    definition:
+      'Une égalité toujours vraie, qu’on utilise pour **développer** ou **factoriser** vite : (a + b)² = a² + 2ab + b².',
+    example: '(x + 3)² = x² + 6x + 9.',
+    family: 'algebre',
+  },
+  {
+    id: 'produit-nul',
+    word: 'produit nul',
+    forms: ['produit nul', 'produits nuls'],
+    definition: 'Un produit de facteurs est nul si et seulement si l’un de ses **facteurs** est nul.',
+    example: '(x − 2)(x + 5) = 0 donne x = 2 ou x = −5.',
+    family: 'algebre',
+  },
+  {
+    id: 'negatif',
+    word: 'négatif',
+    forms: ['négatif', 'négatifs', 'négative', 'négatives'],
+    definition: 'Plus petit que zéro : il porte un signe − devant lui.',
+    example: '−3 est négatif : −3 < 0.',
+    family: 'relatifs',
+  },
+  {
     id: 'lutin',
     word: 'lutin',
     forms: ['lutin', 'lutins'],
