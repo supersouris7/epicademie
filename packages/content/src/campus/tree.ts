@@ -2,7 +2,8 @@ import type { CampusBuildingId, CampusLaneId, CampusStep } from '@epicademie/sha
 
 /**
  * Les cinq arbres du Campus v4 (docs/adr/0066, docs/contenus/campus.md) : une étape commune, puis deux voies de deux étapes.
- * Les pictogrammes sont décoratifs (les images du lot Campus les remplaceront). Notions : cycle 4, sources à vérifier.
+ * Les pictogrammes sont décoratifs (les images du lot Campus les remplaceront). Notions : cycle 4, sources vérifiées
+ * le 10/12/2026 sur les programmes en vigueur (voir le rapport de docs/contenus/referentiel).
  */
 
 export interface StepDef {
@@ -48,7 +49,7 @@ export const BUILDINGS: readonly BuildingDef[] = [
     color: '#3fc944',
     notions:
       'démarche d’investigation (observation, hypothèse, expérience à un seul facteur), classification, pollinisation',
-    source: { ref: 'Sciences de la vie et de la Terre, cycle 4 (BO n° 31 du 30/07/2020) : à vérifier', checked: false },
+    source: { ref: 'Sciences de la vie et de la Terre, cycle 4 (BOEN n° 31 du 30 juillet 2020)', checked: true },
     root: s('nature-racine', 'Potager', 'Observer ou supposer ?', '🌱'),
     lanes: [
       {
@@ -86,7 +87,7 @@ export const BUILDINGS: readonly BuildingDef[] = [
     short: 'Énergie',
     color: '#ff8a1f',
     notions: 'chaîne d’énergie, puissance et énergie (E = P × t), stockage, moyenne, comparaison de productions',
-    source: { ref: 'Physique-chimie et technologie, cycle 4 (BO n° 31 du 30/07/2020) : à vérifier', checked: false },
+    source: { ref: 'Physique-chimie, cycle 4 (BOEN n° 31 du 30 juillet 2020)', checked: true },
     root: s('energie-racine', 'Atelier de l’énergie', 'La chaîne d’énergie', '🔌'),
     lanes: [
       {
@@ -125,8 +126,8 @@ export const BUILDINGS: readonly BuildingDef[] = [
     color: '#1ec8f2',
     notions: 'séquence, boucle, événement, condition (si… alors… sinon), capteur, variable',
     source: {
-      ref: 'Technologie, algorithmique et programmation, cycle 4 (BO n° 31 du 30/07/2020) : à vérifier',
-      checked: false,
+      ref: 'Technologie, algorithmique et programmation, cycle 4 (BO n° 9 du 29 février 2024)',
+      checked: true,
     },
     root: s('robots-racine', 'Garage à robots', 'Une séquence d’instructions', '🤖'),
     lanes: [
@@ -165,7 +166,7 @@ export const BUILDINGS: readonly BuildingDef[] = [
     short: 'Maths',
     color: '#3d7cf5',
     notions: 'échelle, proportionnalité, pourcentages, vitesse moyenne, moyenne, médiane, étendue',
-    source: { ref: 'Mathématiques, cycle 4 (BO n° 31 du 30/07/2020) : à vérifier', checked: false },
+    source: { ref: 'Mathématiques, cycle 4 (BO n° 10 du 5 mars 2026)', checked: true },
     root: s('maths-racine', 'Bureau des plans', 'Échelle et proportionnalité', '📐'),
     lanes: [
       {
@@ -201,8 +202,8 @@ export const BUILDINGS: readonly BuildingDef[] = [
     color: '#ff4fa0',
     notions: 'saluer, commander, comprendre un prix, une heure, une annonce et une invitation (anglais et espagnol)',
     source: {
-      ref: 'Langues vivantes, cycle 4 (BO n° 31 du 30/07/2020), niveau A2 du CECRL : à vérifier',
-      checked: false,
+      ref: 'Langues vivantes, cycle 4 (arrêté du 5 mai 2025, BO n° 22 de 2025), niveau A2 du CECRL',
+      checked: true,
     },
     root: s('langues-racine', 'Guichet d’accueil', 'Dire bonjour dans deux langues', '👋'),
     lanes: [

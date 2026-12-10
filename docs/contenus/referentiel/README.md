@@ -4,7 +4,8 @@ Un fichier par matière et par classe : notions du programme en vigueur, regroup
 l’état du contenu existant. Les textes officiels ont été récupérés le 24/11/2026 (copies d’archive : les sites
 du ministère refusent les accès automatisés) ; les extraits texte servent aux lots de contenu.
 CM1 : histoire, géographie, sciences, anglais et EMC revérifiés le 25/11/2026 sur les arrêtés en vigueur à la rentrée
-2026 (textes cités dans chaque fichier).
+2026 (textes cités dans chaque fichier). Le 10/12/2026, toutes les matières et toutes les classes (CM1 → 3e) ont été
+revérifiées sur les textes officiels téléchargés : voir [verification-programmes-2026-12-10.md](verification-programmes-2026-12-10.md).
 
 | Matière    | Classe | Fichier                                | Chapitres (lots) | Notions visées |
 | ---------- | ------ | -------------------------------------- | ---------------- | -------------- |

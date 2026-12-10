@@ -1,6 +1,6 @@
 import { q, type Question } from './question.ts';
 
-/** Banque du bâtiment Robots (Labo) : séquence, boucle, événement, condition, capteur, variable (cycle 4, sources à vérifier). */
+/** Banque du bâtiment Robots (Labo) : séquence, boucle, événement, condition, capteur, variable (cycle 4, sources vérifiées le 10/12/2026). */
 export const ROBOTS: Readonly<Record<string, readonly Question[]>> = {
   'robots-racine': [
     q(

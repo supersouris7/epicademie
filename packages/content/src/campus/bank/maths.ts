@@ -1,6 +1,6 @@
 import { q, type Question } from './question.ts';
 
-/** Banque du bâtiment Maths (Observatoire) : échelle, proportionnalité, pourcentages, vitesse, moyenne, médiane (cycle 4, sources à vérifier). */
+/** Banque du bâtiment Maths (Observatoire) : échelle, proportionnalité, pourcentages, vitesse, moyenne, médiane (cycle 4, sources vérifiées le 10/12/2026). */
 export const MATHS: Readonly<Record<string, readonly Question[]>> = {
   'maths-racine': [
     q('Sur le plan, 1 cm = 5 m. 3 cm sur le plan, c’est…', '15 m', '8 m', '3 m', '3 × 5 = 15 m.'),

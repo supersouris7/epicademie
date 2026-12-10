@@ -1,6 +1,6 @@
 import { q, type Question } from './question.ts';
 
-/** Banque du bâtiment Nature (Serre) : démarche d'investigation, classification, pollinisation (cycle 4, sources à vérifier). */
+/** Banque du bâtiment Nature (Serre) : démarche d'investigation, classification, pollinisation (cycle 4, sources vérifiées le 10/12/2026). */
 export const NATURE: Readonly<Record<string, readonly Question[]>> = {
   'nature-racine': [
     q(

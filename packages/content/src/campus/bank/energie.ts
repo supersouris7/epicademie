@@ -1,6 +1,6 @@
 import { q, type Question } from './question.ts';
 
-/** Banque du bâtiment Énergie (Centrale) : chaîne d'énergie, puissance et énergie, stockage, moyenne (cycle 4, sources à vérifier). */
+/** Banque du bâtiment Énergie (Centrale) : chaîne d'énergie, puissance et énergie, stockage, moyenne (cycle 4, sources vérifiées le 10/12/2026). */
 export const ENERGIE: Readonly<Record<string, readonly Question[]>> = {
   'energie-racine': [
     q(

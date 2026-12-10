@@ -1,6 +1,6 @@
 import { q, type Question } from './question.ts';
 
-/** Banque du bâtiment Langues (Maison du monde) : anglais et espagnol, niveau A2 (cycle 4, sources à vérifier). */
+/** Banque du bâtiment Langues (Maison du monde) : anglais et espagnol, niveau A2 (cycle 4, sources vérifiées le 10/12/2026). */
 export const LANGUES: Readonly<Record<string, readonly Question[]>> = {
   'langues-racine': [
     q(
