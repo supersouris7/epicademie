@@ -21,3 +21,6 @@ palier visé : trop long à obtenir.
 - Les paliers déjà gagnés restent acquis (insertion idempotente, jamais de retrait) ; ceux que la nouvelle règle
   rend atteints sont attribués au prochain rattrapage.
 - Écran : les titres s'affichent sans condition chiffrée ; « Mes titres » n'a pas de texte de règle à changer.
+  Amendé (décision client du 01/12/2026, tuile du titre de classe) : la **condition courte** du prochain
+  titre (« 40 % des notions médaillées ») est affichée sur la tuile du parcours et, dans « Mes titres »,
+  sous le prochain contour seul.

@@ -266,16 +266,25 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   const frame = path.locator('img[data-frame="argent"]');
   await expect(frame).toHaveAttribute('src', /frames\/argent\.webp/);
   await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
-  // Au toucher : la fenêtre « Mes titres » (modale, focus sur la fenêtre), le titre porté a son halo.
-  await path.getByRole('button', { name: /Voir tous les titres/ }).click();
+  // Au toucher : la fenêtre « Mes titres » (modale, focus sur la fenêtre), grille des cinq contours,
+  // halo doré sur le titre porté, cadenas sur les non gagnés, condition seulement sur le prochain.
+  const tileButton = path.getByRole('button', { name: /Voir tous les titres/ });
+  await tileButton.click();
   const titles = page.getByRole('dialog', { name: 'Mes titres' });
   await expect(titles.getByRole('listitem')).toHaveCount(5);
   await expect(titles).toBeFocused();
   await expect(titles.locator('[aria-current="true"]')).toContainText('Coach');
+  const locked = titles.getByRole('listitem').nth(2);
+  await expect(locked).toContainText('Champion');
+  await expect(locked).toContainText('verrouillé');
+  await expect(locked).toContainText('40 % des notions médaillées');
+  await expect(titles.getByRole('listitem').nth(3)).not.toContainText('notions médaillées');
+  await expect(titles.getByRole('button', { name: 'Fermer' })).toBeVisible();
   if (process.env.CAPTURES_DIR)
     await page.screenshot({ path: `${process.env.CAPTURES_DIR}/mes-titres-${testInfo.project.name}.png` });
-  await page.keyboard.press('Escape');
+  await titles.getByRole('button', { name: 'Fermer' }).click();
   await expect(titles).toHaveCount(0);
+  await expect(tileButton).toBeFocused();
   await expect(page.locator(CUPS)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
@@ -595,6 +604,9 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
   await expect(opening).toContainText('jours d’affilée !');
   await expect(opening).toContainText('Touche l’écran pour jouer');
   await expect(opening).not.toContainText(/coffre/i);
+  // Pas de barre de la série dans l'ouverture (décision du 01/12) : elle reste sur l'accueil.
+  await expect(opening.getByRole('list')).toHaveCount(0);
+  await expect(opening.getByTestId('fire-trail')).toHaveCount(0);
   await page.waitForTimeout(2800);
   await capture(page, info, 'ouverture');
   await expectSmoothFire(page, info, page.getByTestId('opening-fire'), 'ouverture');
@@ -625,6 +637,8 @@ test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async (
   const opening = page.getByTestId('daily-opening');
   await page.reload();
   await expect(opening).toContainText('Touche pour récupérer ta récompense');
+  // Pas de barre de la série dans l'ouverture : seul le message de récompense apparaît.
+  await expect(opening.getByRole('list')).toHaveCount(0);
   await page.waitForTimeout(2800);
   await capture(page, info, 'ouverture-recompense');
   await opening.click();
