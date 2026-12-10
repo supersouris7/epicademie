@@ -86,7 +86,7 @@ const COUPURES: readonly { readonly texte: string; readonly ferme: boolean }[] =
   { texte: 'La lampe est dévissée : elle ne touche plus ses contacts.', ferme: false },
   { texte: 'Tous les éléments sont reliés et l’interrupteur est en position de marche.', ferme: true },
   { texte: 'Le fil coupé a été remplacé par un fil entier.', ferme: true },
-  { texte: 'L’interrupteur est fermé et aucun fil n’est débranché.', ferme: true },
+  { texte: 'L’interrupteur est en position de marche et aucun fil n’est débranché.', ferme: true },
 ];
 
 const niveau3 = (rng: Rng): QuestionDraft => {

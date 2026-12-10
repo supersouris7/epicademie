@@ -266,9 +266,10 @@ export const besoinFonctionCm1 = notionObjetsCm1({
     },
     {
       type: 'savais-tu',
-      text: 'Un objet technique est un objet matériel fabriqué par l’être humain.',
+      text: 'Les objets techniques sont créés par l’être humain pour répondre à nos besoins.',
       source: 'cycle3-2020',
-      citation: 'Les objets techniques abordés au cycle 3 sont des objets matériels',
+      citation:
+        'Cette partie vise à appréhender les liens existant entre les objets créés par l’être humain et les besoins qui en ont motivé la conception et la fabrication',
     },
   ],
   faits: [

@@ -295,7 +295,7 @@ export const famillesMateriauxCm1 = notionObjetsCm1({
   sens: [
     {
       type: 'usage',
-      text: 'Trier les matériaux aide à choisir lequel employer pour fabriquer un objet.',
+      text: 'On classe les matériaux d’après leurs propriétés, notamment pour les trier.',
       source: 'cycle3-2020',
       citation: 'Utiliser les propriétés physiques des matériaux pour les classer, notamment à des fins de tri.',
     },

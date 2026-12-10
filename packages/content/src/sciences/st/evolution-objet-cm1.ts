@@ -28,14 +28,14 @@ const niveau1 = (rng: Rng): QuestionDraft => {
   const ancien = rng.pick(PAIRES);
   const autre = rng.pick(PAIRES.filter((p) => p !== ancien));
   return choisir(rng, {
-    q: 'Laquelle de ces inventions est la plus ancienne ?',
+    q: 'Lequel de ces objets et moyens est le plus ancien ?',
     bon: ancien[0],
     faux: [
       [ancien[1], `« ${maj(ancien[1])} » est l’objet récent qui a remplacé « ${ancien[0]} ».`] as Faux,
       [autre[1], `« ${maj(autre[1])} » est un objet récent, utilisé aujourd’hui.`] as Faux,
     ],
     indice: 'Demande-toi lequel on utilisait il y a très longtemps.',
-    pourquoi: ['Compare l’âge des inventions proposées.', 'Choisis celle qui date d’avant les autres.'],
+    pourquoi: ['Compare l’âge des éléments proposés.', 'Choisis celui qui date d’avant les autres.'],
   });
 };
 
@@ -43,7 +43,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
   const [ancien, recent] = rng.pick(PAIRES);
   const autres = rng.shuffle(PAIRES.filter((p) => p[0] !== ancien && p[1] !== recent)).slice(0, 2);
   return choisir(rng, {
-    q: `Parmi ces objets, lequel a remplacé « ${ancien} » au fil du temps ?`,
+    q: `Parmi ces objets et moyens, lequel a remplacé « ${ancien} » au fil du temps ?`,
     bon: recent,
     faux: [ancien, ...autres.map((p) => p[1])].map((f): Faux => [
       f,
@@ -60,12 +60,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const suite = rng.pick(SUITES);
   return retenir(
     ranger(rng, {
-      prompt: `Range ces objets de la plus ancienne invention à la plus récente : ${[...suite]
+      prompt: `Range ces objets et moyens du plus ancien au plus récent : ${[...suite]
         .sort((a, b) => a.localeCompare(b, 'fr'))
         .join(' ; ')}.`,
       enOrdre: [...suite],
       hint: 'Demande-toi lequel on utilisait il y a 200 ans.',
-      pourquoi: ['Compare l’âge de chaque objet.', 'Range du plus ancien au plus récent.'],
+      pourquoi: ['Compare l’âge de chaque élément.', 'Range du plus ancien au plus récent.'],
     }),
   );
 };
@@ -206,7 +206,7 @@ export const evolutionObjetCm1 = notionObjetsCm1({
     },
     {
       type: 'usage',
-      text: 'Voir un objet évoluer, c’est comprendre comment on répond mieux à un besoin.',
+      text: 'Voir un objet évoluer, c’est comparer des réponses à un même besoin.',
       source: 'cycle3-2020',
       citation:
         'Comparer des réponses à des besoins dans différents contextes ; par exemple se déplacer en milieu urbain ou rural.',
