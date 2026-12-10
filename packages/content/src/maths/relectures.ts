@@ -310,4 +310,5 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm4-cercle-circonscrit', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm4-diagonales', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm4-proprietes-parallelogramme', version: 2, lot: 'ma-4e-n04', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm4-pythagore-reciproque', version: 2, lot: 'rp-ma-4e-n04', date: '2026-12-10', verdict: 'ok' },
 ];
