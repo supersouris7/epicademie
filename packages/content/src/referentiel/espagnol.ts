@@ -7,7 +7,7 @@ import type { Referential } from './types.ts';
  */
 export const ESPAGNOL_REFERENTIAL: Referential = {
   subject: 'espagnol',
-  version: 1,
+  version: 2,
   grades: {
     '5e': [
       E('e5-se-presenter'),
@@ -19,6 +19,7 @@ export const ESPAGNOL_REFERENTIAL: Referential = {
     ],
     '4e': [
       E('e4-irreguliers', 'e5-present'),
+      E('e4-gerondif-futur-imperatif', 'e4-irreguliers'),
       E('e4-imparfait', 'e5-present'),
       E('e4-passe', 'e5-present'),
       E('e4-comparer-obliger', 'e5-groupe-nominal', 'e4-irreguliers'),
