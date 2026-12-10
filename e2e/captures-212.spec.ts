@@ -2,15 +2,15 @@ import { test } from '@playwright/test';
 import { createFirstProfile, signupFamily } from './family.ts';
 
 /**
- * Captures et vidéo de l'écran « Mes titres » (écran plein animé) : `CAPTURES_212=<dossier>` les écrit ;
- * sans cette variable (CI), le test est ignoré. Un titre de bronze est posé par l'API simulée.
+ * Captures de la fenêtre « Mes titres » (modale à fond de dégradé violet) : `CAPTURES_212=<dossier>` les
+ * écrit ; sans cette variable (CI), le test est ignoré. Un titre de bronze est posé par l'API simulée.
  */
 const dir = process.env.CAPTURES_212;
 const SCREENS = { smartphone: { width: 412, height: 915 }, 'ordinateur-tv': { width: 1920, height: 1080 } };
 
-test('captures : écran « Mes titres »', async ({ page, browser }, info) => {
+test('captures : fenêtre « Mes titres »', async ({ page, browser }, info) => {
   test.skip(!dir || info.project.name !== 'smartphone', 'captures à la demande');
-  test.setTimeout(120_000);
+  test.setTimeout(90_000);
   await signupFamily(page);
   await page.getByPlaceholder('Ex. Léa').fill(`Tit${Date.now() % 10000}`);
   await page.getByRole('button', { name: 'Une fille' }).click();
@@ -19,11 +19,7 @@ test('captures : écran « Mes titres »', async ({ page, browser }, info) => {
   await createFirstProfile(page);
   const state = await page.context().storageState();
   for (const [screen, viewport] of Object.entries(SCREENS)) {
-    const context = await browser.newContext({
-      viewport,
-      storageState: state,
-      recordVideo: { dir: `${dir}/tmp`, size: viewport },
-    });
+    const context = await browser.newContext({ viewport, storageState: state });
     const tab = await context.newPage();
     // Titre de classe de bronze déjà récupéré.
     await tab.route('**/api/v1/profiles/*/mastery-rewards', async (route) => {
@@ -37,13 +33,9 @@ test('captures : écran « Mes titres »', async ({ page, browser }, info) => {
     await tab.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await tab.waitForTimeout(600);
     await tab.getByRole('button', { name: /Voir tous les titres/ }).click();
-    await tab.waitForTimeout(250);
-    await tab.screenshot({ path: `${dir}/${screen}-1-ouverture.png` });
-    await tab.waitForTimeout(1400);
-    await tab.screenshot({ path: `${dir}/${screen}-2-mes-titres.png` });
-    await tab.waitForTimeout(1500);
-    const video = tab.video();
+    await tab.getByRole('dialog', { name: 'Mes titres' }).waitFor();
+    await tab.waitForTimeout(400);
+    await tab.screenshot({ path: `${dir}/${screen}-mes-titres.png` });
     await context.close();
-    await video?.saveAs(`${dir}/${screen}.webm`);
   }
 });
