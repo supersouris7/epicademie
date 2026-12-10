@@ -52,8 +52,12 @@ import { sourcesEnergie } from './energie-sources.ts';
 import { etats } from './etats.ts';
 import { masseVolume } from './masse-volume.ts';
 import { materiaux } from './materiaux.ts';
+import { materiauxLumiere } from './materiaux-lumiere.ts';
+import { mesurerDeplacement } from './mesure-deplacement.ts';
 import { melanges } from './melanges.ts';
 import { mouvement } from './mouvement.ts';
+import { ombres } from './ombres.ts';
+import { phasesLune } from './phases-lune.ts';
 import { renouvelables } from './renouvelables.ts';
 import { separer } from './separer.ts';
 import { signal } from './signal.ts';
@@ -81,6 +85,14 @@ export const ST_CHAPTERS: readonly Chapter[] = [
     domain: 'physique-chimie',
     title: 'Mouvement et énergie',
     skills: [sourcesEnergie, formesEnergie, mouvement, energieQuotidien],
+  },
+  {
+    id: 'pcm1-mouvement-signaux',
+    subject: 'sciences',
+    grade: 'cm1',
+    domain: 'physique-chimie',
+    title: 'Mouvements, lumière et ombres',
+    skills: [mesurerDeplacement, materiauxLumiere, ombres, phasesLune],
   },
   {
     id: 'vcm1-vivant',

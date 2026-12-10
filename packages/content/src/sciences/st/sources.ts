@@ -706,4 +706,9 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026',
     consultedOn: '2026-11-29',
   },
+  // Lot st-cm1-07 : lumière, ombres et phases de la Lune (articles consultés le 2026-12-10).
+  { ...tlfi('ombre', 'ombre', 'ombre'), consultedOn: '2026-12-10' },
+  { ...academie('satellite', 'satellite'), consultedOn: '2026-12-10' },
+  { ...academie('phase', 'phase'), consultedOn: '2026-12-10' },
+  { ...academie('quartier', 'quartier'), consultedOn: '2026-12-10' },
 ];

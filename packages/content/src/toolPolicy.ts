@@ -664,6 +664,9 @@ const AUCUNE: readonly string[] = [
   'm5-formule-dependance',
   'm5-expression-blocs',
   'm5-parametres-programme',
+  'pcm1-materiaux-lumiere',
+  'pcm1-ombres',
+  'pcm1-phases-lune',
 ];
 
 /** Calcul accessoire : calculatrice proposée. */
@@ -848,6 +851,7 @@ const CALCULATRICE: readonly string[] = [
   'p3-energie',
   'pcm1-masse-volume',
   'pcm1-mouvement',
+  'pcm1-mesurer-deplacement',
   'pcm2-vitesse',
   'p6-masse-volume',
   'p6-vitesse',

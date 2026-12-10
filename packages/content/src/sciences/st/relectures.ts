@@ -98,4 +98,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v6-classification', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v6-reproduction', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v6-developpement', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'pcm1-mesurer-deplacement', version: 1, lot: 'st-cm1-07', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'pcm1-materiaux-lumiere', version: 1, lot: 'st-cm1-07', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'pcm1-ombres', version: 1, lot: 'st-cm1-07', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'pcm1-phases-lune', version: 1, lot: 'st-cm1-07', date: '2026-12-10', verdict: 'ok' },
 ];
