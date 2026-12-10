@@ -2,9 +2,11 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { chaptersOf, getChapter } from '@epicademie/content';
 import { SUBJECTS, type Chest, type MasteryReward, type SkillProgress } from '@epicademie/shared';
-import { cupsIn } from '../../testing/cups.ts';
 import { medalsIn } from '../../testing/medals.ts';
 import { renderApp } from '../../testing/renderApp.tsx';
+
+/** Plus aucune coupe affichée : médailles, reliques et contours d'avatar seulement. */
+const noCups = (el: ParentNode) => expect(el.querySelectorAll('img[src*="/rewards/cups/"]')).toHaveLength(0);
 
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
@@ -53,7 +55,7 @@ describe('chemin d’un chapitre', () => {
     expect(medalsIn(steps.at(-1)!)).toEqual([]);
     // Récompense verrouillée : image et nom seuls, sans texte de déblocage.
     expect(path).not.toHaveTextContent(/\d+\/\d+ en (bronze|argent|or|diamant)/);
-    expect(cupsIn(document.body)).toEqual([]);
+    noCups(document.body);
     expect(document.body.textContent).not.toMatch(BANNED);
   });
 
@@ -120,7 +122,9 @@ describe('chemin d’une matière', () => {
     });
     expect(within(steps.at(-1)!).getByTestId('lock-badge')).toBeInTheDocument();
     expect(within(steps.at(-2)!).getByTestId('lock-badge')).toBeInTheDocument();
-    expect(cupsIn(document.body)).toEqual(['bronze']);
+    // Titre de la matière : la relique de la matière, colorée par les éclats du Mode Histoire (plus de coupe).
+    expect(within(steps.at(-1)!).getByRole('img', { name: /boss vaincus sur \d+ en Maths/ })).toBeInTheDocument();
+    noCups(document.body);
     expect(document.body.textContent).not.toMatch(BANNED);
   });
 
@@ -132,7 +136,7 @@ describe('chemin d’une matière', () => {
     expect(path).not.toHaveTextContent('Trophée de bronze');
   });
 
-  it('titre de matière : une seule coupe, au bout du chemin, après les coffres', async () => {
+  it('titre de matière : la relique de la matière au bout du chemin, après les coffres', async () => {
     renderApp('/jouer/entrainement/maths', {
       rewards: ['bronze', 'argent', 'or'].map((tier) => ({
         kind: 'matiere' as const,
@@ -141,11 +145,13 @@ describe('chemin d’une matière', () => {
       })),
     });
     const path = await screen.findByRole('list', { name: 'Chemin des chapitres' });
-    await waitFor(() => expect(cupsIn(document.body)).toEqual(['or']));
+    await within(path).findByText('Virtuose en Maths · 5e');
     const [chestStep, titleStep] = within(path).getAllByRole('listitem').slice(-2);
     expect(chestStep).toHaveTextContent('2 coffres de diamant');
     expect(titleStep).toHaveTextContent('Virtuose en Maths · 5e');
     expect(within(titleStep!).getByTestId('title-reward')).toHaveAttribute('data-state', 'claimed');
+    expect(within(titleStep!).getByRole('img', { name: /boss vaincus sur \d+ en Maths/ })).toBeInTheDocument();
+    noCups(document.body);
   });
 });
 
@@ -173,7 +179,7 @@ describe('chemin des matières', () => {
     expect(within(path).getByRole('button', { name: 'Anglais' })).toHaveAccessibleDescription(
       `Éclats de la relique : 0/${chapters5e('anglais').filter((c) => c.boss).length}`,
     );
-    expect(cupsIn(document.body)).toEqual([]);
+    noCups(document.body);
     const steps = within(rewardsList).getAllByRole('listitem');
     // Les 3 coffres, puis le titre de la classe (le titre de section est décoratif).
     expect(steps).toHaveLength(2);
@@ -204,7 +210,7 @@ describe('chemin des matières', () => {
     expect(path.querySelector('img[data-frame="argent"]')).not.toBeNull();
     // Cadenas seulement sur les coffres verrouillés, pas sur la tuile du titre.
     expect(within(within(path).getAllByRole('listitem').at(-1)!).queryByTestId('lock-badge')).not.toBeInTheDocument();
-    expect(cupsIn(document.body)).toEqual([]);
+    noCups(document.body);
   });
 
   it('« Mes titres » : modale à fond violet, cinq contours, halo doré seul sur le titre porté, « Fermer »', async () => {
@@ -306,7 +312,7 @@ describe('chemin des matières', () => {
 });
 
 describe('titre de matière à récupérer', () => {
-  it('la coupe s’ouvre en grand avec les confettis, le titre accordé', async () => {
+  it('la relique de la matière en grand avec les confettis, le titre accordé', async () => {
     const reward: MasteryReward = { kind: 'matiere', target: 'maths:5e', tier: 'or' };
     const { user } = renderApp('/jouer/entrainement/maths', {
       rewards: [{ ...reward, titlePending: true }],
@@ -317,7 +323,12 @@ describe('titre de matière à récupérer', () => {
     await user.click(tile);
     const celebration = await screen.findByRole('dialog', { name: 'Félicitations' });
     expect(celebration).toHaveTextContent(/Tu es deven(?:u|ue) Virtuose en Maths · 5e/);
-    expect(cupsIn(celebration)).toEqual(['or']);
+    expect(
+      within(within(celebration).getByTestId('celebration-art')).getByRole('img', {
+        name: /boss vaincus sur \d+ en Maths/,
+      }),
+    ).toBeInTheDocument();
+    noCups(celebration);
     // Confettis : pluie décorative, masquée aux lecteurs d'écran.
     expect(document.querySelector('.pointer-events-none.fixed[aria-hidden]')).not.toBeNull();
     await user.click(screen.getByRole('button', { name: 'Super !' }));

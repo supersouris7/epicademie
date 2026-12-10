@@ -108,7 +108,7 @@ test('Anglais : chapitre du prétérit jouable', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
 });
 
-/** Images des coupes : une seule, au bout du chemin des chapitres. */
+/** Plus aucune coupe affichée dans l'Entraînement. */
 const CUPS = 'img[src*="/rewards/cups/"]';
 
 /** La médaille du palier est affichée et son image réellement chargée. */
@@ -192,10 +192,15 @@ test('Entraînement : coffres gagnés à récupérer au toucher, puis chemin de 
   await expect(chapters).not.toContainText('Trophée de la matière');
   await expectMedal(chapters.getByRole('button', { name: /Calcul mental/ }).locator('img'), 'argent');
   await expect(chapters.getByTestId('medal-hollow').first()).toBeVisible();
-  // La coupe du titre de la matière, après les coffres (grisée tant qu'il n'est pas gagné).
-  await expect(page.locator(CUPS)).toHaveCount(1);
+  // Le titre de la matière, après les coffres : la relique de la matière (grisée tant qu'il n'est pas gagné).
+  await expect(page.locator(CUPS)).toHaveCount(0);
   await expect(chapters.getByTestId('title-reward')).toHaveAttribute('data-state', 'locked');
-  await expect(chapters.getByRole('listitem').last().locator(CUPS)).toHaveAttribute('src', /cups\/bronze\.webp/);
+  await expect(
+    chapters
+      .getByRole('listitem')
+      .last()
+      .getByRole('img', { name: /boss vaincus sur \d+ en Maths/ }),
+  ).toBeVisible();
   await shoot(page, 'matiere-grisee', testInfo);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
@@ -220,7 +225,8 @@ test('Entraînement : titre de matière à récupérer, écran de fête avec con
   await tile.click();
   const party = page.getByRole('dialog', { name: 'Félicitations' });
   await expect(party).toContainText(/Tu es deven(?:u|ue) Virtuose en Maths · 5e/);
-  await expect(party.locator(CUPS)).toHaveAttribute('src', /cups\/or\.webp/);
+  await expect(party.locator(CUPS)).toHaveCount(0);
+  await expect(party.getByRole('img', { name: /boss vaincus sur \d+ en Maths/ })).toBeVisible();
   await shoot(page, 'titre-fete', testInfo);
   await party.getByRole('button', { name: 'Super !' }).click();
   await expect(party).toHaveCount(0);
