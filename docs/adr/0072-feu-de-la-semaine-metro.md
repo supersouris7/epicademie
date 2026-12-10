@@ -1,4 +1,4 @@
-# 0070 — Feu de la semaine en « plan de métro », flamme animée en couches, missions en pastilles
+# 0072 — Feu de la semaine en « plan de métro », flamme animée en couches, missions en pastilles
 
 - Statut : Acceptée
 - Date : 2026-12-10
