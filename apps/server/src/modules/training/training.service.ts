@@ -151,7 +151,6 @@ interface SeriesInput {
   /** Toutes les réponses, seconds essais compris. */
   readonly all: readonly FirstAttempt[];
   readonly rows: readonly FirstAttempt[];
-  readonly regular: readonly FirstAttempt[];
   readonly length: number;
   readonly day: string;
 }
@@ -167,7 +166,7 @@ interface SeriesInput {
 async function updateSkills(
   repo: ReturnType<typeof trainingRepo>,
   session: { readonly profileId: string; readonly mode: string; readonly confused: readonly string[] },
-  { all, rows, regular, length, day }: SeriesInput,
+  { all, rows, length, day }: SeriesInput,
 ): Promise<{ skills: SessionSkillSummary[]; series: ReadonlyMap<string, number>; reviewDue: boolean }> {
   const bySkill = new Map<string, boolean[]>();
   for (const r of rows) bySkill.set(r.skillId, [...(bySkill.get(r.skillId) ?? []), r.correct]);
@@ -180,7 +179,8 @@ async function updateSkills(
     const before = states.get(skillId) ?? newSkillState(skillId);
     reviewDue = reviewDue || isDue(before, day);
     const correct = answers.filter(Boolean).length;
-    const firsts = regular.filter((r) => r.skillId === skillId);
+    // Les questions de la série sur cette notion, variantes comprises (5 au total, décision client 09/12).
+    const firsts = rows.filter((r) => r.skillId === skillId);
     const defi = defiOf(session.mode) !== null;
     // Médaille : niveau auquel la série s'est terminée (rejoué côté serveur), aide demandée.
     const complete = firsts.length >= length && (!defi || acquired(before));
@@ -567,18 +567,20 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         const regular = rows.filter((r) => !r.variant);
         const variants = rows.filter((r) => r.variant);
         const regularCorrect = regular.filter((r) => r.correct).length;
-        // Série de 5 en calcul de tête (toutes les notions « mental »), sinon de 4.
-        const length = seriesLength(regular.every((r) => getSkill(r.skillId)?.mental === true));
-        const perfect = regular.length >= length && regularCorrect === regular.length;
+        const correct = rows.filter((r) => r.correct).length;
+        // Série de 5 questions au total, variantes comprises (décision client 09/12) : 5 en calcul de tête.
+        const length = seriesLength(rows.every((r) => getSkill(r.skillId)?.mental === true));
+        // Sans-faute et score sur les 5 questions de la série, variantes comprises.
+        const perfect = rows.length >= length && correct === rows.length;
         // Défis : bonus de fin selon le score (le sans-faute n'y a pas de sens, la série est sans fin).
         const defi = defiOf(session.mode);
         // « Série autonome » : série terminée à l'Entraînement sans aucun indice (+5 XP, ADR 0070).
-        const autonomous = defi === null && regular.length >= length && session.hints.length === 0;
-        const bonus = finishBonus(defi, perfect, regularCorrect) + (autonomous ? AUTONOMOUS_BONUS_XP : 0);
+        const autonomous = defi === null && rows.length >= length && session.hints.length === 0;
+        const bonus = finishBonus(defi, perfect, correct) + (autonomous ? AUTONOMOUS_BONUS_XP : 0);
         // Droit au coffre de la série : au plus 1 question aidée, aucune trouvée au 2e essai.
         const chestEligible = seriesChestEligible(
           all.filter((r) => r.hinted).length,
-          regular.filter((r) => !r.correct && isSolved(r, all)).length,
+          rows.filter((r) => !r.correct && isSolved(r, all)).length,
         );
 
         // Profil verrouillé avant de lire paliers et record : deux fins de partie simultanées ne
@@ -588,7 +590,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         if (!profile) throw notFound(PROFILE_NOT_FOUND);
         // Répétition espacée : une mise à jour par notion jouée.
         const day = clock.today();
-        const { skills, series, reviewDue } = await updateSkills(repo, session, { all, rows, regular, length, day });
+        const { skills, series, reviewDue } = await updateSkills(repo, session, { all, rows, length, day });
         // Médailles gagnées, notées sans coffre : le rendez-vous du jour les lit.
         for (const [skillId, score] of series) {
           await repo.recordMedals(profile.id, skillId, medalsUpTo(score), sessionId);
@@ -598,7 +600,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           day,
           timeZone,
           rows,
-          correct: regularCorrect,
+          correct,
           chestEligible,
           reviewDue,
         });
@@ -621,7 +623,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         const summary: SessionSummary = {
           regular: { answered: regular.length, correct: regularCorrect },
           variants: { answered: variants.length, correct: variants.filter((r) => r.correct).length },
-          scoreOn20: scoreOn20(regularCorrect, regular.length),
+          scoreOn20: scoreOn20(correct, rows.length),
           xpGained,
           coinsGained,
           perfect,

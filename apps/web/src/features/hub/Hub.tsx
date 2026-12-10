@@ -125,7 +125,7 @@ export function Hub({ profile }: { readonly profile: Profile }) {
               </span>
             )}
           </h2>
-          {/* Multijoueur (ancien onglet « Multi »). Les amis et le mode TV restent joignables par leur adresse. */}
+          {/* Multijoueur (ancien onglet « Multi »). Quiz TV : tuile verrouillée « À venir », mais l'écran de jeu reste joignable par son adresse. */}
           <ul className="grid grid-cols-2 gap-4 phone:grid-cols-1">
             {MODES.filter((m) => m.category === cat.id).map((mode, i) => (
               <ModeTile

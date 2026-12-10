@@ -18,7 +18,8 @@ import {
   type CampusState,
   type CampusUnlock,
 } from '@epicademie/shared';
-import { conflict, notFound } from '../../core/errors.ts';
+import { conflict, notFound, tooManyRequests } from '../../core/errors.ts';
+import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
 import type { Db, Executor } from '../../db/client.ts';
 import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
@@ -27,9 +28,19 @@ import { campusRepo } from './campus.repo.ts';
 export interface CampusDeps {
   readonly db: Db;
   readonly random: Random;
+  readonly clock: Clock;
 }
 
 const NEEDS_GAME = 'Le Campus s’ouvre après ta première partie.';
+
+/**
+ * Limitation de débit des mauvaises réponses de chantier : chaque erreur est une écriture en base (sans effet sur
+ * les gains) ; au-delà de `WRONG_MAX` erreurs par minute et par profil, la réponse est refusée (429) sans rien
+ * enregistrer. Fenêtre en mémoire (défense en profondeur, par instance ; la limite globale par IP s'applique aussi).
+ */
+const WRONG_MAX = 10;
+const WRONG_WINDOW_MS = 60_000;
+const WRONG_TRACK_MAX = 10_000;
 
 /** Transforme un refus des règles en conflit HTTP (409) ; le reste remonte tel quel. */
 async function refusing<T>(work: () => Promise<T>): Promise<T> {
@@ -48,7 +59,22 @@ async function refusing<T>(work: () => Promise<T>): Promise<T> {
  * idempotente (double clic : un seul débit, un seul remboursement). Il ne crédite jamais ni XP, ni coffre, ni titre ; les
  * seules pièces créditées sont celles de « Recommencer l'arbre ».
  */
-export function createCampusService({ db, random }: CampusDeps) {
+export function createCampusService({ db, random, clock }: CampusDeps) {
+  /** Instants des dernières mauvaises réponses, par profil (fenêtre glissante). */
+  const wrongAt = new Map<string, number[]>();
+
+  /** Enregistre une mauvaise réponse ; au-delà de la limite par minute et par profil, refuse (429) sans écriture. */
+  function throttleWrong(profileId: string): void {
+    const now = clock.now().getTime();
+    if (wrongAt.size > WRONG_TRACK_MAX)
+      for (const [id, times] of wrongAt) if (now - (times.at(-1) ?? 0) >= WRONG_WINDOW_MS) wrongAt.delete(id);
+    const recent = (wrongAt.get(profileId) ?? []).filter((at) => now - at < WRONG_WINDOW_MS);
+    if (recent.length >= WRONG_MAX)
+      throw tooManyRequests('Trop d’erreurs d’un coup : attends quelques secondes avant de réessayer.');
+    recent.push(now);
+    wrongAt.set(profileId, recent);
+  }
+
   /** Verrouille le profil et vérifie l'accès (une première partie terminée). */
   async function open(tx: Executor, profileId: string) {
     const profiles = profilesRepo(tx);
@@ -134,6 +160,8 @@ export function createCampusService({ db, random }: CampusDeps) {
         db.transaction(async (tx) => {
           const { data } = await open(tx, profileId);
           const out = answer(data, input);
+          // Mauvaise réponse : débit limité (429) avant toute écriture ; une bonne réponse n'est jamais limitée.
+          if (!out.result.correct) throttleWrong(profileId);
           await persist(tx, profileId, data, out.data);
           return out.result;
         }),

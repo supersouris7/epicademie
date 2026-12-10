@@ -1,25 +1,42 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { gradesOf } from '@epicademie/content';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
-import { DUEL_OPEN_COOLDOWN_MS, type DuelOpenGame, type Profile } from '@epicademie/shared';
+import {
+  DUEL_OPEN_COOLDOWN_MS,
+  gradeInfo,
+  playedGrade,
+  SUBJECTS,
+  subjectLabel,
+  type DuelOpenGame,
+  type Grade,
+  type Profile,
+  type SubjectId,
+  type SubjectInfo,
+} from '@epicademie/shared';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { assetSrc } from '../../design/assets.ts';
 import { ModeBanner } from '../../shared/ui/game/ModeBanner.tsx';
+import { SubjectGrid, SubjectTile } from '../../shared/ui/game/SubjectTile.tsx';
+import { GradeStepper } from '../../shared/ui/GradeStepper.tsx';
+import { useToast } from '../../shared/ui/Toast.tsx';
 import { PlayerPortrait } from '../realtime/index.ts';
 import { noticeText } from './duelText.ts';
 import { useDuel } from './store.ts';
 import { useSkills } from '../../shared/api/queries.ts';
-import { activeSubjects, duelSubjects, useDuelSettings, type DuelSubject } from './duelSettings.ts';
+import { activeSubjects, duelSubjects, trainedCount, useDuelSettings } from './duelSettings.ts';
 
 /** Marge sur le délai entre deux parties ouvertes (le serveur le compte à la réception). */
 const COOLDOWN_MARGIN_MS = 300;
 
 /**
- * Duel 1 contre 1, sur un seul écran : bannière (retour incrusté), matières en jeu, parties en attente de ses amis
- * connectés (« Rejoindre »), puis une seule action principale en bas, à portée de pouce : « Crée une partie »
- * (ou « Annuler ma partie » quand la sienne est ouverte).
+ * Duel 1 contre 1, sur un seul écran : bannière (retour incrusté), choix de la partie en trois étapes
+ * (« 1. La matière » — mêmes tuiles que les autres modes, matières « à venir » grisées —, puis la classe,
+ * puis les chapitres en jeu), parties en attente de ses amis connectés (« Rejoindre »), puis une seule
+ * action principale en bas, à portée de pouce : « Crée une partie » (ou « Annuler ma partie » quand la
+ * sienne est ouverte).
  */
 export function DuelSetup({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
@@ -37,6 +54,9 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
   const bannerSrc = assetSrc('environments-entrainement-banniere');
   // Tant que les notions se chargent, on ne dit pas « pas encore » à tort.
   const locked = !isPending && active.length === 0;
+  // Étape 1 : la matière de la partie (une seule ; les « à venir » restent grisées, non cliquables).
+  const [pick, setPick] = useState<SubjectId | null>(null);
+  const own = playedGrade(profile.grade);
   return (
     <PageShell title="Duel" hideTitle>
       <div className="mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-xl flex-col gap-4 sm:min-h-0">
@@ -67,7 +87,7 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
             </GameButton>
           </section>
         ) : isPending ? null : (
-          <SettingsSummary subjects={subjects} active={active} onEdit={() => void navigate('/arene/parametres')} />
+          <Picker subjects={subjects} own={own} pick={pick} onPick={setPick} />
         )}
         <section
           className={`flex flex-col gap-2 ${locked && others.length === 0 ? 'hidden' : ''}`}
@@ -77,9 +97,24 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
             <h2 id="duel-parties" className="font-display text-xl tracking-wide">
               Parties à rejoindre
             </h2>
-            <GameButton size="sm" variant="surface" icon="icons-navigation-team" onClick={() => void navigate('/amis')}>
-              Mes amis
-            </GameButton>
+            <div className="flex gap-2">
+              <GameButton
+                size="sm"
+                variant="surface"
+                iconOnly
+                icon="icons-navigation-settings"
+                onClick={() => void navigate('/arene/parametres')}
+                aria-label="Matières acceptées en duel"
+              />
+              <GameButton
+                size="sm"
+                variant="surface"
+                icon="icons-navigation-team"
+                onClick={() => void navigate('/amis')}
+              >
+                Mes amis
+              </GameButton>
+            </div>
           </div>
           {mine && (
             <div className="cartoon bg-gold text-on-light flex items-center gap-3 p-3">
@@ -101,22 +136,27 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
           </ul>
         </section>
         {!locked && !isPending && (
-          <div className="mt-auto flex justify-center pt-2 pb-2 sm:mt-2">
+          <div className="mt-auto flex flex-col items-center gap-2 pt-2 pb-2 sm:mt-2">
             {mine ? (
               <GameButton size="lg" variant="surface" className="w-full max-w-sm" onClick={leave}>
                 Annuler ma partie
               </GameButton>
             ) : (
-              <GameButton
-                size="lg"
-                variant="danger"
-                icon="icons-navigation-play"
-                className="w-full max-w-sm"
-                disabled={cooling}
-                onClick={() => create(active)}
-              >
-                Crée une partie
-              </GameButton>
+              <>
+                {!pick && <p className="text-muted text-sm font-bold">Choisis d’abord une matière ci-dessus.</p>}
+                <GameButton
+                  size="lg"
+                  variant="danger"
+                  icon="icons-navigation-play"
+                  className="w-full max-w-sm"
+                  disabled={cooling || pick === null}
+                  onClick={() => {
+                    if (pick) create([pick]);
+                  }}
+                >
+                  Crée une partie
+                </GameButton>
+              </>
             )}
           </div>
         )}
@@ -125,34 +165,92 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
   );
 }
 
-/** Rappel des paramètres : matières en jeu, et le bouton pour les changer. */
-function SettingsSummary({
+/**
+ * Les trois étapes du choix de la partie : « 1. La matière » (mêmes tuiles que les autres modes, matières
+ * « à venir » grisées et non cliquables), puis « 2. La classe », puis « 3. Le chapitre » (les chapitres
+ * de la classe choisie, entraînés ou non).
+ */
+function Picker({
   subjects,
-  active,
-  onEdit,
+  own,
+  pick,
+  onPick,
 }: {
-  readonly subjects: readonly DuelSubject[];
-  readonly active: readonly string[];
-  readonly onEdit: () => void;
+  readonly subjects: ReturnType<typeof duelSubjects>;
+  readonly own: Grade;
+  readonly pick: SubjectId | null;
+  readonly onPick: (id: SubjectId) => void;
 }) {
-  const names = subjects.filter((s) => active.includes(s.id)).map((s) => s.name);
+  const [toast, showToast] = useToast();
+  // Étape 2 : la classe dont on affiche le programme (la sienne d'abord).
+  const [asked, setAsked] = useState<Grade | null>(null);
+  const grades = pick ? gradesOf(pick) : [];
+  const grade: Grade = pick
+    ? (grades.find((g) => g === asked) ?? (grades.includes(own) ? own : (grades[0] ?? own)))
+    : own;
+  const picked = subjects.find((s) => s.id === pick);
+  const chapters = picked?.chapters.filter((c) => c.chapter.grade === grade) ?? [];
+  const pickSubject = (s: SubjectInfo) => {
+    const d = subjects.find((x) => x.id === s.id);
+    if (!d || trainedCount(d) === 0)
+      showToast(`${subjectLabel(s.id, own)} : entraîne-toi d’abord dans cette matière !`);
+    else onPick(s.id);
+  };
   return (
-    <section className="cartoon bg-surface flex items-center gap-3 p-3" aria-labelledby="duel-parametres">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <h2 id="duel-parametres" className="text-muted text-sm font-bold">
-          Tes matières en duel
+    <>
+      <section aria-labelledby="duel-matiere" className="flex flex-col gap-2">
+        <h2 id="duel-matiere" className="font-display text-xl tracking-wide">
+          1. La matière
         </h2>
-        <p className="font-display text-lg leading-tight tracking-wide">{names.join(' · ')}</p>
-      </div>
-      <GameButton
-        size="sm"
-        variant="accent"
-        iconOnly
-        icon="icons-navigation-settings"
-        onClick={onEdit}
-        aria-label="Changer mes matières"
-      />
-    </section>
+        <SubjectGrid label="Matières du duel">
+          {SUBJECTS.map((s) => (
+            <li key={s.id} className={pick === s.id ? 'outline-gold rounded-[1.6rem] outline-4' : undefined}>
+              <SubjectTile subject={s} grade={own} onClick={() => pickSubject(s)} />
+            </li>
+          ))}
+        </SubjectGrid>
+      </section>
+      {picked && (
+        <>
+          <section
+            aria-labelledby="duel-classe"
+            className="cartoon bg-surface flex items-center justify-between gap-3 p-3"
+          >
+            <h2 id="duel-classe" className="font-display text-xl tracking-wide">
+              2. La classe
+            </h2>
+            <GradeStepper grades={grades} value={grade} own={own} onChange={setAsked} />
+          </section>
+          <section aria-labelledby="duel-chapitre" className="flex flex-col gap-2">
+            <h2 id="duel-chapitre" className="font-display text-xl tracking-wide">
+              3. Le chapitre
+            </h2>
+            <p className="text-muted text-sm font-bold">
+              Les chapitres entraînés de {subjectLabel(picked.id, grade)} en {gradeInfo(grade).name} entrent dans le
+              duel.
+            </p>
+            {chapters.length > 0 ? (
+              <ul
+                className="flex list-none flex-col gap-2"
+                aria-label={`Chapitres de ${subjectLabel(picked.id, grade)}`}
+              >
+                {chapters.map(({ chapter, trained }) => (
+                  <li key={chapter.id} className="cartoon bg-surface flex items-center gap-3 p-3">
+                    <span className="font-display min-w-0 flex-1 text-lg tracking-wide">{chapter.title}</span>
+                    <span className="text-muted text-sm font-bold">{trained ? 'entraîné' : 'pas encore'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="cartoon bg-surface-2 text-muted p-3 font-bold">
+                Aucun chapitre de {subjectLabel(picked.id, grade)} en {gradeInfo(grade).name}.
+              </p>
+            )}
+          </section>
+        </>
+      )}
+      {toast}
+    </>
   );
 }
 

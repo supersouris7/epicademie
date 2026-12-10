@@ -47,8 +47,9 @@ export interface Retry {
 }
 
 /**
- * Issue d'une question prévue de la série (les questions similaires n'en ont pas) : trouvée seul du
- * premier coup, avec un Indice, rattrapée au 2e essai ou pas encore trouvée.
+ * Issue d'une question de la série (variante comprise : elle prend la place d'une question régulière,
+ * décision client 09/12) : trouvée seul du premier coup, avec un Indice, rattrapée au 2e essai ou pas
+ * encore trouvée.
  */
 type Mark = 'seul' | 'indice' | 'rattrape' | 'rate';
 
@@ -69,7 +70,7 @@ export interface TrainingScreen {
   readonly hints: number;
   /** Nœud choisi sur une figure (réponse « point »). */
   readonly picked: { readonly x: number; readonly y: number } | null;
-  /** Issues des questions prévues, dans l'ordre (« Trouvé seul » du bilan). */
+  /** Issues des questions de la série, dans l'ordre (« Trouvé seul » du bilan). */
   readonly marks: readonly Mark[];
   /** Questions à revoir (récapitulatif de fin). */
   readonly missed: readonly Missed[];
@@ -131,9 +132,8 @@ export function answerSound(s: TrainingScreen, correct: boolean): SoundName {
   return streak > 0 && streak % 5 === 0 ? 'combo' : 'correct';
 }
 
-/** Ajoute l'issue de la question en cours, si elle compte dans la série. */
-const marked = (s: TrainingScreen, mark: Mark): readonly Mark[] =>
-  s.current?.plan.variant === false ? [...s.marks, mark] : s.marks;
+/** Ajoute l'issue de la question en cours (une variante occupe une case de la barre elle aussi). */
+const marked = (s: TrainingScreen, mark: Mark): readonly Mark[] => [...s.marks, mark];
 
 /** La réponse est la 1re à cette question (elle compte et part au serveur) ; un 2e essai, non. */
 export const isFirstAttempt = (s: TrainingScreen) => s.retry === null;

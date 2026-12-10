@@ -28,7 +28,7 @@ export function SubjectGrid({ label, children }: { readonly label: string; reado
 /**
  * Tuile de matière (style de l'Arène d'évaluation) : relique, nom, puis une rangée de pied de hauteur fixe qui reçoit,
  * selon le mode, une barre de progression ou une pastille (record) ; vide, elle garde la place : toutes les tuiles
- * ont la même hauteur. Matière à venir : tuile grisée, non cliquable (`aria-disabled`), pastille « À venir ».
+ * ont la même hauteur. Matière à venir : tuile grisée (`aria-disabled`, le toucher explique « arrive bientôt »), pastille « À venir ».
  */
 export function SubjectTile({
   subject,
@@ -63,7 +63,9 @@ export function SubjectTile({
     <div className="relative h-full">
       <button
         type="button"
-        {...(soon ? { 'aria-disabled': true } : { onClick })}
+        // Matière à venir : le toucher explique (« arrive bientôt »), la tuile reste grisée.
+        onClick={onClick}
+        {...(soon ? { 'aria-disabled': true } : {})}
         aria-label={soon ? `${subject.name}, à venir` : (ariaLabel ?? label)}
         aria-describedby={soon ? undefined : describedBy}
         className={`cartoon bevel gloss relative flex h-44 w-full flex-col items-center justify-center gap-1.5 p-3 ${

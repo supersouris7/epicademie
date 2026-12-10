@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { check, getChapter, getSkill, maxLevelOf, type Response } from '@epicademie/content';
-import {
-  isFinished,
-  nextQuestion,
-  regularCount,
-  seriesLength,
-  startTraining,
-  type TrainingState,
-} from '@epicademie/engine';
+import { isFinished, nextQuestion, seriesLength, startTraining, type TrainingState } from '@epicademie/engine';
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { ApiError } from '../../shared/api/client.ts';
 import {
@@ -106,7 +99,8 @@ export function useTraining({ profile, chapterId, skills, states }: TrainingSetu
       dispatch({
         type: 'drawn',
         current: { plan, question, advise },
-        lastOne: !plan.variant && regularCount(t) === t.length - 1,
+        // Dernière question de la série (5 au total, variantes comprises).
+        lastOne: t.answers.length === t.length - 1,
       });
     },
     [states, today, profile.id, lastPracticed],
