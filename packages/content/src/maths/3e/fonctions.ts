@@ -64,8 +64,10 @@ const imageAntecedent = N2(
     }
     if (level === 2) {
       const a2 = rng.pick([2, 3]);
-      const b2 = rng.int(-2, 2);
       const x2 = rng.int(-4, -2);
+      let b2 = rng.int(-2, 2);
+      // Si f(x2) = x2, plusieurs phrases proposées seraient vraies : on écarte ce cas.
+      while (a2 * x2 + b2 === x2) b2 = rng.int(-2, 2);
       const y2 = a2 * x2 + b2;
       return {
         prompt: `f(x) = ${lin(a2, b2)} et f(${sgn(x2)}) = ${sgn(y2)}. Quelle phrase est juste ? Choisis.`,
