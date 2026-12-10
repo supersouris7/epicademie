@@ -73,6 +73,49 @@ describe('le validateur repère les questions cassées', () => {
     ).toContain('figure');
   });
 
+  it('indice : jamais la réponse, même écrite autrement', () => {
+    // « Pense à la table de 7. » ne contient pas 42.
+    expect(codes(base())).not.toContain('indice-reponse');
+    expect(codes(base({ hint: 'Le résultat est **42**.' }))).toContain('indice-reponse');
+    expect(codes(base({ hint: '6 × 7 = 42' }))).toContain('indice-reponse');
+    // Un nombre voisin ne compte pas : « 12 » ne contient pas « 2 », « 4 » non plus dans « 40 ».
+    expect(codes(base({ hint: 'Essaye entre 40 et 50.', answer: { kind: 'number', value: r(42) } }))).not.toContain(
+      'indice-reponse',
+    );
+    expect(codes(base({ hint: 'Réponds 3,5', answer: { kind: 'number', value: r(7, 2) }, traps: [] }))).toContain(
+      'indice-reponse',
+    );
+    expect(codes(base({ hint: 'C’est 3/4.', answer: { kind: 'fraction', value: r(3, 4) }, traps: [] }))).toContain(
+      'indice-reponse',
+    );
+    expect(
+      codes(
+        base({
+          hint: 'La bonne réponse est la première.',
+          answer: { kind: 'choice', options: ['oui', 'non'], correct: 0 },
+          traps: [],
+        }),
+      ),
+    ).not.toContain('indice-reponse');
+    expect(
+      codes(base({ hint: 'Réponds oui.', answer: { kind: 'choice', options: ['oui', 'non'], correct: 0 }, traps: [] })),
+    ).toContain('indice-reponse');
+    expect(codes(base({ hint: 'Écris is.', answer: { kind: 'text', accepted: ['is'] }, traps: [] }))).toContain(
+      'indice-reponse',
+    );
+    // « this » contient « is » en sous-chaîne, mais pas en mot entier.
+    expect(
+      codes(base({ hint: 'This is a verb.', answer: { kind: 'text', accepted: ['am'] }, traps: [] })),
+    ).not.toContain('indice-reponse');
+    // Réponses composées : un élément isolé n'est pas la réponse.
+    const order = base({
+      hint: 'Commence par le deuxième élément.',
+      answer: { kind: 'order', items: ['a', 'b', 'c'], correct: [1, 0, 2] },
+      traps: [],
+    });
+    expect(codes(order)).not.toContain('indice-reponse');
+  });
+
   it('variantes : un même énoncé ne peut pas attendre deux réponses', () => {
     const a = base({ seed: 1 });
     const b = base({ seed: 2, answer: { kind: 'number', value: r(43) }, traps: [] });
@@ -95,4 +138,16 @@ describe('tout le contenu passe la validation', () => {
     );
     expect(issues.map((i) => `${i.skillId} L${i.level} s${i.seed} ${i.code} : ${i.message}`)).toEqual([]);
   });
+
+  it('toutes les notions, tous les niveaux : l’indice ne contient pas la réponse', () => {
+    const leaks = ids.flatMap((id) =>
+      ([1, 2, 3, 4, 5] as const).flatMap((level) =>
+        Array.from({ length: 5 }, (_, seed) => validateQuestion(generate(id, level, seed)))
+          .flat()
+          .filter((i) => i.code === 'indice-reponse')
+          .map((i) => `${i.skillId} L${i.level} s${i.seed} : ${i.message}`),
+      ),
+    );
+    expect(leaks).toEqual([]);
+  }, 120_000);
 });
