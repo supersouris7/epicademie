@@ -555,9 +555,23 @@ export const SOURCES: readonly Source[] = [
   {
     id: 'ecologie-pollinisateurs',
     title: '« Lancement du nouveau plan national pollinisateurs 2021-2026 »',
-    publisher: 'Ministère chargé de la transition écologique (ecologie.gouv.fr)',
+    publisher: 'Ministère de la Transition écologique (ecologie.gouv.fr)',
     url: 'https://www.ecologie.gouv.fr/actualites/lancement-du-nouveau-plan-national-pollinisateurs-2021-2026',
     textDate: '2022-12-12',
     consultedOn: '2026-11-26',
   },
+  // La Terre dans le système solaire (CM1, lot st-cm1-05). Lune, étoile et planète : déjà au registre (physique).
+  ...[
+    academie('soleil', 'Soleil'),
+    academie('satellite', 'satellite'),
+    academie('orbite', 'orbite'),
+    academie('astre', 'astre'),
+    academie('saison', 'saison'),
+    academie('phase', 'phase'),
+    academie('axe', 'axe'),
+    academie('pole', 'pôle'),
+    academie('jour', 'jour'),
+    academie('an', 'an'),
+    academie('quartier', 'quartier'),
+  ].map((s) => ({ ...s, consultedOn: '2026-12-10' })),
 ];

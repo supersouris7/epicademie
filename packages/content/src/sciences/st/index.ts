@@ -47,6 +47,10 @@ import { separer } from './separer.ts';
 import { signal } from './signal.ts';
 import { trajectoire } from './trajectoire.ts';
 import { vitesse } from './vitesse.ts';
+import { systemeSolaire } from './systeme-solaire.ts';
+import { jourNuit } from './jour-nuit.ts';
+import { saisons } from './saisons.ts';
+import { lune } from './lune.ts';
 
 /**
  * Sciences et technologie, CM1 à 6e (préfixe `p…` pour le domaine physique-chimie, `v…` pour la SVT, `t…`
@@ -77,6 +81,14 @@ export const ST_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'Le vivant',
     skills: [classer, besoinsVegetaux, besoinsAnimaux, developpement],
+  },
+  {
+    id: 'vcm1-systeme-solaire',
+    subject: 'sciences',
+    grade: 'cm1',
+    domain: 'svt',
+    title: 'La Terre dans le système solaire',
+    skills: [systemeSolaire, jourNuit, saisons, lune],
   },
   {
     id: 'pcm2-materiaux-melanges',
