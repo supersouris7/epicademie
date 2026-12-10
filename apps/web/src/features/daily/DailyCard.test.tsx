@@ -25,14 +25,14 @@ const WEEK = weekOf('2026-12-12');
 const playedWeek = (n: number): Record<string, readonly string[]> => ({
   '2026-12': n === 2 ? [WEEK[0]!, WEEK[3]!] : WEEK.slice(0, n),
 });
-/** Ce que porte chaque pastille : C coffre pas gagné, A coffre à ouvrir, O coffre ouvert, F flamme, . pastille grise. */
+/** Ce que porte chaque pastille : C coffre pas gagné, A coffre à ouvrir, O coffre ouvert, . pastille grise, ~ atteinte. */
 const drawn = (region: HTMLElement) =>
   steps(region)
     .map((step) => {
       const chest = within(step).queryByTestId('streak-chest');
+      const pill = within(step).queryByTestId('fire-pill');
       if (chest) return { opened: 'O', ready: 'A', locked: 'C' }[chest.dataset.state ?? 'locked'];
-      if (within(step).queryByTestId('streak-flame')) return 'F';
-      return within(step).queryByTestId('fire-pill')?.dataset.reached === 'true' ? '~' : '.';
+      return pill?.dataset.reached === 'true' ? '~' : '.';
     })
     .join(' ');
 /** La seule récompense sous la barre : « 4:C » (jour du coffre : C cadenas, A à ouvrir, O ouvert). */
@@ -64,9 +64,9 @@ describe('accueil : carte du jour', () => {
     // Mini-coffres sur la barre, non cliquables ; dessous, seulement la prochaine récompense, avec un cadenas.
     expect(within(line(region)).queryByRole('button')).toBeNull();
     expect(next(region)).toBe('4:C');
-    // Trait jaune vide (0 jour cette semaine), pas de flamme.
-    expect(within(region).getByTestId('fire-fill')).toHaveAttribute('data-days', '0');
-    expect(within(region).queryAllByTestId('streak-flame')).toHaveLength(0);
+    // Aucun feu à 0 jour cette semaine.
+    expect(within(region).queryByTestId('fire-fill')).toBeNull();
+    expect(within(region).queryByTestId('fire-trail')).toBeNull();
     expect(within(region).queryByRole('button')).not.toBeInTheDocument();
     expect(within(region).queryByRole('list', { name: 'Missions' })).not.toBeInTheDocument();
     expect(within(missions(list)).getAllByRole('listitem')).toHaveLength(3);
@@ -96,7 +96,7 @@ describe('accueil : carte du jour', () => {
       playedMonths: playedWeek(4),
     });
     const region = await fire();
-    await waitFor(() => expect(drawn(region)).toBe('F F F A . . C'));
+    await waitFor(() => expect(drawn(region)).toBe('~ ~ ~ A . . C'));
     expect(next(region)).toBe('4:A');
     await user.click(within(region).getByTestId('coffre-serie-4'));
     const dialog = await screen.findByRole('dialog');
@@ -105,55 +105,38 @@ describe('accueil : carte du jour', () => {
     await user.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(server.calls.filter((c) => c.path.endsWith('/daily/streak/open'))).toHaveLength(1);
     await waitFor(() => expect(next(region)).toBe('7:C'));
-    expect(drawn(region)).toBe('F F F O . . C');
-    // Le remplissage jaune atteint la 4e pastille (4 jours joués cette semaine).
-    expect(within(region).getByTestId('fire-fill')).toHaveAttribute('data-days', '4');
+    expect(drawn(region)).toBe('~ ~ ~ O . . C');
+    // Le feu atteint la 4e pastille (4 jours joués cette semaine).
+    expect(within(region).getByTestId('fire-trail')).toHaveAttribute('data-days', '4');
     expect(within(region).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it.each([
-    [1, 1, 'F . . C . . C', '4:C'],
+    [1, 1, '~ . . C . . C', '4:C'],
     // Lundi + jeudi joués (non consécutifs) : 2 pastilles atteintes, les pièces du 2e jour gagnées.
-    [2, 2, 'F F . C . . C', '4:C'],
-    [3, 3, 'F F F C . . C', '4:C'],
-    [4, 4, 'F F F O . . C', '7:C'],
-    [7, 7, 'F F F O F F O', '7:O'],
+    [2, 2, '~ ~ . C . . C', '4:C'],
+    [3, 3, '~ ~ ~ C . . C', '4:C'],
+    [4, 4, '~ ~ ~ O . . C', '7:C'],
+    [7, 7, '~ ~ ~ O ~ ~ O', '7:O'],
   ])(
-    '%i jours joués cette semaine : barre remplie en jaune, flamme en sprites sur chaque pastille atteinte, prochaine récompense dessous',
+    '%i jours joués cette semaine : feu sur la partie parcourue, prochaine récompense dessous',
     async (days, burning, expected, reward) => {
       renderApp('/jour', { daily: streakDay(days), playedMonths: playedWeek(days) });
       const region = await fire();
       // La barre compte les jours joués cette semaine, lus dans le calendrier (requête séparée).
       await waitFor(() => expect(drawn(region)).toBe(expected));
       expect(next(region)).toBe(reward);
-      // Remplissage jaune selon les jours joués cette semaine.
-      expect(within(region).getByTestId('fire-fill')).toHaveAttribute('data-days', String(burning));
+      // Le feu continu remplit le gris jusqu'à la pastille du nombre de jours joués cette semaine.
+      expect(within(region).getByTestId('fire-trail')).toHaveAttribute('data-days', String(burning));
       expect(line(region)).toHaveAccessibleName(
         `Série quotidienne : ${days} ${days > 1 ? 'jours' : 'jour'} cette semaine`,
       );
       expect(region).toHaveTextContent(`${days} ${days > 1 ? 'jours' : 'jour'} cette semaine`);
-      // Toutes les pastilles restent dans le DOM ; les atteintes sont jaunes.
+      // Toutes les pastilles gardent leur bordure et leur disque ; le feu brûle dans les atteintes.
       const pills = within(line(region)).getAllByTestId('fire-pill');
       expect(pills).toHaveLength(7);
       expect(pills.filter((pill) => pill.dataset.reached === 'true')).toHaveLength(burning);
-      // Une flamme en sprites par pastille atteinte sans coffre (les coffres posent par-dessus),
-      // portant le rang de sa pastille.
-      const flames = within(line(region)).getAllByTestId('streak-flame');
-      const flameDays = expected
-        .split(' ')
-        .map((c, i) => (c === 'F' ? String(i + 1) : null))
-        .filter((d) => d !== null);
-      expect(flames.map((f) => f.dataset.day)).toEqual(flameDays);
-      for (const flame of flames) {
-        // Taille couvrant entièrement la pastille (1,875 rem de diamètre, bordure comprise).
-        const box = within(flame).getByTestId('flame');
-        expect(box.style.width).toBe('2.1rem');
-        expect(box.style.height).toBe('2.1rem');
-        // renderApp simule « réduire les animations » : première image figée (boucle animée couverte par Flame.test.tsx).
-        expect(box).toHaveAttribute('data-still', 'true');
-        expect(box.querySelector('img')!.className).not.toContain('flame-sprites');
-      }
-      expect(within(region).queryByTestId('fire-trail')).toBeNull();
+      expect(within(region).queryByTestId('fire-fill')).toBeNull();
     },
   );
 
@@ -166,7 +149,7 @@ describe('accueil : carte du jour', () => {
   it('les récompenses sont dites aux lecteurs d’écran, gagnées ou à gagner ; dessous, la prochaine récompense', async () => {
     renderApp('/jour', { daily: streakDay(5), playedMonths: playedWeek(5) });
     const region = await fire();
-    await waitFor(() => expect(drawn(region)).toBe('F F F O F . C'));
+    await waitFor(() => expect(drawn(region)).toBe('~ ~ ~ O ~ . C'));
     const labels = steps(region).map((s) => s.getAttribute('aria-label'));
     expect(labels[3]).toBe('4 jours : atteint, coffre d’argent ouvert');
     expect(labels[6]).toBe('7 jours : pas encore, coffre d’or à gagner');

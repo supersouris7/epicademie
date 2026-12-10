@@ -33,10 +33,9 @@ répétition espacée : `srs.ts`) :
 6. **Répétition espacée** : réussite d'une série (≥ 80 %) → palier suivant, prochaine révision à
    J+2, J+5, puis tous les 30 jours une fois acquise (au plus une progression par jour) ; échec ou
    « je n'ai pas compris » → retour au palier 0, révision le lendemain.
-7. **Rappel ciblé** : le mode « Révisions du jour » est retiré ; l'échéance ne sert qu'au tirage (règle 3),
-   au niveau de départ et aux médailles, sans pastille ni message. Exception décidée le 09/12 (ticket 254) :
-   un bouton « Révisions du jour » sur l'écran de choix de matière lance la révision la plus en retard,
-   toutes matières confondues — un raccourci, pas un mode.
+7. **Rappel ciblé** : aucun rappel de révision à l’écran — ni mode « Révisions du jour », ni raccourcis
+   « Surprends-moi » / « Révisions du jour » sur l’écran de choix de matière (retirés, ticket 155) ;
+   l’échéance ne sert qu’au tirage (règle 3), au niveau de départ et aux médailles, sans pastille ni message.
 8. **Choix manuel** : l'enfant peut toujours choisir une notion précise ou tout un chapitre.
 
 Données utilisées : palier, échéance, réponses récentes et jour de dernière pratique de chaque
