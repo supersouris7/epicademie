@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { accord, subjectLabel, type Grade, type MasteryReward, type Profile, type SubjectId } from '@epicademie/shared';
 import { Confetti } from '../../shared/ui/Confetti.tsx';
-import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
+import { BeltArt } from '../../shared/ui/game/BeltArt.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { useReducedMotion } from 'motion/react';
@@ -11,8 +11,8 @@ import { relicProgressOf } from '../../shared/lib/relicProgress.ts';
 
 /**
  * Écran de fête d'un titre récupéré : confettis (sans « réduire les animations »), la relique de la
- * matière en grand (colorée par les éclats du Mode Histoire), l'avatar dans son nouveau contour pour
- * une classe. Un toucher ferme.
+ * matière en grand (colorée par les éclats du Mode Histoire), la ceinture du titre de classe avec son
+ * emblème pour une classe. Un toucher ferme.
  */
 export function TitleCelebration({
   profile,
@@ -46,7 +46,7 @@ export function TitleCelebration({
       />
       <div data-testid="celebration-art" className="pointer-events-none relative">
         {reward.kind === 'classe' ? (
-          <CharacterAvatar avatar={profile.avatar} frame={reward.tier} size={240} />
+          <BeltArt belt={reward.tier} emblem={reward.tier} size={280} />
         ) : (
           <SubjectIcon
             subject={subject}
