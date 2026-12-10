@@ -154,6 +154,8 @@ test('symétrie : on touche le quadrillage puis on valide', async ({ page }) => 
 test('réponse écrite : champ de l’appareil entier, sans correction ni suggestion', async ({ page }) => {
   await newPlayer(page);
   await openQuestion(page, 'a5-verbes-irreguliers/a5-participe');
+  // Téléphone : le champ est replié au repos, l’onglet « Répondre » l’ouvre.
+  if (isPhonePortrait(page)) await openAnswer(page);
   const field = page.getByRole('textbox', { name: 'Ta réponse' });
   await expect(field).toBeInViewport({ ratio: 1 });
   await expect(field).toHaveAttribute('autocomplete', 'off');
@@ -216,8 +218,9 @@ test('libellés de 14 px, cibles de 44 px, grand écran occupé', async ({ page 
     expect(parseFloat(size)).toBeGreaterThanOrEqual(18);
     expect((await page.locator('main').boundingBox())!.width).toBeGreaterThan(1300);
   }
-  // Réponse écrite : le champ et sa touche de validation se touchent sans viser.
+  // Réponse écrite : le champ et sa touche de validation se touchent sans viser (téléphone : champ ouvert d'abord).
   await openQuestion(page, 'a5-verbes-irreguliers/a5-participe');
+  if (isPhonePortrait(page)) await openAnswer(page);
   await expect.poll(() => tooSmall(page, '[data-native-answer] :is(input, button)')).toEqual([]);
   await page.goto('/parent');
   await expect.poll(() => tooSmall(page, 'header button, header a, main > a')).toEqual([]);

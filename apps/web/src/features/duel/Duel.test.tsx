@@ -139,16 +139,44 @@ describe('duel : préparation', () => {
     expectCoachTone();
   });
 
-  it('créer une partie : mes matières actives partent, la liste montre ma partie annulable', async () => {
+  it('créer une partie : la matière choisie part, la liste montre ma partie annulable', async () => {
     const { user } = await open({ skills: [...bronze('maths'), ...bronze('sciences')] });
-    await user.click(await screen.findByRole('button', { name: 'Crée une partie' }));
-    expect(emitted('duel:create')).toEqual([{ subjects: ['maths', 'sciences'] }]);
+    // Sans matière choisie, la création est bloquée.
+    expect(await screen.findByRole('button', { name: 'Crée une partie' })).toBeDisabled();
+    await user.click(await screen.findByRole('button', { name: 'Maths' }));
+    await user.click(screen.getByRole('button', { name: 'Crée une partie' }));
+    expect(emitted('duel:create')).toEqual([{ subjects: ['maths'] }]);
     serverSays('duel:games', [{ id: 'g-moi', host: { id: me.id, name: me.name, hero: tom.hero }, mine: true }]);
     expect(screen.getByText(/Ta partie est ouverte/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Crée une partie' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Rejoindre/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Annuler ma partie' }));
     expect(emitted('duel:leave')).toHaveLength(1);
+  });
+
+  it('choisir Anglais affiche les chapitres d’anglais ; « à venir » grisée avec pastille ; la partie part en anglais', async () => {
+    const { user } = await open({ skills: bronze('anglais') });
+    // Matière « bientôt » : tuile grisée, non cliquable, pastille « À venir ».
+    const soon = await screen.findByRole('button', { name: 'Français, à venir' });
+    expect(soon).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('À venir')).toBeInTheDocument();
+    // Les trois étapes : matière choisie, puis classe, puis chapitres d'anglais (classe du profil : 5e).
+    await user.click(screen.getByRole('button', { name: 'Anglais' }));
+    expect(await screen.findByRole('heading', { name: '2. La classe' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '3. Le chapitre' })).toBeInTheDocument();
+    for (const c of chaptersOf('anglais', '5e').slice(0, 3)) {
+      expect(screen.getByText(c.title)).toBeInTheDocument();
+    }
+    await user.click(screen.getByRole('button', { name: 'Crée une partie' }));
+    expect(emitted('duel:create')).toEqual([{ subjects: ['anglais'] }]);
+  });
+
+  it('une matière disponible mais jamais entraînée explique au lieu de créer', async () => {
+    const { user } = await open({ skills: bronze('maths') });
+    await user.click(await screen.findByRole('button', { name: 'Histoire' }));
+    expect(await screen.findByText(/entraîne-toi d’abord/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crée une partie' })).toBeDisabled();
+    expect(emitted('duel:create')).toEqual([]);
   });
 
   it('aucune matière active : « pas encore », chemin vers l’Entraînement, création et jonction impossibles', async () => {
@@ -162,7 +190,8 @@ describe('duel : préparation', () => {
 
   it('refus : le message neutre du serveur, puis un délai avant la création suivante', async () => {
     const { user } = await open({ fakeTimers: true });
-    await user.click(await screen.findByRole('button', { name: 'Crée une partie' }));
+    await user.click(await screen.findByRole('button', { name: 'Maths' }));
+    await user.click(screen.getByRole('button', { name: 'Crée une partie' }));
     serverSays('duel:locked', { to: tom.id, message: DUEL_LOCKED_MESSAGE });
     expect(DUEL_LOCKED_MESSAGE).toBe('Pas de matière en commun avec ce joueur pour l’instant.');
     expect(screen.getByRole('status')).toHaveTextContent(DUEL_LOCKED_MESSAGE);
@@ -303,7 +332,7 @@ describe('duel : chaque état de la partie', () => {
     expect(container.querySelector('[data-alert-symbol]')).toBeNull();
   });
 
-  it('tirs, bouclier, adversaire déconnecté ; sans « critique », son de la vie en moins', async () => {
+  it('tirs, bouclier, adversaire déconnecté ; « CRITIQUE ! » visuel seulement (aucun son), son de la vie en moins', async () => {
     const play = vi.spyOn(sound, 'playSound');
     await open();
     serverSays('duel', duel());
@@ -316,9 +345,11 @@ describe('duel : chaque état de la partie', () => {
     const banner = () => screen.getByRole('status', { name: 'Dernier tir' });
     serverSays('duel', duel({ lastShot: shot(1, 'you', 'hit', true) }));
     expect(banner()).toHaveTextContent('Touché ! Une vie en moins pour Tom.');
+    expect(banner()).toHaveTextContent('CRITIQUE !');
     expect(play).not.toHaveBeenCalledWith('combo');
     serverSays('duel', duel({ lastShot: shot(2, 'opponent', 'hit'), you: { ...fighter(me), lives: 4 } }));
     expect(banner()).toHaveTextContent('Tom te touche');
+    expect(banner()).not.toHaveTextContent('CRITIQUE');
     expect(play).toHaveBeenCalledWith('hurt');
     serverSays('duel', duel({ lastShot: shot(3, 'opponent', 'blocked') }));
     expect(banner()).toHaveTextContent('Ton bouclier arrête le tir de Tom');

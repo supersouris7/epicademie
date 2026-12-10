@@ -5,9 +5,12 @@ import { renderApp } from '../../testing/renderApp.tsx';
 vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.ts')).socketModule);
 
 describe('écran Entraînement', () => {
-  it('titre explicite et matières affichées', async () => {
+  it('titre masqué visuellement (sr-only), flèche de retour seule en haut, matières affichées', async () => {
     renderApp('/jouer/entrainement');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Entraînement : choisis ta matière' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Entraînement : choisis ta matière' })).toHaveClass(
+      'sr-only',
+    );
+    expect(screen.getByRole('button', { name: 'Retour' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Maths' })).toBeInTheDocument();
   });
 

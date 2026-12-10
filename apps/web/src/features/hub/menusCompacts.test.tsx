@@ -16,6 +16,7 @@ describe('menus de modes', () => {
     ['/jouer/boss/maths', 'Histoire'],
     ['/jouer/chrono', 'Contre-la-montre'],
     ['/jouer/survie', 'Survie'],
+    ['/jouer/evaluation', 'Arène d’évaluation'],
   ])('%s : titre masqué visuellement, bouton « Retour » conservé', async (path, name) => {
     localStorage.clear();
     renderApp(path);
