@@ -23,8 +23,6 @@ const boxOf = (days: number) => {
   const side = days === STREAK_CYCLE ? LAST_CHEST_SIZE : CHEST_SIZE;
   return { width: side, height: side };
 };
-/** Place où se pose la flamme de l'animation d'ouverture. */
-const TARGET_SIZE = '2.75rem';
 /**
  * Trait : au milieu de la rangée des pastilles, du centre de la première à celui de la dernière
  * (épaisseurs : `STREAK_SIZES`, bordure 20 / gris 12 en unités de 1/16 rem).
@@ -101,15 +99,12 @@ function Step({ rank, position, chest }: { rank: number; position: number; chest
   const prize = chest
     ? `, ${CHEST_NAMES[chest.days]} ${chest.opened ? 'ouvert' : chest.granted ? 'gagné, à ouvrir' : 'à gagner'}`
     : '';
-  // Dernier jour atteint ; aucun jour : la première pastille.
-  const target = rank === Math.max(1, position);
   return (
     <li
       aria-label={`${daysLabel(rank)} : ${reached ? 'atteint' : 'pas encore'}${prize}`}
       className="relative flex h-13 w-8 items-center justify-center"
     >
       <Pill reached={reached} />
-      {target && <span data-flame-target className={CENTER} style={{ width: TARGET_SIZE, height: TARGET_SIZE }} />}
       {chest && <Chest chest={chest} />}
     </li>
   );
