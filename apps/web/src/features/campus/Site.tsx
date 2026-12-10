@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CampusAnswerResult, CampusBuilding, CampusQuestion, CampusSite } from '@epicademie/shared';
 import { CAMPUS_QUESTIONS } from '@epicademie/shared';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
+import { ApiError } from '../../shared/api/client.ts';
 import { answerQuestion } from './api.ts';
 import { House } from './House.tsx';
 import { lookAt } from './look.ts';
@@ -43,8 +44,13 @@ function useSiteProgress(profileId: string, site: CampusSite) {
         else setQuestion(res.next);
         setBusy(false);
       }, PAUSE_MS);
-    } catch {
-      setProblem('Ce chantier a changé : retourne au campus et reprends-le.');
+    } catch (error) {
+      // Débit de mauvaises réponses dépassé (429) : le message du serveur est affichable tel quel.
+      setProblem(
+        error instanceof ApiError && error.code === 'RATE_LIMITED'
+          ? error.message
+          : 'Ce chantier a changé : retourne au campus et reprends-le.',
+      );
       setBusy(false);
     }
   }
