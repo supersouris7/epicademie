@@ -1,8 +1,9 @@
 /**
  * Dessin du feu continu (« feu doux ») : trois couches dont le bord ondule sous un bruit qui défile
- * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D : la série de l'accueil (repère :
- * le trait à la hauteur `TRACK_Y`, canvas de `VIEW_HEIGHT` unités) et l'ouverture du jour.
- * Les barres du HUD n'ont plus de feu : voir `../energy/`.
+ * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D. Trois usages : la série de
+ * l'accueil (repère : les pastilles à la hauteur `TRACK_Y`, canvas de `VIEW_HEIGHT` unités),
+ * l'ouverture du jour, et la version basse des barres du HUD (`BarFire.tsx` : feu dans la partie
+ * remplie, bordure visible, seules quelques cendres sortent par le haut).
  */
 
 /** Hauteur du repère, et position du trait de la série dans ce repère. */
@@ -127,6 +128,79 @@ export function drawBarFire(
     },
     colors,
   );
+}
+
+/** Étendue du feu à remplir : de `from` à `to`, centré sur `y`, de demi-épaisseur `half(x)`. */
+export interface TongueArea {
+  readonly from: number;
+  readonly to: number;
+  readonly y: number;
+  readonly half: (x: number) => number;
+}
+
+/**
+ * Deux langues, orange puis jaune, qui montent vers le haut du gris et ondulent. `speed` : allure ;
+ * `power` : hauteur relative (1 : feu doux, moins : braises). À dessiner dans une découpe (clip).
+ */
+function drawTongues(ctx: CanvasRenderingContext2D, t: number, area: TongueArea, colors: FireColors, look: Look) {
+  const { from, to, y, half } = area;
+  const tongues = [
+    { base: 0.42, amp: 0.45, k: 0.07, v: 1.4, color: colors.orange, o: 0 },
+    { base: 0.12, amp: 0.38, k: 0.09, v: 1.9, color: colors.yellow, o: 31 },
+  ];
+  for (const tongue of tongues) {
+    ctx.beginPath();
+    ctx.moveTo(from - 2, y + 40);
+    for (let x = from - 2; x <= to + 2; x += 1) {
+      const h = half(x);
+      const wave = fbm(x * tongue.k - t * tongue.v * look.speed + tongue.o);
+      const flick = 0.85 + 0.3 * noise(t * 2.5 * look.speed + x * 0.2 + tongue.o);
+      const f = (tongue.base + tongue.amp * wave * flick) * look.power;
+      ctx.lineTo(x, y + h - 2 * h * Math.min(1, f));
+    }
+    ctx.lineTo(to + 2, y + 40);
+    ctx.closePath();
+    ctx.fillStyle = tongue.color;
+    ctx.fill();
+  }
+}
+
+/** Allure d'un feu de barre. */
+export interface Look {
+  readonly speed: number;
+  readonly power: number;
+}
+
+/** Fond rouge puis langues, dans la découpe courante ; `area` couvre toute la zone à remplir. */
+function fillWithFire(ctx: CanvasRenderingContext2D, t: number, area: TongueArea, colors: FireColors, look: Look) {
+  const { from, to, y } = area;
+  ctx.fillStyle = colors.red;
+  ctx.fillRect(from - 2, y - 40, to - from + 4, 80);
+  drawTongues(ctx, t, area, colors, look);
+}
+
+/** Intérieur de la partie remplie d'une barre du HUD, dans le repère du canvas. */
+export interface BarFill {
+  readonly width: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly radius: number;
+}
+
+/**
+ * Feu d'une barre du HUD (version basse) : même technique que la série de l'accueil, découpé dans la
+ * partie remplie de la barre ; la bordure reste visible, seules les cendres en sortent (dessinées par
+ * l'appelant au-dessus de `top`).
+ */
+export function drawFillFire(ctx: CanvasRenderingContext2D, t: number, fill: BarFill, colors: FireColors, look: Look) {
+  const { width, top, bottom, radius } = fill;
+  const half = (bottom - top) / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(0, top, width, bottom - top, radius);
+  ctx.clip();
+  fillWithFire(ctx, t, { from: 0, to: width, y: top + half, half: () => half }, colors, look);
+  ctx.restore();
 }
 
 /** Forme d'un feu : son étendue, sa base, son allure. */
