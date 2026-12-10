@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { generate, getAnySkill, type Question } from '@epicademie/content';
 import type { DuelQuestion, DuelView, Profile } from '@epicademie/shared';
 import { PlasmaShot } from '../../shared/battle/BattleArena.tsx';
+import { CriticalLabel } from '../../shared/battle/Strike.tsx';
 import { playSound, setSoundEnabled } from '../../shared/lib/sound.ts';
 import { Figure } from '../../shared/question/figures/Figure.tsx';
 import { QuestionTools } from '../../shared/question/QuestionTools.tsx';
@@ -78,7 +79,7 @@ export function DuelGame({
   );
 }
 
-/** Le dernier tir, annoncé et animé (une fois par tir). */
+/** Le dernier tir, annoncé et animé (une fois par tir) ; réponse juste et rapide : badge « CRITIQUE ! » (visuel seulement). */
 function ShotBanner({ view }: { readonly view: DuelView }) {
   const reduce = useReducedMotion();
   const shot = view.lastShot;
@@ -99,6 +100,7 @@ function ShotBanner({ view }: { readonly view: DuelView }) {
       )}
       <p role="status" aria-label="Dernier tir" className="min-w-0 flex-1 font-bold">
         {shotText(view)}
+        {shot?.critical && <CriticalLabel className="ml-2" />}
       </p>
     </div>
   );
