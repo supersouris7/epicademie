@@ -266,16 +266,25 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   const frame = path.locator('img[data-frame="argent"]');
   await expect(frame).toHaveAttribute('src', /frames\/argent\.webp/);
   await expect.poll(() => frame.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
-  // Au toucher : la fenêtre « Mes titres » (modale, focus sur la fenêtre), le titre porté a son halo.
-  await path.getByRole('button', { name: /Voir tous les titres/ }).click();
+  // Au toucher : la fenêtre « Mes titres » (modale, focus sur la fenêtre), grille des cinq contours,
+  // halo doré sur le titre porté, cadenas sur les non gagnés, condition seulement sur le prochain.
+  const tileButton = path.getByRole('button', { name: /Voir tous les titres/ });
+  await tileButton.click();
   const titles = page.getByRole('dialog', { name: 'Mes titres' });
   await expect(titles.getByRole('listitem')).toHaveCount(5);
   await expect(titles).toBeFocused();
   await expect(titles.locator('[aria-current="true"]')).toContainText('Coach');
+  const locked = titles.getByRole('listitem').nth(2);
+  await expect(locked).toContainText('Champion');
+  await expect(locked).toContainText('verrouillé');
+  await expect(locked).toContainText('40 % des notions médaillées');
+  await expect(titles.getByRole('listitem').nth(3)).not.toContainText('notions médaillées');
+  await expect(titles.getByRole('button', { name: 'Fermer' })).toBeVisible();
   if (process.env.CAPTURES_DIR)
     await page.screenshot({ path: `${process.env.CAPTURES_DIR}/mes-titres-${testInfo.project.name}.png` });
-  await page.keyboard.press('Escape');
+  await titles.getByRole('button', { name: 'Fermer' }).click();
   await expect(titles).toHaveCount(0);
+  await expect(tileButton).toBeFocused();
   await expect(page.locator(CUPS)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');

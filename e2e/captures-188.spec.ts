@@ -33,7 +33,7 @@ test('captures : cadenas et creux des médailles', async ({ page }, info) => {
     .scrollIntoViewIfNeeded();
   await shot(page, info, '6-defi-verrouille');
 
-  // Matière : coupe bloquée, prochain titre grisé avec cadenas.
+  // Matière : coupe bloquée, tuile du prochain titre avec l'avatar dans son contour.
   await page.getByRole('button', { name: /Entraînement/ }).click();
   await page.getByRole('list', { name: 'Chemin des matières' }).waitFor();
   await shot(page, info, '3-matiere-classe', true);
