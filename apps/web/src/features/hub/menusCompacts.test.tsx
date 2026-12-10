@@ -9,7 +9,6 @@ const title = (name: string | RegExp) => screen.findByRole('heading', { level: 1
 
 describe('menus de modes', () => {
   it.each([
-    ['/jouer/entrainement', 'Entraînement : choisis ta matière'],
     ['/jouer/entrainement/maths', 'Entraînement · Maths'],
     ['/jouer/entrainement/maths/m5-calcul', /Calcul/],
     ['/jouer/boss', 'Histoire'],
@@ -20,6 +19,13 @@ describe('menus de modes', () => {
     localStorage.clear();
     renderApp(path);
     expect(await title(name)).toHaveClass('sr-only');
+    expect(screen.getByRole('button', { name: 'Retour' })).toBeInTheDocument();
+  });
+
+  it('/jouer/entrainement : titre explicite visible en h1, bouton « Retour » conservé', async () => {
+    localStorage.clear();
+    renderApp('/jouer/entrainement');
+    expect(await title('Entraînement : choisis ta matière')).not.toHaveClass('sr-only');
     expect(screen.getByRole('button', { name: 'Retour' })).toBeInTheDocument();
   });
 
