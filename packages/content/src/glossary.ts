@@ -1728,14 +1728,6 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'donnees',
   },
   {
-    id: 'intersection',
-    word: 'intersection',
-    forms: ['intersection', 'intersections'],
-    definition: 'L’ensemble des issues qui réalisent A et B à la fois, noté A ∩ B.',
-    example: '« Boule rouge » est l’intersection de « boule » et de « rouge ».',
-    family: 'donnees',
-  },
-  {
     id: 'stabilisation',
     word: 'stabilisation',
     forms: ['stabilisation', 'stabilise', 'stabilisent', 'stabilisé', 'stabilisée'],
