@@ -255,10 +255,6 @@ francais	6e	f6-phrase-complexe	f6-proposition	entrainement	1.20	bulle-sans-actio
 francais	6e	f6-pronoms-gn	f6-pronom-antecedent	entrainement	1.01	bulle-sans-action=150, peu-de-variantes=1, memo-long=1	
 geographie	cm1	gcm1-se-loger	gcm1-espaces-touristiques	entrainement	2.85	bulle-chargee=79, bulle-sans-action=150, phrase-longue=119, consigne-sans-verbe=53, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
 geographie	cm1	gcm1-se-loger	gcm1-logement	entrainement	2.43	bulle-sans-action=150, phrase-longue=110, consigne-sans-verbe=42, bulle-chargee=37, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
-geographie	cm1	gcm1-lieux	gcm1-espace-proche	entrainement	2.42	bulle-sans-action=150, phrase-longue=126, bulle-chargee=18, consigne-sans-verbe=43, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
-geographie	cm1	gcm1-lieux	gcm1-france-carte	entrainement	2.28	bulle-chargee=60, bulle-sans-action=150, phrase-longue=97, etapes-nombre=30, consigne-sans-verbe=4, memo-long=1	
-geographie	cm1	gcm1-lieux	gcm1-commune	entrainement	2.22	bulle-chargee=19, bulle-sans-action=150, phrase-longue=120, etapes-nombre=24, peu-de-variantes=1, consigne-sans-verbe=18, memo-long=1	
-geographie	cm1	gcm1-lieux	gcm1-grands-reperes	entrainement	2.03	bulle-sans-action=150, phrase-longue=54, consigne-sans-verbe=41, bulle-chargee=34, etapes-nombre=24, memo-long=1	
 geographie	cm1	gcm1-regions	gcm1-regions	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
 geographie	cm1	gcm1-se-loger	gcm1-travail	entrainement	1.93	bulle-sans-action=150, phrase-longue=71, consigne-sans-verbe=42, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
 geographie	cm1	gcm1-se-loger	gcm1-espaces-urbains	entrainement	1.85	bulle-sans-action=150, phrase-longue=59, consigne-sans-verbe=42, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
