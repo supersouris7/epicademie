@@ -307,10 +307,10 @@ export const mouvement: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'En sport ou avec une petite voiture, un mètre aide à mesurer la distance parcourue.',
+      text: 'Avec un robot qui roule, on mesure la distance parcourue lors de son déplacement.',
       source: PROGRAMME,
       citation:
-        'Lors d’une séance d’EPS ou lors de la construction et la mise en mouvement d’un objet roulant (comme une petite voiture), l’élève identifie un point de départ et un point d’arrivée. Il utilise un gabarit, un mètre ou tout autre instrument de mesure adapté pour mesurer la distance parcourue.',
+        'En lien avec l’enseignement des mathématiques sont proposées des activités de mesure de distances, de durées (la durée est définie comme l’intervalle entre deux instants), et de vitesse. Les robots motorisés programmables peuvent constituer un support pertinent pour la réalisation de ces activités.',
     },
   ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
