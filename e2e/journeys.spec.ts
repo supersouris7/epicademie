@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import type { Chest, Daily } from '../packages/shared/src/index.ts';
-import { capture, captureFrame, expectSmoothSprite } from './fireChecks.ts';
+import { capture, captureFrame, expectSmoothFire, expectSmoothSprite } from './fireChecks.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
 
 /** Crée le 1er profil depuis l'écran de création qui suit l'inscription. */
@@ -552,10 +552,9 @@ test('Accueil : série de feu à 0, 2, 3, 4 et 7 jours ; coffre montré d’offi
 });
 
 /**
- * Barre de la série : trait, pastilles, coffres et flammes en sprites en place, sur toute la largeur de
- * l'encadré ; une flamme couvre entièrement chaque pastille atteinte (sauf sous un coffre), centrée comme
- * elle ; coffres au moins aussi grands que la pastille qu'ils remplacent ; texte masqué sur un téléphone
- * tenu droit.
+ * Barre de la série : trait, pastilles, coffres et feu en place, sur toute la largeur de l'encadré ;
+ * coffres au moins aussi grands que la pastille qu'ils remplacent et posés sur la barre ; texte masqué
+ * sur un téléphone tenu droit.
  */
 async function expectStreakBar(page: Page): Promise<void> {
   const card = fireFrame(page);
@@ -569,29 +568,27 @@ async function expectStreakBar(page: Page): Promise<void> {
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height };
       };
       const list = root.querySelector('ol[aria-label^="Série quotidienne"]')!;
+      const trail = root.querySelector('[data-testid="fire-trail"]');
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
         rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
         // Diamètre d’une pastille, contour compris (bordure 30 unités de 1/16 rem = 1,875 rem).
         pill: 1.875 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+        barTop: list.parentElement!.getBoundingClientRect().top,
         lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => box(e).y),
-        steps: [...list.children].map((step) => {
-          const flame = step.querySelector('[data-testid="streak-flame"]');
-          return {
-            ...box(step),
-            reached: !step.getAttribute('aria-label')!.includes('pas encore'),
-            pills: step.querySelectorAll('[data-testid="fire-pill"]').length,
-            chests: [...step.querySelectorAll('[data-testid="streak-chest"]')].map(box),
-            flame: flame && box(flame),
-          };
-        }),
+        trail: trail && { ...box(trail), days: Number(trail.getAttribute('data-days')) },
+        steps: [...list.children].map((step) => ({
+          ...box(step),
+          reached: !step.getAttribute('aria-label')!.includes('pas encore'),
+          pills: step.querySelectorAll('[data-testid="fire-pill"]').length,
+          chests: [...step.querySelectorAll('[data-testid="streak-chest"]')].map(box),
+        })),
       };
     });
     // La barre s'arrête un peu avant le bord droit (le dernier coffre, plus gros, dépasse de sa pastille).
     expect(Math.abs(boxes.list + 0.4375 * boxes.rem - boxes.inner)).toBeLessThanOrEqual(1);
     expect(boxes.steps).toHaveLength(7);
-    // Le trait (contour, gris) est centré verticalement sur les pastilles.
     for (const y of [...boxes.lines, ...boxes.steps.map((s) => s.y)]) {
       expect(Math.abs(y - boxes.steps[0]!.y)).toBeLessThanOrEqual(1);
     }
@@ -603,18 +600,20 @@ async function expectStreakBar(page: Page): Promise<void> {
         expect(Math.min(chest.width, chest.height)).toBeGreaterThanOrEqual(boxes.pill);
       }
     }
-    // Toutes les pastilles restent dans le DOM ; la flamme remplace chaque pastille atteinte (les coffres posent par-dessus).
+    // Toutes les pastilles gardent leur bordure et leur disque ; le feu brûle dedans, les coffres sont au-dessus.
     expect(boxes.steps.map((s) => s.pills)).toEqual(Array(7).fill(1));
-    for (const step of boxes.steps) {
-      if (step.reached && step.chests.length === 0) {
-        // La flamme couvre entièrement la pastille : centrée dessus, au moins aussi grande.
-        expect(step.flame).toBeTruthy();
-        expect(Math.abs(step.flame!.x - step.x)).toBeLessThanOrEqual(1);
-        expect(Math.abs(step.flame!.y - step.y)).toBeLessThanOrEqual(1);
-        expect(Math.min(step.flame!.width, step.flame!.height)).toBeGreaterThanOrEqual(boxes.pill);
-      } else {
-        expect(step.flame).toBeFalsy();
-      }
+    const reached = boxes.steps.filter((s) => s.reached);
+    expect(boxes.trail?.days ?? 0).toBe(reached.length);
+    // Le canvas du feu couvre les pastilles atteintes, avec la place des cendres au-dessus.
+    if (boxes.trail) {
+      const { x, y, width, height } = boxes.trail;
+      expect(x - width / 2).toBeLessThanOrEqual(reached[0]!.x - boxes.pill / 2);
+      expect(x + width / 2).toBeGreaterThanOrEqual(reached.at(-1)!.x + boxes.pill / 2);
+      expect(y + height / 2).toBeGreaterThanOrEqual(reached[0]!.y + boxes.pill / 2);
+      // Seules les cendres montent au-dessus des pastilles.
+      expect(y - height / 2).toBeLessThan(reached[0]!.y - boxes.pill / 2);
+      // Le feu ne monte plus au-dessus de la barre : le canvas tient dans la marge haute réduite (pt-1).
+      expect(y - height / 2).toBeGreaterThanOrEqual(boxes.barTop - 0.25 * boxes.rem - 1);
     }
   }).toPass();
 }
@@ -653,7 +652,7 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
   await expect(opening).not.toContainText(/coffre/i);
   // Pas de barre de la série dans l'ouverture (décision du 01/12) : elle reste sur l'accueil.
   await expect(opening.getByRole('list')).toHaveCount(0);
-  await expect(opening.getByTestId('streak-flame')).toHaveCount(0);
+  await expect(opening.getByTestId('fire-trail')).toHaveCount(0);
   await page.waitForTimeout(2800);
   await capture(page, info, 'ouverture');
   // La grande flamme en sprites (8 images/s) tourne sans gel.
@@ -750,8 +749,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   await page.reload();
   await expect(card.getByRole('list', { name: 'Série quotidienne : 1 jour d’affilée' })).toBeVisible();
   await expectStreakBar(page);
-  // La flamme en sprites d'une pastille atteinte tourne sans gel.
-  await expectSmoothSprite(page, info, fireFrame(page).getByTestId('streak-flame').first(), 'accueil');
+  await expectSmoothFire(page, info, fireFrame(page).getByTestId('fire-trail'), 'accueil');
   await page.goto('/parent');
   await page.getByRole('link', { name: /Voir les progrès de/ }).click();
   await expect(page.getByRole('region', { name: 'Jours joués' })).toContainText('Cette semaine : 1 jour joué');
