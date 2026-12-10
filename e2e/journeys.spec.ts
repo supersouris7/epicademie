@@ -413,7 +413,8 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
       body: await fire.locator('..').screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
     });
-  await expect(quests).toContainText('0 sur 3 faites');
+  await expect(quests).toContainText('Missions du jour · 0/3');
+  await expect(quests.getByTestId('mini-coffre')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await expectStreakBar(page);
   await capture('coffres-fermes');
@@ -433,19 +434,21 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
     return route.fulfill({ json: { chest: { ...chest, rarity: 'rare' }, daily } });
   });
   await page.reload();
-  // Coffre du jour sous la ligne « Récompenses » : il brille et s'ouvre d'un toucher.
-  await expect(quests.getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'ready');
-  await expect(quests).toContainText('3 sur 3 faites');
+  // Toutes les missions faites : le bouton « Ouvrir le coffre du jour » apparaît sous la liste.
+  await expect(quests).toContainText('Missions du jour · 3/3');
+  await expect(quests.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
+  await expect(quests.getByTestId('coffre-du-jour')).toHaveCount(0);
   await capture('coffres-a-ouvrir');
 
-  await quests.getByTestId('coffre-du-jour').click();
+  await quests.getByRole('button', { name: 'Ouvrir le coffre du jour' }).click();
   await page
     .getByRole('dialog')
     .getByRole('button', { name: /Ouvrir le coffre/ })
     .click();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.reload();
-  await expect(quests).toContainText('coffre ouvert');
+  await expect(quests).toContainText('Missions du jour · 3/3');
+  await expect(quests.getByTestId('coffre-ouvert')).toContainText('Coffre ouvert');
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await capture('coffres-ouverts');
 });
