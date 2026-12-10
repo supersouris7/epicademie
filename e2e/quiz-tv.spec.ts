@@ -131,7 +131,10 @@ test('Quiz TV : code, pseudo refusé puis accepté, niveaux, équipes, partie ju
     await tv.getByRole('timer').waitFor({ timeout: 15_000 });
     await answerWherePossible([a, b]);
     await tv.getByText(/^Réponse [ABCD] !$/).waitFor({ timeout: 30_000 });
-    await expect(tv.getByRole('listitem').filter({ hasText: /^[▲◆●■]/ })).toHaveCount(4);
+    // La question propose 2 à 4 réponses (la manette joue sur ses premiers boutons).
+    const reponses = tv.getByRole('listitem').filter({ hasText: /^[▲◆●■]/ });
+    await expect.poll(async () => await reponses.count()).toBeGreaterThanOrEqual(2);
+    expect(await reponses.count()).toBeLessThanOrEqual(4);
     if (question < 6) await expect(tv.getByRole('heading', { name: 'Classement' })).toBeVisible({ timeout: 20_000 });
   }
   expect(turns).toEqual([

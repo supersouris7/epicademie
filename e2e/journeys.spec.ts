@@ -242,9 +242,15 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await page.goto('/jouer/entrainement');
   const subjects = page.getByRole('list', { name: 'Chemin des matières' });
   const path = page.getByRole('list', { name: 'Récompenses' });
-  await expect(subjects.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
-    /Éclats de la relique : 0\//,
-  );
+  const mathsTile = subjects.getByRole('button', { name: 'Maths', exact: true });
+  await expect(mathsTile).toHaveAccessibleDescription(/Éclats de la relique : 0\//);
+  // Trophée de chaque matière sur sa tuile : coupe d’argent pour Maths (palier fourni), grisée sinon (« pas encore »).
+  await expect(mathsTile).toHaveAccessibleDescription(/Trophée d’argent/);
+  await expect(mathsTile.locator('img[src*="/rewards/cups/argent.webp"]:not(.grayscale)')).toHaveCount(1);
+  const anglaisTile = subjects.getByRole('button', { name: 'Anglais', exact: true });
+  await expect(anglaisTile).toHaveAccessibleDescription(/Pas encore de trophée/);
+  await expect(anglaisTile.locator('img[src*="/rewards/cups/bronze.webp"].grayscale')).toHaveCount(1);
+  await shoot(page, 'parcours-trophees', testInfo);
   await expect(path).toContainText('3 coffres d’argent');
   // Titre de classe à récupérer : tuile « à récupérer » puis fête ; ensuite seulement le prochain titre.
   const toCollect = path.getByTestId('title-reward');
@@ -285,7 +291,9 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await titles.getByRole('button', { name: 'Fermer' }).click();
   await expect(titles).toHaveCount(0);
   await expect(tileButton).toBeFocused();
-  await expect(page.locator(CUPS)).toHaveCount(0);
+  // Fenêtre fermée : les seules coupes restantes sont les trophées des 6 matières disponibles (Français verrouillé).
+  await expect(subjects.locator(CUPS)).toHaveCount(6);
+  await expect(page.locator(CUPS)).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   const mine = page.getByRole('region', { name: 'Mon titre' });
@@ -407,13 +415,21 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
   await page.goto('/jour');
   const fire = fireFrame(page);
   const quests = questsFrame(page);
+  // Deux encadrés séparés, empilés sur tous les écrans (smartphone, tablette, PC) : les missions sous la série.
+  await expect(async () => {
+    const fireBox = (await fire.boundingBox())!;
+    const questsBox = (await quests.boundingBox())!;
+    expect(questsBox.y).toBeGreaterThanOrEqual(fireBox.y + fireBox.height - 1);
+    expect(Math.abs(questsBox.x - fireBox.x)).toBeLessThanOrEqual(1);
+  }).toPass();
   // La capture montre les deux encadrés : leur conteneur commun.
   const capture = async (name: string) =>
     testInfo.attach(name, {
       body: await fire.locator('..').screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
     });
-  await expect(quests).toContainText('0 sur 3 faites');
+  await expect(quests).toContainText('Missions du jour · 0/3');
+  await expect(quests.getByTestId('mini-coffre')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await expectStreakBar(page);
   await capture('coffres-fermes');
@@ -433,19 +449,21 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
     return route.fulfill({ json: { chest: { ...chest, rarity: 'rare' }, daily } });
   });
   await page.reload();
-  // Coffre du jour sous la ligne « Récompenses » : il brille et s'ouvre d'un toucher.
-  await expect(quests.getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'ready');
-  await expect(quests).toContainText('3 sur 3 faites');
+  // Toutes les missions faites : le bouton « Ouvrir le coffre du jour » apparaît sous la liste.
+  await expect(quests).toContainText('Missions du jour · 3/3');
+  await expect(quests.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
+  await expect(quests.getByTestId('coffre-du-jour')).toHaveCount(0);
   await capture('coffres-a-ouvrir');
 
-  await quests.getByTestId('coffre-du-jour').click();
+  await quests.getByRole('button', { name: 'Ouvrir le coffre du jour' }).click();
   await page
     .getByRole('dialog')
     .getByRole('button', { name: /Ouvrir le coffre/ })
     .click();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.reload();
-  await expect(quests).toContainText('coffre ouvert');
+  await expect(quests).toContainText('Missions du jour · 3/3');
+  await expect(quests.getByTestId('coffre-ouvert')).toContainText('Coffre ouvert');
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await capture('coffres-ouverts');
 });
@@ -457,7 +475,7 @@ async function readDaily(page: Page): Promise<Daily> {
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
 }
 
-test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
+test('Accueil : série de feu à 0, 2, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
   // Le plus étroit des téléphones visés.
   if (testInfo.project.name === 'smartphone') await page.setViewportSize({ width: 360, height: 780 });
   await signupFamily(page);
@@ -477,12 +495,17 @@ test('Accueil : série de feu à 0, 3, 4 et 7 jours ; coffre montré d’office'
     return route.fulfill({ json: { ...real, streak: { days, chests } } satisfies Daily });
   });
   await page.goto('/jour');
-  for (const count of [0, 3, 4, 7]) {
+  // 2 jours joués (lundi + jeudi) : 2 pastilles atteintes, barre remplie selon les jours joués, pas selon le jour de la semaine.
+  for (const count of [0, 2, 3, 4, 7]) {
     days = count;
     await page.reload();
     const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
     await expect(fireFrame(page).getByRole('list', { name: `Série quotidienne : ${label}` })).toBeVisible();
     await expectStreakBar(page);
+    await expect(async () => {
+      const reached = await fireFrame(page).locator('[data-testid="fire-pill"][data-reached="true"]').count();
+      expect(reached).toBe(count % 7 === 0 && count > 0 ? 7 : count % 7);
+    }).toPass();
     await testInfo.attach(`serie-${count}-jours`, {
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',

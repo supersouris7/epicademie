@@ -34,8 +34,11 @@ import { DefiSubjects } from './DefiSubjects.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 
-/** Mode Histoire et Défis : en-tête réduit à la flèche de retour (l’Entraînement affiche son titre en h1). */
-const COMPACT_MENUS: ReadonlySet<string> = new Set(['boss', 'chrono', 'survie']);
+/** Menus des modes : en-tête réduit à la flèche de retour, le titre n’est lu que par les lecteurs d’écran. */
+const COMPACT_MENUS: ReadonlySet<string> = new Set(['entrainement', 'boss', 'chrono', 'survie', 'evaluation']);
+
+const bannerAsset = (modeId: string) =>
+  assetSrc(modeId === 'boss' ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
 
 /** Après le choix du mode : choix de la matière. */
 export function ModeSetup({ profile }: { readonly profile: Profile }) {
@@ -55,7 +58,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   if (!mode) return <Navigate to="/hub" replace />;
   const isBoss = mode.id === 'boss';
   const isTraining = mode.id === 'entrainement';
-  const bannerSrc = assetSrc(isBoss ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
+  const bannerSrc = bannerAsset(mode.id);
   const defiId = mode.id === 'chrono' || mode.id === 'survie' ? mode.id : null;
   const isDefi = defiId !== null;
   const isEvaluation = mode.id === 'evaluation';
