@@ -120,6 +120,22 @@ describe('modifier mon profil', () => {
   });
 });
 
+describe('choix du joueur : « Modifier » à côté de chaque profil', () => {
+  it('ouvre « Modifier mon profil » (prénom, classe, avatar, héros) ; le retour ramène au choix du joueur', async () => {
+    const { user, address } = renderApp('/', { profileId: null });
+    const modify = await screen.findByRole('button', { name: 'Modifier le profil de Léa' });
+    await user.click(modify);
+    expect(await screen.findByRole('heading', { name: 'Modifier mon profil' })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Ex. Léa')).toHaveValue('Léa');
+    expect(screen.getByRole('group', { name: 'Ta classe' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Avatar 07' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('group', { name: 'Ton héros' })).toHaveTextContent('Lina');
+    await user.click(screen.getByRole('button', { name: 'Retour' }));
+    expect(await screen.findByRole('button', { name: /^Léa/ })).toBeInTheDocument();
+    expect(address()).toBe('/');
+  });
+});
+
 describe('Mode Histoire : plus de choix du héros', () => {
   it('ni écran imposé (héros jamais choisi) ni bouton ; l’Empereur et les matières restent', async () => {
     renderApp('/jouer/boss', { profiles: [makeProfile({ heroChosen: false })] });
