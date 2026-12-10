@@ -242,9 +242,15 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await page.goto('/jouer/entrainement');
   const subjects = page.getByRole('list', { name: 'Chemin des matières' });
   const path = page.getByRole('list', { name: 'Récompenses' });
-  await expect(subjects.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
-    /Éclats de la relique : 0\//,
-  );
+  const mathsTile = subjects.getByRole('button', { name: 'Maths', exact: true });
+  await expect(mathsTile).toHaveAccessibleDescription(/Éclats de la relique : 0\//);
+  // Trophée de chaque matière sur sa tuile : coupe d’argent pour Maths (palier fourni), grisée sinon (« pas encore »).
+  await expect(mathsTile).toHaveAccessibleDescription(/Trophée d’argent/);
+  await expect(mathsTile.locator('img[src*="/rewards/cups/argent.webp"]:not(.grayscale)')).toHaveCount(1);
+  const anglaisTile = subjects.getByRole('button', { name: 'Anglais', exact: true });
+  await expect(anglaisTile).toHaveAccessibleDescription(/Pas encore de trophée/);
+  await expect(anglaisTile.locator('img[src*="/rewards/cups/bronze.webp"].grayscale')).toHaveCount(1);
+  await shoot(page, 'parcours-trophees', testInfo);
   await expect(path).toContainText('3 coffres d’argent');
   // Titre de classe à récupérer : tuile « à récupérer » puis fête ; ensuite seulement le prochain titre.
   const toCollect = path.getByTestId('title-reward');
@@ -285,7 +291,9 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await titles.getByRole('button', { name: 'Fermer' }).click();
   await expect(titles).toHaveCount(0);
   await expect(tileButton).toBeFocused();
-  await expect(page.locator(CUPS)).toHaveCount(0);
+  // Fenêtre fermée : les seules coupes restantes sont les trophées des 6 matières disponibles (Français verrouillé).
+  await expect(subjects.locator(CUPS)).toHaveCount(6);
+  await expect(page.locator(CUPS)).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   const mine = page.getByRole('region', { name: 'Mon titre' });
