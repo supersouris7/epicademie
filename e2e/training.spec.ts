@@ -4,7 +4,7 @@ import { createFirstProfile, signupFamily } from './family.ts';
 import { isPhonePortrait, openGameMenu, quitFromPause } from './hudChecks.ts';
 
 test('Entraînement : série complète de tables, correction, leçon et résultats', async ({ page }) => {
-  test.setTimeout(60_000); // série complète : 5 questions + variantes
+  test.setTimeout(60_000); // série complète : 5 questions au total, variantes comprises
   await signupFamily(page);
   await page.getByPlaceholder('Ex. Léa').fill(`Jeu${Date.now() % 10000}`);
   await page.getByRole('button', { name: 'Une fille' }).click();
@@ -81,7 +81,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     });
   });
 
-  // On répond « −1 » (toujours faux) jusqu'à la fin de la série : 5 questions + 3 variantes au plus.
+  // On répond « −1 » (toujours faux) jusqu'à la fin de la série : 5 questions au total, variantes comprises.
   // Question en attente : la touche « OK », ou le champ de réponse replié (téléphone).
   const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
   const next = page.getByRole('button', { name: /^Suivant|^Continuer$|^Oui, j’essaie$/ });

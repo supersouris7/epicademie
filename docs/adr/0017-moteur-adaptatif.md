@@ -24,7 +24,10 @@ répétition espacée : `srs.ts`) :
    7 jours de retard ; poids divisé par deux si la notion a déjà été travaillée aujourd'hui sans
    être due ; jamais deux fois de suite la même notion ; jamais deux fois le même énoncé.
 4. **Variantes** : après une erreur, une question similaire (même notion, même niveau), 3 au
-   plus par série. Le nombre de questions de la série ne change pas (4, ou 5 en calcul de tête).
+   plus par série. Le nombre de questions de la série ne change pas (4, ou 5 en calcul de tête)
+   — décision client du 09/12/2026 : 5 questions **au total**, variantes comprises ; la variante
+   prend la place d'une question régulière au lieu de s'ajouter (`isFinished` compte toutes les
+   réponses, et une erreur à la dernière question ne programme plus de variante).
 5. **Aides** : une réussite au second essai (après l'indice) compte comme un échec de la
    première réponse ; l'état ne monte qu'avec des réussites sans aide.
 6. **Répétition espacée** : réussite d'une série (≥ 80 %) → palier suivant, prochaine révision à

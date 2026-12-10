@@ -136,6 +136,12 @@ const choicesOf = () => {
 };
 const answer = (p: Phone, choice: number, index = view().clock?.index ?? 1) =>
   quiz.answer(code, p.seatId, { index, choice });
+/** Toutes les valeurs primitives d'une structure JSON, pour traquer une fuite de valeur exacte. */
+const leaves = (value: unknown): unknown[] => {
+  if (Array.isArray(value)) return value.flatMap(leaves);
+  if (value !== null && typeof value === 'object') return Object.values(value).flatMap(leaves);
+  return [value];
+};
 
 describe('Quiz TV : lancement', () => {
   it('moins de 2 joueurs : refusé, et l’écran dit pourquoi', async () => {
@@ -431,7 +437,9 @@ describe('Quiz TV : sécurité des vues', () => {
       const text = JSON.stringify(p.received);
       expect(text).not.toContain(q.prompt);
       expect(text).not.toContain(ref.skillId);
-      expect(text).not.toContain(String(ref.seed));
+      const values = p.received.flatMap(leaves);
+      expect(values).not.toContain(ref.seed);
+      expect(values).not.toContain(String(ref.seed));
       expect(text).not.toContain('"right"');
       expect(text).not.toContain('"correct"');
       expect(text).not.toContain('explanation');
