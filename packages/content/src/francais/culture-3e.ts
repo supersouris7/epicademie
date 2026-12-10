@@ -79,7 +79,7 @@ const draft =
         return saisie(rng.pick(banque.ecrire), 'À toi d’écrire.', guide.ecrire.methode, guide.ecrire.hint);
       case 4:
         return unSurDeux()
-          ? saisie(rng.pick(banque.pieges), 'Attention au piège !', guide.piege.methode, guide.piege.hint)
+          ? saisie(rng.pick(banque.pieges), 'Lis tout avant de répondre.', guide.piege.methode, guide.piege.hint)
           : associer(rng, pickN(rng, banque.cinq, 5), guide.paires);
       default:
         return texteLong(rng, rng.pick(banque.longs));
