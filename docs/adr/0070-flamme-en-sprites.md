@@ -10,7 +10,7 @@ planche de 8 images fournie).
   **bande de 8 images carrées** (`public/assets/effects/flame/strip.webp`, 3072 × 384, ~150 Ko, alpha) : ordre de
   lecture ligne 1 de gauche à droite, puis ligne 2 ; images recalées sur leur base pour ne pas trembler.
 - **Icône de la barre** (`StreakBar.tsx`) : la flamme animée remplace la pastille de chaque jour atteint (sauf
-  sous un coffre) et la couvre entièrement (2,1 rem pour une pastille de 1,625 rem). Boucle des 8 images à
+  sous un coffre) et la couvre entièrement (2,1 rem pour une pastille de 1,875 rem, barre « plus épaisse »). Boucle des 8 images à
   **8 images/s** (`steps(8)` sur `transform: translateX` seul, composé par la carte graphique).
 - **Ouverture du jour** (`OpeningFlame.tsx`) : la même flamme en grand (taille selon les jours, `flameScale`),
   animée par les 8 images, naît au centre puis rejoint sa pastille — posée en haut de l'écran à la taille de la
