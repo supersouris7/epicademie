@@ -28,6 +28,7 @@ import {
   type BossOverview,
   type Chest,
   type Daily,
+  type EvaluationSummary,
   type PlayedDays,
   type DefiRecord,
   type Inventory,
@@ -186,6 +187,8 @@ export interface FakeApiOptions {
   readonly premium?: boolean;
   /** Campus (par défaut : pas encore ouvert). */
   readonly campus?: FakeCampusOptions;
+  /** Bilans de l'Arène d'évaluation vus par le parent (par défaut : aucune épreuve). */
+  readonly evaluationSummary?: EvaluationSummary;
 }
 
 export const emptyParentWeek = (): ParentWeek => ({
@@ -905,6 +908,11 @@ export function createFakeApi(options: FakeApiOptions = {}) {
       profiles.set(p.id, p);
       return p;
     },
+    setTitleChoice: ({ params, body }) => {
+      const p = { ...profile(params.id), titleChoice: body as Profile['titleChoice'] };
+      profiles.set(p.id, p);
+      return p;
+    },
     deleteProfile: ({ params }) => {
       requireParent();
       profiles.delete(profile(params.id).id);
@@ -996,6 +1004,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     },
     disabledContent: () => ({ skills: [...disabledSet] }),
     learningReport: () => options.learning ?? emptyLearning(),
+    evaluationSummary: () => options.evaluationSummary ?? { subjects: [], today: '2026-12-10' },
     journey: () => options.journey ?? emptyJourney(),
     parentWeek: ({ params }) => options.parentWeeks?.[params.id ?? ''] ?? emptyParentWeek(),
     rateSession: () => null,

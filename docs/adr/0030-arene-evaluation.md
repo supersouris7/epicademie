@@ -113,3 +113,20 @@ rangées en chapitres qui portent un domaine du programme ; un journal de toutes
   coffre n'est montré qu'à la clôture (le bilan clos est transmis à l'écran par l'état de navigation).
 - Tests : web (`evaluation.test.tsx`, faux serveur `testing/fakeEvaluation.ts`), serveur (Origines pour
   chaque classe CM1 → 3e), e2e `evaluation.spec.ts`.
+
+## Mise en œuvre (ticket #17 : intégration à l'Espace parent)
+
+- Web : `apps/web/src/features/parent/` — en haut de la page de l'enfant, les 4 réponses en une phrase
+  chacune (`Bilans.tsx` → `Answers`, calculs purs dans `bilans.ts`) : niveau de départ (plus ancienne
+  Épreuve des Origines notée), ce qu'il maîtrise (dernier bilan par matière), ses progrès (compétences
+  communes du dernier bilan, sinon notes), à réviser en priorité avec recommandations concrètes
+  (compétences, entraînements conseillés, prérequis, acquis à entretenir, progrès à encourager).
+- Section « Bilans » repliée par matière (`Bilans.tsx`) : courbe chronologique SVG des notes, un segment
+  ne reliant que des épreuves du même référentiel (classe + version, `comparable` dans
+  `evaluationNotes.ts`) ; maîtrise par domaine et couverture du programme toujours côte à côte avec leur
+  explication (jamais confondues, `masteryCoverage`) ; historique daté avec le type de chaque épreuve.
+- Un seul tableau de bord : rien n'est ajouté hors de la page de l'enfant ; sans épreuve passée, ni
+  réponses ni « Bilans » ne s'affichent. Lecture seule, aucun bouton d'action.
+- Contrat inchangé : lecture seule de `evaluationSummary` (historique + dernier bilan par matière).
+- Tests : `bilans.test.ts` et `Evaluations.test.ts` (évolution à référentiel comparable seulement),
+  rendu dans `parent.test.tsx`, e2e `parent.spec.ts`.

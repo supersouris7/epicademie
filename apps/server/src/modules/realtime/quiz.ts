@@ -11,7 +11,7 @@ import {
 import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
 import { createFlow, launchProblem } from './quiz-flow.ts';
-import { blankPlayer, inQuestion, joined, newGame, stateOf, type Game } from './quiz-game.ts';
+import { blankPlayer, current, inQuestion, joined, newGame, stateOf, type Game } from './quiz-game.ts';
 import { planQuestions } from './quiz-questions.ts';
 import { hostView, seatView } from './quiz-views.ts';
 import type { Room, Rooms, Seat } from './rooms.ts';
@@ -40,14 +40,48 @@ export function createQuiz(deps: QuizDeps) {
   const games = new Map<string, Game>();
   const now = () => clock.now().getTime();
 
-  /** Met à jour l'écran de la famille et tous les téléphones connectés. */
+  /**
+   * Dernière vue envoyée, par partie et par destinataire (écran de la famille, ou connexion d'une place) :
+   * on ne renvoie une vue que si elle a changé (un réglage qui ne change rien pour un téléphone ne lui
+   * envoie rien). Le temps restant n'en fait pas partie : le client compte à rebours avec sa propre horloge.
+   */
+  const sent = new Map<string, Map<string, string>>();
+  const fingerprint = (view: QuizHostView | QuizSeatView): string =>
+    JSON.stringify({
+      ...view,
+      clock: view.clock ? { index: view.clock.index, total: view.clock.total, duration: view.clock.duration } : null,
+    });
+
+  /** Met à jour l'écran de la famille et les téléphones dont la vue a changé. */
   const push = (g: Game) => {
     const room = rooms.get(g.code);
     if (!room) return;
-    deps.emitHost(g.familyId, hostView(g, room, now()));
-    for (const seat of room.seats) {
-      if (seat.connectionId) deps.emitSeat(seat.connectionId, seatView(g, room, seat, now()));
+    let cache = sent.get(g.code);
+    if (!cache) {
+      cache = new Map();
+      sent.set(g.code, cache);
     }
+    const at = now();
+    const live = new Set<string>();
+    const hostKey = 'host';
+    live.add(hostKey);
+    const host = hostView(g, room, at);
+    const hostMark = fingerprint(host);
+    if (cache.get(hostKey) !== hostMark) {
+      cache.set(hostKey, hostMark);
+      deps.emitHost(g.familyId, host);
+    }
+    for (const seat of room.seats) {
+      if (!seat.connectionId) continue;
+      live.add(seat.connectionId);
+      const view = seatView(g, room, seat, at);
+      const mark = fingerprint(view);
+      if (cache.get(seat.connectionId) !== mark) {
+        cache.set(seat.connectionId, mark);
+        deps.emitSeat(seat.connectionId, view);
+      }
+    }
+    for (const key of [...cache.keys()]) if (!live.has(key)) cache.delete(key);
   };
   const flow = createFlow({ rooms, now, push });
 
@@ -191,8 +225,11 @@ export function createQuiz(deps: QuizDeps) {
       const p = g && stateOf(g, seatId);
       if (!g || !p || g.phase !== 'question' || g.pausedAt !== null) return;
       const at = now();
-      // Numéro de la question, niveau visé, une seule réponse, dans le temps : le reste est ignoré.
-      if (index !== g.index + 1 || !p.responder || p.answer !== null || at > g.deadline) return;
+      const q = current(g);
+      // Numéro de la question, niveau visé, une seule réponse, dans le temps, un choix parmi les réponses
+      // proposées : le reste est ignoré.
+      if (!q || index !== g.index + 1 || !p.responder || p.answer !== null || at > g.deadline) return;
+      if (choice >= q.options.length) return;
       p.answer = choice;
       p.elapsed = at - g.questionStart;
       rooms.touch(code);
@@ -221,11 +258,13 @@ export function createQuiz(deps: QuizDeps) {
       const g = games.get(code);
       if (g) clearTimeout(g.timer);
       games.delete(code);
+      sent.delete(code);
     },
 
     dispose(): void {
       for (const g of games.values()) clearTimeout(g.timer);
       games.clear();
+      sent.clear();
     },
 
     /** Parties en cours (tests d'effacement). */

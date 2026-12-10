@@ -6,10 +6,11 @@ import { levelPools, type CanPlay, type SubjectPool } from './class-pool.ts';
 
 /**
  * Questions d'une partie de Quiz TV (docs/adr/0067-quiz-tv.md) : tirées à l'avance, au lancement, pour chaque
- * niveau visé, dans les matières choisies par l'hôte et les chapitres que sa famille peut jouer. Seuls les QCM à
- * 4 réponses sans audio sont retenus (une manette n'a que quatre boutons) : c'est le niveau de difficulté 2 des
- * notions (le niveau 1 propose 3 réponses, le niveau 3 des réponses saisies). Les matières alternent d'une question
- * à l'autre d'un même niveau scolaire.
+ * niveau visé, dans les matières choisies par l'hôte et les chapitres que sa famille peut jouer. Seuls les QCM de
+ * 2 à 4 réponses sans audio sont retenus (la manette a quatre boutons ; une question à moins de quatre réponses se
+ * joue sur les premiers) : c'est le niveau de difficulté 2 des notions (le niveau 3 propose des réponses saisies).
+ * Les matières alternent d'une question à l'autre d'un même niveau scolaire, en préférant celles qui ont encore
+ * des notions neuves : le moins de répétitions possible.
  */
 
 export interface PlannedQuestion {
@@ -21,7 +22,7 @@ export interface PlannedQuestion {
   readonly ref: QuestionRef;
   /** Réponses en texte simple, dans l'ordre affiché : envoyées à un téléphone seulement à la demande du joueur. */
   readonly options: readonly string[];
-  /** Indice de la bonne réponse (0 à 3) : jamais envoyé aux téléphones avant la révélation. */
+  /** Indice de la bonne réponse (dans les réponses proposées) : jamais envoyé aux téléphones avant la révélation. */
   readonly correct: number;
   /** Explication courte, en texte simple, dite à la révélation. */
   readonly explanation: string;
@@ -29,10 +30,15 @@ export interface PlannedQuestion {
 
 /** Tirages essayés pour une question avant de renoncer. */
 const MAX_DRAWS = 80;
-const CHOICES = 4;
+/** Réponses d'un QCM jouable à la manette (quatre boutons) : 2 à 4. */
+const MIN_CHOICES = 2;
+const MAX_CHOICES = 4;
 
 const isQuiz = (q: Question) =>
-  q.answer.kind === 'choice' && q.answer.options.length === CHOICES && q.audio === undefined;
+  q.answer.kind === 'choice' &&
+  q.answer.options.length >= MIN_CHOICES &&
+  q.answer.options.length <= MAX_CHOICES &&
+  q.audio === undefined;
 
 /** Explication de la correction existante : première et dernière bulle (la dernière donne la réponse). */
 export const explanationOf = (q: Question): string => {
@@ -78,7 +84,17 @@ export async function planQuestions(opts: {
     const list = (pools.get(target) ?? []).map((p) => ({ ...p, skills: p.skills.filter(isCapable) }));
     const usable = list.filter((p) => p.skills.length > 0);
     if (usable.length === 0) return null;
-    const { subject, skills } = usable[j % usable.length] as SubjectPool;
+    // Rotation des matières, en préférant celles qui ont encore des notions neuves (moins de répétitions).
+    const start = j % usable.length;
+    let pool = usable[start] as SubjectPool;
+    for (let k = 1; k < usable.length; k++) {
+      const candidate = usable[(start + k) % usable.length] as SubjectPool;
+      if (candidate.skills.some((s) => !usedSkills.has(s))) {
+        pool = candidate;
+        break;
+      }
+    }
+    const { subject, skills } = pool;
     const fresh = skills.filter((s) => !usedSkills.has(s));
     let found: PlannedQuestion | null = null;
     for (let draw = 0; draw < MAX_DRAWS && !found; draw++) {
