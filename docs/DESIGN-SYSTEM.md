@@ -63,11 +63,13 @@ Flamme de la série de feu (planche du client de 8 images, 4 × 2, hors catalogu
 `pnpm --filter @epicademie/web assets:flame` vers `public/assets/effects/flame/strip.webp` (images recalées sur leur
 base). Les originaux des flammes précédentes sont conservés, plus utilisés.
 
-Coupes des paliers : retirées de l'Entraînement (décision client, ticket pilotage #178). L'original de la planche
-(`assets-src/originals/rewards/cups/planche-coupes.png`) est conservé, mais plus rien n'est découpé ni affiché : un
-chapitre montre sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`, colorée par
-les éclats des boss du Mode Histoire), y compris au bout du chemin des chapitres comme titre de la matière et dans
-l'écran de fête du titre.
+Coupes des paliers : plus affichées comme récompense (décision client, ticket pilotage #178) — un chapitre montre
+sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`, colorée par les éclats des
+boss du Mode Histoire), y compris au bout du chemin des chapitres comme titre de la matière et dans l'écran de fête
+du titre. Seule utilisation restante : le trophée de chaque matière, pastille posée sur sa tuile du parcours
+(`SubjectTrophyBadge`, coupe du palier gagné, grisée « pas encore » sinon), découpée depuis l'original de la planche
+(`assets-src/originals/rewards/cups/planche-coupes.png`) vers `public/assets/rewards/cups/<palier>.webp` par
+`pnpm --filter @epicademie/web assets:cups`.
 
 Contours d'avatar (titre de classe, planche du client hors catalogue, déjà transparente) : original
 `assets-src/originals/rewards/frames/planche-contours.png` (seule la colonne de droite sert : base, bronze, argent,
