@@ -44,8 +44,9 @@ COPY --from=build --chown=node:node /out/server ./server
 COPY --from=build --chown=node:node /out/web ./web/dist
 USER node
 EXPOSE 3000
-# Disponibilité : le processus ET la base répondent.
-HEALTHCHECK --interval=30s --timeout=3s CMD node -e "fetch('http://localhost:3000/api/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+# Disponibilité : le processus ET la base répondent (délai de grâce au démarrage : pas de
+# redémarrage en boucle pendant le boot ; compose : restart unless-stopped sinon).
+HEALTHCHECK --interval=30s --timeout=3s --start-period=30s CMD node -e "fetch('http://localhost:3000/api/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 # Serveur par défaut ; la migration se lance avec la même image : `node server/dist/migrate.js`.
 # DATABASE_URL (postgres://…) est obligatoire. Voir docs/operations/deploiement.md.
 CMD ["node", "server/dist/main.js"]

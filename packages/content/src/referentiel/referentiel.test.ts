@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { SubjectId } from '@epicademie/shared';
 import { CHAPTERS } from '../catalog.ts';
 import { CE2_CHAPTERS } from '../ce2.ts';
-import { ANGLAIS_REFERENTIAL, ESPAGNOL_REFERENTIAL, MATHS_REFERENTIAL, REFERENTIALS, competencesOf } from './index.ts';
+import {
+  ANGLAIS_REFERENTIAL,
+  ESPAGNOL_REFERENTIAL,
+  GEOGRAPHIE_REFERENTIAL,
+  MATHS_REFERENTIAL,
+  REFERENTIALS,
+  competencesOf,
+} from './index.ts';
 
 const GRADES = ['cm1', 'cm2', '6e', '5e', '4e', '3e'] as const;
 const ORDER: readonly string[] = ['ce2', ...GRADES];
@@ -100,6 +107,14 @@ describe("référentiel d'espagnol (effectifs figés)", () => {
     const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('espagnol', g).length]));
     expect(counts).toEqual({ ce2: 0, cm1: 0, cm2: 0, '6e': 0, '5e': 6, '4e': 6, '3e': 4 });
     expect(ESPAGNOL_REFERENTIAL.version).toBe(2);
+  });
+});
+
+describe('référentiel de géographie (effectifs figés)', () => {
+  it('fige les effectifs attendus (changer = incrémenter la version)', () => {
+    const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('geographie', g).length]));
+    expect(counts).toEqual({ ce2: 0, cm1: 2, cm2: 4, '6e': 5, '5e': 4, '4e': 4, '3e': 4 });
+    expect(GEOGRAPHIE_REFERENTIAL.version).toBe(1);
   });
 });
 

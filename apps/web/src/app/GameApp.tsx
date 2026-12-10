@@ -88,6 +88,12 @@ const SubjectProgress = lazyScreen(async () => (await import('../features/progre
 const Dictionary = lazyScreen(async () => (await import('../features/dictionary/Dictionary.tsx')).Dictionary);
 const About = lazyScreen(async () => (await import('../features/settings/About.tsx')).About);
 const Settings = lazyScreen(async () => (await import('../features/settings/Settings.tsx')).Settings);
+const MentionsLegales = lazyScreen(async () => (await import('../features/legal/index.ts')).MentionsLegalesPage);
+const CguBeta = lazyScreen(async () => (await import('../features/legal/index.ts')).CguBetaPage);
+const Confidentialite = lazyScreen(async () => (await import('../features/legal/index.ts')).ConfidentialitePage);
+const ConsentementParental = lazyScreen(
+  async () => (await import('../features/legal/index.ts')).ConsentementParentalPage,
+);
 const Campus = lazyScreen(async () => (await import('../features/campus/Campus.tsx')).Campus);
 
 /** Atelier graphique : chargé à la demande, seulement en développement (absent du build de production). */
@@ -237,6 +243,11 @@ export function GameApp() {
           <Route path="/mot-de-passe-oublie" element={<ForgotPasswordScreen />} />
           <Route path="/mot-de-passe/nouveau" element={<ResetPasswordScreen />} />
           <Route path="/a-propos" element={<About />} />
+          {/* Pages légales de la bêta : publiques, renvoyées depuis « À propos » et l'inscription. */}
+          <Route path="/legal/mentions" element={<MentionsLegales />} />
+          <Route path="/legal/cgu" element={<CguBeta />} />
+          <Route path="/legal/confidentialite" element={<Confidentialite />} />
+          <Route path="/legal/consentement-parental" element={<ConsentementParental />} />
           {/* Télé (navigateur sans compte) : affiche un code d'appairage, puis le Quiz TV de la famille qui l'a saisi. */}
           <Route path="/tv" element={<TvPage />} />
           {/* Tout le reste demande un appareil connecté au compte de la famille. */}
