@@ -2,7 +2,7 @@ import { cyclePosition, ECONOMY } from '@epicademie/engine';
 import { STREAK_CYCLE, type Streak, type StreakChestDays } from '@epicademie/shared';
 import { assetSrc } from '../../design/assets.ts';
 import { simpleChestIcon } from '../../design/items.ts';
-import { Flame } from './Flame.tsx';
+import { FireTrail } from './FireTrail.tsx';
 
 /** Une pastille par jour du cycle. */
 const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
@@ -10,11 +10,10 @@ const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
 const CHEST_SIZE = '2.25rem';
 /** Coffre du dernier jour, un peu plus gros : c'est le plus beau (demande client du 02/12). */
 const LAST_CHEST_SIZE = '2.75rem';
-/** Côté de la flamme d'une pastille atteinte : elle couvre entièrement la pastille (1,875 rem). */
-const FLAME_SIZE = '2.1rem';
 /**
- * Épaisseurs de la barre en unités du repère (1 unité = 1 px d'un téléphone = 1/16 rem), barre
+ * Épaisseurs de la barre en unités du repère du feu (1 unité = 1 px d'un téléphone = 1/16 rem), barre
  * « plus épaisse » de la démo (client, 01/12) : bordure 20, gris 12, pastilles bordure 30 / gris 22.
+ * Le gris (12, 22) est exactement celui que le feu remplit (`TRAIL`) : aucune flamme hors du gris.
  */
 export const STREAK_SIZES = { border: 20, grey: 12, pillBorder: 30, pillGrey: 22 } as const;
 /** Unités du repère → `rem`. */
@@ -75,7 +74,7 @@ function Chest({ chest: { days, granted, opened } }: { readonly chest: StreakChe
   );
 }
 
-/** Pastille d'un jour : bordure noire et disque gris ; la flamme recouvre entièrement les jours atteints. */
+/** Pastille d'un jour : bordure noire et disque gris ; le feu brûle dans le disque des jours atteints. */
 function Pill({ reached }: { readonly reached: boolean }) {
   return (
     <>
@@ -106,32 +105,26 @@ function Step({ rank, position, chest }: { rank: number; position: number; chest
       className="relative flex h-13 w-8 items-center justify-center"
     >
       <Pill reached={reached} />
-      {/* La flamme remplace la pastille du jour atteint : elle la cache entièrement (les coffres, eux, posent par-dessus). */}
-      {reached && !chest && (
-        <span aria-hidden data-testid="streak-flame" className={`${CENTER} z-20`}>
-          <Flame size={FLAME_SIZE} />
-        </span>
-      )}
       {chest && <Chest chest={chest} />}
     </li>
   );
 }
 
 /**
- * Série de feu en barre de progression : un trait et sept pastilles, une par jour joué d’affilée.
- * La flamme animée (sprites, 8 images/s) remplace la pastille de chaque jour atteint : elle la cache
- * entièrement. Les coffres sont posés sur la 4e et la 7e, par-dessus. Téléphone tenu droit : aucun
- * texte. Une série interrompue n'est jamais annoncée.
+ * Série de feu en barre de progression : un trait et sept pastilles, une par jour joué d'affilée.
+ * Un feu continu brûle dans le gris de la partie parcourue (trait et pastilles atteintes), sans toucher la
+ * bordure noire. Les coffres sont posés sur la 4e et la 7e. Téléphone tenu droit : aucun texte. Une série
+ * interrompue n'est jamais annoncée.
  */
 export function StreakBar({ streak: { days, chests } }: { readonly streak: Streak }) {
   const position = cyclePosition(days);
   const count = `${daysLabel(days)} d’affilée`;
   return (
-    // Marge haute réduite (client, 01/12) : rien ne monte au-dessus de la barre (les sprites couvrent les pastilles).
+    // Marge haute réduite (client, 01/12) : juste la place des cendres, le feu ne monte plus au-dessus de la barre.
     // Marge droite : le dernier coffre dépasse de sa pastille de (2,75 − 1,875) / 2 rem ; on décale la fin de la barre
     // d'autant pour garder le même vide à gauche et à droite.
     <div className="pt-1 pr-[0.4375rem]">
-      {/* Contour noir (z-0), gris (z-10), pastilles (z-20) puis flamme par-dessus (z-20, après dans le DOM), coffres (z-30). */}
+      {/* Contour noir (z-0), gris (z-10), pastilles et feu (z-20), coffres (z-30). */}
       <div className="relative">
         <span
           aria-hidden
@@ -148,6 +141,7 @@ export function StreakBar({ streak: { days, chests } }: { readonly streak: Strea
             <Step key={rank} rank={rank} position={position} chest={chests.find((c) => c.days === rank)} />
           ))}
         </ol>
+        {position > 0 && <FireTrail days={position} />}
       </div>
       {/* Doublon visuel du nom de la liste : masqué aux lecteurs d'écran. */}
       <p aria-hidden className="phone:hidden text-muted text-center text-sm leading-5 font-bold">
