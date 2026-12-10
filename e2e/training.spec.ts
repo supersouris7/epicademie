@@ -50,7 +50,8 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await expect(page.getByRole('button', { name: /Indice/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Explique-moi' })).toHaveCount(0);
   const wrong = async () => {
-    await expect(page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ })).toBeVisible();
+    // Téléphone au repos : le champ replié « Ta réponse » et la touche « OK » sont visibles ensemble.
+    await expect(page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ }).first()).toBeVisible();
     await openAnswer(page);
     await page.getByRole('button', { name: 'Moins' }).click();
     await page.getByRole('button', { name: '1', exact: true }).click();
@@ -86,8 +87,9 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   });
 
   // On répond « −1 » (toujours faux) jusqu'à la fin de la série : 5 questions au total, variantes comprises.
-  // Question en attente : la touche « OK », ou le champ de réponse replié (téléphone).
-  const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
+  // Question en attente : la touche « OK », ou le champ de réponse replié (téléphone) — les deux
+  // visibles ensemble au repos sur téléphone, d'où le `.first()`.
+  const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ }).first();
   const next = page.getByRole('button', { name: /^Suivant|^Continuer$|^Oui, j’essaie$/ });
   const end = page.getByText(/On s’accroche/).or(page.getByRole('dialog', { name: /^Un coffre/ }));
   for (let i = 0; i < 80; i++) {
