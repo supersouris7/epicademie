@@ -34,7 +34,7 @@ import {
   SkillProgressSchema,
   DefiRecordSchema,
 } from '../play.ts';
-import { HEROES, ProfileCreateSchema, ProfileSchema, ProfileUpdateSchema } from '../profile.ts';
+import { HEROES, ProfileCreateSchema, ProfileSchema, ProfileUpdateSchema, TitleChoiceSchema } from '../profile.ts';
 import {
   AuthOptionsSchema,
   EmailResendResultSchema,
@@ -522,6 +522,17 @@ export const api = {
     status: 204,
     params: IdParamsSchema,
     response: null,
+  }),
+  setTitleChoice: endpoint({
+    method: 'PUT',
+    path: '/profiles/:id/title-choice',
+    tag: 'profils',
+    summary: 'Enregistre la ceinture et l’insigne portés (titres gagnés seulement, contrôle serveur)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: TitleChoiceSchema,
+    response: ProfileSchema,
   }),
 
   friends: endpoint({
