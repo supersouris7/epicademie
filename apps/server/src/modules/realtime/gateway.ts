@@ -79,8 +79,8 @@ export interface RealtimeDeps {
    * débloquée, tout duel est refusé.
    */
   readonly medalsOf?: DuelAccessDeps['medalsOf'];
-  /** Crédite la récompense de participation à un duel (null : profil disparu). */
-  readonly rewardDuel: (profileId: string) => Promise<Omit<ArenaReward, 'arenaId'> | null>;
+  /** Crédite la récompense de participation à un duel et compte le duel (null : profil disparu). */
+  readonly rewardDuel: (profileId: string, won: boolean) => Promise<Omit<ArenaReward, 'arenaId'> | null>;
   readonly logger: FastifyBaseLogger;
   readonly reporter: ErrorReporter;
   readonly metrics?: Metrics;
@@ -300,10 +300,10 @@ export function attachRealtime(io: RealtimeServer, deps: RealtimeDeps) {
       io.to(tvRoom(family)).emit('arena', view);
       if (view.phase === 'over') arenaFamily.delete(view.id);
     },
-    onOver: (arenaId, participantIds) => {
+    onOver: (arenaId, participantIds, winnerId) => {
       for (const id of participantIds) {
         deps
-          .rewardDuel(id)
+          .rewardDuel(id, id === winnerId)
           .then((reward) => {
             if (reward) presence.emit(id, 'arena:reward', { arenaId, ...reward });
           })
