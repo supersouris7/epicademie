@@ -143,14 +143,10 @@ const volumeBoule = N2(
   [
     sens(
       'histoire',
-      'Archimède a trouvé la formule du volume de la boule dès le IIIe siècle avant J.-C.',
+      'La formule du volume de la boule date du IIIe siècle avant J.-C., d’après une intuition d’Archimède.',
       ARCHIMEDE_CIT,
     ),
-    sens(
-      'usage',
-      'Savoir combien de peinture couvre une sphère, ou si des balles tiennent dans une boîte.',
-      VOLUME_CIT,
-    ),
+    sens('usage', 'Savoir si des balles tiennent dans une boîte, ou combien d’air contient un ballon.', VOLUME_CIT),
   ],
   (rng, level) => {
     if (level === 1) {
@@ -319,7 +315,7 @@ const sections = N2(
         'Un cube coupé parallèlement à une face',
         'Un pavé coupé parallèlement à une face',
         'Un cylindre coupé perpendiculairement à son axe',
-        'Une boule coupée par un plan',
+        'Une boule coupée par un plan passant par son centre',
       ];
       const base = ['Un carré', 'Un rectangle', 'Un disque (comme la base)', 'Un disque (plein, de même rayon)'];
       let shown = rng.shuffle(base);

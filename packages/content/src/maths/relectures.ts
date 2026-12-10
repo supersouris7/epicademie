@@ -357,4 +357,13 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm3-produit-nul', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
   { skillId: 'm3-inequation', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
   { skillId: 'm3-oppose-expression', version: 2, lot: 'ma-3e-n02', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-thales-longueur', version: 2, lot: 'ma-3e-n03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-thales-papillon', version: 2, lot: 'ma-3e-n03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-thales-reciproque', version: 2, lot: 'ma-3e-n03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-trigo-choisir', version: 2, lot: 'ma-3e-n03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-trigo-longueur', version: 2, lot: 'ma-3e-n03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-trigo-angle', version: 2, lot: 'ma-3e-n03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-sphere', version: 2, lot: 'ma-3e-n03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-volume-boule', version: 2, lot: 'ma-3e-n03', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-sections', version: 2, lot: 'ma-3e-n03', date: '2026-12-10', verdict: 'ok' },
 ];
