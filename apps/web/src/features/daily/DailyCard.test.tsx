@@ -40,6 +40,10 @@ describe('accueil : carte du jour', () => {
     const list = await quests();
     expect(region.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(region.parentElement).toBe(list.parentElement);
+    // Deux cadres séparés, toujours empilés : jamais côte à côte, même sur tablette/PC.
+    expect(region.parentElement?.className).not.toContain('md:grid');
+    expect(region).toHaveClass('cartoon', 'bg-surface');
+    expect(list).toHaveClass('cartoon', 'bg-surface');
     expect(screen.queryByText('Quêtes du jour')).not.toBeInTheDocument();
     expect(within(region).getByRole('heading', { name: 'Série quotidienne' })).toBeInTheDocument();
     expect(line(region)).toHaveAccessibleName('Série quotidienne : 0 jour d’affilée');
@@ -91,6 +95,7 @@ describe('accueil : carte du jour', () => {
 
   it.each([
     [1, 1, '~ . . C . . C', '4:C'],
+    [2, 2, '~ ~ . C . . C', '4:C'],
     [3, 3, '~ ~ ~ C . . C', '4:C'],
     [4, 4, '~ ~ ~ O . . C', '7:C'],
     [7, 7, '~ ~ ~ O ~ ~ O', '7:O'],
