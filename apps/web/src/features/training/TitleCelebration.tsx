@@ -1,28 +1,33 @@
 import { useEffect, useRef } from 'react';
-import { accord, type MasteryReward, type Profile } from '@epicademie/shared';
+import { accord, subjectLabel, type Grade, type MasteryReward, type Profile, type SubjectId } from '@epicademie/shared';
 import { Confetti } from '../../shared/ui/Confetti.tsx';
 import { BeltArt } from '../../shared/ui/game/BeltArt.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
+import { SubjectIcon } from '../../shared/ui/game/SubjectIcon.tsx';
 import { useReducedMotion } from 'motion/react';
 import { titleName } from './mastery.ts';
-import { SubjectCup } from './TitleArt.tsx';
+import { useBosses } from '../../shared/api/queries.ts';
+import { relicProgressOf } from '../../shared/lib/relicProgress.ts';
 
 /**
- * Écran de fête d'un titre récupéré : confettis (sans « réduire les animations »), la coupe en grand pour
- * une matière, la ceinture du titre de classe avec son emblème pour une classe. Un toucher ferme.
+ * Écran de fête d'un titre récupéré : confettis (sans « réduire les animations »), la relique de la
+ * matière en grand (colorée par les éclats du Mode Histoire), la ceinture du titre de classe avec son
+ * emblème pour une classe. Un toucher ferme.
  */
 export function TitleCelebration({
   profile,
   reward,
   onClose,
 }: {
-  readonly profile: Pick<Profile, 'gender'>;
+  readonly profile: Pick<Profile, 'id' | 'avatar' | 'gender'>;
   readonly reward: MasteryReward;
   readonly onClose: () => void;
 }) {
   const reduce = useReducedMotion();
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => close.current?.focus(), []);
+  const { data: bosses } = useBosses(profile.id);
+  const [subject, grade] = reward.target.split(':') as [SubjectId, Grade];
   return (
     <div
       role="dialog"
@@ -43,7 +48,12 @@ export function TitleCelebration({
         {reward.kind === 'classe' ? (
           <BeltArt belt={reward.tier} emblem={reward.tier} size={280} />
         ) : (
-          <SubjectCup tier={reward.tier} size={240} />
+          <SubjectIcon
+            subject={subject}
+            name={subjectLabel(subject, grade)}
+            {...relicProgressOf(subject, grade, bosses?.records ?? [])}
+            size={240}
+          />
         )}
       </div>
       <h2 className="font-display pointer-events-none relative text-4xl tracking-wide">Félicitations !</h2>

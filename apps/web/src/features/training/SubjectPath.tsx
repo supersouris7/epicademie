@@ -6,6 +6,7 @@ import {
   playedGrade,
   SUBJECTS,
   subjectLabel,
+  subjectTarget,
   type Grade,
   type MasteryState,
   type Profile,
@@ -19,13 +20,15 @@ import { ProgressBar } from '../../shared/ui/game/ProgressBar.tsx';
 import { SubjectGrid, SubjectTile } from '../../shared/ui/game/SubjectTile.tsx';
 import { PathList, PathStep, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
-import { claimedTier, classTierCondition, earnedTier, pendingTiers } from './mastery.ts';
+import { claimedTier, classTierCondition, earnedTier, pendingTiers, trophyName } from './mastery.ts';
 import { ChestReward, TitleReward, useCollect } from './MasteryViews.tsx';
+import { SubjectTrophyBadge } from './TitleArt.tsx';
 import { TitlesDialog } from './TitlesDialog.tsx';
 
 /**
  * Entraînement : les matières en parcours, chacune avec sa relique (colorée par les éclats du Mode
- * Histoire) ; au bout, la récompense de la classe (3 coffres et titre).
+ * Histoire) et son trophée (bronze à diamant, grisé « pas encore » sinon) ; au bout, la récompense
+ * de la classe (méga coffre et titre, ADR 0053).
  */
 export function SubjectPath({
   profile,
@@ -48,6 +51,7 @@ export function SubjectPath({
             subject={s}
             grade={grade}
             states={states}
+            rewards={rewards}
             relic={s.available ? relicOf(s.id) : NO_RELIC}
             onPick={onPick}
           />
@@ -63,17 +67,19 @@ export function SubjectPath({
 /** Matière à venir : aucun éclat à rassembler. */
 const NO_RELIC: RelicProgress = { won: 0, max: 0 };
 
-/** Une matière sur le chemin : sa relique et les notions acquises dans la classe. */
+/** Une matière sur le chemin : sa relique, ses notions acquises dans la classe et son trophée. */
 function SubjectStep({
   subject: s,
   grade,
   states,
+  rewards,
   relic,
   onPick,
 }: {
   readonly subject: SubjectInfo;
   readonly grade: Grade;
   readonly states: ReadonlyMap<string, SkillProgress>;
+  readonly rewards: readonly MasteryState[];
   readonly relic: RelicProgress;
   readonly onPick: (subject: SubjectId, name: string, available: boolean) => void;
 }) {
@@ -81,12 +87,15 @@ function SubjectStep({
   const ids = chaptersOf(s.id, grade).flatMap((c) => c.skills.map((k) => k.id));
   // Rien à suivre pour une matière à venir ou sans chapitre dans la classe.
   const hasContent = s.available && ids.length > 0;
+  // Trophée de la matière (attribué par le serveur) : bronze à diamant, ou « pas encore ».
+  const trophy = hasContent ? earnedTier(rewards, 'matiere', subjectTarget(s.id, grade)) : null;
   return (
     <li>
       <SubjectTile
         subject={s}
         grade={grade}
         relic={relic}
+        badge={hasContent ? <SubjectTrophyBadge tier={trophy} /> : undefined}
         {...(hasContent
           ? {
               progress: {
@@ -98,7 +107,8 @@ function SubjectStep({
               describedBy: `relique-${s.id}`,
               extra: (
                 <span id={`relique-${s.id}`} className="sr-only">
-                  Éclats de la relique : {relic.won}/{relic.max}
+                  Éclats de la relique : {relic.won}/{relic.max} ·{' '}
+                  {trophy ? trophyName(trophy) : 'Pas encore de trophée'}
                 </span>
               ),
             }

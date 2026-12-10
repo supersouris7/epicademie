@@ -7,7 +7,7 @@ import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
 import { request } from '../../shared/api/client.ts';
 import { dailyQuery, streakCatchUpKey, useStreakCatchUpQuery } from './api.ts';
 import { markOpeningSeen, openingSeen } from './openingSeen.ts';
-import { OpeningFire } from './OpeningFire.tsx';
+import { OpeningFlame } from './OpeningFlame.tsx';
 
 /** Le compteur, puis le mot, puis l'invitation arrivent à la suite du feu (s). */
 const NOOP = (): void => undefined;
@@ -17,7 +17,7 @@ const HINT_AT = 2.4;
 
 /**
  * Ouverture du jour : à la première arrivée du jour sur l'accueil (par profil, sur cet appareil), un écran
- * plein, au même fond que les menus, où le feu monte du bas et annonce les jours d'affilée (pas de barre de
+ * plein, au même fond que les menus, où la grande flamme animée rejoint sa pastille et annonce les jours d'affilée (pas de barre de
  * la série ici : elle reste sur l'accueil). Un jour de récompense (4e, 7e), un toucher mène à l'écran
  * d'ouverture du coffre, puis au jeu. Un toucher ou Échap passe. Figé avec les animations réduites.
  */
@@ -133,7 +133,7 @@ function Opening({
       // Le même fond que les menus de l'app (halo de page défini dans index.css).
       className="fixed inset-0 z-[60] flex cursor-pointer flex-col items-center justify-between overflow-hidden bg-[var(--bg)] [background-image:var(--page-glow)] px-4 text-center"
     >
-      <OpeningFire days={days} />
+      <OpeningFlame days={days} />
       <span aria-hidden />
       <span className="relative z-10 flex flex-col items-center gap-1 pb-[14vh]">
         <motion.span

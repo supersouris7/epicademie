@@ -28,7 +28,8 @@ Aucun rappel de révision n'est montré à l'enfant (ni pastille, ni mode dédi�
 partie). L'ancienne adresse `/partie/entrainement/revisions/…` renvoie à l'Entraînement. La répétition
 espacée reste active dans le moteur (médailles, tirage des questions).
 
-Parcours d'une notion : chemin des matières (`SubjectPath` : reliques, méga coffre et titre de classe, ADR 0053) →
+Parcours d'une notion : chemin des matières (`SubjectPath` : relique et trophée de chaque matière — coupe du
+palier gagné, grisée « pas encore » sinon — puis méga coffre et titre de classe, ADR 0053) →
 chemin des chapitres (`Chapters` : médaille de chaque chapitre, grand coffre, titre) →
 chemin du chapitre (`Notions` : médailles, coffre, médaille du chapitre) → fiche
 `/jouer/entrainement/<matière>/<chapitre>/<notion>` (`SkillIntro`) → série `/partie/entrainement/…` → bilan en deux

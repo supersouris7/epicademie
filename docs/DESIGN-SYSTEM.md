@@ -63,11 +63,13 @@ Flamme de la série de feu (planche du client de 8 images, 4 × 2, hors catalogu
 `pnpm --filter @epicademie/web assets:flame` vers `public/assets/effects/flame/strip.webp` (images recalées sur leur
 base). Les originaux des flammes précédentes sont conservés, plus utilisés.
 
-Coupes des paliers (planche du client, hors catalogue) : original détouré
-`assets-src/originals/rewards/cups/planche-coupes.png` (bronze, argent, or, diamant sur une ligne), découpé vers
-`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. Affichées **à un seul
-endroit** : au bout du chemin des chapitres, après le grand coffre, comme titre de la matière. Ailleurs, un chapitre
-montre sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`).
+Coupes des paliers : plus affichées comme récompense (décision client, ticket pilotage #178) — un chapitre montre
+sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`, colorée par les éclats des
+boss du Mode Histoire), y compris au bout du chemin des chapitres comme titre de la matière et dans l'écran de fête
+du titre. Seule utilisation restante : le trophée de chaque matière, pastille posée sur sa tuile du parcours
+(`SubjectTrophyBadge`, coupe du palier gagné, grisée « pas encore » sinon), découpée depuis l'original de la planche
+(`assets-src/originals/rewards/cups/planche-coupes.png`) vers `public/assets/rewards/cups/<palier>.webp` par
+`pnpm --filter @epicademie/web assets:cups`.
 
 Contours d'avatar (titre de classe, planche du client hors catalogue, déjà transparente) : original
 `assets-src/originals/rewards/frames/planche-contours.png` (seule la colonne de droite sert : base, bronze, argent,
@@ -116,8 +118,10 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - Animations de combat (tir, riposte, bouclier, rage) : la scène prend la place de l'énoncé et de la zone de
   réponse, sous le HUD, le temps de l'animation seulement ; aucune saisie pendant ce temps. Les répliques
   (`QuipRow`) ne s'affichent que dans la scène : elles ne recouvrent jamais un énoncé.
-- Barres (`HudBar`) : jamais de texte ; une alerte (dernière vie, temps qui presse) ajoute
-  `AlertSymbol` à la couleur.
+- Barres (`HudBar`) : jamais de texte ; seule la jauge de temps en alerte ajoute `AlertSymbol`
+  à la couleur. Dernière vie : aucun symbole sur la barre de vie (elle reste rouge), c'est le
+  portrait du joueur qui pulse en rouge (`HudPortrait danger` / `DangerHalo` ; rouge fixe si
+  animations réduites), annoncé une fois au lecteur d'écran (`LastLifeAnnouncer`).
 - Menu principal : sur téléphone tenu droit, le joueur en haut sur un bandeau bas (il défile avec la page) et les
   onglets en icônes, fixés en bas ; ailleurs, une barre fixe en haut.
 
@@ -133,23 +137,21 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **États prévus** : idle, run, shoot, hurt, victory, defeat pour les héros ; 16 poses et 12 humeurs pour Questy.
 - **Point d'ancrage commun** : le milieu des pieds. Il est garanti par le cadrage imposé à la génération : pieds à 92 % de la hauteur, même échelle.
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity` (exception : la flamme, planche fournie).
-- **Flamme** (`features/daily/Flame.tsx`) : à l'ouverture seulement ; première image de la bande, étirée en boucle
-  (`transform` seulement).
-- **Feu de la série** (`features/daily/FireTrail.tsx`) : feu continu « feu doux » sur canvas PAR-DESSUS la partie
-  parcourue de la barre — trois couches (rouge, orange, jaune) dont le bord ondule, plus haut sur les pastilles
-  atteintes et plus haut encore sur le dernier jour, étincelles qui montent ; le feu descend sous la barre et les
-  pastilles atteintes sont entièrement cachées. Dessin et boucle communs dans `shared/ui/game/fire/` :
-  30 images/s au plus, densité d'écran plafonnée à 2, arrêté hors de l'écran, figé si les animations sont réduites.
+- **Flamme en sprites** (`features/daily/Flame.tsx`, planche fournie) : la bande de 8 images défile en boucle
+  à 8 images/s en `steps(8)` sur `transform` seul (composé par la carte graphique). Elle remplace chaque
+  pastille atteinte de la barre de la série (elle la couvre entièrement) et sert de grande flamme à
+  l'ouverture du jour (`OpeningFlame.tsx`). Animations réduites : première image figée.
 - **Énergie des barres du HUD** (`shared/ui/game/energy/BarEnergy.tsx`, seuils dans `level.ts`) : arcs électriques
   (cyan, blanc, violet) qui crépitent dans la partie remplie, découpés à sa capsule, plus des arcs le long de la
-  bordure. Niveaux selon les bonnes réponses d'affilée : quelques arcs à une réponse du seuil, arcs denses avec
-  étincelles au seuil, surcharge (arcs qui débordent de 8 px, scintillement rapide) 3 réponses plus loin ; extinction
+  bordure. Aucun arc ne traverse la bordure (client, 01/12) : seules les étincelles en sortent un peu, comme des
+  cendres. Niveaux selon les bonnes réponses d'affilée : quelques arcs à une réponse du seuil, arcs denses avec
+  étincelles au seuil, surcharge (scintillement rapide) 3 réponses plus loin ; extinction
   en 0,5 s à l'erreur, sans message ni son. Entraînement : progression de la série (seuil 5). Défis : barre de vie
   ou de temps (3). Mode Histoire : vie du boss (3). Duel : barre du joueur de l'appareil (3). Canvas de la taille de
   la barre (+ 8 px de marge) × densité d'écran (2 au plus), 60 images/s au plus (arcs re-tirés toutes les 2 à 3 images, flashes aux niveaux élevés), sans flou ni ombre par image, arrêté
   hors écran et onglet caché, figé si les animations sont réduites.
 - **Feu des barres du HUD** (`shared/ui/game/fire/BarFire.tsx`, seuils dans `fire/level.ts`) : version basse du feu
-  continu (`fire/`, partagé avec la série quotidienne et l'ouverture du jour) qui brûle DANS la partie remplie de la
+  continu (`fire/`, réservé aux barres du HUD) qui brûle DANS la partie remplie de la
   barre, bordure visible, seules quelques cendres sortent par le haut (hauteur bornée : jamais par-dessus la question
   ni les chiffres). Braises (feu très bas) à une réponse du seuil, feu doux à partir du seuil ; extinction douce en
   0,5 s à l'erreur, sans message ni son. Entraînement : progression de la série (seuil 5). Défis : derrière le
@@ -178,11 +180,11 @@ Deux encadrés empilés, « Série de feu » puis les missions du jour, tiennent
 même hauteur ensemble que les deux grands modes. Sur téléphone tenu droit (`phone:`), ils passent en haut et tous les boutons de mode deviennent
 des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne.
 
-Série de feu : barre fine à sept pastilles, la partie parcourue selon le rang dans le cycle de 7 jours brûle en
-feu continu « feu doux » (décision client du 01/12) : le feu recouvre entièrement les pastilles atteintes et
-descend sous la barre, les flammes montent au-dessus (plus haut sur le dernier jour) avec des étincelles. Les
-coffres (petit au 4e jour, d’or au 7e ; assombris, à ouvrir puis ouverts) sont posés par-dessus le feu sur leur
-pastille. « n jours d’affilée » en petit dessous (masqué sur téléphone). Aucun texte d’explication.
+Série de feu : barre épaisse (bordure 20, gris 12, pastilles 30/22 en unités de 1/16 rem) à sept pastilles,
+remplie selon le rang atteint dans le cycle de 7 jours. Les coffres (petit au 4e jour, d’or au 7e ; assombris
+puis ouverts) sont posés sur leur pastille et la cachent entièrement ; la flamme en sprites, animée en boucle
+(figée avec les animations réduites), remplace chaque pastille atteinte (sauf sous un coffre) et la couvre
+entièrement. « n jours d’affilée » en petit dessous (masqué sur téléphone). Aucun texte d’explication.
 
 Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
 (« Coffre ouvert » coché ensuite) ; une ligne d'au moins 44 px par mission (case à cocher, libellé court,
