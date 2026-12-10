@@ -9,6 +9,7 @@ import {
   playedGrade,
   subjectLabel,
   type Grade,
+  type ModeInfo,
   type Profile,
   type SubjectId,
 } from '@epicademie/shared';
@@ -35,6 +36,21 @@ import { useEntrance } from '../../shared/lib/entrance.ts';
 
 /** Mode Histoire et Défis : en-tête réduit à la flèche de retour (l’Entraînement affiche son titre en h1). */
 const COMPACT_MENUS: ReadonlySet<string> = new Set(['boss', 'chrono', 'survie']);
+
+/** Tagline de la bannière selon le mode. */
+const taglineOf = (isBoss: boolean) =>
+  isBoss
+    ? 'Bats les boss des matières, reprends le savoir à l’Empereur !'
+    : 'Entraîne-toi, gagne des médailles et des coffres !';
+
+/** En-tête du mode : l'icône de la planche ; Questy seulement en repli si l'image manque. */
+function ModeIcon({ mode }: { readonly mode: ModeInfo }) {
+  return assetSrc(`icons-modes-${mode.id}`) ? (
+    <GameIcon id={`icons-modes-${mode.id}`} size={130} className="shrink-0" />
+  ) : (
+    <Questy size={130} mood={MODE_MOODS[mode.id]} />
+  );
+}
 
 /** Après le choix du mode : choix de la matière. */
 export function ModeSetup({ profile }: { readonly profile: Profile }) {
@@ -102,23 +118,10 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           onIntent={prepare}
         />
       ) : banner ? (
-        <ModeBanner
-          src={bannerSrc}
-          onBack={() => void navigate(back)}
-          tagline={
-            isBoss
-              ? 'Bats les boss des matières, reprends le savoir à l’Empereur !'
-              : 'Entraîne-toi, gagne des médailles et des coffres !'
-          }
-        />
+        <ModeBanner src={bannerSrc} onBack={() => void navigate(back)} tagline={taglineOf(isBoss)} />
       ) : (
         <div className="flex items-center gap-4">
-          {/* En-tête du mode : l'icône de la planche ; Questy seulement en repli si l'image manque. */}
-          {assetSrc(`icons-modes-${mode.id}`) ? (
-            <GameIcon id={`icons-modes-${mode.id}`} size={130} className="shrink-0" />
-          ) : (
-            <Questy size={130} mood={MODE_MOODS[mode.id]} />
-          )}
+          <ModeIcon mode={mode} />
           <SpeechBubble>{setupBubble(mode)}</SpeechBubble>
         </div>
       )}
