@@ -55,7 +55,7 @@ export const BADGES: readonly BadgeDefinition[] = [
   {
     category: 'coffres',
     title: 'Chasseur de coffres',
-    how: 'Termine des séries d’entraînement : chacune ouvre un coffre.',
+    how: 'Joue des parties et des combats qui te font gagner des coffres.',
     thresholds: [5, 25, 75, 200],
   },
 ];

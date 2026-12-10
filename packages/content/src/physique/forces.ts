@@ -3,7 +3,7 @@ import { fmt, r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association } from '../sciences/st/outils.ts';
 import type { Figure, QuestionDraft, Skill } from '../types.ts';
-import { referencesInteractions } from './donnees-interactions.ts';
+import { referencesInteractions, sensInteractions } from './donnees-interactions.ts';
 
 // ——— Les forces et leur représentation (4e) ———
 
@@ -53,7 +53,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       answer,
       traps: t,
       hint: 'Une force n’est ni une masse ni une longueur : elle a sa propre unité.',
-      steps: ['La valeur d’une force se mesure avec une unité propre.', 'C’est **le newton** (symbole N).'],
+      steps: [
+        'Lis la question : on cherche l’unité d’une force.',
+        'Écarte le kilogramme et le mètre : ils mesurent une masse et une longueur.',
+        'Retiens l’unité de la force : **le newton** (symbole N).',
+      ],
       targetSeconds: 25,
     };
   }
@@ -70,7 +74,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       answer,
       traps: t,
       hint: 'L’appareil cherché ne mesure ni une masse ni une température.',
-      steps: ['Il faut un appareil destiné à mesurer l’intensité des forces.', 'C’est **un dynamomètre**.'],
+      steps: [
+        'Repère ce qu’on veut mesurer : la valeur d’une force.',
+        'Écarte les appareils qui mesurent une masse ou une température.',
+        'Choisis l’appareil prévu pour les forces : **un dynamomètre**.',
+      ],
       targetSeconds: 25,
     };
   }
@@ -84,7 +92,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Cherche l’endroit de l’objet où l’action s’exerce.',
-    steps: ['Le point d’application est l’endroit où la force s’exerce sur l’objet.', `C’est **${s.point}**.`],
+    steps: [
+      'Cherche qui agit et sur quel objet.',
+      'Repère l’endroit précis où l’action s’exerce : c’est le point d’application.',
+      `Conclus : c’est **${s.point}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -102,8 +114,10 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'La direction est une droite ; le sens dit vers quel côté ; la valeur est un nombre avec son unité.',
     steps: [
-      'Une force se caractérise par quatre éléments.',
-      `**Point d’application : ${s.point} ; direction : ${s.direction} ; sens : ${s.sens} ; valeur : ${valeur} N**.`,
+      `Repère l’endroit où la force s’exerce : ${s.point}.`,
+      `Regarde la droite suivie, puis le côté : ${s.direction}, ${s.sens}.`,
+      `Lis le nombre avec son unité : ${valeur} N.`,
+      `Associe : **point d’application : ${s.point} ; direction : ${s.direction} ; sens : ${s.sens} ; valeur : ${valeur} N**.`,
     ],
     targetSeconds: 50,
   };
@@ -151,7 +165,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       [echelle, 'C’est la valeur d’un seul carreau.'],
     ]),
     hint: 'Compte les carreaux entre A et B, puis applique l’échelle.',
-    steps: [`La flèche mesure ${n} carreaux.`, `${n} × ${echelle} = **${valeur} N**.`],
+    steps: [
+      `Compte les carreaux entre A et B : ${n}.`,
+      `Lis l’échelle : 1 carreau représente ${echelle} N.`,
+      `Multiplie : ${n} × ${echelle} = **${valeur} N**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -177,10 +195,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
           { mode: 'text', accepted: [String(valeur), String(valeur).replace(/\B(?=(\d{3})+$)/, ' ')] },
         ],
       },
-      hint: 'L’origine de la flèche, la droite qui la porte, le côté de la pointe, puis la longueur avec l’échelle.',
+      hint: 'Observe l’origine, la droite et la pointe de la flèche. Mesure ensuite sa longueur.',
       steps: [
-        'La flèche porte les quatre caractéristiques : origine, droite, pointe et longueur.',
-        `**A ; ${direction ? 'verticale' : 'horizontale'} ; ${sens} ; ${valeur} N** (${n} × ${echelle}).`,
+        'Repère l’origine A : c’est le point d’application.',
+        'Regarde la droite qui porte la flèche, puis le côté de la pointe B.',
+        `Compte ${n} carreaux, puis multiplie : ${n} × ${echelle} = ${valeur} N.`,
+        `Écris : **A ; ${direction ? 'verticale' : 'horizontale'} ; ${sens} ; ${valeur} N**.`,
       ],
       targetSeconds: 80,
     };
@@ -194,7 +214,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       [valeur - echelle, 'On divise la valeur par ce que représente 1 cm, on ne soustrait pas.'],
     ]),
     hint: 'Combien de fois la valeur représentée par 1 cm tient-elle dans la valeur de la force ?',
-    steps: ['La longueur est proportionnelle à la valeur.', `${valeur} ÷ ${echelle} = **${n} cm**.`],
+    steps: [
+      `Lis l’échelle : 1 cm représente ${echelle} N.`,
+      `Cherche combien de fois ${echelle} N tient dans ${valeur} N.`,
+      `Divise : ${valeur} ÷ ${echelle} = **${n} cm**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -235,7 +259,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps: t,
       hint: 'La longueur ne suffit pas : lis l’échelle de chaque schéma.',
-      steps: [why, `La plus grande valeur est celle de **${bon}**.`],
+      steps: [
+        'Lis l’échelle de chaque schéma : elles sont différentes.',
+        `Calcule F1 : ${f1} N.`,
+        `Calcule F2 : ${f2} N.`,
+        `Compare les deux valeurs : la plus grande est celle de **${bon}**.`,
+      ],
       targetSeconds: 100,
     };
   }
@@ -249,7 +278,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       [n1, 'C’est la longueur de F1, pas celle de F2.'],
     ]),
     hint: 'Calcule d’abord la valeur de F2, puis reporte-la à l’échelle du schéma 1.',
-    steps: [`Valeur de F2 : ${n2} × ${e2} = ${v2} N.`, `Sur le schéma 1 : ${v2} ÷ ${e1} = **${fmt(r(v2, e1))} cm**.`],
+    steps: [
+      `Calcule la valeur de F2 : ${n2} × ${e2} = ${v2} N.`,
+      `Lis l’échelle du schéma 1 : 1 cm représente ${e1} N.`,
+      `Divise : ${v2} ÷ ${e1} = **${fmt(r(v2, e1))} cm**.`,
+    ],
     targetSeconds: 120,
   };
 };
@@ -261,10 +294,18 @@ export const forcesNotion: Skill = {
   title: 'Les forces et leur représentation',
   levels: 5,
   version: 1,
+  sens: [
+    sensInteractions(
+      'usage',
+      'Le dynamomètre sert à mesurer l’intensité, c’est-à-dire la valeur, d’une force.',
+      'dynamometre',
+    ),
+  ],
   lesson: {
     memo: [
-      'Une **force** modélise une action : elle a un **point d’application**, une direction, un sens et une valeur, mesurée en **newtons** (N) avec un dynamomètre.',
-      'On la représente par une flèche partant du point d’application ; à l’échelle 1 cm pour 10 N, une force de 30 N se dessine avec 3 cm.',
+      'Une **force** modélise une action : elle a un **point d’application**, une direction, un sens, une valeur.',
+      'La valeur s’exprime en **newtons** (N) et se mesure avec un dynamomètre.',
+      'On la dessine par une flèche : à 1 cm pour 10 N, 30 N donnent 3 cm.',
     ],
     ...referencesInteractions(
       'modeliser-force',

@@ -1,5 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { GameIcon, type IconSize } from './GameIcon.tsx';
+import { LockIcon } from './LockBadge.tsx';
+
+const LOCK_SIZES = { xs: 16, sm: 24, md: 32, lg: 40, xl: 48 } as const;
 
 /** Couleurs des boutons (planches : orange principal, violet secondaire, cyan, vert, rouge). */
 const BUTTON_VARIANTS = {
@@ -72,7 +75,7 @@ export function GameButton({
       ].join(' ')}
       {...rest}
     >
-      {locked ? <GameIcon id="icons-status-locked" size={s.icon} /> : icon && <GameIcon id={icon} size={s.icon} />}
+      {locked ? <LockIcon size={LOCK_SIZES[s.icon]} /> : icon && <GameIcon id={icon} size={s.icon} />}
       {!iconOnly && children}
     </button>
   );

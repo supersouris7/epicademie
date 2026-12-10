@@ -1,7 +1,6 @@
 import type { Chapter } from '@epicademie/content';
 import { assetSrc, BOSS_FACE, type BossExpression, type PiBotHead, type SorcierPose } from './assets.ts';
 import type { BossMedal } from '@epicademie/shared';
-import { safeStorage } from '../shared/lib/storage.ts';
 
 /** Un boss par matière, le même pour tous ses chapitres et toutes les classes (docs/SPEC.md §6.2 bis). */
 export interface BossIdentity {
@@ -21,6 +20,14 @@ const SORCIER: BossIdentity = {
   sky: ['#3b1d6e', '#8a5cd6'],
 };
 
+/** Docteur Plasma : le savant fou de la physique-chimie, avec sa fiole Glouglou (poses de combat). */
+const SAVANT: BossIdentity = {
+  id: 'savant',
+  name: 'Docteur Plasma',
+  mobs: ['fiole'],
+  sky: ['#1d4f6e', '#5cc4d6'],
+};
+
 /**
  * Boss de chaque matière (décision du 21/11/2026) : le Sorcier π et son π-bot seulement en maths.
  * Les autres matières ont leur boss et leur mob, affichés en cadre provisoire tant que leurs
@@ -37,7 +44,7 @@ export const SUBJECT_BOSSES: Record<string, BossIdentity> = {
   francais: boss('comtesse-virgule', 'Comtesse Virgule', 'point-final', ['#6e1d4f', '#d65cae']),
   anglais: boss('lord-blabla', 'Lord Blablabla', 'pipelette', ['#1d3b6e', '#5c8ad6']),
   espagnol: boss('senor-siesta', 'Señor Siesta', 'chili-bot', ['#6e1d1d', '#d6875c']),
-  sciences: boss('professeur-kaboum', 'Professeur Kaboum', 'electron-zinzin', ['#1d4f6e', '#5cc4d6']),
+  sciences: SAVANT,
   geographie: boss('capitaine-boussole', 'Capitaine Boussole-Folle', 'globule-perdu', ['#1d6e3b', '#7ed65c']),
   histoire: boss('chronos-grognon', 'Chronos le Grognon', 'sablier-fou', ['#5a3b1d', '#d6b35c']),
 };
@@ -59,54 +66,6 @@ export const bossPoseId = (bossId: string, pose: SorcierPose) => `bosses-${bossI
 export const bossMood = (lives: number): BossExpression =>
   lives >= 3 ? 'menace' : lives === 2 ? 'inquiet' : lives === 1 ? 'furieux' : 'ko';
 
-/** Les 5 arènes du combat (environments/arenas, images du client). */
-export const ARENAS = ['jungle', 'espace', 'volcan', 'glace', 'academie'] as const;
-export type ArenaId = (typeof ARENAS)[number];
-
-const arenaKey = (profileId: string) => `epicademie.arenes.${profileId}`;
-const isArena = (v: unknown): v is ArenaId => ARENAS.includes(v as ArenaId);
-
-/** Lit le paquet restant et la dernière arène ; tolère un stockage absent ou illisible. */
-function readDeck(profileId: string): { deck: ArenaId[]; last: ArenaId | null } {
-  try {
-    const raw: unknown = JSON.parse(safeStorage.get(arenaKey(profileId)) ?? 'null');
-    if (raw && typeof raw === 'object') {
-      const { deck, last } = raw as { deck?: unknown; last?: unknown };
-      const lastOk = isArena(last) ? last : null;
-      if (Array.isArray(deck) && deck.every(isArena) && new Set(deck).size === deck.length) {
-        return { deck, last: lastOk };
-      }
-      return { deck: [], last: lastOk };
-    }
-  } catch {
-    /* JSON illisible : on repart d'un paquet neuf */
-  }
-  return { deck: [], last: null };
-}
-
-/**
- * Arène d'un combat, en rotation « paquet de cartes » par profil : les 5 passent avant qu'une
- * revienne, et jamais la même deux fois de suite (y compris entre deux paquets). Toutes matières.
- */
-export function randomArena(profileId: string, rng: () => number = Math.random): ArenaId {
-  const { deck: saved, last } = readDeck(profileId);
-  let deck = saved;
-  if (deck.length === 0) {
-    // Nouveau paquet : mélange des 4 autres ; la dernière jouée ferme le paquet (jamais en tête).
-    deck = ARENAS.filter((a) => a !== last);
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      const [a, b] = [deck[i], deck[j]];
-      if (a && b) [deck[i], deck[j]] = [b, a];
-    }
-    if (last !== null) deck.push(last);
-  }
-  const [next, ...rest] = deck;
-  const arena = next ?? 'academie';
-  safeStorage.set(arenaKey(profileId), JSON.stringify({ deck: rest, last: arena }));
-  return arena;
-}
-
 /** Mob affiché pour la question n°`turn` (cosmétique). */
 export const mobOf = (boss: BossIdentity, turn: number) => boss.mobs[turn % boss.mobs.length] ?? 'pi-bot';
 
@@ -114,7 +73,7 @@ const MOB_NAMES: Record<string, string> = {
   'pi-bot': 'π-bot',
   pipelette: 'Pipelette',
   'chili-bot': 'Chili-bot',
-  'electron-zinzin': 'Électron Zinzin',
+  fiole: 'Glouglou',
   'globule-perdu': 'Globule Perdu',
   'sablier-fou': 'Sablier Fou',
 };

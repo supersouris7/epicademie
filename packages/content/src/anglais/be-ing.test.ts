@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -100,6 +102,39 @@ describe('anglais 6e : be + ing', () => {
       }
       expect(sequences.size, s.id).toBeGreaterThan(3);
     }
+  });
+
+  it('repasse : version 2, un sens cité mot pour mot et rien à signaler au détecteur', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS.some((f) => f.sourceId === x.source && f.quote === x.citation),
+          s.id,
+        ).toBe(true);
+      const { counts, words } = analyzeSkill(s, ENGLISH_BE_ING_CHAPTER);
+      expect({ counts, words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('repasse : la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const l of LEVELS)
+        for (const q of questions(s.id, l)) expect(q.steps.at(-1), q.prompt).toMatch(/\*\*.+\*\*/);
+  }, 30_000);
+
+  it('repasse : phrase recopiée avec son indice et « going to » acceptés', () => {
+    accepts(find('a6-be-ing-present', 3, '« Look! Tom … in the pool. »'), 'Look! Tom is swimming in the pool.');
+    const habit = find('a6-be-ing-reconnaitre', 3, '« Tom … a red cap every week. »');
+    accepts(habit, 'Tom wears a red cap every week.', 'wears a red cap every week.');
+    refuses(habit, 'Tom is wearing a red cap every week.');
+    const moment = (q: Question) => /(tomorrow|tonight|this weekend|next week) »/.exec(q.prompt)![1]!;
+    const no = find('a6-be-ing-futur', 4, 'négative sur ce projet (présent be + ing) : « Tom / visit / ');
+    accepts(no, `Tom isn’t going to visit a museum ${moment(no)}.`);
+    const ask = find('a6-be-ing-futur', 4, 'Pose la question sur un projet (présent be + ing) : « Tom / visit / ');
+    accepts(ask, `Is Tom going to visit a museum ${moment(ask)}?`);
   });
 
   it('présent : contractions acceptées, be oublié et orthographe fautive refusés', () => {

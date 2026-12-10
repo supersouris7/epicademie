@@ -1,7 +1,7 @@
 import { choice, num, traps as numTraps } from '../build.ts';
 import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill, Trap } from '../types.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill, Trap } from '../types.ts';
 import {
   ACCORDS_GN,
   ADJECTIFS,
@@ -9,6 +9,7 @@ import {
   EPITHETES_APRES_VERBE,
   GROUPES_ENRICHIS,
   PHRASES_COMPLEMENT,
+  SENS_GN_CM2,
   VERBES_ATTRIBUTIFS,
   accorder,
   adjectifGe,
@@ -50,12 +51,11 @@ function textTraps(accepted: readonly string[], list: readonly (readonly [string
   return out;
 }
 
-const DEF_EXPANSION = 'Une expansion du nom enrichit le groupe nominal : un adjectif ou un groupe avec préposition.';
-const DEF_COMPLEMENT =
-  'Le complément du nom complète un nom, le plus souvent avec une préposition : de, à, en, sans, avec…';
-const DEF_EPITHETE = 'L’épithète est dans le groupe nominal : elle touche le nom sans préposition ni verbe.';
-const DEF_ATTRIBUT = 'L’attribut du sujet est relié au sujet par un verbe comme être, sembler, rester ou devenir.';
-const DEF_ACCORD = 'Le déterminant et l’adjectif prennent le genre et le nombre du nom qu’ils accompagnent.';
+const DEF_EPITHETE = 'L’épithète touche le nom, dans son groupe, sans verbe.';
+const DEF_ATTRIBUT = 'Un verbe comme être ou sembler relie l’attribut au sujet.';
+
+/** Une réponse écrite avec ou sans point final. */
+const avecPoint = (mot: string): string[] => [mot, `${mot}.`];
 
 const whyDet = (det: string) => `« ${det} » est le déterminant : il n’est pas une expansion.`;
 const whyNoyau = (nom: string) => `« ${nom} » est le nom noyau : les expansions s’ajoutent à lui.`;
@@ -81,9 +81,9 @@ function expansionDraft(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Cherche ce qui ajoute un détail sur le nom. Le petit mot du début ne compte pas.',
         steps: [
-          DEF_EXPANSION,
-          `Le nom noyau est « ${g.nom} ». Le détail ajouté est « ${expansion} ».`,
-          `C’est **${expansion}**.`,
+          `Repère le nom « ${g.nom} » dans le groupe.`,
+          'Cherche le détail ajouté : un adjectif ou un groupe avec préposition.',
+          `Laisse « ${g.det} », le déterminant. Choisis **${expansion}**.`,
         ],
       };
     }
@@ -102,16 +102,17 @@ function expansionDraft(rng: Rng, level: Level): QuestionDraft {
         traps,
         hint: 'Il peut y avoir une expansion de chaque côté du nom. Regarde jusqu’au bout.',
         steps: [
-          DEF_EXPANSION,
-          `Adjectif : « ${a} ». Groupe avec préposition : « ${g.complement} ».`,
-          `C’est **${bon}**.`,
+          `Trouve le nom « ${g.nom} ». Regarde les mots autour de lui.`,
+          `Observe « ${a} » : cet adjectif dit comment est le nom.`,
+          `Observe « ${g.complement} » : ce groupe commence par une préposition.`,
+          `Choisis les deux : **${bon}**.`,
         ],
       };
     }
     case 3: {
       const g = rng.pick(GROUPES_ENRICHIS);
       const reste = texteGroupe(g, false, false);
-      const accepted = [reste];
+      const accepted = avecPoint(reste);
       return {
         prompt: `Supprime toutes les expansions. Écris le groupe qui reste : « ${texteGroupe(g)} ».`,
         answer: { kind: 'text', accepted },
@@ -123,9 +124,10 @@ function expansionDraft(rng: Rng, level: Level): QuestionDraft {
         ]),
         hint: 'Garde le déterminant et le nom noyau. Efface le reste.',
         steps: [
-          'Une expansion est facultative : le groupe reste correct sans elle.',
-          `J’efface « ${adjectifGe(g)} » et « ${g.complement} ».`,
-          `Il reste **${reste}**.`,
+          `Garde le déterminant « ${g.det} » et le nom « ${g.nom} ».`,
+          `Efface l’adjectif « ${adjectifGe(g)} ».`,
+          `Efface aussi « ${g.complement} » : le groupe reste correct.`,
+          `Écris **${reste}**.`,
         ],
       };
     }
@@ -141,9 +143,10 @@ function expansionDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Trouve d’abord le nom principal. La préposition ouvre le dernier groupe.',
         steps: [
-          DEF_EXPANSION,
-          `« ${g.complement} » commence par une préposition.`,
-          `Réponses : **${g.nom}**, **${a}**, **${g.complement}**.`,
+          `Cherche le nom principal, après le déterminant « ${g.det} ».`,
+          'Cherche l’adjectif : il dit comment est ce nom.',
+          'Repère la préposition : elle ouvre le dernier groupe.',
+          `Écris **${g.nom}**, **${a}**, puis **${g.complement}**.`,
         ],
       };
     }
@@ -182,9 +185,10 @@ function expansionDraft(rng: Rng, level: Level): QuestionDraft {
         ]),
         hint: 'Ligne par ligne : trouve le nom, puis les détails ajoutés avant et après lui.',
         steps: [
-          DEF_EXPANSION,
-          `Ligne par ligne : ${lignes.map((l) => l.detail).join(' ; ')}.`,
-          `En tout : **${total}**.`,
+          'Repère le nom au début de chaque ligne.',
+          'Cherche autour de lui un adjectif et un groupe avec préposition.',
+          `Relève : ${lignes.map((l) => l.detail).join(' ; ')}.`,
+          `Compte tout : il y a **${total}** expansions.`,
         ],
       };
     }
@@ -210,7 +214,11 @@ function complementDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Il commence par une préposition et donne un détail sur le nom.',
-        steps: [DEF_COMPLEMENT, `Après « ${g.nom} », je lis « ${g.complement} ».`, `C’est **${g.complement}**.`],
+        steps: [
+          `Trouve le nom « ${g.nom} » : c’est lui qu’on complète.`,
+          'Cherche après lui un groupe qui commence par une préposition.',
+          `Choisis **${g.complement}**.`,
+        ],
       };
     }
     case 2: {
@@ -226,12 +234,16 @@ function complementDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Cherche une préposition placée après le nom.',
-        steps: [DEF_COMPLEMENT, 'Un adjectif seul n’a pas de préposition.', `C’est **${bon}**.`],
+        steps: [
+          'Lis chaque groupe. Regarde les mots placés après le nom.',
+          'Écarte les groupes avec un adjectif seul : pas de préposition.',
+          `Choisis **${bon}** : on y voit une préposition.`,
+        ],
       };
     }
     case 3: {
       const g = rng.pick(GROUPES_ENRICHIS);
-      const accepted = [g.complement];
+      const accepted = avecPoint(g.complement);
       const [, ...suite] = g.complement.split(' ');
       return {
         prompt: `Écris le complément du nom « ${g.nom} » : « ${phrase(texteGroupe(g), g.verbe)} »`,
@@ -244,15 +256,19 @@ function complementDraft(rng: Rng, level: Level): QuestionDraft {
           [texteGroupe(g), 'Tu as écrit tout le groupe nominal. Garde seulement le complément.'],
         ]),
         hint: 'Repère la préposition, puis écris-la avec les mots qui la suivent.',
-        steps: [DEF_COMPLEMENT, `Le groupe est « ${texteGroupe(g)} ».`, `La réponse est **${g.complement}**.`],
+        steps: [
+          `Trouve le nom « ${g.nom} » dans la phrase.`,
+          'Regarde après ce nom : cherche une préposition.',
+          `Écris **${g.complement}**, avec la préposition.`,
+        ],
       };
     }
     case 4: {
       const p = rng.pick(PHRASES_COMPLEMENT);
-      const accepted = [p.complement];
+      const accepted = avecPoint(p.complement);
       const [, ...suite] = p.complement.split(' ');
       return {
-        prompt: `Attention au piège ! Écris le complément du nom « ${p.nom} » : « ${texteComplement(p)} »`,
+        prompt: `Écris le complément du nom « ${p.nom} » : « ${texteComplement(p)} »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, [
           [p.leurre, whyLeurre(p)],
@@ -261,7 +277,11 @@ function complementDraft(rng: Rng, level: Level): QuestionDraft {
           [`${p.det} ${p.nom} ${p.complement}`, 'Tu as écrit tout le groupe sujet. Garde seulement le complément.'],
         ]),
         hint: 'Un groupe dit où ou quand. L’autre donne un détail sur le nom : lequel ?',
-        steps: [DEF_COMPLEMENT, whyLeurre(p), `La réponse est **${p.complement}**.`],
+        steps: [
+          `Lis « ${p.leurre} » : ce groupe dit où ou quand.`,
+          `Écarte-le : il ne complète pas le nom « ${p.nom} ».`,
+          `Regarde juste après « ${p.nom} ». Écris **${p.complement}**.`,
+        ],
       };
     }
     default: {
@@ -277,13 +297,14 @@ function complementDraft(rng: Rng, level: Level): QuestionDraft {
             `. Ligne 3, « ${at(lignes, 2).nom} » : `,
             '.',
           ],
-          blanks: lignes.map((p) => ({ mode: 'text' as const, accepted: [p.complement] })),
+          blanks: lignes.map((p) => ({ mode: 'text' as const, accepted: avecPoint(p.complement) })),
         },
         hint: 'Le premier groupe de chaque ligne dit où ou quand. Regarde juste après le nom.',
         steps: [
-          DEF_COMPLEMENT,
-          'Les groupes du début disent où ou quand : ils ne complètent pas le nom.',
-          `Réponses : **${lignes.map((p) => p.complement).join(', ')}**.`,
+          'Écarte le groupe du début : il dit où ou quand.',
+          'Cherche ensuite le nom demandé à chaque ligne.',
+          'Regarde juste après lui : repère la préposition.',
+          `Écris **${lignes.map((p) => p.complement).join(', ')}**.`,
         ],
       };
     }
@@ -317,11 +338,20 @@ function epitheteAttributDraft(rng: Rng, level: Level): QuestionDraft {
         },
       ]);
       return {
-        prompt: `Dans « ${texte} », l’adjectif « ${a.adjectif} » est…`,
+        prompt: `Choisis la fonction de l’adjectif « ${a.adjectif} » : « ${texte} »`,
         answer,
         traps,
-        hint: 'Y a-t-il un verbe entre le nom et l’adjectif ?',
-        steps: [DEF_EPITHETE, DEF_ATTRIBUT, `Ici, « ${a.adjectif} » est **${fonction}**.`],
+        hint: 'Regarde bien : y a-t-il un verbe entre le nom et l’adjectif ?',
+        steps: [
+          `Trouve l’adjectif « ${a.adjectif} » dans la phrase.`,
+          ...(fonction === 'épithète'
+            ? [`Regarde son voisin : il touche le nom « ${a.nom} ».`, 'Vérifie : aucun verbe ne les sépare.']
+            : [
+                'Repère le verbe « est », juste avant lui.',
+                `Vois ce lien : « est » relie « ${a.adjectif} » au sujet.`,
+              ]),
+          `Choisis **${fonction}**.`,
+        ],
       };
     }
     case 2: {
@@ -349,14 +379,23 @@ function epitheteAttributDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Regarde ce qu’il y a juste avant l’adjectif : le nom ou un verbe ?',
-        steps: [DEF_FONCTION[fonction], `La bonne phrase est : **${bon}**`],
+        steps: [
+          `Cherche « ${a.adjectif} » dans chaque phrase.`,
+          ...(fonction === 'épithète'
+            ? ['Vérifie que l’adjectif touche le nom.', 'Écarte les phrases avec un verbe entre le nom et l’adjectif.']
+            : [
+                'Cherche un verbe comme être, sembler, paraître ou rester.',
+                `Vérifie que ce verbe relie « ${a.adjectif} » au sujet.`,
+              ]),
+          `Choisis cette phrase : **${bon}**`,
+        ],
       };
     }
     case 3: {
       const d = rng.pick(DEUX_ADJECTIFS);
       const fonction = rng.pick(FONCTIONS);
       const [bon, autre] = fonction === 'épithète' ? [d.epithete, d.attribut] : [d.attribut, d.epithete];
-      const accepted = [bon];
+      const accepted = avecPoint(bon);
       return {
         prompt: `Écris l’adjectif ${fonction === 'épithète' ? 'épithète' : 'attribut du sujet'} : « ${d.texte} »`,
         answer: { kind: 'text', accepted },
@@ -366,7 +405,13 @@ function epitheteAttributDraft(rng: Rng, level: Level): QuestionDraft {
           [d.verbe, `« ${d.verbe} » est le verbe qui relie le sujet à son attribut.`],
         ]),
         hint: 'Coupe la phrase au verbe : un adjectif est avec le nom, l’autre est après le verbe.',
-        steps: [DEF_FONCTION[fonction], `Le verbe est « ${d.verbe} ».`, `La réponse est **${bon}**.`],
+        steps: [
+          `Trouve le verbe « ${d.verbe} » : il coupe la phrase.`,
+          fonction === 'épithète'
+            ? 'Cherche l’adjectif qui touche le nom, sans verbe entre eux.'
+            : `Regarde après « ${d.verbe} » : cet adjectif est relié au sujet.`,
+          `Écris **${bon}**.`,
+        ],
       };
     }
     case 4: {
@@ -380,10 +425,10 @@ function epitheteAttributDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Commence par le verbe. Puis regarde l’adjectif de chaque côté.',
         steps: [
-          DEF_EPITHETE,
-          DEF_ATTRIBUT,
-          `« ${d.epithete} » touche le nom « ${d.nom} ». Le verbe « ${d.verbe} » relie « ${d.attribut} » au sujet.`,
-          `Réponses : **${d.epithete}**, **${d.verbe}**, **${d.attribut}**.`,
+          `Repère le verbe « ${d.verbe} » : il relie.`,
+          `Regarde « ${d.epithete} » : il touche le nom « ${d.nom} ».`,
+          `Regarde « ${d.attribut} » : le verbe le relie au sujet.`,
+          `Écris **${d.epithete}**, **${d.verbe}**, puis **${d.attribut}**.`,
         ],
       };
     }
@@ -436,10 +481,10 @@ function epitheteAttributDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Après un verbe, un adjectif peut aussi toucher un autre nom. Cherche avec qui il va.',
         steps: [
-          DEF_EPITHETE,
-          DEF_ATTRIBUT,
-          `${lignes.map((l) => l.pourquoi).join(' ; ')}.`,
-          `Réponses : **${lignes.map((l) => `${l.adjectif} : ${l.fonction}`).join(', ')}**.`,
+          'Cherche avec qui va chaque adjectif.',
+          'Choisis « épithète » s’il touche un nom. Sinon, cherche le verbe qui relie.',
+          `Observe : ${lignes.map((l) => l.pourquoi).join(' ; ')}.`,
+          `Réponds : **${lignes.map((l) => `${l.adjectif} : ${l.fonction}`).join(', ')}**.`,
         ],
       };
     }
@@ -474,10 +519,16 @@ const CAS_PIEGES: readonly { readonly a: Accord; readonly n: Nombre }[] = ACCORD
   NOMBRES.filter((n) => a.genre !== a.nomComplement.genre || n !== a.nomComplement.nombre).map((n) => ({ a, n })),
 );
 
-const justification = (a: Accord, n: Nombre) =>
-  `Le nom noyau est « ${nomAu(a, n)} » : ${a.genre === 'f' ? 'féminin' : 'masculin'} ${
-    n === 'pl' ? 'pluriel' : 'singulier'
-  }.`;
+const accordDe = (genre: Genre, n: Nombre): string =>
+  `${genre === 'f' ? 'féminin' : 'masculin'} ${n === 'pl' ? 'pluriel' : 'singulier'}`;
+
+const justification = (a: Accord, n: Nombre) => `Le nom noyau est « ${nomAu(a, n)} » : ${accordDe(a.genre, n)}.`;
+
+/** Les deux premières bulles d'un accord : trouver le chef, puis lire son genre et son nombre. */
+const trouveLeNom = (a: Accord, n: Nombre): readonly [string, string] => [
+  `Trouve le nom noyau : « ${nomAu(a, n)} ».`,
+  `Observe ce nom : il est ${accordDe(a.genre, n)}.`,
+];
 
 /** Nouveau nom noyau d'une ligne, avec le genre et le nombre qu'il impose à la chaîne. */
 interface Remplacement {
@@ -527,7 +578,7 @@ function accordDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Le nom noyau est juste après le déterminant. Quel est son genre ? Son nombre ?',
-        steps: [DEF_ACCORD, justification(a, n), `J’écris **${bon}**.`],
+        steps: [...trouveLeNom(a, n), 'Pense aux marques : « e » au féminin, « s » au pluriel.', `Choisis **${bon}**.`],
       };
     }
     case 2: {
@@ -550,14 +601,14 @@ function accordDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Vérifie chaque adjectif : avant le nom, puis après le nom.',
-        steps: [DEF_ACCORD, justification(a, n), `La bonne écriture est **${bon}**.`],
+        steps: [...trouveLeNom(a, n), 'Vérifie les deux adjectifs, avant et après le nom.', `Choisis **${bon}**.`],
       };
     }
     case 3: {
       const { a, n } = rng.pick(CAS_PIEGES);
       const base = rng.pick([a.avant, a.apres]);
       const bon = accorder(base, a.genre, n);
-      const accepted = [bon];
+      const accepted = avecPoint(bon);
       const trou = (mot: string) => (mot === base ? '…' : accorder(mot, a.genre, n));
       return {
         prompt: `Écris « ${base} » bien accordé : « ${determinant(a.genre, n)} ${trou(a.avant)} ${nomAu(a, n)} ${trou(
@@ -566,14 +617,19 @@ function accordDraft(rng: Rng, level: Level): QuestionDraft {
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, formesFausses(a, base, n)),
         hint: 'Trouve le nom noyau. Ne te laisse pas tromper par le nom du complément.',
-        steps: [DEF_ACCORD, justification(a, n), `J’écris **${bon}**.`],
+        steps: [
+          `Trouve le nom noyau : « ${nomAu(a, n)} ».`,
+          `Écarte « ${a.nomComplement.nom} » : ce nom est dans le complément.`,
+          `Observe « ${nomAu(a, n)} » : ${accordDe(a.genre, n)}.`,
+          `Donne cet accord à « ${base} ». Écris **${bon}**.`,
+        ],
       };
     }
     case 4: {
       const { a, n } = rng.pick(CAS_PIEGES);
       const formes = [accorder(a.avant, a.genre, n), accorder(a.apres, a.genre, n)];
       return {
-        prompt: `Accorde « ${a.avant} » et « ${a.apres} » avec le nom « ${nomAu(a, n)} ».`,
+        prompt: `Écris « ${a.avant} » et « ${a.apres} » accordés avec le nom « ${nomAu(a, n)} ».`,
         answer: {
           kind: 'cloze',
           parts: [
@@ -584,7 +640,11 @@ function accordDraft(rng: Rng, level: Level): QuestionDraft {
           blanks: formes.map((f) => ({ mode: 'text' as const, accepted: [f] })),
         },
         hint: 'Les deux adjectifs suivent le même chef : le nom noyau.',
-        steps: [DEF_ACCORD, justification(a, n), `Réponses : **${formes.join(', ')}**.`],
+        steps: [
+          ...trouveLeNom(a, n),
+          'Donne ce genre et ce nombre aux deux adjectifs.',
+          `Écris **${formes[0]}**, puis **${formes[1]}**.`,
+        ],
       };
     }
     default: {
@@ -619,14 +679,10 @@ function accordDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Trouve le genre et le nombre du nouveau nom. Le déterminant, les adjectifs et le verbe le suivent.',
         steps: [
-          DEF_ACCORD,
-          `${lignes
-            .map(
-              (l) =>
-                `« ${l.nom} » est ${l.genre === 'f' ? 'féminin' : 'masculin'} ${l.n === 'pl' ? 'pluriel' : 'singulier'}`,
-            )
-            .join(' ; ')}. Le verbe s’accorde aussi avec ce nom. Le complément du nom ne change pas.`,
-          `Réponses : **${formes.flat().join(', ')}**.`,
+          `Cherche le genre et le nombre : ${lignes.map((l) => `« ${l.nom} » est ${accordDe(l.genre, l.n)}`).join(' ; ')}.`,
+          'Mets le déterminant et les adjectifs comme le nouveau nom.',
+          'Mets aussi le verbe au bon nombre. Garde le complément du nom.',
+          `Écris **${formes.flat().join(', ')}**.`,
         ],
       };
     }
@@ -641,6 +697,7 @@ interface Notion {
   readonly memo: readonly string[];
   readonly factId: string;
   readonly faits: readonly string[];
+  readonly sens: Sens;
   readonly generate: Skill['generate'];
 }
 
@@ -648,8 +705,9 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: { memo: n.memo, source: programme(n.factId), sources: sourcesGnCm2(n.factId, ...n.faits) },
+  sens: [n.sens],
   generate: n.generate,
 });
 
@@ -658,10 +716,11 @@ export const FCM2_GROUPE_NOMINAL: readonly Skill[] = [
     id: 'fcm2-gn-expansions',
     title: 'Les expansions du nom',
     memo: [
-      'Enrichis un nom avec une **expansion** : un **adjectif** ou un **groupe nominal prépositionnel**.',
-      'Exemple : le petit chat de ma tante. « petit » et « de ma tante » complètent « chat ».',
-      'Tu peux les effacer : « le chat » reste correct.',
+      'Une **expansion** ajoute un détail à un nom : adjectif ou **groupe nominal prépositionnel**.',
+      'Exemple : « une belle bague en or ».',
+      'Efface « belle » et « en or » : « une bague » reste correct.',
     ],
+    sens: SENS_GN_CM2.expansions,
     factId: 'expansion-programme',
     faits: ['formule', 'expansion', 'facultative', 'gnp'],
     generate: expansionDraft,
@@ -670,10 +729,11 @@ export const FCM2_GROUPE_NOMINAL: readonly Skill[] = [
     id: 'fcm2-complement-du-nom',
     title: 'Le complément du nom',
     memo: [
-      'Le **complément du nom** complète un nom, le plus souvent avec une **préposition** : le chien du berger.',
-      'Autres exemples : une malle en bois, un bateau à voiles.',
-      'Attention : dans « Dans le jardin, le chat dort. », « Dans le jardin » dit où. Ici, il ne complète pas un nom !',
+      'Le **complément du nom** complète un nom, le plus souvent avec une **préposition**.',
+      'Exemples : un moulin à vent, un collier de perles.',
+      'Piège : dans « Sur le toit, un chat dort », « Sur le toit » dit où ; il ne complète pas « chat ».',
     ],
+    sens: SENS_GN_CM2.complement,
     factId: 'complement-programme',
     faits: ['complement-gp', 'gnp', 'preposition', 'relations'],
     generate: complementDraft,
@@ -682,10 +742,11 @@ export const FCM2_GROUPE_NOMINAL: readonly Skill[] = [
     id: 'fcm2-epithete-attribut',
     title: 'Épithète ou attribut du sujet',
     memo: [
-      '**Épithète** : l’adjectif touche le nom, dans son groupe. « Le lac calme brille. »',
-      '**Attribut du sujet** : un **verbe attributif** le relie au sujet. « Le lac est calme. »',
+      '**Épithète** : l’adjectif touche le nom, sans verbe, comme dans « un vent froid ».',
+      '**Attribut du sujet** : un **verbe attributif** relie l’adjectif au sujet, comme dans « le vent est froid ».',
       'Ces verbes : être, sembler, paraître, rester, devenir…',
     ],
+    sens: SENS_GN_CM2.epithete,
     factId: 'epithete-attribut',
     faits: ['relations', 'sans-preposition', 'attribut', 'attributifs-rester', 'attributifs-sembler'],
     generate: epitheteAttributDraft,
@@ -695,8 +756,10 @@ export const FCM2_GROUPE_NOMINAL: readonly Skill[] = [
     title: 'La chaîne d’accord avec plusieurs expansions',
     memo: [
       'Le **nom noyau** commande la **chaîne d’accord** : déterminant et adjectifs, avant comme après.',
-      'Les petites roues noires du vélo : « petites » et « noires » suivent « roues », pas « vélo ».',
+      'Exemple : « les petites billes rouges du jeu ».',
+      '« petites » et « rouges » suivent « billes », pas « jeu ».',
     ],
+    sens: SENS_GN_CM2.accord,
     factId: 'chaine',
     faits: ['accord-adjectif', 'accord-determinant', 'formule'],
     generate: accordDraft,

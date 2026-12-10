@@ -10,7 +10,7 @@
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "build": "pnpm --filter \"./apps/*\" build",
     "start": "node apps/server/dist/main.js",
-    "lint": "eslint .",
+    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint .",
     "arch": "depcruise packages apps/server/src apps/web/src --config .dependency-cruiser.cjs",
     "deadcode": "knip",
     "format": "prettier --write .",
@@ -20,6 +20,9 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "perf": "playwright test -c playwright.perf.config.ts",
+    "budget": "pnpm --filter @epicademie/web budget",
+    "catalog:index": "pnpm --filter @epicademie/web exec tsx scripts/catalog-index.ts",
     "prepare": "husky"
   },
   "lint-staged": {

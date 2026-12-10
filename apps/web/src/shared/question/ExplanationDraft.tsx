@@ -23,7 +23,7 @@ export function ExplanationDraft({ question, steps }: ExplanationDraftProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="cartoon cartoon-press bg-surface-2 flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold whitespace-nowrap"
+        className="cartoon cartoon-press bg-surface-2 flex min-h-11 shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold whitespace-nowrap"
       >
         <GameIcon id="icons-tools-pencil" size="xs" />
         Brouillon

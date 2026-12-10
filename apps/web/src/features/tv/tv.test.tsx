@@ -19,13 +19,13 @@ const duel: ArenaView = {
   turn: 3,
   question: { skillId: 'm5-tables', level: 1, seed: 7 },
   deadline: Date.now() + 30_000,
-  last: { playerId: 'p1', correct: true, targetId: 'p2', timeout: false },
+  last: { playerId: 'p1', correct: true, targetId: 'p2', timeout: false, critical: false },
   winnerId: null,
 };
 
 describe('mode TV', () => {
   it('écran sans profil : attend une partie, puis affiche le duel en grand (question, joueurs)', async () => {
-    renderApp('/tv');
+    renderApp('/tv/arene');
     expect(await screen.findByText(/la partie s’affichera ici/)).toBeInTheDocument();
     const tv = sockets.find((s) => 'tv' in s.auth);
     if (!tv) throw new Error('pas de connexion TV');

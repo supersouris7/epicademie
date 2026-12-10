@@ -29,20 +29,19 @@ describe('réponses en texte', () => {
   });
 
   it('message de médaille de fin de série', () => {
-    const base = { answered: 4, bestBefore: 0, due: '2026-11-20' };
+    const base = { answered: 4, bestBefore: 0 };
     expect(medalMessage({ ...base, bestAfter: 5 })).toMatch(/or/);
     expect(medalMessage({ ...base, bestBefore: 5, bestAfter: 5 })).toMatch(/Toujours en or/);
     expect(medalMessage({ ...base, bestAfter: 4 })).toMatch(/Argent/);
     expect(medalMessage({ ...base, bestAfter: 3 })).toMatch(/Bronze/);
     expect(medalMessage({ ...base, answered: 2, bestAfter: 0 })).toMatch(/série complète/);
-    expect(medalMessage({ ...base, bestAfter: 1 })).toMatch(/réessaie dès/);
-    expect(medalMessage({ ...base, due: null, bestAfter: 1 })).toMatch(/bientôt/);
+    expect(medalMessage({ ...base, bestAfter: 1 })).toBe('Pas encore de médaille : réessaie, ça vient !');
   });
 
   it('or avec aide : invitation au diamant ; diamant accordé au profil, neutre sans genre', () => {
-    const base = { answered: 4, bestBefore: 0, due: null };
+    const base = { answered: 4, bestBefore: 0 };
     expect(medalMessage({ ...base, bestAfter: 5 })).toMatch(
-      /réussis tout du premier coup, sans indice ni explication !/,
+      /Le Diamant t’attend : au niveau le plus haut, tout seul, du premier coup !/,
     );
     const diamond = { ...base, bestAfter: 6 };
     expect(medalMessage(diamond, 'garcon')).toMatch(/Tu l’as maîtrisée seul !/);

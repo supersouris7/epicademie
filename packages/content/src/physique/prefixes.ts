@@ -3,7 +3,7 @@ import { dec, fmt, r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association, ordre, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { referencesSignaux } from './donnees-signaux.ts';
+import { citationSignaux, referencesSignaux } from './donnees-signaux.ts';
 
 // ——— Préfixes du Système international, tableau 3 du BIPM (5e) ———
 
@@ -53,7 +53,7 @@ const qcmSens = (
     answer,
     traps: t,
     hint: 'Pense à un mot connu : kilomètre, centimètre, millimètre…',
-    steps: ['Un préfixe multiplie ou divise l’unité.', WHY(p), `Réponse : **${p.sens}**.`],
+    steps: ['Repère le préfixe placé devant l’unité.', `Retiens bien. ${WHY(p)}`, `Choisis : **${p.sens}**.`],
     targetSeconds: secondes,
   };
 };
@@ -66,7 +66,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     p,
     trio.filter((x) => x !== p),
     20,
-    `Le préfixe « ${p.nom} », que fait-il à l’unité qu’il précède ?`,
+    `Que fait le préfixe « ${p.nom} » à l’unité qu’il précède ?`,
   );
 };
 
@@ -82,7 +82,11 @@ const associer = (rng: Rng, liste: readonly Prefixe[], n: 3 | 5): QuestionDraft 
       paires.map((p) => [p.nom, p.sens] as const),
     ),
     hint: 'Classe d’abord ceux qui agrandissent l’unité et ceux qui la divisent.',
-    steps: ['Un préfixe change la taille de l’unité.', paires.map(WHY).join(' '), 'Chaque préfixe a **son** effet.'],
+    steps: [
+      'Classe les préfixes : ceux qui multiplient, ceux qui divisent.',
+      'Compare ensuite le nombre de zéros.',
+      `Relie : ${paires.map((p) => `${p.nom} → **${p.sens}**`).join(' ; ')}.`,
+    ],
     targetSeconds: n === 3 ? 50 : 90,
   };
 };
@@ -120,7 +124,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         ],
       ]),
       hint: `Combien de ${c.vers} dans 1 ${c.de} ?`,
-      steps: [`1 ${c.de} = ${c.k} ${c.vers}.`, `${n} × ${c.k}.`, `${n} ${c.de} = **${fmt(r(res))} ${c.vers}**.`],
+      steps: [
+        `Retiens : 1 ${c.de} = ${c.k} ${c.vers}.`,
+        `Multiplie : ${n} × ${c.k}.`,
+        `Conclus : ${n} ${c.de} = **${fmt(r(res))} ${c.vers}**.`,
+      ],
       targetSeconds: 40,
     };
   }
@@ -131,13 +139,13 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: {
         kind: 'cloze',
         parts: [`1 ${c.de} = `, ` ${c.vers}`],
-        blanks: [{ mode: 'text', accepted: c.k === 1000 ? ['1000', '1 000'] : [String(c.k)] }],
+        blanks: [{ mode: 'text', accepted: c.k === 1000 ? ['1000', '1 000', 'mille'] : ['100', 'cent'] }],
       },
       hint: 'Le préfixe te donne le facteur.',
       steps: [
-        `Il faut compter les ${c.vers} contenus dans 1 ${c.de}.`,
-        'Le préfixe indique le facteur.',
-        `1 ${c.de} = **${c.k} ${c.vers}**.`,
+        'Lis le préfixe : il donne le facteur.',
+        `Compte les ${c.vers} contenus dans 1 ${c.de}.`,
+        `Écris : 1 ${c.de} = **${c.k} ${c.vers}**.`,
       ],
       targetSeconds: 30,
     };
@@ -148,14 +156,17 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const m = rng.int(1, 9);
   const km = rng.int(1, 9);
   const longueurs = [`${mm} mm`, `${cm} cm`, `${m} m`, `${km} km`];
+  // La liste de l'énoncé ne doit jamais être déjà rangée.
+  const liste = [...longueurs].sort();
+  if (liste.join() === longueurs.join()) liste.reverse();
   return {
-    prompt: `Range ces longueurs de la plus petite à la plus grande : ${[...longueurs].sort().join(' ; ')}.`,
+    prompt: `Range ces longueurs de la plus petite à la plus grande : ${liste.join(' ; ')}.`,
     answer: ordre(rng, longueurs),
     hint: 'Compare d’abord les préfixes : milli, centi, aucun, kilo.',
     steps: [
-      'mm < cm < m < km pour des nombres inférieurs à 10.',
-      `${longueurs.join(' < ')}.`,
-      'La plus petite est en **mm**.',
+      'Compare d’abord les unités : mm, cm, m, km.',
+      'Retiens : avec des nombres de 1 à 9, l’unité décide.',
+      `Range ainsi : **${longueurs.join(' < ')}**.`,
     ],
     targetSeconds: 45,
   };
@@ -169,7 +180,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   if (type === 1) {
     const p = rng.pick(GRANDS.filter((x) => x.nom !== 'kilo' && x.nom !== 'centi'));
     const { answer, traps: t } = saisie(
-      [p.nom, p.nom.normalize('NFD').replace(/[̀-ͯ]/g, '')],
+      [p.nom, p.nom.normalize('NFD').replace(/[̀-ͯ]/g, ''), `${p.nom}-`],
       [
         ...GRANDS.filter((x) => x !== p)
           .slice(0, 4)
@@ -181,8 +192,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: `Écris le nom du préfixe qui correspond à « ${p.sens} ».`,
       answer,
       traps: t,
-      hint: 'Compare avec milli et méga : million, millionième, milliard…',
-      steps: ['On cherche le préfixe du tableau du Système international.', WHY(p), `C’est **${p.nom}**.`],
+      hint: 'Regarde d’abord s’il multiplie ou divise, puis compte les zéros.',
+      steps: ['Repère si l’unité est multipliée ou divisée.', `Retiens bien. ${WHY(p)}`, `Écris : **${p.nom}**.`],
       targetSeconds: 45,
     };
   }
@@ -205,9 +216,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Compare les deux préfixes : de combien l’unité d’arrivée est-elle plus petite ?',
       steps: [
-        `1 ${cas.de} = ${fmt(r(cas.res / n))} ${cas.vers}.`,
-        `${n} × ${fmt(r(cas.res / n))}.`,
-        `${n} ${cas.de} = **${fmt(r(cas.res))} ${cas.vers}**.`,
+        'Compare les deux préfixes.',
+        `Retiens : 1 ${cas.de} = ${fmt(r(cas.res / n))} ${cas.vers}.`,
+        `Calcule : ${n} × ${fmt(r(cas.res / n))}, soit **${fmt(r(cas.res))} ${cas.vers}**.`,
       ],
       targetSeconds: 70,
     };
@@ -222,7 +233,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       [r(g * 1000), 'Le kilogramme est plus grand que le gramme : le nombre diminue.'],
     ]),
     hint: 'Combien de grammes dans 1 kg ?',
-    steps: ['1 kg = 1 000 g.', `${g} ÷ 1 000.`, `${g} g = **${fmt(res)} kg**.`],
+    steps: ['Retiens : 1 kg = 1 000 g.', `Divise : ${g} ÷ 1 000.`, `Conclus : ${g} g = **${fmt(res)} kg**.`],
     targetSeconds: 70,
   };
 };
@@ -248,9 +259,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Convertis chaque masse en grammes avant d’additionner.',
       steps: [
-        `${kg} kg = ${kg * 1000} g et ${mg} mg = ${mg / 1000} g.`,
-        `${kg * 1000} + ${g} + ${mg / 1000}.`,
-        `La masse totale est **${total} g**.`,
+        `Convertis en grammes : ${kg} kg = ${kg * 1000} g ; ${mg} mg = ${mg / 1000} g.`,
+        `Additionne : ${kg * 1000} + ${g} + ${mg / 1000}.`,
+        `Conclus : la masse totale est **${total} g**.`,
       ],
       targetSeconds: 130,
     };
@@ -275,7 +286,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [r(khz * 100), 'Kilo vaut 1 000, pas 100.'],
       ]),
       hint: 'Que signifie le « k » de kHz ?',
-      steps: ['1 kHz = 1 000 Hz.', `${khz} × 1 000.`, `La fréquence est **${fmt(r(res))} Hz** : c’est un ultrason.`],
+      steps: [
+        'Retiens : 1 kHz = 1 000 Hz.',
+        `Multiplie : ${khz} × 1 000.`,
+        `Conclus : **${fmt(r(res))} Hz**, c’est un ultrason.`,
+      ],
       targetSeconds: 100,
     };
   }
@@ -310,9 +325,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Mets les trois valeurs dans la même unité avant de comparer.',
     steps: [
-      '1 mm = 1 000 μm et 1 cm = 10 000 μm.',
-      pieces.map((x) => `${x.nom} : ${fmt(r(x.v * x.um))} μm`).join(' ; ') + '.',
-      `La plus courte est **${courte.nom}**.`,
+      'Convertis tout en μm : 1 mm = 1 000 μm ; 1 cm = 10 000 μm.',
+      `Compare : ${pieces.map((x) => `${x.nom} : ${fmt(r(x.v * x.um))} μm`).join(' ; ')}.`,
+      `Choisis la plus courte : **${courte.nom}**.`,
     ],
     targetSeconds: 110,
   };
@@ -324,12 +339,19 @@ export const prefixesSi: Skill = {
   id: 'p5-prefixes',
   title: 'Les préfixes du SI',
   levels: 5,
-  version: 2,
+  version: 3,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Les préfixes servent à écrire des valeurs bien plus grandes ou plus petites que l’unité.',
+      ...citationSignaux('prefixes'),
+    },
+  ],
   lesson: {
     memo: [
-      'Un **préfixe** placé devant une unité la multiplie ou la divise : kilo (k) = × 1 000, hecto (h) = × 100, déca (da) = × 10, déci (d) = ÷ 10, centi (c) = ÷ 100, milli (m) = ÷ 1 000, donc 3 km = 3 000 m et 250 mg = 0,25 g.',
-      'Plus loin : méga (M) = un million de fois, giga (G) = un milliard de fois, micro (μ) = un millionième, nano (n) = un milliardième.',
-      'Attention aux majuscules et aux minuscules : M (méga) n’est pas m (milli).',
+      'Un **préfixe** multiplie ou divise l’unité : kilo (k) × 1 000, hecto (h) × 100, déca (da) × 10, déci (d) ÷ 10, centi (c) ÷ 100, milli (m) ÷ 1 000.',
+      'Plus loin : méga (M), un million ; giga (G), un milliard ; micro (μ), un millionième ; nano (n), un milliardième.',
+      'Surveille les majuscules : M (méga) n’est pas m (milli) ; par exemple, 3 km = 3 000 m.',
     ],
     ...referencesSignaux(
       'prefixes-c3',

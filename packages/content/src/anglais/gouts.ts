@@ -1,12 +1,13 @@
 import type { Chapter, QuestionDraft, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
+import { guided } from './famille.ts';
 import { FARM, HOBBIES, PETS, SPORTS, WILD } from './gouts-faits.ts';
 import type { Word } from './temps-faits.ts';
 import { at, pairs, pickEnglish, shuffledOther, some, understand, write } from './temps.ts';
 
 /**
- * Anglais CM1 — « Goûts et capacités » (lot an-cm1-05, docs/adr/0034). Programme : langues vivantes,
+ * Anglais CM1 — « Goûts et capacités » (lot an-cm1-05, repassé : docs/adr/0034). Programme : langues vivantes,
  * cours moyen première année (arrêté du 26 février 2026 : goûts, capacité, loisirs, animaux, réponses courtes). Mots et règles :
  * British Council (voir gouts-faits.ts : chaque fait y porte sa source et sa citation).
  */
@@ -18,8 +19,9 @@ const source = (detail: string) => `${PROGRAMME} — goûts, capacité, loisirs,
 const de = (name: string) => (/^[AEIOU]/.test(name) ? `d’${name}` : `de ${name}`);
 /** « que » élidé devant un prénom qui commence par une voyelle. */
 const que = (name: string) => (/^[AEIOU]/.test(name) ? `qu’${name}` : `que ${name}`);
-/** Réponses avec ou sans point final. */
-const full = (forms: readonly string[]) => forms.flatMap((f) => [f, `${f}.`]);
+/** Réponses avec ou sans point final ; le point d’exclamation est juste aussi. */
+const full = (forms: readonly string[]) => forms.flatMap((f) => [f, `${f}.`, `${f}!`, `${f} !`]);
+const yesNo = (yes: boolean) => (yes ? 'oui' : 'non');
 
 interface Kid {
   readonly name: string;
@@ -84,7 +86,7 @@ function likeChoice(rng: Rng, level: 1 | 2): QuestionDraft {
         label: `I ${verb(false, !yes)} ${thing.en}.`,
         why: yes ? '« don’t » veut dire non : ici, on aime.' : 'Il manque « don’t » : ici, on n’aime pas.',
       },
-      { label: `I am ${thing.en}.`, why: '« I am » veut dire « je suis ». Ici, on parle de ce qu’on aime.' },
+      { label: `I’ve got ${thing.en}.`, why: '« I’ve got » veut dire « j’ai ». Ici, on parle d’un goût.' },
     ]);
     return {
       prompt: `Comment dis-tu : « ${yes ? 'J’aime' : 'Je n’aime pas'} ${thing.fr} » ?`,
@@ -92,8 +94,9 @@ function likeChoice(rng: Rng, level: 1 | 2): QuestionDraft {
       traps,
       hint: 'Cherche le verbe « aimer ». Y a-t-il un « non » dans la phrase en français ?',
       steps: [
-        yes ? '« aimer » se dit « like ».' : 'Pour dire non, on met « don’t » devant « like ».',
-        `Réponse : **${good}**`,
+        'Cherche le verbe « aimer » : c’est « like ».',
+        yes ? 'Regarde la phrase française : elle dit oui.' : 'Regarde « ne… pas » : ajoute « don’t » devant « like ».',
+        `Choisis **${good}**`,
       ],
     };
   }
@@ -113,8 +116,15 @@ function likeChoice(rng: Rng, level: 1 | 2): QuestionDraft {
     prompt: `Complète : « ${s.en} … ${thing.en}. » (${yes ? s.yes : s.no} ${thing.fr}.)`,
     answer,
     traps,
-    hint: 'Deux questions : qui parle ? Et est-ce oui ou non ?',
-    steps: [whyVerb(s.third), `Réponse : **${good}**`],
+    hint: 'Deux questions : de qui parle-t-on ? Et est-ce oui ou non ?',
+    steps: [
+      `Regarde qui est devant : « ${s.en} ».`,
+      s.third
+        ? `Avec « ${s.en} », prends « likes » ou « doesn’t like ».`
+        : `Avec « ${s.en} », prends « like » ou « don’t like ».`,
+      `Regarde le français : la phrase dit ${yesNo(yes)}.`,
+      `Choisis **${good}**`,
+    ],
   };
 }
 
@@ -126,7 +136,7 @@ function likeWrite(rng: Rng): QuestionDraft {
   const v = verb(false, yes);
   const good = `${s.en} ${v} ${thing.en}`;
   return {
-    prompt: `Écris en anglais (avec « like ») : « ${yes ? s.yes : s.no} ${thing.fr}. »`,
+    prompt: `Écris en anglais, avec « like » et « ${thing.en} » : « ${yes ? s.yes : s.no} ${thing.fr}. »`,
     answer: { kind: 'text', accepted: full(yes ? [good] : [good, `${s.en} ${longForm(v)} ${thing.en}`]) },
     traps: [
       { text: `${s.en} ${verb(false, !yes)} ${thing.en}.`, why: 'Attention : oui et non sont inversés.' },
@@ -135,11 +145,12 @@ function likeWrite(rng: Rng): QuestionDraft {
         ? { text: `${s.en} like the ${thing.en}.`, why: 'Pour parler d’un goût en général, pas de « the ».' }
         : { text: `${s.en} not like ${thing.en}.`, why: 'Pour dire non, il faut « don’t » devant « like ».' },
     ],
-    hint: 'Dans l’ordre : qui, le verbe (avec « don’t » si c’est non), puis la chose, sans « the ».',
+    hint: 'Écris qui, puis le verbe, puis la chose. Si c’est non, pense à « don’t ».',
     steps: [
-      `Sujet : « ${s.en} ». Verbe : « ${v} ».`,
-      'On parle d’un goût en général : pas de « the ».',
-      `Réponse : **${good}.**`,
+      `Commence par la personne : « ${s.en} ».`,
+      yes ? 'Ajoute « like » : la phrase dit oui.' : 'Ajoute « don’t like » : la phrase dit non.',
+      `Termine avec « ${thing.en} », sans « the ».`,
+      `Écris **${good}.**`,
     ],
   };
 }
@@ -153,7 +164,7 @@ function likeThird(rng: Rng): QuestionDraft {
   if (form === 0) {
     const good = `${s.en} doesn’t like ${thing.en}`;
     return {
-      prompt: `Écris à la forme négative : « ${s.en} likes ${thing.en}. »`,
+      prompt: `Transforme la phrase pour dire « ${s.no} ${thing.fr} » : « ${s.en} likes ${thing.en}. »`,
       answer: { kind: 'text', accepted: full([good, `${s.en} does not like ${thing.en}`]) },
       traps: [
         { text: `${s.en} don’t like ${thing.en}.`, why: whyVerb(true) },
@@ -162,9 +173,10 @@ function likeThird(rng: Rng): QuestionDraft {
       ],
       hint: 'Un petit mot de la famille de « do » vient devant. Que devient le s de « likes » ?',
       steps: [
-        'Avec he ou she, la forme négative commence par « doesn’t ».',
-        'Le s passe sur « does » : « like » reste seul.',
-        `Réponse : **${good}.**`,
+        `Garde la personne : « ${s.en} ».`,
+        'Place « doesn’t » juste après elle.',
+        'Enlève le s de « likes » : il reste « like ».',
+        `Écris **${good}.**`,
       ],
     };
   }
@@ -175,7 +187,12 @@ function likeThird(rng: Rng): QuestionDraft {
       prompt: `Remets les mots dans l’ordre pour poser une question : ${items.join(' / ')} ?`,
       answer: { kind: 'order', items, correct: right.map((x) => items.indexOf(x)) },
       hint: 'La question commence par le petit mot « Does », puis la personne.',
-      steps: ['Ordre d’une question : Does, la personne, like, la chose.', `Réponse : **${right.join(' ')} ?**`],
+      steps: [
+        'Commence la question par « Does ».',
+        `Place ensuite la personne : « ${he} ».`,
+        `Ajoute « like », puis « ${thing.en} ».`,
+        `Range ainsi : **${right.join(' ')}?**`,
+      ],
     };
   }
   const [ing, frIng] = rng.pick([
@@ -197,9 +214,10 @@ function likeThird(rng: Rng): QuestionDraft {
     ],
     hint: 'Qui ? Puis le verbe « aimer » (pense au s). Puis le mot en -ing.',
     steps: [
-      `Avec « ${s.en} », « like » prend un s.`,
-      'Après « likes », l’activité s’écrit avec -ing.',
-      `Réponse : **${good}.**`,
+      `Commence par la personne : « ${s.en} ».`,
+      'Ajoute « likes », avec un s.',
+      `Termine avec l’activité en -ing : « ${ing} ».`,
+      `Écris **${good}.**`,
     ],
   };
 }
@@ -217,9 +235,13 @@ function likeRead(rng: Rng): QuestionDraft {
     `${mate.name}: I like ${disliked.en}. I don’t like ${liked.en}.`,
   ]);
   const good = yes ? `Yes, ${kid.he} does` : `No, ${kid.he} doesn’t`;
-  const forms = yes
-    ? [good, `Yes ${kid.he} does`]
-    : [good, `No ${kid.he} doesn’t`, `No, ${kid.he} does not`, `No ${kid.he} does not`];
+  // Le prénom à la place du pronom donne aussi une réponse courte juste.
+  const forms = [kid.he, kid.name].flatMap((who) =>
+    (yes ? [`${who} does`] : [`${who} doesn’t`, `${who} does not`]).flatMap((end) => [
+      `${yes ? 'Yes' : 'No'}, ${end}`,
+      `${yes ? 'Yes' : 'No'} ${end}`,
+    ]),
+  );
   const other = otherPronoun(kid).toLowerCase();
   return {
     prompt: `Lis les messages. ${gender(kid)} Réponds en anglais par une réponse courte : « Does ${kid.name} like ${a.en}? »`,
@@ -237,14 +259,15 @@ function likeRead(rng: Rng): QuestionDraft {
       { text: yes ? `Yes, ${other} does.` : `No, ${other} doesn’t.`, why: `Pour ${kid.name}, on dit « ${kid.he} ».` },
       {
         text: yes ? 'Yes' : 'No',
-        why: 'Fais une réponse courte complète : Yes ou No, le pronom, puis does ou doesn’t.',
+        why: `Fais une réponse courte complète : Yes ou No, « ${kid.he} », puis does ou doesn’t.`,
       },
     ],
     hint: `Trouve la ligne ${de(kid.name)}. Cherche « ${a.en} » : y a-t-il « don’t » devant « like » ? ${PRONOUN_HINT}`,
     steps: [
-      `${kid.name} écrit : « I ${yes ? 'like' : 'don’t like'} ${a.en}. »`,
-      `La question commence par « Does » : on répond avec « ${yes ? 'does' : 'doesn’t'} ».`,
-      `Réponse : **${good}.**`,
+      `Lis la ligne ${de(kid.name)} et cherche « ${a.en} ».`,
+      `Repère la phrase : « I ${yes ? 'like' : 'don’t like'} ${a.en}. »`,
+      `Réponds avec « ${kid.he} », puis « ${yes ? 'does' : 'doesn’t'} ».`,
+      `Écris **${good}.**`,
     ],
   };
 }
@@ -253,16 +276,25 @@ const like: Skill = {
   id: 'acm1-like',
   title: 'I like / I don’t like',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**Like** veut dire « aimer » : I like apples. Pour dire non : I **don’t like** snakes.',
-      'I, you, we, they : like, don’t like. He, she, it : **likes**, **doesn’t like**. Après like, une activité prend -ing : I like swimming.',
-      'Question : Do you like bananas? Yes, I do. Does he like cats? No, he doesn’t.',
+      '**Like** veut dire « aimer » : I like apples ; pour dire non : I **don’t like** snakes.',
+      'Avec he ou she, dis **likes** ou **doesn’t like** ; après like, une activité prend -ing : I like swimming.',
+      'À la question “Do you like bananas?”, réponds “Yes, I do” ; si elle commence par Does, réponds avec does ou doesn’t.',
     ],
     source: source('Règles : British Council, LearnEnglish Kids, « Like and don’t like » et « Like + ing ».'),
     sources: ['lve-cm-2026', 'bck-like', 'bck-like-ing'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Tu peux interroger en anglais un assistant de langue sur ses goûts et ses loisirs.',
+      source: 'lve-c2-2026',
+      citation:
+        'Lors d’une interview par deux élèves de l’assistant de langue portant sur ses gouts et ses loisirs, un élève A lui pose des questions',
+    },
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1 || level === 2) return likeChoice(rng, level);
     if (level === 3) return likeWrite(rng);
@@ -277,14 +309,16 @@ const like: Skill = {
 interface Action {
   readonly en: string;
   readonly fr: string;
+  /** L’activité en -ing, après « I like ». */
+  readonly ing?: string;
   /** Autres façons justes d’écrire l’action. */
   readonly alt?: readonly string[];
 }
 const ACTIONS: readonly Action[] = [
-  { en: 'swim', fr: 'nager' },
-  { en: 'dance', fr: 'danser' },
-  { en: 'ride a bike', fr: 'faire du vélo', alt: ['ride a bicycle', 'cycle'] },
-  { en: 'speak English', fr: 'parler anglais' },
+  { en: 'swim', ing: 'swimming', fr: 'nager' },
+  { en: 'dance', ing: 'dancing', fr: 'danser' },
+  { en: 'ride a bike', ing: 'riding a bike', fr: 'faire du vélo', alt: ['ride a bicycle', 'cycle'] },
+  { en: 'speak English', ing: 'speaking English', fr: 'parler anglais' },
   { en: 'play the guitar', fr: 'jouer de la guitare', alt: ['play guitar'] },
   { en: 'play the piano', fr: 'jouer du piano', alt: ['play piano'] },
   { en: 'run fast', fr: 'courir vite', alt: ['run quickly'] },
@@ -329,7 +363,11 @@ function canListen(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Écoute si c’est oui ou non, puis l’action à la fin.',
-    steps: [`On entend « I ${modal(yes)} ${a.en}. »`, `Réponse : **${good}**`],
+    steps: [
+      `Écoute le mot après « I » : c’est « ${modal(yes)} », donc ${yesNo(yes)}.`,
+      `Écoute la fin : « ${a.en} » veut dire « ${a.fr} ».`,
+      `Choisis **${good}**`,
+    ],
   };
 }
 
@@ -338,7 +376,7 @@ function canNegative(rng: Rng): QuestionDraft {
   const a = rng.pick(ACTIONS);
   const good = `${s.en} can’t ${a.en}`;
   return {
-    prompt: `Écris à la forme négative : « ${s.en} can ${a.en}. »`,
+    prompt: `Transforme la phrase pour dire « ${s.no} ${a.fr} » : « ${s.en} can ${a.en}. »`,
     answer: { kind: 'text', accepted: full(negatives(s.en, a.en)) },
     traps: [
       { text: `${s.en} don’t can ${a.en}.`, why: 'Pas de « don’t » avec « can » : on écrit « can’t ».' },
@@ -346,20 +384,32 @@ function canNegative(rng: Rng): QuestionDraft {
       { text: `${s.en} cant ${a.en}.`, why: 'Il manque l’apostrophe dans « can’t ».' },
     ],
     hint: 'Un seul mot change : celui qui est devant l’action.',
-    steps: ['Le contraire de « can » est « can’t ».', `Réponse : **${good}.**`],
+    steps: [
+      `Garde la personne : « ${s.en} ».`,
+      'Remplace « can » par son contraire, « can’t ».',
+      `Garde la fin : « ${a.en} ».`,
+      `Écris **${good}.**`,
+    ],
   };
 }
 
 function canOrder(rng: Rng): QuestionDraft {
   const who = rng.pick(['you', 'she', 'he', 'they']);
-  const a = rng.pick(ACTIONS);
-  const right = ['Can', who, a.en];
+  // Actions en plusieurs mots : quatre étiquettes à ranger au moins.
+  const a = rng.pick(ACTIONS.filter((x) => x.en.includes(' ')));
+  const [first = '', ...rest] = a.en.split(' ');
+  const right = ['Can', who, first, rest.join(' ')];
   const items = shuffledOther(rng, right);
   return {
     prompt: `Remets les mots dans l’ordre pour poser une question : ${items.join(' / ')} ?`,
     answer: { kind: 'order', items, correct: right.map((x) => items.indexOf(x)) },
     hint: 'Dans une question, « Can » passe devant la personne.',
-    steps: ['Ordre d’une question : Can, la personne, l’action.', `Réponse : **${right.join(' ')} ?**`],
+    steps: [
+      'Commence la question par « Can ».',
+      `Place ensuite la personne : « ${who} ».`,
+      `Termine avec l’action : « ${a.en} ».`,
+      `Range ainsi : **${right.join(' ')}?**`,
+    ],
   };
 }
 
@@ -368,9 +418,12 @@ function canShort(rng: Rng): QuestionDraft {
   const a = rng.pick(ACTIONS);
   const yes = rng.int(0, 1) === 0;
   const good = yes ? `Yes, ${kid.he} can` : `No, ${kid.he} can’t`;
-  const forms = yes
-    ? [good, `Yes ${kid.he} can`]
-    : ['can’t', 'cannot', 'can not'].flatMap((n) => [`No, ${kid.he} ${n}`, `No ${kid.he} ${n}`]);
+  const forms = [kid.he, kid.name].flatMap((who) =>
+    (yes ? ['can'] : ['can’t', 'cannot', 'can not']).flatMap((n) => [
+      `${yes ? 'Yes' : 'No'}, ${who} ${n}`,
+      `${yes ? 'Yes' : 'No'} ${who} ${n}`,
+    ]),
+  );
   return {
     prompt: `${gender(kid)} Réponds par une réponse courte (${yes ? 'oui' : 'non'}) : « Can ${kid.name} ${a.en}? »`,
     answer: { kind: 'text', accepted: full(forms) },
@@ -380,10 +433,17 @@ function canShort(rng: Rng): QuestionDraft {
         text: yes ? `Yes, ${kid.he} does.` : `No, ${kid.he} doesn’t.`,
         why: 'La question commence par « Can » : réponds avec « can » ou « can’t ».',
       },
-      { text: yes ? 'Yes' : 'No', why: 'Fais une réponse courte complète : Yes ou No, le pronom, puis can ou can’t.' },
+      {
+        text: yes ? 'Yes' : 'No',
+        why: `Fais une réponse courte complète : Yes ou No, « ${kid.he} », puis can ou can’t.`,
+      },
     ],
-    hint: `Remplace ${kid.name} par un pronom. ${PRONOUN_HINT} Reprends le premier mot de la question.`,
-    steps: [`Pour ${kid.name}, on dit « ${kid.he} ».`, `Réponse : **${good}.**`],
+    hint: `Remplace ${kid.name} par le bon petit mot. ${PRONOUN_HINT} Reprends le premier mot de la question.`,
+    steps: [
+      `Remplace ${kid.name} par « ${kid.he} ».`,
+      `Commence par « ${yes ? 'Yes' : 'No'} », puis ajoute « ${kid.he} ${modal(yes)} ».`,
+      `Écris **${good}.**`,
+    ],
   };
 }
 
@@ -415,9 +475,10 @@ function canRead(rng: Rng): QuestionDraft {
     ],
     hint: `Trouve la ligne ${de(kid.name)}. Cherche le mot « ${modal(yes)} ».`,
     steps: [
-      `${kid.name} écrit : « I ${modal(yes)} ${action.en}. »`,
-      `Quand on parle ${de(kid.name)}, « I » devient « ${pronoun} ». « ${modal(yes)} » ne change pas.`,
-      `Réponse : **${good}.**`,
+      `Lis la ligne ${de(kid.name)} et cherche « ${modal(yes)} ».`,
+      `Repère l’action écrite juste après : « ${action.en} ».`,
+      `Remplace « I » par « ${pronoun} » et garde « ${modal(yes)} ».`,
+      `Écris **${good}.**`,
     ],
   };
 }
@@ -426,16 +487,24 @@ const can: Skill = {
   id: 'acm1-can',
   title: 'Can / can’t : savoir faire',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**Can** dit ce que tu sais faire : I can swim. **Can’t** dit le contraire : He can’t ride a bike.',
-      'Le mot ne change jamais : I can, she can. Après lui, le verbe reste seul, sans « to » et sans s.',
-      'Question : Can you swim? Réponse : Yes, I can. / No, I can’t.',
+      '**Can** dit que tu sais faire : I can sing ; **can’t** dit non : he can’t cook.',
+      'Après « can », le verbe reste seul : pas de « to », pas de s ; « can » ne change jamais.',
+      'À la question “Can you sing?”, réponds “Yes, I can” ou “No, I can’t”.',
     ],
     source: source('Règles : British Council, LearnEnglish Kids, « Can and can’t » ; LearnEnglish, « Can, could ».'),
     sources: ['lve-cm-2026', 'bck-can', 'bc-can-could'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec « can » et « can’t », tu peux parler en anglais de ce que tu sais faire aujourd’hui.',
+      source: 'bck-can',
+      citation: "We can use can and can't to talk about abilities in the present.",
+    },
+  ],
   generate: (rng, level): QuestionDraft => {
     if (level === 1) {
       const s = rng.pick(ABLE.slice(0, 3));
@@ -444,14 +513,21 @@ const can: Skill = {
       const good = `${s.en} ${modal(yes)} ${a.en}.`;
       const { answer, traps } = choice(rng, good, [
         { label: `${s.en} ${modal(!yes)} ${a.en}.`, why: yes ? '« can’t » veut dire non.' : '« can » veut dire oui.' },
-        { label: `${s.en} like ${a.en}.`, why: '« like » parle d’un goût. Ici, on parle de savoir faire.' },
+        {
+          label: `${s.en} ${s.en === 'I' ? 'like' : 'likes'} ${a.ing}.`,
+          why: '« like » parle d’un goût. Ici, on parle de savoir faire.',
+        },
       ]);
       return {
         prompt: `Comment dit-on : « ${yes ? s.yes : s.no} ${a.fr} » ?`,
         answer,
         traps,
         hint: 'Il faut le petit mot de « savoir faire ». Est-ce oui ou non ?',
-        steps: [`${yes ? 'Oui' : 'Non'} : on utilise « ${modal(yes)} ».`, `Réponse : **${good}**`],
+        steps: [
+          `Regarde la phrase française : elle dit ${yesNo(yes)}.`,
+          `Cherche « ${modal(yes)} » : il veut dire « ${yes ? 'savoir' : 'ne pas savoir'} faire ».`,
+          `Choisis **${good}**`,
+        ],
       };
     }
     if (level === 2) {
@@ -470,7 +546,11 @@ const can: Skill = {
         answer,
         traps,
         hint: 'Oui ou non ? Et souviens-toi : ce petit mot ne change jamais.',
-        steps: [`${yes ? 'Oui' : 'Non'} : « ${good} », sans s et sans « to ».`, `Réponse : **${good}**`],
+        steps: [
+          `Regarde la phrase française : elle dit ${yesNo(yes)}.`,
+          'Garde le petit mot seul : pas de s, pas de « to ».',
+          `Choisis **${good}**`,
+        ],
       };
     }
     if (level === 3) {
@@ -479,7 +559,7 @@ const can: Skill = {
       const yes = rng.int(0, 1) === 0;
       const good = `${s.en} ${modal(yes)} ${a.en}`;
       return {
-        prompt: `Écris en anglais : « ${yes ? s.yes : s.no} ${a.fr}. »`,
+        prompt: `Écris en anglais, avec « ${a.en} » : « ${yes ? s.yes : s.no} ${a.fr}. »`,
         answer: { kind: 'text', accepted: full(sentences(s.en, a, yes)) },
         traps: [
           { text: `${s.en} ${modal(!yes)} ${a.en}.`, why: 'Attention : oui et non sont inversés.' },
@@ -488,9 +568,10 @@ const can: Skill = {
         ],
         hint: 'Dans l’ordre : qui, « can » ou « can’t », puis l’action.',
         steps: [
-          `Sujet : « ${s.en} ». ${yes ? 'Oui' : 'Non'} : « ${modal(yes)} ».`,
-          `L’action « ${a.fr} » : « ${a.en} ».`,
-          `Réponse : **${good}.**`,
+          `Commence par la personne : « ${s.en} ».`,
+          `Ajoute « ${modal(yes)} », car la phrase dit ${yesNo(yes)}.`,
+          `Termine avec « ${a.en} », sans « to ».`,
+          `Écris **${good}.**`,
         ],
       };
     }
@@ -509,9 +590,9 @@ const pickWord = (list: readonly Word[], en: readonly string[]) => list.filter((
 /** Autres réponses justes à la saisie d’un sport ou d’un loisir. */
 const MORE: Readonly<Record<string, readonly string[]>> = {
   cycling: ['biking'],
-  'horse riding': ['riding'],
+  'horse riding': ['horseback riding'],
   'ride a bike': ['ride a bicycle', 'ride my bike', 'cycle', 'go cycling', 'cycling', 'go biking', 'biking'],
-  'go rollerblading': ['rollerblading', 'rollerblade'],
+  'go rollerblading': ['rollerblading', 'rollerblade', 'go roller skating', 'go roller-skating', 'roller skate'],
   'go skateboarding': ['skateboarding', 'skateboard'],
   'go fishing': ['fishing', 'fish'],
   'watch TV': ['watch the television'],
@@ -519,6 +600,7 @@ const MORE: Readonly<Record<string, readonly string[]>> = {
   budgie: ['parakeet'],
   'play a board game': ['play board games'],
   'play an instrument': ['play a musical instrument'],
+  'paint a picture': ['paint a painting'],
 };
 const withMore = (w: Word): Word => ({ ...w, alt: [...(w.alt ?? []), ...(MORE[w.en] ?? [])] });
 /** Un verbe de loisir s’écrit aussi avec « to » devant (jamais devant une forme en -ing). */
@@ -535,14 +617,30 @@ const withTo = (w: Word): Word => {
 
 /** Sports dont le nom français diffère du nom anglais : les autres ne demandent rien à apprendre. */
 const LEARNT = SPORTS.filter((w) => w.fr !== `le ${w.en}`);
-/** Saisie d’un nom en un ou plusieurs mots. */
-function writeName(rng: Rng, list: readonly Word[], kind: string): QuestionDraft {
-  const q = write(rng, list, kind);
+/** Questions de vocabulaire communes : explication guidée ; une association se corrige en deux temps. */
+function explained(q: QuestionDraft, list: readonly Word[], think: string): QuestionDraft {
+  const a = q.answer;
+  if (a.kind !== 'match') return guided(q, list, think);
+  const solved = a.left.map((l, i) => `${l} = ${at(a.right, at(a.pairs, i))}`);
+  const half = Math.ceil(solved.length / 2);
+  return {
+    ...q,
+    steps: [
+      'Commence par le mot anglais que tu connais le mieux.',
+      `Relie ces paires : **${solved.slice(0, half).join(' ; ')}**.`,
+      `Relie enfin les autres : **${solved.slice(half).join(' ; ')}**.`,
+    ],
+  };
+}
+
+/** Saisie d’un nom en un ou plusieurs mots ; `note` complète l’indice. */
+function writeName(rng: Rng, list: readonly Word[], kind: string, think: string, note = ''): QuestionDraft {
+  const q = explained(write(rng, list, kind), list, think);
   const good = q.answer.kind === 'text' ? (q.answer.accepted[0] ?? '') : '';
   const count = good.split(' ').length;
   return {
     ...q,
-    hint: `La réponse commence par « ${good.slice(0, 1)} » et s’écrit en ${count} mot${count > 1 ? 's' : ''}.`,
+    hint: `La réponse commence par « ${good.slice(0, 1)} » et s’écrit en ${count} mot${count > 1 ? 's' : ''}.${note}`,
   };
 }
 
@@ -575,35 +673,49 @@ function hobbyRead(rng: Rng): QuestionDraft {
     ],
     hint: `Trouve la ligne ${de(kid.name)}. Pense au s quand tu parles d’une autre personne.`,
     steps: [
-      `${kid.name} écrit : « I ${verb(false, yes)} ${sport.en}. »`,
-      `Quand on parle ${de(kid.name)}, « I » devient « ${pronoun} » et le verbe devient « ${v} ».`,
-      `Réponse : **${good}.**`,
+      `Lis la ligne ${de(kid.name)} et cherche « I ${verb(false, yes)} ».`,
+      `Repère le sport écrit juste après : « ${sport.en} ».`,
+      `Remplace « I ${verb(false, yes)} » par « ${pronoun} ${v} ».`,
+      `Écris **${good}.**`,
     ],
   };
 }
+
+const THINK_SPORT = 'Retrouve ce sport dans la liste de la leçon.';
+const THINK_HOBBY = 'Retrouve ce loisir dans la liste de la leçon.';
 
 const sports: Skill = {
   id: 'acm1-sports-loisirs',
   title: 'Les sports et les loisirs',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Des sports : swimming (natation), cycling (cyclisme), horse riding (équitation), sailing (voile), rowing (aviron).',
-      'Des **loisirs** : read a book (lire un livre), listen to music (écouter de la musique), go fishing (pêcher).',
-      'Tu aimes une activité ? Dis : I like swimming.',
+      'Sports : swimming = natation ; cycling = cyclisme ; horse riding = équitation ; sailing = voile ; rowing = aviron ; table tennis = tennis de table ; basketball = basket ; volleyball = volley.',
+      '**Loisirs** : watch TV = regarder la télé ; read a book = lire un livre ; listen to music = écouter de la musique ; write an email = écrire un e-mail ; ride a bike = faire du vélo ; go rollerblading = faire du roller ; go skateboarding = faire du skate ; go fishing = aller à la pêche ; play on the computer = jouer sur l’ordinateur ; play a board game = jouer à un jeu de société ; play an instrument = jouer d’un instrument ; paint a picture = peindre un tableau.',
+      'Pour dire que tu aimes un sport, écris : I like swimming.',
     ],
     source: source('Mots : British Council, « Sports flashcards » et « Free time activities flashcards ».'),
     sources: ['lve-cm-2026', 'bck-flashcards-sports', 'bck-flashcards-free-time', 'bck-like', 'bck-like-ing'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Dans le programme d’un tournoi en anglais, tu peux repérer les sports prévus chaque jour.',
+      source: 'lve-c2-2026',
+      citation:
+        'À la lecture du programme d’un tournoi sportif, l’élève repère les sports concernés chaque jour par une épreuve.',
+    },
+  ],
   generate: (rng, level): QuestionDraft => {
-    if (level === 1)
-      return pickEnglish(
-        rng,
-        pickWord(SPORTS, ['swimming', 'cycling', 'horse riding', 'sailing', 'table tennis', 'rowing']),
-        'un sport',
-        'Imagine ce sport. Quel mot anglais as-tu entendu en classe ?',
+    if (level === 1) {
+      const list = pickWord(SPORTS, ['swimming', 'cycling', 'horse riding', 'sailing', 'table tennis', 'rowing']);
+      return explained(
+        pickEnglish(rng, list, 'un sport', 'Imagine ce sport. Quel mot anglais as-tu entendu en classe ?'),
+        list,
+        THINK_SPORT,
       );
+    }
     if (level === 2) {
       if (rng.int(0, 2) === 0) {
         const w = rng.pick(LEARNT);
@@ -622,14 +734,22 @@ const sports: Skill = {
           answer,
           traps,
           hint: 'Écoute bien la fin de la phrase.',
-          steps: [`On entend « I like ${w.en}. »`, `Réponse : **${w.fr}**`],
+          steps: [
+            'Écoute les mots placés après « I like ».',
+            `Repère le sport entendu : « ${w.en} ».`,
+            `Choisis **${w.fr}**.`,
+          ],
         };
       }
-      return rng.int(0, 1) === 0 ? understand(rng, LEARNT, 'un sport') : understand(rng, HOBBIES, 'un loisir');
+      return rng.int(0, 1) === 0
+        ? explained(understand(rng, LEARNT, 'un sport'), LEARNT, THINK_SPORT)
+        : explained(understand(rng, HOBBIES, 'un loisir'), HOBBIES, THINK_HOBBY);
     }
-    if (level === 3) return writeName(rng, LEARNT.map(withMore), 'un sport');
+    if (level === 3) return writeName(rng, LEARNT.map(withMore), 'un sport', THINK_SPORT);
     if (level === 4)
-      return rng.int(0, 2) === 0 ? pairs(rng, HOBBIES, 5) : writeName(rng, HOBBIES.map(withTo), 'un loisir');
+      return rng.int(0, 2) === 0
+        ? explained(pairs(rng, HOBBIES, 5), HOBBIES, THINK_HOBBY)
+        : writeName(rng, HOBBIES.map(withTo), 'un loisir', THINK_HOBBY);
     return hobbyRead(rng);
   },
 };
@@ -655,13 +775,17 @@ function petSentence(rng: Rng): QuestionDraft {
     prompt: `Écris en anglais, avec « got » : « J’ai ${w.fr.replace(/^la /, 'une ').replace(/^le /, 'un ')}. »`,
     answer: { kind: 'text', accepted: full(names.flatMap((n) => [`I’ve got a ${n}`, `I have got a ${n}`])) },
     traps: [
-      { text: `I got a ${w.en}.`, why: 'Il manque « ’ve » : on écrit « I’ve got ».' },
+      { text: `I got a ${w.en}.`, why: '« I got » parle du passé. Pour « j’ai », écris « I’ve got ».' },
       { text: `I’ve got ${w.en}.`, why: 'Il manque « a » devant l’animal.' },
       { text: `I’s got a ${w.en}.`, why: 'Avec « I », on prend « have » : « I’ve got ».' },
       { text: `I’ve got a ${w.typo}.`, why: `Presque ! L’animal s’écrit « ${w.en} ».` },
     ],
     hint: 'Commence par « I », puis « avoir » en deux mots courts, puis « a » et l’animal.',
-    steps: [`« J’ai » se dit « I’ve got ».`, `L’animal : « ${w.en} ».`, `Réponse : **${good}.**`],
+    steps: [
+      'Commence par « I’ve got » : cela veut dire « j’ai ».',
+      `Ajoute « a », puis l’animal : « ${w.en} ».`,
+      `Écris **${good}.**`,
+    ],
   };
 }
 
@@ -684,7 +808,15 @@ function petRead(rng: Rng): QuestionDraft {
   return {
     prompt: `Lis les messages. Quel animal ${kid.name} a-t-${kid.he === 'he' ? 'il' : 'elle'} ? Écris une phrase : « ${pronoun}’s got a … ».`,
     figure: { kind: 'document', title: 'My pet', lines, credit: 'Écrit pour l’exercice.' },
-    answer: { kind: 'text', accepted: full([good, `${pronoun} has got a ${mine.en}`]) },
+    answer: {
+      kind: 'text',
+      accepted: full(
+        [mine.en, ...(withMore(mine).alt ?? [])].flatMap((n) => [
+          `${pronoun}’s got a ${n}`,
+          `${pronoun} has got a ${n}`,
+        ]),
+      ),
+    },
     traps: [
       {
         text: `${pronoun}’s got a ${loved.en}.`,
@@ -692,27 +824,31 @@ function petRead(rng: Rng): QuestionDraft {
       },
       { text: `${pronoun}’s got a ${theirs.en}.`, why: `C’est l’animal ${de(mate.name)}.` },
       { text: `${otherPronoun(kid)}’s got a ${mine.en}.`, why: `Pour ${kid.name}, on dit « ${pronoun} ».` },
-      { text: mine.en, why: `Le bon animal ! Fais la phrase entière : « ${pronoun}’s got a … ».` },
+      { text: mine.en, why: `Presque : fais la phrase entière, « ${pronoun}’s got a … ».` },
     ],
     hint: `Sur la ligne ${de(kid.name)}, cherche « I’ve got » : cela veut dire « j’ai ».`,
     steps: [
-      `${kid.name} écrit : « I’ve got a ${mine.en}. » C’est l’animal qu’${kid.he === 'he' ? 'il' : 'elle'} a.`,
-      `Quand on parle ${de(kid.name)}, « I’ve got » devient « ${pronoun}’s got ».`,
-      `Réponse : **${good}.**`,
+      `Lis la ligne ${de(kid.name)} et cherche « I’ve got ».`,
+      `Repère l’animal écrit après : « ${mine.en} ».`,
+      `Remplace « I’ve got » par « ${pronoun}’s got ».`,
+      `Écris **${good}.**`,
     ],
   };
 }
+
+const THINK_ANIMAL = 'Pense à l’animal, puis à son nom anglais.';
+const ALL_ANIMALS = [...PETS, ...FARM, ...WILD];
 
 const animals: Skill = {
   id: 'acm1-animaux',
   title: 'Les animaux',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Un **animal de compagnie** : cat (chat), dog (chien), rabbit (lapin), goldfish (poisson rouge).',
-      'À la ferme : cow (vache), horse (cheval), sheep (mouton), pig (cochon), goat (chèvre).',
-      'Sauvages : tiger (tigre), monkey (singe), whale (baleine). I’ve got a dog = j’ai un chien.',
+      '**Animal de compagnie** : cat = chat ; dog = chien ; rabbit = lapin ; goldfish = poisson rouge.',
+      'Autres : cow = vache ; horse = cheval ; sheep = mouton ; pig = cochon ; goat = chèvre ; tiger = tigre ; monkey = singe ; whale = baleine.',
+      '« I’ve got a cow » veut dire « j’ai une vache » ; pour un garçon, écris « He’s got », pour une fille, « She’s got ».',
     ],
     source: source(
       'Mots : British Council, « Pets », « Farm animals », « Wild animals » et « Sea animals flashcards ».',
@@ -727,22 +863,41 @@ const animals: Skill = {
       'bck-like',
     ],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Sur une affiche pour protéger les animaux, tu peux nommer en anglais les animaux de compagnie.',
+      source: 'lve-c2-2026',
+      citation:
+        "En se fondant sur une affiche ou le prospectus d’une association de protection des animaux (RSPCA), l'élève utilise une expression simple pour désigner les animaux de compagnie qui y figurent",
+    },
+  ],
   generate: (rng, level): QuestionDraft => {
-    if (level === 1)
-      return pickEnglish(
-        rng,
-        pickWord(COMMON, ['cat', 'dog', 'rabbit', 'cow', 'horse', 'pig', 'lion']),
-        'un animal',
-        'Imagine cet animal. Quel mot anglais as-tu entendu en classe ou en chanson ?',
+    if (level === 1) {
+      const list = pickWord(COMMON, ['cat', 'dog', 'rabbit', 'cow', 'horse', 'pig', 'sheep']);
+      return explained(
+        pickEnglish(
+          rng,
+          list,
+          'un animal',
+          'Imagine cet animal. Quel mot anglais as-tu entendu en classe ou en chanson ?',
+        ),
+        list,
+        THINK_ANIMAL,
       );
-    if (level === 2) return understand(rng, rng.pick([PETS, FARM, WILD]), 'un animal');
+    }
+    if (level === 2)
+      return explained(understand(rng, rng.pick([PETS, FARM, WILD]), 'un animal'), ALL_ANIMALS, THINK_ANIMAL);
     if (level === 3)
       return writeName(
         rng,
-        COMMON.map((w) => withArticle(withMore(w))),
+        // Un nom écrit comme en français (lion, hamster) serait donné par l’énoncé.
+        COMMON.filter((w) => w.fr !== `le ${w.en}`).map((w) => withArticle(withMore(w))),
         'un animal',
+        THINK_ANIMAL,
+        ' Tu peux ajouter l’article devant.',
       );
-    if (level === 4) return rng.int(0, 1) === 0 ? pairs(rng, WILD, 5) : petSentence(rng);
+    if (level === 4) return rng.int(0, 1) === 0 ? explained(pairs(rng, WILD, 5), WILD, THINK_ANIMAL) : petSentence(rng);
     return petRead(rng);
   },
 };
