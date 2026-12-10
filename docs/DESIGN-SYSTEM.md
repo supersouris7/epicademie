@@ -65,11 +65,13 @@ Flamme du feu de la semaine (planches du client, hors catalogue : rien à géné
 `public/assets/effects/flame/couche-*.webp`, plus `complete.webp`. Les originaux des flammes
 précédentes sont conservés, plus utilisés.
 
-Coupes des paliers (planche du client, hors catalogue) : original détouré
-`assets-src/originals/rewards/cups/planche-coupes.png` (bronze, argent, or, diamant sur une ligne), découpé vers
-`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. Affichées **à un seul
-endroit** : au bout du chemin des chapitres, après le grand coffre, comme titre de la matière. Ailleurs, un chapitre
-montre sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`).
+Coupes des paliers : plus affichées comme récompense (décision client, ticket pilotage #178) — un chapitre montre
+sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`, colorée par les éclats des
+boss du Mode Histoire), y compris au bout du chemin des chapitres comme titre de la matière et dans l'écran de fête
+du titre. Seule utilisation restante : le trophée de chaque matière, pastille posée sur sa tuile du parcours
+(`SubjectTrophyBadge`, coupe du palier gagné, grisée « pas encore » sinon), découpée depuis l'original de la planche
+(`assets-src/originals/rewards/cups/planche-coupes.png`) vers `public/assets/rewards/cups/<palier>.webp` par
+`pnpm --filter @epicademie/web assets:cups`.
 
 Contours d'avatar (titre de classe, planche du client hors catalogue, déjà transparente) : original
 `assets-src/originals/rewards/frames/planche-contours.png` (seule la colonne de droite sert : base, bronze, argent,
@@ -244,8 +246,9 @@ pastille lance le jeu qui la remplit. Aucune phrase d'explication.
 - **Objet Indice** (tous les appareils) : dans les équipements du HUD (en bas à gauche), jamais dans la barre
   d'outils ; bulle de Questy sur la zone de réponse (`HintAid`), jamais dans le bloc de l'énoncé ; aucun coût écrit,
   aucune confirmation. Le « ? » du bouton OK ne sert qu'au « je ne sais pas » de l'évaluation.
-- **Équipements du HUD sur téléphone** (`HUD_ITEM_PHONE`) : objets et cases vides de même gabarit (44 px de haut,
-  contour fin, sans ombre portée), sur une seule ligne et régulièrement espacés.
+- **Équipements du HUD** (`HUD_ITEM`, `ItemBar`) : objets et cases vides de même gabarit (cible de 44 px, contour
+  fin, sans ombre portée), sur une seule ligne sans retour à la ligne (`flex-nowrap`, cases `shrink-0` : jamais
+  réduites même si la ligne est serrée, téléphone couché compris) et régulièrement espacés (`gap-1.5`).
 - **Jamais de mot coupé ni de défilement horizontal** : un QCM passe sur une colonne quand un mot ne tient pas
   dans la moitié de la largeur. Contrôle :
   `e2e/lisibilite.spec.ts`.

@@ -45,6 +45,11 @@ describe('accueil : carte du jour', () => {
     const list = await quests();
     expect(region.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(region.parentElement).toBe(list.parentElement);
+    // Deux cadres séparés, toujours empilés : jamais côte à côte, même sur tablette/PC.
+    expect(region.parentElement?.className).not.toContain('md:grid');
+    expect(region).toHaveClass('cartoon', 'bg-surface');
+    expect(list).toHaveClass('cartoon', 'bg-surface');
+    expect(screen.queryByText('Quêtes du jour')).not.toBeInTheDocument();
     expect(within(region).getByRole('heading', { name: 'Feu de la semaine' })).toBeInTheDocument();
     expect(line(region)).toHaveAccessibleName('Feu de la semaine : 0 jour joué');
     expect(stations(region)).toHaveLength(7);
@@ -59,11 +64,12 @@ describe('accueil : carte du jour', () => {
     expect(region.textContent).not.toMatch(/jour d|jours d|affil|série quotidienne/i);
     expect(within(missions(list)).getAllByTestId('mission-pill')).toHaveLength(3);
     expect(within(list).getAllByRole('heading')).toHaveLength(1);
-    expect(within(list).getByRole('heading', { name: 'Missions du jour: 0 sur 3 faites' })).toBeInTheDocument();
+    expect(within(list).getByRole('heading', { name: 'Missions du jour · 0/3' })).toBeInTheDocument();
     for (const pill of within(list).getAllByTestId('mission-pill')) {
       expect(pill).toHaveAttribute('data-checked', 'false');
     }
-    // Le coffre du jour est au bout de la rangée des missions.
+    // En-tête des missions : le mini-coffre ; le coffre du jour est au bout de la rangée des pastilles.
+    expect(within(list).getByTestId('mini-coffre')).toBeInTheDocument();
     const row = within(list).getByRole('button', { name: /Coffre du jour/ }).parentElement!;
     expect(within(row).getByRole('list', { name: 'Missions' })).toBeInTheDocument();
     expect(within(list).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'locked');
@@ -120,7 +126,7 @@ describe('accueil : carte du jour', () => {
     });
     renderApp('/jour', { daily });
     const region = await quests();
-    expect(within(region).getByRole('heading', { name: 'Missions du jour: 2 sur 3 faites' })).toBeInTheDocument();
+    expect(within(region).getByRole('heading', { name: 'Missions du jour · 2/3' })).toBeInTheDocument();
     expect(
       within(missions(region))
         .getAllByTestId('mission-pill')
@@ -132,6 +138,8 @@ describe('accueil : carte du jour', () => {
         .getByRole('button', { name: 'Seul : pas encore, 3 sur 5' })
         .querySelector('svg circle.stroke-\\[var\\(--gold\\)\\]'),
     ).not.toBeNull();
+    expect(within(region).getByTestId('mini-coffre')).toBeInTheDocument();
+    expect(within(region).queryByRole('button', { name: /Ouvrir le coffre du jour/ })).not.toBeInTheDocument();
     expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'locked');
   });
 
@@ -142,13 +150,28 @@ describe('accueil : carte du jour', () => {
     });
     const { user, server } = renderApp('/jour', { daily });
     const region = await quests();
-    expect(within(missions(region)).queryByRole('button', { name: /Boss/ })).not.toBeInTheDocument();
-    expect(region).toHaveTextContent('3 sur 3 faites');
+    expect(within(region).getByRole('heading', { name: 'Missions du jour · 3/3' })).toBeInTheDocument();
+    expect(within(missions(region)).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(region).getByTestId('mini-coffre')).toBeInTheDocument();
     expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'ready');
     await user.click(within(region).getByTestId('coffre-du-jour'));
     expect(await screen.findByText('Un coffre de bronze !')).toBeInTheDocument();
-    await waitFor(() => expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'claimed'));
+    await waitFor(() => expect(within(region).getByTestId('coffre-ouvert')).toHaveTextContent('Coffre ouvert'));
+    expect(within(region).queryByTestId('ouvrir-coffre-du-jour')).not.toBeInTheDocument();
     expect(server.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/daily/chest'))).toHaveLength(1);
+  });
+
+  it('coffre du jour déjà ouvert : en-tête « Coffre ouvert » coché, aucun bouton', async () => {
+    const daily = makeDaily('2026-11-30', {
+      quests: [questProgress('seul', 5), questProgress('boss', 1), questProgress('serie', 1)],
+      chest: { ready: true, opened: true },
+    });
+    renderApp('/jour', { daily });
+    const region = await quests();
+    expect(within(region).getByRole('heading', { name: /Missions du jour · 3\/3 Coffre ouvert/ })).toBeInTheDocument();
+    expect(within(region).getByTestId('coffre-ouvert')).toBeInTheDocument();
+    expect(within(region).queryByTestId('mini-coffre')).not.toBeInTheDocument();
+    expect(within(region).queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
   });
 });
 

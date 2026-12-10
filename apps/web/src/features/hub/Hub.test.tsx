@@ -11,7 +11,7 @@ const GROUPS: readonly [string, readonly string[]][] = [
   ['En famille', ['Duels', 'Quiz TV, à venir']],
 ];
 
-describe('accueil : deux grands modes, Défis et En famille dessous', () => {
+describe('accueil : encadré du jour et deux grands modes, Défis et En famille dessous', () => {
   it('affiche les deux gros boutons puis les groupes Défis et En famille, sans mode retiré', async () => {
     renderApp('/hub', { skills: medalled() });
     const play = await screen.findByRole('list', { name: 'Jouer' });
@@ -43,11 +43,17 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     expect(await screen.findByRole('heading', { name: 'Arène d’évaluation' })).toBeInTheDocument();
   });
 
-  it('plus d’encadré du jour à l’accueil (onglet « Missions »), sans héros', async () => {
+  it('l’encadré du jour prend la place de l’ancien héros, sans héros', async () => {
     renderApp('/hub');
     const play = await screen.findByRole('list', { name: 'Jouer' });
-    expect(screen.queryByRole('region', { name: 'Feu de la semaine' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: /^Missions du jour/ })).not.toBeInTheDocument();
+    const fire = await screen.findByRole('region', { name: 'Feu de la semaine' });
+    expect(screen.getByRole('region', { name: /^Missions du jour/ })).toBeInTheDocument();
+    // Même ligne que les deux grands modes : l’encadré du jour est la première colonne de la grille commune.
+    expect(fire.parentElement!.parentElement).toBe(play.parentElement);
+    expect(play.parentElement!.firstElementChild).toBe(fire.parentElement);
+    // Les deux encadrés du jour restent empilés dans la colonne de l’accueil.
+    expect(fire.parentElement).not.toHaveClass('md:grid-cols-2');
+    // Le héros est parti : plus de sprite ni de bouton « changer de héros »."
     expect(play.closest('main')!.querySelector('[data-sprite]')).toBeNull();
     expect(screen.queryByRole('button', { name: /changer de héros/ })).not.toBeInTheDocument();
   });
