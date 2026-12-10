@@ -135,11 +135,9 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity` (exception : la flamme, planche fournie).
 - **Flamme** (`features/daily/Flame.tsx`) : à l'ouverture seulement ; première image de la bande, étirée en boucle
   (`transform` seulement).
-- **Feu de la série** (`features/daily/FireTrail.tsx`) : feu continu « feu doux » sur canvas PAR-DESSUS la partie
-  parcourue de la barre — trois couches (rouge, orange, jaune) dont le bord ondule, plus haut sur les pastilles
-  atteintes et plus haut encore sur le dernier jour, étincelles qui montent ; le feu descend sous la barre et les
-  pastilles atteintes sont entièrement cachées. Dessin et boucle communs dans `shared/ui/game/fire/` :
-  30 images/s au plus, densité d'écran plafonnée à 2, arrêté hors de l'écran, figé si les animations sont réduites.
+- **Flamme plate de la série** (`features/daily/StreakBar.tsx`) : image plate fournie (`plate.webp`, générée par
+  `assets:flame` depuis `flamme-plate.png`), centrée sur la pastille du dernier jour joué ; petite oscillation /
+  pulsation (`rotate` + `scale`, `transform` seulement), figée si les animations sont réduites.
 - **Énergie des barres du HUD** (`shared/ui/game/energy/BarEnergy.tsx`, seuils dans `level.ts`) : arcs électriques
   (cyan, blanc, violet) qui crépitent dans la partie remplie, découpés à sa capsule, plus des arcs le long de la
   bordure. Niveaux selon les bonnes réponses d'affilée : quelques arcs à une réponse du seuil, arcs denses avec
@@ -149,7 +147,7 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
   la barre (+ 8 px de marge) × densité d'écran (2 au plus), 60 images/s au plus (arcs re-tirés toutes les 2 à 3 images, flashes aux niveaux élevés), sans flou ni ombre par image, arrêté
   hors écran et onglet caché, figé si les animations sont réduites.
 - **Feu des barres du HUD** (`shared/ui/game/fire/BarFire.tsx`, seuils dans `fire/level.ts`) : version basse du feu
-  continu (`fire/`, partagé avec la série quotidienne et l'ouverture du jour) qui brûle DANS la partie remplie de la
+  continu (`fire/`, partagé avec l'ouverture du jour) qui brûle DANS la partie remplie de la
   barre, bordure visible, seules quelques cendres sortent par le haut (hauteur bornée : jamais par-dessus la question
   ni les chiffres). Braises (feu très bas) à une réponse du seuil, feu doux à partir du seuil ; extinction douce en
   0,5 s à l'erreur, sans message ni son. Entraînement : progression de la série (seuil 5). Défis : derrière le
@@ -178,11 +176,13 @@ Deux encadrés empilés, « Série de feu » puis les missions du jour, tiennent
 même hauteur ensemble que les deux grands modes. Sur téléphone tenu droit (`phone:`), ils passent en haut et tous les boutons de mode deviennent
 des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne.
 
-Série de feu : barre fine à sept pastilles, la partie parcourue selon le rang dans le cycle de 7 jours brûle en
-feu continu « feu doux » (décision client du 01/12) : le feu recouvre entièrement les pastilles atteintes et
-descend sous la barre, les flammes montent au-dessus (plus haut sur le dernier jour) avec des étincelles. Les
-coffres (petit au 4e jour, d’or au 7e ; assombris, à ouvrir puis ouverts) sont posés par-dessus le feu sur leur
-pastille. « n jours d’affilée » en petit dessous (masqué sur téléphone). Aucun texte d’explication.
+Série de feu : barre de progression façon XP sur toute la largeur de l'encadré — trait fin centré sur sept
+pastilles (lundi → dimanche), grises vides, jaunes jusqu'au dernier jour joué. La flamme plate est centrée sur
+la pastille du dernier jour (légère oscillation, figée avec « réduire les animations »). Récompenses en très
+petites icônes centrées au-dessus des pastilles 2 (pièces « 10 »), 4 et 7 (coffres ; assombris, à ouvrir puis
+ouverts, non cliquables) ; tablette et PC ajoutent les lettres des jours dessous, la valeur et une coche quand
+la récompense est gagnée. « n jours d’affilée » en petit dessous (masqué sur téléphone, comme toute lettre et
+tout texte). Aucun texte d’explication.
 
 Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
 (« Coffre ouvert » coché ensuite) ; une ligne d'au moins 44 px par mission (case à cocher, libellé court,

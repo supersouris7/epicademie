@@ -1,33 +1,9 @@
 /**
  * Dessin du feu continu (« feu doux ») : trois couches dont le bord ondule sous un bruit qui défile
- * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D. Trois usages : la série de
- * l'accueil (repère : les pastilles à la hauteur `TRACK_Y`, canvas de `VIEW_HEIGHT` unités),
- * l'ouverture du jour, et la version basse des barres du HUD (`BarFire.tsx` : feu dans la partie
- * remplie, bordure visible, seules quelques cendres sortent par le haut).
+ * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D. Deux usages : l'ouverture du
+ * jour, et la version basse des barres du HUD (`BarFire.tsx` : feu dans la partie remplie, bordure
+ * visible, seules quelques cendres sortent par le haut).
  */
-
-/** Hauteur du repère, et position du trait de la série dans ce repère. */
-export const VIEW_HEIGHT = 164;
-export const TRACK_Y = 132;
-
-/**
- * Feu de la barre de la série (accueil) : variante « feu doux » (décision client du 01/12) — le feu brûle
- * PAR-DESSUS la partie parcourue et descend sous la barre, les pastilles atteintes sont entièrement cachées.
- * Unités du repère (1 unité = 1 px d'un téléphone) : `track` épaisseur du gris du trait ; `rim` diamètre d'une
- * pastille, bordure noire comprise ; `base` / `pic` / `last` hauteur du bord ondulant (sur le trait, sur une
- * pastille atteinte, sur le dernier jour) ; `speed` allure du bruit ; `rough` rugosité du bord ; `embers`
- * étincelles qui montent.
- */
-export const TRAIL = {
-  track: 6,
-  rim: 26,
-  base: 14,
-  pic: 46,
-  last: 62,
-  speed: 0.9,
-  rough: 0.55,
-  embers: 10,
-} as const;
 
 export interface FireColors {
   readonly red: string;
@@ -60,75 +36,6 @@ export function noise(x: number) {
 
 /** Deux octaves de bruit. */
 const fbm = (x: number) => noise(x) * 0.65 + noise(x * 2.3 + 17) * 0.35;
-
-/**
- * Hauteur du bord du feu au-dessus du trait en `x` : `base` sur le trait, `pic` sur une pastille atteinte
- * (centres en `reached`), `last` sur le dernier jour atteint. Le dôme de chaque pastille fond dans le trait.
- */
-export function trailHeight(reached: readonly number[], x: number) {
-  const rim = TRAIL.rim / 2;
-  let h: number = TRAIL.base;
-  for (const center of reached) {
-    const d = x - center;
-    if (Math.abs(d) < rim) {
-      const dome = Math.sqrt(rim * rim - d * d) / rim;
-      h = Math.max(h, TRAIL.base + (TRAIL.pic - TRAIL.base) * dome);
-    }
-  }
-  const last = reached.at(-1);
-  if (last !== undefined) {
-    const d = x - last;
-    if (Math.abs(d) < rim) {
-      const dome = Math.sqrt(rim * rim - d * d) / rim;
-      h = Math.max(h, TRAIL.base + (TRAIL.last - TRAIL.base) * dome);
-    }
-  }
-  return h;
-}
-
-/**
- * Feu continu de la barre de la série, à l'instant `t` (s) : un corps rouge franc couvre le trait et les
- * pastilles atteintes de la première à la dernière — entièrement cachées, le feu descend sous la barre —
- * puis trois couches (rouge, orange, jaune) dont le bord ondule montent au-dessus, plus haut sur les
- * pastilles atteintes et plus haut encore sur le dernier jour (centres en `reached`, trait en `y`).
- */
-export function drawBarFire(
-  ctx: CanvasRenderingContext2D,
-  t: number,
-  reached: readonly number[],
-  colors: FireColors,
-  y: number,
-) {
-  const first = reached[0];
-  const last = reached.at(-1);
-  if (first === undefined || last === undefined) return;
-  const rim = TRAIL.rim / 2;
-  const from = first - rim;
-  const to = last + rim;
-  /** Ligne de base du feu : sous les pastilles, pour qu'elles soient entièrement cachées. */
-  const bottom = y + rim + 4;
-  // Corps franc : le trait et les disques atteints (bordure comprise) ne se voient plus.
-  ctx.fillStyle = colors.red;
-  ctx.beginPath();
-  ctx.roundRect(from, y - rim, to - from, 2 * rim + 4, rim);
-  ctx.fill();
-  drawFlames(
-    ctx,
-    t,
-    {
-      from,
-      to,
-      bottom,
-      lip: 3,
-      belly: 4,
-      edge: rim,
-      speed: TRAIL.speed,
-      rough: TRAIL.rough,
-      height: (x) => bottom - y + trailHeight(reached, x),
-    },
-    colors,
-  );
-}
 
 /** Étendue du feu à remplir : de `from` à `to`, centré sur `y`, de demi-épaisseur `half(x)`. */
 export interface TongueArea {

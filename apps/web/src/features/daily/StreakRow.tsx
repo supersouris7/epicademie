@@ -29,7 +29,7 @@ export function StreakRow({
   const next = streak.chests.find((c) => !c.opened) ?? streak.chests.at(-1);
   return (
     <>
-      {/* Mini-coffres sur la barre, non cliquables ; on les ouvre depuis la récompense dessous. */}
+      {/* Récompenses miniatures sur la barre, non cliquables ; on ouvre un coffre depuis la tuile dessous. */}
       <StreakBar streak={streak} />
       {/* Seulement la prochaine récompense : le premier coffre pas encore ouvert (sinon le dernier, ouvert). */}
       <RewardsLine />
