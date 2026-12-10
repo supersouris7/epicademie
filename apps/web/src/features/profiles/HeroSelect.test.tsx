@@ -120,6 +120,22 @@ describe('modifier mon profil', () => {
   });
 });
 
+describe('choix du joueur : « Modifier » à côté de chaque profil', () => {
+  it('ouvre « Modifier mon profil » (prénom, classe, avatar, héros) ; le retour ramène au choix du joueur', async () => {
+    const { user, address } = renderApp('/', { profileId: null });
+    const modify = await screen.findByRole('button', { name: 'Modifier le profil de Léa' });
+    await user.click(modify);
+    expect(await screen.findByRole('heading', { name: 'Modifier mon profil' })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Ex. Léa')).toHaveValue('Léa');
+    expect(screen.getByRole('group', { name: 'Ta classe' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Avatar 07' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('group', { name: 'Ton héros' })).toHaveTextContent('Lina');
+    await user.click(screen.getByRole('button', { name: 'Retour' }));
+    expect(await screen.findByRole('button', { name: /^Léa/ })).toBeInTheDocument();
+    expect(address()).toBe('/');
+  });
+});
+
 describe('Mode Histoire : choix du héros façon arcade', () => {
   it('premier lancement (héros jamais choisi) : l’écran arcade d’abord, sans « Retour » ni scène de l’Empereur ; le choix est enregistré', async () => {
     localStorage.clear();
