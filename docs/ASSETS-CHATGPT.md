@@ -1,7 +1,7 @@
 <!-- Fichier généré par apps/web/scripts/assets/plan.ts à partir de apps/web/src/design/assets.ts — ne pas modifier à la main. -->
 # Épicadémie — génération des images avec ChatGPT
 
-292 images finales, produites en 154 demandes.
+283 images finales, produites en 136 demandes.
 
 Chaque lot existe aussi en **fichier séparé et autonome** (message de départ inclus) dans `docs/chatgpt/` :
 c'est ce fichier qu'il faut utiliser dans ChatGPT, un lot par conversation. Ce document-ci regroupe tout pour référence.
@@ -16,9 +16,9 @@ c'est ce fichier qu'il faut utiliser dans ChatGPT, un lot par conversation. Ce d
 | 1 | Marque et fonds de menu | 4 | 1–4 | `docs/chatgpt/lot-01-marque-et-fonds-de-menu.md` |
 | 2 | Kit d’interface : cadres, boutons, tuiles | 23 | 5–14 | `docs/chatgpt/lot-02-kit-d-interface-cadres-boutons-tuiles.md` |
 | 3 | Pictogrammes blancs (boutons) | 27 | 15–17 | `docs/chatgpt/lot-03-pictogrammes-blancs-boutons.md` |
-| 4 | Icônes en couleur | 75 | 18–27 | `docs/chatgpt/lot-04-icones-en-couleur.md` |
-| 5 | Questy, la mascotte | 38 | 28–47 | `docs/chatgpt/lot-05-questy-la-mascotte.md` |
-| 6 | Kit combat | 125 | 48–154 | `docs/chatgpt/lot-06-kit-combat.md` |
+| 4 | Icônes en couleur | 86 | 18–29 | `docs/chatgpt/lot-04-icones-en-couleur.md` |
+| 5 | Questy, la mascotte | 38 | 30–49 | `docs/chatgpt/lot-05-questy-la-mascotte.md` |
+| 6 | Kit combat | 105 | 50–136 | `docs/chatgpt/lot-06-kit-combat.md` |
 
 ## Modèle à utiliser
 
@@ -44,6 +44,38 @@ Ces dates viennent de l’article Wikipédia « GPT Image ». OpenAI ne précise
 7. Dis-moi quand un lot est déposé. Je le détoure, je le convertis en WebP aux dimensions finales, je contrôle la transparence et je mets à jour le manifeste.
 
 Aucune image ne contient de texte, sauf le logo et le badge « XP ». Les libellés (« Jouer », « Collection », noms des matières, chiffres) sont écrits par l’application, pour rester lisibles et modifiables.
+
+## Poses de combat
+
+Les combattants du Mode Combat (héros et boss) sont des **images fixes**, une par pose ; le mouvement est animé par l’application (respiration, élan, recul, saut, chute). Pour chaque personnage, **deux planches** (consignes générées par la page du client) :
+
+**1. `poses.png` — 1024 × 1536, grille 4 × 4 (cases de 256 × 384)**, dans l’ordre de lecture :
+
+| Case | Pose | Utilisation |
+|---|---|---|
+| 1 | garde (debout, prêt) | attente ; **fixe l’échelle** de tout le personnage |
+| 2 | course | entrée en scène |
+| 3 | attaque (coup ou tir, bras tendu) | tir et riposte |
+| 4 | touché (recul) | coup reçu |
+| 5 | bouclier (main tendue, sans bouclier dessiné : le halo est ajouté) | bouclier |
+| 6 | victoire (poing levé) | victoire |
+| 7 | K.-O. (assis, étourdi) | défaite |
+| 8 à 16 | salue, pouce levé, montre du doigt, réfléchit, bras croisés, hausse les épaules, tient un coffre, lit un livre, explique (parle) | gestes du personnage qui parle dans les dialogues et les menus |
+
+**2. `visages.png` — 1536 × 1024, grille 4 × 3**, dans l’ordre de lecture : joie, rire, enthousiaste, confiant, déterminé, clin d’œil, surprise, réflexion, affection, colère, triste, étourdi. Ils servent au HUD du combat et aux écrans qui montrent le visage du héros.
+
+Règles pour chaque case : **PNG à fond transparent**, personnage **entier**, **tourné vers la droite** (les adversaires sont retournés par l’application), **même échelle** d’une pose à l’autre, **pieds sur la même ligne** (vers 92 % de la hauteur de la case), pas de décor ni de sol ni d’ombre au sol. Un effet de l’attaque (éclair, flamme) peut rester dans la case. Une planche à fond opaque sombre (dégradé doux, halos) est aussi acceptée : le script la détoure (remplissage depuis les bords, arrêté par le contour noir).
+
+**Rangement** : `apps/web/assets-src/originals/characters/<personnage>/poses.png` et `visages.png` (pour un boss : `apps/web/assets-src/originals/bosses/<id>/`).
+
+**Import** : `pnpm --filter @epicademie/web assets:poses` (tous les personnages) ou `pnpm --filter @epicademie/web assets:poses <dossier>`. Le script détecte chaque personnage par sa boîte englobante (formes d’opacité reliées, débris ignorés), le range dans sa case, aligne les pieds (bas du corps) et l’axe (centre du corps), pose toutes les images dans un cadre commun sans rien couper, ramène la hauteur debout de la garde à 360 px, puis écrit :
+
+- `public/assets/combat/<personnage>/pose-*.webp` (garde, course, attaque, touché, bouclier, victoire, K.-O.) et `geste-*.webp` ;
+- `public/assets/combat/<personnage>/head-<expression>.webp` pour les visages ;
+- `src/design/combat-poses.generated.ts` (tailles, poses et visages livrés) ;
+- une planche de contrôle `assets-src/controle/combat/<personnage>-poses.png` (ligne verte = pieds, trait rose = axe) à regarder avant de valider.
+
+Le script ne corrige pas une pose dessinée plus petite ou plus grande que les autres : c’est la garde qui donne l’échelle. À défaut de planche, un dossier `apps/web/assets-src/poses/<personnage>/` de PNG individuels (`pose-attente.png` obligatoire, `pose-attaque.png`, `geste-pouce.png`…) complète ou remplace la planche. Une pose manquante retombe sur la garde ; un personnage sans poses garde son image fixe actuelle.
 
 ## Message de départ (à coller dans chaque conversation)
 
@@ -426,29 +458,45 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 23. Planche « modes » (8 éléments)
-Enregistrer sous `assets-src/originals/sheets/modes.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
-Cases : 1 → `icons/modes/entrainement` · 2 → `icons/modes/boss` · 3 → `icons/modes/chrono` · 4 → `icons/modes/survie` · 5 → `icons/modes/arene` · 6 → `icons/modes/raid` · 7 → `icons/modes/quiz` · 8 → `icons/modes/course`
+#### 23. Planche « modes-1 » (9 éléments)
+Enregistrer sous `assets-src/originals/sheets/modes-1.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
+Cases : 1 → `icons/modes/campus` · 2 → `icons/modes/entrainement` · 3 → `icons/modes/boss` · 4 → `icons/modes/chrono` · 5 → `icons/modes/evaluation` · 6 → `icons/modes/survie` · 7 → `icons/modes/arene` · 8 → `icons/modes/raid` · 9 → `icons/modes/quiz`
 
 ```text
-Image 1024×1024 : planche de 8 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
+Image 1024×1024 : planche de 9 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
 Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré dans sa case et ne déborde jamais sur une autre ; les cases en trop restent vides.
 Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
 Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
 
-1. haltère violet et orange
-2. tête de mort cartoon blanche dans un hexagone rouge
-3. chronomètre cyan
-4. cœur rouge protégé par un bouclier
-5. deux blasters jouets croisés
-6. trois casques de héros côte à côte
-7. buzzer rouge de jeu télévisé
-8. drapeau à damier et éclair
+1. université violette à horloge et fanions à éclair (Campus)
+2. haltère violet à bandes cyan
+3. silhouette encapuchonnée aux yeux lumineux (Mode Histoire)
+4. chronomètre orange
+5. presse-papiers violet à coches vertes (Arène d’évaluation)
+6. cœur rouge à pansement
+7. deux épées croisées (Duels)
+8. trois casques de héros côte à côte
+9. buzzer rouge de jeu télévisé
 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 24. Planche « medailles » (9 éléments)
+#### 24. Planche « modes-2 » (1 éléments)
+Enregistrer sous `assets-src/originals/sheets/modes-2.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
+Cases : 1 → `icons/modes/course`
+
+```text
+Image 1024×1024 : planche de 1 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
+Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré dans sa case et ne déborde jamais sur une autre ; les cases en trop restent vides.
+Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
+Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
+
+1. drapeau à damier et éclair
+
+Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
+```
+
+#### 25. Planche « medailles » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/medailles.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
 Cases : 1 → `rewards/medals/bronze` · 2 → `rewards/medals/argent` · 3 → `rewards/medals/or` · 4 → `rewards/medals/diamant` · 5 → `rewards/medals/none` · 6 → `rewards/collectibles/trophy` · 7 → `rewards/collectibles/record` · 8 → `rewards/collectibles/crown` · 9 → `rewards/collectibles/key`
 
@@ -471,9 +519,9 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 25. Planche « coffres-1 » (9 éléments)
+#### 26. Planche « coffres-1 » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/coffres-1.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
-Cases : 1 → `rewards/chests/commun` · 2 → `rewards/chests/rare` · 3 → `rewards/chests/epique` · 4 → `rewards/chests/legendaire` · 5 → `rewards/chests/commun-ouvert` · 6 → `rewards/chests/rare-ouvert` · 7 → `rewards/chests/epique-ouvert` · 8 → `rewards/chests/legendaire-ouvert` · 9 → `rewards/chests/carte-mystere`
+Cases : 1 → `rewards/chests/commun` · 2 → `rewards/chests/rare` · 3 → `rewards/chests/epique` · 4 → `rewards/chests/legendaire` · 5 → `rewards/chests/commun-ouvert` · 6 → `rewards/chests/rare-ouvert` · 7 → `rewards/chests/epique-ouvert` · 8 → `rewards/chests/legendaire-ouvert` · 9 → `rewards/chests/simple-commun`
 
 ```text
 Image 1024×1024 : planche de 9 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
@@ -481,36 +529,44 @@ Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré d
 Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
 Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
 
-1. coffre commun : métal gris à bandes orange, lumières cyan
-2. coffre rare : bleu à ferrures blanches, fiole lumineuse
-3. coffre épique : violet à ferrures dorées, livre ouvert
-4. coffre légendaire : or et violet, ailes, diamant bleu, halo doré
-5. coffre commun ouvert, lumière dorée
-6. coffre rare ouvert, lumière bleue
-7. coffre épique ouvert, lumière violette
-8. coffre légendaire ouvert, lumière dorée
-9. carte violette à cadre doré portant un grand point d’interrogation
+1. coffre commun : acier sombre cerclé de cuivre, sceau au mortier
+2. coffre rare : acier bleu à ferrures argent, liseré cyan lumineux
+3. coffre épique : violet cerclé d’or, couronne de laurier dorée
+4. coffre légendaire : lilas à cristaux bleus, laurier de cristal, gemme au sommet
+5. coffre commun ouvert, lueur orangée
+6. coffre rare ouvert, lueur bleue
+7. coffre épique ouvert, lueur dorée
+8. coffre légendaire ouvert, lueur violette
+9. coffre commun simplifié (barre de série)
 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 26. Planche « coffres-2 » (1 éléments)
+#### 27. Planche « coffres-2 » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/coffres-2.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
-Cases : 1 → `rewards/chests/cadeau`
+Cases : 1 → `rewards/chests/simple-rare` · 2 → `rewards/chests/simple-epique` · 3 → `rewards/chests/simple-legendaire` · 4 → `rewards/chests/simple-commun-ouvert` · 5 → `rewards/chests/simple-rare-ouvert` · 6 → `rewards/chests/simple-epique-ouvert` · 7 → `rewards/chests/simple-legendaire-ouvert` · 8 → `rewards/chests/carte-mystere` · 9 → `rewards/chests/cadeau`
 
 ```text
-Image 1024×1024 : planche de 1 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
+Image 1024×1024 : planche de 9 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
 Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré dans sa case et ne déborde jamais sur une autre ; les cases en trop restent vides.
 Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
 Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
 
-1. paquet cadeau rouge à ruban doré
+1. coffre rare simplifié (barre de série)
+2. coffre épique simplifié (barre de série)
+3. coffre légendaire simplifié (barre de série)
+4. coffre commun simplifié ouvert (barre de série)
+5. coffre rare simplifié ouvert (barre de série)
+6. coffre épique simplifié ouvert (barre de série)
+7. coffre légendaire simplifié ouvert (barre de série)
+8. carte violette à cadre doré portant un grand point d’interrogation
+9. paquet cadeau rouge à ruban doré
 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 27. Planche « objets » (9 éléments)
-Enregistrer sous `assets-src/originals/sheets/objets.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
+#### 28. Planche « objets-1 » (9 éléments)
+Enregistrer sous `assets-src/originals/sheets/objets-1.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
 Cases : 1 → `icons/items/soin` · 2 → `icons/items/bouclier` · 3 → `icons/items/temps` · 4 → `icons/items/precision` · 5 → `icons/items/vitesse` · 6 → `icons/items/collecte` · 7 → `icons/items/boost-xp` · 8 → `icons/items/gel` · 9 → `icons/items/batterie`
 
 ```text
@@ -532,11 +588,26 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
+#### 29. Planche « objets-2 » (1 éléments)
+Enregistrer sous `assets-src/originals/sheets/objets-2.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
+Cases : 1 → `icons/items/indice`
+
+```text
+Image 1024×1024 : planche de 1 éléments de jeu disposés sur une grille invisible de 3 colonnes × 3 lignes (cases de 341×341 px).
+Ordre : de gauche à droite, puis de haut en bas. Chaque élément est centré dans sa case et ne déborde jamais sur une autre ; les cases en trop restent vides.
+Cadrage de chaque élément : objet seul, centré, vu de face, marge de 10 % autour.
+Tous les éléments ont la même épaisseur de contour, la même lumière et la même échelle visuelle.
+
+1. ampoule orange à filament lumineux (indice)
+
+Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
+```
+
 ### Lot 5 — Questy, la mascotte
 
 > Commencer par la fiche de modèle, la valider, puis la joindre à chaque demande de ce lot.
 
-#### 28. Questy — fiche de modèle
+#### 30. Questy — fiche de modèle
 Enregistrer sous `assets-src/originals/characters/questy/model-sheet.png` · 1536×1024 → final 1536×1024
 
 ```text
@@ -545,7 +616,7 @@ Cadrage : fiche de modèle (référence pour les autres images, non affichée da
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 29. Planche « questy-tetes-1 » (6 éléments)
+#### 31. Planche « questy-tetes-1 » (6 éléments)
 Enregistrer sous `assets-src/originals/sheets/questy-tetes-1.png` · 1536×1024, grille 3×2 → chaque case finale 384×384
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 Cases : 1 → `characters/questy/head-happy` · 2 → `characters/questy/head-ok` · 3 → `characters/questy/head-laugh` · 4 → `characters/questy/head-love` · 5 → `characters/questy/head-wow` · 6 → `characters/questy/head-proud`
@@ -566,7 +637,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 30. Planche « questy-tetes-2 » (6 éléments)
+#### 32. Planche « questy-tetes-2 » (6 éléments)
 Enregistrer sous `assets-src/originals/sheets/questy-tetes-2.png` · 1536×1024, grille 3×2 → chaque case finale 384×384
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 Cases : 1 → `characters/questy/head-cool` · 2 → `characters/questy/head-wink` · 3 → `characters/questy/head-angry` · 4 → `characters/questy/head-sad` · 5 → `characters/questy/head-dizzy` · 6 → `characters/questy/head-sleepy`
@@ -587,7 +658,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 31. Questy — pose idle
+#### 33. Questy — pose idle
 Enregistrer sous `assets-src/originals/characters/questy/pose-idle.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -597,7 +668,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 32. Questy — pose salut
+#### 34. Questy — pose salut
 Enregistrer sous `assets-src/originals/characters/questy/pose-salut.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -607,7 +678,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 33. Questy — pose hero
+#### 35. Questy — pose hero
 Enregistrer sous `assets-src/originals/characters/questy/pose-hero.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -617,7 +688,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 34. Questy — pose bravo
+#### 36. Questy — pose bravo
 Enregistrer sous `assets-src/originals/characters/questy/pose-bravo.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -627,7 +698,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 35. Questy — pose pouce
+#### 37. Questy — pose pouce
 Enregistrer sous `assets-src/originals/characters/questy/pose-pouce.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -637,7 +708,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 36. Questy — pose montre
+#### 38. Questy — pose montre
 Enregistrer sous `assets-src/originals/characters/questy/pose-montre.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -647,7 +718,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 37. Questy — pose reflexion
+#### 39. Questy — pose reflexion
 Enregistrer sous `assets-src/originals/characters/questy/pose-reflexion.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -657,7 +728,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 38. Questy — pose lecture
+#### 40. Questy — pose lecture
 Enregistrer sous `assets-src/originals/characters/questy/pose-lecture.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -667,7 +738,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 39. Questy — pose surprise
+#### 41. Questy — pose surprise
 Enregistrer sous `assets-src/originals/characters/questy/pose-surprise.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -677,7 +748,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 40. Questy — pose triste
+#### 42. Questy — pose triste
 Enregistrer sous `assets-src/originals/characters/questy/pose-triste.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -687,7 +758,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 41. Questy — pose ko
+#### 43. Questy — pose ko
 Enregistrer sous `assets-src/originals/characters/questy/pose-ko.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -697,7 +768,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 42. Questy — pose course
+#### 44. Questy — pose course
 Enregistrer sous `assets-src/originals/characters/questy/pose-course.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -707,7 +778,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 43. Questy — pose jetpack
+#### 45. Questy — pose jetpack
 Enregistrer sous `assets-src/originals/characters/questy/pose-jetpack.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -717,7 +788,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 44. Questy — pose tir
+#### 46. Questy — pose tir
 Enregistrer sous `assets-src/originals/characters/questy/pose-tir.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -727,7 +798,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 45. Questy — pose bouclier
+#### 47. Questy — pose bouclier
 Enregistrer sous `assets-src/originals/characters/questy/pose-bouclier.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -737,7 +808,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 46. Questy — pose dort
+#### 48. Questy — pose dort
 Enregistrer sous `assets-src/originals/characters/questy/pose-dort.png` · 1024×1024 → final 512×512
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 
@@ -747,7 +818,7 @@ Cadrage : Questy en pied, centré, base des pieds à 92 % de la hauteur, occupe 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 47. Planche « questy-accessoires » (9 éléments)
+#### 49. Planche « questy-accessoires » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/questy-accessoires.png` · 1024×1024, grille 3×3 → chaque case finale 256×256
 Cases : 1 → `characters/questy/accessories/visiere` · 2 → `characters/questy/accessories/sac` · 3 → `characters/questy/accessories/bouclier` · 4 → `characters/questy/accessories/batterie` · 5 → `characters/questy/accessories/livre` · 6 → `characters/questy/accessories/blaster` · 7 → `characters/questy/accessories/hologramme` · 8 → `characters/questy/accessories/jetpack` · 9 → `characters/questy/accessories/tablette`
 
@@ -774,7 +845,7 @@ Style, fond et interdits : ceux du message de départ (une seule couleur de fond
 
 > Ce lot se génère avec le fichier autonome docs/chatgpt/kit-combat.md (prompt à copier en tête du fichier).
 
-#### 48. Fond du rectangle Équipement
+#### 50. Fond du rectangle Équipement
 Enregistrer sous `assets-src/originals/environments/equipement-fond.png` · 1536×1024 → final 1086×362 · plein cadre (pas de fond magenta)
 
 ```text
@@ -783,7 +854,7 @@ Cadrage : fond peint très large, motif centré, sans texte.
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 49. Bannière du menu Entraînement
+#### 51. Bannière du menu Entraînement
 Enregistrer sous `assets-src/originals/environments/entrainement-banniere.png` · 1536×1024 → final 1536×512 · plein cadre (pas de fond magenta)
 
 ```text
@@ -792,7 +863,7 @@ Cadrage : bannière très large, sujet au centre, fond peint jusqu’aux bords, 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 50. Alex — animation sur place
+#### 52. Alex — animation sur place
 Enregistrer sous `assets-src/originals/characters/alex/anim-idle.png` · 1536×1024 → final 512×512
 
 ```text
@@ -801,7 +872,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 51. Alex — animation victoire
+#### 53. Alex — animation victoire
 Enregistrer sous `assets-src/originals/characters/alex/anim-victory.png` · 1536×1024 → final 512×512
 
 ```text
@@ -810,7 +881,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 52. Alex — pose course
+#### 54. Alex — pose course
 Enregistrer sous `assets-src/originals/characters/alex/pose-run.png` · 1536×1024 → final 512×512
 
 ```text
@@ -819,7 +890,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 53. Alex — pose tir
+#### 55. Alex — pose tir
 Enregistrer sous `assets-src/originals/characters/alex/pose-shoot.png` · 1536×1024 → final 512×512
 
 ```text
@@ -828,7 +899,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 54. Alex — pose bouclier
+#### 56. Alex — pose bouclier
 Enregistrer sous `assets-src/originals/characters/alex/pose-shield.png` · 1536×1024 → final 512×512
 
 ```text
@@ -837,7 +908,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 55. Alex — pose touché
+#### 57. Alex — pose touché
 Enregistrer sous `assets-src/originals/characters/alex/pose-hurt.png` · 1536×1024 → final 512×512
 
 ```text
@@ -846,7 +917,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 56. Alex — pose K.-O.
+#### 58. Alex — pose K.-O.
 Enregistrer sous `assets-src/originals/characters/alex/pose-defeat.png` · 1536×1024 → final 512×512
 
 ```text
@@ -855,7 +926,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 57. Alex — joie
+#### 59. Alex — joie
 Enregistrer sous `assets-src/originals/characters/alex/head-joie.png` · 1024×1024 → final 384×384
 
 ```text
@@ -864,7 +935,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 58. Alex — rire
+#### 60. Alex — rire
 Enregistrer sous `assets-src/originals/characters/alex/head-rire.png` · 1024×1024 → final 384×384
 
 ```text
@@ -873,7 +944,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 59. Alex — enthousiaste
+#### 61. Alex — enthousiaste
 Enregistrer sous `assets-src/originals/characters/alex/head-enthousiaste.png` · 1024×1024 → final 384×384
 
 ```text
@@ -882,7 +953,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 60. Alex — confiant
+#### 62. Alex — confiant
 Enregistrer sous `assets-src/originals/characters/alex/head-confiant.png` · 1024×1024 → final 384×384
 
 ```text
@@ -891,7 +962,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 61. Alex — determine
+#### 63. Alex — determine
 Enregistrer sous `assets-src/originals/characters/alex/head-determine.png` · 1024×1024 → final 384×384
 
 ```text
@@ -900,7 +971,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 62. Alex — clin-oeil
+#### 64. Alex — clin-oeil
 Enregistrer sous `assets-src/originals/characters/alex/head-clin-oeil.png` · 1024×1024 → final 384×384
 
 ```text
@@ -909,7 +980,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 63. Alex — surprise
+#### 65. Alex — surprise
 Enregistrer sous `assets-src/originals/characters/alex/head-surprise.png` · 1024×1024 → final 384×384
 
 ```text
@@ -918,7 +989,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 64. Alex — reflexion
+#### 66. Alex — reflexion
 Enregistrer sous `assets-src/originals/characters/alex/head-reflexion.png` · 1024×1024 → final 384×384
 
 ```text
@@ -927,7 +998,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 65. Alex — affection
+#### 67. Alex — affection
 Enregistrer sous `assets-src/originals/characters/alex/head-affection.png` · 1024×1024 → final 384×384
 
 ```text
@@ -936,7 +1007,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 66. Alex — colere
+#### 68. Alex — colere
 Enregistrer sous `assets-src/originals/characters/alex/head-colere.png` · 1024×1024 → final 384×384
 
 ```text
@@ -945,7 +1016,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 67. Alex — triste
+#### 69. Alex — triste
 Enregistrer sous `assets-src/originals/characters/alex/head-triste.png` · 1024×1024 → final 384×384
 
 ```text
@@ -954,7 +1025,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 68. Alex — etourdi
+#### 70. Alex — etourdi
 Enregistrer sous `assets-src/originals/characters/alex/head-etourdi.png` · 1024×1024 → final 384×384
 
 ```text
@@ -963,7 +1034,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 69. Lina — animation sur place
+#### 71. Lina — animation sur place
 Enregistrer sous `assets-src/originals/characters/lina/anim-idle.png` · 1536×1024 → final 512×512
 
 ```text
@@ -972,7 +1043,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 70. Lina — animation victoire
+#### 72. Lina — animation victoire
 Enregistrer sous `assets-src/originals/characters/lina/anim-victory.png` · 1536×1024 → final 512×512
 
 ```text
@@ -981,7 +1052,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 71. Lina — pose course
+#### 73. Lina — pose course
 Enregistrer sous `assets-src/originals/characters/lina/pose-run.png` · 1536×1024 → final 512×512
 
 ```text
@@ -990,7 +1061,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 72. Lina — pose tir
+#### 74. Lina — pose tir
 Enregistrer sous `assets-src/originals/characters/lina/pose-shoot.png` · 1536×1024 → final 512×512
 
 ```text
@@ -999,7 +1070,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 73. Lina — pose bouclier
+#### 75. Lina — pose bouclier
 Enregistrer sous `assets-src/originals/characters/lina/pose-shield.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1008,7 +1079,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 74. Lina — pose touché
+#### 76. Lina — pose touché
 Enregistrer sous `assets-src/originals/characters/lina/pose-hurt.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1017,7 +1088,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 75. Lina — pose K.-O.
+#### 77. Lina — pose K.-O.
 Enregistrer sous `assets-src/originals/characters/lina/pose-defeat.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1026,7 +1097,7 @@ Cadrage : personnage en pied, trois quarts tourné vers la droite, pieds à 92 %
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 76. Lina — joie
+#### 78. Lina — joie
 Enregistrer sous `assets-src/originals/characters/lina/head-joie.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1035,7 +1106,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 77. Lina — rire
+#### 79. Lina — rire
 Enregistrer sous `assets-src/originals/characters/lina/head-rire.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1044,7 +1115,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 78. Lina — enthousiaste
+#### 80. Lina — enthousiaste
 Enregistrer sous `assets-src/originals/characters/lina/head-enthousiaste.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1053,7 +1124,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 79. Lina — confiant
+#### 81. Lina — confiant
 Enregistrer sous `assets-src/originals/characters/lina/head-confiant.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1062,7 +1133,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 80. Lina — determine
+#### 82. Lina — determine
 Enregistrer sous `assets-src/originals/characters/lina/head-determine.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1071,7 +1142,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 81. Lina — clin-oeil
+#### 83. Lina — clin-oeil
 Enregistrer sous `assets-src/originals/characters/lina/head-clin-oeil.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1080,7 +1151,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 82. Lina — surprise
+#### 84. Lina — surprise
 Enregistrer sous `assets-src/originals/characters/lina/head-surprise.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1089,7 +1160,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 83. Lina — reflexion
+#### 85. Lina — reflexion
 Enregistrer sous `assets-src/originals/characters/lina/head-reflexion.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1098,7 +1169,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 84. Lina — affection
+#### 86. Lina — affection
 Enregistrer sous `assets-src/originals/characters/lina/head-affection.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1107,7 +1178,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 85. Lina — colere
+#### 87. Lina — colere
 Enregistrer sous `assets-src/originals/characters/lina/head-colere.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1116,7 +1187,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 86. Lina — triste
+#### 88. Lina — triste
 Enregistrer sous `assets-src/originals/characters/lina/head-triste.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1125,7 +1196,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 87. Lina — etourdi
+#### 89. Lina — etourdi
 Enregistrer sous `assets-src/originals/characters/lina/head-etourdi.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1134,7 +1205,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 88. Sorcier π — animation sur place
+#### 90. Sorcier π — animation sur place
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/anim-idle.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1143,7 +1214,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 89. Sorcier π — pose idle
+#### 91. Sorcier π — pose idle
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/pose-idle.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1152,7 +1223,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 90. Sorcier π — pose attack
+#### 92. Sorcier π — pose attack
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/pose-attack.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1161,7 +1232,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 91. Sorcier π — pose shield
+#### 93. Sorcier π — pose shield
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/pose-shield.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1170,7 +1241,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 92. Sorcier π — pose hurt
+#### 94. Sorcier π — pose hurt
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/pose-hurt.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1179,7 +1250,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 93. Sorcier π — pose defeat
+#### 95. Sorcier π — pose defeat
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/pose-defeat.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1188,7 +1259,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 94. Sorcier π — pose cast
+#### 96. Sorcier π — pose cast
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/pose-cast.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1197,7 +1268,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 95. Sorcier π — pose charge
+#### 97. Sorcier π — pose charge
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/pose-charge.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1206,7 +1277,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 96. Sorcier π — pose victory
+#### 98. Sorcier π — pose victory
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/pose-victory.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1215,7 +1286,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 97. Sorcier π — menace
+#### 99. Sorcier π — menace
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-menace.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1224,7 +1295,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 98. Sorcier π — concentre
+#### 100. Sorcier π — concentre
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-concentre.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1233,7 +1304,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 99. Sorcier π — surprise
+#### 101. Sorcier π — surprise
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-surprise.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1242,7 +1313,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 100. Sorcier π — moqueur
+#### 102. Sorcier π — moqueur
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-moqueur.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1251,7 +1322,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 101. Sorcier π — perplexe
+#### 103. Sorcier π — perplexe
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-perplexe.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1260,7 +1331,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 102. Sorcier π — colere
+#### 104. Sorcier π — colere
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-colere.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1269,7 +1340,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 103. Sorcier π — inquiet
+#### 105. Sorcier π — inquiet
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-inquiet.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1278,7 +1349,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 104. Sorcier π — rage-menace
+#### 106. Sorcier π — rage-menace
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-rage-menace.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1287,7 +1358,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 105. Sorcier π — rage-surprise
+#### 107. Sorcier π — rage-surprise
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-rage-surprise.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1296,7 +1367,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 106. Sorcier π — furieux
+#### 108. Sorcier π — furieux
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-furieux.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1305,7 +1376,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 107. Sorcier π — rage-cri
+#### 109. Sorcier π — rage-cri
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-rage-cri.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1314,7 +1385,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 108. Sorcier π — rage-plisse
+#### 110. Sorcier π — rage-plisse
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/head-rage-plisse.png` · 1024×1024 → final 384×384
 
 ```text
@@ -1323,7 +1394,7 @@ Cadrage : même cadrage exact que le portrait de référence, seule l’expressi
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 109. Sorcier π — portrait
+#### 111. Sorcier π — portrait
 Enregistrer sous `assets-src/originals/bosses/sorcier-pi/portrait.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1332,7 +1403,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 110. L’Empereur du Savoir
+#### 112. L’Empereur du Savoir
 Enregistrer sous `assets-src/originals/bosses/empereur/empereur.png` · 1024×1024 → final 1024×1024
 
 ```text
@@ -1341,7 +1412,7 @@ Cadrage : personnage en pied centré, de face, fond transparent, halo et effets 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 111. L’Empereur du Savoir et les matières
+#### 113. L’Empereur du Savoir et les matières
 Enregistrer sous `assets-src/originals/bosses/empereur/empereur-reliques.png` · 1024×1024 → final 1024×1024
 
 ```text
@@ -1350,7 +1421,7 @@ Cadrage : personnage en pied centré, de face, fond transparent, halo et effets 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 112. Bannière du Mode Histoire
+#### 114. Bannière du Mode Histoire
 Enregistrer sous `assets-src/originals/bosses/empereur/banniere.png` · 1536×1024 → final 1536×512 · plein cadre (pas de fond magenta)
 
 ```text
@@ -1359,7 +1430,7 @@ Cadrage : bannière très large, sujet au centre, fond peint jusqu’aux bords, 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 113. Planche « mobs » (9 éléments)
+#### 115. Planche « mobs » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/mobs.png` · 1024×1024, grille 3×3 → chaque case finale 384×384
 Cases : 1 → `bosses/minions/calculatrice` · 2 → `bosses/minions/cube-bot` · 3 → `bosses/minions/equerre` · 4 → `bosses/minions/compas` · 5 → `bosses/minions/de` · 6 → `bosses/minions/camembert` · 7 → `bosses/minions/courbe` · 8 → `bosses/minions/bug` · 9 → `bosses/minions/bloc-code`
 
@@ -1382,7 +1453,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 114. Mob π-bot — idle
+#### 116. Mob π-bot — idle
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1391,7 +1462,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 115. Mob π-bot — attack
+#### 117. Mob π-bot — attack
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-attack.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1400,7 +1471,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 116. Mob π-bot — shield
+#### 118. Mob π-bot — shield
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-shield.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1409,7 +1480,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 117. Mob π-bot — run
+#### 119. Mob π-bot — run
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-run.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1418,7 +1489,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 118. Mob π-bot — jump
+#### 120. Mob π-bot — jump
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-jump.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1427,7 +1498,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 119. Mob π-bot — victory
+#### 121. Mob π-bot — victory
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-victory.png` · 1536×1024 → final 512×512
 
 ```text
@@ -1436,7 +1507,7 @@ Cadrage : boss en pied, trois quarts face tourné vers la gauche (il fait face a
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 120. Mob π-bot — tête menace
+#### 122. Mob π-bot — tête menace
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-menace.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1445,7 +1516,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 121. Mob π-bot — tête moqueur
+#### 123. Mob π-bot — tête moqueur
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-moqueur.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1454,7 +1525,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 122. Mob π-bot — tête joie
+#### 124. Mob π-bot — tête joie
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-joie.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1463,7 +1534,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 123. Mob π-bot — tête rire
+#### 125. Mob π-bot — tête rire
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-rire.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1472,7 +1543,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 124. Mob π-bot — tête surprise
+#### 126. Mob π-bot — tête surprise
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-surprise.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1481,7 +1552,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 125. Mob π-bot — tête triste
+#### 127. Mob π-bot — tête triste
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-triste.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1490,7 +1561,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 126. Mob π-bot — tête etourdi
+#### 128. Mob π-bot — tête etourdi
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-etourdi.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1499,7 +1570,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 127. Mob π-bot — tête colere
+#### 129. Mob π-bot — tête colere
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-colere.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1508,7 +1579,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 128. Mob π-bot — tête reflexion
+#### 130. Mob π-bot — tête reflexion
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-reflexion.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1517,7 +1588,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 129. Mob π-bot — tête idee
+#### 131. Mob π-bot — tête idee
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-idee.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1526,7 +1597,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 130. Mob π-bot — tête amour
+#### 132. Mob π-bot — tête amour
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-amour.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1535,7 +1606,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 131. Mob π-bot — tête dort
+#### 133. Mob π-bot — tête dort
 Enregistrer sous `assets-src/originals/bosses/minions/pi-bot-head-dort.png` · 1024×1024 → final 512×512
 
 ```text
@@ -1544,7 +1615,7 @@ Cadrage : tête et haut des épaules, trois quarts face, visage centré dans un 
 Style, fond et interdits : ceux du message de départ.
 ```
 
-#### 132. Planche « effets-1 » (9 éléments)
+#### 134. Planche « effets-1 » (9 éléments)
 Enregistrer sous `assets-src/originals/sheets/effets-1.png` · 1024×1024, grille 3×3 → chaque case finale 512×512
 Cases : 1 → `effects/impacts/hit-burst` · 2 → `effects/impacts/anneau` · 3 → `effects/impacts/etincelles` · 4 → `effects/impacts/flash` · 5 → `effects/impacts/explosion` · 6 → `effects/particles/puff` · 7 → `effects/particles/bouclier` · 8 → `effects/particles/soin` · 9 → `effects/particles/etourdi`
 
@@ -1567,7 +1638,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 133. Planche « effets-2 » (3 éléments)
+#### 135. Planche « effets-2 » (3 éléments)
 Enregistrer sous `assets-src/originals/sheets/effets-2.png` · 1024×1024, grille 3×3 → chaque case finale 512×512
 Cases : 1 → `effects/impacts/onde-boss` · 2 → `effects/particles/confettis` · 3 → `effects/transitions/portail`
 
@@ -1584,187 +1655,7 @@ Tous les éléments ont la même épaisseur de contour, la même lumière et la 
 Style, fond et interdits : ceux du message de départ (une seule couleur de fond pour toute la planche).
 ```
 
-#### 134. Arène de la jungle-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/jungle-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Temple en ruine, cascades, pont de corde et portail de cristal violet.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 135. Arène de la jungle
-Enregistrer sous `assets-src/originals/environments/arenas/jungle.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Temple en ruine, cascades, pont de corde et portail de cristal violet.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 136. Arène de la jungle-large
-Enregistrer sous `assets-src/originals/environments/arenas/jungle-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Temple en ruine, cascades, pont de corde et portail de cristal violet.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 137. Arène de la jungle-pano
-Enregistrer sous `assets-src/originals/environments/arenas/jungle-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Temple en ruine, cascades, pont de corde et portail de cristal violet.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 138. Arène de la station spatiale-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/espace-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Pont d’une station spatiale, planète et vaisseaux dans le ciel étoilé.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 139. Arène de la station spatiale
-Enregistrer sous `assets-src/originals/environments/arenas/espace.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Pont d’une station spatiale, planète et vaisseaux dans le ciel étoilé.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 140. Arène de la station spatiale-large
-Enregistrer sous `assets-src/originals/environments/arenas/espace-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Pont d’une station spatiale, planète et vaisseaux dans le ciel étoilé.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 141. Arène de la station spatiale-pano
-Enregistrer sous `assets-src/originals/environments/arenas/espace-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Pont d’une station spatiale, planète et vaisseaux dans le ciel étoilé.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 142. Arène du volcan-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/volcan-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Plateforme de pierre fissurée de lave, volcan en éruption.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 143. Arène du volcan
-Enregistrer sous `assets-src/originals/environments/arenas/volcan.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Plateforme de pierre fissurée de lave, volcan en éruption.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 144. Arène du volcan-large
-Enregistrer sous `assets-src/originals/environments/arenas/volcan-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Plateforme de pierre fissurée de lave, volcan en éruption.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 145. Arène du volcan-pano
-Enregistrer sous `assets-src/originals/environments/arenas/volcan-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Plateforme de pierre fissurée de lave, volcan en éruption.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 146. Arène des glaces-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/glace-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Lac gelé cerné de cristaux, ruines de glace sous les aurores boréales.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 147. Arène des glaces
-Enregistrer sous `assets-src/originals/environments/arenas/glace.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Lac gelé cerné de cristaux, ruines de glace sous les aurores boréales.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 148. Arène des glaces-large
-Enregistrer sous `assets-src/originals/environments/arenas/glace-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Lac gelé cerné de cristaux, ruines de glace sous les aurores boréales.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 149. Arène des glaces-pano
-Enregistrer sous `assets-src/originals/environments/arenas/glace-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Lac gelé cerné de cristaux, ruines de glace sous les aurores boréales.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 150. Arène de l’académie-portrait
-Enregistrer sous `assets-src/originals/environments/arenas/academie-portrait.png` · 1024×1536 → final 1080×1200 · plein cadre (pas de fond magenta)
-
-```text
-Image 1024×1536. Parvis de l’académie, bâtiments, banderoles et collines.
-Cadrage : cadrage 9:10 (smartphone, fenêtre étroite) : image pleine hauteur, rognée sur les côtés.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 151. Arène de l’académie
-Enregistrer sous `assets-src/originals/environments/arenas/academie.png` · 1536×1024 → final 1600×900 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Parvis de l’académie, bâtiments, banderoles et collines.
-Cadrage : décor 16:9 fourni par le client, sol dégagé au centre ; image entière.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 152. Arène de l’académie-large
-Enregistrer sous `assets-src/originals/environments/arenas/academie-large.png` · 1536×1024 → final 1920×738 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Parvis de l’académie, bâtiments, banderoles et collines.
-Cadrage : cadrage 2,6:1 (tablette, ordinateur) : bande centrée sur l’horizon et le sol.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 153. Arène de l’académie-pano
-Enregistrer sous `assets-src/originals/environments/arenas/academie-pano.png` · 1536×1024 → final 2640×600 · plein cadre (pas de fond magenta)
-
-```text
-Image 1536×1024. Parvis de l’académie, bâtiments, banderoles et collines.
-Cadrage : panorama 4,4:1 (écran large) : cadrage 2,6:1 prolongé de chaque côté par miroir, flou progressif et assombrissement.
-Style, fond et interdits : ceux du message de départ.
-```
-
-#### 154. Illustration principale
+#### 136. Illustration principale
 Enregistrer sous `assets-src/originals/branding/key-art.png` · 1536×1024 → final 1536×1024 · plein cadre (pas de fond magenta)
 > 📎 Joindre l'image validée `characters/questy/model-sheet.png`.
 

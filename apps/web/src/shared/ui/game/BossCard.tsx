@@ -24,6 +24,8 @@ export function BossCard({ name, image, subject, color = 'var(--danger)', defeat
     >
       {src && (
         <img
+          loading="lazy"
+          decoding="async"
           src={src}
           alt=""
           aria-hidden

@@ -1,15 +1,24 @@
-import type { Chapter, Level, QuestionDraft, Skill, Trap } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import { at, de, shuffledOther, some } from './temps.ts';
+import { FAITS } from './be-have-faits.ts';
 
 /**
  * Anglais 6e — « Be et have » (lot an-6e-02, docs/adr/0034). Programme d'anglais du collège (arrêté du 5 mai 2025) ;
  * règles et formes : British Council (voir be-have-faits.ts : chaque fait y porte sa source et sa citation).
+ * Repasse rp-an-6e-02 : explications guidées (README §3) et « sens » (README §9).
  */
 const PROGRAMME = 'Programme d’anglais du collège (arrêté du 5 mai 2025), classe de 6e';
 const source = (detail: string, pages: string) => `${PROGRAMME} — ${detail}. Règles : British Council, ${pages}.`;
 const ABOUT = 'Écrit pour l’exercice.';
+
+/** Phrase « sens » appuyée sur la citation d’un fait déjà vérifié. */
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const fact = FAITS.find((x) => x.id === factId);
+  if (!fact) throw new Error(`fait inconnu : ${factId}`);
+  return { type, text, source: fact.sourceId, citation: fact.quote };
+};
 
 type Pronoun = 'I' | 'you' | 'he' | 'she' | 'it' | 'we' | 'they';
 interface Subject {
@@ -62,11 +71,11 @@ const ended = (forms: readonly string[], end: '.' | '?') =>
 const endedTraps = (traps: readonly Trap[], end: '.' | '?'): Trap[] =>
   traps.flatMap((t) => ('text' in t ? ended([t.text], end).map((text) => ({ text, why: t.why })) : []));
 
-/** « Tom = he » : quel pronom remplace le sujet. */
-const who = (s: Subject) =>
+/** Première bulle : repérer le sujet, ou le remplacer par he, she, they. */
+const spot = (s: Subject) =>
   s.text.toLowerCase() === s.pronoun.toLowerCase()
-    ? `Le sujet est « ${s.text} ».`
-    : `« ${s.text} » peut se remplacer par « ${s.pronoun} ».`;
+    ? `Repère le sujet : « ${s.text} ».`
+    : `Remplace « ${s.text} » par « ${s.pronoun} ».`;
 
 // ——— 1. be au présent ———
 /** Fins de phrase valables pour toute personne, au singulier comme au pluriel. */
@@ -80,10 +89,10 @@ const wrongBe = (s: Subject) => ['am', 'is', 'are'].filter((f) => f !== bePresen
 const whyBeOf = (s: Subject) => WHY_FORM[bePresentOf(s.pronoun) === 'is' ? 'is' : 'are'] ?? WHY_BARE;
 const beRule = (s: Subject) =>
   s.pronoun === 'I'
-    ? 'Avec I, be devient am.'
+    ? 'Avec I, choisis am.'
     : isOne(s)
-      ? 'Avec he, she, it, be devient is.'
-      : 'Avec you, we, they, be devient are.';
+      ? 'Avec he, she, it, choisis is.'
+      : 'Avec you, we, they, choisis are.';
 
 function bePresentSpot(rng: Rng): QuestionDraft {
   const s = rng.pick(PRONOUN_SUBJECTS);
@@ -98,8 +107,8 @@ function bePresentSpot(rng: Rng): QuestionDraft {
     prompt: `Complète avec be au présent : « ${s.text} … ${end}. »`,
     answer,
     traps,
-    hint: 'Regarde le pronom placé devant le trou : chaque pronom a sa forme de be.',
-    steps: [who(s), beRule(s), `Réponse : **${s.text} ${right} ${end}.**`],
+    hint: 'Regarde le mot placé devant le trou : chaque sujet a sa forme de be.',
+    steps: [spot(s), beRule(s), `Complète : **${s.text} ${right} ${end}.**`],
   };
 }
 
@@ -115,10 +124,13 @@ function bePresentMatch(rng: Rng): QuestionDraft {
   return {
     prompt: `Associe chaque phrase à la forme de be qui la complète : ${left.map((l) => `« ${l} »`).join(' ')}`,
     answer: { kind: 'match', left, right, pairs: shown.map((s) => right.indexOf(bePresentOf(s.pronoun))) },
-    hint: 'Pour chaque phrase, remplace le sujet par un pronom : I, he, she ou they.',
+    hint: 'Pour chaque phrase, demande-toi qui est le sujet : I, he, she ou they ?',
     steps: [
-      ...shown.map((s) => `${who(s)} ${beRule(s)}`),
-      `Réponse : **${shown.map((s) => `${s.text} ${bePresentOf(s.pronoun)}`).join(', ')}**`,
+      ...shown.map((s) => {
+        const form = bePresentOf(s.pronoun);
+        return s === I ? `Pour « I », choisis ${form}.` : `Remplace « ${s.text} » par ${s.pronoun} : choisis ${form}.`;
+      }),
+      `Associe : **${shown.map((s) => `${s.text} ${bePresentOf(s.pronoun)}`).join(', ')}**`,
     ],
   };
 }
@@ -132,7 +144,7 @@ function bePresentWrite(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: [right] },
     traps: [...wrongBe(s), 'be'].map((text) => ({ text, why: WHY_FORM[text] ?? WHY_BARE })),
     hint: 'Le sujet est un nom : remplace-le par he, she ou they avant de choisir.',
-    steps: [who(s), beRule(s), `Réponse : **${s.text} ${right} ${end}.**`],
+    steps: [spot(s), beRule(s), `Écris : **${s.text} ${right} ${end}.**`],
   };
 }
 
@@ -175,9 +187,10 @@ function bePresentNegative(rng: Rng): QuestionDraft {
     ),
     hint: 'Un seul petit mot à ajouter : cherche sa place par rapport à be.',
     steps: [
-      'La phrase contient déjà be : il porte lui-même la négation.',
-      'On place not juste après am, is ou are ; la forme courte est aussi juste.',
-      `Réponse : **${at(accepted, 0)}.**`,
+      `Repère be dans la phrase : « ${be} ».`,
+      `Place not juste après « ${be} », sans don’t ni doesn’t.`,
+      `Retiens : « ${at(accepted, 1)} » est aussi juste.`,
+      `Écris : **${at(accepted, 0)}.**`,
     ],
   };
 }
@@ -189,7 +202,7 @@ function bePresentQuestion(rng: Rng): QuestionDraft {
   const accepted = mids(s).map((m) => `${cap(be)} ${m} ${end}`);
   const aux = isOne(s) ? 'Does' : 'Do';
   return {
-    prompt: `Transforme en question (réponse attendue : oui ou non) : « ${s.text} ${be} ${end}. »`,
+    prompt: `Transforme en question oui ou non, avec le même sujet : « ${s.text} ${be} ${end}. »`,
     answer: { kind: 'text', accepted: ended(accepted, '?') },
     traps: endedTraps(
       mids(s).flatMap((m) => [
@@ -200,8 +213,10 @@ function bePresentQuestion(rng: Rng): QuestionDraft {
     ),
     hint: 'Aucun mot à ajouter : change seulement l’ordre de deux éléments.',
     steps: [
-      'Avec be, on pose la question en changeant l’ordre : be passe devant le sujet.',
-      `Réponse : **${at(accepted, 0)}?**`,
+      `Repère le sujet « ${s.text} » et le verbe « ${be} ».`,
+      `Place « ${cap(be)} » devant le sujet, sans do ni does.`,
+      'Termine par un point d’interrogation, car tu poses une question.',
+      `Écris : **${at(accepted, 0)}?**`,
     ],
   };
 }
@@ -241,7 +256,7 @@ function bePresentDocument(rng: Rng): QuestionDraft {
       kind: 'cloze',
       parts: [`${k.name} `, ` ${age}. ${He} `, ` ${feeling}. ${his} friends `, ` funny. ${He} `, ` in ${town}.`],
       blanks: [
-        { mode: 'text', accepted: ['is'] },
+        { mode: 'text', accepted: ['is', '’s'] },
         { mode: 'text', accepted: NEGATED_BE },
         { mode: 'text', accepted: ['are'] },
         { mode: 'text', accepted: ['lives'] },
@@ -249,11 +264,10 @@ function bePresentDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Le message dit I ; toi, tu parles d’une autre personne. Pour chaque trou, cherche d’abord le sujet.',
     steps: [
-      `Tu parles ${de(k.name)} : une seule personne, donc la forme de be avec he ou she.`,
-      '« I am not » devient la même négation à la 3e personne : not reste après be.',
-      `« ${his} friends » = they : be se met au pluriel.`,
-      '« live » n’est pas be : au présent simple, avec he ou she, il prend -s.',
-      'Réponse : **is, isn’t, are, lives**',
+      `Pour ${k.name} puis ${He}, prends is ; garde not dans la phrase négative.`,
+      `Remplace « ${his} friends » par they : choisis are.`,
+      'Ajoute -s à live : tu parles d’une seule personne.',
+      'Écris : **is, isn’t, are, lives**.',
     ],
   };
 }
@@ -262,16 +276,17 @@ const bePresent: Skill = {
   id: 'a6-be-present',
   title: 'Be au présent',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       '**Be** veut dire « être » : I **am** ; he, she, it **is** ; you, we, they **are**.',
-      'La **négation** : not après be (She isn’t a teacher). La question : be devant le **sujet** (Are you ready?).',
-      'À l’oral, la **contraction** raccourcit : I’m, you’re, she’s.',
+      'Pour la **négation**, place not après be : She isn’t late, I’m not late.',
+      'Pour la question, place be devant le **sujet** : Are you ready?',
     ],
     source: source('auxiliaire be au présent', 'LearnEnglish Kids, « Present simple, verb to be »'),
     sources: ['anglais-college-2025', 'bck-present-be', 'bc-questions-negatives'],
   },
+  sens: [sens('usage', 'Be au présent sert à parler d’une situation ou d’un état d’aujourd’hui.', 'be-emploi')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return bePresentSpot(rng);
     if (level === 2) return bePresentMatch(rng);
@@ -293,33 +308,37 @@ const THINGS = [
   'a blue bag',
   'a big garden',
 ] as const;
+/** « My parents have a sister » serait absurde : pas de frère ni de sœur pour des parents. */
+const thingsFor = (s: Subject) => (s.text === 'My parents' ? THINGS.filter((t) => !/sister|brother/.test(t)) : THINGS);
 const WHY_HAVE = '« have » va avec I, you, we, they (ou plusieurs personnes).';
 const WHY_HAS = '« has » va avec he, she, it (une seule personne ou chose).';
 const whyHave = (s: Subject) => (haveOf(s.pronoun) === 'has' ? WHY_HAS : WHY_HAVE);
 const otherHave = (s: Subject) => (haveOf(s.pronoun) === 'has' ? 'have' : 'has');
 const WHY_NOT_BE = 'Pour dire « avoir », on prend have ou has, pas be (am, is, are).';
 const WHY_GOT = 'Avec got, il faut toujours have ou has devant.';
+const haveRule = (s: Subject) =>
+  haveOf(s.pronoun) === 'has' ? 'Avec he, she, it, choisis has.' : 'Avec I, you, we, they, choisis have.';
 
 function haveSpot(rng: Rng): QuestionDraft {
   const s = rng.pick(PRONOUN_SUBJECTS);
-  const thing = rng.pick(THINGS);
+  const thing = rng.pick(thingsFor(s));
   const right = haveOf(s.pronoun);
   const { answer, traps } = choice(rng, right, [
     { label: otherHave(s), why: whyHave(s) },
     { label: bePresentOf(s.pronoun), why: WHY_NOT_BE },
   ]);
   return {
-    prompt: `Complète avec « avoir » : « ${s.text} … ${thing}. »`,
+    prompt: `Complète avec le verbe « avoir » au présent : « ${s.text} … ${thing}. »`,
     answer,
     traps,
-    hint: 'Il s’agit du verbe « avoir » : regarde le pronom devant le trou.',
-    steps: [who(s), whyHave(s), `Réponse : **${s.text} ${right} ${thing}.**`],
+    hint: 'Il s’agit du verbe « avoir » : regarde le sujet devant le trou.',
+    steps: [spot(s), haveRule(s), `Complète : **${s.text} ${right} ${thing}.**`],
   };
 }
 
 function haveRecognise(rng: Rng): QuestionDraft {
   const s = rng.pick([...ONE, ...MANY, ...PRONOUN_SUBJECTS]);
-  const thing = rng.pick(THINGS);
+  const thing = rng.pick(thingsFor(s));
   const has = haveOf(s.pronoun);
   const good = `${s.text} ${has} got ${thing}.`;
   const { answer, traps } = choice(rng, good, [
@@ -328,29 +347,33 @@ function haveRecognise(rng: Rng): QuestionDraft {
     { label: `${s.text} got ${has} ${thing}.`, why: 'L’ordre est : sujet, have ou has, puis got.' },
   ]);
   return {
-    prompt: `Avec « ${s.text} » et « ${thing} », quelle phrase avec « got » est juste ?`,
+    prompt: `Choisis la phrase juste avec « got », pour « ${s.text} » et « ${thing} ».`,
     answer,
     traps,
     hint: 'Deux contrôles : le verbe placé avant got, puis son accord avec le sujet.',
-    steps: [who(s), whyHave(s), `Réponse : **${good}**`],
+    steps: [spot(s), haveRule(s), 'Garde cet ordre : sujet, have ou has, puis got.', `Choisis : **${good}**`],
   };
 }
 
 function haveWrite(rng: Rng): QuestionDraft {
   const s = rng.pick([...ONE, ...MANY]);
-  const thing = rng.pick(THINGS);
+  const thing = rng.pick(thingsFor(s));
   const right = haveOf(s.pronoun);
   return {
-    prompt: `Écris la forme du verbe « have » au présent : « ${s.text} … ${thing}. »`,
-    answer: { kind: 'text', accepted: [right, `${right} got`] },
+    prompt: `Écris en anglais le verbe « avoir » au présent : « ${s.text} … ${thing}. »`,
+    // « Tom’s got » : forme courte collée au sujet, juste aussi.
+    answer: {
+      kind: 'text',
+      accepted: [right, `${right} got`, ...(right === 'has' ? ['’s got'] : ['’ve got'])],
+    },
     traps: [
       { text: otherHave(s), why: whyHave(s) },
       { text: bePresentOf(s.pronoun), why: WHY_NOT_BE },
       { text: 'got', why: WHY_GOT },
       { text: 'haves', why: 'La 3e personne de have est irrégulière : on n’ajoute pas -s à have.' },
     ],
-    hint: 'Remplace le nom par he, she ou they, puis choisis la forme de « avoir ».',
-    steps: [who(s), whyHave(s), `Réponse : **${s.text} ${right} ${thing}.**`],
+    hint: 'Remplace le sujet par he, she ou they, puis choisis la forme de « avoir ».',
+    steps: [spot(s), haveRule(s), `Écris : **${s.text} ${right} ${thing}.**`],
   };
 }
 
@@ -369,7 +392,7 @@ function haveNegatives(s: Subject, thing: string): string[] {
 
 function haveNegative(rng: Rng): QuestionDraft {
   const s = rng.pick(PEOPLE);
-  const thing = rng.pick(THINGS);
+  const thing = rng.pick(thingsFor(s));
   const has = haveOf(s.pronoun);
   const aux = has === 'has' ? 'doesn’t' : 'don’t';
   const accepted = haveNegatives(s, thing);
@@ -392,16 +415,17 @@ function haveNegative(rng: Rng): QuestionDraft {
     ),
     hint: 'Deux constructions sont possibles : avec un auxiliaire devant le verbe, ou avec got.',
     steps: [
-      who(s),
-      `Le plus courant : ${aux}, puis la base verbale have. Avec got, on place not après ${has}.`,
-      `Réponse : **${at(accepted, 0)}.**`,
+      spot(s),
+      `Remplace « ${has} » par « ${aux} have » : utilise la base verbale.`,
+      `Autre choix : place not après ${has}, avant got.`,
+      `Écris : **${at(accepted, 0)}.**`,
     ],
   };
 }
 
 function haveQuestion(rng: Rng): QuestionDraft {
   const s = rng.pick([YOU, ...PRONOUN_SUBJECTS.slice(2, 4), THEY, ...ONE, ...MANY]);
-  const thing = rng.pick(THINGS);
+  const thing = rng.pick(thingsFor(s));
   const has = haveOf(s.pronoun);
   const aux = has === 'has' ? 'Does' : 'Do';
   const accepted = mids(s).flatMap((m) => [
@@ -410,7 +434,7 @@ function haveQuestion(rng: Rng): QuestionDraft {
     `${cap(has)} ${m} ${thing}`,
   ]);
   return {
-    prompt: `Transforme en question (réponse attendue : oui ou non) : « ${s.text} ${has} ${thing}. »`,
+    prompt: `Transforme en question oui ou non, avec le même sujet : « ${s.text} ${has} ${thing}. »`,
     answer: { kind: 'text', accepted: ended(accepted, '?') },
     traps: endedTraps(
       mids(s).flatMap((m) => [
@@ -425,9 +449,10 @@ function haveQuestion(rng: Rng): QuestionDraft {
     ),
     hint: 'Deux débuts possibles : un auxiliaire accordé avec le sujet, ou le verbe « avoir », avec got après le sujet.',
     steps: [
-      who(s),
-      `Le plus courant : ${aux}, le sujet, puis have. Avec got : ${cap(has)}, le sujet, puis got.`,
-      `Réponse : **${at(accepted, 0)}?**`,
+      spot(s),
+      `Place « ${aux} » devant le sujet, puis écris « have ».`,
+      `Autre choix : place « ${cap(has)} » devant le sujet, puis got.`,
+      `Écris : **${at(accepted, 0)}?**`,
     ],
   };
 }
@@ -440,29 +465,42 @@ function haveDocument(rng: Rng): QuestionDraft {
   const k = pickKid(rng);
   const [yes, no] = some(rng, PETS, 2) as [string, string];
   const He = cap(k.pronoun);
+  const his = k.pronoun === 'he' ? 'His' : 'Her';
   return {
-    prompt: `Lis le message ${de(k.name)}, puis présente ${person(k)} : « have » (une fois à la forme négative, avec got), puis « feed » (nourrir) au présent simple.`,
+    prompt: `Lis le message ${de(k.name)}, puis présente ${person(k)} : « have got » (une fois à la forme négative), puis « feed » (nourrir) au présent simple.`,
     figure: {
       kind: 'document',
       title: `${k.name}’s pets`,
-      lines: [`I have got a ${yes}.`, `I haven’t got a ${no}.`, `I feed my ${yes} every day.`],
+      lines: [
+        `I have got a ${yes}.`,
+        `I haven’t got a ${no}.`,
+        'My parents have got a big garden.',
+        `I feed my ${yes} every day.`,
+      ],
       credit: ABOUT,
     },
     answer: {
       kind: 'cloze',
-      parts: [`${k.name} `, ` got a ${yes}. ${He} `, ` got a ${no}. ${He} `, ` the ${yes} every day.`],
+      parts: [
+        `${k.name} `,
+        ` got a ${yes}. ${He} `,
+        ` got a ${no}. ${his} parents `,
+        ` got a big garden. ${He} `,
+        ` the ${yes} every day.`,
+      ],
       blanks: [
-        { mode: 'text', accepted: ['has'] },
+        { mode: 'text', accepted: ['has', '’s'] },
         { mode: 'text', accepted: ['hasn’t', 'has not', '’s not'] },
+        { mode: 'text', accepted: ['have', '’ve'] },
         { mode: 'text', accepted: ['feeds'] },
       ],
     },
-    hint: 'Le message dit I ; toi, tu parles d’une autre personne : les verbes changent de forme.',
+    hint: 'Le message dit I ; toi, tu parles d’autres personnes. Cherche le sujet de chaque trou.',
     steps: [
-      `Tu parles ${de(k.name)} : 3e personne du singulier.`,
-      '« I have got » et « I haven’t got » changent de verbe devant got ; got ne change pas.',
-      '« feed » est au présent simple : avec he ou she, il prend -s.',
-      'Réponse : **has, hasn’t, feeds**',
+      `Pour « ${k.name} » et « ${He} », mets has devant got, avec not si besoin.`,
+      `Remplace « ${his} parents » par they : choisis have.`,
+      'Ajoute -s à feed : tu parles d’une seule personne.',
+      'Écris : **has, hasn’t, have, feeds**.',
     ],
   };
 }
@@ -471,16 +509,19 @@ const have: Skill = {
   id: 'a6-have',
   title: 'Have et has : avoir',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       '**Have** veut dire « avoir » : I, you, we, they have ; he, she, it **has**.',
       '**Have got** veut souvent dire la même chose : She has got a bike = She has a bike.',
-      'La négation : She doesn’t have… ou She hasn’t got… La question : Does she have…? ou Has she got…?',
+      'Pour dire non : She doesn’t have a bike ; pour demander : Does she have a bike?',
     ],
     source: source('auxiliaire have au présent', '« have got » et « Questions and negatives »'),
     sources: ['anglais-college-2025', 'bck-have-got', 'bc-have-got', 'bc-questions-negatives'],
   },
+  sens: [
+    sens('usage', 'Avec have got, tu parles de tes affaires, de ta famille et des parties du corps.', 'have-emploi'),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return haveSpot(rng);
     if (level === 2) return haveRecognise(rng);
@@ -505,6 +546,9 @@ const PAST_ENDS = [
 const WHY_WAS = '« was » va avec I, he, she, it (une seule personne ou chose).';
 const WHY_WERE = '« were » va avec you, we, they (ou plusieurs personnes).';
 const WHY_PRESENT = 'Le moment est passé : am, is et are sont au présent, il faut le prétérit.';
+const pastRule = (s: Subject) =>
+  bePastOf(s.pronoun) === 'was' ? 'Avec I, he, she, it, choisis was.' : 'Avec you, we, they, choisis were.';
+const seePast = (time: string) => `Repère « ${time} » : on parle du passé.`;
 const whyPast = (s: Subject) => (bePastOf(s.pronoun) === 'was' ? WHY_WAS : WHY_WERE);
 const otherPast = (s: Subject) => (bePastOf(s.pronoun) === 'was' ? 'were' : 'was');
 
@@ -521,8 +565,8 @@ function pastSpot(rng: Rng): QuestionDraft {
     prompt: `Complète au passé : « ${s.text} … ${end} ${time}. »`,
     answer,
     traps,
-    hint: 'Repère le moment à la fin de la phrase, puis le pronom au début.',
-    steps: [`« ${time} » : on parle du passé.`, whyPast(s), `Réponse : **${s.text} ${right} ${end} ${time}.**`],
+    hint: 'Repère le moment à la fin de la phrase, puis le sujet au début.',
+    steps: [seePast(time), spot(s), pastRule(s), `Complète : **${s.text} ${right} ${end} ${time}.**`],
   };
 }
 
@@ -538,11 +582,11 @@ function pastRecognise(rng: Rng): QuestionDraft {
     { label: say('be'), why: 'Après le sujet, « be » doit être conjugué.' },
   ]);
   return {
-    prompt: `Quelle phrase raconte correctement le passé avec « ${s.text} » (${time}) ?`,
+    prompt: `Choisis la phrase qui raconte bien le passé avec « ${s.text} » (${time}).`,
     answer,
     traps,
     hint: 'La bonne phrase a un verbe au passé, accordé avec le sujet.',
-    steps: [who(s), whyPast(s), `Réponse : **${good}**`],
+    steps: [seePast(time), spot(s), pastRule(s), `Choisis : **${good}**`],
   };
 }
 
@@ -559,7 +603,7 @@ function pastWrite(rng: Rng): QuestionDraft {
       { text: bePresentOf(s.pronoun), why: WHY_PRESENT },
     ],
     hint: 'Deux formes existent au passé : le choix dépend du sujet.',
-    steps: [who(s), whyPast(s), `Réponse : **${s.text} ${right} ${end} ${time}.**`],
+    steps: [seePast(time), spot(s), pastRule(s), `Écris : **${s.text} ${right} ${end} ${time}.**`],
   };
 }
 
@@ -569,9 +613,13 @@ function pastNegative(rng: Rng): QuestionDraft {
   const time = rng.pick(PAST_TIMES);
   const be = bePastOf(s.pronoun);
   const accepted = [`${s.text} ${be}n’t ${end} ${time}`, `${s.text} ${be} not ${end} ${time}`];
+  // Le moment placé en tête de phrase est juste aussi.
+  const timeFirst = [`${be}n’t`, `${be} not`].flatMap((n) =>
+    [', ', ' '].map((sep) => `${cap(time)}${sep}${s.mid} ${n} ${end}`),
+  );
   return {
     prompt: `Écris toute la phrase à la forme négative : « ${s.text} ${be} ${end} ${time}. »`,
-    answer: { kind: 'text', accepted: ended(accepted, '.') },
+    answer: { kind: 'text', accepted: ended([...accepted, ...timeFirst], '.') },
     traps: endedTraps(
       [
         { text: `${s.text} didn’t be ${end} ${time}`, why: 'Be se passe de did : on ajoute not après was ou were.' },
@@ -582,9 +630,10 @@ function pastNegative(rng: Rng): QuestionDraft {
     ),
     hint: 'Garde le même temps : un seul petit mot à ajouter, au bon endroit.',
     steps: [
-      'Be porte lui-même la négation, au passé comme au présent.',
-      'On place not après was ou were ; la forme courte est aussi juste.',
-      `Réponse : **${at(accepted, 0)}.**`,
+      `Repère « ${be} » : la phrase reste au passé.`,
+      `Place not juste après « ${be} », sans did.`,
+      `Retiens : « ${be}n’t » est la forme courte.`,
+      `Écris : **${at(accepted, 0)}.**`,
     ],
   };
 }
@@ -596,7 +645,7 @@ function pastQuestion(rng: Rng): QuestionDraft {
   const be = bePastOf(s.pronoun);
   const accepted = mids(s).map((m) => `${cap(be)} ${m} ${end} ${time}`);
   return {
-    prompt: `Transforme en question (réponse attendue : oui ou non) : « ${s.text} ${be} ${end} ${time}. »`,
+    prompt: `Transforme en question oui ou non, avec le même sujet : « ${s.text} ${be} ${end} ${time}. »`,
     answer: { kind: 'text', accepted: ended(accepted, '?') },
     traps: endedTraps(
       mids(s).flatMap((m) => [
@@ -606,7 +655,12 @@ function pastQuestion(rng: Rng): QuestionDraft {
       '?',
     ),
     hint: 'Aucun mot à ajouter : change l’ordre du sujet et du verbe.',
-    steps: ['Au passé aussi, be passe devant le sujet pour poser la question.', `Réponse : **${at(accepted, 0)}?**`],
+    steps: [
+      `Repère le sujet « ${s.text} » et le verbe « ${be} ».`,
+      `Place « ${cap(be)} » devant le sujet, sans did.`,
+      'Garde la fin de la phrase, puis ajoute un point d’interrogation.',
+      `Écris : **${at(accepted, 0)}?**`,
+    ],
   };
 }
 
@@ -645,16 +699,15 @@ function pastDocument(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: ['was'] },
         { mode: 'text', accepted: ['were'] },
         { mode: 'text', accepted: ['wasn’t', 'was not'] },
-        { mode: 'text', accepted: ['is'] },
+        { mode: 'text', accepted: ['is', '’s'] },
       ],
     },
     hint: 'Pour chaque trou : quel jour ? puis quel sujet ? Un des trous reprend une phrase avec « not ».',
     steps: [
-      'Nous sommes mardi : ce qui date de lundi se raconte au prétérit.',
-      `${k.name} est une seule personne ; « ${his} cousins » en désigne plusieurs.`,
-      '« I am not » raconté au passé garde sa négation.',
-      'La dernière phrase parle d’aujourd’hui : be reste au présent.',
-      'Réponse : **was, were, wasn’t, is**',
+      `Pour lundi, mets le passé : was pour ${k.name}, were pour les cousins.`,
+      'Pour « I am not », garde not après was.',
+      'Pour aujourd’hui, garde le présent : is.',
+      'Écris : **was, were, wasn’t, is**.',
     ],
   };
 }
@@ -663,15 +716,17 @@ const past: Skill = {
   id: 'a6-be-preterit',
   title: 'Was et were : be au passé',
   levels: 5,
-  version: 2,
+  version: 3,
   lesson: {
     memo: [
       'Le **prétérit** de be raconte le passé : I, he, she, it **was** ; you, we, they **were**.',
-      'La **négation** : wasn’t, weren’t. La question : Was ou Were devant le **sujet** (Were you tired?).',
+      'Pour la **négation**, écris wasn’t ou weren’t.',
+      'Pour la question, place was ou were devant le **sujet** : Were you tired?',
     ],
     source: source('(A1+) was / were', 'LearnEnglish Kids, « Past simple, verb to be »'),
     sources: ['anglais-college-2025', 'bck-past-be', 'bc-questions-negatives'],
   },
+  sens: [sens('usage', 'Was et were servent à parler d’une situation ou d’un état du passé.', 'passe-emploi')],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return pastSpot(rng);
     if (level === 2) return pastRecognise(rng);
@@ -701,6 +756,10 @@ const NUMBERS = ['two', 'three', 'four', 'five'] as const;
 const WHY_THERE_WAS = '« there was » annonce une seule chose.';
 const WHY_THERE_WERE = '« there were » annonce plusieurs choses.';
 const whyThere = (plural: boolean) => (plural ? WHY_THERE_WERE : WHY_THERE_WAS);
+const countRule = (plural: boolean, what: string) =>
+  plural
+    ? `Compte « ${what} » : plusieurs, donc choisis were.`
+    : `Compte « ${what} » : une seule chose, donc choisis was.`;
 const wasFor = (plural: boolean) => (plural ? 'were' : 'was');
 const isFor = (plural: boolean) => (plural ? 'are' : 'is');
 const group = (rng: Rng, p: Place, plural: boolean) => (plural ? `${rng.pick(NUMBERS)} ${p.many}` : `a ${p.one}`);
@@ -720,9 +779,9 @@ function thereSpot(rng: Rng): QuestionDraft {
     traps,
     hint: 'Regarde ce qui suit le trou : combien de choses ? Et le moment au début de la phrase ?',
     steps: [
-      '« Yesterday » : on parle du passé.',
-      whyThere(plural),
-      `Réponse : **Yesterday, there ${right} ${what} ${p.where}.**`,
+      'Repère « Yesterday » : on parle du passé.',
+      countRule(plural, what),
+      `Complète : **Yesterday, there ${right} ${what} ${p.where}.**`,
     ],
   };
 }
@@ -757,9 +816,10 @@ function thereMatch(rng: Rng): QuestionDraft {
     answer: { kind: 'match', left, right, pairs: rows.map((r) => right.indexOf(r.right)) },
     hint: 'Pour chaque ligne, pose deux questions : maintenant ou hier ? une seule chose ou plusieurs ?',
     steps: [
-      '« now » appelle le présent (there is, there are) ; « yesterday » le passé (there was, there were).',
-      'Une seule chose : is ou was. Plusieurs : are ou were.',
-      `Réponse : **${rows.map((r) => `${r.right} ${r.left.replace('… ', '')}`).join(' ')}**`,
+      'Lis la fin : « now » demande le présent, « yesterday » le passé.',
+      'Compte ensuite : pour une seule chose, choisis is ou was.',
+      'Pour plusieurs choses, choisis are ou were.',
+      `Associe : **${rows.map((r) => `${r.right} ${r.left.replace('… ', '').replace('.', '')}`).join(' ; ')}**`,
     ],
   };
 }
@@ -778,7 +838,11 @@ function thereWrite(rng: Rng): QuestionDraft {
       { text: isFor(plural), why: WHY_PRESENT },
     ],
     hint: 'Le moment indique le temps ; le nom qui suit indique le nombre.',
-    steps: [`« ${time} » : le passé.`, whyThere(plural), `Réponse : **${time}, there ${right} ${what} ${p.where}.**`],
+    steps: [
+      `Repère « ${time} » : on parle du passé.`,
+      countRule(plural, what),
+      `Écris : **${time}, there ${right} ${what} ${p.where}.**`,
+    ],
   };
 }
 
@@ -812,9 +876,10 @@ function thereTransform(rng: Rng): QuestionDraft {
       ),
       hint: 'Ajoute la négation après be. Vérifie aussi le petit mot placé devant le nom.',
       steps: [
-        'On place not après was ou were.',
-        plural ? 'Au pluriel, « some » devient « any » dans la négation.' : 'Au singulier, on garde « a ».',
-        `Réponse : **${at(accepted, 0)}.**`,
+        `Repère « there ${be} » : la phrase reste au passé.`,
+        `Place not juste après « ${be} ».`,
+        plural ? 'Remplace « some » par « any » devant le pluriel.' : 'Garde « a » devant le nom au singulier.',
+        `Écris : **${at(accepted, 0)}.**`,
       ],
     };
   }
@@ -836,9 +901,12 @@ function thereTransform(rng: Rng): QuestionDraft {
     ),
     hint: 'Change l’ordre des deux premiers mots. Dans une question, regarde aussi le mot devant le nom.',
     steps: [
-      'La question place was ou were devant there.',
-      plural ? 'Au pluriel, on emploie d’habitude « any » dans la question.' : 'Au singulier, on garde « a ».',
-      `Réponse : **${at(accepted, 0)}?**`,
+      `Repère les mots « there ${be} » au début.`,
+      `Place « ${cap(be)} » devant there, sans did.`,
+      plural
+        ? 'Remplace « some » par « any », plus courant dans une question.'
+        : 'Garde « a » devant le nom au singulier.',
+      `Écris : **${at(accepted, 0)}?**`,
     ],
   };
 }
@@ -868,15 +936,15 @@ function thereDocument(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: ['was'] },
         { mode: 'text', accepted: ['were'] },
         { mode: 'text', accepted: ['wasn’t', 'was not'] },
-        { mode: 'text', accepted: ['is'] },
+        { mode: 'text', accepted: ['is', '’s'] },
       ],
     },
     hint: 'Pour chaque trou : quelle année ? combien ? Le mot « no » du dépliant devient une négation du verbe.',
     steps: [
-      `${year} est passé : there was pour une chose, there were pour plusieurs.`,
-      `« no ${none.one} » : il n’y en avait pas, on met be à la forme négative.`,
-      '« Today » : le présent, avec there is pour une seule chose.',
-      'Réponse : **was, were, wasn’t, is**',
+      `Pour ${year}, mets le passé : was (une chose) ou were (plusieurs).`,
+      `Pour « no ${none.one} », mets was à la forme négative.`,
+      'Pour « Today », garde le présent : is.',
+      'Écris : **was, were, wasn’t, is**.',
     ],
   };
 }
@@ -885,12 +953,12 @@ const thereWas: Skill = {
   id: 'a6-there-was-were',
   title: 'There was et there were',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       '**There was** et **there were** veulent dire « il y avait » : there was a park, there were two shops.',
-      'L’**accord** : was devant une seule chose, were devant plusieurs. Au présent (« il y a ») : **there is**, **there are**.',
-      'La **négation** : There wasn’t a park, there weren’t any shops. La question : Was there a park?',
+      'Pour l’**accord**, mets was devant une chose, were devant plusieurs ; au présent, **there is**, **there are**.',
+      'Pour dire non : There wasn’t a park ; pour demander : Was there a park?',
     ],
     source: source(
       'accord there is / there are et (A1+) was / were',
@@ -898,6 +966,13 @@ const thereWas: Skill = {
     ),
     sources: ['anglais-college-2025', 'bc-there-is', 'bc-there-dummy', 'bck-past-be'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Avec there, tu peux dire un nombre, par exemple combien de personnes étaient à une réunion.',
+      'there-quantite',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return thereSpot(rng);
     if (level === 2) return thereMatch(rng);

@@ -1,6 +1,6 @@
 # ADR 0037 — Aide sans pénalité, médaille de diamant, aucune comparaison entre enfants
 
-- Statut : Acceptée
+- Statut : Acceptée, remplacée en partie par 0041 (indices avec coût)
 - Date : 2026-11-27
 - Ticket : #121
 

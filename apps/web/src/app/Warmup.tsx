@@ -3,6 +3,7 @@ import { noop, useQueryClient } from '@tanstack/react-query';
 import { profilesQuery } from '../features/profiles/api.ts';
 import { disabledSkillsQuery } from '../features/training/api.ts';
 import { prefetchPlayerData } from '../shared/api/queries.ts';
+import { lastSubject, preloadContent } from '../shared/lib/content.ts';
 import { preloadScreens } from './lazyScreen.tsx';
 
 type Groups = Parameters<typeof preloadScreens>[0];
@@ -25,7 +26,17 @@ function whenIdle(task: () => void): () => void {
  */
 export function Warmup({ profileId, screens }: { readonly profileId: string | null; readonly screens: Groups }) {
   const qc = useQueryClient();
-  useEffect(() => whenIdle(() => void preloadScreens(screens)), [screens]);
+  // Écrans voisins d'abord, puis le contenu de la dernière matière jouée (les maths au début), puis le reste.
+  useEffect(
+    () =>
+      whenIdle(() => {
+        const [near = [], ...others] = screens;
+        void preloadScreens([near])
+          .then(() => preloadContent(lastSubject()))
+          .then(() => preloadScreens(others));
+      }),
+    [screens],
+  );
   useEffect(
     () =>
       whenIdle(() => {

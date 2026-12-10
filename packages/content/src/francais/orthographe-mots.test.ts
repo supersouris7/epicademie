@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { generate } from '../catalog.ts';
+import { chapterOfAnySkill, generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -10,6 +12,7 @@ import {
   FAITS_ORTHOGRAPHE,
   MOTS_INVARIABLES,
   MOTS_VARIABLES,
+  ON_ONT,
   PAIRES,
   faitOrthographe,
 } from './orthographe-mots.donnees.ts';
@@ -157,5 +160,66 @@ describe('banques de phrases et de mots', () => {
         ).toBe(true);
       });
     }
+  });
+});
+
+describe('repasse de l’orthographe des mots : explications, sens et questions', () => {
+  const reponses = (q: Question): string[] =>
+    q.answer.kind === 'text'
+      ? [q.answer.accepted[0] ?? '']
+      : q.answer.kind === 'choice'
+        ? [q.answer.options[q.answer.correct] ?? '']
+        : trous(q);
+
+  it('le détecteur ne signale plus rien, et chaque notion en version 2 a un sens sourcé', () => {
+    for (const s of skills) {
+      const chapter = chapterOfAnySkill(s.id);
+      if (!chapter) throw new Error(`chapitre inconnu : ${s.id}`);
+      const { counts, words } = analyzeSkill(s, chapter);
+      expect({ id: s.id, counts, words }).toEqual({ id: s.id, counts: {}, words: [] });
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('3 ou 4 bulles ; seule la dernière met en gras, et elle donne la réponse', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          const fin = q.steps.at(-1) ?? '';
+          expect(fin, q.prompt).toContain('**');
+          for (const r of reponses(q)) expect(fin, q.prompt).toContain(r);
+        }
+  });
+
+  it('l’essai montré donne une phrase correcte, jamais la phrase fautive avec « à »', () => {
+    const essais = tirages('fcm1-a-a', 3).map((q) => q.steps[0] ?? '');
+    for (const essai of essais.filter((x) => x.includes('dans le trou :'))) expect(essai).toContain(' avait ');
+    for (const q of tirages('fcm1-a-a', 3)) {
+      if (reponses(q)[0] === 'à') expect(q.steps[0]).not.toContain('dans le trou :');
+    }
+    // « il » doit rester correct dans chaque phrase où « on » est attendu.
+    expect(JSON.stringify(ON_ONT.doubles)).not.toContain('tous ensemble');
+  });
+
+  it('les exemples du mémo ne figurent dans aucune phrase ni aucun mot demandé', () => {
+    const banque = JSON.stringify([PAIRES.map((x) => [x.simples, x.doubles]), MOTS_INVARIABLES.map((x) => x.mot)]);
+    for (const exemple of ['dix ans', 'sac à dos', 'une gourde', 'elle est là', 'son stylo', 'ils sont là', 'on rit'])
+      expect(banque).not.toContain(exemple);
+    for (const exemple of ['ils ont chaud', 'ces roues-là', 'propres clés', '"ici"', '"très"'])
+      expect(banque).not.toContain(exemple);
+  });
+
+  it('mots invariables : le repère cite des lettres du mot, et l’indice ne donne pas la réponse', () => {
+    for (const x of MOTS_INVARIABLES) {
+      const cites = [...x.repere.matchAll(/« (.+?) »/g)].map((m) => m[1] ?? '');
+      for (const lettres of cites) expect(x.mot, x.mot).toContain(lettres);
+    }
+    for (const level of LEVELS)
+      for (const q of tirages('fcm1-mots-invariables', level))
+        for (const r of reponses(q)) expect(q.hint.split(/[^\p{L}’]+/u)).not.toContain(r);
   });
 });

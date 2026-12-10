@@ -56,7 +56,6 @@ export function subjectBars(
       const p = chapterProgress(
         c.skills.map((k) => k.id),
         states,
-        report.day,
       );
       return { id: c.id, title: c.title, acquired: p.acquired, total: p.total };
     });

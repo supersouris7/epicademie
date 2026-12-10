@@ -62,7 +62,7 @@ export function CharacterCard({
         {portrait}
       </span>
       <span className="relative w-full border-t-[3px] border-[var(--outline)] bg-gradient-to-b from-[var(--af-gray-500)] to-[var(--af-gray-700)] px-2 py-1.5 text-center">
-        <span className="font-display text-toon block truncate text-xl tracking-wide">{name}</span>
+        <span className="font-display text-toon block text-xl leading-tight tracking-wide break-words">{name}</span>
         {caption && <span className="text-on-color block text-sm font-bold">{caption}</span>}
       </span>
     </motion.button>

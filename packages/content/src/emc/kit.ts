@@ -23,6 +23,8 @@ export interface Fait extends Citation {
   readonly wrong: readonly { readonly label: string; readonly why: string }[];
   /** Avant le trou, après le trou, réponses acceptées. */
   readonly gap: readonly [string, string, readonly string[]];
+  /** Explication propre au texte à trous quand sa réponse diffère du choix ; sinon `etapes`. */
+  readonly trou?: readonly [string, string];
   readonly explain: string;
   /** Fait exigeant (numéro d'article…) : non proposé au niveau 1. */
   readonly avance?: boolean;
@@ -154,7 +156,7 @@ function level2(rng: Rng, n: Notion): QuestionDraft {
   }
   const f = rng.pick(n.faits);
   return {
-    prompt: `Attention aux pièges ! ${f.q}`,
+    prompt: f.q,
     ...choice(rng, f.a, f.wrong),
     hint: indice(n, f),
     steps: steps(f, f.a),
@@ -165,11 +167,12 @@ function level2(rng: Rng, n: Notion): QuestionDraft {
 function level3(rng: Rng, n: Notion): QuestionDraft {
   const f = rng.pick(n.faits);
   const [before, after, accepted] = f.gap;
+  const c = f.trou ? { ...f, etapes: f.trou } : f;
   return {
     prompt: `Complète la phrase : « ${before}…${after} »`,
     answer: { kind: 'cloze', parts: [before, after], blanks: [{ mode: 'text', accepted }] },
-    hint: indice(n, f),
-    steps: steps(f, accepted[0] ?? ''),
+    hint: indice(n, c),
+    steps: steps(c, accepted[0] ?? ''),
     targetSeconds: 30,
   };
 }

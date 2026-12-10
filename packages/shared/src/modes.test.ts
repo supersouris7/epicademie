@@ -9,10 +9,13 @@ describe('modes de jeu', () => {
     for (const c of MODE_CATEGORIES) expect(MODES.some((m) => m.category === c.id)).toBe(true);
   });
   it('getMode retrouve un mode ou renvoie undefined', () => {
-    expect(getMode('boss')?.name).toBe('Mode Histoire');
+    expect(getMode('boss')?.name).toBe('Histoire');
     expect(getMode('inconnu')).toBeUndefined();
   });
   it('l’Arène d’évaluation est dans les Défis et jouable', () => {
     expect(getMode('evaluation')).toMatchObject({ category: 'defis', available: true });
+  });
+  it('Quiz TV est un mode multijoueur en famille, verrouillé « à venir » (non jouable)', () => {
+    expect(getMode('quiz')).toMatchObject({ name: 'Quiz TV', category: 'multi', available: false });
   });
 });

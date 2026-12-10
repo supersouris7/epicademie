@@ -5,19 +5,10 @@ export const PASS_DELAY_MS = 600;
 
 /**
  * Zone invisible plein écran : un toucher, un clic ou Entrée/Espace passe à la suite des dialogues
- * (aucun bouton visible). Elle prend le focus clavier et ignore les touchers des premiers instants ;
- * à remonter avec une `key` par étape pour relancer le délai.
+ * (aucun bouton visible). Elle prend le focus clavier et ignore les touchers des premiers instants
+ * (au début seulement : ensuite, chaque toucher compte).
  */
-export function PassZone({
-  onPass,
-  step,
-  className = 'absolute inset-0 z-10',
-}: {
-  onPass: () => void;
-  /** Étape en cours : le délai (et le focus) repartent à chaque changement. */
-  step?: string;
-  className?: string;
-}) {
+export function PassZone({ onPass, className = 'absolute inset-0 z-10' }: { onPass: () => void; className?: string }) {
   const ref = useRef<HTMLButtonElement>(null);
   const ready = useRef(false);
   useEffect(() => {
@@ -27,7 +18,7 @@ export function PassZone({
       ready.current = true;
     }, PASS_DELAY_MS);
     return () => window.clearTimeout(t);
-  }, [step]);
+  }, []);
   return (
     <button
       ref={ref}

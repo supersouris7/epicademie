@@ -2,6 +2,7 @@
  * Données du chapitre « Le groupe nominal enrichi » (CM2) : faits cités et banques de groupes écrits pour
  * l'exercice. Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation exacte.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
@@ -55,6 +56,38 @@ export const faitGnCm2 = (id: string): Fait => {
 export const sourcesGnCm2 = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitGnCm2(id).source)]),
 ];
+
+// ───────────────────────── Sens des notions ─────────────────────────
+
+/** « Pourquoi l’apprendre ? » (docs/contenus/README.md §9) : une phrase par notion, avec sa citation. */
+export const SENS_GN_CM2 = {
+  expansions: {
+    type: 'savais-tu',
+    text: 'Dans un groupe nominal, l’adjectif épithète et le complément du nom ne sont pas obligatoires.',
+    source: GRAMMAIRE,
+    citation: faitGnCm2('facultative').citation,
+  },
+  complement: {
+    type: 'savais-tu',
+    text: 'Le complément du nom est le plus souvent un groupe qui commence par une préposition.',
+    source: GRAMMAIRE,
+    citation: faitGnCm2('complement-gp').citation,
+  },
+  epithete: {
+    type: 'usage',
+    text: 'Quand tu corriges ton texte, tu vérifies aussi l’accord de l’attribut du sujet.',
+    source: PROGRAMME,
+    citation:
+      'Au cycle 3, la normalisation de son texte porte essentiellement sur l’accord dans le groupe nominal, l’accord du sujet avec le verbe et l’attribut du sujet.',
+  },
+  accord: {
+    type: 'usage',
+    text: 'Écrire souvent de petits textes t’entraîne à accorder les mots du groupe nominal.',
+    source: PROGRAMME,
+    citation:
+      'Une pratique régulière de l’écrit court favorise un entraînement systématique et indispensable à l’application des règles d’accord entre sujet et verbe, au sein du groupe nominal et à l’usage et la mémorisation du lexique enseigné.',
+  },
+} as const satisfies Readonly<Record<string, Sens>>;
 
 // Aucun prénom dans les phrases.
 

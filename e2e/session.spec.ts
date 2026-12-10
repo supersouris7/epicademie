@@ -15,13 +15,16 @@ test('Deux onglets : après déconnexion et changement de famille, aucun ancien 
   await createFirstProfile(page);
 
   const other = await context.newPage();
+  // Relance : droit à l'accueil du dernier joueur de l'appareil ; son avatar mène au choix du joueur.
   await other.goto('/');
-  const oldPlayer = other.getByRole('button', { name: new RegExp(first) });
+  await expect(other).toHaveURL(/\/hub$/);
+  await other.getByRole('button', { name: 'Changer de joueur' }).click();
+  const oldPlayer = other.getByRole('button', { name: new RegExp(`^${first}`) });
   await expect(oldPlayer).toBeVisible();
 
   // Le 2e onglet a pris la main sur le joueur : le 1er le rechoisit.
   await expect(page).toHaveURL(/\/$/);
-  await page.getByRole('button', { name: new RegExp(first) }).click();
+  await page.getByRole('button', { name: new RegExp(`^${first}`) }).click();
   await expect(page).toHaveURL(/\/hub$/);
   // Sans rechargement : la déconnexion doit partir d'un onglet resté ouvert.
   await page.getByRole('navigation').getByRole('button', { name: 'Paramètres' }).click();

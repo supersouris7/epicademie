@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
+import { chaptersOf } from '@epicademie/content';
 import type { AdminTrends, WeakSkillStat, AdminError, AdminStats, Anomaly, Profile } from '@epicademie/shared';
 import { accounts, attempts, profiles, sessions, subscriptions } from '../../db/schema.ts';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
@@ -93,6 +94,29 @@ describe('pilotage (administration)', () => {
     expect(res.body).not.toContain('@');
   });
 
+  it('révisions toutes matières : chaque réponse compte pour la matière de sa notion', async () => {
+    const [row] = await t.database.db
+      .insert(sessions)
+      .values({
+        profileId: profile.id,
+        mode: 'entrainement',
+        subject: 'maths',
+        chapterId: 'revisions',
+        startedAt: t.clock.now(),
+      })
+      .returning({ id: sessions.id });
+    const id = row?.id ?? '';
+    const english = chaptersOf('anglais', '5e')[0]?.skills[0]?.id ?? '';
+    await t.database.db
+      .insert(attempts)
+      .values([answer(id, 8000), answer(id, 9000, true, english), { ...answer(id, 9000, true, english), seed: 2 }]);
+    const stats = (await admin.inject('/api/v1/admin/stats')).json<AdminStats>();
+    expect(stats.answersBySubject7d).toEqual([
+      { subject: 'anglais', answers: 2 },
+      { subject: 'maths', answers: 1 },
+    ]);
+  });
+
   it('courbes sur 30 jours : comptes créés et abonnements actifs, agrégés', async () => {
     const db = t.database.db;
     await db.update(accounts).set({ createdAt: new Date('2026-11-18T10:00:00Z') });
@@ -133,7 +157,7 @@ describe('pilotage (administration)', () => {
     expect((await admin.inject('/api/v1/admin/anomalies')).json<Anomaly[]>()).toEqual([]);
     const id = await session(ANOMALY_THRESHOLDS.sessionCoins + 112);
     await t.database.db.insert(attempts).values(Array.from({ length: 20 }, () => answer(id, 300)));
-    await t.database.db.update(profiles).set({ rubies: 999 }).where(eq(profiles.id, profile.id));
+    await t.database.db.update(profiles).set({ diamonds: 999 }).where(eq(profiles.id, profile.id));
     const rules = (await admin.inject('/api/v1/admin/anomalies')).json<Anomaly[]>();
     expect(rules.map((a) => a.rule).sort()).toEqual(['gain-de-serie', 'reponses-eclair', 'solde-hors-norme']);
     expect(rules.find((a) => a.rule === 'gain-de-serie')?.detail).toBe(

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -159,7 +161,9 @@ describe('espagnol 5e : se présenter', () => {
     for (const s of skills) {
       for (const level of LEVELS) expect(JSON.stringify(many(s.id, level))).not.toMatch(/uno años/);
     }
-    const q = many('e5-nombres', 5, 2000).find((x) => x.steps.at(-1) === 'Réponse : **veintiuno**')!;
+    const q = many('e5-nombres', 5, 2000).find(
+      (x) => x.steps.at(-1) === 'Écris ce résultat en espagnol : **veintiuno**',
+    )!;
     for (const text of ['veintiuno', 'veintiún', 'veintiun']) expect(typed(q, text).correct, text).toBe(true);
   });
 
@@ -167,6 +171,22 @@ describe('espagnol 5e : se présenter', () => {
     const q = find('e5-alphabet-accent', 3, (x) => x.prompt.includes('lettre « w »'));
     for (const text of ['uve doble', 'doble uve', 've doble', 'doble ve', 'doble u']) {
       expect(typed(q, text).correct, text).toBe(true);
+    }
+  });
+
+  it('explications : le détecteur ne signale plus rien et la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills) {
+      expect(analyzeSkill(s, chapter).counts, s.id).toEqual({});
+      for (const level of LEVELS) {
+        for (const q of many(s.id, level)) expect(q.steps.at(-1), `${s.id} niveau ${level}`).toMatch(/\*\*.+\*\*/);
+      }
+    }
+  });
+
+  it('sens : une phrase sourcée par notion', () => {
+    for (const s of skills) {
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
     }
   });
 });

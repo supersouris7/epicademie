@@ -6,6 +6,7 @@ import { GameButton } from '../ui/game/GameButton.tsx';
 import { DemoView } from './demos/DemoView.tsx';
 import { MathText } from './MathText.tsx';
 import { markTermSeen } from './termsSeen.ts';
+import { TERM_LINK } from './termStyle.ts';
 
 /**
  * Mot du glossaire dans un texte : souligné en pointillés, un toucher ouvre sa définition, un
@@ -24,7 +25,7 @@ export function Term({ id, children }: { readonly id: string; readonly children:
           markTermSeen(id);
           setOpen(true);
         }}
-        className="decoration-accent cursor-help underline decoration-dotted decoration-2 underline-offset-4"
+        className={TERM_LINK}
         aria-label={`${typeof children === 'string' ? children : entry.word} : que veut dire ce mot ?`}
       >
         {children}

@@ -1,12 +1,27 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
-import { CHAPTERS, generate, getAnySkill, getSkill, type Question } from '@epicademie/content';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  CHAPTERS,
+  check,
+  generate,
+  generateCe2,
+  getAnySkill,
+  getSkill,
+  type Level,
+  type Question,
+} from '@epicademie/content';
+import { usesPad } from './entry.ts';
+import { PHONE_PORTRAIT_QUERY } from './usePhonePortrait.ts';
 import { QuestionTools } from './QuestionTools.tsx';
+import { toolTabs } from './tools.ts';
+import { GameHud } from '../ui/game/GameHud.tsx';
+import { HudButton } from '../ui/game/HudButton.tsx';
+import { useMenuClose } from '../ui/game/gameMenu.tsx';
 
 /**
  * Zone de réponse et outils d'une question : pavé, calculatrice (résultat envoyé dans la
- * réponse), brouillon (pleine page), tableau de conversion, clavier pour les réponses écrites.
+ * réponse), brouillon (pleine page), tableau de conversion, champ des réponses écrites.
  */
 
 /** 1re question générée d'une notion qui vérifie `test`. */
@@ -147,7 +162,7 @@ describe('outils de réponse', () => {
     [1, true],
     [2, false],
   ] as const)('conversion au niveau %i : unités de l’énoncé repérées = %s', async (level, marked) => {
-    const { user } = tools(generate('mcm2-conversions-contenance', level, 3));
+    const { user } = tools(generate('m6-conversions-longueur', level, 3));
     await user.click(screen.getByRole('tab', { name: 'Conversion' }));
     const panel = screen.getByRole('tabpanel');
     expect(panel.querySelectorAll('th.bg-primary').length > 0).toBe(marked);
@@ -159,16 +174,54 @@ describe('outils de réponse', () => {
     expect(screen.queryByRole('tab', { name: 'Calculatrice' })).not.toBeInTheDocument();
   });
 
-  it('réponse écrite : clavier avec lettres accentuées', async () => {
-    const q = find((x) => x.answer.kind === 'text');
+  it('réponse écrite : champ du clavier de l’appareil, sans correction ni suggestion', async () => {
+    const q = find((x) => x.answer.kind === 'text' && !usesPad(x.answer));
     const { user, onSubmit } = tools(q);
-    const keyboard = screen.getByRole('group', { name: 'Clavier' });
-    await user.click(within(keyboard).getByRole('button', { name: 'Majuscule' }));
-    await user.click(within(keyboard).getByRole('button', { name: 'A' }));
-    await user.click(within(keyboard).getByRole('button', { name: 'Espace' }));
-    await user.click(within(keyboard).getByRole('button', { name: 'Effacer' }));
+    expect(screen.queryByRole('group', { name: 'Clavier' })).not.toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: 'Ta réponse' });
+    for (const [attribute, value] of [
+      ['autocomplete', 'off'],
+      ['autocorrect', 'off'],
+      ['autocapitalize', 'none'],
+      ['spellcheck', 'false'],
+      ['inputmode', 'text'],
+      ['enterkeyhint', 'send'],
+    ] as const)
+      expect(field).toHaveAttribute(attribute, value);
+    expect(screen.getByRole('button', { name: 'OK' })).toBeDisabled();
+    await user.type(field, 'Été ?{Enter}');
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'text', text: 'Été ?' });
+  });
+
+  it('réponse écrite : rien de saisi, « ? » au bouton et au clavier', async () => {
+    const q = find((x) => x.answer.kind === 'text' && !usesPad(x.answer));
+    const onUnknown = vi.fn();
+    render(
+      <QuestionTools question={q} skill={getSkill(q.skillId)} picked={null} onSubmit={vi.fn()} onUnknown={onUnknown} />,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Je ne sais pas' }));
+    await user.type(screen.getByRole('textbox', { name: 'Ta réponse' }), '?');
+    expect(onUnknown).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['mce2-heure-finale', ['1', '4', 'h', '3', '0'], '14h30'],
+    ['hcm1-frise-chronologique', ['3', '0', '0'], '300'],
+  ] as const)('réponse écrite en chiffres (%s) : le pavé de l’application', async (id, keys, text) => {
+    const make = id.startsWith('mce2') ? generateCe2 : generate;
+    const q = Array.from({ length: 500 }, (_, i) => make(id, ((i % 3) + 1) as Level, i)).find(
+      (x) => x.answer.kind === 'text' && x.answer.accepted[0]?.replace(/\s/g, '') === text,
+    );
+    if (!q) throw new Error('question introuvable');
+    const onSubmit = vi.fn();
+    render(<QuestionTools question={q} skill={undefined} picked={null} onSubmit={onSubmit} />);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    for (const name of keys) await user.click(screen.getByRole('button', { name }));
     await user.click(screen.getByRole('button', { name: 'OK' }));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ kind: 'text' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'text', text });
+    expect(check(q, { kind: 'text', text }).correct).toBe(true);
   });
 
   it('QCM : l’option déjà essayée est grisée', async () => {
@@ -190,3 +243,200 @@ describe('outils de réponse', () => {
     expect(onSubmit).toHaveBeenCalledWith({ kind: 'choice', index: 1 });
   });
 });
+
+describe('téléphone : barre d’outils, un seul outil ouvert', () => {
+  beforeEach(() =>
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === PHONE_PORTRAIT_QUERY,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })),
+  );
+
+  const tab = (name: string) => screen.getByRole('tab', { name });
+  const opened = () => screen.queryAllByRole('tab', { selected: true }).map((t) => t.getAttribute('aria-label'));
+  const keypad = () => screen.queryByRole('button', { name: '7' });
+
+  it('réponse dépliée d’emblée (l’énoncé tient) ; l’icône Réponse la replie et la rouvre', async () => {
+    const { user } = tools(generate('m5-disque', 1, 1));
+    expect(opened()).toEqual(['Répondre']);
+    expect(keypad()).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /toucher pour répondre/ })).not.toBeInTheDocument();
+    await user.click(tab('Répondre'));
+    expect(opened()).toEqual([]);
+    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    await user.click(tab('Répondre'));
+    expect(opened()).toEqual(['Répondre']);
+    expect(keypad()?.closest('.hidden')).toBeNull();
+  });
+
+  it('énoncé qui déborde quand la réponse est dépliée : elle se replie d’elle-même', () => {
+    const q = generate('m5-disque', 1, 1);
+    const heights = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(500);
+    render(
+      <main>
+        <section data-statement style={{ overflowY: 'auto' }} />
+        <QuestionTools question={q} skill={getAnySkill(q.skillId)} picked={null} onSubmit={vi.fn()} />
+      </main>,
+    );
+    heights.mockRestore();
+    expect(opened()).toEqual([]);
+    expect(keypad()?.closest('.hidden')).not.toBeNull();
+  });
+
+  it('la saisie est gardée quand le pavé se replie', async () => {
+    const { user, onSubmit } = tools(generate('m5-tables', 1, 1));
+    await user.click(screen.getByRole('button', { name: '4' }));
+    await user.click(tab('Brouillon'));
+    expect(opened()).toEqual(['Brouillon']);
+    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    await user.click(tab('Répondre'));
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '4' });
+  });
+
+  it('brouillon : toujours en pleine page, dessin seulement (pas de texte au clavier)', async () => {
+    const { user } = tools(generate('m5-disque', 1, 1));
+    await user.click(tab('Brouillon'));
+    const page = screen.getByRole('dialog', { name: 'Brouillon pleine page' });
+    expect(within(page).getByRole('img', { name: /Zone de brouillon/ })).toBeInTheDocument();
+    expect(within(page).queryByRole('button', { name: 'Texte au clavier' })).not.toBeInTheDocument();
+    await user.click(within(page).getByRole('button', { name: /Réduire/ }));
+    expect(screen.queryByRole('dialog', { name: 'Brouillon pleine page' })).not.toBeInTheDocument();
+  });
+
+  it('QCM, même de maths : aucun outil, seules les réponses', () => {
+    tools(find((x) => x.answer.kind === 'choice' && /\d/.test(x.prompt) && x.skillId.startsWith('m')));
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.getByRole('tabpanel')).toBeInTheDocument();
+  });
+
+  it('un seul outil à la fois ; envoyer un résultat ouvre la réponse, OK en un toucher', async () => {
+    const { user, onSubmit } = tools(generate('m5-disque', 1, 1));
+    await user.click(tab('Brouillon'));
+    await user.click(tab('Calculatrice'));
+    expect(opened()).toEqual(['Calculatrice']);
+    expect(screen.queryByRole('img', { name: /Zone de brouillon/ })).not.toBeInTheDocument();
+    for (const name of ['2', '×', '3', '=']) await user.click(screen.getAllByRole('button', { name }).at(-1)!);
+    await user.click(screen.getByRole('button', { name: /Envoyer 6 dans ma réponse/ }));
+    expect(opened()).toEqual(['Répondre']);
+    expect(screen.queryByRole('button', { name: /Envoyer/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '6' });
+  });
+
+  it('envoyer depuis le tableau de conversion ouvre aussi la réponse', async () => {
+    const q = find((x) => x.answer.kind === 'number' && toolTabs(x, getSkill(x.skillId)).includes('conversion'));
+    const { user, onSubmit } = tools(q);
+    await user.click(tab('Conversion'));
+    await user.click(screen.getByRole('button', { name: 'Case 4' }));
+    await user.click(screen.getAllByRole('button', { name: '2' }).at(-1)!);
+    await user.click(screen.getByRole('button', { name: /Envoyer .* dans ma réponse/ }));
+    expect(opened()).toEqual(['Répondre']);
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('QCM sans outil de calcul : aucune barre', () => {
+    tools(find((x) => x.answer.kind === 'choice' && x.skillId.startsWith('a')));
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  });
+
+  it('réponse écrite : le champ reste affiché, outil ouvert compris ; pas d’icône Réponse', async () => {
+    const { user } = tools(find((x) => x.answer.kind === 'text' && !usesPad(x.answer) && x.skillId.startsWith('a')));
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: 'Ta réponse' });
+    // Écran tactile : le clavier de l'appareil ne s'ouvre qu'au toucher.
+    expect(field).not.toHaveFocus();
+    await user.click(field);
+    expect(field).toHaveFocus();
+  });
+
+  it('fraction : la saisie est gardée quand le pavé se replie', async () => {
+    const { user } = tools(find((x) => x.answer.kind === 'fraction'));
+    await user.keyboard('3');
+    await user.click(tab('Répondre'));
+    await user.click(tab('Répondre'));
+    expect(screen.getByRole('group', { name: 'Fraction' })).toHaveTextContent('3');
+  });
+
+  describe('téléphone : équipements dans le sac, signalement et Pause dans le HUD', () => {
+    const screenWithHud = (equipment = true) => {
+      const onPause = vi.fn();
+      const use = vi.fn();
+      const q = find((x) => x.answer.kind === 'choice');
+      render(
+        <>
+          <GameHud
+            onPause={onPause}
+            equipment={equipment ? <ItemMenu onUse={use} /> : undefined}
+            report={
+              <HudButton label="Signaler cette question" onClick={() => undefined}>
+                <path d="M0 0" />
+              </HudButton>
+            }
+          >
+            <p>Score</p>
+          </GameHud>
+          <main>
+            <QuestionTools question={q} skill={getAnySkill(q.skillId)} picked={null} onSubmit={vi.fn()} />
+          </main>
+        </>,
+      );
+      return { onPause, use, user: userEvent.setup() };
+    };
+
+    it('l’onglet Équipement ne contient que les équipements ; il se referme après usage', async () => {
+      const { use, user } = screenWithHud();
+      await user.click(tab('Équipement'));
+      const panel = screen.getByRole('tabpanel');
+      expect(within(panel).queryByRole('button', { name: 'Pause' })).toBeNull();
+      expect(within(panel).queryByRole('button', { name: 'Signaler cette question' })).toBeNull();
+      await user.click(within(panel).getByRole('button', { name: 'Bouclier' }));
+      expect(use).toHaveBeenCalledOnce();
+      expect(opened()).toEqual([]);
+    });
+
+    it('toucher le HUD ouvre le menu (Signaler, Pause), refermable', async () => {
+      const { onPause, user } = screenWithHud();
+      const hud = document.querySelector<HTMLElement>('[data-hud]')!;
+      expect(document.querySelector('[data-hud-actions]')).toBeNull();
+      expect(within(hud).getAllByRole('button')).toHaveLength(1);
+      const toggle = within(hud).getByRole('button', { name: 'Menu de la partie' });
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await user.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('button', { name: 'Signaler cette question' })).toBeInTheDocument();
+      await user.click(toggle);
+      expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+      await user.click(toggle);
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+      await user.click(toggle);
+      await user.click(screen.getByRole('button', { name: 'Pause' }));
+      expect(onPause).toHaveBeenCalledOnce();
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('sans équipement : pas d’onglet sac', () => {
+      screenWithHud(false);
+      expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    });
+  });
+});
+
+/** Équipement de test : un objet qui se présente avec son nom dans le menu. */
+function ItemMenu({ onUse }: { readonly onUse: () => void }) {
+  const close = useMenuClose();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onUse();
+        close?.();
+      }}
+    >
+      Bouclier
+    </button>
+  );
+}
