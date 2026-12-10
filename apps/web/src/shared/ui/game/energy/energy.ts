@@ -1,7 +1,9 @@
 /**
  * Dessin de l'énergie d'une barre du HUD : arcs électriques qui crépitent DANS la partie remplie (découpe
- * exacte de sa capsule), arcs qui courent le long de la bordure, étincelles brèves. Aucun flou ni ombre :
- * un halo se fait par traits larges et transparents, peu coûteux. Fonctions sur un contexte 2D, sans DOM.
+ * exacte de sa capsule), arcs qui courent le long de la bordure, étincelles brèves. Rien ne traverse la
+ * bordure (décision client du 01/12) : seules les étincelles en sortent un peu, comme des cendres.
+ * Aucun flou ni ombre : un halo se fait par traits larges et transparents, peu coûteux.
+ * Fonctions sur un contexte 2D, sans DOM.
  */
 import type { EnergyLevel } from './level.ts';
 
@@ -11,7 +13,7 @@ export interface EnergyColors {
   readonly violet: string;
 }
 
-/** Partie remplie dans le repère du canvas (px CSS) ; le reste du canvas est la marge où l'énergie déborde. */
+/** Partie remplie dans le repère du canvas (px CSS) ; le reste du canvas est la marge où seules les étincelles sortent. */
 export interface Box {
   readonly x: number;
   readonly y: number;
@@ -20,15 +22,14 @@ export interface Box {
   readonly radius: number;
 }
 
-/** Marge du canvas autour de la partie remplie (px) : place des étincelles et des arcs de surcharge. */
+/** Marge du canvas autour de la partie remplie (px) : place des étincelles seules dehors. */
 export const MARGIN = 8;
 
-/** Allure d'un niveau : arcs dans la barre, arcs de bordure, étincelles, arcs qui débordent, rythme (ms, 2 à 3 images), flashes, scintillement. */
+/** Allure d'un niveau : arcs dans la barre, arcs de bordure, étincelles, rythme (ms, 2 à 3 images), flashes, scintillement. */
 export interface EnergyLook {
   readonly arcs: number;
   readonly rims: number;
   readonly sparks: number;
-  readonly bolts: number;
   readonly step: number;
   /** Chance par re-tirage d'un flash bref sur toute la barre. */
   readonly flash: number;
@@ -36,9 +37,9 @@ export interface EnergyLook {
 }
 
 export const LOOKS: Record<EnergyLevel, EnergyLook> = {
-  arcs: { arcs: 2, rims: 1, sparks: 0, bolts: 0, step: 50, flash: 0, flicker: 0 },
-  dense: { arcs: 5, rims: 2, sparks: 5, bolts: 0, step: 42, flash: 0.04, flicker: 0.1 },
-  overload: { arcs: 8, rims: 3, sparks: 10, bolts: 3, step: 34, flash: 0.1, flicker: 0.4 },
+  arcs: { arcs: 2, rims: 1, sparks: 0, step: 50, flash: 0, flicker: 0 },
+  dense: { arcs: 5, rims: 2, sparks: 5, step: 42, flash: 0.04, flicker: 0.1 },
+  overload: { arcs: 8, rims: 3, sparks: 10, step: 34, flash: 0.1, flicker: 0.4 },
 };
 
 export interface Point {
@@ -86,7 +87,6 @@ interface Spark {
 
 interface Snapshot {
   readonly lines: readonly (readonly Point[])[];
-  readonly outs: readonly (readonly Point[])[];
   readonly dashes: readonly { len: number; gap: number; offset: number }[];
 }
 
@@ -98,7 +98,7 @@ const INSET = 1.5;
 /** Largeur minimale (px) en dessous de laquelle rien n'est dessiné. */
 const MIN_WIDTH = 4;
 
-/** Les arcs d'un instant : dans la barre, le long de la bordure (`edge`), et débordants. */
+/** Les arcs d'un instant : tous dans la barre, un sur trois le long de la bordure (`edge`). Rien ne déborde. */
 export function strike(rand: () => number, box: Box, look: EnergyLook): Snapshot {
   const { x, y, w, h } = box;
   const lo = y + INSET;
@@ -111,22 +111,12 @@ export function strike(rand: () => number, box: Box, look: EnergyLook): Snapshot
     const around = { y: edge ?? (lo + hi) / 2, amp: edge === undefined ? h * 0.38 : 1.2 };
     return bolt(rand, { x0, x1: x0 + len }, around, { lo, hi });
   });
-  const outs = Array.from({ length: look.bolts }, () => {
-    const up = rand() < 0.5;
-    const x0 = x + rand() * w;
-    const edge = up ? y : y + h;
-    const reach = (MARGIN - 1) * (0.5 + 0.5 * rand()) * (up ? -1 : 1);
-    return [0, 1, 2, 3].map((k) => ({
-      x: clamp(x0 + (k === 0 ? 0 : (rand() - 0.5) * 8), x, x + w),
-      y: edge + (reach * k) / 3,
-    }));
-  });
   const dashes = Array.from({ length: look.rims }, () => ({
     len: 8 + rand() * 16,
     gap: 40 + rand() * 80,
     offset: rand() * 400,
   }));
-  return { lines, outs, dashes };
+  return { lines, dashes };
 }
 
 function trace(ctx: CanvasRenderingContext2D, lines: readonly (readonly Point[])[]) {
@@ -230,12 +220,8 @@ export function createEnergy(box: Box, level: EnergyLevel, colors: EnergyColors,
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Hors découpe : arcs de surcharge qui sortent un peu de la barre, étincelles.
+    // Hors découpe : les étincelles seules sortent un peu de la barre (cendres).
     ctx.save();
-    if (shot.outs.length) {
-      trace(ctx, shot.outs);
-      glow(ctx, colors.violet, colors.core, strong);
-    }
     ctx.globalAlpha = 1;
     ctx.lineWidth = 1.4;
     ctx.strokeStyle = colors.core;

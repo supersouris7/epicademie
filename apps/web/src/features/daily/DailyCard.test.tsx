@@ -110,7 +110,7 @@ describe('accueil : carte du jour', () => {
       // La flamme n'est plus sur la barre : seul le feu y brûle.
       expect(within(region).queryByTestId('flame')).toBeNull();
       expect(region).toHaveTextContent(`${days} ${days > 1 ? 'jours' : 'jour'} d’affilée`);
-      // Toutes les pastilles restent dans le DOM (coffres au-dessus) ; le feu recouvre entièrement les atteintes.
+      // Toutes les pastilles gardent leur bordure et leur disque (coffres au-dessus) ; le feu brûle dans les atteintes.
       const pills = within(line(region)).getAllByTestId('fire-pill');
       expect(pills).toHaveLength(7);
       expect(pills.filter((pill) => pill.dataset.reached === 'true')).toHaveLength(burning);
