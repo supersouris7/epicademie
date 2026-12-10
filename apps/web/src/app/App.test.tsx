@@ -104,7 +104,7 @@ describe('accueil et choix du jeu', () => {
     expect(screen.queryByRole('dialog', { name: 'L’Empereur du Savoir' })).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Maths' }));
     // Pas de gros plan du boss à l'entrée dans la matière : le menu s'ouvre directement.
-    expect(await screen.findByRole('heading', { name: 'Mode Histoire' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Histoire$/ })).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: /te provoque/ })).not.toBeInTheDocument();
   });
 
@@ -134,7 +134,7 @@ describe('accueil et choix du jeu', () => {
 });
 
 describe('suivi et réglages', () => {
-  it('progrès : résumé par matière, puis le détail (domaines repliés), et les badges à part', async () => {
+  it('progrès : résumé par matière, puis le détail (domaines repliés)', async () => {
     const { user } = renderApp('/progres', {
       skills: [
         {
@@ -156,11 +156,6 @@ describe('suivi et réglages', () => {
     expect(domain).toHaveAttribute('aria-expanded', 'false');
     await user.click(domain);
     expect(await screen.findByRole('heading', { name: 'Calcul mental' })).toBeInTheDocument();
-    // Badges : grade atteint et prochain objectif, sur leur page.
-    await user.click(screen.getByRole('button', { name: 'Retour' }));
-    await user.click(await screen.findByRole('button', { name: /Trophées, badges et inventaire/ }));
-    expect(await screen.findByRole('listitem', { name: 'Badge Chasseur de boss : Bronze' })).toHaveTextContent('2 / 5');
-    expect(screen.getByRole('listitem', { name: 'Badge Persévérant : pas encore gagné' })).toBeInTheDocument();
   });
 
   it('paramètres : le son se coupe', async () => {

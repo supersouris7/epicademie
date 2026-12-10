@@ -61,7 +61,7 @@ describe('enregistrement des réponses', () => {
       [1, false, false, 0],
       [2, true, true, 5],
     ]);
-    expect(rows[0]?.skillVersion).toBe(1);
+    expect(rows[0]?.skillVersion).toBe(2);
     // Score de la partie : la 1re réponse seulement (fausse).
     for (const seed of [2, 3, 4]) await answer(id, seed, true);
     const sum = (await t.http.inject({ method: 'POST', url: `/api/v1/sessions/${id}/finish` })).json<SessionSummary>();

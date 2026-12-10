@@ -36,7 +36,9 @@ interface BattleBarProps {
  */
 export function BattleBar(p: BattleBarProps) {
   const reduce = useReducedMotion();
-  const enemySrc = characterSrc(p.enemyImage);
+  // Une adresse (« / ») vient des visages de la planche d'un personnage à poses de combat.
+  const fromCombat = p.enemyImage.startsWith('/');
+  const enemySrc = fromCombat ? p.enemyImage : characterSrc(p.enemyImage);
   const onBoss = p.bossLives !== null;
   const lastLife = p.hearts === 1;
   const enemyValue = p.bossLives ?? p.mobsLeft;
@@ -128,7 +130,10 @@ export function BattleBar(p: BattleBarProps) {
               aria-hidden
               className="h-[52px] w-[52px] object-contain"
               // Posé à droite : le visage regarde vers le centre (donc le héros), à gauche.
-              style={{ filter: p.enemyFilter, transform: mustFlip(p.enemyImage, 'left') ? 'scaleX(-1)' : undefined }}
+              style={{
+                filter: p.enemyFilter,
+                transform: fromCombat || mustFlip(p.enemyImage, 'left') ? 'scaleX(-1)' : undefined,
+              }}
             />
           )}
         </Portrait>

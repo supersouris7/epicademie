@@ -222,7 +222,7 @@ export const GEOMETRIE = {
   ),
   raisonner: usage(
     'Raisonner en géométrie sert dans d’autres matières, et plus tard dans la vie.',
-    'facultés qui seront également un atout majeur dans sa future vie personnelle et professionnelle',
+    'essentielles dans de nombreuses autres disciplines scolaires, facultés qui seront également un atout majeur dans sa future vie personnelle et professionnelle',
   ),
   perspective: saisTu(
     'Sur un dessin en perspective, les arêtes cachées se tracent souvent en pointillés.',
@@ -253,15 +253,15 @@ export const DONNEES = {
   ),
   critique: usage(
     'Lire des données fait travailler ton esprit critique et ta façon d’argumenter.',
-    'L’interprétation de ces données sollicite',
+    'L’interprétation de ces données sollicite son esprit critique et sa capacité d’argumentation',
   ),
   disciplines: metier(
     'En géographie, en sciences et en sport, on se sert de tableaux et de graphiques.',
     'la géographie, les sciences ou l’éducation physique et sportive',
   ),
   enquete: usage(
-    'Avec les données, tu peux mener ta propre enquête : choisir une question, mesurer, ranger.',
-    'les différentes phases d’une enquête statistique',
+    'Avec les données, tu peux mener toi-même ta propre enquête, étape par étape.',
+    'en menant lui-même les différentes phases d’une enquête statistique',
   ),
 } as const;
 

@@ -240,8 +240,9 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
     return route.fulfill({ json: { rewards: [{ kind: 'classe', target: '5e', tier: 'bronze' }], chests: [] } });
   });
   await page.goto('/jouer/entrainement');
-  const path = page.getByRole('list', { name: 'Chemin des matières' });
-  await expect(path.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
+  const subjects = page.getByRole('list', { name: 'Chemin des matières' });
+  const path = page.getByRole('list', { name: 'Récompenses' });
+  await expect(subjects.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
     /Éclats de la relique : 0\//,
   );
   await expect(path).toContainText('3 coffres d’argent');
@@ -260,7 +261,7 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await path.getByRole('button', { name: /Voir tous les titres/ }).scrollIntoViewIfNeeded();
   await shoot(page, 'classe-prochain-titre', testInfo);
   await expect(
-    path.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
+    subjects.getByRole('button', { name: 'Maths', exact: true }).getByRole('img', { name: /boss vaincus sur/ }),
   ).toBeVisible();
   const frame = path.locator('img[data-frame="argent"]');
   await expect(frame).toHaveAttribute('src', /frames\/argent\.webp/);
@@ -297,10 +298,7 @@ test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sa
   ];
   await page.route('**/api/v1/profiles/*/mastery-rewards', (route) => route.fulfill({ json: rewards }));
   const title = 'Spécialiste en Sciences et technologie · 6e';
-  const places = [
-    ['/jouer/entrainement/sciences?classe=6e', page.getByRole('region', { name: 'Mon titre' })],
-    ['/progres/trophees', page.getByRole('list', { name: 'Titres de matière' })],
-  ] as const;
+  const places = [['/jouer/entrainement/sciences?classe=6e', page.getByRole('region', { name: 'Mon titre' })]] as const;
   for (const [url, place] of places) {
     await page.goto(url);
     const shown = place.getByText(title);
@@ -314,28 +312,16 @@ test('Smartphone 360 px : le titre de matière le plus long passe à la ligne sa
   }
 });
 
-test('Mes progrès : trophées et badges visibles dès le départ', async ({ page }) => {
-  await signupFamily(page);
-  await createProfile(page, `Pro${Date.now() % 10000}`);
-  await page.goto('/progres');
-  await page.getByRole('button', { name: /Trophées, badges et inventaire/ }).click();
-  await expect(page.getByRole('heading', { name: 'Trophées et badges' }).first()).toBeVisible();
-  await expect(page.getByText(/Acad-Héros trouvés/)).toHaveCount(0);
-  await expect(page.getByText('Chasseur de boss').first()).toBeVisible();
-});
-
-test('Progrès : son propre chemin (sans « Pourquoi apprendre ça ? »)', async ({ page }) => {
+test('Efforts de la semaine sur la page Missions (sans « Pourquoi apprendre ça ? »)', async ({ page }) => {
   await signupFamily(page);
   await createProfile(page, `Sen${Date.now() % 10000}`);
   await page.goto('/jouer/entrainement/maths/m6-numeration');
   await expect(page.getByRole('list', { name: 'Chemin des notions' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Pourquoi apprendre ça ?' })).toHaveCount(0);
   await page.goto('/progres');
+  await expect(page.getByRole('region', { name: 'Tes efforts de la semaine' })).toHaveCount(0);
+  await page.goto('/jour');
   await expect(page.getByRole('region', { name: 'Tes efforts de la semaine' })).toContainText('Une première série');
-  await expect(page.getByRole('region', { name: 'Ton chemin' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Ce que tu sais maintenant faire' })).toContainText(
-    'Ta première notion',
-  );
 });
 
 test('Mise en page : aucun défilement horizontal sur les écrans principaux', async ({ page }) => {
@@ -350,7 +336,7 @@ test('Mise en page : aucun défilement horizontal sur les écrans principaux', a
     '/parent',
     '/parent/profils',
     '/parent/reglages',
-    '/tv',
+    '/tv/arene',
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
@@ -384,7 +370,7 @@ async function expectHomeLayout(page: Page): Promise<void> {
   const main = (await page.getByRole('main').boundingBox())!;
   const modes = page.locator('ul[aria-label="Jouer"] button, section[aria-labelledby^="groupe-"] ul button');
   await expect(modes).toHaveCount(7);
-  await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByRole('button', { name: 'Quiz TV' })).not.toHaveAttribute('aria-disabled', 'true');
   await expect(async () => {
     const view = page.viewportSize()!;
     if (view.width > 640 || view.height <= view.width) return;

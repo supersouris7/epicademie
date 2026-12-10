@@ -5,8 +5,8 @@ import { quitFromPause } from './hudChecks.ts';
 import { mockMedals, unmockMedals } from './medals.ts';
 
 /**
- * Disposition de la barre du joueur : pièces et diamant à droite sur la ligne du prénom ; barre d'XP large, dessous sur
- * téléphone, sur la même ligne ailleurs.
+ * Disposition de la barre du joueur : pièces à droite sur la ligne du prénom (les diamants n'y sont plus affichés) ;
+ * barre d'XP large, dessous sur téléphone, sur la même ligne ailleurs.
  */
 async function expectPlayerBar(page: Page, phone: boolean) {
   const player = page.getByRole('group', { name: 'Mon joueur' });
@@ -14,13 +14,12 @@ async function expectPlayerBar(page: Page, phone: boolean) {
   const group = await box(player);
   const avatar = await box(player.getByRole('button', { name: 'Changer de joueur' }));
   const coins = await box(player.getByLabel(/ pièces$/));
-  const diamonds = await box(player.getByLabel(/ diamants?$/));
   const xp = await box(player.getByRole('progressbar'));
   const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
-  for (const amount of [coins, diamonds]) expect(Math.abs(middle(amount) - middle(avatar))).toBeLessThan(4);
-  expect(diamonds.x).toBeGreaterThan(coins.x + coins.width - 1);
+  expect(Math.abs(middle(coins) - middle(avatar))).toBeLessThan(4);
+  await expect(player.getByLabel(/ diamants?$/)).toHaveCount(0);
   if (phone) {
-    expect(group.x + group.width - (diamonds.x + diamonds.width)).toBeLessThan(2);
+    expect(group.x + group.width - (coins.x + coins.width)).toBeLessThan(2);
     expect(xp.y).toBeGreaterThanOrEqual(avatar.y + avatar.height);
     expect(xp.width).toBeGreaterThan(group.width * 0.75);
   } else {
@@ -76,8 +75,8 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   const nav = page.getByRole('navigation', { name: 'Menu principal' });
   await nav.getByRole('button', { name: 'Progrès' }).click();
   // Résumé par matière, puis le détail des maths.
-  await page.getByRole('button', { name: /^Maths : 0 notions médaillées sur 72/ }).click();
-  await expect(page.getByText(/0 \/ 72 notions médaillées/)).toBeVisible();
+  await page.getByRole('button', { name: /^Maths : 0 notions médaillées sur 86/ }).click();
+  await expect(page.getByText(/0 \/ 86 notions médaillées/)).toBeVisible();
   // Domaines repliés : un toucher ouvre le domaine et montre ses chapitres.
   const domain = page.getByRole('button', { name: /^Nombres et calculs/ });
   await expect(domain).toHaveAttribute('aria-expanded', 'false');
@@ -88,14 +87,14 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
 
   // Modes : Entraînement, Mode Histoire et les défis (Contre-la-montre, Survie) sont jouables.
   await expect(page.getByRole('button', { name: /^Entraînement/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Mode Histoire/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Histoire', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Duels/ })).toBeVisible();
   const arene = page.getByRole('button', { name: /^Arène d’évaluation/ });
   await expect(arene).toBeVisible();
   await expect(arene).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByRole('list', { name: 'Jouer' }).getByRole('button')).toHaveCount(2);
   await expect(page.locator('section[aria-labelledby^="groupe-"] ul button')).toHaveCount(5);
-  await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByRole('button', { name: 'Quiz TV' })).not.toHaveAttribute('aria-disabled', 'true');
   for (const gone of ['Révisions du jour', 'Atelier des erreurs', 'Défi du jour', 'Bilan']) {
     await expect(page.getByRole('button', { name: new RegExp(gone) })).toHaveCount(0);
   }
@@ -161,7 +160,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   // Plus d'onglet « Multi » : les modes multijoueur sont à l'accueil ; l'onglet « Aujourd'hui » a la série et les missions.
   await expect(nav.getByRole('button', { name: 'Multi' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Duels/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByRole('button', { name: 'Quiz TV' })).not.toHaveAttribute('aria-disabled', 'true');
   await nav.getByRole('button', { name: 'Missions', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Série quotidienne' })).toBeVisible();
   await expect(page.getByRole('region', { name: /^Missions du jour/ })).toBeVisible();

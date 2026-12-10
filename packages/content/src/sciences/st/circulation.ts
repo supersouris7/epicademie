@@ -284,7 +284,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ['capillaire', `Les capillaires servent aux échanges, avant le retour. ${p.why}`],
   ]);
   return {
-    prompt: `Piège possible ! Le sang a quitté ${organe}. Quels vaisseaux le ramènent au cœur ? Écris un mot.`,
+    prompt: `Le sang a quitté ${organe}. Quels vaisseaux le ramènent au cœur ? Écris un mot.`,
     answer,
     traps,
     hint: 'Demande-toi : le sang part-il du cœur, ou y revient-il ?',

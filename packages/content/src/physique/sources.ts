@@ -75,6 +75,9 @@ export const SOURCES: readonly Source[] = [
   { ...tlfi('serie', 'série', 's%C3%A9rie'), consultedOn: '2026-11-26' },
   { ...tlfi('interrupteur', 'interrupteur', 'interrupteur'), consultedOn: '2026-11-26' },
   { ...tlfi('court-circuit', 'court-circuit', 'court-circuit'), consultedOn: '2026-11-26' },
+  { ...tlfi('graphite', 'graphite', 'graphite'), consultedOn: '2026-12-07' },
+  { ...tlfi('carbone', 'carbone', 'carbone'), consultedOn: '2026-12-07' },
+  { ...tlfi('uranium', 'uranium', 'uranium'), consultedOn: '2026-12-07' },
   // Lot pc-5e-04 : signaux et unités (grandeur : source déjà au registre).
   ...(
     [

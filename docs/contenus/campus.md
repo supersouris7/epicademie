@@ -1,36 +1,34 @@
-# Campus « L'université qui grandit » : contenu et règles
+# Campus v4 « Mon campus qui grandit » : contenu et règles
 
-Décision : [ADR 0065](../adr/0065-campus-v3.md) (principes : [ADR 0063](../adr/0063-campus.md)). Code : `packages/content/src/campus/`.
+Décision : [ADR 0066](../adr/0066-campus-v4.md). Code : `packages/content/src/campus/`.
 
 ## Modèle
 
 ```
-Quartier   { id, nom, couleur, référent, problème, 3 bâtiments, monument }       catalog.ts
-Bâtiment   { id, quartier, rang 1-3, icône, 3 niveaux, notions }                 catalog.ts
-Carte      { type, texte, tableau ou visuel, choix, bonne réponse, conséquences } model.ts
-Campagne   { cartes (4 à 6), phrase du carnet }                                  un générateur par bâtiment et niveau
-Projet / Événement / Défi : campagnes mixtes (cartes tirées de plusieurs générateurs)  campaigns.ts
+Bâtiment   { id, thème, nom, couleur, étape commune, 2 voies, notions, source }            tree.ts
+Voie       { id, nom, couleur, toit, ce qu'on apprend, badge, 2 étapes }                    tree.ts
+Étape      { id, nom, description, pictogramme }  → une banque de questions                 tree.ts, bank/
+Question   { énoncé, bonne réponse, 2 leurres, explication }                                bank/<bâtiment>.ts
 ```
 
-- Générateurs : `eco.ts`, `tech.ts`, `info.ts`, `maths.ts` ; outils de cartes dans `cards.ts` (`choose`, `num`, `sort`, `order`).
-  Chaque générateur reçoit un générateur aléatoire (`null` : scénario par défaut) et réessaie si des leurres se confondent.
-- Règles pures dans `rules.ts` (financement, ouverture, étoiles, événements, titres, objectif de Questy) ; `sim.ts` les rejoue
-  en mémoire pour les tests d'interface et de bout en bout.
-- Station de la mare : parcours `mare.ts` (observer, comparer à durée égale, vérifier sur plusieurs jours), inchangé.
+- 5 bâtiments, 25 étapes (5 communes + 20 de voie), 10 variantes de collection (`<bâtiment>-<voie>`).
+- Banque : **au moins 12 questions par étape**, 3 tirées au hasard à chaque chantier (graine gardée par le serveur). Réponses en
+  QCM à 3 choix, affichées dans un ordre mélangé par la graine ; la bonne réponse est toujours écrite en premier dans la banque.
+- Règles pures dans `rules.ts` (prix, ordre des étapes, choix de la voie, étoiles, remboursement) ; `sim.ts` les rejoue en
+  mémoire pour les tests d'interface et de bout en bout.
 
-## Tests de garde
+## Tests de garde (`campus.test.ts`)
 
-Pour 2 000 graines par bâtiment et par niveau : 4 à 6 cartes, une seule bonne réponse, une conséquence par mauvais choix, aucun
-gabarit non rempli ; des recalculs indépendants (moyenne, médiane, plus court trajet, aire, trajectoire du robot…) vérifient
-que les valeurs affichées et les conséquences sont cohérentes.
+25 étapes sans doublon, au moins 12 questions chacune, énoncés uniques, 3 réponses différentes et non vides, explication non vide,
+aucun texte provisoire, tirage stable pour une graine, ordre des réponses mélangé.
 
 ## Niveau et sources
 
-Niveau visé : cycle 4 (jamais une classe affichée). **Toutes les sources sont à vérifier** sur les textes officiels (BO n° 31 du
-30/07/2020 ; mathématiques BO n° 10 du 05/03/2026 ; agrandissement et pourcentages : niveau à confirmer). Relecture Pédagogie requise.
+Niveau visé : cycle 4 (jamais une classe affichée). **Toutes les sources sont à vérifier** (`source.checked = false`) sur les
+textes officiels : BO n° 31 du 30/07/2020 (cycle 4), niveau A2 du CECRL pour les langues. Relecture Pédagogie requise avant publication.
 
-## Ajouter un bâtiment ou un quartier
+## Ajouter ou modifier une étape
 
-1. Entrée dans `EQUIPMENT` (ou `QUARTERS`), identifiant dans `packages/shared/src/campus.ts`, générateur par niveau avec ses
-   notions ; ajouter son test de valeurs si le calcul est nouveau.
-2. Prix : rang du bâtiment dans le quartier (`nextCost`). Aucune nouvelle route ni table.
+1. Étape dans `tree.ts` (identifiant `<bâtiment>-racine`, `-a2`, `-a3`, `-b2`, `-b3`) et au moins 12 questions dans `bank/`.
+2. Un fait par question, vocabulaire simple, explication d'une phrase ; la bonne réponse en premier, deux leurres plausibles.
+3. Le test de contenu vérifie le reste. Aucune nouvelle route ni table.

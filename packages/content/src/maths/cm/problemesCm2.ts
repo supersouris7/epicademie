@@ -69,11 +69,12 @@ const PARTIES = [
 ] as const;
 
 const addiNiveau1 = (rng: Rng): QuestionDraft => {
-  let a = rng.int(1200, 48000);
-  let b = rng.int(1200, 48000);
+  // Niveaux 1 et 2 : nombres de trois chiffres (les grands nombres viennent aux niveaux suivants).
+  let a = rng.int(120, 480);
+  let b = rng.int(120, 480);
   while (Math.abs(a - b) === a || Math.abs(a - b) === b || a === b) {
-    a = rng.int(1200, 48000);
-    b = rng.int(1200, 48000);
+    a = rng.int(120, 480);
+    b = rng.int(120, 480);
   }
   return {
     prompt: rng.pick(PARTIES).somme(a, b),
@@ -93,8 +94,8 @@ const addiNiveau1 = (rng: Rng): QuestionDraft => {
 
 const addiNiveau2 = (rng: Rng): QuestionDraft => {
   for (;;) {
-    const a = rng.int(1200, 48000);
-    const p = rng.int(1200, 48000);
+    const a = rng.int(120, 480);
+    const p = rng.int(120, 480);
     const t = a + p;
     if (new Set([p, t + a, a, t]).size < 4) continue;
     return {
@@ -866,8 +867,8 @@ const optNiveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Compare deux achats : des lots et des unités, ou un lot de plus.',
     steps: [
-      `Calcule le premier achat : ${m} ${mot(m, 'lot')} et ${s} à l’unité = ${eur(direct)} €.`,
-      `Calcule le second : ${m + 1} lots = ${eur(lots)} €.`,
+      `Pour ${n} ${l.quoi}, calcule le premier achat : ${m} ${mot(m, 'lot')} de ${k} (${eur(q)} €) et ${s} à l’unité (${eur(p)} €) = ${eur(direct)} €.`,
+      `Calcule le second : ${m + 1} lots de ${k} × ${eur(q)} € = ${eur(lots)} €.`,
       `Compare les deux prix et garde le plus petit : **${eur(mini)} €**.`,
     ],
     targetSeconds: 100,

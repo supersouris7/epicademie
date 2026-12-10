@@ -88,7 +88,7 @@ const SONDAGES: readonly Sondage[] = [
 ];
 
 /** Diagramme à `n` barres : catégories et hauteurs toutes différentes. */
-function diagramme(rng: Rng, n: number, min: number, max: number) {
+export function diagramme(rng: Rng, n: number, min: number, max: number) {
   const s = rng.pick(SONDAGES);
   const cats = rng.shuffle(s.cats).slice(0, n);
   const valeurs = distinct(rng, n, () => rng.int(min, max));
@@ -101,7 +101,7 @@ function diagramme(rng: Rng, n: number, min: number, max: number) {
   return { s, cats, valeurs, figure };
 }
 
-const lireN1 = (rng: Rng): QuestionDraft => {
+export const lireN1 = (rng: Rng): QuestionDraft => {
   const { s, cats, valeurs, figure } = diagramme(rng, 3, 3, 15);
   const plus = rng.int(0, 1) === 0;
   const cible = plus ? Math.max(...valeurs) : Math.min(...valeurs);
@@ -145,7 +145,7 @@ const TABLEAUX: readonly SujetTableau[] = [
   { coin: 'Visiteurs', lignes: ['Zoo', 'Musée', 'Parc'], colonnes: ['Matin', 'Midi', 'Soir'] },
 ];
 
-function tableau(rng: Rng) {
+export function tableau(rng: Rng) {
   const t = rng.pick(TABLEAUX);
   const valeurs = distinct(rng, 9, () => rng.int(4, 40));
   const case_ = (l: number, c: number) => at(valeurs, l * 3 + c);
@@ -160,7 +160,7 @@ function tableau(rng: Rng) {
   return { t, case_, figure };
 }
 
-const lireN2 = (rng: Rng): QuestionDraft => {
+export const lireN2 = (rng: Rng): QuestionDraft => {
   const { t, case_, figure } = tableau(rng);
   const l = rng.int(0, 2);
   const c = (l + rng.int(1, 2)) % 3;
@@ -215,7 +215,7 @@ const COURBES: readonly SujetCourbe[] = [
   },
 ];
 
-function courbe(rng: Rng, croissante: boolean) {
+export function courbe(rng: Rng, croissante: boolean) {
   const c = rng.pick(COURBES);
   const ys = croissante
     ? [...distinct(rng, c.xs.length, () => rng.int(c.min, c.max))].sort((a, b) => a - b)
@@ -230,7 +230,7 @@ function courbe(rng: Rng, croissante: boolean) {
   return { c, ys, figure };
 }
 
-const lireN3 = (rng: Rng): QuestionDraft => {
+export const lireN3 = (rng: Rng): QuestionDraft => {
   const { c, ys, figure } = courbe(rng, rng.int(0, 1) === 0);
   const i = rng.int(1, c.xs.length - 2);
   const x = at(c.xs, i);
@@ -420,7 +420,7 @@ function prix(rng: Rng, nb: number) {
   return { choisis, p, figure };
 }
 
-const probleme1 = (rng: Rng): QuestionDraft => {
+export const probleme1 = (rng: Rng): QuestionDraft => {
   const { choisis, p, figure } = prix(rng, 4);
   const genre = rng.pick(['fois', 'ensemble', 'ecart'] as const);
   const n = rng.int(3, 8);

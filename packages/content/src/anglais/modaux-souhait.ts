@@ -74,8 +74,10 @@ const WHY_ADVICE = (good: boolean) =>
     : 'Il vaut mieux l’éviter : on déconseille avec shouldn’t.';
 const WHY_MOD_S = 'should et could ne prennent jamais de -s.';
 const WHY_MOD_BASE = 'Après should ou could, le verbe reste à la base verbale : sans to, sans -s et sans -ing.';
-const WHY_MOD_DO = 'L’auxiliaire de modalité porte lui-même la négation et la question : ni do ni does.';
-const SHOULD_RULE = 'should conseille de faire ; shouldn’t déconseille. La base verbale suit.';
+const WHY_MOD_DO = 'L’auxiliaire de modalité porte lui-même la négation et la question : ni do, ni does, ni did.';
+const SPOT_SHOULD = 'Lis la situation : faut-il le faire ou l’éviter ?';
+const PICK_SHOULD = (good: boolean) =>
+  good ? 'Prends should pour conseiller de le faire.' : 'Prends shouldn’t pour le déconseiller.';
 
 /** Distracteur et motif de l’erreur. */
 type Wrong = readonly [label: string, why: string];
@@ -108,6 +110,12 @@ const MEANINGS: readonly (readonly [line: string, right: string, first: Wrong, s
     ['Il n’a pas mangé ça.', WHY_NOT_PAST],
     ['Il devrait manger ça.', 'shouldn’t est négatif : il déconseille de manger ça.'],
   ],
+  [
+    'You should drink water.',
+    'Tu devrais boire de l’eau.',
+    ['Tu as bu de l’eau.', WHY_NOT_PAST],
+    ['Tu bois de l’eau chaque jour.', WHY_NOT_HABIT],
+  ],
 ];
 
 function shouldMeaning(rng: Rng): QuestionDraft {
@@ -122,7 +130,11 @@ function shouldMeaning(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Le mot placé avant le verbe donne un conseil. Est-il négatif ?',
-    steps: [SHOULD_RULE, `Réponse : **${right}**`],
+    steps: [
+      'Repère should ou shouldn’t : la phrase donne un conseil.',
+      'Regarde la fin du mot : n’t rend le conseil négatif.',
+      `Choisis : **${right}**`,
+    ],
   };
 }
 
@@ -138,7 +150,12 @@ function shouldPick(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'La situation invite-t-elle à le faire ou à l’éviter ?',
-    steps: [WHY_ADVICE(a.good), WHY_MOD_BASE, `Réponse : **You ${should(a.good)} ${a.base}.**`],
+    steps: [
+      SPOT_SHOULD,
+      PICK_SHOULD(a.good),
+      'Vérifie que la base verbale peut suivre directement.',
+      `Choisis : **${should(a.good)}** (You ${should(a.good)} ${a.base}).`,
+    ],
   };
 }
 
@@ -157,7 +174,12 @@ function shouldWrite(rng: Rng): QuestionDraft {
       { text: `${should(a.good)}s ${a.base}`, why: WHY_MOD_S },
     ]),
     hint: 'Choisis d’abord : faire ou éviter ? Ensuite écris le verbe sans rien lui ajouter.',
-    steps: [WHY_ADVICE(a.good), WHY_MOD_BASE, `Réponse : **You ${at(accepted, 0)}.**`],
+    steps: [
+      SPOT_SHOULD,
+      PICK_SHOULD(a.good),
+      'Ajoute la base verbale, sans to, -s ni -ing.',
+      `Écris : **${at(accepted, 0)}**.`,
+    ],
   };
 }
 
@@ -207,7 +229,11 @@ function shouldNegative(rng: Rng): QuestionDraft {
       { text: `${s.text} shouldn’t to ${a.base}`, why: WHY_MOD_BASE },
     ]),
     hint: 'Un seul élément change : celui qui précède le verbe.',
-    steps: ['La négation de should est shouldn’t (should not).', `Réponse : **${at(accepted, 0)}.**`],
+    steps: [
+      'Repère should devant le verbe.',
+      'Remplace-le par shouldn’t ou should not, sans do ni does.',
+      `Écris : **${at(accepted, 0)}.**`,
+    ],
   };
 }
 
@@ -227,7 +253,12 @@ function shouldTranslate(rng: Rng): QuestionDraft {
       { text: `${k.name} ${should(good)}s ${a.base}`, why: WHY_MOD_S },
     ]),
     hint: 'Le conditionnel « devrait » se rend par un seul auxiliaire de modalité.',
-    steps: [SHOULD_RULE, `Réponse : **${at(accepted, 0)}.**`],
+    steps: [
+      'Repère « devrait » : il se rend par should.',
+      good ? 'Garde should, car la phrase est affirmative.' : 'Écris shouldn’t, car la phrase dit « ne pas ».',
+      'Ajoute la base verbale, sans to ni -s.',
+      `Écris : **${at(accepted, 0)}.**`,
+    ],
   };
 }
 
@@ -260,9 +291,10 @@ function shouldDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Pour chaque situation : vaut-il mieux le faire ou l’éviter ? Le verbe ne prend aucune marque.',
     steps: [
-      SHOULD_RULE,
-      ...items.map((a, i) => `${i + 1}. ${WHY_ADVICE(a.good)}`),
-      `Réponse : **${answers.join(', ')}**`,
+      'Lis chaque situation : faut-il le faire ou l’éviter ?',
+      'Écris should pour conseiller, shouldn’t pour déconseiller.',
+      'Ajoute le verbe indiqué, sans rien lui changer.',
+      `Écris : **${answers.join(', ')}**.`,
     ],
   };
 }
@@ -271,16 +303,24 @@ const shouldSkill: Skill = {
   id: 'a5-should',
   title: 'Should et shouldn’t : conseiller',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**Should** donne un **conseil** : You should drink some water.',
-      '**Shouldn’t** (should not) déconseille : You shouldn’t shout.',
-      'Ensuite vient la **base verbale**, sans to ni -s : He should sleep.',
+      '**Should** donne un **conseil** : « You should see a doctor ».',
+      '**Shouldn’t** (should not) déconseille : « You shouldn’t be late ».',
+      'Ajoute ensuite la **base verbale**, sans to ni -s.',
     ],
     source: source('auxiliaires de modalité should / shouldn’t', '« Suggestions and obligations »'),
     sources: ['anglais-college-2025', 'bc-suggestions-obligations'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec should et shouldn’t, tu peux proposer une idée ou donner un conseil.',
+      source: 'bc-suggestions-obligations',
+      citation: 'We use should and shouldn’t to make suggestions and give advice',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return shouldMeaning(rng);
     if (level === 2) return shouldPick(rng);
@@ -307,6 +347,8 @@ const knew = (name: string, a: Action, yes: boolean) =>
 const AGE = 'When I was five';
 const WHY_PRESENT_CAN = 'can parle du présent : pour le passé, il faut could ou couldn’t.';
 const COULD_RULE = 'Au passé, could dit qu’on savait faire ; couldn’t qu’on ne savait pas.';
+const PICK_COULD = (yes: boolean) =>
+  yes ? 'Prends could, car l’enfant savait le faire.' : 'Prends couldn’t, car l’enfant ne savait pas.';
 
 function couldMeaning(rng: Rng): QuestionDraft {
   const a = rng.pick(SKILLS);
@@ -320,7 +362,11 @@ function couldMeaning(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Le début de la phrase situe le moment. La phrase est-elle négative ?',
-    steps: [COULD_RULE, `Réponse : **${right}**`],
+    steps: [
+      'Repère « When I was five » : on parle du passé.',
+      'Retiens que could dit ici ce qu’on savait faire.',
+      `Choisis : **${right}**`,
+    ],
   };
 }
 
@@ -338,7 +384,7 @@ function couldPick(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Repère le temps de la phrase, puis son sens : oui ou non ?',
-    steps: [COULD_RULE, `Réponse : **${could(yes)}**`],
+    steps: ['Repère « was five » : la phrase est au passé.', PICK_COULD(yes), `Choisis : **${could(yes)}**.`],
   };
 }
 
@@ -357,41 +403,79 @@ function couldWrite(rng: Rng): QuestionDraft {
       { text: `${could(yes)} ${a.s}`, why: WHY_MOD_BASE },
     ]),
     hint: 'D’abord l’auxiliaire du passé, affirmatif ou négatif, puis le verbe sans rien lui ajouter.',
-    steps: [COULD_RULE, WHY_MOD_BASE, `Réponse : **${at(accepted, 0)}**`],
+    steps: [
+      'Repère « was five » : la phrase est au passé.',
+      PICK_COULD(yes),
+      'Ajoute la base verbale, sans to ni -s.',
+      `Écris : **${at(accepted, 0)}**.`,
+    ],
   };
 }
 
 type Use = 'able' | 'unable' | 'request' | 'permission' | 'suggestion';
-const USES: Readonly<Record<Use, { readonly label: string; readonly lines: readonly string[] }>> = {
+/** Phrase et mots qui la rappellent dans la bulle de réponse. */
+type Line = readonly [line: string, cue: string];
+interface Usage {
+  readonly label: string;
+  readonly short: string;
+  readonly lines: readonly Line[];
+}
+const USES: Readonly<Record<Use, Usage>> = {
   able: {
     label: 'dire ce qu’on savait faire',
-    lines: ['I could swim when I was four.', 'He could walk when he was two.'],
+    short: 'savait',
+    lines: [
+      ['I could swim when I was four.', 'could swim'],
+      ['He could walk when he was two.', 'could walk'],
+    ],
   },
   unable: {
     label: 'dire ce qu’on ne savait pas faire',
-    lines: ['She couldn’t ride a bike when she was three.', 'My dad couldn’t cook at ten.'],
+    short: 'ne savait pas',
+    lines: [
+      ['She couldn’t ride a bike when she was three.', 'couldn’t ride'],
+      ['My dad couldn’t cook at ten.', 'couldn’t cook'],
+    ],
   },
   request: {
     label: 'demander poliment à quelqu’un de faire quelque chose',
-    lines: ['Could you take a message, please?', 'Could you open the door, please?'],
+    short: 'service',
+    lines: [
+      ['Could you take a message, please?', 'take a message'],
+      ['Could you open the door, please?', 'open the door'],
+    ],
   },
   permission: {
     label: 'demander poliment une autorisation',
-    lines: ['Could I ask a question, please?', 'Could we go home now, please?'],
+    short: 'autorisation',
+    lines: [
+      ['Could I ask a question, please?', 'ask a question'],
+      ['Could we go home now, please?', 'go home'],
+    ],
   },
   suggestion: {
     label: 'faire une suggestion',
-    lines: ['We could meet at the weekend.', 'You could eat out tonight.'],
+    short: 'idée',
+    lines: [
+      ['We could meet at the weekend.', 'could meet'],
+      ['You could eat out tonight.', 'eat out'],
+    ],
   },
 };
 
 function couldUses(rng: Rng): QuestionDraft {
-  const rows = rng.shuffle(Object.values(USES)).map((u) => [rng.pick(u.lines), u.label] as const);
+  const picked = rng.shuffle(Object.values(USES)).map((u) => ({ u, line: rng.pick(u.lines) }));
+  const rows = picked.map(({ u, line }) => [line[0], u.label] as const);
   return {
     prompt: `Associe chaque phrase à ce qu’elle sert à faire : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Une question avec « you » ou avec « I » ? Un âge passé ? Une idée pour plus tard ?',
-    steps: matchSteps('could parle du passé, demande poliment ou propose une idée.', rows),
+    steps: [
+      'Repère les questions avec please : avec you, on demande un service.',
+      'Regarde les questions avec I ou we : on demande une autorisation.',
+      'Regarde les autres : souvenir du passé ou idée à faire ?',
+      `Associe ainsi : **${picked.map(({ u, line }) => `${line[1]} = ${u.short}`).join(' ; ')}**.`,
+    ],
   };
 }
 
@@ -412,7 +496,11 @@ function couldTransform(rng: Rng): QuestionDraft {
         { text: `${s.text} couldn’t to ${a.base}`, why: WHY_MOD_BASE },
       ]),
       hint: 'Un seul élément change : celui qui précède le verbe.',
-      steps: ['La négation de could est couldn’t (could not).', `Réponse : **${at(accepted, 0)}.**`],
+      steps: [
+        'Repère could devant le verbe.',
+        'Remplace-le par couldn’t ou could not, sans did.',
+        `Écris : **${at(accepted, 0)}.**`,
+      ],
     };
   }
   const good = `Could ${s.mid} ${a.base}`;
@@ -429,7 +517,11 @@ function couldTransform(rng: Rng): QuestionDraft {
       ['?'],
     ),
     hint: 'Aucun mot à ajouter : change seulement l’ordre de deux éléments.',
-    steps: ['Dans la question, could passe devant le sujet.', `Réponse : **${good}?**`],
+    steps: [
+      'Repère le sujet et could dans la phrase.',
+      'Place could devant le sujet, sans ajouter did.',
+      `Écris : **${good}?**`,
+    ],
   };
 }
 
@@ -473,9 +565,10 @@ function couldDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Les premières lignes parlent du passé, la dernière du présent.',
     steps: [
-      COULD_RULE,
-      'Dans la question, could passe devant le sujet. Aujourd’hui, on revient à can.',
-      `Réponse : **${could(values[0])}, ${could(values[1])}, Could, ${values[2] ? 'Yes' : 'No'}, ${could(values[2])}, can**`,
+      'Lis la fiche : « yes » donne could, « no » donne couldn’t.',
+      'Place Could devant le sujet, puis réponds par Yes ou No.',
+      'Garde can pour la ligne « Today ».',
+      `Écris : **${could(values[0])}, ${could(values[1])}, Could, ${values[2] ? 'Yes' : 'No'}, ${could(values[2])}, can**.`,
     ],
   };
 }
@@ -487,9 +580,9 @@ const couldSkill: Skill = {
   version: 1,
   lesson: {
     memo: [
-      '**Could** et **couldn’t** disent ce qu’on savait ou ne savait pas faire : I could swim when I was four.',
-      'Could sert aussi à demander poliment un service (Could you help me, please?) ou une autorisation (Could I go?), et à faire une **suggestion** (We could meet).',
-      'Ensuite vient la **base verbale** ; pour la question, could passe devant le sujet.',
+      'Au passé, **could** dit qu’on savait faire, **couldn’t** qu’on ne savait pas.',
+      'Could demande aussi un service ou une autorisation, et sert à une **suggestion**.',
+      'Ajoute la **base verbale** ; dans la question, could passe devant le sujet.',
     ],
     source: source(
       'auxiliaires de modalité could / couldn’t',
@@ -497,6 +590,14 @@ const couldSkill: Skill = {
     ),
     sources: ['anglais-college-2025', 'bck-could', 'bc-can-could', 'bc-suggestions-obligations'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec « Could you… ? », tu peux demander poliment à quelqu’un de faire quelque chose.',
+      source: 'bc-can-could',
+      citation: 'We use could you … as a polite way of telling or asking someone to do something',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return couldMeaning(rng);
     if (level === 2) return couldPick(rng);
@@ -525,7 +626,7 @@ const WHY_TO = 'Après wish ou would love, le verbe est introduit par to : to + 
 const WHY_BASE_TO = 'Après to, le verbe reste à la base verbale.';
 const WHY_WOULD_S = 'would ne change jamais : pas de -s à love après would.';
 const WHY_WISHES = 'Avec wish seul, he, she ou une seule personne prennent -es : wishes ; les autres gardent wish.';
-const WISH_RULE = 'Pour un souhait : I wish to + base verbale, ou I would love to (I’d love to) + base verbale.';
+const ADD_TO = 'Ajoute to, puis la base verbale du verbe.';
 
 function wishMeaning(rng: Rng): QuestionDraft {
   const a = rng.pick(DREAMS);
@@ -544,7 +645,11 @@ function wishMeaning(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'La personne parle-t-elle d’une envie, d’une habitude ou d’un devoir ?',
-    steps: [WISH_RULE, `Réponse : **${right}**`],
+    steps: [
+      'Repère wish to ou would love to : c’est un souhait.',
+      'Écarte l’habitude et le devoir.',
+      `Choisis : **${right}**`,
+    ],
   };
 }
 
@@ -562,7 +667,7 @@ function wishForm(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde le petit mot entre le début de la phrase et le verbe, puis la forme du verbe.',
-    steps: [WHY_TO, `Réponse : **${good}**`],
+    steps: ['Garde le début de phrase donné.', ADD_TO, `Choisis : **${good}**`],
   };
 }
 
@@ -581,7 +686,7 @@ function wishWrite(rng: Rng): QuestionDraft {
       { text: `${start} ${a.s}`, why: WHY_BASE_TO },
     ]),
     hint: 'Trois éléments : l’expression demandée, un petit mot de liaison, la base verbale.',
-    steps: [WISH_RULE, `Réponse : **I ${at(accepted, 0)}.**`],
+    steps: [`Écris d’abord « ${lead} ».`, ADD_TO, `Écris : **${at(accepted, 0)}**.`],
   };
 }
 
@@ -609,7 +714,12 @@ function wishPerson(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: ended(accepted) },
     traps: endedTraps(traps),
     hint: 'Demande-toi si le verbe qui exprime le souhait doit changer avec une seule personne.',
-    steps: [wish ? WHY_WISHES : WHY_WOULD_S, `Réponse : **${at(accepted, 0)}.**`],
+    steps: [
+      'Remarque que le sujet est une seule personne.',
+      wish ? 'Ajoute -es à wish : écris wishes.' : 'Garde would love sans aucun -s.',
+      ADD_TO,
+      `Écris : **${at(accepted, 0)}.**`,
+    ],
   };
 }
 
@@ -619,7 +729,7 @@ function wishDocument(rng: Rng): QuestionDraft {
   const first = rng.pick([n1, n2]);
   const one = first === n1 ? a : b;
   return {
-    prompt: `Lis les souhaits, puis complète le résumé : qui souhaite ${one.fr}, la forme de wish, le petit mot manquant et un verbe.`,
+    prompt: `Lis les souhaits, puis complète le résumé : qui souhaite ${one.fr}, la forme de wish, le petit mot manquant et toute l’action de ${n3}.`,
     figure: {
       kind: 'document',
       title: 'Our dreams',
@@ -643,7 +753,12 @@ function wishDocument(rng: Rng): QuestionDraft {
       ],
     },
     hint: 'Pour le deuxième trou, compte les personnes qui forment le sujet.',
-    steps: [WISH_RULE, 'Avec deux personnes, wish ne prend pas -es.', `Réponse : **${first}, wish, to, ${c.base}**`],
+    steps: [
+      'Cherche dans le document qui parle de ce souhait.',
+      'Compte les personnes : à deux, wish ne prend pas -es.',
+      'Place to devant la base verbale.',
+      `Écris : **${first}, wish, to, ${c.base}**.`,
+    ],
   };
 }
 
@@ -651,11 +766,12 @@ const wishSkill: Skill = {
   id: 'a5-souhait',
   title: 'I wish to, I would love to : dire un souhait',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      '**I wish to** et **I would love to** (I’d love to) disent un **souhait** : I’d love to visit Canada.',
-      'Ensuite : to + **base verbale**. Avec he ou she : he wishes to, mais she would love to.',
+      '**I wish to** et **I would love to** (I’d love to) disent un **souhait**.',
+      'Ajoute to puis la **base verbale** : « I’d love to visit Canada ».',
+      'Pour une autre personne seule, écris « he wishes to », mais « she would love to ».',
     ],
     source: source(
       'expression du souhait sous forme lexicalisée (I wish to, I would love to)',
@@ -663,6 +779,14 @@ const wishSkill: Skill = {
     ),
     sources: ['anglais-college-2025', 'bc-verbs-infinitive', 'bc-will-would'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec I wish to ou I would love to, tu peux dire un souhait en anglais.',
+      source: 'anglais-college-2025',
+      citation: 'L’expression du souhait sous forme lexicalisée : I wish to, I would love to, etc.',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return wishMeaning(rng);
     if (level === 2) return wishForm(rng);
@@ -707,7 +831,6 @@ const OPENERS: readonly Opener[] = [
   opener('For me,', 'Pour moi,', ['For me', 'For me,', 'To me', 'To me,']),
   opener('In my opinion,', 'À mon avis,', ['In my opinion', 'In my opinion,', 'In my view', 'In my view,']),
 ];
-const OPINION_RULE = 'I think, I believe, For me et In my opinion annoncent que l’on donne son avis.';
 
 function opinionSpot(rng: Rng): QuestionDraft {
   const v = rng.pick(VIEWS);
@@ -722,7 +845,11 @@ function opinionSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche l’expression qui dit : c’est mon point de vue.',
-    steps: [OPINION_RULE, `Réponse : **${right}**`],
+    steps: [
+      'Cherche la phrase qui dit un point de vue.',
+      'Repère I think, I believe, For me ou In my opinion.',
+      `Choisis : **${right}**`,
+    ],
   };
 }
 
@@ -732,7 +859,11 @@ function opinionMatch(rng: Rng): QuestionDraft {
     prompt: `Associe chaque expression à son sens : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Sépare les expressions qui ont un verbe de celles qui n’en ont pas, puis traduis mot à mot.',
-    steps: matchSteps(OPINION_RULE, rows),
+    steps: matchSteps(
+      'Repère les verbes : think veut dire penser, believe croire.',
+      'Traduis les autres mot à mot : me, moi ; opinion, avis.',
+      rows,
+    ),
   };
 }
 
@@ -750,7 +881,12 @@ function opinionWrite(rng: Rng): QuestionDraft {
       { text: 'I am believing', why: 'believe ne prend pas la forme en -ing.' },
     ],
     hint: 'Une expression toute faite, au présent simple s’il y a un verbe.',
-    steps: [OPINION_RULE, `Réponse : **${o.en} ${v.en}.**`],
+    steps: [
+      'Lis le début demandé en français.',
+      'Cherche l’expression anglaise qui a ce sens.',
+      'Vérifie qu’un verbe reste au présent simple, sans -ing.',
+      `Écris : **${o.en}** (${o.en} ${v.en}).`,
+    ],
   };
 }
 
@@ -775,7 +911,11 @@ function opinionFix(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted },
     traps: [{ text: wrong.replace(',', ''), why }],
     hint: 'Garde le même sens et répare l’erreur : préposition, pronom ou temps du verbe.',
-    steps: [why, `Réponse : **${right}**`],
+    steps: [
+      'Cherche l’erreur : préposition, pronom ou temps du verbe.',
+      `Retiens la règle. ${why}`,
+      `Écris : **${right}**.`,
+    ],
   };
 }
 
@@ -789,7 +929,12 @@ function opinionOrder(rng: Rng): QuestionDraft {
     prompt: `Remets dans l’ordre pour donner l’avis « ${o.fr} ${v.fr} » : ${quoted(shownItems)}`,
     answer: { kind: 'order', items: shownItems, correct: sorted.map((x) => shownItems.indexOf(x)) },
     hint: 'L’expression d’opinion ouvre la phrase ; ensuite le sujet, le verbe, puis la qualité.',
-    steps: [OPINION_RULE, `Réponse : **${sorted.join(' ')}**`],
+    steps: [
+      'Place d’abord l’expression qui annonce ton avis.',
+      'Mets ensuite le sujet, puis le verbe.',
+      'Termine par le mot qui décrit.',
+      `Range ainsi : **${sorted.join(' ')}**`,
+    ],
   };
 }
 
@@ -839,7 +984,12 @@ function opinionDocument(rng: Rng): QuestionDraft {
       blanks: gaps.map((g) => ({ mode: 'text' as const, accepted: g.accepted })),
     },
     hint: 'Pour chaque message, retrouve l’expression entière du cours, puis écris seulement le mot qui manque.',
-    steps: [OPINION_RULE, `Réponse : **${gaps.map((g) => g.accepted[0]).join(', ')}**`],
+    steps: [
+      'Lis en français ce que chacun veut dire.',
+      'Retrouve dans ta tête l’expression anglaise entière.',
+      'Écris seulement le mot qui manque.',
+      `Écris : **${gaps.map((g) => g.accepted[0]).join(', ')}**.`,
+    ],
   };
 }
 
@@ -850,12 +1000,22 @@ const opinionSkill: Skill = {
   version: 1,
   lesson: {
     memo: [
-      'Pour donner ton **opinion** : **I think**, **I believe**, **For me** ou **In my opinion**, puis ta phrase.',
-      'Exemple : In my opinion, this film is great. Pour un avis, think reste au présent simple : I think, sans -ing.',
+      'Pour ton **opinion**, commence par **I think**, **I believe**, **For me** ou **In my opinion**.',
+      'Ajoute ta phrase : « In my opinion, this film is great ».',
+      'Pour un avis, garde think au présent simple, sans -ing.',
     ],
     source: source('expression de l’opinion', '« Present continuous » (verbes sans forme en -ing)'),
     sources: ['anglais-college-2025', 'bc-present-continuous'],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec I think ou In my opinion, tu peux donner ton avis en anglais.',
+      source: 'anglais-college-2025',
+      citation:
+        'L’expression de l’opinion à l’aide d’expressions telles que I think, I believe, For me, In my opinion, etc.',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return opinionSpot(rng);
     if (level === 2) return opinionMatch(rng);

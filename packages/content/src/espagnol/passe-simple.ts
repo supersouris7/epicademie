@@ -23,8 +23,8 @@ const ps = (v: Verb, p: Person): string => PASSE_SIMPLE[v][p];
 const stem = (v: Verb): string => v.slice(0, -2);
 const present = (v: Verb, p: Person): string => CONJUGAISONS[v].present[p];
 const isPlural = (p: Person) => p === 'nosotros' || p === 'vosotros' || p === 'ellos';
-const de = (name: string) => (/^[AEIOUÉ]/.test(name) ? `d’${name}` : `de ${name}`);
-const capital = (word: string) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+export const de = (name: string) => (/^[AEIOUÉ]/.test(name) ? `d’${name}` : `de ${name}`);
+export const capital = (word: string) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
 const MARKERS = ['Ayer', 'El sábado pasado', 'El otro día'] as const;
 
 const SER_RESTS: readonly (readonly [string, string])[] = [
@@ -35,7 +35,7 @@ const restsFor = (v: Verb, p: Person): readonly string[] =>
   v === 'ser' ? SER_RESTS.map(([s, pl]) => (isPlural(p) ? pl : s)) : VERBES[v].rests;
 
 /** Au plus `n` mauvaises réponses distinctes, sans la bonne. */
-function distractors(right: string, list: readonly Wrong[], n: number): Wrong[] {
+export function distractors(right: string, list: readonly Wrong[], n: number): Wrong[] {
   const seen = new Set<string>([right]);
   const out: Wrong[] = [];
   for (const w of list) {
@@ -135,7 +135,7 @@ const irreguliers: Pattern = {
 
 // ——— Sujets du niveau 4 (groupes nominaux à remplacer par un pronom) ———
 
-const SUBJECTS: readonly { readonly text: string; readonly person: Person; readonly why: string }[] = [
+export const SUBJECTS: readonly { readonly text: string; readonly person: Person; readonly why: string }[] = [
   { text: 'Clara y yo', person: 'nosotros', why: '« Clara y yo » = nous.' },
   { text: 'Javier y yo', person: 'nosotros', why: '« Javier y yo » = nous.' },
   { text: 'tú y Gonzalo (en España)', person: 'vosotros', why: '« tú y Gonzalo » = vous (en tutoyant, en Espagne).' },

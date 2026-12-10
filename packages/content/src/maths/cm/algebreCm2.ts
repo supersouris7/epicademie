@@ -322,8 +322,8 @@ const progNiveau5 = (rng: Rng): QuestionDraft =>
 
 const suiteNiveau1 = (rng: Rng): QuestionDraft =>
   tirer(() => {
-    const t = rng.pick([15, 25, 50, 75, 150, 200, 250]);
-    const s = rng.int(1, 40) * 10;
+    const t = rng.pick([15, 25, 50, 75, 100, 125]);
+    const s = rng.int(1, 25) * 10;
     if (s === t) return null;
     const termes = [0, 1, 2, 3].map((i) => big(s + t * i));
     const bon = `On ajoute ${t}`;

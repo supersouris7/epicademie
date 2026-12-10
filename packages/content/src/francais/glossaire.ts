@@ -1700,7 +1700,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'valeur-d-un-temps',
     word: 'valeur d’un temps',
-    forms: ['valeurs des temps', 'valeur'],
+    forms: ['valeurs des temps', 'valeur', 'valeurs'],
     definition: 'Sens particulier qu’un temps prend dans une phrase.',
     example: 'Le présent peut annoncer un futur proche.',
   },
@@ -2142,7 +2142,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'aspect-borne',
     word: 'aspect borné',
-    forms: ['bornée'],
+    forms: ['bornée', 'borné'],
     definition: 'Façon de montrer une action en entier, avec ses limites.',
     example: 'Le roi régna trente ans.',
   },
@@ -2496,6 +2496,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['passé du subjonctif'],
     definition: 'Temps composé du subjonctif : l’auxiliaire au subjonctif présent et le participe passé.',
     example: 'Il est possible que tu aies dansé.',
+  },
+  {
+    id: 'voix-active',
+    word: 'voix active',
+    forms: ['active', 'actif'],
+    definition: 'Forme du verbe où le sujet fait l’action.',
+    example: '« La tempête a détruit la toiture. »',
   },
   {
     id: 'adjectif-appose',

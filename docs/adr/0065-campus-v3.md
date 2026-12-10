@@ -1,6 +1,6 @@
 # 0065 — Campus v3 « L'université qui grandit » : quartiers, cartes de décision, étoiles, validés par le serveur
 
-- Statut : Acceptée (remplace la v2 de l'ADR 0063 pour le contenu et l'interface ; ses principes restent)
+- Statut : Remplacée par [l'ADR 0066](0066-campus-v4.md) (Campus v4) ; avait remplacé la v2 de l'ADR 0063 pour le contenu et l'interface
 - Date : 2026-12-06
 
 ## Décision

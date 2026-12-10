@@ -175,6 +175,8 @@ describe('combat de boss', () => {
           .filter((k) => k.id !== 'm5-tables')
           .map((k) => ({ profileId, skillId: k.id, recent: [], bestSeries: 6 })),
       );
+    // Les tables sont déjà engagées au niveau 5 : le Diamant se gagne à leur dernier niveau.
+    await t.database.db.insert(skillStates).values({ profileId, skillId: 'm5-tables', recent: [true], bestLevel: 5 });
     const s = await app.inject({
       method: 'POST',
       url: '/api/v1/sessions',
@@ -187,10 +189,10 @@ describe('combat de boss', () => {
         url: `/api/v1/sessions/${sid}/answers`,
         payload: {
           skillId: 'm5-tables',
-          level: 1,
+          level: 5,
           seed,
           variant: false,
-          response: perfect(generate('m5-tables', 1, seed)),
+          response: perfect(generate('m5-tables', 5, seed)),
           durationMs: 2000,
         },
       });

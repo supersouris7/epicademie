@@ -12,17 +12,17 @@ import { at, cinqNiveaux, fixe, parNiveau } from './niveaux.ts';
  * (coin de feuille, équerre) sans jamais mesurer.
  */
 
-type Pt = readonly [number, number];
+export type Pt = readonly [number, number];
 type Genre = 'aigu' | 'droit' | 'obtus';
 
 /** Arrondi au centième ; « + 0 » évite le zéro négatif. */
 const arrondi = (x: number) => Math.round(x * 100) / 100 + 0;
-const polaire = (o: Pt, deg: number, len: number): Pt => {
+export const polaire = (o: Pt, deg: number, len: number): Pt => {
   const a = (deg * Math.PI) / 180;
   return [arrondi(o[0] + len * Math.cos(a)), arrondi(o[1] + len * Math.sin(a))];
 };
 const NOMS = ['A', 'B', 'C', 'D', 'E'];
-const polygone = (pts: readonly Pt[], noms: readonly string[] = NOMS): Figure => ({
+export const polygone = (pts: readonly Pt[], noms: readonly string[] = NOMS): Figure => ({
   kind: 'polygon',
   vertices: pts.map(([x, y], i) => ({ name: noms[i] ?? '', x, y })),
 });
@@ -50,7 +50,7 @@ const COMPARE: Record<Genre, string> = {
 
 // ——— Niveau 1 : reconnaître la nature d'un angle sur un triangle ———
 
-const angleN1 = (rng: Rng): QuestionDraft => {
+export const angleN1 = (rng: Rng): QuestionDraft => {
   const g = rng.pick<Genre>(['aigu', 'droit', 'obtus']);
   const ouverture = g === 'aigu' ? rng.int(35, 70) : g === 'droit' ? 90 : rng.int(110, 145);
   const rot = g === 'droit' ? 90 * rng.int(0, 3) : 30 * rng.int(0, 11);
@@ -80,7 +80,7 @@ const angleN1 = (rng: Rng): QuestionDraft => {
 // ——— Niveau 2 : comparer les trois angles d'un triangle ———
 
 /** Trois angles (multiples de 5°, somme 180°) séparés d'au moins 15° : on les dessine, on ne les mesure pas. */
-function troisAngles(rng: Rng): [number, number, number] {
+export function troisAngles(rng: Rng): [number, number, number] {
   for (;;) {
     const x = 5 * rng.int(4, 24);
     const y = 5 * rng.int(4, 24);
