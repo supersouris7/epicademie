@@ -44,6 +44,7 @@ import type {
   QuestId,
   StudiedStatus,
   SubjectId,
+  TitleChoice,
 } from '@epicademie/shared';
 
 /**
@@ -215,6 +216,11 @@ export const profiles = pgTable(
     equipped: jsonb('equipped').$type<ItemId[]>().notNull().default([]),
     /** Code ami (6 caractères), à donner en vrai à un copain d'une autre famille. */
     friendCode: text('friend_code'),
+    /**
+     * Titres portés (ceinture de classe + insigne de matière), choisis par l'enfant dans l'en-tête
+     * de « Mes progrès » (docs/adr/0070) ; null : ceinture de base et emplacement vide.
+     */
+    titleChoice: jsonb('title_choice').$type<TitleChoice | null>(),
     createdAt: createdAt(),
   },
   (t) => [

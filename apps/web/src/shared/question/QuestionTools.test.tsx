@@ -257,39 +257,56 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
   const opened = () => screen.queryAllByRole('tab', { selected: true }).map((t) => t.getAttribute('aria-label'));
   const keypad = () => screen.queryByRole('button', { name: '7' });
 
-  it('réponse dépliée d’emblée (l’énoncé tient) ; l’icône Réponse la replie et la rouvre', async () => {
+  it('réponse saisie repliée au repos ; le champ de réponse ou l’icône Réponse l’ouvrent, la retoucher la replie', async () => {
     const { user } = tools(generate('m5-disque', 1, 1));
+    // Au repos : aucun onglet ouvert, le pavé n'est pas rendu, seul le champ replié et OK sont là.
+    expect(opened()).toEqual([]);
+    expect(keypad()).toBeNull();
+    expect(screen.getByRole('button', { name: 'OK' })).toBeInTheDocument();
+    const field = screen.getByRole('button', { name: 'Ta réponse' });
+    expect(field).toHaveTextContent('Ta réponse');
+    // Le champ de réponse ouvre le pavé.
+    await user.click(field);
     expect(opened()).toEqual(['Répondre']);
-    expect(keypad()).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /toucher pour répondre/ })).not.toBeInTheDocument();
+    expect(keypad()).not.toBeNull();
+    // Retoucher l’icône Réponse replie le pavé.
     await user.click(tab('Répondre'));
     expect(opened()).toEqual([]);
-    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    expect(keypad()).toBeNull();
+    // L’icône Réponse rouvre le pavé.
     await user.click(tab('Répondre'));
     expect(opened()).toEqual(['Répondre']);
-    expect(keypad()?.closest('.hidden')).toBeNull();
+    expect(keypad()).not.toBeNull();
   });
 
-  it('énoncé qui déborde quand la réponse est dépliée : elle se replie d’elle-même', () => {
-    const q = generate('m5-disque', 1, 1);
-    const heights = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(500);
+  it('au repos, « OK » replié reste actif : sans réponse saisie, il demande le coup de pouce', async () => {
+    const onBlank = vi.fn();
     render(
-      <main>
-        <section data-statement style={{ overflowY: 'auto' }} />
-        <QuestionTools question={q} skill={getAnySkill(q.skillId)} picked={null} onSubmit={vi.fn()} />
-      </main>,
+      <QuestionTools
+        question={generate('m5-disque', 1, 1)}
+        skill={getAnySkill('m5-disque')}
+        picked={null}
+        onSubmit={vi.fn()}
+        onBlank={onBlank}
+      />,
     );
-    heights.mockRestore();
-    expect(opened()).toEqual([]);
-    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    const ok = screen.getByRole('button', { name: 'OK' });
+    expect(ok).toBeEnabled();
+    await userEvent.setup().click(ok);
+    expect(onBlank).toHaveBeenCalledOnce();
   });
 
-  it('la saisie est gardée quand le pavé se replie', async () => {
+  it('la saisie est gardée quand le pavé se replie, et vue dans le champ replié', async () => {
     const { user, onSubmit } = tools(generate('m5-tables', 1, 1));
+    await user.click(tab('Répondre'));
     await user.click(screen.getByRole('button', { name: '4' }));
     await user.click(tab('Brouillon'));
     expect(opened()).toEqual(['Brouillon']);
-    expect(keypad()?.closest('.hidden')).not.toBeNull();
+    expect(keypad()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Ta réponse' })).toHaveTextContent('4');
+    // OK replié envoie la saisie gardée.
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '4' });
     await user.click(tab('Répondre'));
     await user.click(screen.getByRole('button', { name: 'OK' }));
     expect(onSubmit).toHaveBeenCalledWith({ kind: 'number', text: '4' });
@@ -342,20 +359,32 @@ describe('téléphone : barre d’outils, un seul outil ouvert', () => {
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 
-  it('réponse écrite : le champ reste affiché, outil ouvert compris ; pas d’icône Réponse', async () => {
+  it('réponse écrite (clavier de l’appareil) : repliée au repos comme le pavé, ouverte par le champ ou l’icône Réponse', async () => {
     const { user } = tools(find((x) => x.answer.kind === 'text' && !usesPad(x.answer) && x.skillId.startsWith('a')));
-    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
-    const field = screen.getByRole('textbox', { name: 'Ta réponse' });
-    // Écran tactile : le clavier de l'appareil ne s'ouvre qu'au toucher.
-    expect(field).not.toHaveFocus();
+    expect(opened()).toEqual([]);
+    expect(screen.queryByRole('textbox', { name: 'Ta réponse' })).toBeNull();
+    const field = screen.getByRole('button', { name: 'Ta réponse' });
     await user.click(field);
-    expect(field).toHaveFocus();
+    expect(opened()).toEqual(['Répondre']);
+    const input = screen.getByRole('textbox', { name: 'Ta réponse' });
+    // Écran tactile : le clavier de l'appareil ne s'ouvre qu'au toucher.
+    expect(input).not.toHaveFocus();
+    await user.click(input);
+    expect(input).toHaveFocus();
+    await user.type(input, 'Été');
+    // Repliée, la saisie se voit dans le champ.
+    await user.click(tab('Répondre'));
+    expect(opened()).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Ta réponse' })).toHaveTextContent('Été');
   });
 
   it('fraction : la saisie est gardée quand le pavé se replie', async () => {
     const { user } = tools(find((x) => x.answer.kind === 'fraction'));
+    await user.click(tab('Répondre'));
     await user.keyboard('3');
     await user.click(tab('Répondre'));
+    expect(opened()).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Ta réponse' })).toHaveTextContent('3');
     await user.click(tab('Répondre'));
     expect(screen.getByRole('group', { name: 'Fraction' })).toHaveTextContent('3');
   });
