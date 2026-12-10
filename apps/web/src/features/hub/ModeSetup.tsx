@@ -120,7 +120,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       )}
       {isBoss && emperor && <EmperorScene profileId={profile.id} onDone={() => setEmperor(false)} />}
 
-      {isTraining && <TrainingShortcuts profile={profile} />}
+      {isTraining && <TrainingShortcuts />}
       {defiId
         ? null
         : (paths[mode.id] ?? (
