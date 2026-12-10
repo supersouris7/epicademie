@@ -143,7 +143,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const miscible = rng.int(0, 1) === 0;
     const bon = miscible ? 'miscibles' : 'non miscibles';
     const { answer, traps: tr } = saisie(
-      miscible ? ['miscibles', 'miscible'] : ['non miscibles', 'non miscible', 'non-miscibles', 'immiscibles'],
+      miscible
+        ? ['miscibles', 'miscible']
+        : ['non miscibles', 'non miscible', 'non-miscibles', 'non-miscible', 'immiscibles', 'immiscible'],
       [
         [
           miscible ? 'non miscibles' : 'miscibles',
