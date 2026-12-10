@@ -52,6 +52,32 @@ export const BirthDateSchema = z
 /** Paliers d'un titre de classe (mêmes que `BOSS_MEDALS`, non importé : dépendance circulaire). */
 export const ClassTierSchema = z.enum(['bronze', 'argent', 'or', 'diamant']);
 
+/**
+ * Titre porté : la ceinture (titre de classe) et l'insigne de matière affichés dans l'en-tête de
+ * « Mes progrès » (docs/adr/0070). `belt` nul : ceinture de base (aucun titre de classe) ;
+ * `insignia` nul : emplacement rond de la ceinture vide. Le serveur n'enregistre que des titres
+ * gagnés par le profil.
+ */
+export const TitleBeltSchema = z
+  .object({
+    /** Classe du titre de classe porté. */
+    grade: z.enum(GRADES),
+    tier: ClassTierSchema,
+  })
+  .nullable();
+export const TitleInsigniaSchema = z
+  .object({
+    /** Matière d'une classe (`subjectTarget(matière, classe)`, ex. « maths:5e »). */
+    target: z.string().min(1).max(80),
+    tier: ClassTierSchema,
+  })
+  .nullable();
+export const TitleChoiceSchema = z.object({
+  belt: TitleBeltSchema,
+  insignia: TitleInsigniaSchema,
+});
+export type TitleChoice = z.infer<typeof TitleChoiceSchema>;
+
 export const ProfileSchema = z.object({
   id: z.string(),
   name: ProfileNameSchema,
@@ -76,6 +102,8 @@ export const ProfileSchema = z.object({
   createdAt: z.string(),
   /** Palier du meilleur titre de classe gagné (contour de l'avatar) ; absent sans titre. */
   classTier: ClassTierSchema.optional(),
+  /** Titres portés (ceinture + insigne), choisis par l'enfant ; null : ceinture de base, sans insigne. */
+  titleChoice: TitleChoiceSchema.nullish(),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
 

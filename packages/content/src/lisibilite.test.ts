@@ -243,6 +243,13 @@ const REPRISES = [
   'm4-calculer-pourcentages',
   'm4-representer-graphique',
   'm4-ecrire-programme',
+  'm4-moyenne-ponderee',
+  'm4-mediane',
+  'm4-etendue',
+  'm4-valeur-extreme',
+  'm4-proba-contraire',
+  'm4-deux-epreuves',
+  'm4-reunion-intersection',
   'm4-quatrieme-proportionnelle',
   'm4-coefficient-multiplicateur',
   'm4-partage-proportionnel',
@@ -758,6 +765,18 @@ const REPRISES = [
   'm3-sphere',
   'm3-volume-boule',
   'm3-sections',
+  // lot ma-3e-n05
+  'm3-image-antecedent',
+  'm3-lineaire',
+  'm3-affine-graphique',
+  'm3-affine',
+  'm3-fonction-carre',
+  'm3-evolution',
+  'm3-partage-ratio',
+  'm3-lineaire-proportionnalite',
+  'm3-conditions-composees',
+  'm3-boucle-conditionnelle',
+  'm3-structurer',
 ];
 
 describe('détecteur : catalogue', () => {

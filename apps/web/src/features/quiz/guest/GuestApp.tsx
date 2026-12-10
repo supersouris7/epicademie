@@ -365,8 +365,11 @@ function Pad({
       <p className="text-center text-[13px] font-bold text-[var(--af-violet-300)]">
         La question est sur la télé — à toi de jouer !
       </p>
-      <div className="grid min-h-[44dvh] flex-1 grid-cols-2 grid-rows-2 gap-3 pt-1.5 pb-2">
-        {[0, 1, 2, 3].map((i) => (
+      <div
+        className="grid min-h-[44dvh] flex-1 grid-cols-2 gap-3 pt-1.5 pb-2"
+        style={{ gridTemplateRows: `repeat(${Math.max(1, Math.ceil(view.choices / 2))}, minmax(0, 1fr))` }}
+      >
+        {Array.from({ length: Math.max(1, view.choices) }, (_, i) => (
           <button
             key={i}
             type="button"
