@@ -19,6 +19,7 @@ import { EmperorScene, emperorDue } from '../boss/index.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
 import { NudgeChevron } from '../../shared/ui/NudgeChevron.tsx';
+import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PathList, PathStep, RewardsHeading, RewardStep } from '../../shared/ui/Path.tsx';
 import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { MODE_MOODS, setupBubble } from '../../shared/lib/modes.ts';
@@ -112,7 +113,12 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
         />
       ) : (
         <div className="flex items-center gap-4">
-          <Questy size={130} mood={MODE_MOODS[mode.id]} />
+          {/* En-tête du mode : l'icône de la planche ; Questy seulement en repli si l'image manque. */}
+          {assetSrc(`icons-modes-${mode.id}`) ? (
+            <GameIcon id={`icons-modes-${mode.id}`} size={130} className="shrink-0" />
+          ) : (
+            <Questy size={130} mood={MODE_MOODS[mode.id]} />
+          )}
           <SpeechBubble>{setupBubble(mode)}</SpeechBubble>
         </div>
       )}
