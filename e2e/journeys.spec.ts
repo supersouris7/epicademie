@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { weekOf } from '../packages/engine/src/index.ts';
 import type { Chest, Daily } from '../packages/shared/src/index.ts';
 import { capture, captureFrame, expectSmoothFire } from './fireChecks.ts';
 import { createFirstProfile, loginFamily, PASSWORD, signOut, signupFamily } from './family.ts';
@@ -472,12 +473,14 @@ async function readDaily(page: Page): Promise<Daily> {
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
 }
 
-test('Accueil : série de feu à 0, 2, 3, 4 et 7 jours ; coffre montré d’office', async ({ page }, testInfo) => {
+test('Accueil : feu de la semaine à 0, 2, 3, 4 et 7 jours joués ; coffre montré d’office', async ({
+  page,
+}, testInfo) => {
   // Le plus étroit des téléphones visés.
   if (testInfo.project.name === 'smartphone') await page.setViewportSize({ width: 360, height: 780 });
   await signupFamily(page);
   await createProfile(page, `Ser${Date.now() % 10000}`);
-  // Sept jours d'affilée ne tiennent pas dans un parcours : les réponses du serveur sont simulées.
+  // Plusieurs jours joués ne tiennent pas dans un parcours : les réponses du serveur sont simulées.
   const real = await readDaily(page);
   // L'ouverture du jour (écran plein) a ses propres tests : ici elle est déjà passée.
   await page.addInitScript((day) => {
@@ -486,23 +489,36 @@ test('Accueil : série de feu à 0, 2, 3, 4 et 7 jours ; coffre montré d’offi
       return key.startsWith('epicademie.flamme.') ? day : get(key);
     };
   }, real.day);
+  // Jours joués servis par le calendrier des activités (la semaine peut chevaucher deux mois).
+  const week = weekOf(real.day);
+  let played: string[] = [];
+  await page.route('**/api/v1/profiles/*/daily/calendar/*', (route) => {
+    const month = route.request().url().split('/calendar/')[1] ?? '';
+    return route.fulfill({ json: { today: real.day, month, days: played.filter((d) => d.startsWith(month)) } });
+  });
   let days = 0;
   await page.route('**/api/v1/profiles/*/daily', (route) => {
     const chests = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank, opened: days >= rank }));
     return route.fulfill({ json: { ...real, streak: { days, chests } } satisfies Daily });
   });
   await page.goto('/jour');
-  // 2 jours joués (lundi + jeudi) : 2 pastilles atteintes, barre remplie selon les jours joués, pas selon le jour de la semaine.
+  // Barre remplie selon les jours joués cette semaine (lundi + jeudi pour 2), pas selon le jour de la semaine.
   for (const count of [0, 2, 3, 4, 7]) {
     days = count;
+    played = count === 2 ? [week[0], week[3]] : week.slice(0, count);
     await page.reload();
-    const label = `${count} ${count > 1 ? 'jours' : 'jour'} d’affilée`;
+    const label = `${count} ${count > 1 ? 'jours' : 'jour'} cette semaine`;
     await expect(fireFrame(page).getByRole('list', { name: `Série quotidienne : ${label}` })).toBeVisible();
     await expectStreakBar(page);
     await expect(async () => {
       const reached = await fireFrame(page).locator('[data-testid="fire-pill"][data-reached="true"]').count();
-      expect(reached).toBe(count % 7 === 0 && count > 0 ? 7 : count % 7);
+      expect(reached).toBe(count);
     }).toPass();
+    // Pièces du 2e jour gagnées dès 2 jours joués cette semaine.
+    await expect(fireFrame(page).locator('[data-testid="streak-prize"][data-day="2"]')).toHaveAttribute(
+      'data-won',
+      String(count >= 2),
+    );
     await testInfo.attach(`serie-${count}-jours`, {
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
@@ -526,16 +542,17 @@ test('Accueil : série de feu à 0, 2, 3, 4 et 7 jours ; coffre montré d’offi
 });
 
 /**
- * Barre de la série, sur toute la largeur de l'encadré : trait fin parfaitement centré sur les
- * pastilles, rempli en jaune jusqu'au dernier jour joué, flamme centrée sur la pastille de ce jour,
- * trois récompenses centrées au-dessus des pastilles 2, 4 et 7, lettres des jours dessous (absentes
- * sur un téléphone tenu droit, comme tout texte).
+ * Barre du feu de la semaine, sur toute la largeur de l'encadré : trait fin parfaitement centré sur
+ * les pastilles, rempli en jaune selon le nombre de jours joués cette semaine, flamme centrée sur la
+ * pastille de ce nombre, trois récompenses centrées au-dessus des pastilles 2, 4 et 7, aucune lettre de
+ * jour dessous, et « N jours cette semaine » en petit sous la barre (absent sur un téléphone tenu
+ * droit, comme tout texte).
  */
 async function expectStreakBar(page: Page): Promise<void> {
   const card = fireFrame(page);
   const view = page.viewportSize()!;
   const phone = view.width <= 640 && view.height > view.width;
-  await expect(card.getByText(/d’affilée$/)).toBeVisible({ visible: !phone });
+  await expect(card.getByText(/jours? cette semaine$/)).toBeVisible({ visible: !phone });
   await expect(async () => {
     const boxes = await card.evaluate((root) => {
       const box = (e: Element) => {
@@ -569,12 +586,12 @@ async function expectStreakBar(page: Page): Promise<void> {
       expect(Math.abs(y - boxes.steps[0]!.y)).toBeLessThanOrEqual(1);
     }
     const reached = boxes.steps.filter((s) => s.reached);
-    // Remplissage jaune jusqu'au centre de la pastille du dernier jour joué.
+    // Remplissage jaune jusqu'au centre de la pastille du nombre de jours joués cette semaine.
     expect(boxes.fill?.days ?? 0).toBe(reached.length);
     if (reached.length > 0) {
       expect(Math.abs(boxes.fill!.x + boxes.fill!.width / 2 - reached.at(-1)!.x)).toBeLessThanOrEqual(2);
     }
-    // Flamme centrée sur la pastille du dernier jour joué (absente sans série).
+    // Flamme centrée sur la pastille du nombre de jours joués (absente à 0).
     if (reached.length > 0) {
       expect(boxes.flame?.day).toBe(reached.length);
       expect(Math.abs(boxes.flame!.x - reached.at(-1)!.x)).toBeLessThanOrEqual(1);
@@ -588,9 +605,8 @@ async function expectStreakBar(page: Page): Promise<void> {
     for (const prize of prizes) {
       expect(Math.abs(prize.x - boxes.steps[prize.step - 1]!.x)).toBeLessThanOrEqual(1);
     }
-    // Lettres des jours sous les pastilles, masquées sur un téléphone tenu droit.
-    expect(boxes.letters.map((l) => l.text)).toEqual(['L', 'M', 'M', 'J', 'V', 'S', 'D']);
-    expect(boxes.letters.every((l) => (phone ? l.display === 'none' : l.display !== 'none'))).toBe(true);
+    // Aucune lettre de jour sous les pastilles (elles ne correspondent plus aux jours de la semaine).
+    expect(boxes.letters).toEqual([]);
     // Une pastille par case.
     expect(boxes.steps.map((s) => s.pills)).toEqual(Array(7).fill(1));
   }).toPass();
@@ -698,7 +714,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   for (const row of await missions.all()) {
     await expect.poll(async () => (await row.boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
   }
-  await expect(card.getByRole('list', { name: 'Série quotidienne : 0 jour d’affilée' })).toBeVisible();
+  await expect(card.getByRole('list', { name: 'Série quotidienne : 0 jour cette semaine' })).toBeVisible();
 
   // Une série d'une réponse, posée directement par l'API (le jeu est couvert par training.spec).
   const headers = { origin: new URL(page.url()).origin };
@@ -725,7 +741,7 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   expect((await page.request.post(`/api/v1/sessions/${id}/finish`, { headers })).status()).toBe(200);
 
   await page.reload();
-  await expect(card.getByRole('list', { name: 'Série quotidienne : 1 jour d’affilée' })).toBeVisible();
+  await expect(card.getByRole('list', { name: 'Série quotidienne : 1 jour cette semaine' })).toBeVisible();
   await expectStreakBar(page);
   // Flamme plate centrée sur la pastille du jour joué (animation CSS légère).
   await expect(fireFrame(page).getByTestId('streak-flame')).toHaveAttribute('data-day', '1');

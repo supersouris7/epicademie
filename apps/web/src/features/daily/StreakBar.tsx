@@ -1,16 +1,14 @@
 import { useReducedMotionConfig } from 'motion/react';
-import { cyclePosition, ECONOMY } from '@epicademie/engine';
+import { ECONOMY } from '@epicademie/engine';
 import { STREAK_CYCLE, type Streak, type StreakChestDays } from '@epicademie/shared';
 import { assetSrc, versioned } from '../../design/assets.ts';
 import { simpleChestIcon } from '../../design/items.ts';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import './flame.css';
 
-/** Une pastille par jour du cycle (lundi → dimanche). */
+/** Une pastille par jour joué possible dans la semaine (1 à 7). */
 const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
-/** Lettre du jour sous chaque pastille (tablette et PC seulement). */
-const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'] as const;
-/** Jours du cycle qui portent une récompense : mini-icône au-dessus de leur pastille. */
+/** Rangs des pastilles qui portent une récompense : mini-icône au-dessus de la pastille. */
 const PRIZE_DAYS = [2, 4, 7] as const;
 /** Pièces de la récompense du 2e jour (valeur affichée sur tablette et PC). */
 const COINS_PRIZE = 10;
@@ -24,8 +22,6 @@ const TRACK = 'absolute top-1/2 left-4 -translate-y-1/2';
 const CENTER = 'pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
 /** Au-dessus de la pastille, centré dessus. */
 const ABOVE = 'pointer-events-none absolute top-0 left-1/2 z-30 -translate-x-1/2';
-/** Sous la pastille, centré dessus (tablette et PC). */
-const BELOW = 'pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 phone:hidden';
 /** Léger relief : la bordure pose une ombre dessous ; le gris est creusé (ombre en haut, reflet en bas). */
 const RAISED = { boxShadow: '0 0.125rem 0 rgba(0, 0, 0, 0.35)' };
 const HOLLOW = {
@@ -42,8 +38,8 @@ const daysLabel = (n: number) => `${n} ${n > 1 ? 'jours' : 'jour'}`;
 type StreakChestState = Streak['chests'][number];
 
 /**
- * Flamme plate centrée sur la pastille du dernier jour joué, petite oscillation / pulsation ;
- * figée avec « réduire les animations ». Décorative (la liste dit tout).
+ * Flamme plate centrée sur la pastille du nombre de jours joués cette semaine, petite oscillation /
+ * pulsation ; figée avec « réduire les animations ». Décorative (la liste dit tout).
  */
 function StreakFlame({ day }: { readonly day: number }) {
   const reduce = useReducedMotionConfig();
@@ -128,7 +124,7 @@ function Prize({
   );
 }
 
-/** Pastille d'un jour : bordure noire et disque gris vide, jaune dès que le jour est atteint. */
+/** Pastille d'un rang : bordure noire et disque gris vide, jaune dès que le rang est atteint. */
 function Pill({ reached }: { readonly reached: boolean }) {
   return (
     <>
@@ -167,24 +163,23 @@ function Step({
       <Pill reached={reached} />
       {rank === position && position > 0 && <StreakFlame day={position} />}
       {(PRIZE_DAYS as readonly number[]).includes(rank) && <Prize rank={rank} position={position} chest={chest} />}
-      <span aria-hidden className={`${BELOW} text-muted text-xs font-bold`}>
-        {DAY_LETTERS[rank - 1]}
-      </span>
     </li>
   );
 }
 
 /**
- * Série de feu en barre de progression façon XP, sur toute la largeur de l'encadré : un trait fin et
- * sept pastilles (une par jour, lundi → dimanche), gris vide, rempli en jaune jusqu'au dernier jour
- * joué ; le trait est parfaitement centré verticalement sur les pastilles. La flamme plate est centrée
- * sur la pastille du dernier jour joué. Les récompenses (2e jour : pièces, 4e et 7e : coffre) sont de
- * petites icônes centrées au-dessus de leurs pastilles. Téléphone tenu droit : aucune lettre ni texte.
- * Une série interrompue n'est jamais annoncée.
+ * Feu de la semaine en barre de progression façon XP, sur toute la largeur de l'encadré : un trait fin
+ * et sept pastilles (une par jour joué possible dans la semaine), grises vides, remplies en jaune selon
+ * le nombre de jours joués cette semaine (`weekDays`, 0 à 7) ; le trait est parfaitement centré
+ * verticalement sur les pastilles. La flamme plate est centrée sur la pastille de ce nombre de jours.
+ * Les récompenses (2e jour : pièces, 4e et 7e : coffre) sont de petites icônes centrées au-dessus de
+ * leurs pastilles, alignées sur les pastilles 2, 4 et 7. Sous la barre, en petit sur tablette et PC :
+ * « N jours cette semaine » ; téléphone tenu droit : aucun texte. Une série interrompue n'est jamais
+ * annoncée.
  */
-export function StreakBar({ streak: { days, chests } }: { readonly streak: Streak }) {
-  const position = cyclePosition(days);
-  const count = `${daysLabel(days)} d’affilée`;
+export function StreakBar({ weekDays, chests }: { readonly weekDays: number; readonly chests: Streak['chests'] }) {
+  const position = Math.min(Math.max(weekDays, 0), STREAK_CYCLE);
+  const count = `${daysLabel(position)} cette semaine`;
   // Remplissage jaune : du centre de la première pastille à celui de la dernière atteinte.
   const fill = `calc(${(position - 1) / (STREAK_CYCLE - 1)} * (100% - 2rem))`;
   return (
