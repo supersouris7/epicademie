@@ -178,8 +178,8 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 const BOITES: readonly (readonly string[])[] = [
   ['les animaux', 'les vertébrés', 'les mammifères', 'les chats'],
   ['les animaux', 'les vertébrés', 'les oiseaux', 'les pigeons'],
-  ['les animaux', 'les invertébrés', 'les insectes', 'les coccinelles'],
-  ['les animaux', 'les invertébrés', 'les mollusques', 'les escargots'],
+  ['les animaux', 'les vertébrés', 'les poissons', 'les truites'],
+  ['les animaux', 'les vertébrés', 'les batraciens', 'les grenouilles'],
 ];
 
 const niveau3 = (rng: Rng): QuestionDraft => {
@@ -202,8 +202,8 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ...CLES.filter((g) => g !== a.groupe).flatMap((g) =>
       GROUPES[g].accepte.map((mot) => [mot, faux(a, g).why] as const),
     ),
-    ['vertébré', 'C’est une très grande boîte. Écris le groupe plus petit, rangé dedans.'],
-    ['invertébré', 'C’est une très grande boîte. Écris le groupe plus petit, rangé dedans.'],
+    ['vertébré', '« Vertébré » dit seulement si l’animal a des vertèbres. Écris le nom de son groupe.'],
+    ['invertébré', '« Invertébré » dit seulement qu’il n’a pas de vertèbres. Écris le nom de son groupe.'],
   ]);
   return {
     prompt: `${a.fiche} C’est ${a.nom}. Écris le nom de son groupe, sans répondre « vertébré » ni « invertébré ».`,
@@ -246,7 +246,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     prompt: `Complète cette fiche. Animal : ${a.nom}. ${a.fiche}`,
     answer: {
       kind: 'cloze',
-      parts: ['Son groupe (au pluriel) : les ', '. C’est un animal ', ' (vertébré ou invertébré).'],
+      parts: [
+        'Son groupe (au pluriel) : les ',
+        '. A-t-il des vertèbres ? ',
+        ' (écris « vertébré » ou « invertébré »).',
+      ],
       blanks: [
         { mode: 'text', accepted: pluriels(a.groupe) },
         { mode: 'text', accepted: vertebre ? ['vertébré', 'vertebre'] : ['invertébré', 'invertebre'] },
@@ -268,7 +272,6 @@ const VERTEBRES: readonly Groupe[] = ['mammifere', 'oiseau', 'poisson', 'batraci
 const ENTOURE: Record<string, (a: Animal) => boolean> = {
   'les animaux': () => true,
   'les vertébrés': (a) => VERTEBRES.includes(a.groupe),
-  'les invertébrés': (a) => !VERTEBRES.includes(a.groupe),
   'les mammifères': (a) => a.groupe === 'mammifere',
 };
 
@@ -320,7 +323,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     const paires: readonly (readonly [Animal, Animal, string])[] = [
       [m1, m2, 'les mammifères'],
       [m1, oiseau, 'les vertébrés'],
-      [insecte, mou, 'les invertébrés'],
+      [insecte, mou, 'les animaux'],
       [rng.pick([m1, oiseau]), rng.pick([insecte, mou]), 'les animaux'],
     ];
     const [x, y, bon] = rng.pick(paires);
@@ -407,8 +410,8 @@ export const classer: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Pour **classer**, regarde ce que l’animal **possède** : plumes → oiseau ; **mamelles** → mammifère ; écailles et **branchies** (pour respirer dans l’eau) → poisson ; peau nue et petits têtards → **batracien**.',
-      'Six pattes → insecte ; huit pattes sans antennes → **arachnide** ; corps mou sans squelette → **mollusque**.',
+      'Pour **classer**, regarde ce que l’animal **possède** : **mamelles** → mammifère ; plumes → oiseau ; écailles et **branchies** → poisson.',
+      'Six pattes → insecte ; peau nue et petits têtards → **batracien** ; huit pattes sans antennes → **arachnide** ; corps mou sans squelette → **mollusque**.',
       'Les **groupes emboîtés** sont comme des boîtes : les **vertébrés** contiennent mammifères, oiseaux, poissons et batraciens ; les **proches parents** partagent la plus petite boîte.',
     ],
     source: `${PROGRAMME_2026} : « Réaliser une classification en groupes emboités à partir d’un petit nombre d’espèces possédant des attributs identifiés, puis en déduire les liens de parenté » ; attributs des groupes et des espèces : Trésor de la langue française (CNRTL).`,

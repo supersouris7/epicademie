@@ -14,6 +14,8 @@ interface Mot {
   /** Sens en quelques mots, pour le corrigé des associations. */
   readonly court: string;
   readonly scene: string;
+  /** Ce que la question demande d’écrire, sans nommer le mot. */
+  readonly quest: string;
   /** Aide qui ne donne pas le mot. */
   readonly indice: string;
 }
@@ -25,6 +27,7 @@ const MOTS: readonly Mot[] = [
     sens: 'l’union d’une cellule du mâle et d’une cellule de la femelle',
     court: 'union',
     scene: 'Une cellule du mâle et une cellule de la femelle s’unissent.',
+    quest: 'nom de cette union',
     indice: 'Cela se passe au tout début, avec deux cellules.',
   },
   {
@@ -33,6 +36,7 @@ const MOTS: readonly Mot[] = [
     sens: 'le petit être qui se forme avant de sortir',
     court: 'petit pas encore sorti',
     scene: 'Après la fécondation, un tout petit être se forme peu à peu.',
+    quest: 'nom de ce petit être',
     indice: 'On cherche le nom d’un être, pas d’un moment.',
   },
   {
@@ -41,6 +45,7 @@ const MOTS: readonly Mot[] = [
     sens: 'le moment où le petit sort de son œuf',
     court: 'sortie de l’œuf',
     scene: 'La coquille se casse : le petit sort de l’œuf.',
+    quest: 'nom de ce moment',
     indice: 'Pense à ce qui arrive à la coquille.',
   },
   {
@@ -49,6 +54,7 @@ const MOTS: readonly Mot[] = [
     sens: 'le moment où le petit sort du corps de sa mère',
     court: 'sortie de la mère',
     scene: 'Le petit sort du corps de sa mère.',
+    quest: 'nom de ce moment',
     indice: 'Ici, il n’y a pas de coquille à casser.',
   },
   {
@@ -56,7 +62,8 @@ const MOTS: readonly Mot[] = [
     accepte: ['larve', 'la larve', 'une larve'],
     sens: 'la première forme de certains animaux, avant l’adulte',
     court: 'forme avant l’adulte',
-    scene: 'Le têtard n’est pas encore une grenouille adulte.',
+    scene: 'La chenille n’est pas encore un papillon adulte.',
+    quest: 'nom de cette première forme',
     indice: 'C’est une forme que l’animal a avant d’être adulte.',
   },
   {
@@ -65,22 +72,25 @@ const MOTS: readonly Mot[] = [
     sens: 'le fait de grandir peu à peu',
     court: 'grandir',
     scene: 'Mois après mois, le jeune animal gagne des centimètres.',
+    quest: 'nom de ce fait de grandir',
     indice: 'Pense à la taille qui augmente.',
   },
   {
     mot: 'un ovipare',
-    accepte: ['ovipare', 'un ovipare', 'une ovipare', 'ovipares'],
+    accepte: ['ovipare', 'un ovipare', 'ovipares'],
     sens: 'un animal qui pond des œufs',
     court: 'pond des œufs',
-    scene: 'Le petit du pigeon se forme dans un œuf, hors de sa mère. Le pigeon est donc…',
+    scene: 'Le petit du pigeon se forme dans un œuf, hors du corps de sa mère.',
+    quest: 'mot du mémo qui désigne ce genre d’animal',
     indice: 'Regarde où le petit se forme.',
   },
   {
     mot: 'un vivipare',
-    accepte: ['vivipare', 'un vivipare', 'une vivipare', 'vivipares'],
+    accepte: ['vivipare', 'un vivipare', 'vivipares'],
     sens: 'un animal dont l’embryon grandit dans le corps de la mère',
     court: 'grandit dans la mère',
-    scene: 'Les chatons se forment dans le corps de la chatte. Le chat est donc…',
+    scene: 'Les chatons se forment dans le corps de la chatte.',
+    quest: 'mot du mémo qui désigne ce genre d’animal',
     indice: 'Regarde où les petits se forment.',
   },
 ];
@@ -101,7 +111,11 @@ const horsMemo = (mot: string) =>
     ? ['accouchement', 'l’accouchement', 'un accouchement'].map(
         (a) => [a, 'Ce mot parle surtout de la mère. Écris le mot du mémo pour la sortie du petit.'] as const,
       )
-    : [];
+    : mot === 'embryon'
+      ? ['fœtus', 'le fœtus', 'un fœtus'].map(
+          (f) => [f, 'Ici, on attend le mot du mémo pour le petit qui se forme juste après la fécondation.'] as const,
+        )
+      : [];
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   const m = rng.pick(MOTS);
@@ -110,7 +124,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
   const autres = rng.shuffle(MOTS.filter((x) => x !== m && !pair.includes(x)));
   const { answer, traps: tr } = choice(rng, m.mot, [...pair, ...autres].slice(0, 2).map(faux));
   return {
-    prompt: `${m.scene} Choisis le mot qui convient.`,
+    prompt: `${m.scene} Choisis le ${m.quest}.`,
     answer,
     traps: tr,
     hint: m.indice,
@@ -196,7 +210,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ...horsMemo(m.accepte[0] ?? ''),
   ]);
   return {
-    prompt: `${m.scene} Écris le mot qui convient.`,
+    prompt: `${m.scene} Écris le ${m.quest}.`,
     answer,
     traps: tr,
     hint: m.indice,
@@ -286,11 +300,6 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const { answer, traps: tr } = saisie(juste.accepte, [
     ...c.pieges.map((p) => [p, `${maj(motDe(p).mot)}, c’est ${motDe(p).sens}.`] as const),
     ...horsMemo(c.mot),
-    ...(c.mot === 'embryon'
-      ? ['fœtus', 'le fœtus'].map(
-          (f) => [f, 'Ici, on attend le mot du mémo pour le petit qui se forme juste après la fécondation.'] as const,
-        )
-      : []),
   ]);
   return {
     prompt: c.texte,
@@ -325,7 +334,7 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       `Jour ${debut} : une cellule du mâle et une cellule de la femelle s’unissent.`,
       oeuf
         ? `Jour ${debut + 6} : la femelle pond un œuf.`
-        : `Jour ${debut + 6} : le ventre de la femelle commence à grossir.`,
+        : `Jour ${debut + 6} : le ventre de la femelle grossit, on sent le petit à l’intérieur.`,
       `Jour ${sortie} : on voit le petit pour la première fois. Il mesure ${t1} cm.`,
       `Jour ${sortie + suivi / 2} : le petit mesure ${t2} cm.`,
       `Jour ${sortie + suivi} : le petit mesure ${t3} cm.`,
@@ -410,7 +419,7 @@ export const developpement: Skill = {
     memo: [
       'Chez les animaux, tout commence par la **fécondation**, puis un **embryon** se forme.',
       'Un **ovipare**, comme le pigeon, pond des œufs ; chez un **vivipare**, comme le chat, l’embryon grandit dans la mère.',
-      'Après l’**éclosion** ou la naissance, le jeune ou la **larve** grandit : c’est la **croissance**.',
+      'Après l’**éclosion** ou la naissance, le petit ou la **larve** grandit : c’est la **croissance**.',
     ],
     source: `${PROGRAMME_2026} : « Décrire les étapes du développement des animaux de la fécondation à la naissance » ; « fécondation, développement de l’embryon (dans l’œuf ou les voies génitales de la femelle), éclosion ou naissance de la larve ou du jeune » ; définitions : Trésor de la langue française (CNRTL).`,
     sources: [

@@ -59,7 +59,7 @@ const BESOINS: Record<Besoin, Fiche> = {
     ]),
     scenes: [
       'La plante est arrosée, mais on l’a enfermée dans un placard tout noir.',
-      'On a posé une boîte fermée, sans aucun trou, sur le haricot bien arrosé.',
+      'On a posé un grand carton qui fait tout noir sur le haricot bien arrosé.',
     ],
     temoin: 'posé près de la fenêtre',
     test: 'enfermé dans un placard noir',
@@ -212,9 +212,9 @@ const prevision = (rng: Rng, b: Besoin): QuestionDraft => {
 
 /** Chaque expérience dit son support et ce que reçoivent ses deux pots : une seule différence. */
 const COMPARAISONS: Record<Besoin, string> = {
-  eau: 'En terre, à la fenêtre : un pot arrosé, un pot jamais arrosé',
-  lumiere: 'En terre, arrosés : un pot à la fenêtre, un pot au placard noir',
-  sels: 'Sur sable lavé : un seul pot reçoit, avec l’eau, ce que les racines puisent aussi dans le sol',
+  eau: 'pot jamais arrosé',
+  lumiere: 'pot au placard noir',
+  sels: 'sur sable lavé : eau pure, ou eau avec des minéraux',
 };
 
 const niveau2 = (rng: Rng): QuestionDraft => {
@@ -236,7 +236,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     steps: [
       'Lis une expérience à la fois.',
       'Trouve la seule différence entre ses deux pots.',
-      `Relie : ${ordreAleatoire.map((b) => `**${BESOINS[b].test}** → ${BESOINS[b].nom}`).join(' ; ')}.`,
+      `Relie : ${ordreAleatoire.map((b) => `**${COMPARAISONS[b]}** → Besoin ${BESOINS[b].nom}`).join(' ; ')}.`,
     ],
     targetSeconds: 45,
   };
@@ -292,6 +292,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ...(b === 'sels'
       ? [
           ['terre', 'La terre porte la plante. Écris ce que les racines devraient y prendre, avec l’eau.'] as const,
+          ['engrais', 'Les engrais apportent des sels minéraux. Écris ces deux mots.'] as const,
           ...['sels', 'les sels', 'des sels'].map(
             (t) => [t, 'Précise de quels sels il s’agit : écris deux mots.'] as const,
           ),
@@ -327,8 +328,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ...soleil(b),
     ]);
     const plante = rng.pick(['des haricots', 'des radis', 'des lentilles']);
+    const testEnA = rng.int(0, 1) === 0;
+    const [potA, potB] = testEnA ? [BESOINS[b].test, BESOINS[b].temoin] : [BESOINS[b].temoin, BESOINS[b].test];
     return {
-      prompt: `Lina cultive ${plante} dans deux pots, avec la même terre. A : ${BESOINS[b].temoin}. B : ${BESOINS[b].test}. Écris le besoin testé.`,
+      prompt: `Lina cultive ${plante} dans deux pots, avec la même terre. A : ${potA}. B : ${potB}. Écris le besoin testé.`,
       answer,
       traps: tr,
       hint: 'Barre tout ce qui est pareil. Que reste-t-il ?',

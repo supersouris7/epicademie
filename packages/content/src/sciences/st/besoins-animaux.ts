@@ -185,7 +185,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       hint: 'Au début de la chaîne, place le végétal.',
       steps: [
         'Cherche le végétal et place-le en premier.',
-        'Ajoute celui qui mange le maillon d’avant.',
+        'Ajoute ensuite celui qui mange l’animal d’avant.',
         `Vérifie : **${noms.join(' → ')}**.`,
       ],
       targetSeconds: 50,
@@ -365,11 +365,13 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   };
 };
 
-/** Animaux qui gardent une nourriture quand l’espèce est retirée (l’espèce retirée n’est pas comptée). */
+/** Animaux qui gardent une nourriture quand l’espèce est retirée (l’espèce retirée et l’animal privé ne sont pas cités). */
 const autresMangeurs = (n: Reseau) => {
   const retiree = (b: Bete) => b.accepte.includes(n.retrait.espece);
   const restes = new Map<Bete, Bete>();
-  for (const [mange, mangeur] of n.fleches) if (!retiree(mange) && !retiree(mangeur)) restes.set(mangeur, mange);
+  for (const [mange, mangeur] of n.fleches)
+    if (!retiree(mange) && !retiree(mangeur) && mange !== n.retrait.prive && mangeur !== n.retrait.prive)
+      restes.set(mangeur, mange);
   return [...restes].map(([animal, reste]) => ({ animal, reste }));
 };
 
@@ -478,7 +480,7 @@ export const besoinsAnimaux: Skill = {
   sens: [
     {
       type: 'usage',
-      text: 'Après une surpêche (trop de pêche), on étudie ce qui change dans le réseau alimentaire.',
+      text: 'Si on pêche trop de poissons d’un coup dans la mer, quel animal du réseau risque de manquer de nourriture ?',
       source: PROGRAMME_2026,
       citation:
         'L’élève analyse l’effet d’une forte variation du nombre d’individus d’une espèce (surpêche, introduction d’espèces invasives) sur le réseau alimentaire.',

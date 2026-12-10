@@ -18,7 +18,7 @@ describe('besoins des végétaux : corrections de relecture', () => {
     const sels = toutes.filter((q) => texte(q).includes('eau pure'));
     expect(sels.length).toBeGreaterThan(0);
     for (const q of sels) {
-      expect(texte(q)).toMatch(/sable lavé, sans sels minéraux|Les racines trempent dans de l’eau pure/);
+      expect(texte(q)).toMatch(/sable lavé|Les racines trempent dans de l’eau pure/);
       expect(texte(q)).not.toContain('la même terre');
       if (q.figure) expect(JSON.stringify(q.figure)).toContain('sable lavé');
     }
