@@ -5,16 +5,20 @@
  * Les barres du HUD n'ont plus de feu : voir `../energy/`.
  */
 
-/** Hauteur du repère, et position du trait de la série dans ce repère. */
-export const VIEW_HEIGHT = 80;
-export const TRACK_Y = 54;
+/**
+ * Hauteur du repère, et position du trait de la série dans ce repère. Peu d'espace au-dessus du trait :
+ * seules les cendres y montent, le feu ne dépasse pas la marge haute de la barre (titre « Ma série » collé).
+ */
+export const VIEW_HEIGHT = 48;
+export const TRACK_Y = 30;
 
 /**
  * Feu de la série (accueil) : il brûle DANS le gris parcouru de la barre (décision client du 01/12), sans
  * jamais toucher la bordure noire. `track` : épaisseur du gris du trait ; `pill` : diamètre du disque gris d'une
- * pastille ; `embers` : cendres qui s'échappent par le haut. Unités du repère (1 unité = 1 px d'un téléphone).
+ * pastille ; `embers` : cendres qui s'échappent par le haut. Unités du repère (1 unité = 1 px d'un téléphone,
+ * barre « plus épaisse » de la démo : bordure 20, gris 12, pastilles 30/22).
  */
-export const TRAIL = { track: 6, pill: 22, embers: 4 } as const;
+export const TRAIL = { track: 12, pill: 22, embers: 4 } as const;
 
 export interface FireColors {
   readonly red: string;
