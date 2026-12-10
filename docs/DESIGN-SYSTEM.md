@@ -63,11 +63,13 @@ Flamme de la série de feu (planche du client de 8 images, 4 × 2, hors catalogu
 `pnpm --filter @epicademie/web assets:flame` vers `public/assets/effects/flame/strip.webp` (images recalées sur leur
 base). Les originaux des flammes précédentes sont conservés, plus utilisés.
 
-Coupes des paliers (planche du client, hors catalogue) : original détouré
-`assets-src/originals/rewards/cups/planche-coupes.png` (bronze, argent, or, diamant sur une ligne), découpé vers
-`public/assets/rewards/cups/<palier>.webp` par `pnpm --filter @epicademie/web assets:cups`. Affichées **à un seul
-endroit** : au bout du chemin des chapitres, après le grand coffre, comme titre de la matière. Ailleurs, un chapitre
-montre sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`).
+Coupes des paliers : plus affichées comme récompense (décision client, ticket pilotage #178) — un chapitre montre
+sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`, colorée par les éclats des
+boss du Mode Histoire), y compris au bout du chemin des chapitres comme titre de la matière et dans l'écran de fête
+du titre. Seule utilisation restante : le trophée de chaque matière, pastille posée sur sa tuile du parcours
+(`SubjectTrophyBadge`, coupe du palier gagné, grisée « pas encore » sinon), découpée depuis l'original de la planche
+(`assets-src/originals/rewards/cups/planche-coupes.png`) vers `public/assets/rewards/cups/<palier>.webp` par
+`pnpm --filter @epicademie/web assets:cups`.
 
 Contours d'avatar (titre de classe, planche du client hors catalogue, déjà transparente) : original
 `assets-src/originals/rewards/frames/planche-contours.png` (seule la colonne de droite sert : base, bronze, argent,
@@ -135,8 +137,9 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **États prévus** : idle, run, shoot, hurt, victory, defeat pour les héros ; 16 poses et 12 humeurs pour Questy.
 - **Point d'ancrage commun** : le milieu des pieds. Il est garanti par le cadrage imposé à la génération : pieds à 92 % de la hauteur, même échelle.
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity` (exception : la flamme, planche fournie).
-- **Flamme** (`features/daily/Flame.tsx`) : à l'ouverture seulement ; première image de la bande, étirée en boucle
-  (`transform` seulement).
+- **Flamme en sprites** (`features/daily/Flame.tsx`, planche fournie) : la bande de 8 images défile en boucle
+  à 8 images/s en `steps(8)` sur `transform` seul (composé par la carte graphique). Elle sert de grande flamme à
+  l'ouverture du jour (`OpeningFlame.tsx`). Animations réduites : première image figée.
 - **Feu de la série** (`features/daily/FireTrail.tsx`) : feu continu sur canvas, découpé dans le gris de la
   partie parcourue de la barre (bordure 20, gris 12, pastilles 30/22, repère de 360 px = 1 unité par px) :
   aucune flamme hors du gris, bordure noire visible, seules quelques cendres s'échappent par le haut dans la
@@ -183,12 +186,10 @@ même hauteur ensemble que les deux grands modes. Sur téléphone tenu droit (`p
 des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne.
 
 Série de feu : barre épaisse (bordure 20, gris 12, pastilles 30/22 en unités de 1/16 rem) à sept pastilles,
-remplie selon le rang atteint dans le cycle de 7 jours ; le feu brûle dans le gris parcouru, cendres seules
-au-dessus. Les coffres
-(petit au 4e jour, d’or au 7e ; assombris puis ouverts) sont posés sur leur pastille et la cachent entièrement ;
-la flamme, animée en boucle (figée avec les animations réduites), remplace celle du jour atteint et dépasse autour
-du coffre quand ils se rencontrent. « n jours d’affilée » en petit dessous (masqué sur téléphone). Aucun texte
-d’explication.
+remplie selon le rang atteint dans le cycle de 7 jours ; le feu continu brûle dans le gris parcouru, cendres
+seules au-dessus (titre collé à la barre). Les coffres (petit au 4e jour, d’or au 7e ; assombris puis ouverts)
+sont posés sur leur pastille et la cachent entièrement. « n jours d’affilée » en petit dessous (masqué sur
+téléphone). Aucun texte d’explication.
 
 Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
 (« Coffre ouvert » coché ensuite) ; une ligne d'au moins 44 px par mission (case à cocher, libellé court,
