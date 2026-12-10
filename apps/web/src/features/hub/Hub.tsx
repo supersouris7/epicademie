@@ -21,10 +21,14 @@ const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
 const CAMPUS_COLOR = 'var(--af-blue-500)';
 
 /** Bouton des grands modes (Campus, Entraînement, Histoire) : même hauteur et même construction. */
+// Sur tablette (768–1279 px), chaque grand mode tient dans un tiers de la ligne avec l'encadré du jour :
+// le bouton reste empilé (icône au-dessus du nom) et le nom réduit, sinon « Entraînement » déborde.
+// La ligne horizontale (icône à gauche du nom) revient sur grand écran (xl) et sur téléphone (bande).
 const MAIN_BUTTON =
-  'focus-visible:outline-gold focus-visible:outline-4 focus-visible:outline-offset-4 cartoon bevel cartoon-press flex min-h-28 w-full flex-1 flex-col items-center justify-center gap-1 p-3 text-center text-white hover:brightness-110 sm:min-h-36 sm:flex-row sm:justify-start sm:gap-4 sm:p-4 sm:text-left phone:min-h-20 phone:flex-row phone:justify-start phone:gap-4 phone:text-left';
+  'focus-visible:outline-gold focus-visible:outline-4 focus-visible:outline-offset-4 cartoon bevel cartoon-press flex min-h-28 w-full flex-1 flex-col items-center justify-center gap-1 p-3 text-center text-white hover:brightness-110 sm:min-h-36 xl:flex-row xl:justify-start xl:gap-4 xl:p-4 xl:text-left phone:min-h-20 phone:flex-row phone:justify-start phone:gap-4 phone:text-left';
+// 220 px en 4xl : trop juste en ligne (xl) où le conteneur est capé à max-w-5xl (~203 px de texte) → 3xl.
 const MAIN_LABEL =
-  'font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:flex-1 sm:text-3xl lg:text-4xl phone:flex-1';
+  'font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:text-2xl lg:text-3xl phone:flex-1 xl:flex-1';
 
 /** Écran des modes qui n'ouvrent pas l'écran générique de choix de matière. */
 const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene', quiz: '/quiz-tv' };
