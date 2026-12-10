@@ -50,11 +50,12 @@ test('héros : choisi à la création du profil, changé dans « Modifier », sa
   await select.getByRole('button', { name: 'Choisir' }).click();
   await expect(page).toHaveURL(/\/hub$/);
 
-  // Paramètres du joueur : « Modifier mon profil ».
-  await page.goto('/parametres');
-  const modify = page.getByRole('button', { name: 'Modifier mon profil' });
+  // Choix du joueur : « Modifier » à côté du profil.
+  await page.getByRole('button', { name: 'Changer de joueur' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  const modify = page.getByRole('button', { name: `Modifier le profil de ${name}` });
   expect((await modify.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await shot('2-parametres');
+  await shot('2-choix-du-joueur');
   await modify.click();
   await expect(page.getByRole('heading', { name: 'Modifier mon profil' })).toBeVisible();
   const hero = page.getByRole('group', { name: 'Ton héros' });
@@ -69,9 +70,11 @@ test('héros : choisi à la création du profil, changé dans « Modifier », sa
   // Le nouveau choix est gardé.
   await page.reload();
   await expect(hero).toContainText('Lina');
+  // Le retour ramène à l'écran de choix du joueur, d'où l'on entre dans le jeu.
   await page.getByRole('button', { name: 'Retour' }).click();
-  await page.getByRole('button', { name: 'Changer de joueur' }).first().click();
+  await expect(page).toHaveURL(/\/$/);
   await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+  await expect(page).toHaveURL(/\/hub$/);
 
   // Mode Histoire : directement la scène du méga boss puis les matières, sans écran de choix imposé (le héros est dans l'encadré « Mon héros », ouvert à la demande).
   await page.getByRole('button', { name: 'Histoire', exact: true }).click();

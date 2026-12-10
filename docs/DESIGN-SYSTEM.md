@@ -116,8 +116,10 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - Animations de combat (tir, riposte, bouclier, rage) : la scène prend la place de l'énoncé et de la zone de
   réponse, sous le HUD, le temps de l'animation seulement ; aucune saisie pendant ce temps. Les répliques
   (`QuipRow`) ne s'affichent que dans la scène : elles ne recouvrent jamais un énoncé.
-- Barres (`HudBar`) : jamais de texte ; une alerte (dernière vie, temps qui presse) ajoute
-  `AlertSymbol` à la couleur.
+- Barres (`HudBar`) : jamais de texte ; seule la jauge de temps en alerte ajoute `AlertSymbol`
+  à la couleur. Dernière vie : aucun symbole sur la barre de vie (elle reste rouge), c'est le
+  portrait du joueur qui pulse en rouge (`HudPortrait danger` / `DangerHalo` ; rouge fixe si
+  animations réduites), annoncé une fois au lecteur d'écran (`LastLifeAnnouncer`).
 - Menu principal : sur téléphone tenu droit, le joueur en haut sur un bandeau bas (il défile avec la page) et les
   onglets en icônes, fixés en bas ; ailleurs, une barre fixe en haut.
 
@@ -140,8 +142,9 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
   pulsation (`rotate` + `scale`, `transform` seulement), figée si les animations sont réduites.
 - **Énergie des barres du HUD** (`shared/ui/game/energy/BarEnergy.tsx`, seuils dans `level.ts`) : arcs électriques
   (cyan, blanc, violet) qui crépitent dans la partie remplie, découpés à sa capsule, plus des arcs le long de la
-  bordure. Niveaux selon les bonnes réponses d'affilée : quelques arcs à une réponse du seuil, arcs denses avec
-  étincelles au seuil, surcharge (arcs qui débordent de 8 px, scintillement rapide) 3 réponses plus loin ; extinction
+  bordure. Aucun arc ne traverse la bordure (client, 01/12) : seules les étincelles en sortent un peu, comme des
+  cendres. Niveaux selon les bonnes réponses d'affilée : quelques arcs à une réponse du seuil, arcs denses avec
+  étincelles au seuil, surcharge (scintillement rapide) 3 réponses plus loin ; extinction
   en 0,5 s à l'erreur, sans message ni son. Entraînement : progression de la série (seuil 5). Défis : barre de vie
   ou de temps (3). Mode Histoire : vie du boss (3). Duel : barre du joueur de l'appareil (3). Canvas de la taille de
   la barre (+ 8 px de marge) × densité d'écran (2 au plus), 60 images/s au plus (arcs re-tirés toutes les 2 à 3 images, flashes aux niveaux élevés), sans flou ni ombre par image, arrêté
