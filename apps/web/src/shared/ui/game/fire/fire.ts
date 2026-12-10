@@ -1,8 +1,9 @@
 /**
  * Dessin du feu continu (« feu doux ») : trois couches dont le bord ondule sous un bruit qui défile
- * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D. Deux usages : l'ouverture du
- * jour, et la version basse des barres du HUD (`BarFire.tsx` : feu dans la partie remplie, bordure
- * visible, seules quelques cendres sortent par le haut).
+ * vers le haut, et des étincelles. Fonctions pures sur un contexte 2D. Usage restant : la version
+ * basse des barres du HUD (`BarFire.tsx` : feu dans la partie remplie, bordure visible, seules
+ * quelques cendres sortent par le haut). La série de feu et l'ouverture du jour utilisent la
+ * flamme en sprites (`features/daily/Flame.tsx`).
  */
 
 export interface FireColors {
@@ -28,7 +29,7 @@ const at = (i: number) => TABLE[((i % 512) + 512) % 512] ?? 0;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** Bruit à une dimension, lissé, entre 0 et 1. */
-export function noise(x: number) {
+function noise(x: number) {
   const i = Math.floor(x);
   const a = at(i);
   return a + (at(i + 1) - a) * smooth(x - i);
@@ -155,7 +156,7 @@ export function drawFlames(ctx: CanvasRenderingContext2D, t: number, shape: Fire
   });
 }
 
-/** D'où partent les étincelles, combien, et leur échelle (1 : la série de l'accueil). */
+/** D'où partent les étincelles, combien, et leur échelle. */
 export interface SparkSource {
   readonly from: number;
   readonly to: number;
