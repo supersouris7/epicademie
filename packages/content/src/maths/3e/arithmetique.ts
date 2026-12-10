@@ -142,7 +142,13 @@ const decomposition = notion(
     return {
       prompt: `Quelle est la décomposition de ${n} en produit de facteurs premiers ?`,
       ...choice(rng, text, [
-        { label: wrong1, why: `Calcule ce produit : il ne vaut pas ${n}.` },
+        {
+          label: wrong1,
+          why:
+            fs.length > 1
+              ? `Calcule ce produit : il ne vaut pas ${n}.`
+              : `${n} seul n’est pas un produit de facteurs premiers.`,
+        },
         {
           label: nonPrime,
           why: nonPrime.startsWith('1') ? '1 n’est pas un nombre premier.' : '4 n’est pas premier : 4 = 2 × 2.',
@@ -342,7 +348,7 @@ const irreductible = notion(
       answer: fraction(v),
       traps: traps(v, [
         [r(b, a), 'Vérifie l’ordre : le numérateur se met en haut, le dénominateur en bas.'],
-        [r(a + b, b), 'Ce n’est pas une fraction de ${b * k} : vérifie le dénominateur de départ.'],
+        [r(a + b, b), `Ce n’est pas une fraction de ${b * k} : vérifie le dénominateur de départ.`],
       ]),
       hint: `Décompose ${a * k} et ${b * k} en facteurs premiers.`,
       steps: [

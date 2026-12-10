@@ -350,4 +350,11 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm3-resoudre-graphique', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm3-representations-fonction', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm3-tableur-stats', version: 1, lot: 'ma-3e-audit', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm3-decomposition', version: 2, lot: 'ma-3e-n01', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-premier', version: 2, lot: 'ma-3e-n01', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-irreductible', version: 2, lot: 'ma-3e-n01', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-exposant-negatif', version: 2, lot: 'ma-3e-n01', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-quotient-puissances', version: 2, lot: 'ma-3e-n01', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-notation-scientifique', version: 2, lot: 'ma-3e-n01', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'm3-problemes-scientifique', version: 2, lot: 'ma-3e-n01', date: '2026-12-10', verdict: 'ok' },
 ];
