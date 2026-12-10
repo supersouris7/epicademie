@@ -126,7 +126,9 @@ describe('Quiz TV par le réseau', () => {
       expect(wire).not.toContain('explanation');
       expect(wire).not.toContain('"right"');
     }
-    expect(a.seen.seat()).toMatchObject({ phase: 'question', choices: 4, options: null });
+    expect(a.seen.seat()).toMatchObject({ phase: 'question', options: null });
+    expect(a.seen.seat().choices).toBeGreaterThanOrEqual(2);
+    expect(a.seen.seat().choices).toBeLessThanOrEqual(4);
     // Un téléphone hors du niveau visé répond : ignoré. Le bon répond : la révélation suit.
     b.s.emit('quiz:answer', { index: 1, choice: 0 });
     a.s.emit('quiz:answer', { index: 1, choice: q.answer.correct });

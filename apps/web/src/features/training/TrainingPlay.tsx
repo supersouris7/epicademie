@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getSkill, getOpenChapter } from '@epicademie/content';
 import type { Profile } from '@epicademie/shared';
@@ -21,6 +21,7 @@ import { LevelUnlocked } from './LevelUnlocked.tsx';
 import { useLevelUnlocked } from './useLevelUnlocked.ts';
 import { SeriesBar } from './SeriesBar.tsx';
 import { nextOnPath, skillPath } from './path.ts';
+import { writeLastTraining } from './lastSession.ts';
 import { useContent } from '../../shared/lib/content.ts';
 
 /**
@@ -31,6 +32,10 @@ export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   const { chapterId = '', skillId = '' } = useParams();
   const chapter = getOpenChapter(chapterId);
   useContent(chapter?.subject);
+  // Partie lancée : mémorisée pour le bouton « Reprendre » du choix de matière.
+  useEffect(() => {
+    if (chapter) writeLastTraining(chapter);
+  }, [chapter]);
   const { data: progress, isPending } = useSkills(profile.id);
   const location = useLocation();
   const exitTo = `/jouer/entrainement/${chapter?.subject ?? 'maths'}/${chapterId}`;

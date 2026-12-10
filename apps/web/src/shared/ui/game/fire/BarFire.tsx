@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useReducedMotionConfig } from 'motion/react';
-import { drawBarFire, drawEmbers, drawFlames, type BarFill, type Ember } from './fire.ts';
+import { drawEmbers, drawFillFire, drawFlames, type BarFill as BarFillShape, type Ember } from './fire.ts';
 import type { FireLevel } from './level.ts';
 import { type FireScene, useFireCanvas } from './useFireCanvas.ts';
 
@@ -53,10 +53,10 @@ function Flames({ level, still, bar }: FlamesProps) {
         // Feu dans la partie remplie : l'intérieur de la barre est en bas du canvas, les cendres montent au-dessus.
         const top = (ASH_REM + bar.border) / UNIT_REM;
         const bottom = view - bar.border / UNIT_REM;
-        const fill: BarFill = { width, top, bottom, radius: bar.round ? (bottom - top) / 2 : 1 };
+        const fill: BarFillShape = { width, top, bottom, radius: bar.round ? (bottom - top) / 2 : 1 };
         const source = { from: 4, to: Math.max(4, width - 4), y: top, count: look.sparks, scale: 0.5 };
         return (ctx, t, dt) => {
-          drawBarFire(ctx, t, fill, colors, { speed: look.speed, power: look.power });
+          drawFillFire(ctx, t, fill, colors, { speed: look.speed, power: look.power });
           if (!frozen) embers = drawEmbers(ctx, dt, embers, source, colors);
         };
       }

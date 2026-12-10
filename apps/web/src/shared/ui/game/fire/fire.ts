@@ -7,15 +7,27 @@
  */
 
 /** Hauteur du repère, et position du trait de la série dans ce repère. */
-export const VIEW_HEIGHT = 80;
-export const TRACK_Y = 54;
+export const VIEW_HEIGHT = 164;
+export const TRACK_Y = 132;
 
 /**
- * Feu de la série (accueil) : il brûle DANS le gris parcouru de la barre (décision client du 01/12), sans
- * jamais toucher la bordure noire. `track` : épaisseur du gris du trait ; `pill` : diamètre du disque gris d'une
- * pastille ; `embers` : cendres qui s'échappent par le haut. Unités du repère (1 unité = 1 px d'un téléphone).
+ * Feu de la barre de la série (accueil) : variante « feu doux » (décision client du 01/12) — le feu brûle
+ * PAR-DESSUS la partie parcourue et descend sous la barre, les pastilles atteintes sont entièrement cachées.
+ * Unités du repère (1 unité = 1 px d'un téléphone) : `track` épaisseur du gris du trait ; `rim` diamètre d'une
+ * pastille, bordure noire comprise ; `base` / `pic` / `last` hauteur du bord ondulant (sur le trait, sur une
+ * pastille atteinte, sur le dernier jour) ; `speed` allure du bruit ; `rough` rugosité du bord ; `embers`
+ * étincelles qui montent.
  */
-export const TRAIL = { track: 6, pill: 22, embers: 4 } as const;
+export const TRAIL = {
+  track: 6,
+  rim: 26,
+  base: 14,
+  pic: 46,
+  last: 62,
+  speed: 0.9,
+  rough: 0.55,
+  embers: 10,
+} as const;
 
 export interface FireColors {
   readonly red: string;
@@ -49,13 +61,73 @@ export function noise(x: number) {
 /** Deux octaves de bruit. */
 const fbm = (x: number) => noise(x) * 0.65 + noise(x * 2.3 + 17) * 0.35;
 
-/** Demi-épaisseur du gris en `x` : le trait, ou le disque d'une pastille atteinte (centres en `reached`). */
-export function fireProfile(x: number, reached: readonly number[]) {
-  const r = TRAIL.pill / 2;
-  return reached.reduce<number>((half, center) => {
+/**
+ * Hauteur du bord du feu au-dessus du trait en `x` : `base` sur le trait, `pic` sur une pastille atteinte
+ * (centres en `reached`), `last` sur le dernier jour atteint. Le dôme de chaque pastille fond dans le trait.
+ */
+export function trailHeight(reached: readonly number[], x: number) {
+  const rim = TRAIL.rim / 2;
+  let h: number = TRAIL.base;
+  for (const center of reached) {
     const d = x - center;
-    return Math.abs(d) < r ? Math.max(half, Math.sqrt(r * r - d * d)) : half;
-  }, TRAIL.track / 2);
+    if (Math.abs(d) < rim) {
+      const dome = Math.sqrt(rim * rim - d * d) / rim;
+      h = Math.max(h, TRAIL.base + (TRAIL.pic - TRAIL.base) * dome);
+    }
+  }
+  const last = reached.at(-1);
+  if (last !== undefined) {
+    const d = x - last;
+    if (Math.abs(d) < rim) {
+      const dome = Math.sqrt(rim * rim - d * d) / rim;
+      h = Math.max(h, TRAIL.base + (TRAIL.last - TRAIL.base) * dome);
+    }
+  }
+  return h;
+}
+
+/**
+ * Feu continu de la barre de la série, à l'instant `t` (s) : un corps rouge franc couvre le trait et les
+ * pastilles atteintes de la première à la dernière — entièrement cachées, le feu descend sous la barre —
+ * puis trois couches (rouge, orange, jaune) dont le bord ondule montent au-dessus, plus haut sur les
+ * pastilles atteintes et plus haut encore sur le dernier jour (centres en `reached`, trait en `y`).
+ */
+export function drawBarFire(
+  ctx: CanvasRenderingContext2D,
+  t: number,
+  reached: readonly number[],
+  colors: FireColors,
+  y: number,
+) {
+  const first = reached[0];
+  const last = reached.at(-1);
+  if (first === undefined || last === undefined) return;
+  const rim = TRAIL.rim / 2;
+  const from = first - rim;
+  const to = last + rim;
+  /** Ligne de base du feu : sous les pastilles, pour qu'elles soient entièrement cachées. */
+  const bottom = y + rim + 4;
+  // Corps franc : le trait et les disques atteints (bordure comprise) ne se voient plus.
+  ctx.fillStyle = colors.red;
+  ctx.beginPath();
+  ctx.roundRect(from, y - rim, to - from, 2 * rim + 4, rim);
+  ctx.fill();
+  drawFlames(
+    ctx,
+    t,
+    {
+      from,
+      to,
+      bottom,
+      lip: 3,
+      belly: 4,
+      edge: rim,
+      speed: TRAIL.speed,
+      rough: TRAIL.rough,
+      height: (x) => bottom - y + trailHeight(reached, x),
+    },
+    colors,
+  );
 }
 
 /** Étendue du feu à remplir : de `from` à `to`, centré sur `y`, de demi-épaisseur `half(x)`. */
@@ -107,36 +179,6 @@ function fillWithFire(ctx: CanvasRenderingContext2D, t: number, area: TongueArea
   drawTongues(ctx, t, area, colors, look);
 }
 
-/**
- * Feu de la série de l'accueil : découpé dans le gris parcouru (capsule du trait du premier au dernier jour
- * atteint, plus le disque gris de chaque pastille atteinte, centres en `x`). Rien ne déborde sur la bordure.
- */
-export function drawTrailFire(
-  ctx: CanvasRenderingContext2D,
-  t: number,
-  reached: readonly number[],
-  colors: FireColors,
-  y: number,
-) {
-  const first = reached[0];
-  const last = reached.at(-1);
-  if (first === undefined || last === undefined) return;
-  const r = TRAIL.pill / 2;
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(first - TRAIL.track / 2, y - TRAIL.track / 2, last - first + TRAIL.track, TRAIL.track, TRAIL.track / 2);
-  for (const x of reached) {
-    ctx.moveTo(x + r, y);
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-  }
-  ctx.clip();
-  fillWithFire(ctx, t, { from: first - r, to: last + r, y, half: (x) => fireProfile(x, reached) }, colors, {
-    speed: 1,
-    power: 1,
-  });
-  ctx.restore();
-}
-
 /** Intérieur de la partie remplie d'une barre du HUD, dans le repère du canvas. */
 export interface BarFill {
   readonly width: number;
@@ -150,7 +192,7 @@ export interface BarFill {
  * partie remplie de la barre ; la bordure reste visible, seules les cendres en sortent (dessinées par
  * l'appelant au-dessus de `top`).
  */
-export function drawBarFire(ctx: CanvasRenderingContext2D, t: number, fill: BarFill, colors: FireColors, look: Look) {
+export function drawFillFire(ctx: CanvasRenderingContext2D, t: number, fill: BarFill, colors: FireColors, look: Look) {
   const { width, top, bottom, radius } = fill;
   const half = (bottom - top) / 2;
   ctx.save();

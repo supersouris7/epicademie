@@ -135,9 +135,11 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity` (exception : la flamme, planche fournie).
 - **Flamme** (`features/daily/Flame.tsx`) : à l'ouverture seulement ; première image de la bande, étirée en boucle
   (`transform` seulement).
-- **Feu de la série** (`features/daily/FireTrail.tsx`) : feu continu sur canvas le long de la partie parcourue de la
-  barre. Dessin et boucle communs dans `shared/ui/game/fire/` : 30 images/s au plus, densité d'écran plafonnée à 2,
-  arrêté hors de l'écran, figé si les animations sont réduites.
+- **Feu de la série** (`features/daily/FireTrail.tsx`) : feu continu « feu doux » sur canvas PAR-DESSUS la partie
+  parcourue de la barre — trois couches (rouge, orange, jaune) dont le bord ondule, plus haut sur les pastilles
+  atteintes et plus haut encore sur le dernier jour, étincelles qui montent ; le feu descend sous la barre et les
+  pastilles atteintes sont entièrement cachées. Dessin et boucle communs dans `shared/ui/game/fire/` :
+  30 images/s au plus, densité d'écran plafonnée à 2, arrêté hors de l'écran, figé si les animations sont réduites.
 - **Énergie des barres du HUD** (`shared/ui/game/energy/BarEnergy.tsx`, seuils dans `level.ts`) : arcs électriques
   (cyan, blanc, violet) qui crépitent dans la partie remplie, découpés à sa capsule, plus des arcs le long de la
   bordure. Niveaux selon les bonnes réponses d'affilée : quelques arcs à une réponse du seuil, arcs denses avec
@@ -176,11 +178,11 @@ Deux encadrés empilés, « Série de feu » puis les missions du jour, tiennent
 même hauteur ensemble que les deux grands modes. Sur téléphone tenu droit (`phone:`), ils passent en haut et tous les boutons de mode deviennent
 des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne.
 
-Série de feu : barre fine à sept pastilles remplie selon le rang atteint dans le cycle de 7 jours. Les coffres
-(petit au 4e jour, d’or au 7e ; assombris puis ouverts) sont posés sur leur pastille et la cachent entièrement ;
-la flamme, animée en boucle (figée avec les animations réduites), remplace celle du jour atteint et dépasse autour
-du coffre quand ils se rencontrent. « n jours d’affilée » en petit dessous (masqué sur téléphone). Aucun texte
-d’explication.
+Série de feu : barre fine à sept pastilles, la partie parcourue selon le rang dans le cycle de 7 jours brûle en
+feu continu « feu doux » (décision client du 01/12) : le feu recouvre entièrement les pastilles atteintes et
+descend sous la barre, les flammes montent au-dessus (plus haut sur le dernier jour) avec des étincelles. Les
+coffres (petit au 4e jour, d’or au 7e ; assombris, à ouvrir puis ouverts) sont posés par-dessus le feu sur leur
+pastille. « n jours d’affilée » en petit dessous (masqué sur téléphone). Aucun texte d’explication.
 
 Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
 (« Coffre ouvert » coché ensuite) ; une ligne d'au moins 44 px par mission (case à cocher, libellé court,

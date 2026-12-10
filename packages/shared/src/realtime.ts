@@ -230,12 +230,13 @@ export const RealtimeAuthSchema = z.union([
 export const REALTIME_REFUSALS = {
   unknownProfile: 'Profil introuvable',
   replaced: 'Ce joueur vient d’être ouvert sur un autre appareil.',
-  /** Salle de Quiz TV : code faux, salle pleine, partie commencée, jeton périmé. */
+  /** Salle de Quiz TV : code faux, salle pleine, partie commencée, jeton périmé, trop de places créées. */
   roomUnavailable: 'Cette partie est terminée ou n’existe plus.',
   unknownCode: 'Code inconnu : vérifie les 5 lettres.',
   roomFull: 'La salle est complète (10 joueurs).',
   inProgress: 'Partie en cours : attends la prochaine.',
   tooManyAttempts: 'Trop d’essais. Réessaie dans quelques minutes.',
+  tooManySeats: 'Trop de places créées depuis cette adresse. Réessaie dans quelques minutes.',
   /** Télé : jeton d'affichage périmé (salle terminée) ou trop de télés en attente. */
   displayExpired: 'Cette télé n’est plus liée à une partie.',
   displayBusy: 'Trop de télés en attente. Réessaie dans un instant.',

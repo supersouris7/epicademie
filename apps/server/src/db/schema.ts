@@ -1014,6 +1014,11 @@ export const campusSites = pgTable(
     check('campus_sites_lane', sql`${t.lane} is null or ${t.lane} in ('a', 'b')`),
     check('campus_sites_position', sql`${t.position} between 0 and 2`),
     check('campus_sites_progress', sql`${t.errors} >= 0 and ${t.paid} >= 0`),
+    // Cohérence étape/voie (défense en profondeur) : l'étape 1 est commune (sans voie), les étapes 2 et 3 ont une voie.
+    check(
+      'campus_sites_step_lane',
+      sql`(${t.step} = 1 and ${t.lane} is null) or (${t.step} > 1 and ${t.lane} is not null)`,
+    ),
   ],
 );
 
@@ -1048,7 +1053,10 @@ export const campusMigration = pgTable('campus_migration', {
   at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Archive des données du Campus v3 (tables supprimées) : une ligne JSON par profil, gardée jusqu'à l'accord du client. */
+/**
+ * Archive des données du Campus v3 (tables supprimées) : une ligne JSON par profil. Purge datée (migration 0057,
+ * 2026-12-10, après accord du client) : la table reste, vide, et disparaît avec le profil.
+ */
 export const campusV3Archive = pgTable('campus_v3_archive', {
   profileId: uuid('profile_id')
     .primaryKey()
