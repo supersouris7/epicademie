@@ -127,8 +127,21 @@ const rightChoice = () => {
   if (q.answer.kind !== 'choice') throw new Error('pas un QCM');
   return q.answer.correct;
 };
+/** Nombre de réponses de la question affichée (2 à 4). */
+const choicesOf = () => {
+  const ref = view().question;
+  if (!ref) throw new Error('pas de question');
+  const q = generate(ref.skillId, ref.level, ref.seed);
+  return q.answer.kind === 'choice' ? q.answer.options.length : 4;
+};
 const answer = (p: Phone, choice: number, index = view().clock?.index ?? 1) =>
   quiz.answer(code, p.seatId, { index, choice });
+/** Toutes les valeurs primitives d'une structure JSON, pour traquer une fuite de valeur exacte. */
+const leaves = (value: unknown): unknown[] => {
+  if (Array.isArray(value)) return value.flatMap(leaves);
+  if (value !== null && typeof value === 'object') return Object.values(value).flatMap(leaves);
+  return [value];
+};
 
 describe('Quiz TV : lancement', () => {
   it('moins de 2 joueurs : refusé, et l’écran dit pourquoi', async () => {
@@ -204,7 +217,9 @@ describe('Quiz TV : niveaux à tour de rôle', () => {
     expect([cm2.view().active, adult.view().active]).toEqual([true, false]);
     expect(adult.view().target).toBe('cm2');
     await ask();
-    expect([cm2.view().choices, adult.view().choices]).toEqual([4, 0]);
+    expect(cm2.view().choices).toBeGreaterThanOrEqual(2);
+    expect(cm2.view().choices).toBeLessThanOrEqual(4);
+    expect(adult.view().choices).toBe(0);
     // Un joueur d'un autre niveau ne peut pas répondre.
     answer(adult, 0);
     expect(view().players.find((p) => p.name === 'Sam')?.answered).toBe(false);
@@ -212,7 +227,7 @@ describe('Quiz TV : niveaux à tour de rôle', () => {
     expect(view().players.find((p) => p.name === 'Zoé')?.answered).toBe(true);
   });
 
-  it('questions : QCM à 4 choix du niveau visé, dans les matières choisies, sans doublon', async () => {
+  it('questions : QCM de 2 à 4 choix du niveau visé, dans les matières choisies, sans doublon', async () => {
     configure({ subjects: ['maths'], questions: 5 });
     arrive('Zoé', 'cm2');
     arrive('Léo', '4e');
@@ -223,13 +238,32 @@ describe('Quiz TV : niveaux à tour de rôle', () => {
       const ref = view().question;
       if (!ref) throw new Error('pas de question');
       const q = generate(ref.skillId, ref.level, ref.seed);
-      expect(q.answer.kind === 'choice' && q.answer.options.length).toBe(4);
+      const options = q.answer.kind === 'choice' ? q.answer.options.length : 0;
+      expect(options).toBeGreaterThanOrEqual(2);
+      expect(options).toBeLessThanOrEqual(4);
       expect(getChapterOfSkill(ref.skillId)?.subject).toBe('maths');
       expect(getChapterOfSkill(ref.skillId)?.grade).toBe(view().target);
       seen.add(`${ref.skillId}|${q.prompt}`);
       await next();
     }
     expect(seen.size).toBe(view().total);
+  });
+
+  it('questions : matières en rotation, aucune notion répétée tant qu’il en reste', async () => {
+    configure({ subjects: ['maths', 'histoire'], questions: 10 });
+    arrive('Zoé', 'cm2');
+    arrive('Léo', 'cm2');
+    await start();
+    const skills = new Set<string>();
+    for (let i = 0; i < view().total; i++) {
+      await ask();
+      const ref = view().question;
+      if (!ref) throw new Error('pas de question');
+      skills.add(ref.skillId);
+      expect(['maths', 'histoire']).toContain(getChapterOfSkill(ref.skillId)?.subject);
+      await next();
+    }
+    expect(skills.size).toBe(view().total);
   });
 });
 
@@ -246,7 +280,7 @@ describe('Quiz TV : réponses et points', () => {
     await elapse(10);
     answer(b, right);
     await elapse(8);
-    answer(c, (right + 1) % 4);
+    answer(c, (right + 1) % choicesOf());
     await until('reveal');
     const gain = (name: string) => view().players.find((p) => p.name === name)?.gain;
     expect([gain('Zoé'), gain('Léo'), gain('Sam')]).toEqual([1000, 750, 0]);
@@ -262,15 +296,15 @@ describe('Quiz TV : réponses et points', () => {
     await start();
     await ask();
     const right = rightChoice();
-    answer(a, (right + 1) % 4, 2);
+    answer(a, (right + 1) % choicesOf(), 2);
     expect(a.view().answered).toBe(false);
     quiz.pause(FAMILY, true);
     answer(a, right);
     expect(a.view().answered).toBe(false);
     quiz.pause(FAMILY, false);
-    answer(a, (right + 1) % 4);
+    answer(a, (right + 1) % choicesOf());
     answer(a, right);
-    expect(a.view().answer).toBe((right + 1) % 4);
+    expect(a.view().answer).toBe((right + 1) % choicesOf());
     await until('reveal');
     expect(view().players.find((p) => p.name === 'Zoé')?.gain).toBe(0);
   });
@@ -315,7 +349,7 @@ describe('Quiz TV : réponses et points', () => {
       await ask();
       answer(a, rightChoice());
       await elapse(1);
-      answer(b, (rightChoice() + 1) % 4);
+      answer(b, (rightChoice() + 1) % choicesOf());
       await next();
     }
     expect(view().phase).toBe('over');
@@ -347,8 +381,8 @@ describe('Quiz TV : équipes', () => {
       const target = view().target;
       if (target === 'cm2') {
         answer(a, right);
-        answer(c, (right + 1) % 4);
-      } else answer(b, (right + 1) % 4);
+        answer(c, (right + 1) % choicesOf());
+      } else answer(b, (right + 1) % choicesOf());
       await next();
     }
     const players = view().players;
@@ -378,7 +412,7 @@ describe('Quiz TV : équipes', () => {
       if (i === 0) rooms.disconnect(code, b.seatId, b.connection);
       else answer(b, right);
       answer(a, right);
-      answer(c, (right + 1) % 4);
+      answer(c, (right + 1) % choicesOf());
       await next();
       if (i === 0) rooms.attach(code, b.seatId, b.connection);
     }
@@ -400,15 +434,19 @@ describe('Quiz TV : sécurité des vues', () => {
     const q = generate(ref.skillId, ref.level, ref.seed);
     const right = rightChoice();
     for (const p of [a, b]) {
-      const text = JSON.stringify(p.received);
+      const text = JSON.stringify(p.received, (key: string, value: unknown) => (key === 'seatId' ? '' : value));
       expect(text).not.toContain(q.prompt);
       expect(text).not.toContain(ref.skillId);
-      expect(text).not.toContain(String(ref.seed));
+      const values = p.received.flatMap(leaves);
+      expect(values).not.toContain(ref.seed);
+      expect(values).not.toContain(String(ref.seed));
       expect(text).not.toContain('"right"');
       expect(text).not.toContain('"correct"');
       expect(text).not.toContain('explanation');
     }
-    expect(a.view()).toMatchObject({ active: true, choices: 4, options: null, result: null });
+    expect(a.view()).toMatchObject({ active: true, options: null, result: null });
+    expect(a.view().choices).toBeGreaterThanOrEqual(2);
+    expect(a.view().choices).toBeLessThanOrEqual(4);
     // L'écran de l'hôte voit la question, mais pas la réponse avant la révélation.
     expect(view().reveal).toBeNull();
     answer(a, right);
@@ -425,10 +463,14 @@ describe('Quiz TV : sécurité des vues', () => {
     await start();
     await ask();
     quiz.setup(code, a.seatId, a.connection, { labels: true });
-    expect(a.view().options).toHaveLength(4);
+    expect(a.view().options).toHaveLength(a.view().choices);
     expect(b.view().options).toBeNull();
     const q = generate(view().question?.skillId ?? '', view().question?.level ?? 1, view().question?.seed ?? 0);
-    expect(q.answer.kind === 'choice' && q.answer.options.length).toBe(4);
+    expect(q.answer.kind).toBe('choice');
+    if (q.answer.kind === 'choice') {
+      expect(q.answer.options.length).toBeGreaterThanOrEqual(2);
+      expect(q.answer.options.length).toBeLessThanOrEqual(4);
+    }
   });
 
   it('la fermeture efface salle, joueurs, jetons et minuteurs', async () => {
@@ -440,7 +482,8 @@ describe('Quiz TV : sécurité des vues', () => {
     expect(rooms.stats()).toMatchObject({ rooms: 0, seats: 0, tokens: 0 });
     expect(quiz.count()).toBe(0);
     expect(rooms.joinGuest(IP, code, a.token).ok).toBe(false);
-    expect(vi.getTimerCount()).toBe(1);
+    // Deux minuteurs : créations de places de l'adresse, puis échec de code (jeton périmé).
+    expect(vi.getTimerCount()).toBe(2);
   });
 });
 
@@ -482,6 +525,43 @@ describe('Quiz TV : départs et connexions', () => {
     quiz.kick(FAMILY, a.seatId);
     expect(rooms.get(code)?.seats).toEqual([]);
     expect(view().players).toEqual([]);
+  });
+});
+
+describe('Quiz TV : envois (une vue n’est renvoyée que si elle a changé)', () => {
+  it('changement de réglage au salon : l’écran est mis à jour, pas les téléphones dont la vue ne change pas', () => {
+    const a = arrive('Zoé', '5e');
+    const b = arrive('Léo', '5e');
+    const hostCount = host.length;
+    const aCount = a.received.length;
+    const bCount = b.received.length;
+    // Le rythme n'apparaît pas dans la vue d'une place au salon : aucun envoi aux téléphones.
+    configure({ pace: 'calme' });
+    expect(view().config.pace).toBe('calme');
+    expect(host.length).toBe(hostCount + 1);
+    expect(a.received.length).toBe(aCount);
+    expect(b.received.length).toBe(bCount);
+    // Un réglage qui change la vue des places (le mode) leur est envoyé.
+    configure({ mode: 'teams', teams: 2, split: 'auto' });
+    expect(a.view().mode).toBe('teams');
+    expect(a.received.length).toBe(aCount + 1);
+    expect(b.received.length).toBe(bCount + 1);
+  });
+
+  it('pendant une question : la réponse d’un joueur n’est renvoyée qu’à lui et à l’écran', async () => {
+    const a = arrive('Zoé', '5e');
+    const b = arrive('Léo', '5e');
+    await start();
+    await ask();
+    const hostCount = host.length;
+    const aCount = a.received.length;
+    const bCount = b.received.length;
+    answer(a, rightChoice());
+    expect(a.view().answered).toBe(true);
+    expect(a.received.length).toBe(aCount + 1);
+    expect(host.length).toBe(hostCount + 1);
+    // L'autre téléphone : sa vue n'a pas changé (seul le temps restant a bougé).
+    expect(b.received.length).toBe(bCount);
   });
 });
 

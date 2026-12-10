@@ -9,16 +9,18 @@ import {
   playedGrade,
   subjectLabel,
   type Grade,
+  type ModeInfo,
   type Profile,
   type SubjectId,
 } from '@epicademie/shared';
 import { evaluationHomeQuery } from '../evaluation/index.ts';
 import { onIntent } from '../../shared/lib/intent.ts';
-import { SubjectPath } from '../training/index.ts';
+import { SubjectPath, TrainingShortcuts } from '../training/index.ts';
 import { EmperorScene, emperorDue } from '../boss/index.ts';
 import { useRelicProgress, type RelicProgress } from '../../shared/lib/relicProgress.ts';
 import { assetSrc } from '../../design/assets.ts';
 import { NudgeChevron } from '../../shared/ui/NudgeChevron.tsx';
+import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { PathList, PathStep, RewardsHeading, RewardStep } from '../../shared/ui/Path.tsx';
 import { LOCKED_IMAGE_FILTER, LockBadge } from '../../shared/ui/game/LockBadge.tsx';
 import { MODE_MOODS, setupBubble } from '../../shared/lib/modes.ts';
@@ -32,8 +34,11 @@ import { DefiSubjects } from './DefiSubjects.tsx';
 import { Questy } from '../../shared/ui/mascot/Questy.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 
-/** Entraînement, Mode Histoire et Défis : en-tête réduit à la flèche de retour. */
-const COMPACT_MENUS: ReadonlySet<string> = new Set(['entrainement', 'boss', 'chrono', 'survie']);
+/** Mode Histoire et Défis : en-tête réduit à la flèche de retour (l’Entraînement affiche son titre en h1). */
+const COMPACT_MENUS: ReadonlySet<string> = new Set(['boss', 'chrono', 'survie']);
+
+const bannerAsset = (modeId: string) =>
+  assetSrc(modeId === 'boss' ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
 
 /** Après le choix du mode : choix de la matière. */
 export function ModeSetup({ profile }: { readonly profile: Profile }) {
@@ -53,7 +58,7 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
   if (!mode) return <Navigate to="/hub" replace />;
   const isBoss = mode.id === 'boss';
   const isTraining = mode.id === 'entrainement';
-  const bannerSrc = assetSrc(isBoss ? 'bosses-empereur-banniere' : 'environments-entrainement-banniere');
+  const bannerSrc = bannerAsset(mode.id);
   const defiId = mode.id === 'chrono' || mode.id === 'survie' ? mode.id : null;
   const isDefi = defiId !== null;
   const isEvaluation = mode.id === 'evaluation';
@@ -111,13 +116,11 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
           }
         />
       ) : (
-        <div className="flex items-center gap-4">
-          <Questy size={130} mood={MODE_MOODS[mode.id]} />
-          <SpeechBubble>{setupBubble(mode)}</SpeechBubble>
-        </div>
+        <ModeHeader mode={mode} />
       )}
       {isBoss && emperor && <EmperorScene profileId={profile.id} onDone={() => setEmperor(false)} />}
 
+      {isTraining && <TrainingShortcuts profile={profile} />}
       {defiId
         ? null
         : (paths[mode.id] ?? (
@@ -150,6 +153,20 @@ export function ModeSetup({ profile }: { readonly profile: Profile }) {
       )}
       {toast}
     </PageShell>
+  );
+}
+
+/** En-tête d'un mode : l'icône de la planche ; Questy seulement en repli si l'image manque. */
+function ModeHeader({ mode }: { readonly mode: ModeInfo }) {
+  return (
+    <div className="flex items-center gap-4">
+      {assetSrc(`icons-modes-${mode.id}`) ? (
+        <GameIcon id={`icons-modes-${mode.id}`} size={130} className="shrink-0" />
+      ) : (
+        <Questy size={130} mood={MODE_MOODS[mode.id]} />
+      )}
+      <SpeechBubble>{setupBubble(mode)}</SpeechBubble>
+    </div>
   );
 }
 

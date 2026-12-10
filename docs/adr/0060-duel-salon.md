@@ -13,8 +13,10 @@ une discussion sûre pour des enfants, et la même question pour les deux joueur
 
 ## Décision
 
-- **Partie ouverte** : `duel:create` (matières cochées) ouvre une partie, en mémoire, qui expire après 5 minutes ou
-  à la coupure de son auteur. Une par joueur (la nouvelle remplace l'ancienne), délai de 5 s entre deux ouvertures.
+- **Partie ouverte** : `duel:create` (la matière choisie à l'écran du Duel, étape « 1. La matière » — mêmes tuiles
+  que les autres modes, puis classe et chapitres affichés ; une seule matière par partie) ouvre une partie, en mémoire,
+  qui expire après 5 minutes ou à la coupure de son auteur. Une par joueur (la nouvelle remplace l'ancienne), délai de
+  5 s entre deux ouvertures.
   Le serveur renvoie à chaque joueur la liste complète (`duel:games`) des parties de ceux qu'il voit : mêmes règles
   que la présence (même famille, ou ami actif) ; un changement n'est diffusé qu'à l'hôte, aux joueurs qui lui sont liés et à ceux qui voyaient la partie. Les matières de l'hôte ne sont jamais envoyées.
 - **Rejoindre** : `duel:join {duelId}` seulement : aucune matière n'est fournie par le client, le serveur prend celles

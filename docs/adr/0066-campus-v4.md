@@ -28,12 +28,14 @@ réussir le chantier (3 questions), voir son bâtiment grandir.
   (409). Entrées validées par des énumérations fermées (zod).
 - **Données** : `campus_buildings` (niveau, voie, étoiles, pièces payées pour la voie), `campus_sites` (un chantier par bâtiment :
   graine, briques, erreurs, payé), `campus_collection` (10 variantes, meilleur total d'étoiles), `campus_migration` (trace de la
-  migration), `campus_v3_archive`. Toutes liées au profil (suppression en cascade), présentes dans l'export RGPD.
+  migration), `campus_v3_archive` (purgée en 0057, table vide gardée). Toutes liées au profil (suppression en cascade),
+  présentes dans l'export RGPD.
 - **Migration 0054** (aucune production à ce jour : données de recette) : niveau = meilleur niveau du quartier v3, voie = celle de
   l'équipement le plus avancé, étoiles du même équipement, variante de collection si l'étape 3 avait une campagne réussie ; pièces
   dépensées en v3 (recalculées depuis le barème v3) moins la valeur des étapes accordées rendues (jamais négatif), diamants du
   capteur rendus, une trace par profil. Les six tables v3 sont **archivées** (une ligne JSON par profil) puis supprimées ; le retour
-  arrière recrée les tables depuis l'archive et reprend les pièces rendues. L'archive sera supprimée plus tard, après accord du client.
+  arrière recrée les tables depuis l'archive et reprend les pièces rendues. L'archive a été **purgée** (migration 0057,
+  2026-12-10, après accord du client, ticket #249) : ce retour arrière ne restaure plus les données v3.
 - **Interface** : un bâtiment par page (glisser, flèches ◀ ▶, pastilles, touches ← →) ; 2 bâtiments en tablette portrait, 3 en paysage,
   ordinateur et TV. Maisons dessinées en CSS (`House.tsx`), bouton principal unique en bas d'écran. Les pictogrammes d'étapes sont
   des caractères Unicode décoratifs, provisoires (l'ADR 0065 les interdisait ; la maquette validée les utilise) : les images du lot
