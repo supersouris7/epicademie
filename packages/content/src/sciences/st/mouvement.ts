@@ -217,7 +217,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   const d = rng.int(8, 30);
   const arrivee = depart + d;
   return {
-    prompt: `${objet} roule pendant ${d} minutes et s’arrête à ${heure(h, arrivee)}. Il était ${h} h et combien de minutes au départ ?`,
+    prompt: `${objet} roule pendant ${d} minutes et s’arrête à ${heure(h, arrivee)}. Quelle était la minute au départ ?`,
     answer: num(depart, 'min'),
     traps: traps(r(depart), [
       [arrivee + d, 'Pas encore : le départ est avant l’arrivée. Enlève la durée.'],
@@ -293,7 +293,7 @@ export const mouvement: Skill = {
   id: 'pcm1-mouvement',
   title: 'Mesurer un déplacement',
   levels: 5,
-  version: 2,
+  version: 3,
   lesson: {
     memo: [
       'Pour une **distance**, repère le départ et l’arrivée, puis mesure avec un mètre.',
