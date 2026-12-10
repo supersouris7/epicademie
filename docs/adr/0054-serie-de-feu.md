@@ -30,7 +30,7 @@ feu : les jours joués consécutifs, sans lien avec les jours de la semaine.
   d’accès `daily/fire-chest*` sont retirés. Écart assumé à l’[ADR 0004](0004-api-versionnee.md) : le
   web, seul client, est livré dans la même image que le serveur ; un onglet resté ouvert pendant la
   mise à jour doit être rechargé.
-- Affichage : barre à sept pastilles ; les coffres et la flamme prennent la place de leur pastille.
+- Affichage : remplacé par [0070](0070-flamme-en-sprites.md) (flamme en sprites sur chaque pastille atteinte et à l'ouverture du jour).
 
 ## Conséquences
 
