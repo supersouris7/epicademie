@@ -93,9 +93,14 @@ Dans `modules/realtime` ([ADR 0067](../adr/0067-quiz-tv.md), socle de [0040](../
 
 - Une requête qui modifie une partie la **verrouille** (`findSessionForUpdate`) : un double
   envoi (double clic, réseau qui rejoue) est traité séquentiellement ; le second voit la partie
-  terminée et reçoit 409.
+  terminée et reçoit 409. Idem pour le Campus : le profil est verrouillé (`FOR UPDATE`) pour
+  `unlock` / `answer` / `reset` (double `reset` ou double `unlock` = un seul débit ou crédit).
 - Les gains sont crédités par **incrément atomique** (`profilesRepo.credit`), les achats par un
   débit conditionnel (`spend` : `where coins >= prix`), les stocks par `least(count + n, 9)`.
+- Campus : au-delà de 10 **mauvaises réponses** par minute et par profil, `answer` répond 429
+  `RATE_LIMITED` sans écriture (chaque erreur est une écriture) ; les bonnes réponses ne sont
+  jamais limitées. `campus_sites` porte un CHECK de cohérence étape/voie (étape 1 sans voie,
+  étapes 2 et 3 avec voie).
 
 ### Erreurs
 
