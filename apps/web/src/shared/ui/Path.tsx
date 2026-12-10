@@ -7,7 +7,7 @@ import { GameIcon } from './game/GameIcon.tsx';
 /**
  * Menus en tuiles (Entraînement, Mode Histoire, chapitres, notions) : refonte du 02/12, plus de chemin ni de traits de
  * liaison. Téléphone : une liste ; tablette : une grille de 2 colonnes (3 sur grand écran). Les récompenses du bout
- * (coffres, titre, coupe, relique, Empereur) sont regroupées en bas, chacune sur toute la largeur.
+ * (coffres, titre, relique, Empereur) sont regroupées en bas, chacune sur toute la largeur.
  */
 
 /**
