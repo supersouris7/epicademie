@@ -1276,6 +1276,40 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'algebre',
   },
   {
+    id: 'inequation',
+    word: 'inéquation',
+    forms: ['inéquation', 'inéquations'],
+    definition:
+      'Une inégalité avec une **inconnue** (souvent x), par exemple 2x ≥ 5. La résoudre, c’est trouver toutes les valeurs de x qui rendent l’inégalité vraie.',
+    example: 'x ≥ 3 est la solution de 2x ≥ 6.',
+    family: 'algebre',
+  },
+  {
+    id: 'identite-remarquable',
+    word: 'identité remarquable',
+    forms: ['identité remarquable', 'identités remarquables'],
+    definition:
+      'Une égalité toujours vraie, qu’on utilise pour **développer** ou **factoriser** vite : (a + b)² = a² + 2ab + b².',
+    example: '(x + 3)² = x² + 6x + 9.',
+    family: 'algebre',
+  },
+  {
+    id: 'produit-nul',
+    word: 'produit nul',
+    forms: ['produit nul', 'produits nuls'],
+    definition: 'Un produit de facteurs est nul si et seulement si l’un de ses **facteurs** est nul.',
+    example: '(x − 2)(x + 5) = 0 donne x = 2 ou x = −5.',
+    family: 'algebre',
+  },
+  {
+    id: 'negatif',
+    word: 'négatif',
+    forms: ['négatif', 'négatifs', 'négative', 'négatives'],
+    definition: 'Plus petit que zéro : il porte un signe − devant lui.',
+    example: '−3 est négatif : −3 < 0.',
+    family: 'relatifs',
+  },
+  {
     id: 'lutin',
     word: 'lutin',
     forms: ['lutin', 'lutins'],
@@ -1338,6 +1372,41 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     definition: 'Le nombre par lequel on multiplie chaque valeur d’une ligne pour obtenir celle de l’autre ligne.',
     example: '1 cahier coûte 2 €, 3 cahiers 6 € : on multiplie par 2, le coefficient est 2.',
     family: 'operations',
+  },
+  {
+    id: 'quatrieme-proportionnelle',
+    word: 'quatrième proportionnelle',
+    forms: ['quatrième proportionnelle'],
+    definition:
+      'Dans une situation de proportionnalité, le nombre manquant : si 3 kg coûtent 7,50 €, la quatrième proportionnelle donne le prix de 5 kg.',
+    example: '3 kg coûtent 7,50 € : 5 kg coûtent 7,50 × 5 ÷ 3 = 12,50 €.',
+    family: 'operations',
+  },
+  {
+    id: 'coefficient-multiplicateur',
+    word: 'coefficient multiplicateur',
+    forms: ['coefficient multiplicateur'],
+    definition:
+      'Le nombre par lequel on multiplie un prix pour appliquer un pourcentage : augmenter de t % se fait avec 1 + t/100, diminuer avec 1 − t/100.',
+    example: '+20 % : on multiplie par 1,2 ; −20 % : on multiplie par 0,8.',
+    family: 'fractions',
+  },
+  {
+    id: 'programme-de-calcul',
+    word: 'programme de calcul',
+    forms: ['programme de calcul', 'programmes de calcul'],
+    definition: 'Une suite d’opérations à faire dans l’ordre sur un nombre choisi au départ.',
+    example: '« Multiplier par 3 puis ajouter 4 » avec 5 donne 3 × 5 + 4 = 19.',
+    family: 'operations',
+  },
+  {
+    id: 'condition',
+    word: 'condition',
+    forms: ['condition', 'conditions'],
+    definition:
+      'Un test « si … alors … sinon … » : le programme exécute le premier bloc si la condition est vraie, le second sinon.',
+    example: '« Si le score >= 10 » : avec un score de 12, le bloc « alors » s’exécute.',
+    family: 'algebre',
   },
   {
     id: 'prix-unitaire',
@@ -1493,6 +1562,15 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
       'La face sur laquelle repose une pyramide ou un cône. Un prisme droit et un cylindre ont deux bases identiques.',
     example: 'La base d’un cône est un disque.',
     family: 'geometrie',
+  },
+  {
+    id: 'tableur',
+    word: 'tableur',
+    forms: ['tableur', 'tableurs', 'feuille de calcul', 'feuilles de calcul'],
+    definition:
+      'Un programme qui range des nombres en lignes et en colonnes, et calcule tout seul (moyenne, maximum, médiane…) quand on lui donne une plage de cellules.',
+    example: '=MOYENNE(A1:A8) renvoie la moyenne des cellules de A1 à A8.',
+    family: 'donnees',
   },
 ];
 
