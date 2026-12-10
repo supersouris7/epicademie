@@ -596,6 +596,9 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
   await expect(opening).toContainText('jours d’affilée !');
   await expect(opening).toContainText('Touche l’écran pour jouer');
   await expect(opening).not.toContainText(/coffre/i);
+  // Pas de barre de la série dans l'ouverture (décision du 01/12) : elle reste sur l'accueil.
+  await expect(opening.getByRole('list')).toHaveCount(0);
+  await expect(opening.getByTestId('fire-trail')).toHaveCount(0);
   await page.waitForTimeout(2800);
   await capture(page, info, 'ouverture');
   await expectSmoothFire(page, info, page.getByTestId('opening-fire'), 'ouverture');
@@ -626,6 +629,8 @@ test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async (
   const opening = page.getByTestId('daily-opening');
   await page.reload();
   await expect(opening).toContainText('Touche pour récupérer ta récompense');
+  // Pas de barre de la série dans l'ouverture : seul le message de récompense apparaît.
+  await expect(opening.getByRole('list')).toHaveCount(0);
   await page.waitForTimeout(2800);
   await capture(page, info, 'ouverture-recompense');
   await opening.click();
