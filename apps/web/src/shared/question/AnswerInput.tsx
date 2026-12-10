@@ -22,6 +22,8 @@ interface AnswerInputProps {
   readonly excluded?: number;
   /** Rien de saisi : le bouton OK devient « ? » (« je ne sais pas » au lieu d'une réponse au hasard). */
   readonly onUnknown?: () => void;
+  /** Valeur affichée remontée à chaque saisie (champ de réponse replié sur téléphone). */
+  readonly onTextChange?: (text: string) => void;
   /** Téléphone, outil ouvert : choix resserrés pour garder l'énoncé visible. */
   readonly compact?: boolean;
 }
@@ -39,6 +41,7 @@ export function AnswerInput({
   initialText,
   excluded,
   onUnknown,
+  onTextChange,
   compact,
 }: AnswerInputProps) {
   const help = disabled ? undefined : onUnknown;
@@ -59,6 +62,12 @@ export function AnswerInput({
     },
     [focus],
   );
+
+  // Valeur affichée, pour le champ replié sur téléphone : « 12,5 » ou « 3/4 ».
+  const display = a.kind === 'fraction' ? [num, den].filter((s) => s !== '').join('/') : text;
+  useEffect(() => {
+    onTextChange?.(display);
+  }, [display, onTextChange]);
 
   if (!isTyped(a))
     return (
