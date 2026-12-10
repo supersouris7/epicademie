@@ -1,59 +1,19 @@
 /*
- * Flamme (Flame.tsx) : une seule image, droite, qui vacille depuis sa base — étirement irrégulier,
- * sans balancement latéral ; `transform` seul (fluide sur un petit téléphone).
+ * Flamme en sprites (Flame.tsx) : la bande de 8 images défile en boucle à 8 images/s — 1 s en
+ * `steps(8)`, de la première image à la huitième (l'image fait 800 % du cadre, -87,5 % = 7 images).
+ * `transform` seul, composé par la carte graphique : fluide sur un petit téléphone.
+ * Sans la classe (animations réduites) : la première image reste figée.
  */
-@keyframes flame-flicker {
-  0% {
-    transform: scale(1, 1);
+@keyframes flame-sprites {
+  from {
+    transform: translateX(0);
   }
-  18% {
-    transform: scale(1.02, 1.06);
-  }
-  33% {
-    transform: scale(0.99, 0.97);
-  }
-  52% {
-    transform: scale(1.01, 1.08);
-  }
-  71% {
-    transform: scale(1, 0.99);
-  }
-  86% {
-    transform: scale(1.02, 1.04);
-  }
-  100% {
-    transform: scale(1, 1);
+  to {
+    transform: translateX(-87.5%);
   }
 }
 
-.flame-flicker {
-  transform-origin: 50% 92%;
-  animation: flame-flicker 1.6s ease-in-out infinite;
-  will-change: transform;
-}
-
-/*
- * Flamme plate de la barre de la série (StreakBar) : petite oscillation (légère rotation) et pulsation
- * (étirement), `transform` seul ; figée avec « réduire les animations » (classe non posée).
- */
-@keyframes flame-breathe {
-  0%,
-  100% {
-    transform: scale(1, 1) rotate(0deg);
-  }
-  25% {
-    transform: scale(1.03, 1.07) rotate(-2.5deg);
-  }
-  50% {
-    transform: scale(0.98, 0.96) rotate(2deg);
-  }
-  75% {
-    transform: scale(1.02, 1.05) rotate(-1.5deg);
-  }
-}
-
-.flame-breathe {
-  transform-origin: 50% 85%;
-  animation: flame-breathe 2.4s ease-in-out infinite;
+.flame-sprites {
+  animation: flame-sprites 1s steps(8) infinite;
   will-change: transform;
 }
