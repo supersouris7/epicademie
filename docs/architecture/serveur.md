@@ -142,7 +142,9 @@ calcule la série de feu, attribue ses coffres (`streak_chests`,
 ## Récompenses des duels (arène)
 
 À la fin d'une partie, `modules/realtime/arena.ts` désigne les participants (au moins une réponse,
-sans abandon) ; `modules/duel-rewards` crédite à chacun, dans une transaction, la même XP et, au
-premier duel du jour, un coffre, dans la limite quotidienne comptée par `duel_daily_rewards` (clé
-primaire profil + jour ; au-delà : XP 0), puis le joueur
+sans abandon) et le gagnant ; `modules/duel-rewards` crédite à chacun, dans une transaction, la même
+XP et, au premier duel du jour, un coffre, dans la limite quotidienne comptée par `duel_daily_rewards`
+(clé primaire profil + jour ; au-delà : XP 0), et compte le duel sur le profil (`profiles.duel_games`,
+`profiles.duel_wins` pour le gagnant — affiché « 3 victoires / 5 duels » sur la fiche du profil, sans
+aucun classement public), puis le joueur
 reçoit `arena:reward`. Barème : `ECONOMY.duel` ([ADR 0019](../adr/0019-economie.md)).

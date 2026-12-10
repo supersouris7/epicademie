@@ -1,16 +1,24 @@
-import type { Level, QuestionDraft, Rich, Skill, Trap } from '../types.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill, Trap } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice, type Option } from '../build.ts';
+import { inWords } from '../maths/cm/outils.ts';
 import { shuffled } from './kit.ts';
 import { PREUVES, type Preuve } from './se-reperer-sources.ts';
 
 /**
  * CM1, « Se repérer dans le temps » (lot hi-cm1-04) : compétence du programme d'histoire du cycle 3 travaillée
- * sur quatre notions. Les dates tirées au sort servent à s'entraîner ; les faits historiques sont ceux de
- * `PREUVES`, avec leur citation exacte. Les textes à lire du niveau 5 sont écrits pour l'exercice.
+ * sur trois notions, plus « Avant et après J.-C. », hors programme 2026 et gardée en l'état. Les dates tirées au
+ * sort servent à s'entraîner ; les faits historiques sont ceux de `PREUVES`, avec leur citation exacte. Les textes
+ * à lire du niveau 5 sont écrits pour l'exercice.
  */
 
-const PROG = 'Programme du cycle 3 (BOEN n° 31 du 30 juillet 2020, version 2023), histoire, classe de CM1';
+/** Les notions reprises suivent le programme en vigueur au CM1 (docs/contenus/referentiel/histoire-cm1.md). */
+const PROG = {
+  texte: 'Programme d’histoire-géographie du cycle 3 (BO n° 22 du 28 mai 2026), histoire, classe de CM1',
+  source: 'hg-cycle3-2026',
+};
+/** « Avant et après J.-C. » n’est plus au CM1 en 2026 : conservée (progression), elle cite le programme dont elle vient. */
+const PROG_2020 = 'Programme du cycle 3 (BOEN n° 31 du 30 juillet 2020, version 2023), histoire, classe de CM1';
 const CREDIT = 'Texte écrit pour l’exercice.';
 
 /** Élément d'indice connu (un indice hors liste serait un bug de génération). */
@@ -44,7 +52,7 @@ export function toRoman(n: number): string {
 /** Erreur d'écriture : on ajoute les lettres sans jamais retirer (IIII, VIIII). */
 const additive = (n: number) => 'X'.repeat(Math.floor(n / 10)) + (n % 10 >= 5 ? 'V' : '') + 'I'.repeat(n % 5);
 
-/** Siècle d'une année (avant comme après J.-C.) : le Ier va de 1 à 100. */
+/** Siècle d'une année : le Ier va de 1 à 100. */
 export const centuryOf = (year: number) => Math.ceil(year / 100);
 
 export const siecle = (c: number) => (c === 1 ? 'Ier' : `${toRoman(c)}e`);
@@ -160,40 +168,80 @@ export function saisie(
 
 export type Generator = (rng: Rng) => QuestionDraft;
 
+/** Ce que la notion donne à lire : mémo, « sens », et les preuves de ses faits. */
+interface Contenu {
+  readonly memo: readonly Rich[];
+  readonly sens: Sens;
+  readonly preuves: readonly Preuve[];
+}
+
 function skill(
   id: string,
   title: string,
-  memo: readonly Rich[],
-  preuves: readonly Preuve[],
+  { memo, sens, preuves }: Contenu,
   levels: readonly [Generator, Generator, Generator, Generator, Generator],
 ): Skill {
   return {
     id,
     title,
     levels: 5,
-    version: 1,
-    lesson: { memo, source: PROG, sources: [...new Set(['cycle3-2020', ...preuves.map((p) => p.source)])] },
+    version: 2,
+    sens: [sens],
+    lesson: {
+      memo,
+      source: PROG.texte,
+      sources: [...new Set([PROG.source, sens.source, ...preuves.map((p) => p.source)])],
+    },
     generate: (rng: Rng, level: Level) => at(levels, level - 1)(rng),
+  };
+}
+
+// ——— Explications guidées (docs/contenus/README.md §3) ———
+
+/** Dernière bulle : la réponse en gras, sans doubler le point après « J.-C. ». */
+const retiens = (answer: string) => `Retiens la réponse : **${answer}**${answer.endsWith('.') ? '' : '.'}`;
+
+/** Dernière bulle d’une remise en ordre : les noms courts, dans l’ordre. */
+const rangeAinsi = (labels: readonly string[]) => `Range ainsi : **${labels.join(' → ')}**.`;
+
+/** Question à choix du niveau 1 : ses deux bulles disent quoi faire, la troisième donne la réponse. */
+interface FaitSimple {
+  readonly q: string;
+  readonly a: string;
+  readonly wrong: readonly Option[];
+  readonly hint: string;
+  readonly how: readonly [Rich, Rich];
+}
+
+function fait(rng: Rng, f: FaitSimple): QuestionDraft {
+  return {
+    prompt: f.q,
+    ...choice(rng, f.a, f.wrong),
+    hint: f.hint,
+    steps: [...f.how, retiens(f.a)],
+    targetSeconds: 25,
   };
 }
 
 // ——— Notion 1 : siècles et chiffres romains ———
 
-const LETTRES = 'I vaut 1, V vaut 5 et X vaut 10.';
-const AJOUTER = 'Petite lettre après : on ajoute (VI = 6). Petite lettre avant : on enlève (IV = 4).';
-const BORNES = 'Le Ier siècle va de l’année 1 à 100. Le IIe va de 101 à 200, et ainsi de suite.';
+const LETTRES = 'Retiens les lettres : I vaut 1, V vaut 5, X vaut 10.';
+/** Indice des trois lettres : il fait chercher, sans classer la réponse parmi les propositions. */
+const INDICE_LETTRES = 'Souviens-toi des trois lettres du mémo.';
 
-const FAITS_SIECLE: readonly QcmFait[] = [
+const FAITS_SIECLE: readonly FaitSimple[] = [
   {
     q: 'Combien d’années dure un siècle ?',
     a: '100 ans',
     wrong: [
-      { label: '10 ans', why: '10 ans, c’est beaucoup plus court : un siècle dure 100 ans.' },
+      { label: '10 ans', why: '10 ans, c’est beaucoup plus court qu’un siècle.' },
       { label: '1 000 ans', why: '1 000 ans, c’est un millénaire, soit dix siècles.' },
     ],
-    preuve: PREUVES.siecle,
-    explain: 'Un siècle, c’est une durée de cent ans.',
-    hint: 'Pense au mot « cent ».',
+    hint: 'Un siècle est bien plus long qu’une enfance.',
+    how: [
+      'Imagine une durée plus longue que la vie de la plupart des gens.',
+      'Écarte 10 ans : c’est ton âge, environ. Écarte aussi le millénaire.',
+    ],
   },
   {
     q: 'En chiffres romains, que vaut la lettre X ?',
@@ -202,9 +250,8 @@ const FAITS_SIECLE: readonly QcmFait[] = [
       { label: '1', why: 'Le chiffre 1 s’écrit I.' },
       { label: '5', why: 'Le chiffre 5 s’écrit V.' },
     ],
-    preuve: PREUVES.lettres,
-    explain: LETTRES,
-    hint: 'Il y a trois lettres à connaître : I, V et X. X est la plus grande.',
+    hint: INDICE_LETTRES,
+    how: ['Retrouve les trois lettres à connaître : I, V et X.', 'Classe-les de la plus petite à la plus grande.'],
   },
   {
     q: 'En chiffres romains, que vaut la lettre V ?',
@@ -213,60 +260,40 @@ const FAITS_SIECLE: readonly QcmFait[] = [
       { label: '1', why: 'Le chiffre 1 s’écrit I.' },
       { label: '10', why: 'Le nombre 10 s’écrit X.' },
     ],
-    preuve: PREUVES.lettres,
-    explain: LETTRES,
-    hint: 'Le V est entre le I et le X.',
+    hint: INDICE_LETTRES,
+    how: ['Retrouve les trois lettres à connaître : I, V et X.', 'Pense à la lettre du milieu, entre 1 et 10.'],
   },
   {
-    q: 'Avec quels chiffres écrit-on d’habitude le numéro d’un siècle ?',
-    a: 'des chiffres romains',
+    q: 'En chiffres romains, que vaut la lettre I ?',
+    a: '1',
     wrong: [
-      { label: 'des notes de musique', why: 'Les notes servent à écrire la musique, pas les siècles.' },
-      { label: 'des signes de ponctuation', why: 'La ponctuation sert à couper les phrases.' },
+      { label: '5', why: 'Le chiffre 5 s’écrit V.' },
+      { label: '10', why: 'Le nombre 10 s’écrit X.' },
     ],
-    preuve: PREUVES.siecleRomain,
-    explain: 'On écrit par exemple « le XXe siècle ».',
-    hint: 'Pense à la façon dont on écrit « XXe ».',
+    hint: INDICE_LETTRES,
+    how: ['Compte les traits de la lettre I.', 'Choisis la plus petite des trois valeurs.'],
+  },
+  {
+    q: 'Comment écrit-on le plus souvent « le vingtième siècle » ?',
+    a: 'le XXe siècle',
+    wrong: [
+      { label: 'le XVe siècle', why: 'XV vaut 15 : c’est le quinzième siècle.' },
+      { label: 'le XIIe siècle', why: 'XII vaut 12 : c’est le douzième siècle.' },
+    ],
+    hint: 'Calcule la valeur des lettres de chaque proposition.',
+    how: ['Calcule : X vaut 10, V vaut 5, I vaut 1.', 'Cherche les lettres qui font 20 ensemble.'],
   },
 ];
 
 const NOMBRES_ROMAINS = [4, 6, 9, 11, 14, 16] as const;
 
-const siecles1: Generator = (rng) => qcm(rng, rng.pick(FAITS_SIECLE));
-
-const siecles2: Generator = (rng) => {
-  if (rng.int(0, 1) === 0) {
-    const nombres = rng.shuffle([...NOMBRES_ROMAINS]).slice(0, 3);
-    return association(
-      rng,
-      `Associe ces nombres romains à leur valeur : ${liste(nombres.map(toRoman))}.`,
-      nombres.map((n) => [toRoman(n), String(n)] as const),
-      'Regarde si la petite lettre est avant ou après la grande.',
-      [LETTRES, AJOUTER],
-    );
+/** Découpe un nombre en lettres : deux bulles concrètes (« 14 = 10 + 4, soit X puis IV »). */
+function decoupage(n: number): [Rich, Rich] {
+  if (n === 4 || n === 9) {
+    const [letter, value] = n === 4 ? ['V', 5] : ['X', 10];
+    return [`Pars de la lettre ${letter}, qui vaut ${value}.`, `Enlève 1 : place un I avant le ${letter}.`];
   }
-  const n = rng.pick(NOMBRES_ROMAINS);
-  const voisins = [n - 2, n + 2, n + 1, n - 1]
-    .filter((v) => v > 0)
-    .map((v) => ({ label: toRoman(v), why: `${toRoman(v)} vaut ${v}, pas ${n}.` }));
-  const empile = {
-    label: additive(n),
-    why: 'On n’empile pas les I ainsi : on enlève avec une petite lettre placée avant.',
-  };
-  const wrong: Option[] = [empile, ...voisins]
-    .filter((o, i, all) => o.label !== toRoman(n) && all.findIndex((x) => x.label === o.label) === i)
-    .slice(0, 3);
-  return {
-    prompt: `Comment s’écrit ${n} en chiffres romains ?`,
-    ...choice(rng, toRoman(n), wrong),
-    hint: 'Cherche la grande lettre la plus proche, puis ajoute ou enlève.',
-    steps: [cite(PREUVES.lettres), AJOUTER, fin(toRoman(n))],
-    targetSeconds: 30,
-  };
-};
 
-/** Découpage d’un nombre, pour expliquer son écriture : « 14 = 10 + 4, soit X puis IV ». */
-function decoupage(n: number): string {
   const values: number[] = [];
   const letters: string[] = [];
   let rest = n;
@@ -277,9 +304,111 @@ function decoupage(n: number): string {
       rest -= value;
     }
   }
-  if (values.length === 1) return `${n} s’écrit avec un seul bloc : ${letters.join('')}.`;
-  return `${n} = ${values.join(' + ')}, soit ${letters.join(' puis ')}.`;
+  if (values.length === 1) return [`Cherche la lettre qui vaut exactement ${n}.`, 'Écris cette lettre toute seule.'];
+  return [
+    `Décompose ${n} ainsi : ${values.join(' + ')}.`,
+    `Écris les morceaux dans l’ordre : ${letters.join(' puis ')}.`,
+  ];
 }
+
+/** Lit un nombre romain de gauche à droite, morceau par morceau. */
+function lecture(n: number): [Rich, Rich] {
+  const blocks: [number, string][] = [];
+  let rest = n;
+  for (const [value, l] of ROMAINS) {
+    while (rest >= value) {
+      blocks.push([value, l]);
+      rest -= value;
+    }
+  }
+  const [first] = blocks;
+  if (blocks.length === 1 && first) {
+    if (n === 4 || n === 9) {
+      const [letter, value] = n === 4 ? ['V', 5] : ['X', 10];
+      return [`Regarde le I placé avant le ${letter}.`, `Enlève 1 à ${value}.`];
+    }
+    return [`Regarde la lettre ${first[1]}.`, 'Retrouve sa valeur parmi 1, 5 et 10.'];
+  }
+  return [
+    `Décompose ${toRoman(n)} de gauche à droite : ${blocks.map((b) => b[1]).join(' puis ')}.`,
+    `Additionne les valeurs : ${blocks.map((b) => b[0]).join(' + ')}.`,
+  ];
+}
+
+/** Nombres écrits en lettres, de 1 à 21 : « dix-huitième siècle » est aussi une écriture juste. */
+const ORDINAUX = [
+  'premier',
+  'deuxième',
+  'troisième',
+  'quatrième',
+  'cinquième',
+  'sixième',
+  'septième',
+  'huitième',
+  'neuvième',
+  'dixième',
+  'onzième',
+  'douzième',
+  'treizième',
+  'quatorzième',
+  'quinzième',
+  'seizième',
+  'dix-septième',
+  'dix-huitième',
+  'dix-neuvième',
+  'vingtième',
+  'vingt et unième',
+] as const;
+
+/** Toutes les écritures justes d’un siècle saisi, avec « le » ou « au », en chiffres ou en lettres. */
+function ecrituresSiecle(c: number): string[] {
+  const word = at(ORDINAUX, c - 1);
+  const words = [word, ...(c === 2 ? ['second'] : []), ...(c === 21 ? ['vingt-et-unième'] : [])];
+  const forms = [...siecleForms(c), ...words.flatMap((w) => [w, `${w} siècle`, `${w} siecle`])];
+  // « le » et « au » ne précèdent que la forme complète, avec le mot « siècle ».
+  return [...forms, ...forms.filter((f) => f.endsWith(' siècle')).flatMap((f) => [`le ${f}`, `au ${f}`])];
+}
+
+const siecles1: Generator = (rng) => fait(rng, rng.pick(FAITS_SIECLE));
+
+const siecles2: Generator = (rng) => {
+  if (rng.int(0, 1) === 0) {
+    const nombres = rng.shuffle([...NOMBRES_ROMAINS]).slice(0, 3);
+    const q = association(
+      rng,
+      `Associe ces nombres romains à leur valeur : ${liste(nombres.map(toRoman))}.`,
+      nombres.map((n) => [toRoman(n), String(n)] as const),
+      'Regarde si la petite lettre est avant ou après la grande.',
+      [],
+    );
+    return {
+      ...q,
+      steps: [
+        LETTRES,
+        'Regarde la petite lettre : après la grande, ajoute. Avant, enlève.',
+        `Associe ainsi : **${nombres.map((n) => `${toRoman(n)} → ${n}`).join(' ; ')}**.`,
+      ],
+    };
+  }
+  const n = rng.pick(NOMBRES_ROMAINS);
+  const voisins = [n - 2, n + 2, n + 1, n - 1]
+    .filter((v) => v > 0)
+    .map((v) => ({ label: toRoman(v), why: `${toRoman(v)} vaut ${v}, pas ${n}.` }));
+  const empile = {
+    label: additive(n),
+    why: 'En général, on n’écrit pas ce nombre ainsi : on enlève avec une petite lettre placée avant.',
+  };
+  const wrong: Option[] = [empile, ...voisins]
+    .filter((o, i, all) => o.label !== toRoman(n) && all.findIndex((x) => x.label === o.label) === i)
+    .slice(0, 3);
+  return {
+    prompt: `Comment s’écrit ${n} en chiffres romains ?`,
+    ...choice(rng, toRoman(n), wrong),
+    hint: 'Cherche la grande lettre la plus proche, puis ajoute ou enlève.',
+    steps: [LETTRES, ...decoupage(n), retiens(toRoman(n))],
+    targetSeconds: 30,
+  };
+};
 
 const siecles3: Generator = (rng) => {
   const n = rng.int(2, 21);
@@ -293,12 +422,12 @@ const siecles3: Generator = (rng) => {
         [toRoman(n + 1), `Tu as écrit ${n + 1}. Il en faut un de moins.`],
         [toRoman(n - 1), `Tu as écrit ${n - 1}. Il en manque un.`],
       ],
-      'Découpe le nombre avec des 10, des 5 et des 1.',
-      [LETTRES, AJOUTER, decoupage(n), fin(r)],
+      'Décompose le nombre avec des 10, des 5 et des 1.',
+      [LETTRES, ...decoupage(n), retiens(r)],
     );
   }
   return saisie(
-    `Le nombre romain ${r} : écris-le avec nos chiffres habituels.`,
+    `Écris le nombre romain ${r} avec nos chiffres habituels.`,
     [String(n)],
     [
       [String(n + 1), 'Tu as compté un de trop. Relis lettre par lettre.'],
@@ -311,9 +440,26 @@ const siecles3: Generator = (rng) => {
       ],
     ],
     'Lis de gauche à droite : ajoute, ou enlève si la petite lettre est devant.',
-    [LETTRES, AJOUTER, decoupage(n), fin(String(n))],
+    [LETTRES, ...lecture(n), retiens(String(n))],
   );
 };
+
+const bornes = (c: number) => `le ${siecle(c)} siècle va de ${(c - 1) * 100 + 1} à ${c * 100}`;
+
+/** Deux bulles pour trouver le siècle d’une année après J.-C. */
+function trouverSiecle(year: number): [Rich, Rich] {
+  if (year % 100 === 0) {
+    return [
+      `Regarde la fin : ${year} se termine par 00.`,
+      `Garde le nombre de centaines, ${year / 100} : c’est le numéro du siècle.`,
+    ];
+  }
+  const hundreds = Math.floor(year / 100);
+  return [
+    `Efface les deux derniers chiffres de ${year} : il reste ${hundreds}.`,
+    `Ajoute 1 : tu obtiens ${hundreds + 1}, le numéro du siècle.`,
+  ];
+}
 
 const siecles4: Generator = (rng) => {
   // Une fois sur trois, une année « ronde » : le piège classique.
@@ -329,78 +475,82 @@ const siecles4: Generator = (rng) => {
     return [siecle(wrong), `${wrong}e`, `${siecle(wrong)} siècle`].map((t) => [t, why] as const);
   });
   return saisie(
-    `Sans proposition : dans quel siècle se trouve l’année ${year} ?`,
-    siecleForms(c),
+    `Trouve le siècle de l’année ${year}. Écris-le.`,
+    ecrituresSiecle(c),
     traps,
-    'Compte les centaines, puis demande-toi si l’année finit par 00.',
-    [
-      cite(PREUVES.bornes),
-      BORNES,
-      `L’année ${year} est entre ${(c - 1) * 100 + 1} et ${c * 100}.`,
-      fin(`${siecle(c)} siècle`),
-    ],
+    'Compte les centaines, puis regarde si l’année finit par 00.',
+    ['Souviens-toi : le Ier siècle va de l’année 1 à 100.', ...trouverSiecle(year), retiens(`le ${siecle(c)} siècle`)],
   );
 };
 
+const OBJETS_VITRINE = ['La clé', 'Le vase', 'La pièce', 'La lampe'] as const;
+
+/** Niveau 5 : comparer les objets d’une vitrine, puis écrire le siècle de l’un d’eux, sans proposition. */
 const siecles5: Generator = (rng) => {
   const years = distinctYears(rng, 4, 501, 200);
-  const objets = ['La clé', 'Le vase', 'La pièce', 'La lampe'];
-  const k = rng.int(0, 3);
+  const recent = rng.int(0, 1) === 0;
+  const wanted = recent ? Math.max(...years) : Math.min(...years);
+  const k = years.indexOf(wanted);
+  // Une fois sur trois, l’année cherchée finit par 00 : elle reste dans sa tranche, donc à sa place.
+  if (rng.int(0, 2) === 0) years[k] = Math.ceil(wanted / 100) * 100;
   const year = at(years, k);
   const c = centuryOf(year);
+  const other = centuryOf(recent ? Math.min(...years) : Math.max(...years));
+  const traps = [
+    [c - 1, 'Tu as compté un siècle de moins. Le Ier siècle va de 1 à 100.'],
+    [c + 1, 'Tu as compté un siècle de trop. Vérifie si l’année finit par 00.'],
+    [
+      other,
+      recent
+        ? 'C’est l’objet le plus ancien. Cherche le plus récent.'
+        : 'C’est l’objet le plus récent. Cherche le plus ancien.',
+    ],
+  ] as const;
+  const q = saisie(
+    `Lis la vitrine. Écris le siècle de l’objet le plus ${recent ? 'récent' : 'ancien'}.`,
+    ecrituresSiecle(c),
+    traps.flatMap(([w, why]) => [siecle(w), `${w}e`, `${siecle(w)} siècle`].map((t) => [t, why] as const)),
+    'Compare d’abord les quatre années. Cherche ensuite le siècle.',
+    [
+      `Cherche l’année la plus ${recent ? 'grande' : 'petite'} : ${year}.`,
+      ...trouverSiecle(year),
+      retiens(`le ${siecle(c)} siècle`),
+    ],
+  );
   return {
-    prompt: `Lis le texte, puis réponds. Quel objet date du ${siecle(c)} siècle ?`,
+    ...q,
     figure: {
       kind: 'document',
       title: 'La vitrine du petit musée',
-      lines: objets.map((o, i) => `${o} : fabrication en ${years[i]}.`),
+      lines: OBJETS_VITRINE.map((o, i) => `${o} : fabrication en ${years[i]}.`),
       credit: CREDIT,
     },
-    ...choice(
-      rng,
-      at(objets, k),
-      objets.flatMap((label, i) =>
-        i === k ? [] : [{ label, why: `${label} date du ${siecle(centuryOf(at(years, i)))} siècle (${years[i]}).` }],
-      ),
-    ),
-    hint: 'Calcule le siècle de chaque date, ligne par ligne.',
-    steps: [
-      cite(PREUVES.bornes),
-      BORNES,
-      `Le ${siecle(c)} siècle va de ${(c - 1) * 100 + 1} à ${c * 100}.`,
-      fin(at(objets, k)),
-    ],
     targetSeconds: 60,
   };
 };
 
 // ——— Notion 2 : la frise chronologique ———
 
-const SENS = 'Sur nos frises, le temps avance de haut en bas : en haut, c’est le plus ancien.';
-const CROISSANT = 'Après J.-C., plus le nombre est petit, plus l’année est ancienne.';
-
-const FAITS_FRISE: readonly QcmFait[] = [
+const FAITS_FRISE: readonly FaitSimple[] = [
   {
     q: 'À quoi sert une frise chronologique ?',
     a: 'à représenter le temps',
     wrong: [
       { label: 'à mesurer une distance', why: 'Pour une distance, on utilise une règle ou l’échelle d’une carte.' },
-      { label: 'à donner la météo', why: 'La météo annonce le temps qu’il fait, pas le temps qui passe.' },
+      { label: 'à montrer les rivières d’un pays', why: 'Pour les rivières, on regarde une carte.' },
     ],
-    preuve: PREUVES.frise,
-    explain: 'La frise chronologique est un dessin qui montre le temps.',
-    hint: 'Le mot « chronologique » parle du temps.',
+    hint: 'Observe ce qui est écrit le long d’une frise.',
+    how: ['Imagine une frise : un long dessin avec des dates.', 'Demande-toi ce que ces dates montrent.'],
   },
   {
     q: 'Quel mot désigne une durée de mille ans ?',
     a: 'un millénaire',
     wrong: [
       { label: 'un siècle', why: 'Un siècle dure cent ans.' },
-      { label: 'une semaine', why: 'Une semaine ne dure que sept jours.' },
+      { label: 'une année', why: 'Une année dure douze mois seulement.' },
     ],
-    preuve: PREUVES.millenaire,
-    explain: 'Un millénaire, c’est mille ans.',
-    hint: 'Le début du mot ressemble à « mille ».',
+    hint: 'Compare les trois durées, de la plus courte à la plus longue.',
+    how: ['Classe les trois mots, du plus court au plus long.', 'Cherche la durée qui vaut dix siècles.'],
   },
   {
     q: 'Quel mot désigne une durée de cent ans ?',
@@ -409,9 +559,8 @@ const FAITS_FRISE: readonly QcmFait[] = [
       { label: 'un millénaire', why: 'Un millénaire dure mille ans.' },
       { label: 'un mois', why: 'Un mois dure quelques semaines.' },
     ],
-    preuve: PREUVES.siecle,
-    explain: 'Un siècle, c’est cent ans.',
-    hint: 'Ce mot sert aussi à numéroter les époques : le XXe…',
+    hint: 'Pense au mot qu’on numérote avec des chiffres romains.',
+    how: ['Écarte le mois : il est très court.', 'Choisis entre les deux grandes durées celle de cent ans.'],
   },
 ];
 
@@ -425,11 +574,45 @@ const frise = (title: string, marks: readonly string[]) => ({
   credit: CREDIT,
 });
 
-const frise1: Generator = (rng) => qcm(rng, rng.pick(FAITS_FRISE));
+/** Niveau 1 : lire sur une petite frise le repère le plus ancien ou le plus récent. */
+function friseLecture(rng: Rng): QuestionDraft {
+  const years = distinctYears(rng, 3, 101, 300).sort((a, b) => a - b);
+  const recent = rng.int(0, 1) === 0;
+  const k = recent ? 2 : 0;
+  const answer = `le repère ${at(LETTRES_FRISE, k)}`;
+  return {
+    prompt: `Regarde la frise. Quel repère est le plus ${recent ? 'récent' : 'ancien'} ?`,
+    figure: frise(
+      'Petite frise',
+      years.map((y, i) => `${y} : repère ${at(LETTRES_FRISE, i)}`),
+    ),
+    ...choice(
+      rng,
+      answer,
+      [0, 1, 2]
+        .filter((i) => i !== k)
+        .map((i) => ({
+          label: `le repère ${at(LETTRES_FRISE, i)}`,
+          why: `Le repère ${at(LETTRES_FRISE, i)} est en ${years[i]} : il n’est pas le plus ${recent ? 'récent' : 'ancien'}.`,
+        })),
+    ),
+    hint: 'Sur cette frise, le temps avance de haut en bas.',
+    steps: [
+      'Observe la frise : le temps avance de haut en bas.',
+      recent
+        ? 'Cherche la date tout en bas : c’est la plus récente.'
+        : 'Cherche la date tout en haut : c’est la plus ancienne.',
+      retiens(answer),
+    ],
+    targetSeconds: 25,
+  };
+}
+
+const frise1: Generator = (rng) => (rng.int(0, 1) === 0 ? fait(rng, rng.pick(FAITS_FRISE)) : friseLecture(rng));
 
 const frise2: Generator = (rng) => {
   if (rng.int(0, 2) === 0) {
-    return association(
+    const q = association(
       rng,
       'Associe chaque mot du temps à ce qui lui correspond.',
       [
@@ -438,32 +621,41 @@ const frise2: Generator = (rng) => {
         ['Frise chronologique', 'dessin du temps'],
       ],
       'Cherche d’abord les deux durées.',
-      [cite(PREUVES.siecle), cite(PREUVES.millenaire)],
+      [],
     );
+    return {
+      ...q,
+      steps: [
+        'Commence par les deux mots qui sont des durées.',
+        'Retiens : un siècle vaut 100 ans, un millénaire 1 000.',
+        'Associe ainsi : **Siècle → cent ans ; Millénaire → mille ans ; Frise chronologique → dessin du temps**.',
+      ],
+    };
   }
   const start = rng.int(2, 8) * 100;
   const years = LETTRES_FRISE.map((_, i) => start + i * 300);
   const k = rng.int(0, 3);
   const year = at(years, k);
+  const answer = `le repère ${at(LETTRES_FRISE, k)}`;
   return {
-    prompt: `Sur la frise, quel repère est placé entre ${year - 100} et ${year + 100} ?`,
+    prompt: `Lis la frise. Quel repère est placé entre ${year - 100} et ${year + 100} ?`,
     figure: frise(
       'Frise des repères',
       LETTRES_FRISE.map((l, i) => `${years[i]} : repère ${l}`),
     ),
     ...choice(
       rng,
-      `le repère ${LETTRES_FRISE[k]}`,
+      answer,
       LETTRES_FRISE.flatMap((l, i) =>
         i === k ? [] : [{ label: `le repère ${l}`, why: `Le repère ${l} est en ${years[i]}, hors de l’intervalle.` }],
       ),
     ),
     hint: 'Lis le nombre écrit devant chaque repère.',
     steps: [
-      SENS,
-      `On cherche une année entre ${year - 100} et ${year + 100}.`,
-      `Le repère ${LETTRES_FRISE[k]} est en ${year}, entre ${year - 100} et ${year + 100}.`,
-      fin(`le repère ${LETTRES_FRISE[k]}`),
+      `Cherche une année placée entre ${year - 100} et ${year + 100}.`,
+      'Lis les repères de haut en bas, un par un.',
+      `Garde l’année ${year} : elle est entre les deux.`,
+      retiens(answer),
     ],
     targetSeconds: 30,
   };
@@ -472,28 +664,42 @@ const frise2: Generator = (rng) => {
 const frise3: Generator = (rng) => {
   if (rng.int(0, 1) === 0) {
     const years = distinctYears(rng, 4, 101, 300);
-    return ranger(
+    const sorted = [...years].sort((a, b) => a - b).map(String);
+    const q = ranger(
       rng,
       `Comme sur une frise, range ces années de la plus ancienne à la plus récente : ${liste(years.map(String))}.`,
       years.map((y) => ({ label: String(y), t: y })),
       'Cherche d’abord le plus petit nombre.',
-      `${SENS} ${CROISSANT}`,
+      '',
     );
+    return {
+      ...q,
+      steps: [
+        'Cherche le plus petit nombre : c’est l’année la plus ancienne.',
+        'Continue avec le plus petit des nombres qui restent.',
+        rangeAinsi(sorted),
+      ],
+    };
   }
   const start = rng.int(1, 14) * 100;
   const hole = rng.int(1, 3);
   const years = Array.from({ length: 5 }, (_, i) => start + i * 100);
   const answer = at(years, hole);
   const q = saisie(
-    `Complète la frise : quelle année se cache sous l’étoile (frise de ${start} à ${start + 400}) ?`,
-    [String(answer)],
+    `Complète la frise : quelle année va à la place de l’étoile ★ (frise de ${start} à ${start + 400}) ?`,
+    [String(answer), `en ${answer}`],
     [
-      [String(answer - 100), 'C’est la graduation juste avant l’étoile. Avance d’un cran.'],
-      [String(answer + 100), 'C’est la graduation juste après l’étoile. Recule d’un cran.'],
+      [String(answer - 100), 'C’est la date juste au-dessus de l’étoile. Avance de 100 ans.'],
+      [String(answer + 100), 'C’est la date juste en dessous de l’étoile. Recule de 100 ans.'],
       [String(answer - 90), 'Ici, on avance de 100 en 100, pas de 10 en 10.'],
     ],
-    'Regarde de combien on avance d’une graduation à la suivante.',
-    [SENS, 'On avance de 100 ans à chaque graduation.', fin(String(answer))],
+    'Regarde de combien on avance d’une date à la suivante.',
+    [
+      'Compare deux dates voisines : on avance de 100 ans.',
+      `Pars de ${answer - 100}, juste au-dessus de l’étoile.`,
+      `Ajoute 100 à ${answer - 100}.`,
+      retiens(String(answer)),
+    ],
   );
   return {
     ...q,
@@ -504,34 +710,60 @@ const frise3: Generator = (rng) => {
   };
 };
 
+/** Un nombre en lettres : orthographe de 1990 (traits d’union), traditionnelle, ou sans trait d’union. */
+function nombreEnLettres(n: number): string[] {
+  const word = inWords(n);
+  const classique = word
+    .replace(/-(cents?|mille)(?=-|$)/g, ' $1')
+    .replace(/\b(cents?|mille)-/g, '$1 ')
+    .replace(/-et-/g, ' et ');
+  return [...new Set([word, classique, word.replaceAll('-', ' ')])];
+}
+
+/** Écritures justes d’une durée : le nombre en chiffres ou en lettres, seul ou avec l’unité. */
+function ecrituresDuree(n: number, unite: 'ans' | 'siècles'): string[] {
+  const digits = [String(n), ...(n >= 1000 ? [`${Math.floor(n / 1000)} ${String(n % 1000).padStart(3, '0')}`] : [])];
+  const units = unite === 'ans' ? ['ans', 'années', 'annees'] : ['siècles', 'siecles'];
+  return [...digits, ...nombreEnLettres(n)].flatMap((x) => [x, ...units.map((u) => `${x} ${u}`)]);
+}
+
 const frise4: Generator = (rng) => {
   const a = rng.int(2, 9) * 100 + rng.int(0, 1) * 50;
   const b = a + rng.int(3, 9) * 100;
   const gap = b - a;
   if (rng.int(0, 1) === 0) {
     return saisie(
-      `Sans proposition : combien d’années séparent ${a} et ${b} ?`,
-      [String(gap), `${gap} ans`],
+      `Calcule : combien d’années séparent ${a} et ${b} ?`,
+      ecrituresDuree(gap, 'ans'),
       [
         [String(a + b), 'Tu as ajouté. Pour une durée, on soustrait la date ancienne de la date récente.'],
         [String(gap / 100), 'Tu as compté les siècles. La question demande des années.'],
         [String(gap + 100), 'Cent ans de trop : vérifie ta soustraction.'],
       ],
       'Pars de la date la plus ancienne et avance jusqu’à l’autre.',
-      ['Durée = date récente − date ancienne.', `${b} − ${a} = ${gap}.`, fin(`${gap} ans`)],
+      [
+        `Repère la date la plus ancienne : ${a}.`,
+        'Soustrais-la de la date la plus récente.',
+        `Calcule : ${b} − ${a} = ${gap}.`,
+        retiens(`${gap} ans`),
+      ],
     );
   }
   const siecles = gap / 100;
   return saisie(
-    `Sans proposition : combien de siècles s’écoulent entre ${a} et ${b} ?`,
-    [String(siecles), `${siecles} siècles`],
+    `Calcule : combien de siècles s’écoulent entre ${a} et ${b} ?`,
+    ecrituresDuree(siecles, 'siècles'),
     [
       [String(gap), 'Ce sont des années. Un siècle vaut 100 ans.'],
       [String(siecles + 1), 'Tu as compté un bond de trop.'],
       [String(siecles - 1), 'Il manque un siècle : compte chaque bond de 100 ans.'],
     ],
     'Avance de 100 ans en 100 ans et compte les bonds.',
-    [cite(PREUVES.siecle), `${b} − ${a} = ${gap} ans, soit ${siecles} fois 100 ans.`, fin(`${siecles} siècles`)],
+    [
+      `Calcule d’abord les années : ${b} − ${a} = ${gap}.`,
+      `Compte les paquets de 100 ans dans ${gap} ans.`,
+      retiens(`${siecles} siècles`),
+    ],
   );
 };
 
@@ -546,8 +778,6 @@ const REPERES_INVENTES = [
   'La chapelle est terminée',
 ] as const;
 
-const CHARLEMAGNE_FRISE = 'Charlemagne est couronné empereur';
-
 interface Marque {
   readonly year: number;
   readonly text: string;
@@ -560,20 +790,14 @@ function friseVillage(rng: Rng, siecles: readonly number[], rondes: readonly num
     .sort((a, b) => a - b)
     .map((c, i) => {
       const year = rondes.includes(c) ? c * 100 : (c - 1) * 100 + rng.int(11, 89);
-      return { year, text: year === 800 ? CHARLEMAGNE_FRISE : at(noms, i) };
+      return { year, text: at(noms, i) };
     });
-  const charlemagne = marques.some((m) => m.year === 800);
   const figure = frise(
     'La frise d’un village imaginaire',
     marques.map((m) => `${m.year} : ${m.text}`),
   );
-  const note = charlemagne
-    ? 'Sauf Charlemagne (programme), ces repères sont inventés pour l’exercice.'
-    : 'Ces repères sont inventés pour l’exercice.';
-  return { marques, figure: { ...figure, lines: [note, ...figure.lines] } };
+  return { marques, figure: { ...figure, lines: ['Ces repères sont inventés pour l’exercice.', ...figure.lines] } };
 }
-
-const bornes = (c: number) => `Le ${siecle(c)} siècle va de ${(c - 1) * 100 + 1} à ${c * 100}.`;
 
 /** Niveau 5, en deux temps : trouver les années par le nom des repères, puis calculer la durée. */
 function friseDuree(rng: Rng): QuestionDraft {
@@ -585,7 +809,7 @@ function friseDuree(rng: Rng): QuestionDraft {
   const gap = to.year - from.year;
   const q = saisie(
     `Lis la frise, puis réponds. Combien d’années s’écoulent entre « ${from.text} » et « ${to.text} » ?`,
-    [String(gap), `${gap} ans`],
+    ecrituresDuree(gap, 'ans'),
     [
       [String(from.year + to.year), 'Tu as ajouté les dates. Pour une durée, on soustrait.'],
       [String(gap + 100), 'Un siècle de trop : refais la soustraction.'],
@@ -594,61 +818,61 @@ function friseDuree(rng: Rng): QuestionDraft {
     ],
     'Trouve d’abord l’année de chaque repère sur la frise.',
     [
-      `« ${from.text} » : ${from.year}. « ${to.text} » : ${to.year}.`,
-      ...(from.year === 800 ? [cite(PREUVES.charlemagne)] : []),
-      'Durée = date récente − date ancienne.',
-      `${to.year} − ${from.year} = ${gap}.`,
-      fin(`${gap} ans`),
+      `Cherche le premier repère sur la frise : ${from.year}.`,
+      `Cherche ensuite le second repère : ${to.year}.`,
+      `Soustrais : ${to.year} − ${from.year} = ${gap}.`,
+      retiens(`${gap} ans`),
     ],
   );
   return { ...q, figure, targetSeconds: 70 };
 }
 
-/** Niveau 5 : retrouver le repère d’un siècle, avec une année en 00 juste à la frontière. */
+/** Niveau 5, en trois temps : trouver un repère par son siècle (année en 00 à la frontière), puis la durée. */
 function friseSiecle(rng: Rng): QuestionDraft {
   const c = rng.int(8, 17);
   const autres = rng.shuffle([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].filter((x) => x < c - 1 || x > c + 1));
   const siecles = [c - 1, c, c + 1, ...autres.slice(0, rng.int(1, 3))];
-  // L’année en 00 du siècle d’avant est toujours là ; la réponse finit parfois aussi par 00.
+  // L’année en 00 du siècle d’avant est toujours là ; le repère cherché finit parfois aussi par 00.
   const rondes = c === 8 || rng.int(0, 1) === 0 ? [c - 1, c] : [c - 1];
   const { marques, figure } = friseVillage(rng, siecles, rondes);
   const cible = at(
     marques.filter((m) => centuryOf(m.year) === c),
     0,
   );
-  return {
-    prompt: `Lis la frise, puis réponds. Quel repère se place au ${siecle(c)} siècle ?`,
-    figure,
-    ...choice(
-      rng,
-      cible.text,
-      marques
-        .filter((m) => m !== cible)
-        .map((m) => ({
-          label: m.text,
-          why:
-            m.year % 100 === 0
-              ? `${m.year} finit par 00 : cette année termine le ${siecle(centuryOf(m.year))} siècle.`
-              : `Ce repère date de ${m.year}, au ${siecle(centuryOf(m.year))} siècle.`,
-        })),
-    ),
-    hint: 'Écris la première et la dernière année du siècle, puis cherche sur la frise.',
-    steps: [
-      cite(PREUVES.bornes),
-      bornes(c),
-      ...(cible.year === 800 ? [cite(PREUVES.charlemagne)] : []),
-      cible.year % 100 === 0
-        ? `${cible.year} finit par 00 : cette année termine le ${siecle(c)} siècle.`
-        : `${cible.year} est entre ces deux années.`,
-      fin(cible.text),
+  const frontiere = at(
+    marques.filter((m) => m.year === (c - 1) * 100),
+    0,
+  );
+  const autre = rng.pick(marques.filter((m) => m !== cible && m !== frontiere));
+  const [ancien, recent] = autre.year < cible.year ? [autre, cible] : [cible, autre];
+  const gap = recent.year - ancien.year;
+  const piegeFrontiere = Math.abs(autre.year - frontiere.year);
+  const q = saisie(
+    `Lis la frise, puis réponds. Combien d’années séparent « ${autre.text} » et le repère du ${siecle(c)} siècle ?`,
+    ecrituresDuree(gap, 'ans'),
+    [
+      [
+        String(piegeFrontiere),
+        `Tu as pris l’année ${frontiere.year} : finissant par 00, elle termine le ${siecle(c - 1)} siècle.`,
+      ],
+      [String(autre.year + cible.year), 'Tu as ajouté les dates. Pour une durée, on soustrait.'],
+      [String(gap + 100), 'Un siècle de trop : refais la soustraction.'],
+      [String(gap + 10), 'Dix ans de trop : attention à la retenue.'],
     ],
-    targetSeconds: 70,
-  };
+    'Trouve d’abord le repère du siècle demandé, avec les limites du siècle.',
+    [
+      `Écris les limites : ${bornes(c)}.`,
+      `Lis les deux années sur la frise : ${cible.year} et ${autre.year}.`,
+      `Soustrais : ${recent.year} − ${ancien.year} = ${gap}.`,
+      retiens(`${gap} ans`),
+    ],
+  );
+  return { ...q, figure, targetSeconds: 90 };
 }
 
 const frise5: Generator = (rng) => (rng.int(0, 1) === 0 ? friseDuree(rng) : friseSiecle(rng));
 
-// ——— Notion 3 : avant et après J.-C. ———
+// ——— Avant et après J.-C. (hors programme 2026) ———
 
 const REBOURS = 'Avant J.-C., plus le nombre est grand, plus la date est ancienne.';
 const DEPART = 'Après J.-C., plus le nombre est grand, plus la date est récente.';
@@ -864,64 +1088,141 @@ const jc5: Generator = (rng) => {
   return { ...q, figure, targetSeconds: 90 };
 };
 
-// ——— Notion 4 : ordonner des événements ———
+// ——— Notion 3 : ordonner des événements ———
 
 interface Evenement extends Repere {
-  /** Nom court, pour l’énoncé. */
+  /** Nom court, pour l’énoncé et les bulles. */
   readonly court: string;
   /** Date écrite comme dans le programme. */
   readonly date: string;
   readonly preuve: Preuve;
 }
 
-const MIGRATIONS: Evenement = {
-  court: 'les peuples venus de l’est',
-  label: 'Des peuples venus de l’est commencent à s’installer dans l’empire romain',
-  date: 'à partir du IVe siècle',
-  t: 350,
-  preuve: PREUVES.migrations,
-};
-const CHUTE: Evenement = {
-  court: 'la fin de l’empire',
-  label: 'L’empire romain d’Occident s’effondre',
-  date: 'vers la fin du Ve siècle',
-  t: 480,
-  preuve: PREUVES.migrations,
-};
-const CHARLEMAGNE: Evenement = {
-  court: 'Charlemagne',
-  label: 'Charlemagne est couronné empereur',
-  date: 'en 800',
-  t: 800,
-  preuve: PREUVES.charlemagne,
-};
-const LOUIS_IX: Evenement = {
-  court: 'Louis IX',
-  label: 'Louis IX est roi',
-  date: 'au XIIIe siècle',
-  t: 1250,
-  preuve: PREUVES.louisIx,
-};
-const REVOLUTION: Evenement = {
-  court: 'la Révolution',
-  label: 'La Révolution commence',
-  date: 'en 1789',
-  t: 1789,
-  preuve: PREUVES.revolution,
-};
-const NAPOLEON: Evenement = {
-  court: 'Napoléon',
-  label: 'Napoléon est proclamé empereur des Français',
-  date: 'en 1804',
-  t: 1804,
-  preuve: PREUVES.napoleon,
-};
+const evenement = (court: string, label: string, date: string, t: number, preuve: Preuve): Evenement => ({
+  court,
+  label,
+  date,
+  t,
+  preuve,
+});
 
-export const EVENEMENTS: readonly Evenement[] = [MIGRATIONS, CHUTE, CHARLEMAGNE, LOUIS_IX, REVOLUTION, NAPOLEON];
+// Les seuls repères des quatre thèmes du CM1 (programme 2026) ; `t` ne sert qu’à ranger.
+const PERIODE = evenement(
+  'la période étudiée du Moyen Âge',
+  'La période du Moyen Âge que tu étudies',
+  'du XIe au XIIIe siècle',
+  1150,
+  PREUVES.moyenAge,
+);
+const COLOMB = evenement(
+  'Christophe Colomb',
+  'Christophe Colomb débarque en Amérique',
+  'en 1492',
+  1492,
+  PREUVES.colomb,
+);
+const VINCI = evenement(
+  'Léonard de Vinci',
+  'Léonard de Vinci commence son séjour en France',
+  'en 1515',
+  1515,
+  PREUVES.vinci,
+);
+const MAGELLAN = evenement(
+  'l’expédition de Magellan',
+  'L’expédition de Magellan fait le tour du monde',
+  'de 1519 à 1522',
+  1519.5,
+  PREUVES.magellan,
+);
+const NANTES = evenement('l’édit de Nantes', 'L’édit de Nantes', 'en 1598', 1598, PREUVES.nantes);
+const LOUIS_XIV = evenement(
+  'le début du règne de Louis XIV',
+  'Le règne de Louis XIV commence',
+  'en 1643',
+  1643,
+  PREUVES.louisXiv,
+);
+const CODE_NOIR = evenement(
+  'le « Code noir »',
+  'L’édit royal sur les esclaves, appelé « Code noir »',
+  'en 1685',
+  1685,
+  PREUVES.codeNoir,
+);
+const DOLEANCES = evenement(
+  'les cahiers de doléances',
+  'Les cahiers de doléances sont rédigés',
+  'au printemps 1789',
+  1789.3,
+  PREUVES.doleances,
+);
+const BASTILLE = evenement(
+  'la prise de la Bastille',
+  'La Bastille est prise',
+  'le 14 juillet 1789',
+  1789.53,
+  PREUVES.bastille,
+);
+const PRIVILEGES = evenement(
+  'l’abolition des privilèges',
+  'Les privilèges sont abolis',
+  'dans la nuit du 4 août 1789',
+  1789.59,
+  PREUVES.privileges,
+);
+const DECLARATION = evenement(
+  'la Déclaration des droits',
+  'La Déclaration des droits de l’homme et du citoyen',
+  'le 26 août 1789',
+  1789.65,
+  PREUVES.declaration,
+);
+const MARCHE = evenement(
+  'la marche des femmes',
+  'Des femmes marchent sur Versailles',
+  'les 5 et 6 octobre 1789',
+  1789.76,
+  PREUVES.marche,
+);
+
+const AVANT_1789 = [PERIODE, COLOMB, VINCI, MAGELLAN, NANTES, LOUIS_XIV, CODE_NOIR] as const;
+const ANNEE_1789 = [DOLEANCES, BASTILLE, PRIVILEGES, DECLARATION, MARCHE] as const;
+/**
+ * Un groupe par siècle : au niveau 1, les trois propositions sont éloignées dans le temps. La période du Moyen Âge
+ * en est absente : ce n’est pas un événement, et elle serait la réponse à chaque fois.
+ */
+const GROUPES: readonly (readonly Evenement[])[] = [
+  [COLOMB],
+  [VINCI, MAGELLAN, NANTES],
+  [LOUIS_XIV, CODE_NOIR],
+  ANNEE_1789,
+];
+
+export const EVENEMENTS: readonly Evenement[] = [...AVANT_1789, ...ANNEE_1789];
+
+/** Niveaux 2 à 4 : un seul événement de 1789, pour comparer des années et pas encore des mois. */
+const repartis = (rng: Rng): Evenement[] => [...AVANT_1789, rng.pick(ANNEE_1789)];
 
 const dated = (e: Evenement) => `${e.label} (${e.date})`;
+const bref = (e: Evenement) => `${e.court}, ${e.date}`;
+const chrono = (list: readonly Evenement[]) => [...list].sort((a, b) => a.t - b.t);
 
-const FAITS_ORDRE: readonly QcmFait[] = [
+/** Année d’un événement (la première, pour une expédition qui en dure plusieurs). */
+const anneeDe = (e: Evenement) => Math.floor(e.t);
+
+/** Comment comparer ce qui est présenté : la période se compare par sa dernière année. */
+const comparer = (list: readonly Evenement[]) => {
+  if (!list.includes(PERIODE)) return 'Compare les années : cherche le plus petit nombre.';
+  // La période est la plus ancienne : le repère suivant donne l’année à comparer.
+  const suivant = at(chrono(list), 1);
+  return `Le XIIIe siècle finit en 1300 : il vient avant ${anneeDe(suivant)}. Compare ensuite les années.`;
+};
+
+/** Noms à ranger, tels que l’énoncé les cite : jamais dans l’ordre juste. */
+const enonce = (rng: Rng, list: readonly Evenement[]) => shuffled(rng, chrono(list));
+
+const FAITS_ORDRE: readonly FaitSimple[] = [
   {
     q: 'Que veut dire ranger des événements dans l’ordre chronologique ?',
     a: 'les ranger selon le moment où ils arrivent',
@@ -929,15 +1230,27 @@ const FAITS_ORDRE: readonly QcmFait[] = [
       { label: 'les ranger par ordre alphabétique', why: 'L’alphabet range les lettres, pas les moments.' },
       { label: 'les ranger du plus court nom au plus long', why: 'La longueur du nom ne dit rien du temps.' },
     ],
-    preuve: PREUVES.chronologie,
-    explain: 'La chronologie présente les faits les uns après les autres, dans leur ordre.',
     hint: 'Pense au temps qui passe.',
+    how: ['Pense à une histoire : un début, une suite, une fin.', 'Demande-toi ce qui arrive avant et après.'],
+  },
+  {
+    q: 'Quel mot désigne des faits rangés dans l’ordre du temps ?',
+    a: 'une chronologie',
+    wrong: [
+      { label: 'un millénaire', why: 'Un millénaire est une durée de mille ans.' },
+      { label: 'une carte', why: 'Une carte montre des lieux, pas un ordre dans le temps.' },
+    ],
+    hint: 'Pense à des faits placés les uns après les autres.',
+    how: ['Écarte ce qui montre des lieux.', 'Écarte aussi ce qui est seulement une durée.'],
   },
 ];
 
 const premier: Generator = (rng) => {
-  const choisis = rng.shuffle([...EVENEMENTS]).slice(0, 3);
-  const [first, ...apres] = [...choisis].sort((a, b) => a.t - b.t) as [Evenement, ...Evenement[]];
+  const choisis = rng
+    .shuffle([...GROUPES])
+    .slice(0, 3)
+    .map((g) => rng.pick(g));
+  const [first, ...apres] = chrono(choisis) as [Evenement, ...Evenement[]];
   return {
     prompt: 'Lequel de ces événements arrive en premier ?',
     ...choice(
@@ -945,76 +1258,116 @@ const premier: Generator = (rng) => {
       dated(first),
       apres.map((e) => ({ label: dated(e), why: `Cet événement arrive plus tard : ${e.date}.` })),
     ),
-    hint: 'Compare les siècles et les années entre parenthèses.',
-    steps: [cite(first.preuve), 'La date la plus ancienne arrive en premier.', fin(dated(first))],
+    hint: 'Compare les années entre parenthèses.',
+    steps: ['Lis la date écrite entre parenthèses après chaque événement.', comparer(choisis), retiens(bref(first))],
     targetSeconds: 25,
   };
 };
 
-const ordre1: Generator = (rng) => (rng.int(0, 3) === 0 ? qcm(rng, at(FAITS_ORDRE, 0)) : premier(rng));
+const ordre1: Generator = (rng) => (rng.int(0, 3) === 0 ? fait(rng, rng.pick(FAITS_ORDRE)) : premier(rng));
 
 const ordre2: Generator = (rng) => {
-  const i = rng.int(1, 3);
-  const ref = at(EVENEMENTS, i);
-  const next = at(EVENEMENTS, i + 1);
-  // Au moins un événement antérieur parmi les pièges.
-  const avant = rng.pick(EVENEMENTS.slice(0, i));
-  const reste = EVENEMENTS.filter((e) => e !== ref && e !== next && e !== avant);
-  const autres = [avant, ...rng.shuffle(reste).slice(0, 2)];
+  const apres = rng.int(0, 1) === 0;
+  const frise = repartis(rng);
+  const ligne = apres ? frise : [...frise].reverse();
+  // En remontant le temps, la période du Moyen Âge n’est jamais la réponse.
+  const i = rng.int(1, ligne.length - (apres ? 2 : 3));
+  const ref = at(ligne, i);
+  const next = at(ligne, i + 1);
+  // Au moins un repère de l’autre côté du point de départ parmi les pièges.
+  const oppose = rng.pick(ligne.slice(0, i));
+  const reste = ligne.filter((e) => e !== ref && e !== next && e !== oppose);
+  const autres = [oppose, ...rng.shuffle(reste).slice(0, 2)];
+  const sens = apres ? 'après' : 'avant';
   return {
-    prompt: `Parmi ces événements, lequel arrive le premier après : « ${dated(ref)} » ?`,
+    prompt: `Parmi ces repères, lequel arrive juste ${sens} : « ${dated(ref)} » ?`,
+
     ...choice(
       rng,
       dated(next),
       autres.map((e) => ({
         label: dated(e),
-        why: e.t < ref.t ? 'Cet événement arrive avant.' : 'Il arrive après, mais un autre arrive plus tôt.',
+        why:
+          e.t < ref.t === apres
+            ? `Ce repère arrive ${apres ? 'avant' : 'après'}.`
+            : `Il arrive ${sens}, mais un autre est plus proche.`,
       })),
     ),
-    hint: 'Écarte ce qui est avant, puis prends le plus proche.',
+    hint: `Écarte ce qui est ${apres ? 'avant' : 'après'}, puis prends le plus proche.`,
     steps: [
-      cite(next.preuve),
-      `On cherche le premier événement qui suit : ${ref.label} (${ref.date}).`,
-      fin(dated(next)),
+      `Regarde le repère de la question : ${bref(ref)}.`,
+      `Écarte les repères plus ${apres ? 'anciens' : 'récents'} que lui.`,
+      'Garde le plus proche parmi ceux qui restent.',
+      retiens(bref(next)),
     ],
     targetSeconds: 35,
   };
 };
 
 const ordre3: Generator = (rng) => {
-  const choisis = rng.shuffle([...EVENEMENTS]).slice(0, 4);
-  const louis = choisis.includes(LOUIS_IX) ? ' Le XIIIe siècle va de 1201 à 1300.' : '';
-  return ranger(
+  const choisis = rng.shuffle(repartis(rng)).slice(0, 4);
+  const q = ranger(
     rng,
-    `Range du plus ancien au plus récent : ${liste(choisis.map((e) => e.court))}.`,
+    `Range du plus ancien au plus récent : ${liste(enonce(rng, choisis).map((e) => e.court))}.`,
     choisis.map((e) => ({ label: dated(e), t: e.t })),
-    'Lis les dates : un siècle en chiffres romains se compare aux années.',
-    `On range selon les dates.${louis}`,
+    choisis.includes(PERIODE)
+      ? 'Lis les dates. Pour un siècle, pense aux années qu’il contient.'
+      : 'Lis les dates. Cherche d’abord la plus petite année.',
+    '',
   );
+  return {
+    ...q,
+    steps: [
+      'Lis la date écrite entre parenthèses après chaque repère.',
+      comparer(choisis),
+      rangeAinsi(chrono(choisis).map((e) => e.court)),
+    ],
+  };
 };
 
 const ordre4: Generator = (rng) => {
-  const choisis = rng.shuffle([...EVENEMENTS]).slice(1);
+  const remise = rng.int(0, 1) === 0;
+  // En association, la période serait trouvée sans mémoire : seule date écrite en siècles.
+  const possibles = repartis(rng).filter((e) => remise || e !== PERIODE);
+  const choisis = enonce(rng, rng.shuffle(possibles).slice(0, 4));
   const noms = liste(choisis.map((e) => e.court));
-  if (rng.int(0, 1) === 0) {
-    return ranger(
+  const sorted = chrono(choisis);
+  const anciens = sorted.slice(0, 2);
+  const suivants = sorted.slice(2);
+  if (remise) {
+    const q = ranger(
       rng,
       `Sans les dates, remets en ordre : ${noms}.`,
       choisis.map((e) => ({ label: e.label, t: e.t })),
-      'Souviens-toi : les temps anciens, puis les rois, puis la Révolution.',
-      `On retrouve les dates : ${[...choisis]
-        .sort((a, b) => a.t - b.t)
-        .map((e) => e.date)
-        .join(', ')}.`,
+      'Pense d’abord au repère le plus ancien, puis au plus récent.',
+      '',
     );
+    return {
+      ...q,
+      steps: [
+        'Retrouve de mémoire la date de chaque repère.',
+        `Retrouve les plus anciens : ${anciens.map(bref).join(' ; ')}.`,
+        `Retrouve les suivants : ${suivants.map(bref).join(' ; ')}.`,
+        rangeAinsi(sorted.map((e) => e.court)),
+      ],
+    };
   }
-  return association(
+  const q = association(
     rng,
     `Sans aide, associe chaque événement à sa date : ${noms}.`,
     choisis.map((e) => [e.label, e.date] as const),
     'Commence par les dates dont tu es sûr.',
-    ['Chaque événement a un repère dans le temps.', ...choisis.map((e) => cite(e.preuve))],
+    [],
   );
+  const paires = (list: readonly Evenement[]) => list.map((e) => `${e.court} → ${e.date}`).join(' ; ');
+  return {
+    ...q,
+    steps: [
+      'Commence par les événements dont tu connais bien la date.',
+      `Associe les plus anciens : **${paires(anciens)}**.`,
+      `Associe les suivants : **${paires(suivants)}**.`,
+    ],
+  };
 };
 
 /** Événements inventés du récit (signalés comme tels). */
@@ -1027,57 +1380,79 @@ const INVENTIONS = [
   'Le grand chêne est planté',
 ] as const;
 
-/** Intervalle entre deux repères du programme, où un seul événement inventé peut se placer. */
-interface Creux {
-  /** Position dans le temps. */
-  readonly t: number;
-  /** Siècles entièrement compris dans l’intervalle. */
-  readonly siecles: readonly number[];
-  /** Indice par comparaison avec les repères voisins. */
-  readonly relatif: string;
-}
+/** Repères du programme que le mémo ne donne pas : le niveau 5 en demande toujours deux. */
+const HORS_MEMO = [VINCI, MAGELLAN, LOUIS_XIV, CODE_NOIR] as const;
 
-const CREUX: readonly Creux[] = [
-  { t: 650, siecles: [6, 7], relatif: 'avant le couronnement de Charlemagne' },
-  { t: 1050, siecles: [10, 11, 12], relatif: 'après le couronnement de Charlemagne, mais avant le règne de Louis IX' },
-  { t: 1500, siecles: [14, 15, 16, 17], relatif: 'après le règne de Louis IX, mais avant la Révolution' },
-];
+/** Écarts, en années, entre un repère et l’événement inventé. */
+const ECARTS = [
+  [10, 'dix'],
+  [20, 'vingt'],
+  [30, 'trente'],
+  [40, 'quarante'],
+  [50, 'cinquante'],
+] as const;
 
+/** Un événement inventé reste à cette distance, au moins, de chaque repère : sa place est unique. */
+const MARGE = 5;
+
+/** Façon de nommer un repère après « avant » ou « après ». */
+const moment = (e: Evenement) => {
+  if (e === COLOMB) return 'l’arrivée de Christophe Colomb en Amérique';
+  if (e === VINCI) return 'le début du séjour de Léonard de Vinci en France';
+  if (e === DOLEANCES) return 'la rédaction des cahiers de doléances';
+  return e.court;
+};
+
+/**
+ * Niveau 5 : quatre repères à dater de mémoire (dont deux absents du mémo), puis un événement inventé, situé par un
+ * nombre d’années avant ou après l’un d’eux. L’indice ne dit rien de l’ordre des repères entre eux.
+ */
 const ordre5: Generator = (rng) => {
-  // Les dates des repères du programme sont à retrouver de mémoire ; les autres se déduisent d’indices.
-  const programme = [CHARLEMAGNE, LOUIS_IX, REVOLUTION, ...(rng.int(0, 1) === 0 ? [NAPOLEON] : [])];
-  const [creuxSiecle, creuxRelatif] = rng.shuffle([...CREUX]) as [Creux, Creux, Creux];
-  const [nomSiecle, nomRelatif] = rng.shuffle([...INVENTIONS]) as [string, string, ...string[]];
-  const c = rng.pick(creuxSiecle.siecles);
-  const recit = [
-    ...programme.map((e) => `Repère du programme : « ${e.label} ».`),
-    `Événement inventé : « ${nomSiecle} », au ${siecle(c)} siècle.`,
-    `Événement inventé : « ${nomRelatif} », ${creuxRelatif.relatif}.`,
-  ];
-  const tous: readonly Repere[] = [
-    ...programme,
-    { label: nomSiecle, t: creuxSiecle.t },
-    { label: nomRelatif, t: creuxRelatif.t },
-  ];
+  const horsMemo = rng.shuffle([...HORS_MEMO]).slice(0, 2);
+  const autres = [COLOMB, NANTES, ...HORS_MEMO, rng.pick(ANNEE_1789)].filter((e) => !horsMemo.includes(e));
+  const reperes = chrono([...horsMemo, ...rng.shuffle(autres).slice(0, 2)]);
+  const places = reperes
+    // Une expédition dure plusieurs années : on ne compte pas à partir d’elle.
+    .filter((e) => e !== MAGELLAN)
+    .flatMap((ancre) =>
+      ECARTS.flatMap(([ecart, mot]) =>
+        ([1, -1] as const).map((signe) => ({ ancre, ecart, mot, signe, t: anneeDe(ancre) + signe * ecart })),
+      ),
+    )
+    .filter((p) => reperes.every((e) => Math.abs(p.t - e.t) >= MARGE));
+  const { ancre, ecart, mot, signe, t } = rng.pick(places);
+  const nom = rng.pick(INVENTIONS);
   const q = ranger(
     rng,
-    'Lis le récit : la guide mélange tout ! Remets les événements dans l’ordre du temps.',
-    tous,
-    'Retrouve les dates que tu connais. Place ensuite les événements inventés grâce aux indices.',
-    [
-      `Repères à connaître : ${programme.map((e) => `« ${e.label} » ${e.date}`).join(' ; ')}.`,
-      `« ${nomSiecle} » est au ${siecle(c)} siècle. ${bornes(c)} On le place donc ${creuxSiecle.relatif}.`,
-      `« ${nomRelatif} » se place ${creuxRelatif.relatif}.`,
-    ].join(' '),
+    'Le récit est dans le désordre ! Remets les événements dans l’ordre du temps.',
+    [...reperes, { label: nom, t }],
+    'Retrouve les dates que tu connais. Compte ensuite l’année de l’événement inventé.',
+    '',
   );
+  const lignes = [
+    ...reperes.map((e) => ({ t: e.t, texte: `Repère d’histoire : ${e.label}.` })),
+    {
+      t,
+      texte: `Événement inventé : « ${nom} », ${mot} ans ${signe > 0 ? 'après' : 'avant'} ${moment(ancre)}.`,
+    },
+  ].sort((a, b) => a.t - b.t);
+  const precedent = reperes.filter((e) => e.t < t).at(-1);
+  const place = precedent ? `juste après ${precedent.court}` : `avant ${at(reperes, 0).court}`;
+  const ordre = [...reperes.map((e) => ({ nom: e.court, t: e.t })), { nom, t }].sort((a, b) => a.t - b.t);
   return {
     ...q,
-    steps: [...programme.map((e) => cite(e.preuve)), ...q.steps],
+    steps: [
+      `Retrouve d’abord : ${reperes.slice(0, 2).map(bref).join(' ; ')}.`,
+      `Retrouve ensuite : ${reperes.slice(2).map(bref).join(' ; ')}.`,
+      `Calcule l’année inventée : ${anneeDe(ancre)} ${signe > 0 ? '+' : '−'} ${ecart} = ${t}. C’est ${place}.`,
+      rangeAinsi(ordre.map((o) => o.nom)),
+    ],
     figure: {
       kind: 'document',
       title: 'Le récit dans le désordre',
-      lines: rng.shuffle(recit),
-      credit: 'Texte écrit pour l’exercice ; les repères viennent du programme du cycle 3.',
+      // Jamais dans l’ordre du temps : le document donnerait la réponse.
+      lines: shuffled(rng, lignes).map((l) => l.texte),
+      credit: 'Texte écrit pour l’exercice ; les repères viennent du programme d’histoire du CM1.',
     },
     targetSeconds: 90,
   };
@@ -1089,53 +1464,95 @@ export const SKILLS: readonly Skill[] = [
   skill(
     'hcm1-siecles-romains',
     'Siècles et chiffres romains',
-    [
-      'Un **siècle** dure cent ans. Son numéro s’écrit en **chiffres romains** : I vaut 1, V vaut 5, X vaut 10.',
-      'Petite lettre après, on ajoute : VI = 6. Petite lettre avant, on enlève : IV = 4.',
-      'Le Ier siècle va de 1 à 100. Le XVIIIe va de 1701 à 1800 : 1789 en fait partie, et 1800 aussi !',
-    ],
-    [
-      PREUVES.siecle,
-      PREUVES.bornes,
-      PREUVES.lettres,
-      PREUVES.quatre,
-      PREUVES.neuf,
-      PREUVES.quatorze,
-      PREUVES.siecleRomain,
-    ],
+    {
+      memo: [
+        'Un **siècle** dure 100 ans ; en **chiffres romains**, I vaut 1, V vaut 5, X vaut 10.',
+        'Ajoute un I placé après (VI = 6), enlève un I placé avant (IV = 4).',
+        'Le Ier siècle va de 1 à 100, le IIe de 101 à 200.',
+      ],
+      sens: {
+        type: 'usage',
+        text: 'Pour lire un siècle : son numéro s’écrit le plus souvent en chiffres romains.',
+        source: 'tlfi-siecle',
+        citation:
+          "Quand l'adj. numéral ordinal est écrit en chiffres, il l'est gén. en chiffres romains plutôt qu'en chiffres arabes.",
+      },
+      preuves: [
+        PREUVES.siecle,
+        PREUVES.bornes,
+        PREUVES.lettres,
+        PREUVES.quatre,
+        PREUVES.neuf,
+        PREUVES.quatorze,
+        PREUVES.siecleRomain,
+      ],
+    },
     [siecles1, siecles2, siecles3, siecles4, siecles5],
   ),
   skill(
     'hcm1-frise-chronologique',
     'La frise chronologique',
-    [
-      'La **frise chronologique** est un dessin du temps. On y place des dates, de la plus ancienne à la plus récente.',
-      'Un **siècle** dure 100 ans. Un **millénaire** dure 1 000 ans.',
-      'Pour une durée, soustrais : de 800 à 1800, il y a 1 000 ans.',
-    ],
-    [PREUVES.frise, PREUVES.siecle, PREUVES.millenaire, PREUVES.charlemagne, PREUVES.revolution, PREUVES.napoleon],
+    {
+      memo: [
+        'La **frise chronologique** est un dessin qui montre le temps.',
+        'Sur nos frises, lis de haut en bas : du plus ancien au plus récent.',
+        'Pour une durée, soustrais : un **siècle** vaut 100 ans, un **millénaire** 1 000.',
+      ],
+      sens: {
+        type: 'usage',
+        text: 'En histoire, la frise t’aide à voir le temps long et à organiser les événements entre eux.',
+        source: PROG.source,
+        citation: PREUVES.organiser.quote,
+      },
+      preuves: [PREUVES.organiser, PREUVES.siecle, PREUVES.millenaire],
+    },
     [frise1, frise2, frise3, frise4, frise5],
   ),
-  skill(
-    'hcm1-avant-apres-jc',
-    'Avant et après J.-C.',
-    [
-      'L’**ère chrétienne** commence à la date supposée de la naissance de Jésus-Christ. C’est le point de départ.',
-      '**J.-C.** veut dire Jésus-Christ. On écrit « av. J.-C. » avant ce point, « apr. J.-C. » après.',
-      'Avant J.-C., on compte à rebours : 500 av. J.-C. est plus ancien que 100 av. J.-C.',
-    ],
-    [PREUVES.ere, PREUVES.jc, PREUVES.siecle, PREUVES.charlemagne, PREUVES.revolution],
-    [jc1, jc2, jc3, jc4, jc5],
-  ),
+  // Version 1 inchangée : son identifiant porte la progression des élèves.
+  {
+    id: 'hcm1-avant-apres-jc',
+    title: 'Avant et après J.-C.',
+    levels: 5,
+    version: 1,
+    lesson: {
+      memo: [
+        'L’**ère chrétienne** commence à la date supposée de la naissance de Jésus-Christ. C’est le point de départ.',
+        '**J.-C.** veut dire Jésus-Christ. On écrit « av. J.-C. » avant ce point, « apr. J.-C. » après.',
+        'Avant J.-C., on compte à rebours : 500 av. J.-C. est plus ancien que 100 av. J.-C.',
+      ],
+      source: PROG_2020,
+      sources: [
+        ...new Set([
+          'cycle3-2020',
+          ...[PREUVES.ere, PREUVES.jc, PREUVES.siecle, PREUVES.charlemagne, PREUVES.revolution].map((p) => p.source),
+        ]),
+      ],
+    },
+    generate: (rng: Rng, level: Level) => at([jc1, jc2, jc3, jc4, jc5], level - 1)(rng),
+  },
   skill(
     'hcm1-ordonner-evenements',
     'Ordonner des événements',
-    [
-      'La **chronologie** range les faits dans l’ordre où ils arrivent. Cherche d’abord leurs dates !',
-      'Un **événement** plus ancien a une date plus petite après J.-C. : 800 vient avant 1789.',
-      'Repères : Charlemagne en 800, Louis IX au XIIIe siècle, la Révolution en 1789, Napoléon empereur en 1804.',
-    ],
-    [PREUVES.ordonner, PREUVES.chronologie, ...EVENEMENTS.map((e) => e.preuve)],
+    {
+      memo: [
+        'La **chronologie** range chaque **événement** dans l’ordre du temps.',
+        'La plus petite année vient en premier : 1492 avant 1789.',
+        'Repères : Colomb en 1492, l’édit de Nantes en 1598, la Bastille en 1789.',
+      ],
+      sens: {
+        type: 'metier',
+        text: 'La chronologie est aussi une science : elle cherche les dates des événements de l’histoire.',
+        source: 'academie-chronologie',
+        citation: 'Science qui a pour objet la datation des évènements historiques.',
+      },
+      preuves: [
+        PREUVES.organiser,
+        PREUVES.revolutionnaire,
+        PREUVES.chronologie,
+        PREUVES.esclaves,
+        ...EVENEMENTS.map((e) => e.preuve),
+      ],
+    },
     [ordre1, ordre2, ordre3, ordre4, ordre5],
   ),
 ];

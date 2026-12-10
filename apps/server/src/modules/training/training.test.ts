@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
 import { fmt, generate } from '@epicademie/content';
-import { defiScore, referenceSecondsOf } from '@epicademie/engine';
+import { defiScore, ECONOMY, coinsForXp, referenceSecondsOf } from '@epicademie/engine';
 import type {
   AnswerResult,
   BossOverview,
@@ -380,16 +380,17 @@ describe('parties d’entraînement', () => {
     // 2e essai ne compte pas pour le coffre : record acquis, mais aucun coffre.
     expect(got.chest).toBeNull();
     expect(got.chests).toEqual([]);
-    // Sans 2e essai, le record donne bien son coffre.
+    // Sans 2e essai, le record donne bien son coffre (le coffre du jour n'a pas été ouvert).
     const clean = await start('m5-tables', 'survie');
     for (let seed = 1; seed <= 6; seed++) await answer(clean, seed, true);
     expect((await finish(clean)).chest).not.toBeNull();
   });
 
-  it('défis : XP plafonnée par partie ; coffre pour un nouveau record seulement, tenu par le serveur', async () => {
+  it('défis : XP plafonnée par partie ; un seul coffre complet par jour, tenu par le serveur', async () => {
     const first = await survive(12);
     expect(first.xpGained).toBe(100);
     expect(first.defi).toMatchObject({ previousBest: 0, record: true });
+    expect(first.defi?.dailyChestDone ?? false).toBe(false);
     expect(first.chest).not.toBeNull();
     const best = first.defi?.points ?? 0;
     expect(best).toBeGreaterThan(0);
@@ -400,9 +401,14 @@ describe('parties d’entraînement', () => {
     expect(same.defi).toEqual({ points: best, previousBest: best, record: false });
     expect(same.chest).toBeNull();
 
+    // Nouveau record le même jour : le coffre du jour est déjà ouvert, pièces seules à la place.
     const better = await survive(15);
     expect(better.defi?.record).toBe(true);
-    expect(better.chest).not.toBeNull();
+    expect(better.defi?.dailyChestDone).toBe(true);
+    expect(better.chest).toBeNull();
+    expect(better.chests).toEqual([]);
+    // 15 bonnes réponses en Survie = coffre épique (65 pièces) : les pièces seules du coffre.
+    expect(better.coinsGained).toBe(coinsForXp(100) + ECONOMY.chest.content.epique.coins);
     expect((await records())[0]?.points).toBe(better.defi?.points);
   });
 
@@ -480,6 +486,63 @@ describe('parties d’entraînement', () => {
     await answer(defi, 12, false);
     await finish(defi);
     expect(await state()).toMatchObject({ stage: before?.stage, best: before?.best, due: before?.due, attempts: 7 });
+  });
+
+  it('session chrono avec 1 erreur sur une notion Or : ni stage ni best ni due ne changent', async () => {
+    // Notion acquise (Or, best 5) au palier 3, prochaine révision dans deux semaines.
+    const or = {
+      stage: 3,
+      due: '2026-11-30',
+      attempts: 4,
+      correct: 4,
+      recent: [true, true, true, true],
+      maintained: 1,
+      bestSeries: 5,
+      bestLevel: 5,
+    };
+    await t.database.db
+      .insert(skillStates)
+      .values({ profileId, skillId: 'm5-tables', ...or })
+      .onConflictDoUpdate({ target: [skillStates.profileId, skillStates.skillId], set: or });
+    const state = async () => (await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>()[0];
+    const before = await state();
+    expect(before).toMatchObject({ stage: 3, best: 5, due: '2026-11-30' });
+    const defi = await start('m5-tables', 'chrono');
+    await answer(defi, 11, true);
+    await answer(defi, 12, false);
+    await finish(defi);
+    // L'erreur est enregistrée (suivi parent : attempts, correct, recent) mais la notion acquise
+    // n'est ni dégradée ni repoussée.
+    expect(await state()).toMatchObject({
+      stage: before?.stage,
+      best: before?.best,
+      due: before?.due,
+      attempts: 6,
+      correct: 5,
+    });
+  });
+
+  it('défis : le premier coffre du jour sur une notion à revoir monte d’un cran', async () => {
+    // Notion acquise (Or) et à revoir aujourd'hui.
+    const due = {
+      stage: 3,
+      due: '2026-11-16',
+      attempts: 4,
+      correct: 4,
+      recent: [true, true, true, true],
+      maintained: 1,
+      bestSeries: 5,
+      bestLevel: 5,
+    };
+    await t.database.db
+      .insert(skillStates)
+      .values({ profileId, skillId: 'm5-tables', ...due })
+      .onConflictDoUpdate({ target: [skillStates.profileId, skillStates.skillId], set: due });
+    // 6 bonnes réponses en Survie = coffre commun, monté d'un cran (rare) grâce à la révision.
+    const defi = await survive(6);
+    expect(defi.defi?.record).toBe(true);
+    expect(defi.defi?.dailyChestDone ?? false).toBe(false);
+    expect(defi.chest?.rarity).toBe('rare');
   });
 
   it('« Je ne sais pas » : compté comme une erreur', async () => {

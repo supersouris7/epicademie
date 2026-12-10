@@ -14,6 +14,16 @@ export function comboMultiplier(streak: number): number {
   return 1;
 }
 
+/**
+ * Défis : le combo d'XP est plafonné à ×1,5 (décision du 09/12/2026, docs/adr/0019) ; le combo de
+ * points du score reste à ×5 (`comboOf`, defi.ts).
+ */
+export const DEFI_XP_COMBO_CAP = 1.5;
+
+export function defiComboMultiplier(streak: number): number {
+  return Math.min(comboMultiplier(streak), DEFI_XP_COMBO_CAP);
+}
+
 /** Bonus de vitesse : plein bonus sous la moitié du temps cible, nul au-delà du temps cible. */
 export function speedBonus(durationMs: number, targetSeconds: number): number {
   const t = durationMs / 1000;
@@ -35,6 +45,13 @@ export function xpForAnswer(a: AnswerXpInput): number {
   if (!a.correct) return 0;
   if (a.variant) return XP_PER_VARIANT;
   return Math.round((XP_PER_CORRECT + speedBonus(a.durationMs, a.targetSeconds)) * comboMultiplier(a.streak));
+}
+
+/** Défi : comme `xpForAnswer`, mais avec le combo d'XP plafonné à `DEFI_XP_COMBO_CAP`. */
+export function defiXpForAnswer(a: AnswerXpInput): number {
+  if (!a.correct) return 0;
+  if (a.variant) return XP_PER_VARIANT;
+  return Math.round((XP_PER_CORRECT + speedBonus(a.durationMs, a.targetSeconds)) * defiComboMultiplier(a.streak));
 }
 
 /**
