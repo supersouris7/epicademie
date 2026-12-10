@@ -20,7 +20,7 @@ const GLOW = {
 };
 
 /**
- * Récompense au bout d'un parcours. Grisée avec sa progression tant qu'elle n'est pas gagnée ; gagnée, la
+ * Récompense au bout d'un parcours. Grisée tant qu'elle n'est pas gagnée ; gagnée, la
  * tuile s'éclaire (halo doré qui pulse, l'image fait deux petits à-coups) et se touche pour la récupérer.
  * « Réduire les animations » : tuile soulignée en doré, sans mouvement.
  */

@@ -14,17 +14,29 @@ const today = '2026-11-16';
 const none = new Map<string, SkillState>();
 
 describe('série d’entraînement', () => {
-  it('5 questions régulières, variante après chaque erreur', () => {
+  it('5 questions au total, variantes comprises : chaque erreur en remplace une', () => {
     let s = startTraining(['a'], none);
     let seed = 1;
     while (!isFinished(s)) {
       const q = nextQuestion(s, none, today, { random: 0.5, seed: seed++ });
-      const wrong = !q.variant && regularCount(s) % 3 === 0; // une erreur toutes les 3 questions
+      const wrong = !q.variant && regularCount(s) % 2 === 0; // une erreur toutes les 2 questions régulières
       s = recordAnswer(s, q, !wrong);
       if (wrong) expect(s.pendingVariant).toEqual({ skillId: 'a', level: q.level });
     }
-    expect(regularCount(s)).toBe(TRAINING_LENGTH);
+    expect(s.answers).toHaveLength(TRAINING_LENGTH);
     expect(s.answers.filter((a) => a.variant)).toHaveLength(2);
+    expect(regularCount(s)).toBe(3); // 2 variantes ont pris la place de 2 questions régulières
+  });
+
+  it('une erreur à la dernière question ne prolonge pas la série', () => {
+    let s = startTraining(['a'], none);
+    for (let i = 0; i < 4; i++) s = recordAnswer(s, nextQuestion(s, none, today, { random: 0, seed: i }), true);
+    const last = nextQuestion(s, none, today, { random: 0, seed: 4 });
+    expect(last.variant).toBe(false);
+    s = recordAnswer(s, last, false);
+    expect(s.pendingVariant).toBeNull();
+    expect(isFinished(s)).toBe(true);
+    expect(s.answers).toHaveLength(TRAINING_LENGTH);
   });
 
   it('une variante ratée ne déclenche pas de nouvelle variante', () => {

@@ -8,21 +8,18 @@ import { request } from '../../shared/api/client.ts';
 import { dailyQuery, streakCatchUpKey, useStreakCatchUpQuery } from './api.ts';
 import { markOpeningSeen, openingSeen } from './openingSeen.ts';
 import { OpeningFire } from './OpeningFire.tsx';
-import { StreakBar } from './StreakBar.tsx';
 
 /** Le compteur, puis le mot, puis l'invitation arrivent à la suite du feu (s). */
 const NOOP = (): void => undefined;
 const COUNT_AT = 1.1;
 const LABEL_AT = 1.6;
 const HINT_AT = 2.4;
-/** Avancée du feu sur la barre de la série jusqu'à aujourd'hui (s). */
-const BAR_AT = 1.3;
 
 /**
  * Ouverture du jour : à la première arrivée du jour sur l'accueil (par profil, sur cet appareil), un écran
- * plein, au fond des menus, où le feu monte du bas et annonce les jours d'affilée. Un jour de récompense
- * (4e, 7e), un toucher mène à l'écran d'ouverture du coffre, puis au jeu. Un toucher ou Échap passe.
- * Figé avec les animations réduites.
+ * plein, au même fond que les menus, où le feu monte du bas et annonce les jours d'affilée (pas de barre de
+ * la série ici : elle reste sur l'accueil). Un jour de récompense (4e, 7e), un toucher mène à l'écran
+ * d'ouverture du coffre, puis au jeu. Un toucher ou Échap passe. Figé avec les animations réduites.
  */
 export function DailyOpening({ profileId }: { readonly profileId: string | null }) {
   const onHome = useLocation().pathname === '/hub';
@@ -77,13 +74,6 @@ function Opening({
 }: Props & { readonly chests: readonly Chest[]; readonly keys: StreakCatchUp['keys'] }) {
   const reduce = useReducedMotionConfig() ?? false;
   const days = streak.days;
-  // Barre de la série : le feu part de la veille et avance jusqu'à aujourd'hui (animé), coffres posés.
-  const [shown, setShown] = useState(reduce ? days : Math.max(0, days - 1));
-  useEffect(() => {
-    if (reduce) return;
-    const t = window.setTimeout(() => setShown(days), BAR_AT * 1000);
-    return () => window.clearTimeout(t);
-  }, [days, reduce]);
   const qc = useQueryClient();
   /** Coffre en cours d'ouverture (rang), sinon l'écran du feu. */
   const [opening, setOpening] = useState<number | null>(null);
@@ -140,7 +130,8 @@ function Opening({
       onClick={() => act.current.advance()}
       aria-label={reward ? 'Récupérer ta récompense' : 'Jouer'}
       data-testid="daily-opening"
-      className="fixed inset-0 z-[60] flex cursor-pointer flex-col items-center justify-between overflow-hidden bg-[var(--bg)] bg-[radial-gradient(ellipse_90%_45%_at_50%_0%,color-mix(in_srgb,var(--af-violet-500)_55%,transparent),transparent),radial-gradient(ellipse_80%_35%_at_50%_100%,color-mix(in_srgb,var(--af-orange-500)_14%,transparent),transparent)] px-4 text-center"
+      // Le même fond que les menus de l'app (halo de page défini dans index.css).
+      className="fixed inset-0 z-[60] flex cursor-pointer flex-col items-center justify-between overflow-hidden bg-[var(--bg)] [background-image:var(--page-glow)] px-4 text-center"
     >
       <OpeningFire days={days} />
       <span aria-hidden />
@@ -163,13 +154,6 @@ function Opening({
           {...appear(LABEL_AT, { y: 12 })}
         >
           {days > 1 ? 'jours d’affilée !' : 'jour : la série commence !'}
-        </motion.span>
-        {/* La barre de la série avec ses coffres, sur un fond sombre (lisible devant le feu) : le feu avance jusqu'à aujourd'hui. */}
-        <motion.span
-          className="mt-4 block w-[min(92vw,30rem)] rounded-2xl bg-[#120a2e]/70 px-3 pb-1 shadow-[0_4px_18px_rgba(0,0,0,0.45)]"
-          {...appear(LABEL_AT, { y: 16 })}
-        >
-          <StreakBar streak={{ ...streak, days: shown }} />
         </motion.span>
       </span>
       <motion.span

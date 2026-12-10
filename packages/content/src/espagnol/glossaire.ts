@@ -286,6 +286,27 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Dans « coger », le « g » devient « j » devant le « o » de yo : cojo.',
   },
   {
+    id: 'enclise',
+    word: 'enclise',
+    forms: ['enclise', 'enclises'],
+    definition: 'Pronom complément collé à la fin du verbe, sans espace ni trait d’union.',
+    example: '« dime » = « di » + « me » : le pronom « me » est collé au verbe.',
+  },
+  {
+    id: 'pronom-complement',
+    word: 'pronom complément',
+    forms: ['pronom complément', 'pronoms compléments'],
+    definition: 'Petit mot qui remplace ce que le verbe complète (me, te, lo, la, le).',
+    example: 'Dans « ábrelo », « lo » remplace « el libro » : « ouvre-le ».',
+  },
+  {
+    id: 'futur-proche',
+    word: 'futur proche',
+    forms: ['futur proche'],
+    definition: 'Façon de dire ce qu’on va faire bientôt, avec « aller » en français et « ir a » en espagnol.',
+    example: '« Vamos a cantar » : nous allons chanter.',
+  },
+  {
     id: 'imparfait',
     word: 'imparfait',
     forms: ['imparfait', 'imparfaits'],
@@ -327,13 +348,6 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['obligation personnelle'],
     definition: 'Dire qu’une personne précise doit faire quelque chose.',
     example: '« Tengo que estudiar » : je dois étudier.',
-  },
-  {
-    id: 'enclise',
-    word: 'enclise',
-    forms: ['enclise'],
-    definition: 'Pronom collé à la fin du verbe, en un seul mot.',
-    example: '« leerlo » : « leer » suivi de « lo ».',
   },
   {
     id: 'chronologie',

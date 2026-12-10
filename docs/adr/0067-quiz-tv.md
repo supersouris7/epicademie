@@ -17,18 +17,18 @@ toutes les familles inscrites.
 
 ### Écarts avec l'ADR 0040
 
-| Sujet       | 0040                                  | Quiz TV (cet ADR)                                                                 |
-| ----------- | ------------------------------------- | --------------------------------------------------------------------------------- |
-| Pseudo      | proposé par le serveur, jamais saisi  | saisi, **filtré** par le serveur, avec suggestion et dé                           |
-| Questions   | une par joueur, selon sa classe       | **une seule question à l'écran, visant un niveau** ; les niveaux tournent         |
-| Niveau      | classe du profil                      | **choisi en un toucher à l'arrivée** (CM1 à 3e, Adulte), pas lié à un compte      |
-| Téléphone   | régénère la question depuis la graine | ne reçoit **ni énoncé ni corrigé** : seulement les quatre boutons                 |
-| Manettes    | 8                                     | **10**                                                                            |
-| Équipes     | 2                                     | **2 à 4**, répartition automatique équilibrée ou « chacun choisit »               |
-| Code        | 4 lettres (130 321)                   | **5 lettres** (19 consonnes, 2 476 099 combinaisons)                              |
-| Hôte absent | salle fermée après 30 s               | après **60 s** (rechargement d'un écran de télé)                                  |
-| Inscrits    | rejoignent avec leur profil           | rejoignent comme les autres, avec un pseudo temporaire : rien n'est lié au compte |
-| Accès       | non précisé                           | toutes les familles inscrites ; chapitres gratuits seulement sans abonnement      |
+| Sujet       | 0040                                  | Quiz TV (cet ADR)                                                                             |
+| ----------- | ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Pseudo      | proposé par le serveur, jamais saisi  | saisi, **filtré** par le serveur, avec suggestion et dé                                       |
+| Questions   | une par joueur, selon sa classe       | **une seule question à l'écran, visant un niveau** ; les niveaux tournent                     |
+| Niveau      | classe du profil                      | **choisi en un toucher à l'arrivée** (CM1 à 3e, Adulte), pas lié à un compte                  |
+| Téléphone   | régénère la question depuis la graine | ne reçoit **ni énoncé ni corrigé** : seulement les quatre boutons                             |
+| Manettes    | 8                                     | **10**                                                                                        |
+| Équipes     | 2                                     | **2 à 4**, répartition automatique équilibrée ou « chacun choisit »                           |
+| Code        | 4 lettres (130 321)                   | **5 lettres** (19 consonnes, 2 476 099 combinaisons)                                          |
+| Hôte absent | salle fermée après 30 s               | après **15 min**, partie en pause entre-temps (un écran coupé ne perd plus la partie en 60 s) |
+| Inscrits    | rejoignent avec leur profil           | rejoignent comme les autres, avec un pseudo temporaire : rien n'est lié au compte             |
+| Accès       | non précisé                           | toutes les familles inscrites ; chapitres gratuits seulement sans abonnement                  |
 
 ### Salle et sécurité (inchangé sauf écarts)
 
@@ -39,19 +39,25 @@ toutes les familles inscrites.
 - **Limitation des codes faux** : 10 par adresse (préfixe /64 en IPv6) et par 10 minutes, puis refus. Code inconnu, salle
   complète (« La salle est complète (10 joueurs). ») et partie en cours (« Partie en cours : attends la prochaine. ») sont
   des messages distincts, tous comptés comme des essais : un code valide ne se découvre pas sans coûter d'essais.
+- **Limitation des créations de place** : 10 par adresse et par 10 minutes, puis refus pendant une fenêtre (la reprise de
+  sa place par jeton reste possible) : un détenteur du code ne peut pas enchaîner arrivées et départs pour remplir les
+  10 places ou encombrer la salle.
 - **Verrou au lancement** : posé avant le tirage des questions (personne n'entre pendant qu'il a lieu) ; les arrivées
   inachevées (sans pseudo ni niveau) sont libérées ; « Rejouer » rouvre la salle. Une arrivée qui n'a pas choisi pseudo et
-  niveau en 2 minutes perd sa place (une adresse qui ouvre dix connexions ne remplit pas la salle).
-- **Expirations** : salon jamais lancé 10 min, inactivité 15 min, durée totale 2 h, hôte absent 60 s. Tout est alors effacé :
+  niveau en 2 minutes perd sa place (et le plafond de créations de place par adresse bloque les ouvertures en boucle).
+- **Expirations** : salon jamais lancé 10 min, inactivité 15 min, durée totale 2 h, hôte absent 15 min. Tout est alors effacé :
   salle, places, pseudos, scores, jetons ; les téléphones sont déconnectés et vident leur `sessionStorage`.
 - **Confidentialité** : rien en base pour les invités ; ni pseudo, ni code, ni adresse dans les journaux ; l'adresse ne sert
   qu'au compteur de tentatives, oublié avec sa fenêtre. Aucun service extérieur : le QR code est généré dans le navigateur
   de l'écran, la page des invités n'appelle que le serveur du jeu et ne contient aucun lien vers l'inscription (test).
 - **Ce que voit chacun** : l'écran voit tout (pseudos, scores, la question) ; un téléphone ne voit que sa place, son niveau,
   son équipe, son résultat. **La bonne réponse n'est jamais envoyée à un téléphone avant la révélation**, l'énoncé jamais ;
-  les libellés des quatre réponses ne partent que si le joueur coche « Voir les réponses sur mon téléphone »
-  (accessibilité). Temps de réponse mesuré par le serveur à la réception ; une réponse tardive, une 2e réponse ou une
-  réponse hors niveau est ignorée.
+  les libellés des réponses ne partent que si le joueur coche « Voir les réponses sur mon téléphone »
+  (accessibilité). Temps de réponse mesuré par le serveur à la réception ; une réponse tardive, une 2e réponse, une
+  réponse hors niveau ou hors des réponses proposées est ignorée.
+- **Envois** : une vue n'est renvoyée à un écran que si elle a changé depuis le dernier envoi (empreinte sans le temps
+  restant, que le client compte seul) : un réglage qui ne change rien pour un téléphone ne lui envoie rien, et la
+  réponse d'un joueur n'est renvoyée qu'à lui et à l'écran — pas un envoi complet aux 11 écrans à chaque événement.
 
 ### Pseudo libre filtré
 
@@ -78,9 +84,10 @@ de bonne foi, pas une garantie : l'hôte peut retirer un joueur d'un clic (✕),
 - Question tirée à l'avance au lancement (`quiz-questions.ts`) dans les **matières choisies par l'hôte** (1 à 3, ou
   toutes), au **niveau visé** (`chaptersOf(matière, niveau)` ; Adulte : son parcours), limitée aux chapitres que la **famille
   hôte** peut jouer (`canPlayChapter` : chapitres gratuits sans abonnement, tous avec). Les matières alternent d'une
-  question à l'autre d'un même niveau ; pas de doublon de notion tant qu'il en reste. Seuls les **QCM à 4 réponses sans
-  audio** sont retenus (une manette a quatre boutons) : c'est la difficulté 2 des notions (la 1 propose 3 réponses, la 3 des
-  réponses saisies).
+  question à l'autre d'un même niveau, en préférant les matières qui ont encore des notions neuves ; pas de doublon de
+  notion tant qu'il en reste. Seuls les **QCM de 2 à 4 réponses sans audio** sont retenus (la manette a quatre boutons ;
+  une question à 2 ou 3 réponses se joue sur les premiers) : c'est la difficulté 2 des notions (la 3 propose des réponses
+  saisies).
 - **Repli** : un niveau sans contenu dans les matières choisies (Adulte hors maths ; une matière absente d'une classe)
   joue le contenu de la 5e des mêmes matières, puis les maths de 5e : chaque niveau a toujours des questions.
   Contenu insuffisant malgré tout (aucun chapitre jouable) : lancement refusé avec un message, salle rouverte.
@@ -159,7 +166,8 @@ de l'écran sur l'appareil lui-même ne permettait pas d'envoyer la partie sur l
   déconnectée et repart d'un code. Rechargement de la télé : le jeton, gardé en `sessionStorage`, la reconnecte à la même
   salle ; un jeton inconnu est refusé (nouveau code). Rien n'est écrit en base ni journalisé (ni code, ni jeton, ni libellé).
 - **Télécommande coupée** : si l'écran de commande de l'hôte se déconnecte, la partie se met en **pause** (si une question
-  ou un classement est en cours) ; sans retour sous 60 s, la salle expire comme avant et la télé est prévenue.
+  ou un classement est en cours) ; sans retour sous 15 min (la limite d'inactivité), la salle expire comme avant et la télé
+  est prévenue : un écran coupé ne perd plus la partie en 60 s.
 - **Télécommande** (`Remote.tsx`, téléphone) : réglages (matières, questions, rythme, mode, équipes), retrait et changement
   d'équipe des joueurs, « Lancer », pause, quitter (avec confirmation), rejouer, terminer. **« Je joue aussi »** ajoute
   l'hôte comme un invité de sa propre salle (même page, deuxième connexion avec le code de la salle ; pseudo proposé = nom du
@@ -190,10 +198,11 @@ de l'écran sur l'appareil lui-même ne permettait pas d'envoyer la partie sur l
 - Nouveaux fichiers : `packages/engine/src/quiz.ts` (règles pures), `apps/server/src/modules/realtime/{quiz,
 quiz-questions,pseudo-filter,tv-pairing}.ts`, `apps/web/src/features/quiz/{host,guest}`, `apps/web/rejoindre.html`.
 - `rooms.ts` perd les places de profils inscrits (`joinProfile`) ; `class-pool.ts` : réserves par niveau avec repli.
-- Limites connues : contenu à 4 réponses inégal selon les matières et niveaux (peu de notions de maths de 5e à 3e donnent
-  un QCM à 4 réponses : la partie y mêle surtout les autres matières ; des répétitions de notion sont possibles) ; le
-  filtre de pseudos est de bonne foi ; une partie d'une salle dont l'écran se coupe plus de 60 s est perdue ; plusieurs
-  instances du serveur ne sont pas gérées (ADR 0006).
+- Limites connues : contenu jouable à la manette inégal selon les matières et niveaux (peu de notions de maths de 5e à 3e
+  donnent un QCM de 2 à 4 réponses : la partie y mêle surtout les autres matières ; des répétitions de notion restent
+  possibles quand la réserve est épuisée) ; un Adulte hors maths joue le contenu de la 5e ; le
+  filtre de pseudos est de bonne foi ; une partie d'une salle dont l'écran se coupe plus de 15 min est perdue ; les e2e
+  du Quiz TV ne tournent que sur le profil ordinateur-tv ; plusieurs instances du serveur ne sont pas gérées (ADR 0006).
 
 ## Options écartées
 
