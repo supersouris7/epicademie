@@ -1,23 +1,19 @@
 import { render } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { noise, TRAIL, trailHeight } from '../../shared/ui/game/fire/fire.ts';
+import { fireProfile, noise, TRAIL } from '../../shared/ui/game/fire/fire.ts';
 import { FireTrail } from './FireTrail.tsx';
 
 describe('forme du feu', () => {
   const centers = [40, 115, 190];
 
-  it('bas sur le trait, plus haut sur les pastilles atteintes, plus haut encore sur le dernier jour', () => {
-    expect(trailHeight(centers, 77)).toBeCloseTo(TRAIL.base);
-    expect(trailHeight(centers, 600)).toBeCloseTo(TRAIL.base);
-    expect(trailHeight(centers, 40)).toBeCloseTo(TRAIL.pic);
-    expect(trailHeight(centers, 115)).toBeCloseTo(TRAIL.pic);
-    // Le dernier jour monte plus haut que les autres pastilles.
-    expect(trailHeight(centers, 190)).toBeCloseTo(TRAIL.last);
-    expect(trailHeight(centers, 190)).toBeGreaterThan(TRAIL.pic);
-    // Le bord d'une pastille rejoint le trait.
-    expect(trailHeight(centers, 40 + TRAIL.rim / 2 - 0.01)).toBeLessThan(TRAIL.pic);
-    expect(trailHeight(centers, 40 + TRAIL.rim / 2 - 0.01)).toBeGreaterThanOrEqual(TRAIL.base);
+  it('épouse le gris : l’épaisseur du trait entre les pastilles, le disque gris sur chacune', () => {
+    expect(fireProfile(77, centers)).toBeCloseTo(TRAIL.track / 2);
+    expect(fireProfile(40, centers)).toBeCloseTo(TRAIL.pill / 2);
+    expect(fireProfile(190, centers)).toBeCloseTo(TRAIL.pill / 2);
+    expect(fireProfile(600, centers)).toBeCloseTo(TRAIL.track / 2);
+    // Le bord d'un disque rejoint le trait.
+    expect(fireProfile(40 + TRAIL.pill / 2 - 0.01, centers)).toBeLessThan(TRAIL.track / 2 + 1);
   });
 
   it('bruit continu, entre 0 et 1', () => {
@@ -100,25 +96,20 @@ describe('feu sur le canvas', () => {
     expect([canvas.width, canvas.height]).toEqual([600, 180]);
   });
 
-  it('corps qui recouvre les pastilles atteintes, trois couches ondulantes, étincelles, 30 images par seconde au plus', () => {
+  it('fond et deux langues dans une découpe, quelques cendres, 30 images par seconde au plus', () => {
     mount();
     show(true);
     context.clearRect.mockClear();
     context.fill.mockClear();
+    context.clip.mockClear();
     context.arc.mockClear();
-    context.roundRect.mockClear();
     // Une seconde d'un écran à 60 Hz.
     for (let i = 1; i <= 60; i++) tick((i * 1000) / 60);
     expect(images()).toBe(30);
-    // À chaque image : un corps franc (qui cache les pastilles atteintes) puis les trois couches.
-    expect(context.roundRect).toHaveBeenCalledTimes(images());
-    expect(context.fill.mock.calls.length).toBeGreaterThanOrEqual(images() * 4);
-    expect(context.fill.mock.calls.length).toBeLessThanOrEqual(images() * (4 + TRAIL.embers));
-    // Pas de découpe : le feu n'est plus limité au gris de la barre.
-    expect(context.clip).not.toHaveBeenCalled();
-    // Les étincelles montent (des arcs), au plus `embers` par image.
-    expect(context.arc.mock.calls.length).toBeGreaterThan(0);
-    expect(context.arc.mock.calls.length).toBeLessThanOrEqual(images() * TRAIL.embers);
+    expect(context.fill.mock.calls.length).toBeLessThanOrEqual(30 * (2 + TRAIL.embers));
+    // Découpe : un disque par jour atteint ; le reste des arcs, ce sont les cendres.
+    expect(context.clip).toHaveBeenCalledTimes(images());
+    expect(context.arc.mock.calls.length).toBeGreaterThan(images() * 3);
   });
 
   it('arrêté hors de l’écran, relancé au retour, une seule boucle', () => {
@@ -140,11 +131,10 @@ describe('feu sur le canvas', () => {
     const view = mount(true);
     expect(view.getByTestId('fire-trail')).toHaveAttribute('data-still', 'true');
     expect(images()).toBe(1);
-    expect(context.roundRect).toHaveBeenCalledTimes(1);
-    // Le corps et les trois couches, mais aucune étincelle.
-    expect(context.fill).toHaveBeenCalledTimes(4);
-    expect(context.arc).not.toHaveBeenCalled();
-    expect(context.clip).not.toHaveBeenCalled();
+    expect(context.clip).toHaveBeenCalledTimes(1);
+    expect(context.fill).toHaveBeenCalledTimes(2);
+    // Seulement les trois disques de la découpe : aucune cendre.
+    expect(context.arc).toHaveBeenCalledTimes(3);
     expect(frames.size).toBe(0);
   });
 });
