@@ -15,6 +15,8 @@ export function BadgeList({ badges }: { readonly badges: readonly BadgeProgress[
           aria-label={`Badge ${b.title} : ${b.tier ? BOSS_MEDAL_LABELS[b.tier] : 'pas encore gagné'}`}
         >
           <img
+            loading="lazy"
+            decoding="async"
             src={badgeSrc(b.category, b.tier ?? 'bronze')}
             alt=""
             aria-hidden

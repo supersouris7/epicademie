@@ -32,6 +32,12 @@ export const isThird = (p: Person) => p.pronoun === 'he' || p.pronoun === 'she';
 export const mids = (p: Person): readonly Person[] =>
   p.mid.startsWith('my ') ? [p, { ...p, mid: p.mid.replace('my ', 'your ') }] : [p];
 
+/** Le sujet repris par son pronom (« My parents » → « they ») est aussi une réponse correcte. */
+export const withPronoun = (p: Person, subjects: readonly Person[]): readonly Person[] =>
+  p.mid === p.pronoun
+    ? subjects
+    : [...subjects, { ...p, text: p.pronoun.charAt(0).toUpperCase() + p.pronoun.slice(1), mid: p.pronoun }];
+
 /** Saisies acceptées : phrase avec ou sans point final. */
 export const dotted = (forms: readonly string[]) => forms.flatMap((f) => [f, `${f}.`]);
 /** Questions avec ou sans point d’interrogation (collé ou précédé d’une espace). */

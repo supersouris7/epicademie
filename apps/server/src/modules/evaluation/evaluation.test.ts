@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
-import { fmt, getCe2Skill, gradeOfSkill, type Question } from '@epicademie/content';
+import { getCe2Skill, gradeOfSkill, type Question } from '@epicademie/content';
 import type {
   BadgeProgress,
   EvaluationAnswerResult,
@@ -10,6 +10,7 @@ import type {
   EvaluationStarted,
   Profile,
 } from '@epicademie/shared';
+import { rightResponseTo } from '../../testing/answers.ts';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
 import { generateAny } from './evaluation.plan.ts';
 
@@ -32,26 +33,13 @@ const createProfile = async (client = t.http, grade = '6e') =>
 
 beforeEach(async () => {
   await t.reset();
+  // Une assertion échouée en cours de test ne doit pas laisser l'horloge décalée pour les suivants.
+  t.clock.set('2026-11-16');
   profileId = await createProfile();
 });
 
 /** Réponse juste à une question générée (ou fausse volontairement). */
-function respond(q: Question, right: boolean) {
-  const a = q.answer;
-  if (!right) return { kind: 'unknown' as const };
-  switch (a.kind) {
-    case 'number':
-      return { kind: 'number' as const, text: fmt(a.value) };
-    case 'fraction':
-      return { kind: 'fraction' as const, num: String(a.value.n), den: String(a.value.d) };
-    case 'choice':
-      return { kind: 'choice' as const, index: a.correct };
-    case 'point':
-      return { kind: 'point' as const, x: a.x, y: a.y };
-    case 'text':
-      return { kind: 'text' as const, text: a.accepted[0] ?? '' };
-  }
-}
+const respond = (q: Question, right: boolean) => (right ? rightResponseTo(q.answer) : { kind: 'unknown' as const });
 
 const post = (url: string, payload?: object, client = t.http) => client.inject({ method: 'POST', url, payload });
 const start = (kind = 'origines', pid = profileId, client = t.http) =>
@@ -76,7 +64,7 @@ async function play(id: string, right: (index: number) => boolean, client = t.ht
       },
       client,
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode, res.body).toBe(200);
   }
   throw new Error('épreuve sans fin');
 }
@@ -240,8 +228,10 @@ describe('déroulé d’une épreuve', () => {
     expect(result.competences.length).toBeGreaterThanOrEqual(6);
     // 40 XP de participation, coffre rare (menée à terme) et 15 XP par compétence maîtrisée (60 au plus).
     const expectedXp = 40 + Math.min(60, 15 * result.counts.mastered);
-    expect(result.rewards).toMatchObject({ xp: expectedXp, chest: 'rare', inPeriod: true });
-    expect(result.rewards.chestContent).not.toBeNull();
+    // Coffre d'argent au départ (menée à terme) ; il peut monter de matière à l'ouverture.
+    expect(result.rewards).toMatchObject({ xp: expectedXp, inPeriod: true });
+    expect(result.rewards.chestContent).toMatchObject({ startRarity: 'rare' });
+    expect(['rare', 'epique', 'legendaire']).toContain(result.rewards.chest);
     expect(await xpOf()).toBe(before + expectedXp);
     // L'épreuve mesure : aucune médaille ni répétition espacée.
     expect(await t.database.db.execute(sql`select count(*)::int as n from skill_states`)).toMatchObject({

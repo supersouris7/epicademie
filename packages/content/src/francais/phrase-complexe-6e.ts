@@ -1,7 +1,7 @@
 import { choice, num, traps as numTraps } from '../build.ts';
 import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
-import type { Level, QuestionDraft, Rich, Skill } from '../types.ts';
+import type { Level, QuestionDraft, Rich, Sens, Skill } from '../types.ts';
 import {
   ACCORDS,
   COMPLEXES_LONGUES,
@@ -13,6 +13,7 @@ import {
   MIXTES,
   NOM_SIGNE,
   PROPOSITIONS,
+  SENS_PHRASE_COMPLEXE_6E,
   SIMPLES,
   SUB_DEBUT,
   SUB_FIN,
@@ -43,16 +44,9 @@ const programme = (id: string) =>
 
 const SUBORD: readonly Subord[] = [...SUB_FIN, ...SUB_DEBUT];
 
-const DEF_PROP = 'Une proposition est formée d’un groupe sujet et d’un groupe verbal, avec un verbe conjugué.';
-const DEF_COMPLEXE = 'Phrase simple : une seule proposition. Phrase complexe : au moins deux propositions.';
-const DEF_JUXTA =
-  'Juxtaposition : deux propositions indépendantes séparées par une virgule, un point-virgule ou les deux points, sans conjonction de coordination.';
-const DEF_COORD =
-  'Coordination : deux propositions sur le même plan reliées par une conjonction de coordination (mais, ou, et, or, ni, car).';
-const DEF_SUB =
-  'Subordination : une proposition subordonnée est incluse dans la proposition principale et dépend d’elle, souvent grâce à une conjonction de subordination.';
-const DEF_ROLE =
-  'La conjonction de coordination relie des éléments sur le même plan ; la conjonction de subordination fait entrer une proposition subordonnée dans la principale.';
+const COMPTE_VERBES = 'Compte les verbes conjugués : il en faut deux.';
+const LISTE = 'mais, ou, et, or, ni, car';
+const DEUX_VERBES = 'Repère les deux verbes conjugués.';
 
 type Mode = 'juxtaposition' | 'coordination' | 'subordination';
 const MODES: readonly Mode[] = ['juxtaposition', 'coordination', 'subordination'];
@@ -61,40 +55,54 @@ const AUCUN = 'phrase simple';
 interface Exemple {
   readonly texte: string;
   readonly mode: Mode | typeof AUCUN;
+  /** Explication d'une proposition fausse (piège). */
   readonly pourquoi: Rich;
+  /** Bulle qui guide vers la bonne phrase. */
+  readonly regarde: Rich;
+  /** Mot qui relie les propositions (coordination et subordination). */
+  readonly mot?: string;
 }
 
 const exJuxta = (j: Juxta): Exemple => ({
   texte: texteJuxta(j),
   mode: 'juxtaposition',
   pourquoi: `Les deux propositions sont séparées par ${NOM_SIGNE[j.signe]}, sans conjonction.`,
+  regarde: `Repère ${NOM_SIGNE[j.signe]} entre les deux propositions, sans conjonction.`,
 });
 const exCoord = (c: Coord): Exemple => ({
   texte: texteCoord(c),
   mode: 'coordination',
   pourquoi: `« ${c.mot} » est une conjonction de coordination entre deux propositions.`,
+  regarde: `Repère « ${c.mot} » entre les deux propositions.`,
+  mot: c.mot,
 });
 const exSub = (x: Subord): Exemple => ({
   texte: texteSubord(x),
   mode: 'subordination',
   pourquoi: `« ${x.mot} » introduit la proposition subordonnée « ${subTexte(x)} ».`,
+  regarde: `Repère « ${x.mot} » : ce mot ouvre la subordonnée.`,
+  mot: x.mot,
 });
 const exSimple = (texte: string, verbe: string): Exemple => ({
   texte,
   mode: AUCUN,
   pourquoi: `Un seul verbe conjugué (« ${verbe} ») : une seule proposition.`,
+  regarde: `Repère le seul verbe conjugué : « ${verbe} ».`,
 });
+
+/** Phrases simples typiques (niveau 1) : sans piège ni temps composé. */
+const SIMPLES_TYPES = SIMPLES.filter((s) => s.piege === undefined && !s.verbe.includes(' '));
 
 const unJuxta = (rng: Rng) => exJuxta(rng.pick(JUXTAPOSEES));
 const unCoord = (rng: Rng) => exCoord(rng.pick(COORDONNEES));
 const unSub = (rng: Rng, banque: readonly Subord[] = SUBORD) => exSub(rng.pick(banque));
-const unSimple = (rng: Rng) => {
-  const s = rng.pick(SIMPLES);
+const unSimple = (rng: Rng, banque: typeof SIMPLES = SIMPLES) => {
+  const s = rng.pick(banque);
   return exSimple(s.texte, s.verbe);
 };
 
 /** QCM « quelle phrase… » : la bonne phrase et des phrases d'autres modes. */
-function quellePhrase(rng: Rng, bon: Exemple, faux: readonly Exemple[], prompt: string, def: string): QuestionDraft {
+function quellePhrase(rng: Rng, bon: Exemple, faux: readonly Exemple[], prompt: string, repere: Rich): QuestionDraft {
   const { answer, traps } = choice(
     rng,
     bon.texte,
@@ -105,7 +113,7 @@ function quellePhrase(rng: Rng, bon: Exemple, faux: readonly Exemple[], prompt: 
     answer,
     traps,
     hint: 'Repère les verbes conjugués, puis regarde ce qui sépare ou relie les propositions.',
-    steps: [def, bon.pourquoi, `La réponse est **${bon.texte}**`],
+    steps: [COMPTE_VERBES, repere, bon.regarde, `Choisis : **${bon.texte}**`],
   };
 }
 
@@ -117,6 +125,11 @@ const saisieVerbe = (v: string) => ({
   accepted: verbeAccepte(v).flatMap((x) => (x.includes('aî') ? [x, x.replace('aî', 'ai')] : [x])),
 });
 const saisieMot = (mot: string) => ({ mode: 'text' as const, accepted: mot === 'dès que' ? [mot, 'des que'] : [mot] });
+/** Un groupe sujet est accepté avec « œ » ou « oe ». */
+const saisieSujet = (sujet: string) => ({
+  mode: 'text' as const,
+  accepted: [...new Set([sujet, sujet.replace('œ', 'oe')])],
+});
 
 const avecVariantes = (texte: string): string[] => {
   const base = [...avecOuSansPoint(texte)];
@@ -142,7 +155,12 @@ function propositionDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Cherche un verbe conjugué et le groupe qui fait l’action ou dont on parle.',
-        steps: [DEF_PROP, 'Une seule suite contient un sujet et un verbe conjugué.', `C’est **${bon}**.`],
+        steps: [
+          'Retiens : une proposition a un groupe sujet et un verbe conjugué.',
+          'Cherche un verbe conjugué dans chaque suite de mots.',
+          `Écarte « ${at(faux, 0)} » et « ${at(faux, 1)} » : aucun verbe conjugué.`,
+          `Choisis : **${bon}**.`,
+        ],
       };
     }
     case 2: {
@@ -156,9 +174,10 @@ function propositionDraft(rng: Rng, level: Level): QuestionDraft {
         answer: { kind: 'match', left: choisis.map((x) => x.s), right, pairs },
         hint: 'Regarde la terminaison de chaque verbe : elle indique quel sujet lui convient.',
         steps: [
-          DEF_PROP,
-          'Le verbe s’accorde avec son sujet : chaque terminaison ne convient ici qu’à un seul des trois sujets.',
-          `Réponses : ${choisis.map((x) => `**${x.s} ${x.g}**`).join(' ; ')}.`,
+          'Lis la terminaison de chaque verbe.',
+          'Cherche le sujet qui commande cette terminaison.',
+          'Vérifie que chaque sujet sert une seule fois.',
+          `Associe ainsi : ${choisis.map((x) => `**${x.s} ${x.g}**`).join(' ; ')}.`,
         ],
       };
     }
@@ -166,21 +185,26 @@ function propositionDraft(rng: Rng, level: Level): QuestionDraft {
       const c = rng.pick(COORDONNEES.filter((x) => x.a.s !== x.b.s));
       const x = c.b;
       return {
-        prompt: `Dans « ${texteCoord(c)} », analyse la seconde proposition.`,
+        prompt: `Lis « ${texteCoord(c)} » Écris le groupe sujet et le verbe de la seconde proposition.`,
         answer: {
           kind: 'cloze',
           parts: segments(['Groupe sujet : ', 'Verbe conjugué : ']),
-          blanks: [...saisies([x.s]), saisieVerbe(x.v)],
+          blanks: [saisieSujet(x.s), saisieVerbe(x.v)],
         },
         hint: 'La seconde proposition commence après le mot qui relie les deux parties.',
-        steps: [DEF_PROP, `La seconde proposition est « ${propTexte(x)} ».`, `Réponses : **${x.s}**, **${x.v}**.`],
+        steps: [
+          `Repère le premier verbe : « ${c.a.v} ».`,
+          `Passe après « ${c.mot} » : la seconde proposition commence là.`,
+          `Cherche dans « ${propTexte(x)} » de qui ou de quoi on parle.`,
+          `Écris : sujet **${x.s}**, verbe **${x.v}**.`,
+        ],
       };
     }
     case 4: {
       const e = rng.pick(ELLIPSES);
       const n = e.verbes.length;
       return {
-        prompt: `Le sujet n’est écrit qu’une fois. Combien de propositions contient « ${e.texte} » ? Écris-le en chiffres.`,
+        prompt: `Le sujet n’est écrit qu’une fois. Combien de propositions contient « ${e.texte} » ? Écris ce nombre en chiffres.`,
         answer: num(n),
         traps: numTraps(r(n), [
           [1, 'Le sujet n’est écrit qu’une fois, mais chaque verbe conjugué forme une proposition.'],
@@ -189,9 +213,10 @@ function propositionDraft(rng: Rng, level: Level): QuestionDraft {
         ]),
         hint: 'Repère chaque verbe conjugué et demande-toi quel est son sujet, même s’il n’est pas répété.',
         steps: [
-          'Le groupe sujet n’est souvent exprimé que dans la première proposition.',
-          `Sujet « ${e.sujet} » pour les verbes ${listeVerbes(e.verbes)}.`,
-          `Il y a **${n}** propositions.`,
+          'Repère chaque verbe conjugué.',
+          `Relève-les : ${listeVerbes(e.verbes)}.`,
+          `Remarque le sujet commun « ${e.sujet} » : il vaut pour chaque verbe.`,
+          `Réponds : **${n}** propositions.`,
         ],
       };
     }
@@ -212,13 +237,14 @@ function propositionDraft(rng: Rng, level: Level): QuestionDraft {
         answer: {
           kind: 'cloze',
           parts: segments(['Ligne 1 : ', 'Ligne 2 : ', 'Ligne 3 : ', `Sujet de la ligne ${sujetDe} : `]),
-          blanks: saisies([...attendu, e1.sujet]),
+          blanks: [...saisies(attendu), saisieSujet(e1.sujet)],
         },
         hint: 'Compte les verbes conjugués ligne par ligne. Un sujet peut servir à plusieurs verbes.',
         steps: [
-          DEF_PROP,
-          `Un sujet non répété sert aux verbes suivants : ${listeVerbes(e1.verbes)} ont pour sujet « ${e1.sujet} ».`,
-          `Réponses : **${attendu.join(', ')}** ; sujet : **${e1.sujet}**.`,
+          'Compte les verbes conjugués, ligne par ligne.',
+          `Relève ceux de la ligne ${sujetDe} : ${listeVerbes(e1.verbes)}.`,
+          `Cherche leur sujet commun, écrit une seule fois : « ${e1.sujet} ».`,
+          `Écris : **${attendu.join(', ')}** ; sujet **${e1.sujet}**.`,
         ],
       };
     }
@@ -242,11 +268,27 @@ const COMPLEXES: readonly Analyse[] = [
   ...COMPLEXES_LONGUES,
 ];
 const SIMPLES_A: readonly Analyse[] = SIMPLES.map((s) => ({ texte: s.texte, verbes: [s.verbe] }));
+/** Niveau 1 : des phrases typiques, deux propositions au plus et courtes. */
+const SIMPLES_N1: readonly Analyse[] = SIMPLES_TYPES.map((s) => ({ texte: s.texte, verbes: [s.verbe] }));
+const COMPLEXES_N1: readonly Analyse[] = [
+  ...COORDONNEES.map((c) => ({ texte: texteCoord(c), verbes: [c.a.v, c.b.v] })),
+  ...JUXTAPOSEES.map((j) => ({ texte: texteJuxta(j), verbes: [j.a.v, j.b.v] })),
+  ...SUB_FIN.map((x) => ({ texte: texteSubord(x), verbes: [x.principale.v, x.sub.v] })),
+];
 const sorteDe = (a: Analyse): Sorte => (a.verbes.length > 1 ? 'complexe' : 'simple');
 const preuve = (a: Analyse): Rich =>
   a.verbes.length > 1
     ? `Verbes conjugués ${listeVerbes(a.verbes)} : ${a.verbes.length} propositions, donc phrase complexe.`
     : `Un seul verbe conjugué (« ${at(a.verbes, 0)} ») : une proposition, donc phrase simple.`;
+/** Bulle qui fait relever les verbes d'une phrase. */
+const releve = (a: Analyse): Rich =>
+  a.verbes.length > 1
+    ? `Relève ${listeVerbes(a.verbes)} : ${a.verbes.length} propositions.`
+    : `Relève le seul verbe conjugué « ${at(a.verbes, 0)} » : une proposition.`;
+const regle = (a: Analyse): Rich =>
+  a.verbes.length > 1
+    ? 'Retiens : au moins deux propositions font une phrase complexe.'
+    : 'Retiens : une seule proposition fait une phrase simple.';
 
 /**
  * Une phrase de la sorte demandée et trois de l’autre sorte. Le rang de longueur de la bonne réponse (de la plus
@@ -333,7 +375,7 @@ function simpleComplexeDraft(rng: Rng, level: Level): QuestionDraft {
       const cherchee = rng.pick(SORTES);
       const tirage = () => {
         if (level === 2) return parLongueur(rng, cherchee);
-        const [bons, autres] = cherchee === 'simple' ? [SIMPLES_A, COMPLEXES] : [COMPLEXES, SIMPLES_A];
+        const [bons, autres] = cherchee === 'simple' ? [SIMPLES_N1, COMPLEXES_N1] : [COMPLEXES_N1, SIMPLES_N1];
         return { bon: rng.pick(bons), faux: pickN(rng, autres, 2) };
       };
       const { bon, faux } = tirage();
@@ -348,21 +390,26 @@ function simpleComplexeDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Compte les propositions : une par verbe conjugué.',
-        steps: [DEF_COMPLEXE, preuve(bon), `La réponse est **${bon.texte}**`],
+        steps: ['Compte les verbes conjugués de chaque phrase.', regle(bon), releve(bon), `Choisis : **${bon.texte}**`],
       };
     }
     case 3: {
       const a = rng.pick(rng.int(0, 1) === 0 ? SIMPLES_A : COMPLEXES);
       const n = a.verbes.length;
       return {
-        prompt: `Analyse la phrase : « ${a.texte} »`,
+        prompt: `Lis « ${a.texte} » Compte ses propositions, puis choisis : simple ou complexe.`,
         answer: {
           kind: 'cloze',
           parts: segments(['Nombre de propositions (en chiffres) : ', 'C’est une phrase ']),
           blanks: [...saisies([String(n)]), ...listes(SORTES, [sorteDe(a)])],
         },
         hint: 'Trouve d’abord chaque verbe conjugué : il forme une proposition.',
-        steps: [DEF_COMPLEXE, preuve(a), `Réponses : **${n}**, **${sorteDe(a)}**.`],
+        steps: [
+          'Cherche chaque verbe conjugué.',
+          releve(a),
+          regle(a),
+          `Écris **${n}**, puis choisis **${sorteDe(a)}**.`,
+        ],
       };
     }
     case 4: {
@@ -374,7 +421,12 @@ function simpleComplexeDraft(rng: Rng, level: Level): QuestionDraft {
         answer: num(n),
         traps: numTraps(r(n), a.pieges),
         hint: 'Compte les verbes conjugués, pas les mots « et » ni les virgules.',
-        steps: [DEF_COMPLEXE, preuve(a), `La réponse est **${n}**.`],
+        steps: [
+          'Compte seulement les verbes conjugués.',
+          releve(a),
+          'Retiens : chaque verbe conjugué forme une proposition.',
+          `Réponds : **${n}**.`,
+        ],
       };
     }
     default: {
@@ -393,9 +445,10 @@ function simpleComplexeDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Repère chaque verbe conjugué, ligne par ligne, avant d’additionner.',
         steps: [
-          DEF_COMPLEXE,
-          lignes.map((a, i) => `Ligne ${i + 1} : ${a.verbes.length}`).join(' ; ') + '.',
-          `Réponses : **${lignes.map(sorteDe).join(', ')}** ; total : **${total}**.`,
+          'Compte les verbes conjugués de chaque ligne.',
+          `Note ces nombres : ${lignes.map((a, i) => `ligne ${i + 1}, ${a.verbes.length}`).join(' ; ')}.`,
+          'Choisis « simple » pour un verbe, « complexe » pour plusieurs. Additionne ensuite les nombres.',
+          `Réponds : **${lignes.map(sorteDe).join(', ')}** ; total **${total}**.`,
         ],
       };
     }
@@ -412,9 +465,9 @@ function juxtapositionDraft(rng: Rng, level: Level): QuestionDraft {
       return quellePhrase(
         rng,
         unJuxta(rng),
-        [unCoord(rng), unSimple(rng)],
+        [unCoord(rng), unSimple(rng, SIMPLES_TYPES)],
         'Quelle phrase contient deux propositions juxtaposées ?',
-        DEF_JUXTA,
+        'Cherche un signe entre les propositions, sans conjonction.',
       );
     case 2:
       return quellePhrase(
@@ -422,13 +475,13 @@ function juxtapositionDraft(rng: Rng, level: Level): QuestionDraft {
         unJuxta(rng),
         [unSub(rng, SUB_DEBUT), unCoord(rng), unSimple(rng)],
         'Attention à la virgule ! Dans quelle phrase les propositions sont-elles juxtaposées ?',
-        DEF_JUXTA,
+        'Cherche un signe entre les propositions, sans conjonction.',
       );
     case 3: {
       const j = rng.pick(JUXTAPOSEES);
       const noms = SIGNES.map((s) => NOM_SIGNE[s]);
       return {
-        prompt: `Analyse la phrase : « ${texteJuxta(j)} »`,
+        prompt: `Lis « ${texteJuxta(j)} » Choisis le signe entre les propositions, puis écris le second verbe.`,
         answer: {
           kind: 'cloze',
           parts: segments(['Les propositions sont séparées par ', 'Verbe de la seconde proposition : ']),
@@ -436,9 +489,10 @@ function juxtapositionDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Cherche le signe placé entre les deux verbes conjugués.',
         steps: [
-          DEF_JUXTA,
-          `La première proposition est « ${propTexte(j.a)} », la seconde « ${propTexte(j.b)} ».`,
-          `Réponses : **${NOM_SIGNE[j.signe]}**, **${j.b.v}**.`,
+          DEUX_VERBES,
+          `Sépare les propositions : « ${propTexte(j.a)} » et « ${propTexte(j.b)} ».`,
+          'Regarde le signe placé entre elles.',
+          `Réponds : **${NOM_SIGNE[j.signe]}**, puis **${j.b.v}**.`,
         ],
       };
     }
@@ -447,9 +501,9 @@ function juxtapositionDraft(rng: Rng, level: Level): QuestionDraft {
       const a = maj(propTexte(c.a));
       const b = propTexte(c.b);
       const bon = `${a} ; ${b}.`;
-      const accepted = [...avecVariantes(bon), ...avecVariantes(`${a}; ${b}.`)];
+      const accepted = [bon, `${a}; ${b}.`, `${a};${b}.`, `${a} ;${b}.`].flatMap(avecVariantes);
       return {
-        prompt: `Récris cette phrase en juxtaposant les deux propositions avec un point-virgule, sans conjonction : « ${texteCoord(c)} »`,
+        prompt: `Écris cette phrase en juxtaposant les propositions avec un point-virgule, sans conjonction : « ${texteCoord(c)} »`,
         answer: { kind: 'text', accepted },
         traps: textTraps(accepted, [
           [`${a} ; ${c.mot} ${b}.`, `Enlève « ${c.mot} » : la juxtaposition se passe de conjonction.`],
@@ -457,12 +511,19 @@ function juxtapositionDraft(rng: Rng, level: Level): QuestionDraft {
           [`${a}. ${maj(b)}.`, 'Tu as fait deux phrases : on veut une seule phrase, avec un point-virgule.'],
         ]),
         hint: 'Garde les deux propositions telles quelles ; change seulement ce qui les relie.',
-        steps: [DEF_JUXTA, `On supprime « ${c.mot} » et on place un point-virgule.`, `La phrase est **${bon}**`],
+        steps: [
+          `Repère la conjonction « ${c.mot} ».`,
+          'Enlève ce mot et garde les deux propositions.',
+          'Place un point-virgule entre elles.',
+          `Écris : **${bon}**`,
+        ],
       };
     }
     default: {
       const lignes = rng.shuffle([unJuxta(rng), unCoord(rng), unSub(rng, SUB_DEBUT), unSimple(rng)]);
       const options = [...MODES, AUCUN];
+      const rang = (mode: Exemple['mode']) => lignes.findIndex((e) => e.mode === mode);
+      const motDe = (mode: Mode) => at(lignes, rang(mode)).mot ?? '';
       return {
         prompt:
           'Lis le document. Pour chaque ligne, indique comment les propositions sont assemblées (ou « phrase simple »).',
@@ -480,9 +541,10 @@ function juxtapositionDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Compte les verbes, puis regarde le signe ou le mot placé entre les propositions.',
         steps: [
-          DEF_JUXTA,
-          lignes.map((e, i) => `Ligne ${i + 1} : ${e.pourquoi}`).join(' '),
-          `Réponses : **${lignes.map((e) => e.mode).join(', ')}**.`,
+          `Compte les verbes : la ligne ${rang(AUCUN) + 1} en a un seul.`,
+          `Regarde la ligne ${rang('juxtaposition') + 1} : un signe seul sépare les propositions.`,
+          `Compare « ${motDe('coordination')} », qui coordonne, et « ${motDe('subordination')} », qui subordonne.`,
+          `Réponds : **${lignes.map((e) => e.mode).join(', ')}**.`,
         ],
       };
     }
@@ -491,7 +553,8 @@ function juxtapositionDraft(rng: Rng, level: Level): QuestionDraft {
 
 // ───────────────────────── 4. La coordination ─────────────────────────
 
-const RELIE = ['deux mots', 'deux propositions'] as const;
+const RELIE = ['deux groupes nominaux', 'deux propositions'] as const;
+const CHERCHE_LISTE = `Cherche entre eux un mot de la liste : ${LISTE}.`;
 
 function coordinationDraft(rng: Rng, level: Level): QuestionDraft {
   switch (level) {
@@ -499,9 +562,9 @@ function coordinationDraft(rng: Rng, level: Level): QuestionDraft {
       return quellePhrase(
         rng,
         unCoord(rng),
-        [unJuxta(rng), unSimple(rng)],
+        [unJuxta(rng), unSimple(rng, SIMPLES_TYPES)],
         'Quelle phrase contient deux propositions coordonnées ?',
-        DEF_COORD,
+        CHERCHE_LISTE,
       );
     case 2: {
       const noms = rng.pick(SIMPLES.filter((s) => / et | ou /.test(s.texte)));
@@ -517,23 +580,24 @@ function coordinationDraft(rng: Rng, level: Level): QuestionDraft {
           unJuxta(rng),
         ],
         'Attention : « et » relie parfois seulement des mots. Quelle phrase coordonne deux propositions ?',
-        DEF_COORD,
+        CHERCHE_LISTE,
       );
     }
     case 3: {
       const c = rng.pick(COORDONNEES);
       return {
-        prompt: `Analyse la phrase : « ${texteCoord(c)} »`,
+        prompt: `Lis « ${texteCoord(c)} » Écris la conjonction de coordination et le second verbe.`,
         answer: {
           kind: 'cloze',
           parts: segments(['Conjonction de coordination : ', 'Verbe de la seconde proposition : ']),
           blanks: [saisieMot(c.mot), saisieVerbe(c.b.v)],
         },
-        hint: 'La conjonction se place entre les deux propositions. Récite : mais, ou, et…',
+        hint: 'Cherche le petit mot placé entre les deux propositions.',
         steps: [
-          DEF_COORD,
-          `« ${c.mot} » relie « ${propTexte(c.a)} » et « ${propTexte(c.b)} ».`,
-          `Réponses : **${c.mot}**, **${c.b.v}**.`,
+          DEUX_VERBES,
+          CHERCHE_LISTE,
+          `Lis la seconde proposition : « ${propTexte(c.b)} ».`,
+          `Écris : **${c.mot}**, puis **${c.b.v}**.`,
         ],
       };
     }
@@ -542,7 +606,7 @@ function coordinationDraft(rng: Rng, level: Level): QuestionDraft {
       const [m1, m2] = d.nomsDabord ? [d.noms, d.props] : [d.props, d.noms];
       const attendu = d.nomsDabord ? [at(RELIE, 0), at(RELIE, 1)] : [at(RELIE, 1), at(RELIE, 0)];
       return {
-        prompt: `Cette phrase a deux conjonctions de coordination. Précise ce que relie chacune : « ${d.texte} »`,
+        prompt: `Lis « ${d.texte} » Choisis ce que relie chacune des deux conjonctions de coordination.`,
         answer: {
           kind: 'cloze',
           parts: segments([`La première (« ${m1} ») relie `, `La seconde (« ${m2} ») relie `]),
@@ -550,9 +614,10 @@ function coordinationDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Regarde ce qui se trouve de chaque côté du mot : un nom, ou un groupe avec un verbe conjugué ?',
         steps: [
-          DEF_COORD,
-          `« ${d.noms} » relie deux noms ; « ${d.props} » relie deux parties qui ont chacune un verbe conjugué.`,
-          `Réponses : **${attendu.join(', ')}**.`,
+          'Regarde les mots placés de chaque côté des conjonctions.',
+          `Observe « ${d.noms} » : ce mot relie seulement deux groupes nominaux.`,
+          `Observe « ${d.props} » : il relie les propositions de « ${d.verbe1} » et « ${d.verbe2} ».`,
+          `Réponds, dans l’ordre : **${attendu.join(', ')}**.`,
         ],
       };
     }
@@ -572,9 +637,10 @@ function coordinationDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Repère les verbes conjugués : un mot placé entre deux simples noms ne compte pas ici.',
         steps: [
-          DEF_COORD,
-          'Dans chaque ligne, l’un des deux petits mots relie seulement des noms : on l’écarte.',
-          `Réponses : **${lignes.map((d) => `${d.props} (${d.verbe2})`).join(', ')}**.`,
+          'Repère les deux verbes conjugués de chaque ligne.',
+          'Écarte le mot qui relie seulement deux groupes nominaux.',
+          'Garde la conjonction entre les propositions, puis relève le second verbe.',
+          `Écris : **${lignes.map((d) => `${d.props} (${d.verbe2})`).join(', ')}**.`,
         ],
       };
     }
@@ -591,7 +657,7 @@ function subordinationDraft(rng: Rng, level: Level): QuestionDraft {
         unSub(rng, SUB_FIN),
         [unJuxta(rng), unCoord(rng)],
         'Quelle phrase contient une proposition subordonnée ?',
-        DEF_SUB,
+        'Cherche la proposition qui dépend de l’autre.',
       );
     case 2: {
       const x = rng.pick(SUB_FIN);
@@ -609,20 +675,30 @@ function subordinationDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Elle commence par le mot qui la fait dépendre de l’autre proposition.',
-        steps: [DEF_SUB, `« ${x.mot} » ouvre la subordonnée.`, `La réponse est **${bon}**.`],
+        steps: [
+          DEUX_VERBES,
+          `Cherche « ${x.mot} » : ce mot ouvre la subordonnée.`,
+          'Garde ce mot et toute la proposition qui le suit.',
+          `Choisis : **${bon}**.`,
+        ],
       };
     }
     case 3: {
       const x = rng.pick(SUB_FIN);
       return {
-        prompt: `Analyse la phrase : « ${texteSubord(x)} »`,
+        prompt: `Lis « ${texteSubord(x)} » Écris la conjonction de subordination et le verbe de la subordonnée.`,
         answer: {
           kind: 'cloze',
           parts: segments(['Conjonction de subordination : ', 'Verbe de la proposition subordonnée : ']),
           blanks: [saisieMot(x.mot), saisieVerbe(x.sub.v)],
         },
         hint: 'La conjonction de subordination se place au début de la proposition qui dépend de l’autre.',
-        steps: [DEF_SUB, `La subordonnée est « ${subTexte(x)} ».`, `Réponses : **${x.mot}**, **${x.sub.v}**.`],
+        steps: [
+          DEUX_VERBES,
+          'Cherche le mot qui fait dépendre une proposition de l’autre.',
+          `Lis la subordonnée « ${subTexte(x)} » et repère son verbe.`,
+          `Écris : **${x.mot}**, puis **${x.sub.v}**.`,
+        ],
       };
     }
     case 4: {
@@ -639,16 +715,18 @@ function subordinationDraft(rng: Rng, level: Level): QuestionDraft {
         ]),
         hint: 'La subordonnée est ici en tête de phrase. Cherche la proposition qui reste après la virgule.',
         steps: [
-          DEF_SUB,
-          `La subordonnée « ${subTexte(x)} » ouvre la phrase ; la virgule ne marque pas une juxtaposition.`,
-          `La principale est **${bon}**.`,
+          `Repère « ${x.mot} » au début : il ouvre la subordonnée.`,
+          `Enlève « ${subTexte(x)} » : la virgule termine cette subordonnée.`,
+          'Garde la proposition qui reste : elle ne dépend pas de l’autre.',
+          `Écris : **${bon}**.`,
         ],
       };
     }
     default: {
       const cible = rng.pick(SUBORD);
       const lignes = rng.shuffle([exSub(cible), unCoord(rng), unJuxta(rng)]);
-      const ligne = lignes.findIndex((e) => e.mode === 'subordination') + 1;
+      const rang = (mode: Mode) => lignes.findIndex((e) => e.mode === mode);
+      const ligne = rang('subordination') + 1;
       return {
         prompt: `Lis le document. Indique le mode d’assemblage de chaque ligne, puis écris la conjonction de subordination de la ligne ${ligne}.`,
         figure: document(
@@ -668,9 +746,10 @@ function subordinationDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Une subordonnée peut ouvrir ou terminer la phrase. Cherche le mot qui la fait dépendre de l’autre.',
         steps: [
-          DEF_SUB,
-          lignes.map((e, i) => `Ligne ${i + 1} : ${e.pourquoi}`).join(' '),
-          `Réponses : **${lignes.map((e) => e.mode).join(', ')}** ; **${cible.mot}**.`,
+          `Repère la ligne ${ligne} : « ${cible.mot} » ouvre une subordonnée.`,
+          `Regarde la ligne ${rang('coordination') + 1} : « ${at(lignes, rang('coordination')).mot ?? ''} » coordonne.`,
+          `Observe la ligne ${rang('juxtaposition') + 1} : un signe seul sépare les propositions.`,
+          `Réponds : **${lignes.map((e) => e.mode).join(', ')}** ; **${cible.mot}**.`,
         ],
       };
     }
@@ -683,6 +762,8 @@ const CLASSES_COURTES: readonly Classe6e[] = ['conjonction de coordination', 'co
 const CLASSES_MOTS: readonly Classe6e[] = [...CLASSES_COURTES, 'adverbe'];
 const ROLES = ['relie deux propositions sur le même plan', 'fait entrer une subordonnée dans la principale'] as const;
 const roleDe = (c: Classe6e) => (c === 'conjonction de coordination' ? at(ROLES, 0) : at(ROLES, 1));
+const lien = (mot: string) => (classeDe(mot) === 'conjonction de coordination' ? 'coordination' : 'subordination');
+const COMPARE_LISTE = (mot: string): Rich => `Compare « ${mot} » avec la liste : ${LISTE}.`;
 const whyClasse = (mot: string): Rich =>
   classeDe(mot) === 'conjonction de coordination'
     ? `« ${mot} » est dans la liste mais, ou, et, or, ni, car : c’est une conjonction de coordination.`
@@ -709,11 +790,18 @@ function conjonctionsDraft(rng: Rng, level: Level): QuestionDraft {
         { label: 'déterminant', why: 'Un déterminant se place devant un nom, comme « le » ou « une ».' },
       ]);
       return {
-        prompt: `Dans « ${l.texte} », « ${l.mot} » est…`,
+        prompt: `Lis « ${l.texte} » Choisis la classe de « ${l.mot} ».`,
         answer,
         traps,
         hint: 'Récite la liste des conjonctions de coordination. Ce mot y figure-t-il ?',
-        steps: [DEF_ROLE, whyClasse(l.mot), `« ${l.mot} » est une **${classe}**.`],
+        steps: [
+          `Retiens la liste de coordination : ${LISTE}.`,
+          `Cherche « ${l.mot} » dans cette liste.`,
+          classe === 'conjonction de coordination'
+            ? 'Remarque que ce mot y figure : il coordonne.'
+            : 'Remarque que ce mot n’y figure pas : ici, il ouvre une subordonnée.',
+          `Choisis : « ${l.mot} » est une **${classe}**.`,
+        ],
       };
     }
     case 2: {
@@ -729,7 +817,12 @@ function conjonctionsDraft(rng: Rng, level: Level): QuestionDraft {
         answer,
         traps,
         hint: 'Écarte d’abord les phrases qui contiennent un mot de la liste de coordination.',
-        steps: [DEF_ROLE, whyClasse(bon.mot), `La réponse est **${bon.texte}**`],
+        steps: [
+          `Retiens la liste de coordination : ${LISTE}.`,
+          'Écarte les phrases reliées par un mot de cette liste.',
+          `Repère « ${bon.mot} » : ce mot fait dépendre une proposition de l’autre.`,
+          `Choisis : **${bon.texte}**`,
+        ],
       };
     }
     case 3: {
@@ -743,7 +836,14 @@ function conjonctionsDraft(rng: Rng, level: Level): QuestionDraft {
           blanks: [saisieMot(l.mot), ...listes(CLASSES_COURTES, [classe]), ...listes(ROLES, [roleDe(classe)])],
         },
         hint: 'Cherche entre les deux verbes conjugués, ou au début de la phrase.',
-        steps: [DEF_ROLE, whyClasse(l.mot), `Réponses : **${l.mot}**, **${classe}**, **${roleDe(classe)}**.`],
+        steps: [
+          'Cherche le mot qui unit les deux propositions.',
+          COMPARE_LISTE(l.mot),
+          classe === 'conjonction de coordination'
+            ? 'Retiens : la coordination garde les deux propositions sur le même plan.'
+            : 'Retiens : la subordination fait dépendre une proposition de l’autre.',
+          `Réponds : **${l.mot}**, **${classe}**, **${roleDe(classe)}**.`,
+        ],
       };
     }
     case 4: {
@@ -759,9 +859,10 @@ function conjonctionsDraft(rng: Rng, level: Level): QuestionDraft {
           },
           hint: 'Récite la liste de coordination. L’un de ces mots, souvent confondu avec elle, peut se déplacer.',
           steps: [
-            DEF_ROLE,
-            '« donc » n’est pas une conjonction de coordination : il fonctionne comme un adverbe.',
-            `Réponses : **${choisis.map((m) => `${m} : ${classeDe(m)}`).join(' ; ')}**.`,
+            `Retiens la liste de coordination : ${LISTE}.`,
+            'Écarte « donc » : ce mot fonctionne comme un adverbe.',
+            'Classe les autres mots hors de la liste en subordination.',
+            `Réponds : **${choisis.map((m) => `${m} : ${classeDe(m)}`).join(' ; ')}**.`,
           ],
         };
       }
@@ -773,11 +874,12 @@ function conjonctionsDraft(rng: Rng, level: Level): QuestionDraft {
           parts: segments(['Conjonction de subordination : ', 'Conjonction de coordination : ']),
           blanks: [saisieMot(m.subordination), saisieMot(m.coordination)],
         },
-        hint: 'L’une se trouve au début d’une subordonnée ; l’autre est dans la liste mais, ou, et…',
+        hint: 'L’une ouvre une subordonnée ; l’autre appartient à la liste de coordination.',
         steps: [
-          DEF_ROLE,
-          `« ${m.subordination} » ouvre une subordonnée ; « ${m.coordination} » relie deux propositions.`,
-          `Réponses : **${m.subordination}**, **${m.coordination}**.`,
+          'Repère chaque verbe conjugué.',
+          `Cherche « ${m.subordination} » : ce mot ouvre une subordonnée.`,
+          `Trouve « ${m.coordination} » dans la liste : ${LISTE}.`,
+          `Écris : **${m.subordination}**, puis **${m.coordination}**.`,
         ],
       };
     }
@@ -798,9 +900,10 @@ function conjonctionsDraft(rng: Rng, level: Level): QuestionDraft {
         },
         hint: 'Trouve le mot qui relie, puis demande-toi : coordination ou subordination ?',
         steps: [
-          DEF_ROLE,
-          lignes.map((l) => whyClasse(l.mot)).join(' '),
-          `Réponses : **${lignes.map((l) => `${l.mot} (${classeDe(l.mot)})`).join(', ')}**.`,
+          'Cherche dans chaque ligne le mot qui unit les propositions.',
+          `Compare-le avec la liste : ${LISTE}.`,
+          'Choisis la coordination pour un mot de la liste, sinon la subordination.',
+          `Réponds : **${lignes.map((l) => `${l.mot} (${lien(l.mot)})`).join(', ')}**.`,
         ],
       };
     }
@@ -815,6 +918,7 @@ interface Notion {
   readonly memo: readonly string[];
   readonly factId: string;
   readonly faits: readonly string[];
+  readonly sens: Sens;
   readonly generate: Skill['generate'];
 }
 
@@ -822,8 +926,13 @@ const skill = (n: Notion): Skill => ({
   id: n.id,
   title: n.title,
   levels: 5,
-  version: 1,
-  lesson: { memo: n.memo, source: programme(n.factId), sources: sourcesPhraseComplexe6e(n.factId, ...n.faits) },
+  version: 2,
+  sens: [n.sens],
+  lesson: {
+    memo: n.memo,
+    source: programme(n.factId),
+    sources: [...new Set([...sourcesPhraseComplexe6e(n.factId, ...n.faits), n.sens.source])],
+  },
   generate: n.generate,
 });
 
@@ -832,9 +941,10 @@ export const F6_PHRASE_COMPLEXE: readonly Skill[] = [
     id: 'f6-proposition',
     title: 'La proposition',
     memo: [
-      'Une **proposition** a un **groupe sujet** et un **groupe verbal** avec un **verbe conjugué** : « la marée monte ».',
-      'Un sujet peut servir à plusieurs propositions : « Il arrive et repart » en contient deux.',
+      'Une **proposition** réunit un **groupe sujet** et un **groupe verbal** avec un **verbe conjugué** : « la marée monte ».',
+      'Un même sujet peut servir deux fois : « Il arrive et repart » contient deux propositions.',
     ],
+    sens: SENS_PHRASE_COMPLEXE_6E.proposition,
     factId: 'notion-programme',
     faits: ['proposition', 'proposition-ponctuation', 'sujet-ellipse', 'accord-programme'],
     generate: propositionDraft,
@@ -847,6 +957,7 @@ export const F6_PHRASE_COMPLEXE: readonly Skill[] = [
       'La **phrase complexe** en a au moins deux : « Le chat dort et le chien joue. »',
       'Compte les verbes conjugués, pas la longueur.',
     ],
+    sens: SENS_PHRASE_COMPLEXE_6E.simpleComplexe,
     factId: 'reperage-programme',
     faits: ['simple-complexe', 'proposition', 'sujet-ellipse'],
     generate: simpleComplexeDraft,
@@ -855,10 +966,11 @@ export const F6_PHRASE_COMPLEXE: readonly Skill[] = [
     id: 'f6-juxtaposition',
     title: 'La juxtaposition',
     memo: [
-      'La **juxtaposition** place côte à côte deux **propositions indépendantes**, sans conjonction de coordination.',
-      'Un signe les sépare : virgule, point-virgule ou deux points. « La cloche sonne, les élèves sortent. »',
-      'Piège : la virgule après « Quand il pleut, » suit une subordonnée.',
+      'La **juxtaposition** place côte à côte des **propositions indépendantes**, sans conjonction de coordination.',
+      'Cherche une virgule, un point-virgule ou deux points : « La cloche sonne, les élèves sortent. »',
+      'Après « Quand il pleut », la virgule ne juxtapose pas : « quand » ouvre une **subordonnée**.',
     ],
+    sens: SENS_PHRASE_COMPLEXE_6E.juxtaposition,
     factId: 'articulation-programme',
     faits: ['approfondir-programme', 'independantes', 'juxtaposition', 'plus-de-deux', 'deux-types', 'subordonnee'],
     generate: juxtapositionDraft,
@@ -868,9 +980,10 @@ export const F6_PHRASE_COMPLEXE: readonly Skill[] = [
     title: 'La coordination',
     memo: [
       'La **coordination** relie deux propositions **sur le même plan** par une **conjonction de coordination**.',
-      'Liste : mais, ou, et, or, ni, car. « Il pleut, mais je sors. »',
-      'Ces mots relient aussi de simples mots : « Léger et chaud. »',
+      'Retiens la liste : mais, ou, et, or, ni, car.',
+      'Ces mots relient aussi de simples mots, comme dans « léger et chaud ».',
     ],
+    sens: SENS_PHRASE_COMPLEXE_6E.coordination,
     factId: 'approfondir-programme',
     faits: ['independantes', 'coordination-mot', 'coordination-liste', 'plus-de-deux', 'donc'],
     generate: coordinationDraft,
@@ -880,9 +993,10 @@ export const F6_PHRASE_COMPLEXE: readonly Skill[] = [
     title: 'La subordination',
     memo: [
       'La **proposition subordonnée** est incluse dans la **proposition principale** et dépend d’elle.',
-      'Dans la **subordination**, un mot comme quand ou parce que l’ouvre : « Je rentre quand la nuit tombe. »',
-      'Elle peut aussi ouvrir la phrase : « Quand la nuit tombe, je rentre. »',
+      'Pour la **subordination**, un mot comme « quand » ouvre souvent la subordonnée : « Je rentre quand la nuit tombe. »',
+      'La subordonnée peut aussi commencer la phrase.',
     ],
+    sens: SENS_PHRASE_COMPLEXE_6E.subordination,
     factId: 'approfondir-programme',
     faits: [
       'deux-types',
@@ -903,6 +1017,7 @@ export const F6_PHRASE_COMPLEXE: readonly Skill[] = [
       'La **conjonction de subordination** (quand, si, parce que, que…) fait entrer une subordonnée dans la principale.',
       '« donc » n’est pas une conjonction de coordination : c’est un **adverbe**.',
     ],
+    sens: SENS_PHRASE_COMPLEXE_6E.conjonctions,
     factId: 'roles-programme',
     faits: [
       'coordination-mot',

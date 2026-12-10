@@ -6,6 +6,7 @@ import { FEMININS, PLURIELS_ALS, PLURIELS_AUX, PLURIELS_EAU, PLURIELS_OU_X, fait
 import type { Genre, Nombre, SujetAccorde, VerbeEtre } from './accords.donnees.ts';
 import { ADJ_PARTICULIERS, ADJ_REGULIERS, type Adj } from './accords-cm2.donnees.ts';
 import type { Fait } from './phrases.donnees.ts';
+import type { Sens } from '../types.ts';
 
 const PROGRAMME = 'francais-cycle3-2025';
 const GRAMMAIRE = 'eduscol-grammaire-francais';
@@ -544,3 +545,37 @@ export const faitAccord6e = (id: string): Fait => {
 export const sourcesAccords6e = (...ids: readonly string[]): string[] => [
   ...new Set([PROGRAMME, ...ids.map((id) => faitAccord6e(id).source)]),
 ];
+
+// ───────────────────────── Sens des notions ─────────────────────────
+
+const forme = faitAccord6e('a6-forme-composee');
+const avoirRegle = faitAccord6e('a6-avoir-regle');
+
+export const SENS_ACCORDS_6E = {
+  chaine: {
+    type: 'usage',
+    text: 'En relisant ton texte, tu vérifies surtout les accords : dans le groupe nominal, et entre le sujet et le verbe.',
+    source: PROGRAMME,
+    citation:
+      'Au cycle 3, la normalisation de son texte porte essentiellement sur l’accord dans le groupe nominal, l’accord du sujet avec le verbe et l’attribut du sujet.',
+  },
+  sujetVerbe: {
+    type: 'usage',
+    text: 'Pour écrire une phrase, tu suis deux chaînes d’accords : celle du groupe nominal, et celle du sujet avec le verbe.',
+    source: PROGRAMME,
+    citation:
+      'comprenne et applique les différentes chaînes d’accords dans la phrase (dans le groupe nominal et entre groupe sujet et verbe)',
+  },
+  etre: {
+    type: 'savais-tu',
+    text: 'Un temps composé se forme avec l’auxiliaire être ou avoir, suivi du participe passé.',
+    source: forme.source,
+    citation: forme.citation,
+  },
+  avoir: {
+    type: 'savais-tu',
+    text: 'Avec avoir, le participe passé s’accorde avec le COD seulement s’il précède le verbe : « je l’ai lavée ».',
+    source: avoirRegle.source,
+    citation: avoirRegle.citation,
+  },
+} as const satisfies Readonly<Record<string, Sens>>;

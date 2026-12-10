@@ -1,5 +1,5 @@
 import type { Chapter } from '../types.ts';
-import { ENGLISH_GRAMMAR_CHAPTERS } from './grammaire.ts';
+import { ENGLISH_PAST_3E_CHAPTER } from './passe-3e.ts';
 import { ENGLISH_PRESENT_5E_CHAPTER } from './present-5e.ts';
 import { ENGLISH_PAST_5E_CHAPTER } from './preterit.ts';
 import { ENGLISH_PRESENT_SIMPLE_CHAPTER } from './present-simple.ts';
@@ -36,6 +36,14 @@ import { ENGLISH_MODALS_PRONOUNS_4E_CHAPTER } from './modaux-pronoms-4e.ts';
 import { ENGLISH_COMPARE_4E_CHAPTER } from './comparer-4e.ts';
 import { ENGLISH_TIME_4E_CHAPTER } from './situer-4e.ts';
 import { ENGLISH_LISTENING_4E_CHAPTER } from './ecoute-4e.ts';
+import { ENGLISH_VOCABULARY_4E_CHAPTER } from './vocabulaire-4e.ts';
+import { ENGLISH_HYPOTHESIS_3E_CHAPTER } from './hypothese-3e.ts';
+import { ENGLISH_MODALITY_3E_CHAPTER } from './modalite-3e.ts';
+import { ENGLISH_PASSIVE_3E_CHAPTER } from './passif-3e.ts';
+import { ENGLISH_NOUN_GROUP_3E_CHAPTER } from './groupe-nominal-3e.ts';
+import { ENGLISH_QUESTIONS_LINKS_3E_CHAPTER } from './questions-3e.ts';
+import { ENGLISH_LISTENING_3E_CHAPTER } from './ecoute-3e.ts';
+import { ENGLISH_VOCABULARY_3E_CHAPTER } from './vocabulaire-3e.ts';
 
 export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_PRESENT_SIMPLE_CHAPTER,
@@ -74,5 +82,13 @@ export const ANGLAIS_CHAPTERS: readonly Chapter[] = [
   ENGLISH_COMPARE_4E_CHAPTER,
   ENGLISH_TIME_4E_CHAPTER,
   ENGLISH_LISTENING_4E_CHAPTER,
-  ...ENGLISH_GRAMMAR_CHAPTERS,
+  ENGLISH_VOCABULARY_4E_CHAPTER,
+  ENGLISH_PAST_3E_CHAPTER,
+  ENGLISH_HYPOTHESIS_3E_CHAPTER,
+  ENGLISH_MODALITY_3E_CHAPTER,
+  ENGLISH_PASSIVE_3E_CHAPTER,
+  ENGLISH_NOUN_GROUP_3E_CHAPTER,
+  ENGLISH_QUESTIONS_LINKS_3E_CHAPTER,
+  ENGLISH_LISTENING_3E_CHAPTER,
+  ENGLISH_VOCABULARY_3E_CHAPTER,
 ];

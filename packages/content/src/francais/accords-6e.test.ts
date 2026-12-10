@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -217,5 +219,30 @@ describe('banques et réponses des accords de 6e', () => {
         });
       expect(reponses.at(-1)).toMatch(/(é|i|u)e?s?$/);
     }
+  });
+});
+
+describe('repasse : explications, mémos et sens', () => {
+  it.each(skills.map((s) => [s.id, s] as const))('%s : le détecteur ne signale plus rien', (_, s) => {
+    const { counts, words } = analyzeSkill(s, { id: 'f6-accords', subject: 'francais', grade: '6e' });
+    expect({ counts, words }).toEqual({ counts: {}, words: [] });
+  });
+
+  it('chaque notion est en version 2 avec un sens conforme', () => {
+    for (const s of skills) {
+      expect(s.version).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('la dernière bulle donne la réponse en gras, à chaque niveau', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level).slice(0, 60)) {
+          expect(/\*\*(.+)\*\*/.exec(q.steps.at(-1) ?? ''), q.prompt).not.toBeNull();
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+        }
   });
 });

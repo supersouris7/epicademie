@@ -3,6 +3,7 @@
  * Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et une citation exacte du texte consulté
  * le 25/11/2026 (copies d'archive web.archive.org des pages du British Council ; programme d'anglais du collège).
  * Les espaces et retours à la ligne sont réduits à une espace.
+ * Repasse rp-an-6e-02 : citations revérifiées le 29/11/2026, deux faits ajoutés pour le « sens ».
  *
  * Programme (6e, A1 / A1+) : auxiliaires be et have au présent ; (A1+) was / were reconnus ; there is / there are.
  * « There was / there were » réunit ces deux derniers points. Les personnages et les phrases des exercices sont inventés.
@@ -43,6 +44,12 @@ export const FAITS: readonly Fait[] = [
     BE,
     'Use am for I. Use is for he, she and it. Use are for you, we and they.',
     'am avec I ; is avec he, she, it ; are avec you, we, they.',
+  ),
+  fait(
+    'be-emploi',
+    BE,
+    'We can use the present simple of the verb to be to talk about situations and states in the present.',
+    'Le présent de be parle d’une situation ou d’un état présents.',
   ),
   fait(
     'be-negation',
@@ -141,6 +148,12 @@ export const FAITS: readonly Fait[] = [
     THERE,
     'For questions, we say Is there for singular nouns and uncountable nouns and Are there for plural nouns.',
     'Question : le verbe passe devant there.',
+  ),
+  fait(
+    'there-quantite',
+    DUMMY,
+    'a number or amount: There is plenty of bread left. There were twenty people at the meeting.',
+    'there sert à dire un nombre ou une quantité.',
   ),
   fait('there-was', DUMMY, 'There was a nasty fight.', 'there was : une seule chose, dans le passé.'),
   fait(

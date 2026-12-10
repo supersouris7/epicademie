@@ -28,6 +28,8 @@ export function startRealtime(app: App, corsOrigins: readonly string[] | null, t
       return token ? ((await app.accounts.resolve(token))?.familyId ?? null) : null;
     },
     friendsOf: (profileId) => app.friends.activeIds(profileId),
+    rewardDuel: (profileId, won) => app.duelRewards.reward(profileId, won),
+    medalsOf: app.medalsOf,
     clock: app.clock,
     random: app.random,
     canPlayChapter: (familyId, chapterId) =>

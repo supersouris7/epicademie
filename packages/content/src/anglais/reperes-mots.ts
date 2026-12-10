@@ -1,4 +1,4 @@
-import type { Chapter, Level, QuestionDraft, Skill } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import { ended, gaps, pairs, typed } from './pronoms.ts';
@@ -27,7 +27,16 @@ const ABOUT = 'Écrit pour l’exercice.';
 const coin = (rng: Rng) => rng.int(0, 1) === 0;
 const quoted = (list: readonly string[]) => list.map((l) => `« ${l} »`).join(' ');
 const answered = (rows: readonly (readonly [string, string])[]) =>
-  `Réponse : **${rows.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**`;
+  `Relie : **${rows.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**`;
+/** Règle rappelée dans la première bulle, dernière bulle = réponse en gras. */
+const rule = (text: string) => `Retiens la règle : ${text}`;
+const reply = (answer: string) => `Réponds : **${answer}**`;
+const sens = (type: Sens['type'], text: string, source: string, citation: string): Sens => ({
+  type,
+  text,
+  source,
+  citation,
+});
 
 /** Saisie : la première forme est la réponse montrée ; une erreur typique égale à une forme admise est écartée. */
 function written(accepted: readonly string[], wrong: readonly (readonly [string, string])[]) {
@@ -47,7 +56,7 @@ function cloze(lines: readonly (readonly [string, readonly string[], string])[])
   return { ...base, blanks: lines.map(([, forms]) => ({ mode: 'text' as const, accepted: [...forms] })) };
 }
 const shown = (lines: readonly (readonly [string, readonly string[], string])[]) =>
-  `Réponse : **${lines.map(([, forms]) => at(forms, 0)).join(', ')}**`;
+  `Écris : **${lines.map(([, forms]) => at(forms, 0)).join(', ')}**`;
 
 // ——— 1. marqueurs de temps ———
 const marker = (en: string) => {
@@ -70,7 +79,7 @@ function markerSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Place l’expression sur une frise : avant, pendant ou après le moment où tu parles ?',
-    steps: [MARKER_RULE, whyMarker(m.en), `Réponse : **${m.fr}**`],
+    steps: [rule(MARKER_RULE), `Traduis : ${whyMarker(m.en)}`, reply(m.fr)],
   };
 }
 
@@ -95,7 +104,7 @@ function markerRecognise(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Les propositions se ressemblent : traduis-les une à une avant de choisir.',
-      steps: [MARKER_RULE, whyMarker(good), `Réponse : **${good}**`],
+      steps: [rule(MARKER_RULE), `Traduis : ${whyMarker(good)}`, reply(good)],
     };
   }
   const rows = some(rng, family, 3).map((en) => [en, marker(en).fr] as const);
@@ -103,13 +112,17 @@ function markerRecognise(rng: Rng): QuestionDraft {
     prompt: `Associe chaque marqueur de temps à son sens : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Commence par l’expression que tu connais le mieux.',
-    steps: [MARKER_RULE, answered(rows)],
+    steps: [
+      rule(MARKER_RULE),
+      'Traduis chaque marqueur, en commençant par celui que tu connais le mieux.',
+      answered(rows),
+    ],
   };
 }
 
-const WHY_IN = '« in » s’emploie devant un mois, une année, et dans in the morning, the afternoon, the evening.';
-const WHY_ON = '« on » s’emploie devant un jour ou une date.';
-const WHY_AT = '« at » s’emploie devant une heure, et dans at night et at the weekend.';
+const WHY_IN = '« in » va devant un mois, une année, ou dans in the morning.';
+const WHY_ON = '« on » va devant un jour ou une date.';
+const WHY_AT = '« at » va devant une heure, et dans at night ou at the weekend.';
 const WHY_TIME: Readonly<Record<'in' | 'on' | 'at', string>> = { in: WHY_IN, on: WHY_ON, at: WHY_AT };
 
 interface TimeSlot {
@@ -142,9 +155,10 @@ function markerPreposition(rng: Rng): QuestionDraft {
     ...written(forms, wrong),
     hint: 'Regarde ce qui suit le trou : une heure, un jour, une date, un mois, une année ou un moment de la journée ?',
     steps: [
-      WHY_TIME[s.prep],
-      ...(s.weekend ? ['L’anglais britannique dit at the weekend ; on the weekend est surtout américain.'] : []),
-      `Réponse : **${s.before} ${s.prep} ${s.after}**`,
+      'Regarde le mot qui suit le trou : heure, jour, date, mois ou moment de la journée ?',
+      `Retiens : ${WHY_TIME[s.prep]}`,
+      ...(s.weekend ? ['Retiens aussi : at the weekend est britannique, on the weekend est surtout américain.'] : []),
+      `Écris : **${s.before} ${s.prep} ${s.after}**`,
     ],
   };
 }
@@ -218,7 +232,7 @@ function markerProduce(rng: Rng): QuestionDraft {
     prompt: `Écris en anglais le marqueur de temps « ${fr} ».`,
     ...written(forms, wrong),
     hint: 'Un seul mot pour un jour proche ou pour l’instant présent ; deux mots avec this ou last pour une période.',
-    steps: [MARKER_RULE, `« ${fr} » se dit « ${at(forms, 0)} ».`, `Réponse : **${at(forms, 0)}**`],
+    steps: [rule(MARKER_RULE), `Traduis : « ${fr} » se dit « ${at(forms, 0)} ».`, `Écris : **${at(forms, 0)}**`],
   };
 }
 
@@ -257,9 +271,9 @@ function markerDocument(rng: Rng): QuestionDraft {
     answer: cloze(asked),
     hint: 'Situe d’abord chaque jour par rapport à la 1re ligne ; pour les autres trous, regarde ce qui suit.',
     steps: [
-      `La 1re ligne donne le repère : on est ${today}.`,
-      `${before} est la veille : yesterday. ${after} est le lendemain : tomorrow.`,
-      `${WHY_ON} ${WHY_AT} ${WHY_IN}`,
+      `Lis la 1re ligne : on est ${today}.`,
+      `Place ${before} (la veille, yesterday) et ${after} (le lendemain, tomorrow) par rapport à ce repère.`,
+      'Regarde ce qui suit chaque autre trou : un mois → in, un jour → on, une heure → at.',
       shown(asked),
     ],
   };
@@ -273,11 +287,19 @@ const timeMarkers: Skill = {
   lesson: {
     memo: [
       'Un **marqueur de temps** dit quand : yesterday (hier), today (aujourd’hui), tomorrow (demain), now (maintenant), then (ensuite).',
-      'Retiens : at 7 o’clock, at night, at the weekend ; on Saturday ; in December, in the morning. Devant last et this, rien : last weekend.',
+      'Retiens : at 7 o’clock, at night ; on Saturday ; in December, in the morning. Devant last et this, rien : last weekend.',
     ],
     source: source('marqueurs temporels essentiels', '« Prepositions of time » et « How we make adverbials »'),
     sources: ['anglais-college-2025', 'bck-prepositions-time', 'bc-prepositions-time', 'bc-how-adverbials'],
   },
+  sens: [
+    sens(
+      'savais-tu',
+      'L’anglais américain dit plus souvent « on the weekend » que l’anglais britannique.',
+      'bc-prepositions-time',
+      'We can also say on weekends or on the weekend. This is more common in American English.',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return markerSpot(rng);
     if (level === 2) return markerRecognise(rng);
@@ -323,7 +345,7 @@ function ordinalSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Les rangs 1, 2 et 3 ont une forme à part, qui revient après les dizaines ; les autres finissent par -th, mais le mot du nombre change parfois un peu.',
-    steps: [ORDINAL_RULE, whyOrdinal(o), `Réponse : **${o.word}**`],
+    steps: [rule(ORDINAL_RULE), `Observe : ${whyOrdinal(o)}`, reply(o.word)],
   };
 }
 
@@ -345,7 +367,11 @@ function ordinalShort(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Observe la fin du mot écrit en toutes lettres.',
-    steps: ['L’abrégé = le chiffre + les deux dernières lettres du mot.', `Réponse : **${o.short}**`],
+    steps: [
+      rule('l’abrégé = le chiffre + les deux dernières lettres du mot.'),
+      `Regarde la fin du mot « ${o.word} » : ${good}.`,
+      reply(o.short),
+    ],
   };
 }
 
@@ -355,7 +381,11 @@ function ordinalMatch(rng: Rng): QuestionDraft {
     prompt: `Associe chaque nombre ordinal à son écriture abrégée : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Les deux dernières lettres du mot se retrouvent après le chiffre.',
-    steps: [ORDINAL_RULE, answered(rows)],
+    steps: [
+      rule(ORDINAL_RULE),
+      'Regarde la fin de chaque mot, puis cherche le chiffre qui se termine pareil.',
+      answered(rows),
+    ],
   };
 }
 
@@ -389,8 +419,9 @@ function ordinalWrite(rng: Rng): QuestionDraft {
     ),
     hint: 'Pars du nombre donné et ajoute la terminaison des ordinaux réguliers.',
     steps: [
-      'La plupart des ordinaux se forment avec le nombre suivi de -th.',
-      `Réponse : **The party is on the ${o.word} of ${month}.**`,
+      rule('la plupart des ordinaux se forment avec le nombre suivi de -th.'),
+      `Ajoute -th au nombre donné : ${cardinal} + th = ${o.word}.`,
+      `Écris : **The party is on the ${o.word} of ${month}.**`,
     ],
   };
 }
@@ -402,7 +433,11 @@ function ordinalIrregular(rng: Rng): QuestionDraft {
     prompt: `La date est le ${o.n === 1 ? '1er' : o.n} ${month.fr}. Écris le mot qui manque, en toutes lettres : « My birthday is on the … of ${month.en}. »`,
     ...written([o.word], ordinalTraps(o)),
     hint: 'Ce rang a une orthographe particulière : récite les ordinaux depuis le début.',
-    steps: [ORDINAL_RULE, whyOrdinal(o), `Réponse : **My birthday is on the ${o.word} of ${month.en}.**`],
+    steps: [
+      rule(ORDINAL_RULE),
+      `Retiens ce mot irrégulier : ${whyOrdinal(o)}`,
+      `Écris : **My birthday is on the ${o.word} of ${month.en}.**`,
+    ],
   };
 }
 
@@ -440,9 +475,9 @@ function dateWrite(rng: Rng): QuestionDraft {
     ),
     hint: 'Le jour en chiffres, puis le nom du mois en anglais, avec sa majuscule.',
     steps: [
-      'La date s’écrit avec le jour et le mois : 19 October, ou October 19th.',
-      `« ${month.fr} » se dit « ${m} ».`,
-      `Réponse : **${d} ${m}**`,
+      rule('la date s’écrit avec le jour et le mois : 19 October, ou October 19th.'),
+      `Traduis le mois : « ${month.fr} » se dit « ${m} ».`,
+      `Écris : **${d} ${m}**`,
     ],
   };
 }
@@ -468,8 +503,9 @@ function dateDocument(rng: Rng): QuestionDraft {
     answer: cloze(asked),
     hint: 'Retrouve chaque prénom dans le calendrier, puis transforme le chiffre en rang.',
     steps: [
-      'À l’écrit : 19 October. À l’oral : on the … of October, avec un ordinal.',
-      ...rows.map((r) => `${r.name} : ${r.day.n} → ${r.day.word}.`),
+      rule('à l’oral, on dit the … of October, avec un ordinal.'),
+      'Lis chaque prénom dans le calendrier, puis retrouve son jour.',
+      `Transforme chaque chiffre en ordinal : ${rows.map((r) => `${r.day.n} → ${r.day.word}`).join(' ; ')}.`,
       shown(asked),
     ],
   };
@@ -495,6 +531,14 @@ const dates: Skill = {
       'bck-christmas-story',
     ],
   },
+  sens: [
+    sens(
+      'usage',
+      'Avec les ordinaux, tu dis une date à l’oral : « on the second of August ».',
+      'bc-prepositions-time',
+      'dates on 30 July on the second of August',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return ordinalSpot(rng);
     if (level === 2) return ordinalRecognise(rng);
@@ -526,7 +570,7 @@ const PLACES: readonly Place[] = [
   place('au-dessus de', 'The lamp is', 'the table.', 'above', 'over'),
   place('devant', 'The bike is', 'the house.', 'in front of'),
   place('derrière', 'The dog is hiding', 'the door.', 'behind'),
-  place('à côté de', 'Come and sit', 'me.', 'next to', 'beside'),
+  place('à côté de', 'Come and sit', 'me.', 'next to', 'beside', 'by'),
   place('entre', 'The library is', 'the bank and the museum.', 'between'),
   place('en face de', 'The bank is', 'the cinema.', 'opposite', 'across from'),
 ];
@@ -543,7 +587,7 @@ function proposable(rng: Rng, target?: Place): readonly Place[] {
   const kept = NEAR_IN_FRENCH.find((w) => w === target?.forms[0]) ?? rng.pick(NEAR_IN_FRENCH);
   return PLACES.filter((p) => p.forms[0] === kept || !NEAR_IN_FRENCH.some((w) => w === p.forms[0]));
 }
-const PLACE_RULE = 'Une préposition de lieu se place devant le nom et dit où se trouve une personne ou un objet.';
+const PLACE_RULE = 'Une préposition de lieu se place devant le nom. Elle dit où se trouve une personne ou un objet.';
 
 function placeSpot(rng: Rng): QuestionDraft {
   const p = rng.pick(PLACES);
@@ -557,7 +601,7 @@ function placeSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Imagine un objet et une boîte : où le mot place-t-il l’objet ?',
-    steps: [PLACE_RULE, whyPlace(p), `Réponse : **${p.fr}**`],
+    steps: [rule(PLACE_RULE), `Traduis : ${whyPlace(p)}`, reply(p.fr)],
   };
 }
 
@@ -574,7 +618,7 @@ function placeRecognise(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Traduis chaque proposition avant de choisir.',
-      steps: [PLACE_RULE, whyPlace(p), `Réponse : **${p.forms[0]}**`],
+      steps: [rule(PLACE_RULE), `Traduis chaque proposition : ${whyPlace(p)}`, reply(p.forms[0])],
     };
   }
   const rows = some(rng, proposable(rng), 4).map((p) => [p.forms[0], p.fr] as const);
@@ -582,7 +626,7 @@ function placeRecognise(rng: Rng): QuestionDraft {
     prompt: `Associe chaque préposition à son sens : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Commence par les prépositions que tu connais le mieux.',
-    steps: [PLACE_RULE, answered(rows)],
+    steps: [rule(PLACE_RULE), 'Traduis chaque préposition, en commençant par celles que tu connais.', answered(rows)],
   };
 }
 
@@ -595,13 +639,17 @@ function placeWrite(rng: Rng): QuestionDraft {
     prompt: `Écris la préposition qui veut dire « ${p.fr} » : « ${p.before} … ${p.after} »`,
     ...written(p.forms, placeTraps(p.forms)),
     hint: 'Revois la liste des prépositions de lieu : certaines s’écrivent en plusieurs mots.',
-    steps: [PLACE_RULE, whyPlace(p), `Réponse : **${p.before} ${p.forms[0]} ${p.after}**`],
+    steps: [
+      rule(PLACE_RULE),
+      `Repère le sens demandé : ${whyPlace(p)}`,
+      `Écris : **${p.before} ${p.forms[0]} ${p.after}**`,
+    ],
   };
 }
 
 const WHY_SURFACE = '« on » : l’objet est posé ou fixé sur une surface ; on dit aussi on the fifth floor.';
 const WHY_ACTIVITY = '« at » : lieu d’une activité (at work, at home) ou adresse précise avec un numéro.';
-const WHY_INSIDE = '« in » : à l’intérieur d’un espace, comme dans in the world.';
+const WHY_INSIDE = '« in » : à l’intérieur d’un espace, comme in the world.';
 const WHY_FRONT = 'Pour dire « devant », l’anglais emploie trois mots : in front of.';
 
 /** Erreur typique : seule (explication de la ligne) ou avec sa propre explication. */
@@ -621,7 +669,7 @@ const FIXED: readonly (readonly [string, string, string, readonly [string, ...st
       'à côté de',
       'My desk is',
       'the window.',
-      ['next to', 'beside'],
+      ['next to', 'beside', 'by'],
       '« next to » s’écrit en deux mots.',
       ['next', 'next of', 'near of'],
     ],
@@ -656,7 +704,7 @@ function placeFixed(rng: Rng): QuestionDraft {
       wrong.map((w) => (typeof w === 'string' ? ([w, why] as const) : w)),
     ),
     hint: 'Surface, intérieur, lieu d’activité ou position par rapport à un objet : choisis, puis vérifie le nombre de mots.',
-    steps: [PLACE_RULE, why, `Réponse : **${before} ${forms[0]} ${after}**`],
+    steps: [rule(PLACE_RULE), `Retiens : ${why}`, `Écris : **${before} ${forms[0]} ${after}**`],
   };
 }
 
@@ -681,7 +729,12 @@ function placeDocument(rng: Rng): QuestionDraft {
     figure: { kind: 'document', title: 'The scene', lines: scenes.map((s) => s[0]), credit: ABOUT },
     answer: cloze(asked),
     hint: 'Dans chaque ligne, repère les mots qui situent, puis reconstruis-les en anglais.',
-    steps: [PLACE_RULE, ...scenes.map(([fr, , word]) => `« ${fr} » : ${whyPlace(placeOf(word))}`), shown(asked)],
+    steps: [
+      rule(PLACE_RULE),
+      'Lis chaque phrase française et repère le mot qui situe.',
+      `Traduis : ${scenes.map(([, , word]) => `${placeOf(word).fr} = ${word}`).join(' ; ')}.`,
+      shown(asked),
+    ],
   };
 }
 
@@ -694,7 +747,7 @@ const places: Skill = {
     memo: [
       'Une **préposition** de lieu dit où : in (dans), on (sur), under (sous), above (au-dessus), between (entre), behind (derrière).',
       'Retiens aussi : in front of (devant), next to (à côté de), opposite (en face de).',
-      'Elle se place devant le nom : The cat is under the chair. Pense aussi à at home, at work, on the wall.',
+      'Elle se place devant le nom : The cat is under the chair.',
     ],
     source: source(
       'prépositions de lieu et verbes d’action',
@@ -702,6 +755,14 @@ const places: Skill = {
     ),
     sources: ['anglais-college-2025', 'bck-prepositions-place', 'bc-prepositions-place', 'bc-adverbials-location'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Pour dire à quel étage tu habites, tu dis : « We live on the fifth floor ».',
+      'bc-prepositions-place',
+      'We live on the fifth floor.',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return placeSpot(rng);
     if (level === 2) return placeRecognise(rng);
@@ -746,7 +807,7 @@ function suffixSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Cherche le petit mot caché au début, puis demande-toi ce que la fin ajoute.',
-    steps: [SUFFIX_ROLE[d.suffix], whyDerived(d), `Réponse : **${d.fr}**`],
+    steps: [rule(SUFFIX_ROLE[d.suffix]), `Cherche le mot caché : ${whyDerived(d)}`, reply(d.fr)],
   };
 }
 
@@ -766,7 +827,7 @@ function suffixRecognise(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Regarde le suffixe : sert-il à décrire, à nommer ou à dire comment ?',
-      steps: [SUFFIX_ROLE[d.suffix], `Réponse : **${good}**`],
+      steps: [`Repère la fin de « ${d.word} » : c’est -${d.suffix}.`, rule(SUFFIX_ROLE[d.suffix]), reply(good)],
     };
   }
   const rows = (['y', 'er', 'ly'] as const)
@@ -776,7 +837,11 @@ function suffixRecognise(rng: Rng): QuestionDraft {
     prompt: `Associe chaque mot dérivé à son sens : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Pour chaque mot, retrouve la base, puis regarde le suffixe.',
-    steps: ['Un suffixe change la sorte du mot et son sens.', answered(rows)],
+    steps: [
+      rule('un suffixe change la sorte du mot et son sens.'),
+      'Pour chaque mot, retrouve la base, puis regarde le suffixe.',
+      answered(rows),
+    ],
   };
 }
 
@@ -789,7 +854,11 @@ function suffixWrite(rng: Rng): QuestionDraft {
     prompt: `Ajoute un suffixe à « ${d.base} » (${d.baseFr}) pour écrire ${KIND[d.suffix]} qui veut dire « ${d.fr} ».`,
     ...written([d.word], [...wrong, [d.base, 'C’est la base seule : il manque le suffixe.']]),
     hint: 'Choisis entre -y (décrire), -er (qui fait l’action) et -ly (comment).',
-    steps: [SUFFIX_ROLE[d.suffix], `**${d.base}** + -${d.suffix}`, `Réponse : **${d.word}**`],
+    steps: [
+      rule(SUFFIX_ROLE[d.suffix]),
+      `Ajoute le suffixe à la base : **${d.base}** + -${d.suffix}.`,
+      `Écris : **${d.word}**`,
+    ],
   };
 }
 
@@ -800,7 +869,7 @@ const TRICKY: readonly (readonly [string, string, readonly [string, ...string[]]
     'My aunt is a … .',
     'write',
     ['writer'],
-    'Le e final de write sert déjà : writer.',
+    'write se termine par e : on ajoute seulement r.',
     ['writeer', 'writter', 'writor'],
   ],
   [
@@ -853,20 +922,6 @@ const TRICKY: readonly (readonly [string, string, readonly [string, ...string[]]
     'L’adverbe de good est irrégulier : well.',
     ['goodly', 'good', 'goodely'],
   ],
-  [
-    'My mum drives very … .',
-    'fast',
-    ['fast'],
-    'fast garde la même forme comme adverbe ; après very, pas de comparatif en -er.',
-    ['fastly', 'faster', 'fasty'],
-  ],
-  [
-    'Do you work very …?',
-    'hard',
-    ['hard'],
-    'hard garde la même forme (hardly a un autre sens) ; après very, pas de comparatif en -er.',
-    ['hardly', 'harder', 'hardy'],
-  ],
 ];
 
 function suffixTricky(rng: Rng): QuestionDraft {
@@ -878,7 +933,7 @@ function suffixTricky(rng: Rng): QuestionDraft {
       wrong.map((w) => [w, why] as const),
     ),
     hint: 'Attention à l’orthographe : une lettre peut doubler, changer ou disparaître, et il y a des exceptions.',
-    steps: [`La base est « ${base} ».`, why, `Réponse : **${forms[0]}**`],
+    steps: [`Repère la base : « ${base} ».`, `Retiens : ${why}`, `Écris : **${forms[0]}**`],
   };
 }
 
@@ -915,8 +970,9 @@ function suffixDocument(rng: Rng): QuestionDraft {
     answer: cloze(asked),
     hint: 'Pour chaque trou, demande-toi : faut-il décrire, nommer une personne ou dire comment ?',
     steps: [
-      `${SUFFIX_ROLE.y} ${SUFFIX_ROLE.er} ${SUFFIX_ROLE.ly}`,
-      ...rows.map(([, , w]) => `${derivedOf(w).base} → ${w}.`),
+      'Lis chaque ligne et cherche la base du mot attendu.',
+      'Retiens les trois suffixes : -y décrit, -er nomme la personne, -ly dit comment.',
+      `Construis les mots : ${rows.map(([, , w]) => `${derivedOf(w).base} → ${w}`).join(' ; ')}.`,
       shown(asked),
     ],
   };
@@ -930,7 +986,7 @@ const suffixes: Skill = {
   lesson: {
     memo: [
       'Un **suffixe** s’ajoute à la fin d’un mot : cloud → cloudy (adjectif), sing → singer (nom), quiet → quietly (**adverbe**).',
-      'L’orthographe change parfois : sunny, writer, happily. Exceptions : actor, well, fast.',
+      'L’orthographe change parfois : sunny, writer, happily. Exceptions : actor, well.',
     ],
     source: source('suffixes de dérivation', '« Adverbials of manner », « Adverbs » et « Noun modifiers »'),
     sources: [
@@ -945,6 +1001,14 @@ const suffixes: Skill = {
       'bck-adjectives',
     ],
   },
+  sens: [
+    sens(
+      'usage',
+      'Pour parler de la météo, tu dis par exemple « Today it’s hot and sunny ».',
+      'bck-weather-live',
+      "Today it's hot and sunny in Brazil.",
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return suffixSpot(rng);
     if (level === 2) return suffixRecognise(rng);
@@ -970,7 +1034,7 @@ function compoundSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Coupe le mot en deux et commence par le sens du second.',
-    steps: [COMPOUND_RULE, parts(c), `Réponse : **${c.fr}**`],
+    steps: [rule(COMPOUND_RULE), `Coupe le mot en deux : ${parts(c)}`, reply(c.fr)],
   };
 }
 
@@ -997,7 +1061,7 @@ function compoundRecognise(rng: Rng): QuestionDraft {
       answer,
       traps,
       hint: 'Cherche le mot principal : en anglais, il se place à la fin.',
-      steps: [COMPOUND_RULE, parts(c), `Réponse : **${c.en}**`],
+      steps: [rule(COMPOUND_RULE), `Repère le mot principal : ${parts(c)}`, reply(c.en)],
     };
   }
   const rows = some(rng, COMPOUNDS, 4).map((c) => [c.en, c.fr] as const);
@@ -1005,7 +1069,7 @@ function compoundRecognise(rng: Rng): QuestionDraft {
     prompt: `Associe chaque nom composé à son sens : ${quoted(rows.map((r) => r[0]))}`,
     answer: pairs(rng, rows),
     hint: 'Lis d’abord le second mot de chaque nom composé.',
-    steps: [COMPOUND_RULE, answered(rows)],
+    steps: [rule(COMPOUND_RULE), 'Lis d’abord le second mot de chaque nom composé, puis relie-le.', answered(rows)],
   };
 }
 
@@ -1025,10 +1089,10 @@ function compoundBuild(rng: Rng): QuestionDraft {
   // Les deux mots sont présentés dans l'ordre alphabétique, qui ne dit rien du bon ordre.
   const [a, b] = [c.head, c.modifier].sort() as [string, string];
   return {
-    prompt: `Forme le nom composé qui veut dire « ${c.fr} » avec les mots « ${a} » et « ${b} » (${c.en.includes(' ') ? 'en deux mots' : 'en un seul mot'}).`,
+    prompt: `Construis le nom composé qui veut dire « ${c.fr} » avec les mots « ${a} » et « ${b} » (${c.en.includes(' ') ? 'en deux mots' : 'en un seul mot'}).`,
     ...written(compoundForms(c), compoundTraps(c)),
     hint: 'Demande-toi lequel des deux mots dit ce qu’est la chose : il se place à la fin.',
-    steps: [COMPOUND_RULE, parts(c), `Réponse : **${c.en}**`],
+    steps: [rule(COMPOUND_RULE), `Repère le mot principal : ${parts(c)}`, reply(c.en)],
   };
 }
 
@@ -1060,7 +1124,7 @@ function compoundProduce(rng: Rng): QuestionDraft {
     prompt: `Écris le nom composé anglais qui veut dire « ${c.fr} » (initiales des deux mots qui le forment : « ${c.modifier.charAt(0)} » puis « ${c.head.charAt(0)} »).`,
     ...written([...compoundForms(c), ...plural], compoundTraps(c)),
     hint: 'Traduis les deux idées séparément, puis place en dernier celle qui nomme la chose.',
-    steps: [COMPOUND_RULE, parts(c), `Réponse : **${c.en}**`],
+    steps: [rule(COMPOUND_RULE), `Repère le mot principal : ${parts(c)}`, reply(c.en)],
   };
 }
 
@@ -1085,7 +1149,12 @@ function compoundDocument(rng: Rng): QuestionDraft {
     figure: { kind: 'document', title: 'Home notes', lines: rows.map((r) => r[0]), credit: ABOUT },
     answer: cloze(asked),
     hint: 'Dans chaque ligne, trouve la chose dont on parle et le mot qui la précise ; mets la chose en dernier.',
-    steps: [COMPOUND_RULE, ...rows.map(([, , w]) => parts(compoundOf(w))), shown(asked)],
+    steps: [
+      rule(COMPOUND_RULE),
+      'Cherche dans chaque ligne la chose dont on parle et le mot qui la précise.',
+      `Mets la chose en dernier : ${rows.map(([, , w]) => `${compoundOf(w).modifier} + ${compoundOf(w).head}`).join(' ; ')}.`,
+      shown(asked),
+    ],
   };
 }
 
@@ -1102,6 +1171,14 @@ const compounds: Skill = {
     source: source('(A1+) noms composés', '« Noun modifiers »'),
     sources: ['anglais-college-2025', 'bc-noun-modifiers'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Pour dire qu’une chose fait partie d’une autre, tu mets deux noms : « the car door ».',
+      'bc-noun-modifiers',
+      'We often use two nouns together to show that one thing is a part of something else: the village church the car door the kitchen window the chair leg my coat pocket',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return compoundSpot(rng);
     if (level === 2) return compoundRecognise(rng);

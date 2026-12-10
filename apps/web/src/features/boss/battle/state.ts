@@ -5,8 +5,9 @@ import {
   type BattleSummary,
   type BattleView,
   type ItemId,
+  type Strike,
 } from '@epicademie/shared';
-import type { EnemyState } from '../../../shared/battle/BattleArena.tsx';
+import type { EnemyState, FinalBlow } from '../../../shared/battle/BattleArena.tsx';
 import type {
   BossLine,
   BossMoment,
@@ -33,7 +34,7 @@ import type { Missed } from './constants.ts';
  */
 
 /** Début du combat : le boss provoque (« boss »), disparaît (« exit »), le 1er mob entre (« mob »). */
-export type IntroStage = 'boss' | 'exit' | 'mob';
+export type IntroStage = 'boss' | 'summon' | 'exit' | 'mob';
 /** Passage en rage du boss (dernière vie) : trois temps en plein écran. */
 export type RageStage = 'debut' | 'montee' | 'rage';
 export type RageLines = Readonly<Record<RageStage, string>>;
@@ -64,7 +65,7 @@ export interface BattleScreen {
   readonly missed: Missed | null;
   /** Nœud choisi sur une figure (réponse « point »). */
   readonly picked: { readonly x: number; readonly y: number } | null;
-  /** Scène d'action en grand (tir, riposte, victoire, défaite) à la place de l'énoncé. */
+  /** Scène d'action en grand (tir, riposte, rage, victoire, défaite) à la place de l'énoncé. */
   readonly scene: boolean;
   /** Entrée en scène en grand, puis bandeau compact pour laisser la place aux énoncés. */
   readonly intro: boolean;
@@ -76,6 +77,10 @@ export interface BattleScreen {
   readonly rageLines: RageLines;
   /** Défaite : « On recommence ? » avant le bilan. */
   readonly retry: boolean;
+  /** Invocation du mob suivant dans la scène (le mob vaincu tombe, l'effet, le nouveau mob se matérialise). */
+  readonly summoning: boolean;
+  /** Coup final en cours (K.O. et ralenti) : porté par le héros (boss vaincu) ou subi (défaite). */
+  readonly finalBlow: FinalBlow;
   readonly heroState: AnimationState;
   readonly heroFace: HeroExpression;
   readonly enemyState: EnemyState;
@@ -90,6 +95,8 @@ export interface BattleScreen {
   readonly riposte: number;
   /** Dernier coup joué : la scène ne rejoue que lui (sinon tirs croisés). */
   readonly lastHit: 'shot' | 'riposte' | null;
+  /** Coup en cours d'animation (dégâts, critique, combo) ; null en dehors d'un tir réussi. */
+  readonly strike: Strike | null;
   /** Compteur des répliques (identifiant d'animation). */
   readonly quips: number;
 }
@@ -109,6 +116,8 @@ export const initialBattleScreen: BattleScreen = {
   rage: null,
   rageLines: { debut: '', montee: '', rage: '' },
   retry: false,
+  summoning: false,
+  finalBlow: null,
   // Entrée en scène : le héros arrive en courant.
   heroState: 'run',
   heroFace: 'determine',
@@ -120,6 +129,7 @@ export const initialBattleScreen: BattleScreen = {
   shot: 0,
   riposte: 0,
   lastHit: null,
+  strike: null,
   quips: 0,
 };
 
@@ -138,13 +148,15 @@ export type BattleEvent =
   | { readonly type: 'bossLeft' }
   | { readonly type: 'mobEntered' }
   | { readonly type: 'introEnded' }
+  | { readonly type: 'summonStarted' }
+  | { readonly type: 'summonEnded' }
   | { readonly type: 'sent' }
   | { readonly type: 'unsent' }
   | { readonly type: 'picked'; readonly point: { readonly x: number; readonly y: number } | null }
-  | { readonly type: 'shot' }
+  | { readonly type: 'shot'; readonly strike: Strike | null; readonly final: boolean }
   | { readonly type: 'shotLanded'; readonly next: BattleView }
   | { readonly type: 'missed'; readonly result: BattleAnswerResult; readonly given: Response; readonly why?: string }
-  | { readonly type: 'missSceneEnded' }
+  | { readonly type: 'sceneEnded' }
   | { readonly type: 'riposteLanded'; readonly result: BattleAnswerResult }
   | { readonly type: 'advanced'; readonly next: BattleView }
   | { readonly type: 'rageTimer'; readonly from: RageStage }
@@ -152,10 +164,16 @@ export type BattleEvent =
   | { readonly type: 'rageAnswered' }
   | { readonly type: 'arrivalSkipped' }
   | { readonly type: 'itemUsed'; readonly item: ItemId; readonly battle: BattleView }
-  | { readonly type: 'hinted'; readonly battle: BattleView }
   | { readonly type: 'heroIdle' }
   | { readonly type: 'finished'; readonly summary: BattleSummary }
   | { readonly type: 'retrySkipped' };
+
+/** Un mob vient de tomber et le suivant arrive (pas encore le boss). */
+export const mobSucceeds = (prev: BattleView | null, next: BattleView): boolean =>
+  next.status === 'fighting' &&
+  prev !== null &&
+  next.mobsDefeated > prev.mobsDefeated &&
+  next.mobsDefeated < BATTLE_MOBS;
 
 /** Le combat passe au boss : le dernier mob vient de tomber. */
 export const bossArrives = (prev: BattleView | null, next: BattleView): boolean =>
@@ -204,12 +222,17 @@ export function createBattleReducer(voices: BattleVoices) {
   const advance = (s: BattleScreen, next: BattleView): BattleScreen => {
     const prev = s.battle;
     const arrives = bossArrives(prev, next);
+    const summons = mobSucceeds(prev, next);
     let out: BattleScreen = {
       ...s,
       missed: null,
       picked: null,
+      // La pose finale garde le dernier coup à l'écran.
+      strike: next.status === 'won' ? s.strike : null,
+      finalBlow: next.status === 'fighting' ? null : s.finalBlow,
       mobFace: 'menace',
-      scene: next.status !== 'fighting',
+      scene: next.status !== 'fighting' || summons,
+      summoning: summons,
       battle: next,
     };
     if (bossEnrages(prev, next)) {
@@ -251,7 +274,7 @@ export function createBattleReducer(voices: BattleVoices) {
       enemyState: 'idle',
       bossFace: onBoss(prev) && onBoss(next) ? bossMood(next.bossLives) : out.bossFace,
       heroFace: next.hearts === 1 ? 'determine' : 'confiant',
-      busy: false,
+      busy: summons,
     };
   };
 
@@ -266,11 +289,16 @@ export function createBattleReducer(voices: BattleVoices) {
         return { ...s, heroState: 'idle' };
       case 'bossLeft':
         // Une seule sortie (le bouton et le minuteur peuvent arriver tous les deux).
-        return s.introStage === 'boss' ? { ...s, introStage: 'exit', enemyState: 'idle' } : s;
+        return s.introStage === 'summon' ? { ...s, introStage: 'exit', enemyState: 'idle' } : s;
+      case 'summonStarted':
+        // Le boss lève la main (pose d'attaque) pendant que le mob surgit à côté de lui.
+        return s.introStage === 'boss' ? { ...s, introStage: 'summon', enemyState: 'attack' } : s;
+      case 'summonEnded':
+        return { ...s, summoning: false, scene: false, busy: false };
       case 'mobEntered':
         return { ...s, introStage: 'mob', enemyState: 'idle' };
       case 'introEnded':
-        return { ...s, intro: false };
+        return s.intro ? { ...s, intro: false } : s;
       case 'sent':
         return { ...s, busy: true };
       case 'unsent':
@@ -280,16 +308,22 @@ export function createBattleReducer(voices: BattleVoices) {
       case 'shot': {
         const shout = voices.hero('shoot');
         const firing = { ...s, scene: true, heroState: 'shoot' as const, heroFace: shout.face };
-        return quip({ ...firing, shot: s.shot + 1, lastHit: 'shot' }, 'hero', shout.text);
+        return quip(
+          { ...firing, shot: s.shot + 1, lastHit: 'shot', strike: e.strike, finalBlow: e.final ? 'enemy' : null },
+          'hero',
+          shout.text,
+        );
       }
       case 'shotLanded':
         return enemyHit(s, e.next);
       case 'missed':
         return {
           ...enemyRiposte({ ...s, scene: true }, e.result),
+          strike: null,
+          finalBlow: e.result.battle.status === 'lost' ? ('hero' as const) : null,
           missed: { given: e.given, why: e.why, next: e.result.battle },
         };
-      case 'missSceneEnded':
+      case 'sceneEnded':
         return { ...s, scene: false };
       case 'riposteLanded': {
         const blocked = e.result.outcome === 'blocked';
@@ -307,7 +341,7 @@ export function createBattleReducer(voices: BattleVoices) {
         return s.rage ? { ...s, rage: NEXT_RAGE[s.rage] } : s;
       case 'rageAnswered': {
         const l = voices.hero('rage');
-        return quip({ ...s, heroFace: l.face }, 'hero', l.text);
+        return quip({ ...s, scene: true, heroFace: l.face }, 'hero', l.text);
       }
       case 'arrivalSkipped':
         return { ...s, arrival: false };
@@ -318,8 +352,6 @@ export function createBattleReducer(voices: BattleVoices) {
           heroFace: e.item === 'indice' ? 'reflexion' : e.item === 'soin' ? 'joie' : s.heroFace,
           heroState: e.item === 'bouclier' ? 'shield' : s.heroState,
         };
-      case 'hinted':
-        return { ...s, battle: e.battle, heroFace: 'reflexion' };
       case 'finished':
         return { ...s, summary: e.summary, retry: !e.summary.won };
       case 'retrySkipped':

@@ -33,7 +33,7 @@ const current = (question: Question = numberQuestion, variant = false): Current 
 const playing = (question?: Question, variant?: boolean) =>
   run(
     [
-      { type: 'started', sessionId: 's1' },
+      { type: 'started', sessionId: 's1', hints: 3 },
       { type: 'drawn', current: current(question, variant), lastOne: false },
     ],
     fresh(),
@@ -46,7 +46,7 @@ const ko: CheckResult = { correct: false, why: 'Tu as additionné' };
 describe('début de partie', () => {
   it('le héros salue, aucune question avant le serveur', () => {
     const s = fresh();
-    expect(s).toMatchObject({ sessionId: null, current: null, hero: { text: 'start', nonce: 1 }, xpTotal: 0 });
+    expect(s).toMatchObject({ sessionId: null, current: null, hero: { text: 'start', nonce: 1 } });
   });
 
   it('question tirée : correction, essai et point effacés ; le héros annonce la dernière', () => {
@@ -65,8 +65,8 @@ describe('réponses', () => {
   it('bonne réponse : XP, série, correction, réponse enregistrée dans la série', () => {
     const s = reducer(playing(), answer(ok));
     expect(s.streak).toBe(1);
-    expect(s.xpTotal).toBeGreaterThan(0);
-    expect(s.answered).toMatchObject({ correct: true, xp: s.xpTotal, streak: 1 });
+    expect(s.answered).toMatchObject({ correct: true, streak: 1 });
+    expect(s.answered?.xp).toBeGreaterThan(0);
     expect(s.training.answers).toHaveLength(1);
     expect(s.hero.text).toBe('correct');
     expect(s.missed).toEqual([]);
@@ -82,9 +82,18 @@ describe('réponses', () => {
   it('1re erreur : 2e essai avec indice (pas de correction), série remise à zéro', () => {
     const s = reducer({ ...playing(), streak: 2, picked: { x: 0, y: 0 } }, answer(ko));
     expect(s).toMatchObject({ answered: null, streak: 0, picked: null, retry: { why: ko.why, nonce: 1 } });
-    expect(s.missed).toEqual([{ prompt: numberQuestion.prompt, answer: expect.any(String) as string }]);
+    expect(s.missed).toMatchObject([{ prompt: numberQuestion.prompt, answer: expect.any(String) as string }]);
     expect(s.training.answers).toEqual([expect.objectContaining({ correct: false })]);
     expect(isFirstAttempt(s)).toBe(false);
+  });
+
+  it('indice : rang et stock suivent le serveur, sans réduire l’XP ; effacé à la question suivante', () => {
+    const hinted = reducer({ ...playing(), streak: 6 }, { type: 'hinted', level: 1, remaining: 2 });
+    expect(hinted).toMatchObject({ hintLevel: 1, hints: 2 });
+    const s = reducer(hinted, answer(ok));
+    expect(s.answered?.xp).toBe(reducer({ ...playing(), streak: 6 }, answer(ok)).answered?.xp);
+    const next = reducer(s, { type: 'drawn', current: playing().current!, lastOne: false });
+    expect(next).toMatchObject({ hintLevel: 0, hints: 2 });
   });
 
   it('QCM : l’option essayée est grisée au 2e essai', () => {
@@ -100,21 +109,23 @@ describe('réponses', () => {
     expect(s).toMatchObject({ retry: null, answered: { correct: false, xp: 0, streak: 0 } });
   });
 
-  it('2e essai réussi : pas d’XP, pas de question similaire', () => {
+  it('2e essai réussi : 5 XP, pas de question similaire', () => {
     const retrying = reducer(playing(), answer(ko));
     expect(retrying.training.pendingVariant).not.toBeNull();
     const s = reducer(retrying, answer(ok));
-    expect(s.answered).toMatchObject({ correct: true, retried: true, xp: 0 });
+    expect(s.answered).toMatchObject({ correct: true, retried: true, xp: 5 });
     expect(s.training.pendingVariant).toBeNull();
-    expect(s.xpTotal).toBe(retrying.xpTotal);
     expect(s.training.answers).toHaveLength(1);
     expect(s.hero.text).toBe('retried');
+    expect(retrying.missed).toHaveLength(1);
+    expect(s.missed).toEqual([]);
   });
 
   it('2e essai raté : correction, la question similaire reste prévue', () => {
     const s = run([answer(ko), answer(ko, { kind: 'number', text: '1' })], playing());
     expect(s.answered).toMatchObject({ correct: false, retried: true, given: { kind: 'number', text: '1' } });
     expect(s.training.pendingVariant).not.toBeNull();
+    expect(s.missed).toHaveLength(1);
   });
 
   it('réponse ignorée sans question ou une fois la correction affichée', () => {
@@ -149,5 +160,20 @@ describe('fin de partie', () => {
     const summary = { xpGained: 30 } as unknown as SessionSummary;
     const s = run([{ type: 'finishing' }, { type: 'finished', summary }], playing());
     expect(s).toMatchObject({ current: null, summary: { xpGained: 30 } });
+  });
+});
+
+describe('issues des questions (« Trouvé seul »)', () => {
+  const hinted = { type: 'hinted', level: 1, remaining: 2 } as const;
+
+  it('trouvée seul, avec un Indice, rattrapée ou pas encore trouvée', () => {
+    expect(reducer(playing(), answer(ok)).marks).toEqual(['seul']);
+    expect(run([hinted, answer(ok)], playing()).marks).toEqual(['indice']);
+    expect(run([answer(ko), answer(ok)], playing()).marks).toEqual(['rattrape']);
+    expect(run([answer(ko), answer(ko)], playing()).marks).toEqual(['rate']);
+  });
+
+  it('question similaire : elle ne compte pas', () => {
+    expect(reducer(playing(undefined, true), answer(ok)).marks).toEqual([]);
   });
 });

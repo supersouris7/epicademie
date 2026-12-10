@@ -2,69 +2,78 @@ import { BATTLE_MOBS, BOSS_LIVES, type HeroId } from '@epicademie/shared';
 import { BattleArena } from '../../../shared/battle/BattleArena.tsx';
 import { BattleBar } from '../../../shared/battle/BattleBar.tsx';
 import { QuipRow } from '../../../shared/battle/BattleScenes.tsx';
+import { StrikeOverlay } from '../../../shared/battle/Strike.tsx';
 import { GameButton } from '../../../shared/ui/game/GameButton.tsx';
 import { Questy } from '../../../shared/ui/mascot/Questy.tsx';
 import type { BossIdentity } from '../../../design/bosses.ts';
-import { currentEnemy, enemyHead } from './enemy.ts';
+import { currentEnemy, enemyHead, summonedEnemy } from './enemy.ts';
+import { HIT_MS } from './constants.ts';
 import { onBoss, type BattleError, type BattleScreen } from './state.ts';
 
 /** Morceaux d'affichage de l'écran de combat (sans état propre). */
 
-interface StageProps {
+export interface StageProps {
   readonly screen: BattleScreen;
   readonly hero: HeroId;
   readonly boss: BossIdentity;
-  readonly arena: string;
 }
 
-/** HUD de combat (portraits, barres de vie, VS et manches) et répliques dessous. */
+/** HUD de combat : portraits, barres de vie, VS et manches. */
 export function BattleHud({ screen: s, hero, boss }: StageProps) {
   const battle = s.battle;
   const enemy = currentEnemy(boss, battle);
   const mobsDefeated = Math.min(battle?.mobsDefeated ?? 0, BATTLE_MOBS);
   return (
-    <>
-      <BattleBar
-        // Tablette et ordinateur : boutons sur la ligne du HUD ; téléphone : au-dessus (trop étroit).
-        className="sm:pr-28"
-        hero={hero}
-        face={s.heroFace}
-        hearts={battle?.hearts ?? 3}
-        maxHearts={battle?.maxHearts ?? 3}
-        shield={battle?.shield ?? false}
-        enemyName={enemy?.name ?? boss.name}
-        enemyImage={enemyHead(boss, battle, enemy, { boss: s.bossFace, mob: s.mobFace })}
-        enemyFilter={enemy?.filter}
-        enemyKey={enemy?.key ?? 'boss'}
-        bossLives={battle && onBoss(battle) ? battle.bossLives : null}
-        bossMax={BOSS_LIVES}
-        mobsLeft={BATTLE_MOBS - mobsDefeated}
-        mobsMax={BATTLE_MOBS}
-        shot={s.shot}
-        riposte={s.riposte}
-      />
-      <QuipRow hero={s.heroQuip} enemy={s.enemyQuip} />
-    </>
+    <BattleBar
+      hero={hero}
+      face={s.heroFace}
+      hearts={battle?.hearts ?? 3}
+      maxHearts={battle?.maxHearts ?? 3}
+      shield={battle?.shield ?? false}
+      enemyName={enemy?.name ?? boss.name}
+      enemyImage={enemyHead(boss, battle, enemy, { boss: s.bossFace, mob: s.mobFace })}
+      enemyFilter={enemy?.filter}
+      enemyKey={enemy?.key ?? 'boss'}
+      bossLives={battle && onBoss(battle) ? battle.bossLives : null}
+      bossMax={BOSS_LIVES}
+      mobsLeft={BATTLE_MOBS - mobsDefeated}
+      mobsMax={BATTLE_MOBS}
+      // Une erreur éteint le feu tout de suite, avant que le serveur fasse avancer le combat.
+      streak={s.missed ? 0 : (battle?.combo ?? 0)}
+      shot={s.shot}
+      riposte={s.riposte}
+    />
   );
 }
 
-/** Les coups se jouent en grand, personnages entiers, au milieu de l'écran (sur tout appareil). */
-export function ActionScene({ screen: s, hero, boss, arena }: StageProps) {
+/**
+ * Les coups se jouent en grand, personnages entiers, à la place de l'énoncé et de la zone de
+ * réponse, le temps de l'animation : jamais par-dessus le HUD, aucune saisie possible. Les
+ * répliques ne s'affichent qu'ici : elles ne recouvrent jamais un énoncé.
+ */
+export function ActionScene({ screen: s, hero, boss }: StageProps) {
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 mx-auto flex max-w-6xl flex-col justify-center px-3 pt-36 sm:px-4 sm:pt-24">
-      <BattleArena
-        hero={hero}
-        heroState={s.heroState}
-        enemy={currentEnemy(boss, s.battle)}
-        enemyState={s.enemyState}
-        // Seul le dernier coup se rejoue (sinon l'ancien tir repart avec la riposte).
-        shot={s.lastHit === 'shot' ? s.shot : 0}
-        riposte={s.lastHit === 'riposte' ? s.riposte : 0}
-        shield={s.battle?.shield ?? false}
-        arena={arena}
-        sky={boss.sky}
-        entrance={false}
-      />
+    <div data-testid="battle-scene" className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pb-2">
+      <QuipRow hero={s.heroQuip} enemy={s.enemyQuip} />
+      <div className="relative min-h-0 flex-1">
+        <div className="absolute inset-0">
+          <BattleArena
+            hero={hero}
+            heroState={s.heroState}
+            enemy={s.summoning ? null : currentEnemy(boss, s.battle)}
+            summon={s.summoning ? summonedEnemy(boss, s) : null}
+            enemyState={s.enemyState}
+            // Seul le dernier coup se rejoue (sinon l'ancien tir repart avec la riposte).
+            shot={s.lastHit === 'shot' ? s.shot : 0}
+            riposte={s.lastHit === 'riposte' ? s.riposte : 0}
+            shield={s.battle?.shield ?? false}
+            entrance={false}
+            hitSeconds={HIT_MS / 1000}
+            finalBlow={s.finalBlow}
+          />
+          {s.strike && <StrikeOverlay key={s.shot} strike={s.strike} delay={HIT_MS / 1000} />}
+        </div>
+      </div>
     </div>
   );
 }

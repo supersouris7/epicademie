@@ -12,8 +12,8 @@ import {
   type AudioDoc,
   type EventNews,
   type Intent,
-  type Landmark,
 } from './ecoute-4e-donnees.ts';
+import { cited, cloze, document, french, heard, landmarkQuestion } from './ecoute-outils.ts';
 import { sens, typedTraps } from './outils-4e.ts';
 import { dotted } from './outils-5e.ts';
 import { pairs } from './pronoms.ts';
@@ -28,39 +28,6 @@ import { de, others, shuffledOther, some } from './temps.ts';
 const PROGRAMME = 'Programme d’anglais du collège (arrêté du 5 mai 2025), classe de 4e';
 const source = (detail: string) => `${PROGRAMME} — ${detail}.`;
 const PROG = 'anglais-college-2025';
-const EN = 'en-GB';
-const ABOUT = 'Écrit pour l’exercice.';
-
-const document = (title: string, lines: readonly string[]) => ({
-  kind: 'document' as const,
-  title,
-  lines: [...lines],
-  credit: ABOUT,
-});
-
-/** Document entendu, ou affiché (une question sur trois) quand la voix anglaise manque. */
-function heard(
-  rng: Rng,
-  lines: readonly string[],
-  context: string,
-  task: string,
-  readOnly = false,
-): Pick<QuestionDraft, 'prompt' | 'audio' | 'figure'> {
-  if (readOnly || rng.int(0, 2) === 0)
-    return { prompt: `${context} Lis le texte. ${task}`, figure: document('Texte', lines) };
-  return { prompt: `${context} Écoute. ${task}`, audio: { text: lines.join(' '), lang: EN } };
-}
-
-/** Phrase citée sans ponctuation finale : une bulle reste courte. */
-const cited = (line: string) => `« ${line.replace(/[.!?]+$/, '')} »`;
-const noAccent = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
-/** Réponse en français : avec ou sans point, avec ou sans accents (la notion porte sur l'anglais). */
-const french = (forms: readonly string[]) => dotted([...new Set(forms.flatMap((f) => [f, noAccent(f)]))]);
-const cloze = (parts: readonly string[], blanks: Extract<QuestionDraft['answer'], { kind: 'cloze' }>['blanks']) => ({
-  kind: 'cloze' as const,
-  parts: [...parts],
-  blanks,
-});
 
 // ——— 1. Comprendre un document audio ———
 
@@ -419,119 +386,6 @@ const essentials: Skill = {
   },
 };
 
-// ——— 3. Repères culturels à l'écoute ———
-
-const NAME = 'Repère un nom propre ou un mot clé.';
-const about = (l: Landmark) => `${l.listener} suit une présentation culturelle.`;
-const heardMark = (rng: Rng, l: Landmark, task: string) => heard(rng, l.lines, about(l), task, l.readOnly);
-
-/** Les deux phrases : chaque mot traduit ensuite y figure. */
-const retrieve = (l: Landmark) => `Retrouve les phrases : ${l.lines.map(cited).join(' puis ')}`;
-
-function aboutWhat(rng: Rng): QuestionDraft {
-  const l = rng.pick(LANDMARKS);
-  const wrong: Landmark[] = [];
-  for (const o of rng.shuffle(LANDMARKS))
-    if (wrong.length < 2 && o.group !== l.group && wrong.every((w) => w.group !== o.group)) wrong.push(o);
-  const { answer, traps } = choice(
-    rng,
-    l.topic,
-    wrong.map((o) => ({
-      label: o.topic,
-      why: `Rien dans le document ne parle de « ${o.topic} ». Cherche le nom propre.`,
-    })),
-  );
-  return {
-    ...heardMark(rng, l, 'Trouve de quoi parle le document.'),
-    answer,
-    traps,
-    hint: 'Repère les noms propres et les mots proches du français.',
-    steps: [NAME, retrieve(l), l.help, `Retiens la réponse : **${l.topic}**`],
-  };
-}
-
-function culturalDetail(rng: Rng): QuestionDraft {
-  const l = rng.pick(LANDMARKS);
-  const { answer, traps } = choice(
-    rng,
-    l.good,
-    l.wrong.map(([label, why]) => ({ label, why })),
-  );
-  return {
-    ...heardMark(rng, l, l.question),
-    answer,
-    traps,
-    hint: 'La réponse est dans une phrase : cherche les mots qui ressemblent au français.',
-    steps: [NAME, retrieve(l), l.help, `Retiens la réponse : **${l.good}**`],
-  };
-}
-
-function culturalWrite(rng: Rng): QuestionDraft {
-  const l = rng.pick(LANDMARKS);
-  const [good] = l.typed.accepted;
-  const accepted = dotted(l.typed.accepted);
-  const [text, why] = l.typed.trap;
-  return {
-    ...heardMark(rng, l, l.typed.ask),
-    answer: { kind: 'text', accepted },
-    traps: typedTraps(accepted, [{ text, why }]),
-    hint: 'Vise un seul mot ou nombre précis, puis écris-le avec soin.',
-    steps: [
-      'Cherche une seule information dans le document.',
-      `Cherche dans cette phrase : ${cited(l.key)}`,
-      `Écris la réponse : **${good}**`,
-    ],
-  };
-}
-
-function culturalPairs(rng: Rng): QuestionDraft {
-  const picked = some(rng, LANDMARKS, 5);
-  const rows = picked.map((l) => [l.name, l.clue] as const);
-  const half = (list: typeof rows) => `**${list.map(([a, b]) => `${a} = ${b}`).join(' ; ')}**`;
-  return {
-    prompt: `Associe chaque repère à ce qui lui correspond : ${rows.map((r) => r[0]).join(', ')}.`,
-    answer: pairs(rng, rows),
-    hint: 'Commence par le repère que tu connais le mieux : il en restera moins à placer.',
-    steps: [
-      'Relie d’abord les repères que tu connais déjà.',
-      `Vérifie deux paires : ${half(rows.slice(0, 2))}`,
-      `Vérifie deux autres paires : ${half(rows.slice(2, 4))}`,
-      `Termine avec la dernière : ${half(rows.slice(4))}`,
-    ],
-  };
-}
-
-const landmarkOf = (id: string): Landmark => {
-  const found = LANDMARKS.find((l) => l.id === id);
-  if (!found) throw new Error(`repère inconnu : ${id}`);
-  return found;
-};
-
-/** Programme de cours : quatre repères, la deuxième annoncée après la troisième. */
-function lessonPlan(rng: Rng): QuestionDraft {
-  const plan = rng.pick(PLANS);
-  const [a, b, c, d] = plan.stops.map(landmarkOf) as [Landmark, Landmark, Landmark, Landmark];
-  const lines = [
-    'Here is the plan for our culture lessons.',
-    `First, we will talk about ${a.say ?? ''}.`,
-    `Then we will talk about ${c.say ?? ''}, but before that, about ${b.say ?? ''}.`,
-    `Finally, we will talk about ${d.say ?? ''}.`,
-  ];
-  const right = [a, b, c, d].map((l) => l.clue);
-  const items = shuffledOther(rng, right);
-  return {
-    ...heard(rng, lines, `Le professeur ${de(plan.pupil)} annonce ses cours.`, 'Range les sujets dans l’ordre prévu.'),
-    answer: { kind: 'order', items, correct: right.map((r) => items.indexOf(r)) },
-    hint: 'Relie chaque nom entendu à sa description, puis surveille « before that ».',
-    steps: [
-      'Associe d’abord chaque nom à sa description.',
-      'Repère « but before that » : ce sujet passe avant le précédent.',
-      `Suis cet ordre : ${[a, b, c, d].map((l) => l.say ?? '').join(' → ')}.`,
-      `Vérifie la réponse : **${right.join(' → ')}**`,
-    ],
-  };
-}
-
 const landmarks: Skill = {
   id: 'a4-ecoute-reperes',
   title: 'Écouter des repères culturels de 4e',
@@ -554,13 +408,7 @@ const landmarks: Skill = {
     source: source('compréhension de l’oral ; repères culturels de 4e, dont l’axe 6, l’Irlande'),
     sources: [PROG, 'ue-irlande', 'bc-teens-ireland-facts', 'bc-teens-saint-patrick'],
   },
-  generate: (rng, level): QuestionDraft => {
-    if (level === 1) return aboutWhat(rng);
-    if (level === 2) return culturalDetail(rng);
-    if (level === 3) return culturalWrite(rng);
-    if (level === 4) return culturalPairs(rng);
-    return lessonPlan(rng);
-  },
+  generate: (rng, level): QuestionDraft => landmarkQuestion(rng, level, LANDMARKS, PLANS),
 };
 
 export const ENGLISH_LISTENING_4E_CHAPTER: Chapter = {

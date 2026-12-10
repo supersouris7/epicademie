@@ -17,6 +17,7 @@ const ROUTES = [
   '/admin',
   '/parent',
   '/tv',
+  '/tv/arene',
   '/parent/enfant/:profileId',
   '/parent/abonnement',
   '/parent/abonnement/simulateur',

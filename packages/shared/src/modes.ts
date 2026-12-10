@@ -1,5 +1,5 @@
 /** Modes de jeu : on choisit le mode, puis la matière. */
-export const MODE_IDS = ['entrainement', 'boss', 'chrono', 'survie', 'arene', 'evaluation'] as const;
+export const MODE_IDS = ['entrainement', 'boss', 'chrono', 'survie', 'arene', 'evaluation', 'quiz'] as const;
 export type ModeId = (typeof MODE_IDS)[number];
 
 export type ModeCategory = 'apprendre' | 'defis' | 'multi';
@@ -24,13 +24,13 @@ export const MODES: readonly ModeInfo[] = [
   {
     id: 'entrainement',
     name: 'Entraînement',
-    pitch: '4 questions sur un thème (5 en calcul de tête), à ton rythme',
+    pitch: '5 questions sur un thème, à ton rythme',
     category: 'apprendre',
     available: true,
   },
   {
     id: 'boss',
-    name: 'Mode Histoire',
+    name: 'Histoire',
     pitch: '4 mobs puis le boss du chapitre',
     category: 'apprendre',
     available: true,
@@ -42,7 +42,7 @@ export const MODES: readonly ModeInfo[] = [
     category: 'defis',
     available: true,
   },
-  { id: 'survie', name: 'Survie', pitch: 'Ça monte sans arrêt, 3 vies', category: 'defis', available: true },
+  { id: 'survie', name: 'Survie', pitch: 'La difficulté monte, 3 vies', category: 'defis', available: true },
   {
     id: 'evaluation',
     name: 'Arène d’évaluation',
@@ -54,6 +54,13 @@ export const MODES: readonly ModeInfo[] = [
     id: 'arene',
     name: 'Duels',
     pitch: 'Tes bonnes réponses attaquent les autres',
+    category: 'multi',
+    available: true,
+  },
+  {
+    id: 'quiz',
+    name: 'Quiz TV',
+    pitch: 'Le jeu télévisé en famille, buzzer en main',
     category: 'multi',
     available: true,
   },
