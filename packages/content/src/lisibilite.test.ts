@@ -762,6 +762,17 @@ const REPRISES = [
   'm3-produit-nul',
   'm3-inequation',
   'm3-oppose-expression',
+  'm3-image-antecedent',
+  'm3-lineaire',
+  'm3-affine-graphique',
+  'm3-affine',
+  'm3-fonction-carre',
+  'm3-evolution',
+  'm3-partage-ratio',
+  'm3-lineaire-proportionnalite',
+  'm3-conditions-composees',
+  'm3-boucle-conditionnelle',
+  'm3-structurer',
 ];
 
 describe('détecteur : catalogue', () => {
