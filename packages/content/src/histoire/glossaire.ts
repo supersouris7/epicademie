@@ -3579,6 +3579,8 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['cocarde', 'cocarde tricolore'],
     definition: 'Un insigne rond en tissu. La cocarde tricolore est bleue, blanche et rouge.',
     example: 'La cocarde tricolore est un symbole de la Révolution.',
+  },
+  {
     id: 'a-rebours',
     word: 'à rebours',
     forms: ['à rebours', 'a rebours'],
