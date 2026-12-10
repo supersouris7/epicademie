@@ -9,11 +9,12 @@ vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.
 const report = { ...emptyLearning(), dueReviews: ['m5-priorites'], toRework: ['m5-priorites'] };
 
 describe('Entraînement : raccourcis au-dessus du choix manuel de matière', () => {
-  it('titre explicite en h1, raccourcis présents, choix manuel conservé', async () => {
+  it('titre en h1 masqué visuellement (sr-only), raccourcis présents, choix manuel conservé', async () => {
     localStorage.clear();
     renderApp('/jouer/entrainement');
     const h1 = await screen.findByRole('heading', { level: 1, name: 'Entraînement : choisis ta matière' });
-    expect(h1).not.toHaveClass('sr-only');
+    expect(h1).toHaveClass('sr-only');
+    expect(screen.getByRole('button', { name: 'Retour' })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: /^Surprends-moi/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Révisions du jour/ })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Chemin des matières' })).toBeInTheDocument();
