@@ -333,13 +333,26 @@ export function SignupScreen() {
         }
       }}
       footer={
-        recette ? (
-          <BigLink to="/connexion">Se connecter</BigLink>
-        ) : (
-          <Link to="/connexion" className="underline">
-            J’ai déjà un compte
-          </Link>
-        )
+        <>
+          {recette ? (
+            <BigLink to="/connexion">Se connecter</BigLink>
+          ) : (
+            <Link to="/connexion" className="underline">
+              J’ai déjà un compte
+            </Link>
+          )}
+          <p className="text-muted text-sm font-normal">
+            En créant un compte, tu acceptes les{' '}
+            <Link to="/legal/cgu" className="underline">
+              CGU de la bêta
+            </Link>{' '}
+            et tu as lu la{' '}
+            <Link to="/legal/confidentialite" className="underline">
+              politique de confidentialité
+            </Link>
+            .
+          </p>
+        </>
       }
     >
       <GoogleButton />
