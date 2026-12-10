@@ -1,15 +1,24 @@
 import { render, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeStreak } from '../../testing/fakeApi.ts';
+import { TRAIL, TRACK_Y, VIEW_HEIGHT } from '../../shared/ui/game/fire/fire.ts';
 import { STREAK_SIZES, StreakBar } from './StreakBar.tsx';
+
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+});
+afterEach(() => vi.restoreAllMocks());
 
 const mount = (days: number) => render(<StreakBar streak={makeStreak(days)} />);
 const list = (view: ReturnType<typeof mount>) => view.getByRole('list', { name: /^Série quotidienne/ });
 
 describe('barre de la série « plus épaisse » (repère de 360 px, 1 unité = 1/16 rem)', () => {
-  it('géométrie de la barre : bordure 20, gris 12, pastilles 30/22, contour de 8 unités partout', () => {
+  it('le gris du DOM est exactement celui que le feu remplit : aucune flamme hors du gris', () => {
+    // La découpe du feu (fire.ts) épouse le gris de la barre (bordure 20, gris 12, pastilles 30/22).
     expect(STREAK_SIZES).toEqual({ border: 20, grey: 12, pillBorder: 30, pillGrey: 22 });
-    // Bordure noire visible partout : même contour de 8 unités autour du gris (trait et pastille).
+    expect(TRAIL.track).toBe(STREAK_SIZES.grey);
+    expect(TRAIL.pill).toBe(STREAK_SIZES.pillGrey);
+    // Bordure noire visible partout : même contour de 4 unités autour du gris (trait et pastille).
     expect(STREAK_SIZES.border - STREAK_SIZES.grey).toBe(8);
     expect(STREAK_SIZES.pillBorder - STREAK_SIZES.pillGrey).toBe(8);
 
@@ -33,24 +42,15 @@ describe('barre de la série « plus épaisse » (repère de 360 px, 1 unité = 
     expect(chests).toEqual([expect.stringContaining('width: 2.25rem'), expect.stringContaining('width: 2.75rem')]);
   });
 
-  it('espace titre → barre réduit : marge haute d’un quart de rem, rien ne monte au-dessus de la barre', () => {
+  it('espace titre → barre réduit : marge haute d’une seule unité de cendres, le feu ne monte plus au-dessus', () => {
     const view = mount(3);
     const root = list(view).parentElement!.parentElement!;
     expect(root.className).toContain('pt-1');
     expect(root.className).toContain('pr-[0.4375rem]');
-  });
-
-  it('une flamme en sprites couvre entièrement chaque pastille atteinte (sauf sous un coffre)', () => {
-    const view = mount(3);
-    const flames = within(list(view)).getAllByTestId('streak-flame');
-    expect(flames).toHaveLength(3);
-    for (const flame of flames) {
-      // Taille couvrant entièrement la pastille (1,875 rem de diamètre, bordure comprise).
-      const box = within(flame).getByTestId('flame');
-      expect(box.style.width).toBe('2.1rem');
-      expect(box.style.height).toBe('2.1rem');
-    }
-    // Aux jours de coffre (4e et 7e ici), pas de flamme : le coffre pose par-dessus.
-    expect(within(list(view)).queryByTestId('fire-trail')).toBeNull();
+    const trail = view.getByTestId('fire-trail');
+    // Le canvas tient dans la marge haute : ses cendres seules dépassent la barre, jamais le titre.
+    expect(trail.style.top).toBe(`calc(50% - ${TRACK_Y / 16}rem)`);
+    expect(trail.style.height).toBe(`${VIEW_HEIGHT / 16}rem`);
+    expect(TRACK_Y).toBeLessThanOrEqual(30);
   });
 });

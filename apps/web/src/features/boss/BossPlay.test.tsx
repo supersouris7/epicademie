@@ -351,6 +351,23 @@ describe('combat de boss', () => {
     expect(row.parentElement).toContainElement(screen.getByRole('banner', { name: 'Combat' }));
   });
 
+  it('équipements du HUD : une seule ligne, cases de 44 px jamais réduites (même taille, même base, espacement régulier)', async () => {
+    const { user, server } = renderApp(PATH, { fakeTimers: true });
+    server.overview.equipped = ['bouclier', 'soin', 'indice'];
+    await skipIntro(user);
+    const bar = screen.getByLabelText('Objets équipés');
+    // Jamais de retour à la ligne, espacement régulier.
+    expect(bar).toHaveClass('flex', 'flex-nowrap', 'gap-1.5');
+    // Chaque case garde sa cible de 44 px (jamais rognée si la ligne est serrée, téléphone compris).
+    const slots = [...bar.children];
+    expect(slots).toHaveLength(3);
+    for (const slot of slots) expect(slot).toHaveClass('h-11', 'w-11', 'shrink-0');
+    // Le reste de la ligne du HUD est inchangé : signalement puis Pause, pastilles de 44 px.
+    const row = screen.getByRole('button', { name: 'Pause' }).parentElement!;
+    expect(row.lastElementChild).toHaveClass('h-11', 'w-11');
+    expect(row.lastElementChild!.previousElementSibling).toHaveClass('h-11', 'w-11');
+  });
+
   it.each([
     ['tir', true],
     ['riposte', false],
