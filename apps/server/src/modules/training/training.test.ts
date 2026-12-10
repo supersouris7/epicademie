@@ -177,10 +177,11 @@ describe('parties d’entraînement', () => {
     expect(summary.regular).toEqual({ answered: 3, correct: 1 });
     expect(summary.variants).toEqual({ answered: 2, correct: 2 });
     // 5 questions trouvées sur 5 (les 2e essais comptent) : la série est réussie, la médaille est
-    // attribuée — Argent (4) au niveau 3, plafonnée car 2 questions ont été aidées.
-    expect(summary.skills[0]).toMatchObject({ bestAfter: 4 });
+    // attribuée — Or (5) au niveau 5 : les 2 rattrapages au 2e essai ne sont PAS des questions aidées
+    // (ADR 0070, décision #142 : seul un indice demandé avant de répondre compte).
+    expect(summary.skills[0]).toMatchObject({ bestAfter: 5 });
     expect((await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>()[0]).toMatchObject({
-      best: 4,
+      best: 5,
     });
   });
 
