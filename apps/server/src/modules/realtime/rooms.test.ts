@@ -12,6 +12,8 @@ import {
   ROOM_IDLE_TTL_MS,
   ROOM_LOBBY_TTL_MS,
   ROOM_MAX_TTL_MS,
+  ROOM_MAX_SEATS,
+  SEAT_CREATE_WINDOW_MS,
 } from '@epicademie/shared';
 import { systemRandom } from '../../core/random.ts';
 import { createAttemptLimiter } from './attempt-limiter.ts';
@@ -119,6 +121,27 @@ describe('salles : places', () => {
     expect(rooms.joinGuest(IP, locked.code)).toEqual({ ok: false, reason: 'inProgress' });
     expect(rooms.get(locked.code)).toMatchObject({ locked: true, seats: [] });
     expect(rooms.get(full.code)?.seats).toHaveLength(10);
+  });
+
+  it('créations de places plafonnées par adresse et par fenêtre : un détenteur du code ne remplit pas la salle en boucle', () => {
+    const { rooms, open } = setup();
+    const { code } = open();
+    const first = entered(rooms.joinGuest(IP, code)).seat;
+    for (let i = 0; i < ROOM_MAX_SEATS - 1; i++) {
+      const { seat } = entered(rooms.joinGuest(IP, code));
+      rooms.leave(code, seat.seatId);
+    }
+    // 10 créations faites : la 11e est refusée même si la salle n'est pas pleine.
+    expect(rooms.get(code)?.seats).toHaveLength(1);
+    expect(rooms.joinGuest(IP, code)).toEqual({ ok: false, reason: 'tooManySeats' });
+    // La reprise de sa propre place par jeton passe encore.
+    expect(entered(rooms.joinGuest(IP, code, first.token)).seat.seatId).toBe(first.seatId);
+    // Une autre adresse n'est pas touchée.
+    expect(rooms.joinGuest('198.51.100.9', code).ok).toBe(true);
+    // Après la fenêtre, de nouveau accepté (la salle peut avoir expiré entre-temps : on la rouvre).
+    vi.advanceTimersByTime(SEAT_CREATE_WINDOW_MS);
+    const again = open('famille-a');
+    expect(rooms.joinGuest(IP, again.code).ok).toBe(true);
   });
 
   it('pseudo libre : accepté, refusé s’il est grossier ou déjà pris (accents et casse ignorés)', () => {
@@ -388,17 +411,17 @@ describe('salles : expirations et effacement', () => {
     expect(rooms.stats()).toEqual(EMPTY);
   });
 
-  it('hôte absent 60 s : fermée ; revenu à temps : gardée', () => {
+  it('hôte absent : la salle survit bien au-delà de 60 s et ferme après la grâce', () => {
     const { rooms, open, code, closed } = busy();
+    rooms.start(code);
     rooms.hostDisconnected('tv');
-    vi.advanceTimersByTime(ROOM_HOST_GRACE_MS - 1);
-    expect(open('famille-a', 'tv-2').code).toBe(code);
-    // L'ancienne connexion de l'écran ne compte plus.
-    rooms.hostDisconnected('tv');
-    vi.advanceTimersByTime(ROOM_HOST_GRACE_MS);
+    // Longtemps après l'ancienne grâce de 60 s : toujours là, et l'écran revenu retrouve sa salle.
+    elapse(ROOM_HOST_GRACE_MS - 60_000, rooms, code);
     expect(closed).toEqual([]);
+    expect(open('famille-a', 'tv-2').code).toBe(code);
+    // Sans retour sous la grâce : fermée.
     rooms.hostDisconnected('tv-2');
-    vi.advanceTimersByTime(ROOM_HOST_GRACE_MS);
+    elapse(ROOM_HOST_GRACE_MS, rooms, code);
     expect(closed).toEqual(['host-left']);
     expect(rooms.stats()).toMatchObject({ rooms: 0, seats: 0, tokens: 0 });
   });
@@ -409,7 +432,8 @@ describe('salles : expirations et effacement', () => {
     expect(closed).toEqual(['host']);
     expect(rooms.get(code)).toBeNull();
     expect(rooms.stats()).toEqual({ ...EMPTY, addresses: 1 });
-    expect(vi.getTimerCount()).toBe(1);
+    // Deux minuteurs : un par limiteur (échecs de code, créations de places).
+    expect(vi.getTimerCount()).toBe(2);
     expect(rooms.joinGuest('198.51.100.1', code, seat.token).ok).toBe(false);
     vi.advanceTimersByTime(CODE_ATTEMPT_WINDOW_MS);
     expect(rooms.stats()).toEqual(EMPTY);

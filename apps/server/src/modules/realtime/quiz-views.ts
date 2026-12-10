@@ -113,7 +113,7 @@ function playOf(g: Game, seat: Seat, p: PlayerState | undefined) {
   const showResult = (g.phase === 'reveal' || g.phase === 'ranking') && p?.responder === true;
   return {
     active,
-    choices: questioning ? 4 : 0,
+    choices: questioning ? q.options.length : 0,
     // Les libellés ne partent que pour la question en cours et à la demande du joueur (accessibilité).
     options: questioning && seat.labels ? q.options : null,
     answered: p?.answer != null,

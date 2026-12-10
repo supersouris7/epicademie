@@ -2,6 +2,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import { AlertSymbol } from './AlertSymbol.tsx';
 import { BarEnergy, type BarShape } from './energy/BarEnergy.tsx';
 import type { EnergyLevel } from './energy/level.ts';
+import { BarFire } from './fire/BarFire.tsx';
+import type { FireLevel } from './fire/level.ts';
 
 /**
  * Pièces du HUD façon jeu de combat, partagées par la barre de combat et la barre du menu
@@ -84,9 +86,9 @@ const BAR_SHAPES = {
 } as const satisfies Record<'left' | 'right', BarShape>;
 
 /**
- * Feu dans la partie pleine d'une barre : il part du même bord que le remplissage et reste dans la bordure.
+ * Énergie dans la partie pleine d'une barre : elle part du même bord que le remplissage et reste dans la bordure.
  */
-function FillFire(p: {
+function FillEnergy(p: {
   readonly side: 'left' | 'right';
   readonly pct: number;
   readonly level: EnergyLevel | null | undefined;
@@ -103,13 +105,35 @@ function FillFire(p: {
 }
 
 /**
+ * Feu dans la partie pleine d'une barre (longue série sans faute) : il part du même bord que le
+ * remplissage et reste dans la bordure. Jamais sur la jauge de temps du Contre-la-montre.
+ */
+function FillFlame(p: {
+  readonly side: 'left' | 'right';
+  readonly kind: 'life' | 'boss' | 'xp' | 'time';
+  readonly pct: number;
+  readonly level: FireLevel | null | undefined;
+}) {
+  const level = p.kind !== 'time' && p.pct > 0 ? (p.level ?? null) : null;
+  return (
+    <BarFire
+      level={level}
+      bar={BAR_SHAPES[p.side]}
+      // Le remplissage d'une barre qui se vide vers le centre part du bord opposé à son côté.
+      fill={{ from: p.side === 'left' ? 'right' : 'left', ratio: p.pct / 100 }}
+    />
+  );
+}
+
+/**
  * Barre de jeu de combat : segments, remplissage jaune→orange (rouge au dernier point de vie),
  * traînée blanche qui rattrape la valeur restante après un coup. Se vide vers le centre.
  * `kind="xp"` : barre d'expérience (bleue, sans alerte), découpée en `segments` cases.
  * `kind="time"` : jauge de temps (bleue), rouge et pulsante quand `alert` ; `hit` rejoue la traînée.
  * Barre de temps en alerte : un symbole se pose sur son bout vide (jamais de texte dans les barres).
  * Dernière vie : pas de symbole, c'est le portrait qui alerte (`HudPortrait danger`).
- * `fire` : feu dans la partie pleine (série en cours) ; seuls les Défis en mettent sur la jauge de temps.
+ * `fire` : énergie électrique dans la partie pleine (série en cours) ; seuls les Défis en mettent sur la jauge de temps.
+ * `flame` : feu dans la partie pleine (longue série sans faute) ; jamais sur la jauge de temps.
  */
 export function HudBar({
   side,
@@ -122,6 +146,7 @@ export function HudBar({
   alert,
   segments,
   fire,
+  flame,
   className = '',
 }: {
   readonly side: 'left' | 'right';
@@ -136,6 +161,7 @@ export function HudBar({
   /** Nombre de cases ; par défaut une par point (vies). */
   readonly segments?: number;
   readonly fire?: EnergyLevel | null;
+  readonly flame?: FireLevel | null;
   readonly className?: string;
 }) {
   const reduce = useReducedMotion();
@@ -175,7 +201,8 @@ export function HudBar({
           ))}
         </div>
       </div>
-      <FillFire side={side} pct={pct} level={fire} />
+      <FillEnergy side={side} pct={pct} level={fire} />
+      <FillFlame side={side} kind={kind} pct={pct} level={flame} />
       {low && kind === 'time' && (
         <AlertSymbol
           className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${side === 'left' ? 'left-0' : 'right-0'}`}

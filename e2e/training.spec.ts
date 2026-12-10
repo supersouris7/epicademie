@@ -4,7 +4,7 @@ import { createFirstProfile, signupFamily } from './family.ts';
 import { isPhonePortrait, openGameMenu, quitFromPause } from './hudChecks.ts';
 
 test('Entraînement : série complète de tables, correction, leçon et résultats', async ({ page }) => {
-  test.setTimeout(60_000); // série complète : 5 questions + variantes
+  test.setTimeout(60_000); // série complète : 5 questions au total, variantes comprises
   await signupFamily(page);
   await page.getByPlaceholder('Ex. Léa').fill(`Jeu${Date.now() % 10000}`);
   await page.getByRole('button', { name: 'Une fille' }).click();
@@ -15,10 +15,14 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await page.getByRole('button', { name: /Entraînement/ }).click();
   // C'est ici qu'on gagne son équipement (dès le choix de la matière).
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
+  // Menu des modes : flèche de retour seule en haut, le titre reste lisible par les lecteurs d’écran (sr-only).
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toHaveClass(/sr-only/);
+  await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
   await expect(page.getByRole('note')).toHaveCount(0);
-  // On choisit sa matière : aucun raccourci au-dessus.
-  await expect(page.getByRole('button', { name: /Surprends-moi|Révisions du jour/ })).toHaveCount(0);
+  // Raccourcis au-dessus du choix manuel : « Surprends-moi » et « Révisions du jour » (profil neuf : aucune révision due).
+  await expect(page.getByRole('button', { name: /^Surprends-moi/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Révisions du jour$/ })).toBeVisible();
+  // Le choix manuel reste disponible.
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Entraînement · Maths/ })).toBeVisible();
   // On peut s'entraîner sur le programme d'une autre classe ; la sienne (5e) est cochée par défaut.
@@ -81,7 +85,7 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
     });
   });
 
-  // On répond « −1 » (toujours faux) jusqu'à la fin de la série : 5 questions + 3 variantes au plus.
+  // On répond « −1 » (toujours faux) jusqu'à la fin de la série : 5 questions au total, variantes comprises.
   // Question en attente : la touche « OK », ou le champ de réponse replié (téléphone).
   const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
   const next = page.getByRole('button', { name: /^Suivant|^Continuer$|^Oui, j’essaie$/ });
@@ -277,7 +281,31 @@ test('Entraînement : l’ancienne adresse des révisions mène à l’Entraîne
   await createFirstProfile(page);
   await expect(page.getByRole('button', { name: /^Entraînement/ })).toBeVisible();
   await page.goto('/partie/entrainement/revisions/toutes');
-  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
+  // Menu des modes : flèche de retour seule en haut, le titre reste lisible par les lecteurs d’écran (sr-only).
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toHaveClass(/sr-only/);
+  await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
   await expect(page).toHaveURL(/\/jouer\/entrainement$/);
-  await expect(page.getByText(/à revoir|(?<!\p{L})révision/iu)).toHaveCount(0);
+  // L’ancien mode « Révisions » n’existe plus : seul le raccourci « Révisions du jour » est proposé.
+  await expect(page.getByRole('button', { name: /^Révisions du jour/ })).toHaveCount(1);
+  await expect(page.getByText(/à revoir/iu)).toHaveCount(0);
+});
+
+test('Entraînement : depuis l’accueil, une partie démarre en au plus 3 taps (« Surprends-moi »)', async ({ page }) => {
+  test.setTimeout(60_000);
+  await signupFamily(page);
+  await page.getByPlaceholder('Ex. Léa').fill(`Rapide${Date.now() % 10000}`);
+  await page.getByRole('button', { name: 'Une fille' }).click();
+  await page.getByLabel('Date de naissance').fill('2014-03-09');
+  await page.getByRole('button', { name: 'Oui', exact: true }).click();
+  await createFirstProfile(page);
+
+  // Tap 1 : le mode Entraînement depuis l’accueil.
+  await page.getByRole('button', { name: /^Entraînement/ }).click();
+  // Menu des modes : flèche de retour seule en haut, le titre reste lisible par les lecteurs d’écran (sr-only).
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toHaveClass(/sr-only/);
+  await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
+  // Tap 2 : « Surprends-moi » lance directement une partie (profil neuf : début du programme).
+  await page.getByRole('button', { name: /^Surprends-moi/ }).click();
+  await expect(page).toHaveURL(/\/partie\/entrainement\//);
+  await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
 });
