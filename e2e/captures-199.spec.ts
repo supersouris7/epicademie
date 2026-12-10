@@ -26,11 +26,6 @@ async function readDaily(page: Page): Promise<Daily> {
   const profiles = (await (await page.request.get('/api/v1/profiles', { headers })).json()) as { id: string }[];
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
 }
-async function readDaily(page: Page): Promise<Daily> {
-  const headers = { origin: new URL(page.url()).origin };
-  const profiles = (await (await page.request.get('/api/v1/profiles', { headers })).json()) as { id: string }[];
-  return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
-}
 
 /** Feu de la semaine simulé : `logs` jours joués ; `pending` : étape coffre gagnée mais pas ouverte. */
 function fireOf(day: string, logs: number, pending: readonly number[] = []): WeekFire {
