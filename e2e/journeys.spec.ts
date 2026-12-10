@@ -242,9 +242,15 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await page.goto('/jouer/entrainement');
   const subjects = page.getByRole('list', { name: 'Chemin des matières' });
   const path = page.getByRole('list', { name: 'Récompenses' });
-  await expect(subjects.getByRole('button', { name: 'Maths', exact: true })).toHaveAccessibleDescription(
-    /Éclats de la relique : 0\//,
-  );
+  const mathsTile = subjects.getByRole('button', { name: 'Maths', exact: true });
+  await expect(mathsTile).toHaveAccessibleDescription(/Éclats de la relique : 0\//);
+  // Trophée de chaque matière sur sa tuile : coupe d’argent pour Maths (palier fourni), grisée sinon (« pas encore »).
+  await expect(mathsTile).toHaveAccessibleDescription(/Trophée d’argent/);
+  await expect(mathsTile.locator('img[src*="/rewards/cups/argent.webp"]:not(.grayscale)')).toHaveCount(1);
+  const anglaisTile = subjects.getByRole('button', { name: 'Anglais', exact: true });
+  await expect(anglaisTile).toHaveAccessibleDescription(/Pas encore de trophée/);
+  await expect(anglaisTile.locator('img[src*="/rewards/cups/bronze.webp"].grayscale')).toHaveCount(1);
+  await shoot(page, 'parcours-trophees', testInfo);
   await expect(path).toContainText('3 coffres d’argent');
   // Titre de classe à récupérer : tuile « à récupérer » puis fête ; ensuite seulement le prochain titre.
   const toCollect = path.getByTestId('title-reward');
@@ -285,7 +291,9 @@ test('Entraînement : parcours des matières avec reliques, 3 coffres et titre d
   await titles.getByRole('button', { name: 'Fermer' }).click();
   await expect(titles).toHaveCount(0);
   await expect(tileButton).toBeFocused();
-  await expect(page.locator(CUPS)).toHaveCount(0);
+  // Fenêtre fermée : les seules coupes restantes sont les trophées des 6 matières disponibles (Français verrouillé).
+  await expect(subjects.locator(CUPS)).toHaveCount(6);
+  await expect(page.locator(CUPS)).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.goto('/progres');
   const mine = page.getByRole('region', { name: 'Mon titre' });
@@ -420,7 +428,8 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
       body: await fire.locator('..').screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
     });
-  await expect(quests).toContainText('0 sur 3 faites');
+  await expect(quests).toContainText('Missions du jour · 0/3');
+  await expect(quests.getByTestId('mini-coffre')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await expectStreakBar(page);
   await capture('coffres-fermes');
@@ -440,19 +449,21 @@ test('Accueil : coffre du jour fermé, ouvrable puis ouvert', async ({ page }, t
     return route.fulfill({ json: { chest: { ...chest, rarity: 'rare' }, daily } });
   });
   await page.reload();
-  // Coffre du jour sous la ligne « Récompenses » : il brille et s'ouvre d'un toucher.
-  await expect(quests.getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'ready');
-  await expect(quests).toContainText('3 sur 3 faites');
+  // Toutes les missions faites : le bouton « Ouvrir le coffre du jour » apparaît sous la liste.
+  await expect(quests).toContainText('Missions du jour · 3/3');
+  await expect(quests.getByRole('button', { name: 'Ouvrir le coffre du jour' })).toBeVisible();
+  await expect(quests.getByTestId('coffre-du-jour')).toHaveCount(0);
   await capture('coffres-a-ouvrir');
 
-  await quests.getByTestId('coffre-du-jour').click();
+  await quests.getByRole('button', { name: 'Ouvrir le coffre du jour' }).click();
   await page
     .getByRole('dialog')
     .getByRole('button', { name: /Ouvrir le coffre/ })
     .click();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.reload();
-  await expect(quests).toContainText('coffre ouvert');
+  await expect(quests).toContainText('Missions du jour · 3/3');
+  await expect(quests.getByTestId('coffre-ouvert')).toContainText('Coffre ouvert');
   await expect(page.getByRole('button', { name: /^Ouvrir/ })).toHaveCount(0);
   await capture('coffres-ouverts');
 });
@@ -518,9 +529,10 @@ test('Accueil : série de feu à 0, 2, 3, 4 et 7 jours ; coffre montré d’offi
 });
 
 /**
- * Barre de la série : trait, pastilles, coffres et feu en place, sur toute la largeur de l'encadré ;
- * coffres au moins aussi grands que la pastille qu'ils remplacent et posés sur la barre ; texte masqué
- * sur un téléphone tenu droit.
+ * Barre de la série, sur toute la largeur de l'encadré : trait fin parfaitement centré sur les
+ * pastilles, rempli en jaune jusqu'au dernier jour joué, flamme centrée sur la pastille de ce jour,
+ * trois récompenses centrées au-dessus des pastilles 2, 4 et 7, lettres des jours dessous (absentes
+ * sur un téléphone tenu droit, comme tout texte).
  */
 async function expectStreakBar(page: Page): Promise<void> {
   const card = fireFrame(page);
@@ -534,53 +546,56 @@ async function expectStreakBar(page: Page): Promise<void> {
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height };
       };
       const list = root.querySelector('ol[aria-label^="Série quotidienne"]')!;
-      const trail = root.querySelector('[data-testid="fire-trail"]');
+      const fill = root.querySelector('[data-testid="fire-fill"]');
+      const flame = root.querySelector('[data-testid="streak-flame"]');
+      const letters = [...list.querySelectorAll('li > span')].filter((s) => /^[LMMJVSD]$/.test(s.textContent));
       return {
         inner: root.querySelector('h2')!.getBoundingClientRect().width,
         list: list.getBoundingClientRect().width,
-        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
-        // Diamètre d’une pastille, contour compris (bordure 30 unités de 1/16 rem = 1,875 rem).
-        pill: 1.875 * parseFloat(getComputedStyle(document.documentElement).fontSize),
-        barTop: list.parentElement!.getBoundingClientRect().top,
         lines: [...list.parentElement!.querySelectorAll(':scope > span')].map((e) => box(e).y),
-        trail: trail && { ...box(trail), days: Number(trail.getAttribute('data-days')) },
+        fill: fill && { ...box(fill), days: Number(fill.getAttribute('data-days')) },
+        flame: flame && { ...box(flame), day: Number(flame.getAttribute('data-day')) },
+        letters: letters.map((s) => ({ text: s.textContent, display: getComputedStyle(s).display })),
         steps: [...list.children].map((step) => ({
           ...box(step),
           reached: !step.getAttribute('aria-label')!.includes('pas encore'),
           pills: step.querySelectorAll('[data-testid="fire-pill"]').length,
-          chests: [...step.querySelectorAll('[data-testid="streak-chest"]')].map(box),
+          prizes: [...step.querySelectorAll('[data-testid="streak-prize"]')].map(box),
         })),
       };
     });
-    // La barre s'arrête un peu avant le bord droit (le dernier coffre, plus gros, dépasse de sa pastille).
-    expect(Math.abs(boxes.list + 0.4375 * boxes.rem - boxes.inner)).toBeLessThanOrEqual(1);
+    // Toute la largeur de l'encadré.
+    expect(Math.abs(boxes.list - boxes.inner)).toBeLessThanOrEqual(1);
     expect(boxes.steps).toHaveLength(7);
+    // Le trait (contour, gris, remplissage jaune) est parfaitement centré verticalement sur les pastilles.
     for (const y of [...boxes.lines, ...boxes.steps.map((s) => s.y)]) {
       expect(Math.abs(y - boxes.steps[0]!.y)).toBeLessThanOrEqual(1);
     }
-    for (const step of boxes.steps) {
-      for (const chest of step.chests) {
-        expect(Math.abs(chest.x - step.x)).toBeLessThanOrEqual(1);
-        // Centré sur sa pastille (décision client).
-        expect(Math.abs(chest.y - step.y)).toBeLessThanOrEqual(1);
-        expect(Math.min(chest.width, chest.height)).toBeGreaterThanOrEqual(boxes.pill);
-      }
-    }
-    // Toutes les pastilles gardent leur bordure et leur disque ; le feu brûle dedans, les coffres sont au-dessus.
-    expect(boxes.steps.map((s) => s.pills)).toEqual(Array(7).fill(1));
     const reached = boxes.steps.filter((s) => s.reached);
-    expect(boxes.trail?.days ?? 0).toBe(reached.length);
-    // Le canvas du feu couvre les pastilles atteintes, avec la place des cendres au-dessus.
-    if (boxes.trail) {
-      const { x, y, width, height } = boxes.trail;
-      expect(x - width / 2).toBeLessThanOrEqual(reached[0]!.x - boxes.pill / 2);
-      expect(x + width / 2).toBeGreaterThanOrEqual(reached.at(-1)!.x + boxes.pill / 2);
-      expect(y + height / 2).toBeGreaterThanOrEqual(reached[0]!.y + boxes.pill / 2);
-      // Seules les cendres montent au-dessus des pastilles.
-      expect(y - height / 2).toBeLessThan(reached[0]!.y - boxes.pill / 2);
-      // Le feu ne monte plus au-dessus de la barre : le canvas tient dans la marge haute réduite (pt-1).
-      expect(y - height / 2).toBeGreaterThanOrEqual(boxes.barTop - 0.25 * boxes.rem - 1);
+    // Remplissage jaune jusqu'au centre de la pastille du dernier jour joué.
+    expect(boxes.fill?.days ?? 0).toBe(reached.length);
+    if (reached.length > 0) {
+      expect(Math.abs(boxes.fill!.x + boxes.fill!.width / 2 - reached.at(-1)!.x)).toBeLessThanOrEqual(2);
     }
+    // Flamme centrée sur la pastille du dernier jour joué (absente sans série).
+    if (reached.length > 0) {
+      expect(boxes.flame?.day).toBe(reached.length);
+      expect(Math.abs(boxes.flame!.x - reached.at(-1)!.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(boxes.flame!.y - reached.at(-1)!.y)).toBeLessThanOrEqual(1);
+    } else {
+      expect(boxes.flame).toBeNull();
+    }
+    // Trois récompenses, centrées horizontalement sur les pastilles 2, 4 et 7.
+    const prizes = boxes.steps.flatMap((s, i) => s.prizes.map((p) => ({ step: i + 1, ...p })));
+    expect(prizes.map((p) => p.step)).toEqual([2, 4, 7]);
+    for (const prize of prizes) {
+      expect(Math.abs(prize.x - boxes.steps[prize.step - 1]!.x)).toBeLessThanOrEqual(1);
+    }
+    // Lettres des jours sous les pastilles, masquées sur un téléphone tenu droit.
+    expect(boxes.letters.map((l) => l.text)).toEqual(['L', 'M', 'M', 'J', 'V', 'S', 'D']);
+    expect(boxes.letters.every((l) => (phone ? l.display === 'none' : l.display !== 'none'))).toBe(true);
+    // Une pastille par case.
+    expect(boxes.steps.map((s) => s.pills)).toEqual(Array(7).fill(1));
   }).toPass();
 }
 
@@ -618,7 +633,8 @@ test('Accueil : ouverture du jour, une fois par jour, sans récompense', async (
   await expect(opening).not.toContainText(/coffre/i);
   // Pas de barre de la série dans l'ouverture (décision du 01/12) : elle reste sur l'accueil.
   await expect(opening.getByRole('list')).toHaveCount(0);
-  await expect(opening.getByTestId('fire-trail')).toHaveCount(0);
+  await expect(opening.getByTestId('streak-flame')).toHaveCount(0);
+  await expect(opening.getByTestId('fire-fill')).toHaveCount(0);
   await page.waitForTimeout(2800);
   await capture(page, info, 'ouverture');
   await expectSmoothFire(page, info, page.getByTestId('opening-fire'), 'ouverture');
@@ -671,7 +687,7 @@ test('Accueil : ouverture du 4e jour, coffre ouvert puis retour au jeu', async (
   await expect(page.getByRole('button', { name: 'Ouvrir le coffre', exact: true })).toHaveCount(0);
 });
 
-test('Accueil : missions et série de feu ; après une série, jour joué côté parent', async ({ page }, info) => {
+test('Accueil : missions et série de feu ; après une série, jour joué côté parent', async ({ page }) => {
   await signupFamily(page);
   const name = `Jou${Date.now() % 10000}`;
   await createProfile(page, name);
@@ -714,7 +730,8 @@ test('Accueil : missions et série de feu ; après une série, jour joué côté
   await page.reload();
   await expect(card.getByRole('list', { name: 'Série quotidienne : 1 jour d’affilée' })).toBeVisible();
   await expectStreakBar(page);
-  await expectSmoothFire(page, info, fireFrame(page).getByTestId('fire-trail'), 'accueil');
+  // Flamme plate centrée sur la pastille du jour joué (animation CSS légère).
+  await expect(fireFrame(page).getByTestId('streak-flame')).toHaveAttribute('data-day', '1');
   await page.goto('/parent');
   await page.getByRole('link', { name: /Voir les progrès de/ }).click();
   await expect(page.getByRole('region', { name: 'Jours joués' })).toContainText('Cette semaine : 1 jour joué');

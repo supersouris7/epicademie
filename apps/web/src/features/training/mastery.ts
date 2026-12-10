@@ -15,6 +15,8 @@ import {
 
 /** « Médaille de bronze », « Médaille d’or ». */
 export const medalName = (tier: BossMedal) => `Médaille ${tier === 'argent' || tier === 'or' ? 'd’' : 'de '}${tier}`;
+/** « Trophée de bronze », « Trophée d’argent ». */
+export const trophyName = (tier: BossMedal) => `Trophée ${tier === 'argent' || tier === 'or' ? 'd’' : 'de '}${tier}`;
 /** Paliers d'une cible dont le coffre ou le titre est gagné et pas encore récupéré. */
 export const pendingTiers = (
   rewards: readonly MasteryState[],

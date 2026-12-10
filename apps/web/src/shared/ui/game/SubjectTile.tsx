@@ -37,6 +37,7 @@ export function SubjectTile({
   progress,
   footer,
   locked = false,
+  badge,
   onClick,
   ariaLabel,
   describedBy,
@@ -51,6 +52,8 @@ export function SubjectTile({
   readonly footer?: ReactNode;
   /** Matière verrouillée : relique grisée avec cadenas (la tuile reste cliquable pour expliquer). */
   readonly locked?: boolean;
+  /** Pastille posée sur un coin de la relique (ex. trophée de la matière), positionnée par le composant. */
+  readonly badge?: ReactNode;
   readonly onClick?: () => void;
   readonly ariaLabel?: string;
   readonly describedBy?: string;
@@ -78,6 +81,7 @@ export function SubjectTile({
             <SubjectIcon subject={subject.id} name={label} {...(soon ? { won: 0, max: 0 } : relic)} size={72} />
           </span>
           {locked && <LockBadge />}
+          {badge}
         </span>
         <span className="font-display text-toon text-xl tracking-wide sm:text-2xl">{label}</span>
         <span className="flex h-7 w-full items-center justify-center">
