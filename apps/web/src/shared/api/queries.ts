@@ -16,16 +16,12 @@ export const useSkills = (profileId: string) => useQuery(skillsQuery(profileId))
 /** Progrès personnel (rafraîchi à chaque fin de série). */
 export const journeyKey = (profileId: string) => ['journey', profileId] as const;
 
-export const chapterTrophiesKey = (profileId: string) => ['chapter-trophies', profileId] as const;
-
-const chapterTrophiesQuery = (profileId: string) =>
-  queryOptions({
-    queryKey: chapterTrophiesKey(profileId),
-    queryFn: () => request(api.chapterTrophies, { params: { id: profileId } }),
+/** Progrès personnel et efforts de la semaine d'un profil. */
+export const useJourney = (profileId: string) =>
+  useQuery({
+    queryKey: journeyKey(profileId),
+    queryFn: () => request(api.journey, { params: { id: profileId } }),
   });
-
-/** Trophées de chapitre (Épreuves du chapitre réussies). */
-export const useChapterTrophies = (profileId: string) => useQuery(chapterTrophiesQuery(profileId));
 
 export const bossesKey = (profileId: string) => ['bosses', profileId] as const;
 
@@ -50,5 +46,4 @@ export const useDefiRecords = (profileId: string) =>
 export function prefetchPlayerData(qc: QueryClient, profileId: string) {
   void qc.query(skillsQuery(profileId)).catch(noop);
   void qc.query(bossesQuery(profileId)).catch(noop);
-  void qc.query(chapterTrophiesQuery(profileId)).catch(noop);
 }

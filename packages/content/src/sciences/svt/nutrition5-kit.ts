@@ -2,7 +2,7 @@ import type { QuestionDraft, Rich } from '../../types.ts';
 import * as base from './nutrition-kit.ts';
 import type { Erreurs, Modele } from './nutrition-kit.ts';
 
-// Questions du chapitre « Nutrition des êtres vivants » (5e) : des bulles guidées, la dernière donne la réponse en gras.
+// Questions de SVT 5e (nutrition, corps, classification) : des bulles guidées, la dernière donne la réponse en gras.
 
 /** Les bulles qui précèdent la réponse. */
 export type Guide = readonly [Rich, Rich];

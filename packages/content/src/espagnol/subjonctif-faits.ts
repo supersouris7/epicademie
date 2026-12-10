@@ -63,6 +63,6 @@ export const FAITS_SUBJONCTIF: readonly Fait[] = [
   fait('emploi-para-que', PCIC, '« para que » + subjonctif', 'Te lo doy para que lo uses.'),
   fait('emploi-es-bueno', PCIC, '« es bueno que » + subjonctif', 'Es bueno que estudies.'),
   ...(Object.keys(SUBJONCTIF) as SubjVerb[]).map((v) =>
-    fait(`forme-${v}`, `rae-dle-subj-${v}`, `subjonctif de « ${v} » avec « yo »`, `yo | ${SUBJONCTIF[v].yo}`),
+    fait(`forme-${v}`, `rae-dle-subj3e-${v}`, `subjonctif de « ${v} » avec « yo »`, `yo | ${SUBJONCTIF[v].yo}`),
   ),
 ];

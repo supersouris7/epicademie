@@ -53,10 +53,10 @@ export function medalMessage(
   if (s.bestAfter === 5)
     return s.bestBefore >= 5
       ? 'Toujours en or : bravo !'
-      : 'Médaille d’or : notion réussie ! Le Diamant t’attend : tout seul, du premier coup !';
+      : 'Médaille d’or : notion réussie ! Le Diamant t’attend : au niveau le plus haut, tout seul, du premier coup !';
   if (s.answered < 4) return 'Fais une série complète sur cette notion pour gagner sa médaille.';
-  if (s.bestAfter === 4) return 'Argent, bravo ! L’or t’attend : trouve tout, presque sans aide.';
-  if (s.bestAfter === 3) return 'Bronze : encore deux questions à réussir pour l’or !';
+  if (s.bestAfter === 4) return 'Argent, bravo ! L’or t’attend : réussis une série à un niveau plus haut.';
+  if (s.bestAfter === 3) return 'Bronze, bravo ! L’argent t’attend : réussis une série à un niveau plus haut.';
   return 'Pas encore de médaille : réessaie, ça vient !';
 }
 

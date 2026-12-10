@@ -788,7 +788,7 @@ function emplois(rng: Rng, level: Level): QuestionDraft {
 const PROGRAMME =
   'Programme du cycle 4 (2020), en vigueur en 3e ; programme d’espagnol du collège (arrêté du 5 mai 2025, annexe 9), classe de 3e';
 const COMMON = ['cycle4-2020', 'espagnol-college-2025', 'lv-college-2025', 'cervantes-pcic-subjuntivo'];
-const dle = (verbs: Iterable<string>) => [...new Set(verbs)].map((v) => `rae-dle-subj-${v}`);
+const dle = (verbs: Iterable<string>) => [...new Set(verbs)].map((v) => `rae-dle-subj3e-${v}`);
 
 const formationSkill: Skill = {
   id: 'e3-subjonctif-formation',
@@ -808,7 +808,7 @@ const formationSkill: Skill = {
     {
       type: 'savais-tu',
       text: 'Au subjonctif, « hablar » donne « hable » : le « a » laisse sa place à un « e ».',
-      source: 'rae-dle-subj-hablar',
+      source: 'rae-dle-subj3e-hablar',
       citation: 'yo | hable',
     },
   ],

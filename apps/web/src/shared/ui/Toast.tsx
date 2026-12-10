@@ -1,10 +1,12 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
 /** Petit toast éphémère : `const [toast, show] = useToast()` puis `{toast}` dans le rendu. */
 export function useToast(duration = 2000) {
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  // Le minuteur est annulé au démontage : jamais de mise à jour d'état après la fin du composant.
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const show = useCallback(
     (text: string) => {
       window.clearTimeout(timer.current);

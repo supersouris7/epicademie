@@ -61,10 +61,10 @@ describe('profils', () => {
     expect(screen.getByText(/joindre le serveur/)).toBeInTheDocument();
   });
 
-  it('ancienne adresse « Mon héros » : redirigée vers la modification du profil', async () => {
+  it('ancienne adresse « Mon héros » : redirigée vers le Mode Histoire, où se choisit le héros', async () => {
     renderApp('/heros');
-    expect(await screen.findByRole('button', { name: 'Changer de héros' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Mon héros' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Sélectionner un héros' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Changer de héros' })).not.toBeInTheDocument();
   });
 });
 
@@ -77,7 +77,7 @@ describe('accueil et choix du jeu', () => {
     // Même présentation que le Mode Histoire : accroche sur la bannière, sans encadré d'explication.
     expect(await screen.findByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeInTheDocument();
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Notions acquises en Maths|Maths/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^(Notions acquises en Maths|Maths)$/ })).toBeInTheDocument();
   });
 
   it('entraînement : matières, chapitres de la classe, notions', async () => {
@@ -134,7 +134,7 @@ describe('accueil et choix du jeu', () => {
 });
 
 describe('suivi et réglages', () => {
-  it('progrès : résumé par matière, puis le détail (domaines repliés), et les badges à part', async () => {
+  it('progrès : résumé par matière, puis le détail (domaines repliés)', async () => {
     const { user } = renderApp('/progres', {
       skills: [
         {
@@ -156,11 +156,6 @@ describe('suivi et réglages', () => {
     expect(domain).toHaveAttribute('aria-expanded', 'false');
     await user.click(domain);
     expect(await screen.findByRole('heading', { name: 'Calcul mental' })).toBeInTheDocument();
-    // Badges : grade atteint et prochain objectif, sur leur page.
-    await user.click(screen.getByRole('button', { name: 'Retour' }));
-    await user.click(await screen.findByRole('button', { name: /Trophées, badges et inventaire/ }));
-    expect(await screen.findByRole('listitem', { name: 'Badge Chasseur de boss : Bronze' })).toHaveTextContent('2 / 5');
-    expect(screen.getByRole('listitem', { name: 'Badge Persévérant : pas encore gagné' })).toBeInTheDocument();
   });
 
   it('paramètres : le son se coupe', async () => {

@@ -151,7 +151,7 @@ function verbeDraft(rng: Rng, level: Level): QuestionDraft {
       const avant = phrase[phrase.indexOf(verbe) - 1]?.text ?? '';
       const infinitif = phrase.find((m) => m.tag === 'i')?.text ?? '';
       return {
-        prompt: `Attention, il y a un piège. Écris le verbe conjugué : « ${withDot(phrase)} »`,
+        prompt: `Écris le verbe conjugué : « ${withDot(phrase)} »`,
         answer: { kind: 'text', accepted: [verbe.text] },
         traps: textTraps(otherWords(phrase, negative ? ['a', 'n', 'p'] : ['i', 'n', 'p']), 2),
         hint: negative

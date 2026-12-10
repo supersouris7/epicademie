@@ -241,7 +241,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Convertis d’abord la grande unité, puis ajoute la petite.',
     steps: [
-      'On convertit la grande unité dans la petite.',
+      `${cas.p} : on convertit d’abord la grande unité dans la petite.`,
       'Puis on ajoute ce qui reste.',
       `Résultat : **${cas.bon} ${cas.un}**.`,
     ],

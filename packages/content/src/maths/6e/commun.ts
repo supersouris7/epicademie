@@ -60,3 +60,14 @@ export function ranger(rng: Rng, sorted: readonly string[]): { answer: AnswerSpe
 
 /** Montant en euros : deux chiffres après la virgule dès qu’il y a des centimes. */
 export const euros = (x: Rational): string => (x.d === 1 ? fmt(x) : toNumber(x).toFixed(2).replace('.', ','));
+
+/** Propositions numériques d’un QCM : valeur et explication, écrites avec la même unité. */
+export const valeurs = (list: readonly (readonly [Rational | number, string])[], unit = '') =>
+  list.map(([v, why]) => [`${fmt(v)}${unit}`, why] as const);
+
+/** Élément d’une liste, à un rang que le générateur sait valide. */
+export function nth<T>(list: ArrayLike<T>, i: number): T {
+  const v = list[i];
+  if (v === undefined) throw new Error(`rang ${i} hors de la liste`);
+  return v;
+}

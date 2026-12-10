@@ -31,6 +31,21 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Dans « yo canto », « yo » est le pronom sujet.',
   },
   {
+    id: 'groupe-mixte',
+    word: 'groupe mixte',
+    forms: ['groupe mixte', 'groupes mixtes'],
+    definition: 'Groupe qui réunit au moins un garçon et au moins une fille.',
+    example: '« Clara y Javier » forment un groupe mixte : on dit « ellos ».',
+  },
+  {
+    id: 'indicatif',
+    word: 'indicatif',
+    forms: ['indicatif', 'présent de l’indicatif'],
+    definition:
+      'La façon de conjuguer un verbe pour dire ce qui se fait ; son présent parle de maintenant ou des habitudes.',
+    example: '« Hablo español » est au présent de l’indicatif.',
+  },
+  {
     id: 'vouvoiement',
     word: 'vouvoiement',
     forms: ['vouvoiement'],
@@ -271,6 +286,27 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Dans « coger », le « g » devient « j » devant le « o » de yo : cojo.',
   },
   {
+    id: 'enclise',
+    word: 'enclise',
+    forms: ['enclise', 'enclises'],
+    definition: 'Pronom complément collé à la fin du verbe, sans espace ni trait d’union.',
+    example: '« dime » = « di » + « me » : le pronom « me » est collé au verbe.',
+  },
+  {
+    id: 'pronom-complement',
+    word: 'pronom complément',
+    forms: ['pronom complément', 'pronoms compléments'],
+    definition: 'Petit mot qui remplace ce que le verbe complète (me, te, lo, la, le).',
+    example: 'Dans « ábrelo », « lo » remplace « el libro » : « ouvre-le ».',
+  },
+  {
+    id: 'futur-proche',
+    word: 'futur proche',
+    forms: ['futur proche'],
+    definition: 'Façon de dire ce qu’on va faire bientôt, avec « aller » en français et « ir a » en espagnol.',
+    example: '« Vamos a cantar » : nous allons chanter.',
+  },
+  {
     id: 'imparfait',
     word: 'imparfait',
     forms: ['imparfait', 'imparfaits'],
@@ -314,13 +350,6 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: '« Tengo que estudiar » : je dois étudier.',
   },
   {
-    id: 'enclise',
-    word: 'enclise',
-    forms: ['enclise'],
-    definition: 'Pronom collé à la fin du verbe, en un seul mot.',
-    example: '« leerlo » : « leer » suivi de « lo ».',
-  },
-  {
     id: 'chronologie',
     word: 'chronologie',
     forms: ['chronologie'],
@@ -340,6 +369,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['préhispanique', 'préhispaniques'],
     definition: 'Qui existait en Amérique avant l’arrivée des Espagnols.',
     example: 'Les pyramides aztèques sont préhispaniques.',
+  },
+  {
+    id: 'syllabe',
+    word: 'syllabe',
+    forms: ['syllabe', 'syllabes'],
+    definition: 'Morceau d’un mot que l’on prononce d’un seul coup de voix.',
+    example: '« camisa » a trois syllabes : ca-mi-sa.',
+  },
+  {
+    id: 'epeler',
+    word: 'épeler',
+    forms: ['épeler', 'épelles'],
+    definition: 'Dire les lettres d’un mot une par une.',
+    example: 'Pour épeler « hoja », on dit : hache, o, jota, a.',
   },
   {
     id: 'futur',
@@ -417,5 +460,33 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['article neutre'],
     definition: 'Le mot « lo » : il se met devant un adjectif pour désigner une idée, pas une personne.',
     example: '« lo bueno » : ce qui est bien.',
+  },
+  {
+    id: 'conditionnel',
+    word: 'conditionnel',
+    forms: ['conditionnel'],
+    definition: 'Temps qui dit ce qui se passerait ; en espagnol, il finit souvent par « -ía ».',
+    example: '« Iría » : j’irais.',
+  },
+  {
+    id: 'hypothese',
+    word: 'hypothèse',
+    forms: ['hypothèse', 'hypothèses'],
+    definition: 'Une supposition : ce qu’on imagine, sans que ce soit sûr.',
+    example: '« Si tuviera tiempo, iría » : si j’avais le temps, j’irais.',
+  },
+  {
+    id: 'subjonctif-imparfait',
+    word: 'subjonctif imparfait',
+    forms: ['subjonctif imparfait'],
+    definition: 'Temps qui sert surtout, en 3e, à imaginer après « si ».',
+    example: '« tuviera » dans « Si tuviera un perro ».',
+  },
+  {
+    id: 'transcription',
+    word: 'transcription',
+    forms: ['transcription'],
+    definition: 'Le texte écrit de ce qui a été dit à voix haute.',
+    example: 'La transcription d’une annonce de radio.',
   },
 ];

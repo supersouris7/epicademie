@@ -42,4 +42,12 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 't3-internet', version: 1, lot: 'te-3e-03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 't3-cybersecurite', version: 1, lot: 'te-3e-03', date: '2026-12-06', verdict: 'ok' },
   { skillId: 't3-usages-responsables', version: 1, lot: 'te-3e-03', date: '2026-12-06', verdict: 'ok' },
+  { skillId: 't5-algorithme', version: 2, lot: 'rp-te-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 't5-capteurs-actionneurs', version: 1, lot: 'rp-te-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 't5-sequence-boucle', version: 1, lot: 'rp-te-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 't5-tester-programme', version: 2, lot: 'rp-te-5e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 't4-fonctions-energie', version: 1, lot: 'rp-te-4e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 't4-chaine-information', version: 2, lot: 'rp-te-4e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 't4-constituants', version: 2, lot: 'rp-te-4e-01', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 't4-flux', version: 2, lot: 'rp-te-4e-01', date: '2026-12-08', verdict: 'ok' },
 ];

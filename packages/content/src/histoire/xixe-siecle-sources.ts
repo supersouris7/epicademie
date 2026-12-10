@@ -132,7 +132,7 @@ export const PREUVES = {
   metropole: academie('metropole', "Se dit d'un État considéré relativement à ses colonies"),
   protectorat: academie(
     'protectorat',
-    "Régime de tutelle par lequel un État puissant, en échange de sa protection, contrôlait l'administration, la sécurité intérieure et les relations extérieures d'un autre État",
+    "Régime de tutelle par lequel un État puissant, en échange de sa protection, contrôlait l'administration, la sécurité intérieure et les relations extérieures d'un autre État, tout en laissant un certain nombre de pouvoirs aux institutions et aux autorités de celui-ci",
   ),
   indigene: academie(
     'indigene',

@@ -17,8 +17,8 @@
 | `es-3e-02` | Le passé composé      | haber + participe ; participes irréguliers ; passé composé ou passé simple     | couverte               |
 | `es-3e-03` | Le subjonctif présent | formation ; souhait et ordre ; défense (impératif négatif) ; emplois fréquents | couverte, en relecture |
 | `es-3e-04` | Le groupe nominal     | diminutifs -ito, -illo ; faux-amis ; mots polysémiques ; lo + adjectif         | couverte, en relecture |
-| `es-3e-05` | Subjonctif imparfait  | formation sur quelques verbes ; emploi dans l'hypothèse ; reconnaître          | absente                |
-| `es-3e-06` | Écouter et comprendre | document audio ; opinion ; repères culturels de 3e                             | absente                |
+| `es-3e-05` | Subjonctif imparfait  | formation sur quelques verbes ; emploi dans l’hypothèse ; reconnaître          | couverte               |
+| `es-3e-06` | Écouter et comprendre | document audio ; opinion ; repères culturels de 3e                             | couverte               |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
