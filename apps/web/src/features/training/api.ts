@@ -8,15 +8,6 @@ export { bossesKey, journeyKey, skillsKey, useSkills } from '../../shared/api/qu
 
 export const masteryKey = (profileId: string) => ['mastery-rewards', profileId] as const;
 
-export const learningKey = (profileId: string) => ['learning', profileId] as const;
-
-/** Rapport d’apprentissage du joueur (révisions dues, notions à retravailler) ; même cache que l’Espace parent. */
-export const useLearningReport = (profileId: string) =>
-  useQuery({
-    queryKey: learningKey(profileId),
-    queryFn: () => request(api.learningReport, { params: { id: profileId } }),
-  });
-
 /** Paliers de chapitre et de matière gagnés, relus à chaque visite (une partie a pu en ajouter). */
 export const useMasteryRewards = (profileId: string) =>
   useQuery({
