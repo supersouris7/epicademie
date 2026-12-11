@@ -20,6 +20,9 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "perf": "playwright test -c playwright.perf.config.ts",
+    "budget": "pnpm --filter @epicademie/web budget",
+    "catalog:index": "pnpm --filter @epicademie/web exec tsx scripts/catalog-index.ts",
     "prepare": "husky"
   },
   "lint-staged": {

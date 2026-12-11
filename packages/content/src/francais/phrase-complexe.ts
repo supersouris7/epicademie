@@ -409,7 +409,7 @@ function liensDraft(rng: Rng, level: Level): QuestionDraft {
     case 4: {
       const l = rng.pick(LIENS_DEBUT.concat(LIENS_INTRUS));
       return {
-        prompt: `Attention au piège ! Trouve le mot qui relie les verbes conjugués : « ${l.texte} »`,
+        prompt: `Trouve le mot qui relie les verbes conjugués : « ${l.texte} »`,
         answer: {
           kind: 'cloze',
           parts: ['Ce mot est : ', '. C’est une ', '.'],

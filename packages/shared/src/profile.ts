@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { GRADES } from './grades.ts';
+import { SUBJECT_IDS } from './subjects.ts';
 
 /**
  * Avatar de profil : un des 25 portraits dessinés (planche fournie le 21/11/2026), numérotés
@@ -16,18 +17,21 @@ export const AvatarConfigSchema = z.object({
 export type AvatarConfig = z.infer<typeof AvatarConfigSchema>;
 
 /** Héros jouables (illustrations : apps/web/public/assets/characters). Le héros se change à tout moment. */
-export const HEROES = ['alex', 'lina'] as const;
+export const HEROES = ['alex', 'lina', 'pixel'] as const;
 export type HeroId = (typeof HEROES)[number];
 /** Héros jouables aujourd'hui (illustrations livrées) ; les autres sont « À venir ». */
-export const AVAILABLE_HEROES: readonly HeroId[] = ['alex', 'lina'];
+export const AVAILABLE_HEROES: readonly HeroId[] = ['alex', 'lina', 'pixel'];
 /** Héros débloqués dès la création du profil (les suivants viendront des coffres). */
-export const STARTING_HEROES: readonly HeroId[] = ['alex', 'lina'];
+export const STARTING_HEROES: readonly HeroId[] = ['alex', 'lina', 'pixel'];
 /** Héros proposé par défaut : Lina pour une fille, Alex sinon. */
 export const defaultHero = (gender: Gender | null | undefined): HeroId => (gender === 'fille' ? 'lina' : 'alex');
 const PlayableHeroSchema = z.enum(HEROES).refine((h) => AVAILABLE_HEROES.includes(h), 'Ce héros arrive bientôt');
+/** Nom du chat ninja (confirmé par le client le 06/12/2026) : une seule constante. */
+const PIXEL_NAME = 'Pixel';
 export const HERO_NAMES: Record<HeroId, string> = {
   alex: 'Alex',
   lina: 'Lina',
+  pixel: PIXEL_NAME,
 };
 
 export const ProfileNameSchema = z.string().trim().min(1, 'Le prénom est obligatoire').max(20, '20 caractères maximum');
@@ -45,6 +49,35 @@ export const BirthDateSchema = z
     return !Number.isNaN(Date.parse(d)) && y >= now - 100 && y <= now - 3;
   }, 'Date de naissance invalide');
 
+/** Paliers d'un titre de classe (mêmes que `BOSS_MEDALS`, non importé : dépendance circulaire). */
+export const ClassTierSchema = z.enum(['bronze', 'argent', 'or', 'diamant']);
+
+/**
+ * Titre porté : la ceinture (titre de classe) et l'insigne de matière affichés dans l'en-tête de
+ * « Mes progrès » (docs/adr/0070). `belt` nul : ceinture de base (aucun titre de classe) ;
+ * `insignia` nul : emplacement rond de la ceinture vide. Le serveur n'enregistre que des titres
+ * gagnés par le profil.
+ */
+export const TitleBeltSchema = z
+  .object({
+    /** Classe du titre de classe porté. */
+    grade: z.enum(GRADES),
+    tier: ClassTierSchema,
+  })
+  .nullable();
+export const TitleInsigniaSchema = z
+  .object({
+    /** Matière d'une classe (`subjectTarget(matière, classe)`, ex. « maths:5e »). */
+    target: z.string().min(1).max(80),
+    tier: ClassTierSchema,
+  })
+  .nullable();
+export const TitleChoiceSchema = z.object({
+  belt: TitleBeltSchema,
+  insignia: TitleInsigniaSchema,
+});
+export type TitleChoice = z.infer<typeof TitleChoiceSchema>;
+
 export const ProfileSchema = z.object({
   id: z.string(),
   name: ProfileNameSchema,
@@ -52,14 +85,25 @@ export const ProfileSchema = z.object({
   gender: z.enum(GENDERS).nullable(),
   birthDate: z.string().nullable(),
   hero: z.enum(HEROES),
+  /** Faux tant que le joueur n'a jamais choisi son héros. */
+  heroChosen: z.boolean(),
   /** Classe (null pour les profils créés avant le choix de la classe). */
   grade: z.enum(GRADES).nullable(),
   xp: z.number().int().nonnegative(),
   coins: z.number().int().nonnegative(),
-  rubies: z.number().int().nonnegative(),
+  diamonds: z.number().int().nonnegative(),
   soundOn: z.boolean(),
   musicOn: z.boolean(),
+  /** Matières cochées pour le Duel ; null : toutes les matières entraînées. */
+  duelSubjects: z.array(z.enum(SUBJECT_IDS)).nullable().optional(),
+  /** Duels (arène) joués / gagnés : historique affiché sur la fiche du profil, sans classement public. */
+  duelGames: z.number().int().nonnegative().optional(),
+  duelWins: z.number().int().nonnegative().optional(),
   createdAt: z.string(),
+  /** Palier du meilleur titre de classe gagné (contour de l'avatar) ; absent sans titre. */
+  classTier: ClassTierSchema.optional(),
+  /** Titres portés (ceinture + insigne), choisis par l'enfant ; null : ceinture de base, sans insigne. */
+  titleChoice: TitleChoiceSchema.nullish(),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
 
@@ -83,6 +127,7 @@ export const ProfileUpdateSchema = z
     hero: PlayableHeroSchema,
     soundOn: z.boolean(),
     musicOn: z.boolean(),
+    duelSubjects: z.array(z.enum(SUBJECT_IDS)).max(SUBJECT_IDS.length).nullable(),
   })
   .partial();
 export type ProfileUpdate = z.infer<typeof ProfileUpdateSchema>;

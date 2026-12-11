@@ -28,7 +28,7 @@ interface AideAssociation extends Aide {
 }
 
 /** Textes d'accompagnement d'une notion, adaptés à chaque forme de question. */
-interface Guide {
+export interface Guide {
   /** QCM des niveaux 1 et 2. */
   readonly qcm: Aide;
   /** Mot à écrire au niveau 3. */
@@ -53,7 +53,7 @@ function troisPaires(rng: Rng, banque: Banque): readonly Paire[] {
 const associer = (rng: Rng, paires: readonly Paire[], a: AideAssociation): QuestionDraft =>
   relier(rng, a.consigne, paires, a);
 
-const draft =
+export const draft =
   (banque: Banque, g: Guide) =>
   (rng: Rng, level: Level): QuestionDraft => {
     switch (level) {
@@ -66,8 +66,7 @@ const draft =
       case 3:
         return saisie(rng.pick(banque.ecrire), 'À toi d’écrire.', g.ecrire.methode, g.ecrire.hint);
       case 4:
-        if (unSurDeux(rng))
-          return saisie(rng.pick(banque.pieges), 'Attention au piège !', g.piege.methode, g.piege.hint);
+        if (unSurDeux(rng)) return saisie(rng.pick(banque.pieges), 'À toi d’écrire.', g.piege.methode, g.piege.hint);
         return banque.ordres.length > 0
           ? ordonner(
               rng,

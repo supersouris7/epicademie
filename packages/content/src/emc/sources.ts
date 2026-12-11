@@ -21,6 +21,31 @@ export const SOURCES: readonly Source[] = [
     textDate: '2026-07-15',
     consultedOn: CONSULTED,
   },
+  // Repasse du lot em-cm2-01 (copies d’archive des pages officielles).
+  {
+    id: 'vie-publique-symboles',
+    title: 'Fiche « Quels sont les symboles et les emblèmes de la Ve République ? »',
+    publisher: 'Vie publique (DILA)',
+    url: 'https://www.vie-publique.fr/fiches/19564-quels-sont-les-symboles-et-les-emblemes-de-la-ve-republique',
+    textDate: '2022-11-02',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'vie-publique-symboles-ue',
+    title: 'Fiche « Quels sont les symboles associés à l’Union européenne ? »',
+    publisher: 'Vie publique (DILA)',
+    url: 'https://www.vie-publique.fr/fiches/20304-quels-sont-les-symboles-associes-lunion-europeenne',
+    textDate: '2024-08-09',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'vie-publique-surete',
+    title: 'Fiche « Qu’en est-il de la propriété privée et du droit à la sûreté ? »',
+    publisher: 'Vie publique (DILA)',
+    url: 'https://www.vie-publique.fr/fiches/23880-quen-est-il-de-la-propriete-privee-et-du-droit-la-surete',
+    textDate: '2023-10-30',
+    consultedOn: '2026-11-29',
+  },
   {
     id: 'vie-publique-citoyen',
     title: 'Fiche « Quel est le statut juridique d’un citoyen ? »',

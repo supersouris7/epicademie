@@ -20,10 +20,51 @@ function skillTerms(skill: Skill): string[] {
   return termsIn([skill.title, ...skill.lesson.memo, ...samples]);
 }
 
-/** « Le truc à retenir » : le mémo de la notion, en quelques phrases de Questy. Jamais imposé. */
-export function Memo({ skill, onClose }: { readonly skill: Skill; readonly onClose: () => void }) {
+/**
+ * Mots à connaître et phrases de « Le truc à retenir » d'une notion (avec sa source) : la même
+ * chose dans la fenêtre du mémo et sur la fiche avant une série.
+ */
+export function MemoContent({ skill }: { readonly skill: Skill }) {
   const [open, setOpen] = useState<string | null>(null);
   const words = skillTerms(skill);
+  return (
+    <>
+      {words.length > 0 && (
+        <section aria-labelledby="mots-a-connaitre" className="flex flex-col gap-2">
+          <h3 id="mots-a-connaitre" className="font-display text-xl tracking-wide">
+            Les mots à connaître
+          </h3>
+          <ul className="flex flex-wrap gap-2">
+            {words.map((id) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(id)}
+                  className="cartoon cartoon-press bg-gold text-on-light min-h-11 px-3 py-1 font-bold"
+                >
+                  {glossaryEntry(id)?.word ?? id}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <h3 className="font-display text-xl tracking-wide">Le truc à retenir</h3>
+      <ul className="flex flex-col gap-2">
+        {skill.lesson.memo.map((p, i) => (
+          <li key={i} className="bg-surface-2 rounded-2xl p-3 text-lg leading-snug">
+            <MathText text={p} terms />
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted text-xs">Source : {skill.lesson.source}</p>
+      {open && <TermDialog id={open} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+/** « Le truc à retenir » : le mémo de la notion, en quelques phrases de Questy. Jamais imposé. */
+export function Memo({ skill, onClose }: { readonly skill: Skill; readonly onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 p-3 sm:items-center"
@@ -43,39 +84,10 @@ export function Memo({ skill, onClose }: { readonly skill: Skill; readonly onClo
             <h2 className="font-display text-2xl tracking-wide">{skill.title}</h2>
           </div>
         </div>
-        {words.length > 0 && (
-          <section aria-labelledby="mots-a-connaitre" className="flex flex-col gap-2">
-            <h3 id="mots-a-connaitre" className="font-display text-xl tracking-wide">
-              Les mots à connaître
-            </h3>
-            <ul className="flex flex-wrap gap-2">
-              {words.map((id) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    onClick={() => setOpen(id)}
-                    className="cartoon cartoon-press bg-gold text-on-light px-3 py-1 font-bold"
-                  >
-                    {glossaryEntry(id)?.word ?? id}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <h3 className="font-display text-xl tracking-wide">Le truc à retenir</h3>
-        <ul className="flex flex-col gap-2">
-          {skill.lesson.memo.map((p, i) => (
-            <li key={i} className="bg-surface-2 rounded-2xl p-3 text-lg leading-snug">
-              <MathText text={p} terms />
-            </li>
-          ))}
-        </ul>
-        <p className="text-muted text-xs">Source : {skill.lesson.source}</p>
+        <MemoContent skill={skill} />
         <GameButton className="self-end" variant="success" onClick={onClose}>
           J’ai compris
         </GameButton>
-        {open && <TermDialog id={open} onClose={() => setOpen(null)} />}
       </motion.div>
     </div>
   );

@@ -1,6 +1,10 @@
 import type { Chapter } from '../../types.ts';
 import { besoinsAnimaux } from './besoins-animaux.ts';
 import { besoinsVegetaux } from './besoins-vegetaux.ts';
+import { productionVegetale } from './besoins-vegetaux-6e.ts';
+import { microOrganismes } from './micro-organismes-6e.ts';
+import { origineMatiere } from './origine-matiere-6e.ts';
+import { transformationAliments } from './transformation-aliments-6e.ts';
 import { actionsHumaines } from './actions-humaines.ts';
 import { biodiversite } from './biodiversite-6e.ts';
 import { cellule } from './cellule-6e.ts';
@@ -11,6 +15,14 @@ import { algorithmes } from './algorithmes.ts';
 import { chaineEnergie } from './chaine-energie.ts';
 import { chimieSecurite } from './chimie-6e.ts';
 import { circuitElectrique } from './circuit-6e.ts';
+import { conditionsVie } from './conditions-vie-6e.ts';
+import { rechauffement } from './rechauffement-6e.ts';
+import { reponsesClimat } from './reponses-climat-6e.ts';
+import { exploitationRessources } from './ressources-6e.ts';
+import { famillesMateriaux } from './familles-materiaux-6e.ts';
+import { besoinFonctionSolution } from './fonctions-objets-6e.ts';
+import { representerObjet } from './representations-6e.ts';
+import { objetsEnvironnement } from './objets-environnement-6e.ts';
 import { sourcesConversions } from './energie-6e.ts';
 import { typesMouvements } from './types-mouvements-6e.ts';
 import { vitesseUniforme } from './vitesse-6e.ts';
@@ -47,6 +59,10 @@ import { separer } from './separer.ts';
 import { signal } from './signal.ts';
 import { trajectoire } from './trajectoire.ts';
 import { vitesse } from './vitesse.ts';
+import { famillesMateriauxCm1 } from './familles-materiaux-cm1.ts';
+import { besoinFonctionCm1 } from './besoin-fonction-cm1.ts';
+import { evolutionObjetCm1 } from './evolution-objet-cm1.ts';
+import { circuitSimpleCm1 } from './circuit-simple-cm1.ts';
 
 /**
  * Sciences et technologie, CM1 à 6e (préfixe `p…` pour le domaine physique-chimie, `v…` pour la SVT, `t…`
@@ -77,6 +93,14 @@ export const ST_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'Le vivant',
     skills: [classer, besoinsVegetaux, besoinsAnimaux, developpement],
+  },
+  {
+    id: 'tcm1-materiaux-objets',
+    subject: 'sciences',
+    grade: 'cm1',
+    domain: 'technologie',
+    title: 'Matériaux et objets techniques',
+    skills: [famillesMateriauxCm1, besoinFonctionCm1, evolutionObjetCm1, circuitSimpleCm1],
   },
   {
     id: 'pcm2-materiaux-melanges',
@@ -165,5 +189,29 @@ export const ST_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'La décomposition',
     skills: [decomposeurs],
+  },
+  {
+    id: 'v6-nutrition',
+    subject: 'sciences',
+    grade: '6e',
+    domain: 'svt',
+    title: 'Nutrition',
+    skills: [productionVegetale, origineMatiere, transformationAliments, microOrganismes],
+  },
+  {
+    id: 'v6-terre',
+    subject: 'sciences',
+    grade: '6e',
+    domain: 'svt',
+    title: 'La planète Terre',
+    skills: [conditionsVie, rechauffement, reponsesClimat, exploitationRessources],
+  },
+  {
+    id: 't6-materiaux-objets',
+    subject: 'sciences',
+    grade: '6e',
+    domain: 'technologie',
+    title: 'Matériaux et objets techniques',
+    skills: [famillesMateriaux, besoinFonctionSolution, representerObjet, objetsEnvironnement],
   },
 ];

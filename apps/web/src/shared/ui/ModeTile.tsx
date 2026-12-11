@@ -10,13 +10,16 @@ import { useEntrance } from '../lib/entrance.ts';
 interface ModeTileProps {
   readonly mode: ModeInfo;
   readonly index?: number;
-  readonly badge?: number;
   readonly onClick: () => void;
 }
 
-/** Tuile d'un mode de jeu (accueil) : illustration, nom, badge « À venir » ou nouveauté. */
-export function ModeTile({ mode, index = 0, badge, onClick }: ModeTileProps) {
+/**
+ * Tuile d'un mode de jeu (accueil) : illustration, nom, badge « À venir ». Sur téléphone tenu droit,
+ * une bande allongée : illustration à gauche, nom à droite.
+ */
+export function ModeTile({ mode, index = 0, onClick }: ModeTileProps) {
   const enter = useEntrance();
+  const label = mode.available ? undefined : `${mode.name}, à venir`;
   return (
     <motion.li
       initial={enter ? { scale: 0.85, opacity: 0 } : false}
@@ -28,8 +31,8 @@ export function ModeTile({ mode, index = 0, badge, onClick }: ModeTileProps) {
         type="button"
         onClick={mode.available ? onClick : undefined}
         aria-disabled={mode.available ? undefined : true}
-        aria-label={mode.available ? undefined : `${mode.name}, à venir`}
-        className={`cartoon bevel cartoon-press gloss focus-visible:outline-gold flex min-h-20 focus-visible:outline-4 focus-visible:outline-offset-4 w-full flex-col items-center justify-center gap-1 p-2.5 text-center text-white sm:flex-row sm:justify-start sm:gap-3 sm:p-3 sm:text-left ${mode.available ? 'hover:brightness-110' : 'cursor-not-allowed saturate-[0.55] brightness-[0.8]'}`}
+        aria-label={label}
+        className={`cartoon bevel cartoon-press gloss focus-visible:outline-gold flex min-h-20 focus-visible:outline-4 focus-visible:outline-offset-4 w-full flex-col items-center justify-center gap-1 p-2.5 text-center text-white sm:flex-row sm:justify-start sm:gap-3 sm:p-3 sm:text-left phone:flex-row phone:justify-start phone:gap-3 phone:text-left ${mode.available ? 'hover:brightness-110' : 'cursor-not-allowed saturate-[0.55] brightness-[0.8]'}`}
         style={{ backgroundColor: CATEGORY_COLORS[mode.category] }}
       >
         {assetSrc(`icons-modes-${mode.id}`) ? (
@@ -38,20 +41,11 @@ export function ModeTile({ mode, index = 0, badge, onClick }: ModeTileProps) {
           <Questy mood={MODE_MOODS[mode.id]} size={52} title="" />
         )}
         {/* Juste le nom : l'explication du mode est donnée sur son écran. */}
-        <span className="font-display text-toon text-lg leading-tight tracking-wide sm:min-w-0 sm:flex-1 sm:text-2xl">
-          {mode.name}
+        <span className="flex flex-col items-center gap-1 sm:min-w-0 sm:flex-1 sm:items-start phone:min-w-0 phone:flex-1 phone:items-start">
+          <span className="font-display text-toon text-lg leading-tight tracking-wide sm:text-2xl">{mode.name}</span>
         </span>
       </button>
       {!mode.available && <SoonBadge />}
-      {badge !== undefined && badge > 0 && (
-        <span
-          className="cartoon bg-danger font-display absolute -top-3 -right-2 flex h-10 min-w-10 items-center justify-center px-2 text-lg text-white"
-          style={{ borderRadius: '9999px' }}
-          aria-label={`${badge} à revoir`}
-        >
-          {badge}
-        </span>
-      )}
     </motion.li>
   );
 }

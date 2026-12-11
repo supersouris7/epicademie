@@ -65,6 +65,8 @@ const G_ACCES =
 const G_POTABLE =
   'L’eau potable est une eau qui ne contient pas d’agents pathogènes ou d’agents chimiques à des concentrations pouvant nuire à la santé';
 const G_ABONDANTE = 'la ressource en eau est très abondante, mais l’accès à l’eau potable est très difficile';
+const S_ABONDANTE =
+  'en maints lieux du monde, par exemple dans les régions rurales enclavées ou dans les bidonvilles urbains de la zone intertropicale, la ressource en eau est très abondante, mais l’accès à l’eau potable est très difficile';
 const G_REVENU = 'l’accès à l’eau est fortement lié au revenu par habitant et au niveau de développement d’un espace';
 const G_IRRIG = 'L’irrigation est l’apport d’eau à une parcelle agricole';
 const G_SECTEUR = 'L’agriculture est de loin le premier secteur consommateur d’eau à l’échelle mondiale';
@@ -122,17 +124,32 @@ const G_RARE = 'La raréfaction d’une ressource provoque une tension entre les
 
 const energie: Notion = {
   classe: '5e',
+  version: 2,
+  guide: true,
   id: 'g5-energie',
   title: 'L’énergie, une ressource à ménager',
-  hint: 'Demande-toi d’où vient l’énergie : un stock qui s’épuise ou un phénomène naturel qui recommence ?',
+  hint: 'Demande-toi d’où vient l’énergie : d’un stock ou d’un phénomène qui recommence ?',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Dans l’histoire, une nouvelle source d’énergie n’a jamais fait disparaître les précédentes.',
+      source: ENERGIE,
+      citation: G_CUMUL,
+    },
+  ],
   memo: [
-    'L’**énergie** sert à produire de la chaleur, de l’électricité ou du mouvement. Deux grandes familles : les **énergies fossiles** (pétrole, gaz, charbon) et les **énergies renouvelables** (soleil, vent). Le nucléaire utilise l’uranium, tiré lui aussi d’un stock.',
-    'Les **hydrocarbures**, ce sont surtout le pétrole et le gaz naturel ; un **méthanier** est un navire qui transporte du gaz. Une **énergie primaire** vient directement d’une source ; une **énergie secondaire**, comme l’électricité, est fabriquée à partir d’une autre.',
-    'Le **bouquet énergétique** d’un pays, c’est la part de chaque source dans sa consommation. Exemple : du pétrole, du nucléaire, de l’éolien. L’enjeu au programme : des ressources à ménager (économiser) et à mieux utiliser.',
+    'L’**énergie** produit de la chaleur, de l’électricité ou du mouvement, comme dans un bus.',
+    'Les **énergies fossiles** viennent de stocks ; les **énergies renouvelables**, comme le vent, se reforment sans cesse.',
+    'Le **bouquet énergétique** indique la part de chaque source consommée : l’énergie est donc à ménager.',
   ],
   faits: [
     {
       q: 'À quoi sert l’énergie ?',
+      bulles: [
+        'Pense à ta journée : tu te chauffes, tu t’éclaires, tu te déplaces.',
+        'Cherche la réponse qui réunit ces trois usages.',
+      ],
+      indice: 'Pense au radiateur, à la lampe et au bus.',
       a: 'à produire de la chaleur, de l’électricité ou du mouvement',
       wrong: [
         {
@@ -156,6 +173,11 @@ const energie: Notion = {
     },
     {
       q: 'Parmi ces sources d’énergie, laquelle est renouvelable ?',
+      bulles: [
+        'Demande-toi pour chaque source : se reforme-t-elle sans cesse, comme le soleil ?',
+        'Écarte le pétrole, le gaz et le charbon : ce sont des stocks du sous-sol.',
+      ],
+      indice: 'Cherche la source qui ne vient pas d’un stock enfoui.',
       a: 'le vent',
       wrong: [
         { label: 'le charbon', why: 'Le charbon est une énergie fossile, issue d’un stock du sous-sol.' },
@@ -173,6 +195,11 @@ const energie: Notion = {
     },
     {
       q: 'Quand dit-on qu’une énergie est renouvelable ?',
+      bulles: [
+        'Regarde le début du mot : « re-nouvelable », ce qui redevient neuf.',
+        'Pense au vent : il souffle de nouveau, grâce à un phénomène naturel.',
+      ],
+      indice: 'Observe le mot « renouvelable » : que veut dire « renouveler » ?',
       a: 'quand elle vient de processus naturels qui se renouvellent sans cesse',
       wrong: [
         {
@@ -196,6 +223,11 @@ const energie: Notion = {
     },
     {
       q: 'Dans le langage courant, que désigne surtout le mot « hydrocarbures » ?',
+      bulles: [
+        'Pense aux énergies tirées du sous-sol, qu’on transporte par des tuyaux ou par bateau.',
+        'Retiens la paire : un liquide et un gaz.',
+      ],
+      indice: 'Cherche deux énergies fossiles, une liquide et une gazeuse.',
       a: 'le pétrole et le gaz naturel',
       wrong: [
         { label: 'le soleil et le vent', why: 'Ce sont des énergies renouvelables, pas des hydrocarbures.' },
@@ -210,6 +242,11 @@ const energie: Notion = {
     },
     {
       q: 'On brûle d’énormes quantités d’hydrocarbures : quelle conséquence ont les gaz rejetés dans l’atmosphère ?',
+      bulles: [
+        'Suis le trajet : on brûle, puis des gaz partent dans l’atmosphère.',
+        'Souviens-toi que ces gaz retiennent plus de chaleur autour de la Terre.',
+      ],
+      indice: 'Pense à la température de la planète.',
       a: 'ils augmentent l’effet de serre et changent le climat',
       wrong: [
         {
@@ -233,6 +270,11 @@ const energie: Notion = {
     },
     {
       q: 'Qu’est-ce que le bouquet énergétique d’un pays ?',
+      bulles: [
+        'Imagine un bouquet de fleurs : plusieurs sortes sont mélangées.',
+        'Remplace les fleurs par les sources d’énergie consommées, et compare leurs parts.',
+      ],
+      indice: 'Pense à un mélange : de quoi est faite la consommation ?',
       a: 'la part de chaque source d’énergie dans sa consommation',
       wrong: [
         {
@@ -274,6 +316,11 @@ const energie: Notion = {
   libres: [
     {
       q: 'comment appelle-t-on les énergies comme le pétrole, le gaz et le charbon (un adjectif commençant par « f ») ?',
+      bulles: [
+        'Observe les trois exemples : ils viennent de stocks du sous-sol.',
+        'Pense à leur contraire, les énergies renouvelables, puis écris l’adjectif.',
+      ],
+      indice: 'Pense au mot qu’on emploie aussi pour des restes très anciens trouvés dans la roche.',
       accepted: [
         'énergies fossiles',
         'les énergies fossiles',
@@ -291,7 +338,12 @@ const energie: Notion = {
       src: ENERGIE,
     },
     {
-      q: 'l’électricité obtenue à partir du charbon est-elle une énergie primaire ou secondaire ?',
+      q: 'le charbon qui brûle donne une énergie primaire : quel adjectif qualifie l’électricité qu’on en tire ?',
+      bulles: [
+        'Repère l’ordre : le charbon brûle d’abord, l’électricité est produite ensuite.',
+        'Compare : primaire vient en premier, secondaire vient après une transformation.',
+      ],
+      indice: 'Demande-toi si l’électricité existe avant ou après une transformation.',
       accepted: ['secondaire', 'énergie secondaire', 'une énergie secondaire'],
       traps: [
         {
@@ -300,7 +352,7 @@ const energie: Notion = {
         },
         {
           text: 'renouvelable',
-          why: 'La question porte sur primaire ou secondaire ; le charbon n’est pas renouvelable.',
+          why: 'On classe ici l’électricité selon sa transformation ; le charbon n’est pas renouvelable.',
         },
       ],
       quote: G_PRIMAIRE,
@@ -309,6 +361,11 @@ const energie: Notion = {
     },
     {
       q: 'quel nom courant donne-t-on à l’ensemble du pétrole et du gaz naturel (un mot) ?',
+      bulles: [
+        'Pense à un mot qui réunit seulement le pétrole et le gaz.',
+        'Écarte « fossiles », qui compte aussi le charbon.',
+      ],
+      indice: 'Cherche le mot qui réunit le pétrole et le gaz, sans le charbon.',
       accepted: ['hydrocarbures', 'les hydrocarbures', 'des hydrocarbures', 'hydrocarbure'],
       traps: [
         { text: 'charbon', why: 'Le charbon est une autre énergie fossile.' },
@@ -324,6 +381,11 @@ const energie: Notion = {
     },
     {
       q: 'comment appelle-t-on la part des différentes sources d’énergie consommées par un pays (deux mots) ?',
+      bulles: [
+        'Pense au mélange des sources : pétrole, gaz, nucléaire, renouvelables.',
+        'Souviens-toi de l’image d’un ensemble de fleurs, suivie de l’adjectif « énergétique ».',
+      ],
+      indice: 'Pense à l’image des fleurs réunies.',
       accepted: [
         'bouquet énergétique',
         'le bouquet énergétique',
@@ -356,6 +418,11 @@ const energie: Notion = {
       qs: [
         {
           q: 'D’après le texte, quelle énergie nouvelle est renouvelable ?',
+          bulles: [
+            'Relis la ligne 3 : repère ce qui vient d’être installé.',
+            'Demande-toi ce qui fait tourner les éoliennes.',
+          ],
+          indice: 'Cherche dans le texte ce qui a été installé cette année.',
           a: 'l’énergie du vent',
           wrong: [
             { label: 'le pétrole', why: 'Le pétrole (ligne 2) est une énergie fossile importée.' },
@@ -371,6 +438,11 @@ const energie: Notion = {
         },
         {
           q: 'Que montre la ligne 4 sur le bouquet énergétique de l’île ?',
+          bulles: [
+            'Relis la ligne 4 : la centrale au pétrole fonctionne-t-elle encore ?',
+            'Compare avec la ligne 3 : l’île a maintenant deux sources.',
+          ],
+          indice: 'Compte les sources d’électricité de l’île après les travaux.',
           a: 'la nouvelle source s’ajoute au pétrole sans le remplacer complètement',
           wrong: [
             { label: 'le pétrole a totalement disparu', why: 'La centrale au pétrole reste en service (ligne 4).' },
@@ -399,6 +471,11 @@ const energie: Notion = {
       qs: [
         {
           q: 'Quelle affirmation est juste à propos de ce bois ?',
+          bulles: [
+            'Relis la ligne 2 : les arbres replantés repoussent.',
+            'Relis la ligne 3 : le bois qui brûle dégage des gaz.',
+          ],
+          indice: 'Vérifie chaque proposition avec les lignes 2 et 3.',
           a: 'il est renouvelable et combustible, et sa combustion émet des gaz',
           wrong: [
             {
@@ -427,6 +504,11 @@ const energie: Notion = {
       qs: [
         {
           q: 'Dans cette chaîne, qu’est-ce qui est l’énergie secondaire ?',
+          bulles: [
+            'Suis la chaîne : le gisement, le navire, puis la centrale.',
+            'Cherche l’énergie fabriquée à partir du gaz.',
+          ],
+          indice: 'Cherche ce qui est produit à partir d’une autre énergie.',
           a: 'l’électricité produite par la centrale',
           wrong: [
             {
@@ -441,16 +523,20 @@ const energie: Notion = {
           src: ENERGIE,
         },
         {
-          q: 'Comment ce gaz a-t-il été transporté jusqu’au port ?',
-          a: 'par bateau',
+          q: 'Comment appelle-t-on le navire de la ligne 1 ?',
+          bulles: [
+            'Relis la ligne 1 : repère ce que le navire transporte.',
+            'Distingue les bateaux : le pétrolier porte du pétrole, un autre porte du gaz.',
+          ],
+          indice: 'Cherche le nom du navire réservé au gaz.',
+          a: 'un méthanier',
           wrong: [
-            { label: 'par le vent', why: 'Le vent ne transporte pas le gaz.' },
-            { label: 'par un câble électrique', why: 'Un câble transporte de l’électricité, pas du gaz.' },
-            { label: 'par la forêt', why: 'La forêt n’est pas un moyen de transport.' },
+            { label: 'un pétrolier', why: 'Un pétrolier transporte du pétrole ; la ligne 1 parle de gaz.' },
+            { label: 'un porte-conteneurs', why: 'Il transporte des conteneurs, pas une cargaison de gaz.' },
+            { label: 'un paquebot', why: 'Un paquebot transporte des voyageurs.' },
           ],
           quote: G_TRANSPORT,
-          explain:
-            'La ligne 1 montre le navire. Les hydrocarbures voyagent par bateau ou par conduites (de longs tuyaux).',
+          explain: 'La ligne 1 : sa cargaison est du gaz.',
           src: HYDROCARBURE,
         },
       ],
@@ -463,17 +549,32 @@ const energie: Notion = {
 
 const eau: Notion = {
   classe: '5e',
+  version: 2,
+  guide: true,
   id: 'g5-eau',
   title: 'L’eau, une ressource inégalement accessible',
-  hint: 'Distingue la quantité d’eau présente sur place et la possibilité, pour les habitants, d’en boire sans danger.',
+  hint: 'Distingue l’eau présente sur place et celle que les habitants peuvent boire sans danger.',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En bien des lieux du monde, l’eau abonde mais l’eau potable reste très difficile à obtenir.',
+      source: ACCES,
+      citation: S_ABONDANTE,
+    },
+  ],
   memo: [
-    'L’eau douce est rare face à l’eau salée et très inégalement répartie. L’**accès à l’eau** ne dépend pas seulement de la quantité : on peut vivre près de l’eau sans **eau potable**.',
-    'L’agriculture est le premier secteur consommateur d’eau, surtout avec l’**irrigation**. Le **goutte-à-goutte** l’économise. Trop arroser peut saler le sol : c’est la **salinisation**.',
-    'Un **bassin versant** est l’espace dont toutes les eaux rejoignent le même cours d’eau, lac ou mer. Un même fleuve peut opposer les territoires d’**amont** et d’**aval** : il faut partager.',
+    'L’eau douce est inégalement répartie, et l’**accès à l’eau** potable dépend aussi des moyens.',
+    'L’agriculture consomme le plus d’eau, surtout avec l’**irrigation** ; le **goutte-à-goutte** l’économise.',
+    'Un fleuve relie l’**amont** et l’**aval** : les habitants doivent alors se partager l’eau.',
   ],
   faits: [
     {
       q: 'Qu’est-ce que l’eau potable ?',
+      bulles: [
+        'Pense au robinet : tu peux boire cette eau sans tomber malade.',
+        'Cherche la réponse qui protège la santé.',
+      ],
+      indice: 'Demande-toi ce qu’une eau doit éviter pour être bue.',
       a: 'une eau sans microbes ni produits à des doses dangereuses pour la santé',
       wrong: [
         { label: 'une eau très salée', why: 'Une eau salée ne convient pas pour boire.' },
@@ -494,9 +595,17 @@ const eau: Notion = {
     },
     {
       q: 'Pourquoi la ressource en eau est-elle dite rare alors que l’eau est partout sur Terre ?',
+      bulles: [
+        'Distingue l’eau salée des mers et l’eau douce des rivières.',
+        'Compare aussi les lieux : certains en reçoivent beaucoup, d’autres très peu.',
+      ],
+      indice: 'Pense à la différence entre l’eau de mer et l’eau douce.',
       a: 'l’eau douce est une petite part, et elle est inégalement répartie',
       wrong: [
-        { label: 'toute l’eau de la Terre a disparu', why: 'L’eau est l’un des éléments les plus présents sur Terre.' },
+        {
+          label: 'il y a peu d’eau sur Terre, douce comme salée',
+          why: 'L’eau est très présente sur Terre : c’est la part douce qui est petite.',
+        },
         {
           label: 'l’eau salée est trop peu abondante',
           why: 'C’est l’eau douce qui est la petite part, pas l’eau salée.',
@@ -514,6 +623,11 @@ const eau: Notion = {
     },
     {
       q: 'Que désigne l’accès à l’eau pour une population ?',
+      bulles: [
+        'Distingue deux choses : l’eau présente et l’eau que les habitants obtiennent.',
+        'Vérifie deux conditions : une eau potable, en quantité suffisante.',
+      ],
+      indice: 'Pense aux habitants : peuvent-ils vraiment obtenir cette eau ?',
       a: 'la capacité d’obtenir assez d’eau potable pour ses besoins principaux',
       wrong: [
         { label: 'la distance entre le pays et l’océan', why: 'Être près de la mer ne donne pas d’eau potable.' },
@@ -534,13 +648,21 @@ const eau: Notion = {
     },
     {
       q: 'À quoi est fortement lié l’accès à l’eau ?',
+      bulles: [
+        'Pense à deux pays qui reçoivent autant de pluie.',
+        'Compare leurs moyens : tuyaux et usines de traitement coûtent cher.',
+      ],
+      indice: 'Demande-toi qui peut payer des tuyaux et des robinets.',
       a: 'au revenu par habitant et au niveau de développement',
       wrong: [
         {
           label: 'uniquement à la longueur des fleuves',
           why: 'La ressource peut abonder sans que les habitants y aient accès.',
         },
-        { label: 'à la couleur du drapeau', why: 'Le drapeau n’a aucun rapport avec l’eau.' },
+        {
+          label: 'uniquement à la distance qui sépare de la mer',
+          why: 'La mer est salée : la proximité ne donne pas d’eau potable.',
+        },
         {
           label: 'à la seule température de l’air',
           why: 'Le climat joue sur la disponibilité, mais le revenu compte fortement.',
@@ -554,6 +676,11 @@ const eau: Notion = {
     },
     {
       q: 'Qu’est-ce que l’irrigation ?',
+      bulles: [
+        'Imagine un champ quand la pluie ne suffit pas.',
+        'Pense au geste de l’agriculteur : il apporte de l’eau à ses cultures.',
+      ],
+      indice: 'Pense à ce que font les canaux creusés vers les champs.',
       a: 'l’apport d’eau à une parcelle agricole',
       wrong: [
         {
@@ -571,34 +698,55 @@ const eau: Notion = {
     },
     {
       q: 'Dans le monde, quel secteur consomme de loin le plus d’eau ?',
+      bulles: [
+        'Pense à toutes les cultures qu’il faut arroser dans le monde.',
+        'Compare avec les usages de la maison ou des usines, bien plus petits.',
+      ],
+      indice: 'Demande-toi quelle activité arrose de très grandes surfaces.',
       a: 'l’agriculture',
       wrong: [
-        { label: 'les écoles', why: 'Les écoles utilisent peu d’eau face aux cultures.' },
-        { label: 'les loisirs', why: 'Les loisirs consomment de l’eau, mais beaucoup moins.' },
-        { label: 'le transport aérien', why: 'L’avion n’est pas le secteur principal de consommation d’eau.' },
+        { label: 'l’industrie', why: 'Les usines utilisent de l’eau, mais moins que les cultures.' },
+        {
+          label: 'les maisons des habitants',
+          why: 'Boire et se laver comptent, mais les cultures consomment bien plus.',
+        },
+        { label: 'le tourisme', why: 'Le tourisme n’est pas le premier consommateur d’eau.' },
       ],
       gap: ['Le premier secteur consommateur d’eau dans le monde est l’', '.', ['agriculture']],
-      choix: ['agriculture', 'aviation', 'informatique'],
+      choix: ['agriculture', 'industrie', 'habitat'],
       quote: G_SECTEUR,
       explain: 'Pour économiser l’eau, il faut donc agir d’abord sur les champs.',
       src: IRRIGATION,
     },
     {
       q: 'Quelle technique d’irrigation économise l’eau en l’apportant avec précision ?',
+      bulles: [
+        'Imagine un petit tuyau posé au pied de chaque plante.',
+        'Observe comment l’eau tombe : par petites quantités, au bon endroit.',
+      ],
+      indice: 'Pense à un tuyau percé de tout petits trous.',
       a: 'le goutte-à-goutte',
       wrong: [
         { label: 'l’apport excessif d’eau sur le sol', why: 'Un excès d’eau gaspille et peut rendre le sol salé.' },
         { label: 'l’inondation sans contrôle', why: 'Sans contrôle, l’eau est gaspillée.' },
-        { label: 'l’arrêt de toute culture', why: 'Ce n’est pas une technique d’irrigation.' },
+        {
+          label: 'l’arrosage en pluie sur tout le champ',
+          why: 'L’eau est répandue partout, pas déposée avec précision.',
+        },
       ],
       gap: ['Pour économiser l’eau, on peut utiliser le ', ', plus précis.', ['goutte-à-goutte']],
-      choix: ['goutte-à-goutte', 'barrage', 'méthanier'],
+      choix: ['goutte-à-goutte', 'barrage', 'canal'],
       quote: G_GOUTTE,
       explain: 'L’eau arrive au pied de la plante, en petites quantités.',
       src: IRRIGATION,
     },
     {
       q: 'Sur un fleuve, que désigne l’aval d’un point donné ?',
+      bulles: [
+        'Suis l’eau : elle part de la source et descend vers la mer.',
+        'Place-toi au point : l’aval est du côté où l’eau s’en va.',
+      ],
+      indice: 'Pense au sens du courant à partir de ce point.',
       a: 'la partie comprise entre ce point et l’embouchure',
       wrong: [
         { label: 'la partie comprise entre ce point et la source', why: 'Du côté de la source, c’est l’amont.' },
@@ -609,7 +757,7 @@ const eau: Notion = {
         },
       ],
       gap: ['L’aval est la partie du fleuve comprise entre un point et l’', '.', ['embouchure']],
-      choix: ['embouchure', 'irrigation', 'altitude'],
+      choix: ['embouchure', 'amont', 'irrigation'],
       quote: C_AVAL,
       explain: 'L’eau descend vers l’embouchure : les usages d’amont se ressentent en aval.',
       src: AVAL,
@@ -630,6 +778,11 @@ const eau: Notion = {
   libres: [
     {
       q: 'quel mot de géographie, commençant par « i », désigne l’apport d’eau à une parcelle agricole ?',
+      bulles: [
+        'Pense à un champ arrosé grâce à des canaux ou des tuyaux.',
+        'Cherche le nom qui vient du verbe « irriguer ».',
+      ],
+      indice: 'Pense au verbe qui veut dire arroser des cultures.',
       accepted: ['irrigation', 'l’irrigation', 'une irrigation'],
       traps: [
         { text: 'salinisation', why: 'La salinisation est l’augmentation du sel dans le sol.' },
@@ -641,6 +794,11 @@ const eau: Notion = {
     },
     {
       q: 'comment qualifie-t-on une eau que l’on peut boire sans danger (un adjectif commençant par « p ») ?',
+      bulles: [
+        'Pense au panneau placé près d’une fontaine dont on ne doit pas boire.',
+        'Distingue : une eau douce est peu salée, mais peut contenir des microbes.',
+      ],
+      indice: 'Pense au panneau placé près de certaines fontaines.',
       accepted: ['potable', 'eau potable', 'une eau potable'],
       traps: [
         { text: 'douce', why: 'Une eau douce est peu salée, mais elle peut contenir des microbes.' },
@@ -652,7 +810,12 @@ const eau: Notion = {
     },
     {
       q: 'en parlant d’un fleuve, quel mot désigne le territoire situé du côté de la source par rapport à un autre ?',
-      accepted: ['amont', 'en amont', 'l’amont'],
+      bulles: [
+        'Suis le fleuve en remontant vers sa source.',
+        'Retiens la paire de mots : l’un vers la source, l’autre vers la mer.',
+      ],
+      indice: 'Pense au contraire du mot « aval ».',
+      accepted: ['amont', 'en amont', 'l’amont', 'd’amont'],
       traps: [
         { text: 'aval', why: 'L’aval est du côté de l’embouchure, vers où l’eau coule.' },
         { text: 'embouchure', why: 'L’embouchure est l’endroit où le fleuve se jette.' },
@@ -663,6 +826,11 @@ const eau: Notion = {
     },
     {
       q: 'quel secteur consomme le plus d’eau dans le monde ?',
+      bulles: [
+        'Compare les usages : la maison, les usines et les champs.',
+        'Choisis l’activité qui arrose les cultures.',
+      ],
+      indice: 'Pense à l’activité qui produit notre nourriture.',
       accepted: ['agriculture', 'l’agriculture', 'le secteur agricole', 'agricole'],
       traps: [
         { text: 'industrie', why: 'L’industrie utilise de l’eau, mais moins que les cultures.' },
@@ -684,6 +852,11 @@ const eau: Notion = {
       qs: [
         {
           q: 'Que montre cet exemple ?',
+          bulles: [
+            'Relis la ligne 1 : y a-t-il beaucoup de pluie ?',
+            'Compare avec les lignes 2 et 3 : boire sans danger est difficile.',
+          ],
+          indice: 'Compare la quantité de pluie et la vie des habitants.',
           a: 'l’eau peut être abondante alors que l’accès à l’eau potable est difficile',
           wrong: [
             { label: 'il manque de pluie dans la région', why: 'La ligne 1 dit au contraire qu’il pleut beaucoup.' },
@@ -699,9 +872,17 @@ const eau: Notion = {
         },
         {
           q: 'Qu’est-ce qui peut expliquer les difficultés d’accès à l’eau dans ce quartier ?',
+          bulles: [
+            'Relis la ligne 2 : comment ce quartier est-il décrit ?',
+            'Élimine le manque de pluie, car il pleut beaucoup.',
+          ],
+          indice: 'Cherche ce qui distingue ce quartier à la ligne 2.',
           a: 'le faible revenu de ses habitants',
           wrong: [
-            { label: 'la couleur des toits', why: 'La couleur des toits n’explique pas l’absence d’eau courante.' },
+            {
+              label: 'un climat trop froid pour avoir de l’eau liquide',
+              why: 'La ville est dans une région tropicale (ligne 1).',
+            },
             { label: 'l’absence totale de pluie', why: 'Il pleut beaucoup (ligne 1).' },
             { label: 'la trop grande richesse du quartier', why: 'La ligne 2 parle du quartier le plus pauvre.' },
           ],
@@ -722,6 +903,11 @@ const eau: Notion = {
       qs: [
         {
           q: 'Comment appelle-t-on la position de l’État A par rapport à l’État B ?',
+          bulles: [
+            'Repère à la ligne 2 où se trouve l’État A.',
+            'Souviens-toi : du côté de la source ou du côté de la mer, le mot change.',
+          ],
+          indice: 'Regarde si l’État A est vers la source ou vers la mer.',
           a: 'en amont',
           wrong: [
             { label: 'en aval', why: 'L’aval est vers la mer : c’est la position de l’État B (ligne 3).' },
@@ -735,11 +921,16 @@ const eau: Notion = {
         },
         {
           q: 'Que cherche la discussion de la ligne 4 ?',
+          bulles: [
+            'Relis les lignes 2 et 3 : l’un prélève, l’autre manque.',
+            'Demande-toi ce que deux États veulent régler en parlant ensemble.',
+          ],
+          indice: 'Pense à l’eau que les deux États utilisent.',
           a: 'à partager la ressource pour éviter que la tension devienne un conflit',
           wrong: [
             {
-              label: 'à arrêter le fleuve de couler',
-              why: 'Personne ne peut décider cela ; il s’agit de se partager l’eau.',
+              label: 'à laisser l’État A prendre toute l’eau',
+              why: 'Une discussion cherche un partage entre les deux États.',
             },
             { label: 'à rendre l’eau salée', why: 'Le sel n’est pas l’enjeu de ce partage.' },
             { label: 'à supprimer la frontière', why: 'Le texte parle de discussions sur l’eau, pas de frontière.' },
@@ -761,6 +952,11 @@ const eau: Notion = {
       qs: [
         {
           q: 'Quel problème la ligne 3 illustre-t-elle ?',
+          bulles: [
+            'Observe la croûte blanche : de quoi est-elle faite ?',
+            'Reviens à la ligne 2 : on a versé beaucoup trop d’eau.',
+          ],
+          indice: 'Relie le sel de la ligne 3 à l’arrosage de la ligne 2.',
           a: 'la salinisation du sol due à des apports d’eau excessifs',
           wrong: [
             { label: 'l’abandon des champs à cause du gel', why: 'Aucun gel dans le texte.' },
@@ -776,6 +972,11 @@ const eau: Notion = {
         },
         {
           q: 'Pourquoi le voisin (ligne 4) fait-il un choix plus durable ?',
+          bulles: [
+            'Compare sa méthode avec celle de la ligne 2.',
+            'Observe où va l’eau : seulement au pied des plants.',
+          ],
+          indice: 'Demande-toi combien d’eau il utilise.',
           a: 'il économise l’eau avec un apport plus précis',
           wrong: [
             { label: 'il utilise davantage d’eau', why: 'Le goutte-à-goutte est au contraire plus économe.' },
@@ -796,17 +997,32 @@ const eau: Notion = {
 
 const alimentation: Notion = {
   classe: '5e',
+  version: 2,
+  guide: true,
   id: 'g5-alimentation',
   title: 'Nourrir une humanité en croissance',
-  hint: 'Pense à ce que l’on mange, à qui peut l’obtenir et à la façon de le produire.',
+  hint: 'Pense à ce que l’on mange, à qui peut l’obtenir et à la façon de produire.',
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'L’insécurité alimentaire peut aussi toucher des quartiers pauvres de villes riches.',
+      source: SECURITE,
+      citation: G_RICHES,
+    },
+  ],
   memo: [
-    'La **sécurité alimentaire** : chacun peut obtenir à tout moment une nourriture suffisante, saine et nutritive. Quand cet accès manque, on parle d’**insécurité alimentaire**. Une partie de l’humanité reste sous-alimentée (pas assez à manger : la **sous-alimentation**) ou mal alimentée (nourriture déséquilibrée).',
-    'La **révolution verte** a augmenté les **rendements** avec de nouvelles semences, l’irrigation et les engrais. Les espaces ruraux et agricoles fournissent notre nourriture. L’**agriculture vivrière** nourrit d’abord la famille ou le village.',
-    'La **transition alimentaire** dans les pays industrialisés : quand les revenus montent, on sort d’abord de la famine (plus de céréales), puis on mange plus de viande, de sucre et de graisses ; enfin, ces tendances commencent à s’inverser. Même dans un pays riche, certains habitent un **désert alimentaire** : les aliments frais y sont difficiles à trouver à bon prix.',
+    'La **sécurité alimentaire** : chacun obtient à tout moment une nourriture suffisante et saine.',
+    'La **révolution verte** a augmenté les **rendements** ; l’**agriculture vivrière** nourrit surtout la famille ou le village.',
+    'La **transition alimentaire** des pays industrialisés : sortir de la famine, puis varier les repas.',
   ],
   faits: [
     {
       q: 'Quand parle-t-on de sécurité alimentaire ?',
+      bulles: [
+        'Pense à trois conditions : pouvoir obtenir, assez, et des aliments sains.',
+        'Vérifie que la réponse concerne chacun, à tout moment.',
+      ],
+      indice: 'Pense à toutes les personnes, pas seulement à la production.',
       a: 'quand chacun a accès à tout moment à une nourriture suffisante et saine',
       wrong: [
         {
@@ -834,9 +1050,17 @@ const alimentation: Notion = {
     },
     {
       q: 'En matière d’alimentation, quelle difficulté touche encore une partie de l’humanité ?',
+      bulles: [
+        'Distingue deux problèmes : manger trop peu, et manger de façon déséquilibrée.',
+        'Cherche la réponse qui réunit ces deux problèmes.',
+      ],
+      indice: 'Pense à la quantité et à la qualité des repas.',
       a: 'être sous-alimentée ou mal alimentée',
       wrong: [
-        { label: 'ne plus avoir besoin de manger', why: 'Les êtres humains ont toujours besoin de nourriture.' },
+        {
+          label: 'un manque de nourriture qui n’existe plus aujourd’hui',
+          why: 'La faim et la mauvaise alimentation existent encore.',
+        },
         {
           label: 'vivre sans aucune agriculture partout dans le monde',
           why: 'L’agriculture existe ; le problème est l’accès et la qualité.',
@@ -851,6 +1075,11 @@ const alimentation: Notion = {
     },
     {
       q: 'Pourquoi la question de l’alimentation est-elle plus pressante aujourd’hui ?',
+      bulles: [
+        'Pense au nombre d’habitants sur Terre : comment évolue-t-il ?',
+        'Ajoute que chaque société a des besoins plus grands.',
+      ],
+      indice: 'Pense au nombre de personnes à nourrir.',
       a: 'la population augmente et les besoins alimentaires sont accrus',
       wrong: [
         {
@@ -868,6 +1097,11 @@ const alimentation: Notion = {
     },
     {
       q: 'Quel rôle les espaces ruraux et agricoles jouent-ils d’abord pour les ressources ?',
+      bulles: [
+        'Pense à ton repas : d’où viennent le pain et les légumes ?',
+        'Relie ces aliments aux champs et aux élevages des campagnes.',
+      ],
+      indice: 'Demande-toi ce qu’on produit dans les champs.',
       a: 'ils contribuent à fournir des ressources essentielles, surtout alimentaires',
       wrong: [
         { label: 'ils concentrent surtout des bureaux', why: 'Les bureaux se concentrent plutôt dans les villes.' },
@@ -889,9 +1123,14 @@ const alimentation: Notion = {
     },
     {
       q: 'Qu’est-ce que la révolution verte asiatique ?',
+      bulles: [
+        'Pense à un grand changement dans la manière de cultiver.',
+        'Retiens l’époque et le domaine : l’agriculture, dans les années 1960.',
+      ],
+      indice: 'Pense aux champs de riz, pas aux forêts.',
       a: 'un ensemble d’innovations agricoles des années 1960',
       wrong: [
-        { label: 'une guerre pour protéger les forêts', why: 'Il s’agit d’innovations agricoles, pas d’un conflit.' },
+        { label: 'une grande plantation de forêts', why: '« Verte » évoque ici les cultures, pas des forêts.' },
         {
           label: 'le retour à des champs sans aucune technique',
           why: 'C’est au contraire un ensemble de nouvelles techniques.',
@@ -906,6 +1145,11 @@ const alimentation: Notion = {
     },
     {
       q: 'Quelle nouveauté fait partie de la révolution verte ?',
+      bulles: [
+        'Pense à de nouvelles semences de riz et de blé.',
+        'Choisis celle qui donne plus de récolte sur la même surface.',
+      ],
+      indice: 'Pense au but : récolter davantage.',
       a: 'des variétés de céréales à hauts rendements',
       wrong: [
         { label: 'l’abandon du riz et du blé', why: 'Le riz et le blé sont justement au cœur de cette révolution.' },
@@ -926,6 +1170,11 @@ const alimentation: Notion = {
     },
     {
       q: 'Qu’est-ce qu’une agriculture vivrière ?',
+      bulles: [
+        'Pense à « vivres », un autre mot pour la nourriture.',
+        'Demande-toi qui mange la récolte : la famille et le village.',
+      ],
+      indice: 'Cherche qui mange ce qui est récolté.',
       a: 'une agriculture dont la production est surtout consommée sur place',
       wrong: [
         {
@@ -939,13 +1188,18 @@ const alimentation: Notion = {
         },
       ],
       gap: ['En agriculture vivrière, l’essentiel de la production est consommé sur ', '.', ['place']],
-      choix: ['place', 'mer', 'Internet'],
+      choix: ['place', 'commande', 'Internet'],
       quote: G_VIVRIERE,
       explain: 'La famille ou le village mange ce qu’il produit.',
       src: VIVRIERE,
     },
     {
       q: 'La sécurité alimentaire se limite-t-elle à la question de la faim ?',
+      bulles: [
+        'Imagine un repas qui remplit le ventre mais rend malade.',
+        'Retiens deux critères : la quantité et la qualité.',
+      ],
+      indice: 'Demande-toi si manger beaucoup suffit à bien se nourrir.',
       a: 'non, la qualité de la nourriture compte aussi',
       wrong: [
         {
@@ -969,13 +1223,18 @@ const alimentation: Notion = {
     },
     {
       q: 'Qu’est-ce que la sous-alimentation ?',
+      bulles: ['Coupe le mot : « sous » indique ici « pas assez ».', 'Ajoute que ce manque de nourriture peut durer.'],
+      indice: 'Observe le début du mot « sous-alimentation ».',
       a: 'une situation d’insuffisance alimentaire qui dure plus ou moins longtemps',
       wrong: [
         {
           label: 'le fait de produire trop de nourriture',
           why: 'La sous-alimentation désigne un manque, pas un excès.',
         },
-        { label: 'la culture de plantes sous la terre', why: '« Sous » veut dire ici « pas assez ».' },
+        {
+          label: 'le fait de manger trop gras ou trop sucré',
+          why: 'C’est être mal alimenté ; la sous-alimentation est un manque.',
+        },
         {
           label: 'la vente de produits à bas prix',
           why: 'Il ne s’agit pas d’un prix, mais d’un manque de nourriture.',
@@ -989,6 +1248,11 @@ const alimentation: Notion = {
     },
     {
       q: 'Dans la transition alimentaire des pays industrialisés, que se passe-t-il pendant la deuxième phase, après la sortie de la famine ?',
+      bulles: [
+        'Place les phases : d’abord on a assez, ensuite les repas changent.',
+        'Pense à des repas plus variés, avec moins de pain et de céréales.',
+      ],
+      indice: 'Demande-toi ce que l’on change quand on a déjà assez à manger.',
       a: 'l’alimentation se diversifie et on mange moins de céréales',
       wrong: [
         { label: 'la famine commence', why: 'La sortie de la famine correspond à la première phase.' },
@@ -1006,6 +1270,11 @@ const alimentation: Notion = {
     },
     {
       q: 'Dans la transition alimentaire des pays industrialisés, qu’observe-t-on lors de la troisième phase ?',
+      bulles: [
+        'Rappelle-toi la phase deux : plus de viande, de sucre et de graisses.',
+        'Imagine que ces habitudes commencent à changer dans l’autre sens.',
+      ],
+      indice: 'Pense à ce qui arrive après la hausse des graisses et du sucre.',
       a: 'un début d’inversion des tendances précédentes',
       wrong: [
         { label: 'un retour immédiat à la famine', why: 'Le modèle ne décrit pas un retour à la famine.' },
@@ -1027,7 +1296,7 @@ const alimentation: Notion = {
   paires5: [
     ['rendement', 'quantité récoltée sur une surface donnée'],
     ['désert alimentaire', 'espace où les aliments sains sont difficiles à obtenir à bon prix'],
-    ['insécurité alimentaire', 'manque d’accès à une nourriture suffisante et saine'],
+    ['agriculture vivrière', 'production surtout consommée sur place'],
     ['sous-alimentation', 'ne pas avoir assez à manger'],
     ['transition alimentaire', 'changement de la façon de produire et de consommer'],
   ],
@@ -1035,7 +1304,11 @@ const alimentation: Notion = {
     prompt: 'Remets dans l’ordre les trois phases de la transition alimentaire décrite pour les pays industrialisés.',
     hint: 'Quand les revenus montent, quel besoin est satisfait en premier ?',
     why: 'Le modèle distingue d’abord la sortie de la famine, ensuite la diversification, enfin un début d’inversion.',
-    fin: 'La première phase est',
+    fin: 'Retiens la première phase :',
+    bulles: [
+      'Commence par le besoin le plus urgent : sortir de la famine, avec plus de céréales.',
+      'Place ensuite la diversification, puis le début d’inversion de ces tendances.',
+    ],
     quote: G_FAMINE,
     src: ALIMENTATION,
   },
@@ -1047,6 +1320,11 @@ const alimentation: Notion = {
   libres: [
     {
       q: 'quelle expression désigne l’accès de tous à une nourriture suffisante, saine et nutritive (deux mots) ?',
+      bulles: [
+        'Pense à une situation où personne ne manque de bonne nourriture.',
+        'Cherche deux mots : le premier veut dire « être à l’abri ».',
+      ],
+      indice: 'Pense à une situation où personne ne manque de nourriture.',
       accepted: ['sécurité alimentaire', 'la sécurité alimentaire', 'une sécurité alimentaire'],
       traps: [
         { text: 'révolution verte', why: 'La révolution verte désigne des innovations agricoles.' },
@@ -1058,6 +1336,11 @@ const alimentation: Notion = {
     },
     {
       q: 'comment appelle-t-on l’agriculture dont la récolte nourrit surtout la famille ou le village (un adjectif) ?',
+      bulles: [
+        'Pense au mot « vivres », qui veut dire nourriture.',
+        'Écris l’adjectif au féminin, après « une agriculture ».',
+      ],
+      indice: 'Pense à ce que la récolte permet d’abord : manger sur place.',
       accepted: ['vivrière', 'agriculture vivrière', 'une agriculture vivrière', 'vivriere'],
       traps: [
         { text: 'commerciale', why: 'Une agriculture commerciale vend l’essentiel de sa production.' },
@@ -1069,6 +1352,11 @@ const alimentation: Notion = {
     },
     {
       q: 'quel nom donne-t-on aux innovations agricoles qui ont accru les rendements en Asie à partir des années 1960 (deux mots) ?',
+      bulles: [
+        'Pense aux nouvelles semences, à l’irrigation et aux engrais.',
+        'Cherche deux mots : un grand changement, puis la couleur des cultures.',
+      ],
+      indice: 'Pense à une couleur associée aux champs.',
       accepted: ['révolution verte', 'la révolution verte', 'une révolution verte'],
       traps: [
         { text: 'transition énergétique', why: 'Elle concerne les sources d’énergie.' },
@@ -1080,6 +1368,11 @@ const alimentation: Notion = {
     },
     {
       q: 'comment nomme-t-on la quantité récoltée sur une surface donnée (un mot commençant par « r ») ?',
+      bulles: [
+        'Compare deux champs de même taille : l’un donne plus de grain.',
+        'Cherche le mot qui mesure ce résultat par hectare.',
+      ],
+      indice: 'Pense à ce que donne un hectare de champ.',
       accepted: ['rendement', 'le rendement', 'un rendement', 'rendements'],
       traps: [
         { text: 'surface', why: 'La surface est l’étendue du champ, pas ce qu’on y récolte.' },
@@ -1103,6 +1396,11 @@ const alimentation: Notion = {
       qs: [
         {
           q: 'Quel changement la vallée connaît-elle ?',
+          bulles: [
+            'Relis les lignes 1 et 2 : semences, canaux et engrais.',
+            'Associe ces trois nouveautés à un grand changement agricole des années 1960.',
+          ],
+          indice: 'Réunis les nouveautés des lignes 1 et 2.',
           a: 'une révolution verte',
           wrong: [
             {
@@ -1118,6 +1416,11 @@ const alimentation: Notion = {
         },
         {
           q: 'Que révèle la ligne 4 ?',
+          bulles: [
+            'Relis la ligne 4 : qui n’a pas d’argent pour les engrais ?',
+            'Compare avec la ligne 3 : la récolte monte, mais pas pour tous pareil.',
+          ],
+          indice: 'Demande-toi si chaque paysan gagne autant.',
           a: 'les gains ne profitent pas autant à tous les agriculteurs',
           wrong: [
             { label: 'tout le monde y gagne de la même façon', why: 'La ligne 4 dit que certains en profitent moins.' },
@@ -1143,11 +1446,16 @@ const alimentation: Notion = {
       qs: [
         {
           q: 'Comment appelle-t-on un tel espace ?',
+          bulles: [
+            'Relis les lignes 1 et 2 : les produits frais manquent près de chez soi.',
+            'Choisis l’image d’un lieu « vide » de bons aliments.',
+          ],
+          indice: 'Pense à un lieu où l’on ne trouve presque rien.',
           a: 'un désert alimentaire',
           wrong: [
             {
-              label: 'un front pionnier',
-              why: 'Un front pionnier est une zone mise en culture, pas un quartier sans produits frais.',
+              label: 'un grenier agricole',
+              why: 'Un grenier agricole produit beaucoup : ici, les produits frais manquent.',
             },
             { label: 'une exploitation vivrière', why: 'Personne n’y produit sa nourriture d’après le texte.' },
             { label: 'une zone industrialo-portuaire', why: 'Rien dans le texte ne parle d’un port.' },
@@ -1158,6 +1466,11 @@ const alimentation: Notion = {
         },
         {
           q: 'Que montre cet exemple sur l’insécurité alimentaire ?',
+          bulles: [
+            'Repère à la ligne 1 le type de pays.',
+            'Relie ce pays riche au manque de produits frais dans le quartier.',
+          ],
+          indice: 'Regarde dans quel pays se passe la scène.',
           a: 'elle peut exister aussi dans les pays riches',
           wrong: [
             { label: 'elle n’existe que dans les pays pauvres', why: 'La ligne 1 se passe dans un pays riche.' },
@@ -1180,6 +1493,11 @@ const alimentation: Notion = {
       qs: [
         {
           q: 'Quel type d’agriculture est décrit ?',
+          bulles: [
+            'Relis la ligne 2 : où la récolte est-elle mangée ?',
+            'Nomme l’agriculture qui nourrit d’abord ceux qui la produisent.',
+          ],
+          indice: 'Regarde qui mange la récolte.',
           a: 'une agriculture vivrière',
           wrong: [
             {
@@ -1195,6 +1513,11 @@ const alimentation: Notion = {
         },
         {
           q: 'Pourquoi la ligne 3 montre-t-elle une fragilité ?',
+          bulles: [
+            'Relis la ligne 3 : la sécheresse arrive et la réserve se vide.',
+            'Demande-toi d’où vient la nourriture si la récolte locale manque.',
+          ],
+          indice: 'Pense à ce qui reste quand la pluie manque.',
           a: 'le village dépend de sa production locale, vulnérable aux crises climatiques',
           wrong: [
             { label: 'le village vend trop de mil à l’étranger', why: 'La récolte est mangée sur place (ligne 2).' },
@@ -1218,17 +1541,32 @@ const alimentation: Notion = {
 
 const gererRenouveler: Notion = {
   classe: '5e',
+  version: 2,
+  guide: true,
   id: 'g5-gerer-renouveler',
   title: 'Gérer et renouveler les ressources',
   hint: 'Pense au temps long : comment utiliser une ressource sans la gaspiller ?',
+  sens: [
+    {
+      type: 'histoire',
+      text: 'En 1987, le rapport Brundtland a introduit la notion de développement durable.',
+      source: DURABLE,
+      citation: G_BRUNDTLAND,
+    },
+  ],
   memo: [
-    'Le **développement durable** répond aux besoins du présent sans compromettre ceux des générations futures. Il cherche un équilibre entre le social, l’économie et l’environnement. L’idée apparaît en 1987 (rapport Brundtland) et est adoptée au Sommet de la Terre de Rio en 1992. L’ONU a fixé en 2015 des objectifs pour 2030, les **ODD** (exemple : l’eau propre et l’**assainissement**).',
-    'Un élément de la nature devient une **ressource** quand une société en a besoin et l’utilise. Pour ménager les ressources : consommer moins (**sobriété**), mieux utiliser, **recycler** et développer les énergies renouvelables. Toutes les matières ne peuvent pas être recyclées.',
-    'La **transition énergétique** : passer d’énergies tirées de stocks (pétrole, gaz, charbon, uranium) à des énergies de flux, qui se renouvellent (vent, soleil, **biomasse**), en consommant mieux.',
+    'Le **développement durable** répond aux besoins d’aujourd’hui sans priver les générations futures.',
+    'Pour ménager une **ressource**, consomme moins (**sobriété**), utilise mieux et recycle, par exemple le verre.',
+    'La **transition énergétique** fait passer des stocks, comme le pétrole, au vent ou au soleil.',
   ],
   faits: [
     {
       q: 'Qu’est-ce que le développement durable ?',
+      bulles: [
+        'Sépare deux idées : les besoins d’aujourd’hui et ceux de demain.',
+        'Choisis la réponse qui pense aux deux à la fois.',
+      ],
+      indice: 'Pense à tes futurs enfants.',
       a: 'répondre aux besoins du présent sans compromettre ceux des générations futures',
       wrong: [
         {
@@ -1256,6 +1594,8 @@ const gererRenouveler: Notion = {
     },
     {
       q: 'Quels sont les trois piliers du développement durable ?',
+      bulles: ['Pense à un tabouret : il lui faut trois pieds.', 'Cherche les personnes, l’argent et la nature.'],
+      indice: 'Pense aux gens, aux métiers et à la nature.',
       a: 'le social, l’économique et l’environnemental',
       wrong: [
         { label: 'le pétrole, le gaz et le charbon', why: 'Ce sont des énergies fossiles, pas des piliers.' },
@@ -1270,13 +1610,15 @@ const gererRenouveler: Notion = {
     },
     {
       q: 'En quelle année l’ONU a-t-elle fixé les objectifs de développement durable (ODD) ?',
+      bulles: ['Range les dates : 1987, 1992, puis les objectifs.', 'Distingue l’année du choix et l’échéance, 2030.'],
+      indice: 'Cherche une date après le Sommet de Rio de 1992.',
       a: 'en 2015',
       wrong: [
         { label: 'en 1987', why: '1987 est la date du rapport Brundtland.' },
         { label: 'en 2030', why: '2030 est l’échéance pour les atteindre.' },
         { label: 'en 1960', why: 'Les années 1960 sont celles de la révolution verte.' },
       ],
-      gap: ['Les ODD ont été fixés en 2015, à atteindre pour ', '.', ['2030']],
+      gap: ['Les objectifs de développement durable, fixés en 2015, sont à atteindre pour ', '.', ['2030']],
       choix: ['2030', '1987', '2100'],
       quote: G_ODD,
       explain: 'Les ODD fixent un cap commun avec une échéance.',
@@ -1284,6 +1626,11 @@ const gererRenouveler: Notion = {
     },
     {
       q: 'Qu’est-ce que le recyclage ?',
+      bulles: [
+        'Pense au verre que tu mets dans la borne de tri.',
+        'Suis-le : il est fondu et redevient une matière utile.',
+      ],
+      indice: 'Pense à ce que devient une bouteille triée.',
       a: 'un mode de gestion des déchets qui en récupère la matière',
       wrong: [
         {
@@ -1301,11 +1648,16 @@ const gererRenouveler: Notion = {
     },
     {
       q: 'Quelle limite du recyclage faut-il connaître ?',
+      bulles: ['Pense à un emballage fait de plusieurs matières collées.', 'Retiens que le tri ne règle pas tout.'],
+      indice: 'Demande-toi si chaque déchet peut vraiment redevenir neuf.',
       a: 'toutes les matières ne peuvent pas être recyclées',
       wrong: [
         { label: 'il supprime tout besoin de gérer les ressources', why: 'Le recyclage aide, mais ne suffit pas.' },
-        { label: 'il est interdit en France', why: 'Des collectivités l’encouragent.' },
-        { label: 'il transforme tous les déchets en eau potable', why: 'Ce n’est pas ce que fait le recyclage.' },
+        { label: 'il est impossible pour toutes les matières', why: 'Le verre, par exemple, peut être recyclé.' },
+        {
+          label: 'il permet de recycler tous les déchets sans exception',
+          why: 'Certaines matières ne peuvent pas être recyclées.',
+        },
       ],
       gap: ['Toutes les matières ne peuvent pas être ', '.', ['recyclées']],
       choix: ['recyclées', 'irriguées', 'cartographiées'],
@@ -1315,6 +1667,11 @@ const gererRenouveler: Notion = {
     },
     {
       q: 'Qu’est-ce que la transition énergétique ?',
+      bulles: [
+        'Pense au mot « transition » : le passage d’une situation à une autre.',
+        'Cherche le passage des stocks vers le vent, le soleil ou la biomasse.',
+      ],
+      indice: 'Demande-toi vers quelles énergies on veut aller.',
       a: 'le passage à un système qui repose davantage sur le vent, le soleil ou la biomasse',
       wrong: [
         {
@@ -1327,19 +1684,27 @@ const gererRenouveler: Notion = {
           why: 'La transition va vers les énergies de flux.',
         },
       ],
-      gap: ['La transition énergétique ajoute des actions de ', ' et d’efficacité énergétiques.', ['sobriété']],
-      choix: ['sobriété', 'surconsommation', 'conquête'],
+      gap: ['La transition énergétique va vers des énergies de ', ' : vent, soleil, biomasse.', ['flux']],
+      choix: ['flux', 'stock', 'pointe'],
       quote: G_TRANSITION,
       explain: 'On passe d’énergies de stock à des énergies de flux, en consommant mieux.',
       src: TRANSITION,
     },
     {
       q: 'Qu’est-ce qui fait qu’un élément de la nature devient une ressource ?',
+      bulles: [
+        'Pense à un minerai que personne ne sait utiliser.',
+        'Imagine qu’on lui trouve un usage utile : il prend de la valeur.',
+      ],
+      indice: 'Demande-toi qui décide qu’une chose est utile.',
       a: 'une société en a besoin et sait l’utiliser',
       wrong: [
         { label: 'il est ancien', why: 'L’âge ne suffit pas à faire une ressource.' },
         { label: 'il est situé loin de toute ville', why: 'La distance ne crée pas le besoin.' },
-        { label: 'il est coloré', why: 'La couleur n’a pas de rôle.' },
+        {
+          label: 'il se trouve en très grande quantité, sans aucun usage',
+          why: 'Sans besoin d’une société, ce n’est pas une ressource.',
+        },
       ],
       gap: ['Il n’y a pas de ressource sans ', ' des sociétés.', ['besoin']],
       choix: ['besoin', 'frontière', 'distance'],
@@ -1349,6 +1714,11 @@ const gererRenouveler: Notion = {
     },
     {
       q: 'Lors de quel événement le développement durable a-t-il été adopté en 1992 ?',
+      bulles: [
+        'Distingue 1987, l’année du rapport, et 1992, l’année de l’adoption.',
+        'Cherche la grande réunion mondiale sur l’environnement.',
+      ],
+      indice: 'Pense à une grande réunion de nombreux pays au sujet de la planète.',
       a: 'le Sommet de la Terre à Rio',
       wrong: [
         { label: 'la révolution verte en Inde', why: 'Il s’agit d’innovations agricoles des années 1960.' },
@@ -1376,9 +1746,13 @@ const gererRenouveler: Notion = {
   ],
   consigne: {
     prompt: 'Remets ces étapes du développement durable dans l’ordre chronologique.',
-    hint: 'Le rapport qui lance l’expression vient avant le sommet qui l’adopte.',
+    hint: 'Pense : une idée est d’abord proposée, puis adoptée, puis traduite en objectifs.',
     why: 'Le rapport Brundtland (1987) précède le Sommet de la Terre de Rio (1992), puis les ODD (2015) et leur échéance (2030).',
-    fin: 'La première étape est',
+    fin: 'Retiens la première étape :',
+    bulles: [
+      'Place d’abord le rapport de 1987, puis le Sommet de Rio de 1992.',
+      'Termine par les objectifs de l’ONU en 2015, puis leur échéance en 2030.',
+    ],
     quote: G_BRUNDTLAND,
     src: DURABLE,
   },
@@ -1391,7 +1765,19 @@ const gererRenouveler: Notion = {
   libres: [
     {
       q: 'comment appelle-t-on le développement qui répond aux besoins du présent sans compromettre ceux des générations futures (deux mots) ?',
-      accepted: ['développement durable', 'le développement durable', 'un développement durable', 'durable'],
+      bulles: [
+        'Pense à un développement qui peut continuer longtemps.',
+        'Complète « développement » avec un adjectif lié à la durée.',
+      ],
+      indice: 'Pense à un adjectif qui évoque le temps long.',
+      accepted: [
+        'développement durable',
+        'le développement durable',
+        'un développement durable',
+        'durable',
+        'développement soutenable',
+        'le développement soutenable',
+      ],
       traps: [
         { text: 'développement économique', why: 'L’économie n’est qu’un des trois piliers.' },
         { text: 'développement humain', why: 'Le développement humain ne mentionne pas les générations futures.' },
@@ -1402,6 +1788,11 @@ const gererRenouveler: Notion = {
     },
     {
       q: 'quel mode de gestion des déchets permet d’en réutiliser la matière (un mot) ?',
+      bulles: [
+        'Pense au tri du verre, du papier ou du métal.',
+        'Cherche le nom qui évoque un nouveau cycle de la matière.',
+      ],
+      indice: 'Pense à ce que deviennent les déchets triés.',
       accepted: ['recyclage', 'le recyclage', 'recycler'],
       traps: [
         { text: 'incinération', why: 'L’incinération brûle les déchets.' },
@@ -1417,6 +1808,8 @@ const gererRenouveler: Notion = {
     },
     {
       q: 'quelle organisation internationale a fixé les objectifs de développement durable (son sigle) ?',
+      bulles: ['Pense à l’organisation qui réunit presque tous les États.', 'Écris les trois lettres de son nom.'],
+      indice: 'Pense à une organisation qui réunit des pays du monde entier.',
       accepted: ['ONU', 'l’ONU', 'Organisation des Nations Unies', 'les Nations Unies', 'Nations Unies'],
       traps: [
         { text: 'UE', why: 'L’Union européenne est une autre organisation.' },
@@ -1428,6 +1821,11 @@ const gererRenouveler: Notion = {
     },
     {
       q: 'pour quelle année les objectifs de développement durable doivent-ils être atteints ?',
+      bulles: [
+        'Distingue deux dates : le choix des objectifs et leur échéance.',
+        'Retiens qu’ils sont fixés en 2015, pour quinze ans.',
+      ],
+      indice: 'Cherche l’échéance, plus tard que l’année du choix.',
       accepted: ['2030', 'en 2030', 'l’année 2030'],
       traps: [
         { text: '2015', why: '2015 est l’année où ils ont été fixés.' },
@@ -1449,11 +1847,16 @@ const gererRenouveler: Notion = {
       qs: [
         {
           q: 'Que devient le verre trié ?',
+          bulles: [
+            'Relis la ligne 1 : que fait-on du verre fondu ?',
+            'Demande-toi si le déchet est jeté ou réutilisé.',
+          ],
+          indice: 'Regarde ce qu’on fabrique avec ce verre.',
           a: 'une nouvelle ressource',
           wrong: [
             { label: 'un déchet enterré', why: 'La ligne 1 dit qu’on le refond pour de nouvelles bouteilles.' },
             { label: 'une énergie fossile', why: 'Le verre trié n’est pas du charbon ni du pétrole.' },
-            { label: 'une frontière', why: 'Rien à voir avec le tri.' },
+            { label: 'un déchet brûlé', why: 'La ligne 1 dit qu’on le fond pour refaire des bouteilles.' },
           ],
           quote: G_DECHET,
           explain: 'Le recyclage (ligne 1) transforme le déchet en ressource.',
@@ -1461,6 +1864,11 @@ const gererRenouveler: Notion = {
         },
         {
           q: 'Que montre la ligne 3 ?',
+          bulles: [
+            'Relis la ligne 3 : certains emballages posent un problème.',
+            'Compare avec la ligne 1 : le tri aide, mais pas pour tout.',
+          ],
+          indice: 'Cherche ce qui ne peut pas encore être recyclé.',
           a: 'le recyclage ne peut pas tout résoudre',
           wrong: [
             { label: 'tous les déchets sont recyclables', why: 'La ligne 3 dit le contraire.' },
@@ -1483,6 +1891,11 @@ const gererRenouveler: Notion = {
       qs: [
         {
           q: 'Quels piliers du développement durable apparaissent dans ce débat ?',
+          bulles: [
+            'Repère les emplois à la ligne 2 et la prairie à la ligne 3.',
+            'Ajoute les habitants, qui donnent leur avis.',
+          ],
+          indice: 'Cherche l’argent, les personnes et la nature dans le texte.',
           a: 'le social, l’économique et l’environnemental',
           wrong: [
             { label: 'uniquement l’économique', why: 'La ligne 3 parle aussi de la nature et des habitants.' },
@@ -1495,6 +1908,11 @@ const gererRenouveler: Notion = {
         },
         {
           q: 'Pourquoi ce projet relève-t-il de la transition énergétique ?',
+          bulles: [
+            'Relis la ligne 1 : quels panneaux veut-on installer ?',
+            'Demande-toi si le soleil s’épuise comme un stock du sous-sol.',
+          ],
+          indice: 'Pense à la source utilisée par les panneaux.',
           a: 'il développe une énergie qui se renouvelle sans cesse, le solaire',
           wrong: [
             { label: 'il extrait du pétrole', why: 'Aucun pétrole dans ce projet.' },
@@ -1517,6 +1935,11 @@ const gererRenouveler: Notion = {
       qs: [
         {
           q: 'Quel est le problème décrit aux lignes 1 et 2 ?',
+          bulles: [
+            'Regarde ce que font les agriculteurs chaque été.',
+            'Compare avec la ligne 2 : l’eau disponible diminue.',
+          ],
+          indice: 'Compare ce qu’on prend et ce qui reste.',
           a: 'une tension entre les besoins et la quantité disponible',
           wrong: [
             {
@@ -1535,6 +1958,11 @@ const gererRenouveler: Notion = {
         },
         {
           q: 'Pourquoi l’accord de la ligne 3 va-t-il vers le développement durable ?',
+          bulles: [
+            'Relis la ligne 3 : on prélève moins et on arrose mieux.',
+            'Demande-toi à qui servira l’eau gardée.',
+          ],
+          indice: 'Pense aux habitants de demain.',
           a: 'il aide à préserver de l’eau pour les besoins de demain',
           wrong: [
             { label: 'il pousse à pomper deux fois plus', why: 'Au contraire, il limite les prélèvements.' },

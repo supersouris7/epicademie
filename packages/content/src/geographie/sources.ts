@@ -39,13 +39,23 @@ const geoGlossaire = (id: string, mot: string, slug: string, textDate: string): 
 });
 
 /** Fiche d’un État membre sur le site de l’Union européenne (code pays à 3 lettres des cartes). */
-const uePays = (code: string, nom: string, page: string): Source => ({
+const uePays = (code: string, nom: string, page: string, consultedOn = '2026-11-25'): Source => ({
   id: `ue-pays-${code}`,
   title: `Pays de l’UE, « ${nom} »`,
   publisher: 'Union européenne',
   url: `https://european-union.europa.eu/principles-countries-history/eu-countries/${page}_fr`,
   textDate: '2026',
-  consultedOn: '2026-11-25',
+  consultedOn,
+});
+
+/** Page du site de l’Union européenne relevée pour le lot ge-3e-03 (`chemin` après le domaine). */
+const uePage = (id: string, title: string, chemin: string, textDate: string): Source => ({
+  id: `ue-${id}`,
+  title,
+  publisher: 'Union européenne',
+  url: `https://european-union.europa.eu/${chemin}`,
+  textDate,
+  consultedOn: '2026-11-29',
 });
 
 /** Article du glossaire de Géoconfluences (`textDate` : dernière modification affichée). */
@@ -257,6 +267,15 @@ export const SOURCES: readonly Source[] = [
   tlfi('telepherique', 'téléphérique', 't%C3%A9l%C3%A9ph%C3%A9rique'),
   tlfi('long-courrier', 'long-courrier', 'long-courrier'),
   tlfi('transatlantique', 'transatlantique', 'transatlantique'),
+  tlfi('cheminot', 'cheminot', 'cheminot'),
+  {
+    id: 'ecologie-covoiturage',
+    title: '« Le covoiturage en France, ses avantages et la réglementation en vigueur »',
+    publisher: 'Ministère chargé des transports (ecologie.gouv.fr)',
+    url: 'https://www.ecologie.gouv.fr/politiques-publiques/covoiturage-france-ses-avantages-reglementation-vigueur',
+    textDate: '2025-06-26',
+    consultedOn: '2026-11-29',
+  },
   {
     id: 'ecologie-trame-verte',
     title: '« Trame verte et bleue »',
@@ -1071,4 +1090,113 @@ export const SOURCES: readonly Source[] = [
     textDate: '2023-07-11',
     consultedOn: '2026-11-29',
   },
+  // Lot ge-3e-03 : la France et l’Union européenne (3e).
+  ...(
+    [
+      ['lux', 'Luxembourg', 'luxembourg'],
+      ['mlt', 'Malte', 'malta'],
+      ['cyp', 'Chypre', 'cyprus'],
+      ['est', 'Estonie', 'estonia'],
+      ['lva', 'Lettonie', 'latvia'],
+      ['ltu', 'Lituanie', 'lithuania'],
+      ['svk', 'Slovaquie', 'slovakia'],
+      ['svn', 'Slovénie', 'slovenia'],
+    ] as const
+  ).map(([code, nom, page]) => uePays(code, nom, page, '2026-11-29')),
+  uePage('euro', '« L’euro »', 'institutions-law-budget/euro_fr', '2026'),
+  uePage(
+    'euro-pays',
+    '« Pays utilisant l’euro »',
+    'institutions-law-budget/euro/countries-using-euro_fr',
+    '2026-01-12',
+  ),
+  uePage(
+    'politique-regionale',
+    '« Politique régionale »',
+    'priorities-and-actions/actions-topic/regional-policy_fr',
+    '2025-06-03',
+  ),
+  uePage('commerce', '« Commerce »', 'priorities-and-actions/actions-topic/trade_fr', '2025-12-15'),
+  uePage(
+    'aide-humanitaire',
+    '« Aide humanitaire et protection civile »',
+    'priorities-and-actions/actions-topic/humanitarian-aid-and-civil-protection_fr',
+    '2023-10-10',
+  ),
+  uePage(
+    'politique-etrangere',
+    '« Politique étrangère et de sécurité »',
+    'priorities-and-actions/actions-topic/foreign-and-security-policy_fr',
+    '2023-02-27',
+  ),
+  uePage('langues', '« Langues »', 'principles-countries-history/languages_fr', '2025-03-06'),
+  {
+    id: 'onu-conseil-securite',
+    title: '« Membres actuels du Conseil de sécurité »',
+    publisher: 'Nations unies, Conseil de sécurité',
+    url: 'https://main.un.org/securitycouncil/fr/content/current-members',
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  },
+  geoconfluences(
+    'frontalier-transfrontalier',
+    'Frontalier, transfrontalier',
+    'frontalier-transfrontalier',
+    '2024-02',
+    '2026-11-29',
+  ),
+  geoconfluences(
+    'region-transfrontaliere',
+    'Région frontalière, région transfrontalière',
+    'regions-transfrontalieres',
+    '2022-01',
+    '2026-11-29',
+  ),
+  geoconfluences(
+    'cooperation-transfrontaliere',
+    'Coopération transfrontalière',
+    'cooperation-transfrontaliere',
+    '2025-08',
+    '2026-11-29',
+  ),
+  geoconfluences('euroregion', 'Eurorégion', 'euroregions', '2024-09', '2026-11-29'),
+  geoconfluences('dorsale-europeenne', 'Dorsale européenne', 'dorsale-europeenne', '2025-01', '2026-11-29'),
+  geoconfluences('puissance', 'Puissance', 'puissance', '2025-10', '2026-11-29'),
+  geoconfluences('soft-power', 'Soft power (puissance douce)', 'soft-power', '2025-04', '2026-11-29'),
+  geoconfluences('francophonie', 'Francophonie', 'francophonie', '2026-11', '2026-11-29'),
+  // Lot ge-3e-04 : repères et méthode (brevet).
+  {
+    id: 'insee-aires-attraction-2020',
+    title: '« En France, neuf personnes sur dix vivent dans l’aire d’attraction d’une ville » (Insee Focus n° 211)',
+    publisher: 'INSEE',
+    url: 'https://www.insee.fr/fr/statistiques/4806694',
+    textDate: '2020-10-21',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'insee-cog-2025-regions',
+    title: 'Code officiel géographique au 1er janvier 2025, fichier « Régions » (CSV)',
+    publisher: 'INSEE',
+    url: 'https://www.insee.fr/fr/statistiques/fichier/8377162/v_region_2025.csv',
+    textDate: '2025-01-01',
+    consultedOn: '2026-11-29',
+  },
+  ...(
+    [
+      ['guadeloupe', 'Guadeloupe'],
+      ['martinique', 'Martinique'],
+      ['guyane', 'Guyane'],
+      ['reunion', 'La Réunion'],
+      ['mayotte', 'Mayotte'],
+    ] as const
+  ).map(([page, nom]): Source => ({
+    id: `brgm-implantation-${page}`,
+    title: `Implantation régionale du BRGM, « ${nom} »`,
+    publisher: 'BRGM (service géologique national)',
+    url: `https://www.brgm.fr/fr/implantation-regionale/${page}`,
+    textDate: '2026',
+    consultedOn: '2026-11-29',
+  })),
+  geoconfluences('discretisation', 'Discrétisation', 'discretisation', '2024-12', '2026-11-29'),
+  geoconfluences('flux', 'Flux', 'flux', '2025-06', '2026-11-29'),
 ];

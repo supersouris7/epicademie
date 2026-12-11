@@ -66,6 +66,10 @@ export function saisie(
   };
 }
 
+/** Les mots d'une association, rangés : deux tirages différents ne montrent pas le même énoncé. */
+export const aRelier = (mots: readonly string[]) =>
+  texte([[...mots].sort((x, y) => x.localeCompare(y, 'fr')).join(' · ')], 'Les mots à relier');
+
 /** Association : `cle` résume la ligne de gauche dans la bulle de réponse. */
 export function relier(
   rng: Rng,
@@ -144,3 +148,28 @@ export const notion = (n: Notion): Skill => ({
   sens: n.sens,
   generate: n.generate,
 });
+
+/** Un trou dans un texte suivi : ce qui le précède (espace comprise), le trou, ce qui le suit. */
+export interface Segment {
+  readonly avant: string;
+  readonly blank: ClozeBlank;
+  readonly apres: string;
+}
+
+export const segment = (avant: string, blank: ClozeBlank, apres: string): Segment => ({ avant, blank, apres });
+
+/** Phrases à compléter à la suite, le trou à n'importe quelle place. */
+export function aTrous(segments: readonly Segment[], c: Cadre): QuestionDraft {
+  return {
+    ...base(c, segments.map((s) => reponseDe(s.blank)).join(' ; ')),
+    answer: {
+      kind: 'cloze',
+      parts: [
+        ...segments.map((s, i) => `${i === 0 ? '' : `${at(segments, i - 1).apres} `}${s.avant}`),
+        at(segments, segments.length - 1).apres,
+      ],
+      blanks: segments.map((s) => s.blank),
+    },
+    targetSeconds: 120,
+  };
+}

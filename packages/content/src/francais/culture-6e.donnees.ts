@@ -192,7 +192,7 @@ export interface Banque {
 export type Paire = readonly [string, string];
 type Faux = readonly [string, string];
 
-const qc = (
+export const qc = (
   [titre = '', ...lignes]: readonly string[],
   question: string,
   bon: string,
@@ -200,7 +200,7 @@ const qc = (
   ...faux: Faux[]
 ): Choix => ({ titre, lignes, question, bon, faux, preuve });
 
-const sa = (
+export const sa = (
   [titre = '', ...lignes]: readonly string[],
   question: string,
   accepted: readonly string[],
@@ -209,13 +209,13 @@ const sa = (
 ): Saisie => ({ titre, lignes, question, accepted, pieges, preuve });
 
 /** Trou à liste : libellé, bonne proposition, deux fausses. */
-const t = (etiquette: string, bon: string, f1: string, f2: string) => ({
+export const t = (etiquette: string, bon: string, f1: string, f2: string) => ({
   etiquette,
   bon,
   faux: [f1, f2] as const,
 });
 
-const long = (
+export const long = (
   titre: string,
   lignes: readonly string[],
   trous: Long['trous'],

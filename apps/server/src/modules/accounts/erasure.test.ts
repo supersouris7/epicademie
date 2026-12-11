@@ -44,7 +44,24 @@ async function populate(cookie: string, name: string) {
   const res = await api.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput(name) });
   expect(res.statusCode).toBe(201);
   await api.inject({ method: 'POST', url: '/api/v1/billing/checkout' });
-  return res.json<{ id: string }>().id;
+  const id = res.json<{ id: string }>().id;
+  // Campus v4 : un bâtiment, un chantier, une variante, une trace de migration et une archive v3 (effacés avec le profil).
+  await t.database.db.execute(
+    sql`insert into campus_buildings (profile_id, building, level, lane, lane_paid) values (${id}::uuid, 'nature', 2, 'a', 80)`,
+  );
+  await t.database.db.execute(
+    sql`insert into campus_sites (profile_id, building, step, lane, seed) values (${id}::uuid, 'nature', 3, 'a', 42)`,
+  );
+  await t.database.db.execute(
+    sql`insert into campus_collection (profile_id, variant_id, best_stars) values (${id}::uuid, 'nature-a', 7)`,
+  );
+  await t.database.db.execute(
+    sql`insert into campus_migration (profile_id, refunded_coins, returned_diamonds) values (${id}::uuid, 10, 0)`,
+  );
+  await t.database.db.execute(
+    sql`insert into campus_v3_archive (profile_id, data) values (${id}::uuid, '{"equipment":[]}'::jsonb)`,
+  );
+  return id;
 }
 
 const rowsOf = (res: unknown): Record<string, unknown>[] => (res as { rows: Record<string, unknown>[] }).rows;
@@ -235,7 +252,20 @@ describe('export des données', () => {
     const body = res.json<FamilyExport>();
     expect(body.account).toEqual([expect.objectContaining({ email: mine.email, role: 'parent' })]);
     expect(body.profiles).toEqual([expect.objectContaining({ name: 'Léa' })]);
-    expect(Object.keys(body.progression)).toEqual(expect.arrayContaining(['skillStates', 'attempts', 'inventory']));
+    expect(Object.keys(body.progression)).toEqual(
+      expect.arrayContaining([
+        'skillStates',
+        'attempts',
+        'inventory',
+        'masteryRewards',
+        'classRewards',
+        'campusBuildings',
+        'campusSites',
+        'campusCollection',
+        'campusMigration',
+        'campusV3Archive',
+      ]),
+    );
     expect(body.subscriptions).toHaveLength(1);
     expect(res.body).not.toMatch(/password|pin_?hash|passwordHash|parentPinHash/i);
   });

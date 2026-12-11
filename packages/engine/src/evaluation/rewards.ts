@@ -1,5 +1,5 @@
-import type { ChestRarity, EvaluationKind } from '@epicademie/shared';
-import { ECONOMY } from '../economy.ts';
+import type { EvaluationKind } from '@epicademie/shared';
+import { ECONOMY, type ChestDraw } from '../economy.ts';
 
 /** Bilan terminé et récompensé d'une même matière, vu depuis l'épreuve qu'on clôt. */
 export interface EarlierEvaluation {
@@ -30,7 +30,8 @@ export interface RewardInput {
 
 export interface EvaluationReward {
   readonly xp: number;
-  readonly chest: ChestRarity | null;
+  /** Tirage du coffre (matière de départ et chances de monter), null hors période récompensée. */
+  readonly chest: ChestDraw | null;
   /** Détail : participation, régularité, progrès. */
   readonly participationXp: number;
   readonly regularityXp: number;

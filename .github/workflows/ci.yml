@@ -11,7 +11,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Push sur main : un groupe par commit, sinon un run en attente est annulé par le suivant et un échec reste invisible.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'push' && format('-{0}', github.sha) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -27,10 +28,8 @@ permissions:
 #  - contrôles statiques, tests et E2E (un job par appareil) en parallèle ;
 #  - seuls les contrôles concernés par les fichiers modifiés de la PR sont lancés ;
 #  - après la fusion d'une PR dont la CI était verte, rien n'est rejoué sur main : publication seule ;
-#    exception (#96) : une PR de contenu (packages/content), dont les e2e n'ont pas tourné, les rejoue sur main
-#    (les e2e restent obligatoires après fusion) ;
-#  - une PR qui ne touche que packages/content et docs : typage, lint, format, architecture, code mort, tests du
-#    paquet content (validation des notions comprise), ni e2e, ni PostgreSQL, ni image ;
+#    (une PR de contenu passe désormais les e2e avant fusion : le contenu alimente tests web et e2e) ;
+#  - une PR qui ne touche que packages/content et docs : tous les contrôles sauf PostgreSQL et image ;
 #  - commit direct sur main, tag de version, lancement manuel ou modification de la CI : tout est lancé.
 
 jobs:
@@ -45,7 +44,6 @@ jobs:
     outputs:
       statique: ${{ steps.c.outputs.statique }}
       tests: ${{ steps.c.outputs.tests }}
-      tests_contenu: ${{ steps.c.outputs.tests_contenu }}
       e2e: ${{ steps.c.outputs.e2e }}
       postgres: ${{ steps.c.outputs.postgres }}
       image: ${{ steps.c.outputs.image }}
@@ -65,15 +63,16 @@ jobs:
           E2E_RE='^(apps|e2e)/|^packages/(shared|engine)/|^playwright\.config|^package\.json$|^pnpm-(lock|workspace)\.yaml$|^tsconfig'
           # Contenu pédagogique et documentation seulement : le reste du dépôt n'est pas touché.
           CONTENU_RE='^(packages/content/|docs/)|^LICENSE$|^\.github/ISSUE_TEMPLATE/|^\.github/dependabot\.yml$|\.md$'
-          # classe : lit des noms de fichiers ; écrit les sorties « statique », « tests », « tests_contenu », « e2e », … à lancer.
+          # classe : lit des noms de fichiers ; écrit les sorties « statique », « tests », « e2e », … à lancer.
           classe() {
             local files; files=$(cat)
             if ! grep -qvE '^(docs/|LICENSE$|\.github/ISSUE_TEMPLATE/|\.github/dependabot\.yml$)|\.md$' <<<"$files"; then
               echo "Documentation uniquement : format et contrôles statiques seulement."; out statique; return
             fi
             out statique; out tests
-            # Contenu seul : seuls les tests du paquet content (validation des notions, sources, relectures) ; ni e2e ni PostgreSQL.
-            if ! grep -qvE "$CONTENU_RE" <<<"$files"; then echo "Contenu et documentation seulement : tests du paquet content, ni e2e ni PostgreSQL."; out tests_contenu; fi
+            # Contenu seul : le contenu alimente tests web et e2e (lisibilité, outils de question, entrées) : tout est
+            # lancé sauf PostgreSQL et image (ni serveur ni dépendances touchés). Sinon un lot casse main sans que sa PR le voie.
+            if ! grep -qvE "$CONTENU_RE" <<<"$files"; then echo "Contenu et documentation seulement : tests complets et e2e, ni PostgreSQL ni image."; out e2e; fi
             grep -qE "$E2E_RE" <<<"$files" && out e2e
             grep -qE '^(apps/server|packages/(shared|engine))/|^package\.json$|^pnpm-lock\.yaml$|^vitest\.' <<<"$files" && out postgres
             grep -qE '^(Dockerfile|\.dockerignore)$|(^|/)package\.json$|^pnpm-lock\.yaml$' <<<"$files" && out image
@@ -92,9 +91,6 @@ jobs:
                   pfiles=$(gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[].filename')
                   if grep -qE "$E2E_RE" <<<"$pfiles"; then
                     echo "::notice::PR #$pr déjà validée par la CI, e2e compris : contrôles non rejoués, publication seule."
-                  elif grep -q '^packages/content/' <<<"$pfiles"; then
-                    echo "::notice::PR #$pr de contenu : ses e2e n'avaient pas tourné, ils sont rejoués sur main (obligatoires après fusion)."
-                    out e2e
                   else
                     echo "::notice::PR #$pr de documentation déjà validée : publication seule."
                   fi
@@ -127,31 +123,31 @@ jobs:
       - run: pnpm arch
       # Code mort : fichiers, exports et dépendances inutilisés.
       - run: pnpm deadcode
+      # Budget de poids : build de production du web, puis plafonds du JavaScript (démarrage, plus gros morceau, total).
+      - name: Budget de poids du web
+        if: needs.changements.outputs.tests == 'true'
+        run: |
+          pnpm --filter @epicademie/web build
+          pnpm budget
 
   tests:
     name: Tests et couverture
     needs: changements
     if: needs.changements.outputs.tests == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/preparer
       # Tests unitaires et d'intégration (PostgreSQL embarqué), seuils de couverture bloquants.
-      - if: needs.changements.outputs.tests_contenu != 'true'
-        run: pnpm test:coverage
-      # PR de contenu seul (#96) : tests du paquet content seulement (validation des notions, sources, relectures ;
-      # environ 1 min contre plusieurs avec serveur et web). Pas de mesure de couverture dans ce mode : les seuils
-      # restent contrôlés par toute PR qui touche autre chose que le contenu.
-      - if: needs.changements.outputs.tests_contenu == 'true'
-        run: pnpm exec vitest run --project @epicademie/content
+      - run: pnpm test:coverage
 
   e2e:
     name: E2E (${{ matrix.appareil }})
     needs: changements
     if: needs.changements.outputs.e2e == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -165,10 +161,26 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - if: steps.navigateurs.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - if: steps.navigateurs.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+      # Dépendances système du navigateur : les miroirs Ubuntu coupent parfois ; trois essais espacés.
+      - name: Navigateur et dépendances (trois essais)
+        env:
+          CACHE_HIT: ${{ steps.navigateurs.outputs.cache-hit }}
+        run: |
+          # security.ubuntu.com coupe souvent depuis les machines de CI : passer par le miroir Azure.
+          sudo sed -i 's#https\?://security.ubuntu.com#http://azure.archive.ubuntu.com#g' \
+            /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+          sudo apt-get update -q || true
+          for essai in 1 2 3; do
+            if [ "$CACHE_HIT" = 'true' ]; then
+              pnpm exec playwright install-deps chromium && exit 0
+            else
+              pnpm exec playwright install --with-deps chromium && exit 0
+            fi
+            echo "Essai $essai échoué, nouvel essai dans 30 s"
+            sleep 30
+            sudo apt-get update -q || true
+          done
+          exit 1
       - run: pnpm e2e --project=${{ matrix.appareil }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -210,7 +222,7 @@ jobs:
     needs: changements
     if: needs.changements.outputs.image == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1

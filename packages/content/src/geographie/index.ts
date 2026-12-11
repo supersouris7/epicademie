@@ -1,5 +1,5 @@
 import type { Chapter, Skill } from '../types.ts';
-import { choice, trueFalse } from '../build.ts';
+import { choice } from '../build.ts';
 import { SKILLS as LIEUX } from './lieux.ts';
 import { SKILLS as VIE } from './vie.ts';
 import { SKILLS as TRANSPORTS } from './transports.ts';
@@ -20,20 +20,18 @@ import { SKILLS as MOBILITES } from './mobilites.ts';
 import { SKILLS as MONDIALISATION } from './mondialisation.ts';
 import { SKILLS as REPERES_4E } from './reperes-4e.ts';
 import { SKILLS as DYNAMIQUES_TERRITORIALES } from './dynamiques-territoriales.ts';
+import { SKILLS as UNION_EUROPEENNE } from './union-europeenne.ts';
 import { SKILLS as AMENAGEMENT } from './amenagement.ts';
-import { GEO_FETCHED_ON, PAYS_UE, REGIONS } from './donnees.generated.ts';
+import { SKILLS as REPERES_BREVET } from './reperes-brevet.ts';
+import { SKILLS as METHODE_BREVET } from './methode-brevet.ts';
+import { GEO_FETCHED_ON, REGIONS } from './donnees.generated.ts';
 
 /**
- * Géographie (docs/adr/0024-contenus-hors-maths.md) : repères sur la France et l'Union
- * européenne. Sources institutionnelles seulement (21/11/2026) :
- * - INSEE, Code officiel géographique au 1er janvier 2025 (régions, chefs-lieux, départements,
- *   préfectures) ;
- * - Union européenne, « Pays de l'UE » (capitales, monnaie) ;
- * récupérées par apps/web/scripts/geo.ts.
+ * Géographie (docs/adr/0024-contenus-hors-maths.md). Sources institutionnelles seulement (21/11/2026) ; régions et
+ * chefs-lieux (INSEE, Code officiel géographique au 1er janvier 2025) récupérés par apps/web/scripts/geo.ts.
  */
 
 const INSEE = `INSEE, Code officiel géographique au 1er janvier 2025 (relevé du ${GEO_FETCHED_ON})`;
-const UE = `Union européenne, european-union.europa.eu, « Pays de l’UE » (relevé du ${GEO_FETCHED_ON})`;
 
 type Rng = { pick<T>(l: readonly T[]): T; shuffle<T>(l: readonly T[]): T[] };
 
@@ -74,67 +72,6 @@ const regions: Skill = {
   },
 };
 
-/** « Amsterdam; le Parlement… » : la capitale, puis la précision donnée par la source. */
-const capitalOf = (c: (typeof PAYS_UE)[number]) => c.capital.split(';')[0]?.trim() ?? c.capital;
-const noteOf = (c: (typeof PAYS_UE)[number]) => c.capital.split(';')[1]?.trim();
-
-const euCapitals: Skill = {
-  id: 'g3-ue-capitales',
-  title: 'Les capitales de l’Union européenne',
-  lesson: {
-    memo: [
-      'L’Union européenne compte 27 États membres. Exemples : Allemagne → Berlin, Espagne → Madrid, Pologne → Varsovie.',
-    ],
-    source: `Géographie : la France et l’Union européenne. ${UE}.`,
-  },
-  generate: (rng) => {
-    const c = rng.pick(PAYS_UE);
-    const right = capitalOf(c);
-    const { answer, traps } = choice(
-      rng,
-      right,
-      others(rng, PAYS_UE, c).map((o) => ({
-        label: capitalOf(o),
-        why: `${capitalOf(o)} est la capitale : ${o.name}.`,
-      })),
-    );
-    const note = noteOf(c);
-    return {
-      prompt: `Quelle est la capitale de ce pays de l’Union européenne : **${c.name}** ?`,
-      answer,
-      traps,
-      hint: 'C’est souvent la plus grande ville du pays.',
-      steps: [`${c.name} : capitale ${right}.${note ? ` Précision : ${note}` : ''}`, `Réponse : **${right}**.`],
-    };
-  },
-};
-
-const euro: Skill = {
-  id: 'g3-ue-euro',
-  title: 'Les pays de la zone euro',
-  lesson: {
-    memo: ['Tous les pays de l’Union européenne n’utilisent pas l’euro : certains gardent leur propre monnaie.'],
-    source: `Géographie : l’Union européenne. ${UE}.`,
-  },
-  generate: (rng) => {
-    const c = rng.pick(PAYS_UE);
-    const { answer, traps } = trueFalse(
-      c.euro,
-      c.euro ? `${c.name} utilise bien l’euro.` : `${c.name} est dans l’Union européenne mais n’utilise pas l’euro.`,
-    );
-    return {
-      prompt: `Vrai ou faux : **${c.name}** utilise l’euro.`,
-      answer,
-      traps,
-      hint: 'Être dans l’Union européenne ne veut pas toujours dire utiliser l’euro.',
-      steps: [
-        'Les 27 pays de l’Union européenne n’ont pas tous adopté l’euro.',
-        `${c.name} : **${c.euro ? 'Vrai' : 'Faux'}**, ${c.euro ? 'il utilise l’euro' : 'il garde sa propre monnaie'}.`,
-      ],
-    };
-  },
-};
-
 const chapter = (id: string, grade: Chapter['grade'], title: string, skills: readonly Skill[]): Chapter => ({
   id,
   subject: 'geographie',
@@ -147,7 +84,6 @@ const chapter = (id: string, grade: Chapter['grade'], title: string, skills: rea
 export const GEOGRAPHIE_CHAPTERS: readonly Chapter[] = [
   chapter('gcm1-regions', 'cm1', 'Les régions de France', [regions]),
   chapter('gcm1-lieux', 'cm1', 'Les lieux où j’habite', LIEUX),
-  chapter('gcm1-se-loger', 'cm1', 'Se loger, travailler, avoir des loisirs', VIE),
   chapter('gcm2-se-deplacer', 'cm2', 'Se déplacer', TRANSPORTS),
   chapter('gcm2-internet', 'cm2', 'Communiquer grâce à Internet', INTERNET),
   chapter('gcm2-mieux-habiter', 'cm2', 'Mieux habiter', MIEUX_HABITER),
@@ -167,5 +103,11 @@ export const GEOGRAPHIE_CHAPTERS: readonly Chapter[] = [
   chapter('g4-reperes', '4e', 'Repères de 4e', REPERES_4E),
   chapter('g3-dynamiques-territoriales', '3e', 'Dynamiques territoriales de la France', DYNAMIQUES_TERRITORIALES),
   chapter('g3-amenager-territoire', '3e', 'Aménager le territoire', AMENAGEMENT),
-  chapter('g3-union-europeenne', '3e', 'L’Union européenne', [euCapitals, euro]),
+  chapter('g3-union-europeenne', '3e', 'La France et l’Union européenne', UNION_EUROPEENNE),
+  chapter('g3-reperes-brevet', '3e', 'Repères et méthode (brevet)', [...REPERES_BREVET, ...METHODE_BREVET]),
+];
+
+/** Retirés des programmes (arrêté du 22 avril 2026) : plus proposés, gardés pour la progression des enfants. */
+export const GEOGRAPHIE_RETIRED_CHAPTERS: readonly Chapter[] = [
+  { ...chapter('gcm1-se-loger', 'cm1', 'Se loger, travailler, avoir des loisirs', VIE), retired: true },
 ];
