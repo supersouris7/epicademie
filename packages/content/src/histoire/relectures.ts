@@ -170,4 +170,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'h3-guerre-froide', version: 2, lot: 'rp-hi-3e-03', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'h3-projet-europeen', version: 2, lot: 'rp-hi-3e-03', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'h3-apres-1989', version: 2, lot: 'rp-hi-3e-03', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'hcm2-1892', version: 2, lot: 'rp-hi-cm2-01', date: '2026-12-11', verdict: 'ok' },
+  { skillId: 'hcm2-ecole-ferry', version: 2, lot: 'rp-hi-cm2-01', date: '2026-12-11', verdict: 'ok' },
+  { skillId: 'hcm2-democratie', version: 2, lot: 'rp-hi-cm2-01', date: '2026-12-11', verdict: 'ok' },
+  { skillId: 'hcm2-vote-femmes', version: 2, lot: 'rp-hi-cm2-01', date: '2026-12-11', verdict: 'ok' },
 ];
