@@ -72,7 +72,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'quotient',
     word: 'quotient',
     forms: ['quotient', 'quotients'],
-    definition: 'Le résultat de la division : le nombre de paquets entiers qu’on peut faire.',
+    definition:
+      'Le résultat d’une division. Dans la division euclidienne, c’est le nombre de paquets entiers qu’on peut faire.',
     example: 'Dans 23 ÷ 5, le quotient est **4** : on fait 4 paquets de 5.',
     visual: DIVISION,
     family: 'division',
