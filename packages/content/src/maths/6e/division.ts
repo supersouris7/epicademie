@@ -90,7 +90,8 @@ const divisionEuclidienne = cinqNiveaux(
     (rng, level) => {
       if (level <= 3) {
         const d = level === 1 ? rng.int(3, 9) : rng.int(11, 25);
-        const q = level === 1 ? rng.int(5, 30) : rng.int(4, 40);
+        // Niveau 1 « de tête » : dividende borné (9 × 15 + 8 = 143 ≤ 150, seuil du test de progression).
+        const q = level === 1 ? rng.int(5, 15) : rng.int(4, 40);
         // Au niveau 1, le reste diffère du quotient : les trois propositions restent distinctes.
         const rest = level === 1 && q <= d ? ((q + 1) % (d - 1)) + 1 : rng.int(1, d - 1);
         const n = d * q + rest;
