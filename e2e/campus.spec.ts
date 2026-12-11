@@ -191,11 +191,12 @@ test('changer de bâtiment : flèches, pastilles et touches ← →', async ({ b
   );
   await page.getByRole('button', { name: /Langues \(Maison du monde\), bâtiment 5 sur 5/ }).click();
   await expect(page.getByRole('button', { name: /bâtiment 5 sur 5/ })).toHaveAttribute('aria-current', 'true');
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('button', { name: /bâtiment 1 sur 5/ })).toHaveAttribute('aria-current', 'true');
+  // Une flèche à la fois, en attendant que le bâtiment affiché suive : des frappes trop rapprochées
+  // peuvent arriver avant la réécoute du clavier et n'avancent que d'un bâtiment.
+  for (const n of [4, 3, 2, 1]) {
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByRole('button', { name: `bâtiment ${n} sur 5` })).toHaveAttribute('aria-current', 'true');
+  }
 });
 
 test('tablette et écrans larges : plusieurs bâtiments entiers côte à côte', async ({ browser }, info) => {

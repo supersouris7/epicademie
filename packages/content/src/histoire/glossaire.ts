@@ -3553,6 +3553,34 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'La COP21 se tient à Paris en 2015.',
   },
   {
+    id: 'execution',
+    word: 'exécution',
+    forms: ['exécution', 'execution', 'exécuté', 'exécutés'],
+    definition: 'La mise à mort d’une personne condamnée.',
+    example: 'L’exécution de Louis XVI a lieu en 1793.',
+  },
+  {
+    id: 'tiers-etat',
+    word: 'tiers état',
+    forms: ['tiers état', 'tiers-état', 'tiers etat'],
+    definition: 'Le groupe des gens qui ne sont ni nobles ni membres du clergé.',
+    example: 'Sur un dessin, le tiers état porte les deux autres groupes.',
+  },
+  {
+    id: 'citoyen',
+    word: 'citoyen',
+    forms: ['citoyen', 'citoyens', 'citoyenne', 'citoyennes'],
+    definition: 'Un membre d’un pays qui a des droits et des devoirs.',
+    example: 'La Déclaration de 1789 parle de l’homme et du citoyen.',
+  },
+  {
+    id: 'cocarde',
+    word: 'cocarde',
+    forms: ['cocarde', 'cocarde tricolore'],
+    definition: 'Un insigne rond en tissu. La cocarde tricolore est bleue, blanche et rouge.',
+    example: 'La cocarde tricolore est un symbole de la Révolution.',
+  },
+  {
     id: 'a-rebours',
     word: 'à rebours',
     forms: ['à rebours', 'a rebours'],
@@ -4217,5 +4245,12 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['annexer', 'annexées', 'annexion'],
     definition: 'Prendre un territoire pour le rattacher à son pays.',
     example: 'En 1938, l’Allemagne peut annexer les Sudètes.',
+  },
+  {
+    id: 'segregation',
+    word: 'ségrégation',
+    forms: ['ségrégation'],
+    definition: 'Le fait de mettre des personnes à part, avec moins de droits que les autres.',
+    example: 'En 1935, des lois organisent la ségrégation des Juifs en Allemagne.',
   },
 ];

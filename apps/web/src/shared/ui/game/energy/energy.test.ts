@@ -40,25 +40,25 @@ describe('arcs électriques', () => {
     }
   });
 
-  it.each(['arcs', 'dense', 'overload'] as const)('niveau %s : arcs dans la barre, débordement mesuré', (level) => {
-    const look = LOOKS[level];
-    const rand = makeRandom(9);
-    for (let i = 0; i < 50; i++) {
-      const shot = strike(rand, box, look);
-      expect(shot.lines).toHaveLength(look.arcs);
-      for (const p of shot.lines.flat()) {
-        expect(p.x).toBeGreaterThanOrEqual(box.x);
-        expect(p.x).toBeLessThanOrEqual(box.x + box.w);
-        expect(p.y).toBeGreaterThan(box.y);
-        expect(p.y).toBeLessThan(box.y + box.h);
+  it.each(['arcs', 'dense', 'overload'] as const)(
+    'niveau %s : arcs contenus dans la barre, aucun débordement',
+    (level) => {
+      const look = LOOKS[level];
+      const rand = makeRandom(9);
+      for (let i = 0; i < 50; i++) {
+        const shot = strike(rand, box, look);
+        expect(shot.lines).toHaveLength(look.arcs);
+        for (const p of shot.lines.flat()) {
+          expect(p.x).toBeGreaterThanOrEqual(box.x);
+          expect(p.x).toBeLessThanOrEqual(box.x + box.w);
+          expect(p.y).toBeGreaterThan(box.y);
+          expect(p.y).toBeLessThan(box.y + box.h);
+        }
+        // Rien hors de la partie remplie : pas d'arcs de surcharge (seules les étincelles sortent, dessinées hors découpe).
+        expect('outs' in shot).toBe(false);
       }
-      expect(shot.outs).toHaveLength(look.bolts);
-      for (const p of shot.outs.flat()) {
-        expect(p.y).toBeGreaterThanOrEqual(0);
-        expect(p.y).toBeLessThanOrEqual(box.y + box.h + MARGIN);
-      }
-    }
-  });
+    },
+  );
 
   it('l’intensité croît par paliers', () => {
     const [a, d, o] = [LOOKS.arcs, LOOKS.dense, LOOKS.overload];
@@ -66,8 +66,7 @@ describe('arcs électriques', () => {
     expect(d.arcs).toBeLessThan(o.arcs);
     expect(a.sparks).toBe(0);
     expect(d.sparks).toBeGreaterThan(0);
-    expect(d.bolts).toBe(0);
-    expect(o.bolts).toBeGreaterThan(0);
+    expect(o.sparks).toBeGreaterThan(d.sparks);
     expect(o.step).toBeLessThan(d.step);
     expect(o.flicker).toBeGreaterThan(d.flicker);
     expect(a.flash).toBe(0);
