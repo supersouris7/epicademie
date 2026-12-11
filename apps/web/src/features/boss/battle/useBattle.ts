@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } 
 import { useQueryClient } from '@tanstack/react-query';
 import { check, generate, getAnySkill, type Chapter, type Response } from '@epicademie/content';
 import { FREE_HINTS_PER_BATTLE, itemRefusal } from '@epicademie/engine';
-import type { BattleView, ItemId, Profile } from '@epicademie/shared';
+import { COMBO_SHOWN_FROM, type BattleView, type ItemId, type Profile } from '@epicademie/shared';
 import { answerBattle, battleHint, bossesKey, finishBattle, sendBattleItem, startBattle } from '../api.ts';
 import { ApiError } from '../../../shared/api/client.ts';
 import { bossSays, heroSays, mobSays, questySays } from '../../../shared/lib/dialogue.ts';
@@ -192,7 +192,9 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
         notify(INVALID_NUMBER);
         dispatch({ type: 'unsent' });
       } else if (result.correct) {
-        playSound('correct');
+        // Critique ou combo visible : le même son « combo » que les Défis ; sinon le son classique.
+        const strike = result.strike;
+        playSound(strike && (strike.critical || strike.combo >= COMBO_SHOWN_FROM) ? 'combo' : 'correct');
         dispatch({ type: 'shot', strike: result.strike, final: result.battle.status === 'won' });
         later(HIT_MS, () => {
           playSound('hit');
@@ -243,18 +245,16 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
   };
 
   /**
-   * Indice de la question en cours (ADR 0070) : gratuit tant que le quota du combat dure (3 au
+   * Indice de la question en cours (ADR 0072) : gratuit tant que le quota du combat dure (3 au
    * plus, 1 par question, −30 % d'XP), puis objet Indice équipé (renforcé, sans perte d'XP).
    */
   const useHint = () => {
     const { battle, busy, missed } = latest.current;
     if (!battle || busy || missed || using.current) return;
-    const freeLeft = Math.max(0, FREE_HINTS_PER_BATTLE - battle.hintsAsked);
+    const freeLeft = FREE_HINTS_PER_BATTLE - battle.hintsAsked;
     if (freeLeft <= 0 || battle.hintShown) return void spendItem('indice');
     using.current = true;
-    void requestFreeHint(battle.id, dispatch, notify).finally(() => {
-      using.current = false;
-    });
+    void requestFreeHint(battle.id, dispatch, notify).finally(() => (using.current = false));
   };
 
   return {
@@ -281,7 +281,7 @@ function onHintError(err: unknown, dispatch: (e: BattleEvent) => void, notify: (
   else notify(err instanceof ApiError ? err.message : 'Problème de connexion');
 }
 
-/** Envoie l'indice gratuit du combat au serveur, qui tient lui-même le compte du quota (ADR 0070). */
+/** Envoie l'indice gratuit du combat au serveur, qui tient lui-même le compte du quota (ADR 0072). */
 async function requestFreeHint(
   id: string,
   dispatch: (e: BattleEvent) => void,

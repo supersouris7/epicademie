@@ -15,7 +15,7 @@ function hintAid(battle: BattleView, onUse: () => void) {
   };
 }
 
-/** Indice de la question à l'écran : gratuit (quota du combat) puis objet Indice (ADR 0070). */
+/** Indice de la question à l'écran : gratuit (quota du combat) puis objet Indice (ADR 0072). */
 export function useBattleHint(battle: BattleView | null, question: Question | undefined, onUse: () => void) {
   return useHintAid(battle ? hintAid(battle, onUse) : undefined, question);
 }

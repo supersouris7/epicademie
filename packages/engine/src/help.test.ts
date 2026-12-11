@@ -8,7 +8,7 @@ import {
   seriesChestEligible,
 } from './help.ts';
 
-describe('règle d’aide unique (ADR 0070)', () => {
+describe('règle d’aide unique (ADR 0072)', () => {
   it('quota : 3 indices par série, 1 par question ; 3 gratuits par combat', () => {
     expect(HINTS_PER_SERIES).toBe(3);
     expect(HINTS_PER_QUESTION).toBe(1);

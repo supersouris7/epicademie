@@ -59,6 +59,10 @@ import { separer } from './separer.ts';
 import { signal } from './signal.ts';
 import { trajectoire } from './trajectoire.ts';
 import { vitesse } from './vitesse.ts';
+import { famillesMateriauxCm1 } from './familles-materiaux-cm1.ts';
+import { besoinFonctionCm1 } from './besoin-fonction-cm1.ts';
+import { evolutionObjetCm1 } from './evolution-objet-cm1.ts';
+import { circuitSimpleCm1 } from './circuit-simple-cm1.ts';
 
 /**
  * Sciences et technologie, CM1 à 6e (préfixe `p…` pour le domaine physique-chimie, `v…` pour la SVT, `t…`
@@ -89,6 +93,14 @@ export const ST_CHAPTERS: readonly Chapter[] = [
     domain: 'svt',
     title: 'Le vivant',
     skills: [classer, besoinsVegetaux, besoinsAnimaux, developpement],
+  },
+  {
+    id: 'tcm1-materiaux-objets',
+    subject: 'sciences',
+    grade: 'cm1',
+    domain: 'technologie',
+    title: 'Matériaux et objets techniques',
+    skills: [famillesMateriauxCm1, besoinFonctionCm1, evolutionObjetCm1, circuitSimpleCm1],
   },
   {
     id: 'pcm2-materiaux-melanges',

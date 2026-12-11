@@ -34,7 +34,7 @@ import {
   SkillProgressSchema,
   DefiRecordSchema,
 } from '../play.ts';
-import { HEROES, ProfileCreateSchema, ProfileSchema, ProfileUpdateSchema } from '../profile.ts';
+import { HEROES, ProfileCreateSchema, ProfileSchema, ProfileUpdateSchema, TitleChoiceSchema } from '../profile.ts';
 import {
   AuthOptionsSchema,
   EmailResendResultSchema,
@@ -523,6 +523,17 @@ export const api = {
     params: IdParamsSchema,
     response: null,
   }),
+  setTitleChoice: endpoint({
+    method: 'PUT',
+    path: '/profiles/:id/title-choice',
+    tag: 'profils',
+    summary: 'Enregistre la ceinture et l’insigne portés (titres gagnés seulement, contrôle serveur)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: TitleChoiceSchema,
+    response: ProfileSchema,
+  }),
 
   friends: endpoint({
     method: 'GET',
@@ -753,7 +764,7 @@ export const api = {
     path: '/sessions/:id/hints',
     tag: 'entrainement',
     summary:
-      'Indice de la série : 1 par question, 3 par série (50 % d’XP sur la question) ; aucun dans les défis (ADR 0070)',
+      'Indice de la série : 1 par question, 3 par série (50 % d’XP sur la question) ; aucun dans les défis (ADR 0072)',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
@@ -885,7 +896,7 @@ export const api = {
     path: '/battles/:id/hint',
     tag: 'combats',
     summary:
-      'Indice gratuit du combat : 3 par combat, 1 par question, −30 % d’XP ; au-delà 409, objet Indice requis (ADR 0070)',
+      'Indice gratuit du combat : 3 par combat, 1 par question, −30 % d’XP ; au-delà 409, objet Indice requis (ADR 0072)',
     access: 'family',
     status: 200,
     params: IdParamsSchema,

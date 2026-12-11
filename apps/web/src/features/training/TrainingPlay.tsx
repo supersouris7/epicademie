@@ -55,7 +55,7 @@ export function TrainingPlay({ profile }: { readonly profile: Profile }) {
 }
 
 /**
- * Règle d'aide unique (ADR 0070) : compteur d'indices de la série, lu par les lecteurs d'écran
+ * Règle d'aide unique (ADR 0072) : compteur d'indices de la série, lu par les lecteurs d'écran
  * (aria-live), et bouton d'indice (1 par question, 3 par série ; grisé quand le quota est épuisé).
  */
 function SeriesHint({ screen: s, onUse }: { readonly screen: TrainingScreen; readonly onUse: () => void }) {

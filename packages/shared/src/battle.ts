@@ -46,7 +46,7 @@ export const BattleViewSchema = z.object({
   hintShown: z.boolean(),
   /** Indice renforcé (2e objet Indice) affiché pour cette question. */
   strongHint: z.boolean(),
-  /** Indices gratuits du combat déjà pris (3 au plus ; au-delà, objet Indice requis, ADR 0070). */
+  /** Indices gratuits du combat déjà pris (3 au plus ; au-delà, objet Indice requis, ADR 0072). */
   hintsAsked: int,
   weakAttack: z.boolean(),
   itemsUsed: int,

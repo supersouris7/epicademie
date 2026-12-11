@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { gradeOfSkill, type Advice, type Question, type Response, type Skill } from '@epicademie/content';
 import { MathText } from './MathText.tsx';
 import { Figure } from './figures/Figure.tsx';
@@ -16,7 +16,7 @@ import { PlayDock, type DockTab } from './PlayDock.tsx';
 import { toolTabs } from './tools.ts';
 import { useHelpConfirm } from './useHelpConfirm.tsx';
 import { usePhonePortrait } from './usePhonePortrait.ts';
-import { usesPad } from './entry.ts';
+import { isTyped } from './answers.ts';
 import { MenuClose, useGameMenu, type GameMenuEntries } from '../ui/game/gameMenu.tsx';
 
 const NO_UNITS: ReadonlySet<string> = new Set();
@@ -54,6 +54,8 @@ interface QuestionToolsProps {
 /**
  * Zone « Répondre » (pavé, champ de texte ou choix) et outils d'une question : calculatrice, brouillon (agrandissable en pleine page),
  * tableau de conversion. À monter avec une `key` propre à la question pour repartir de zéro.
+ * Sur téléphone (portrait), les outils sont une barre fine en bas, un seul ouvert à la fois ; au
+ * repos la réponse à saisir y est repliée et l'énoncé (et sa figure) a le maximum de place.
  */
 export function QuestionTools({
   question,
@@ -71,12 +73,9 @@ export function QuestionTools({
   // « ? » : confirmation seulement quand il consomme ou change quelque chose.
   const help = useHelpConfirm(onUnknown, unknownWarning);
   const unknown = help.ask;
-  // null : l'onglet par défaut (la réponse, sauf sur téléphone si l'énoncé a besoin de la place : voir `folded`).
+  // null : au repos (téléphone : rien d'ouvert, la réponse saisie est repliée dans la barre).
   // 'closed' : l'élève a refermé l'outil ouvert (téléphone).
   const [tab, setTab] = useState<DockTab | 'closed' | null>(null);
-  // Téléphone, réponse au pavé : repliée seulement si l'énoncé ne tient pas en entier quand elle est dépliée.
-  const [folded, setFolded] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
   const menu = useGameMenu();
   const [opened, setOpened] = useState<ReadonlySet<DockTab>>(new Set());
   const [bigDraftOpen, setBigDraft] = useState(false);
@@ -85,8 +84,10 @@ export function QuestionTools({
   const [operation, setOperation] = useState<OperationState>(EMPTY_OPERATION);
   const [conv, setConv] = useState<ConversionState | null>(null);
   const [fill, setFill] = useState<{ value: string; nonce: number } | null>(null);
+  // Valeur saisie, affichée dans le champ replié (téléphone).
+  const [answerText, setAnswerText] = useState('');
 
-  // Nouvel essai : retour au pavé, saisie vide (brouillon et calculatrice gardés).
+  // Nouvel essai : retour au repos, saisie vide (brouillon et calculatrice gardés).
   const [seenAttempt, setSeenAttempt] = useState(attempt);
   if (attempt !== seenAttempt) {
     setSeenAttempt(attempt);
@@ -96,11 +97,10 @@ export function QuestionTools({
 
   const phone = usePhonePortrait();
   const hasMenu = phone && menu?.hasEquipment === true;
-  const dock = useDockTabs(toolTabs(question, skill, phone), usesPad(question.answer), tab, folded, hasMenu);
-  useFoldToFit(root, dock.phone && dock.typed && tab === null, setFolded);
+  const dock = useDockTabs(toolTabs(question, skill, phone), isTyped(question.answer), tab, hasMenu);
   const selectTab = (t: DockTab) => {
     // Sur téléphone, retoucher l'icône de l'outil ouvert le referme.
-    // Le menu, lui, rend la place à la réponse par défaut.
+    // Le menu, lui, se contente de se fermer.
     setTab(dock.phone && dock.active === t ? (t === 'menu' ? null : 'closed') : t);
     setOpened((o) => new Set(o).add(t));
   };
@@ -115,8 +115,10 @@ export function QuestionTools({
   // Sur téléphone, le brouillon est toujours en pleine page (la feuille est toute l'aide qu'il apporte).
   const bigDraft = dock.phone ? dock.active === 'brouillon' : bigDraftOpen;
   const closeBigDraft = () => (dock.phone ? setTab(null) : setBigDraft(false));
+  // Téléphone, réponse saisie repliée : le champ reste visible et s'ouvre au toucher.
+  const foldedField = dock.phone && dock.typed && dock.active !== 'reponse';
   return (
-    <div ref={root} className="contents">
+    <div className="contents">
       <PlayDock
         tabs={dock.bar}
         active={dock.active}
@@ -126,23 +128,27 @@ export function QuestionTools({
         overlayInFlow={dock.phone && dock.active === null}
       >
         <div className={answerClass(question, dock)}>
-          <BlankAnswer.Provider value={onBlank ?? null}>
-            <AnswerInput
-              key={`${fill?.nonce ?? 0}-${attempt}`}
-              excluded={excluded}
-              question={question}
-              disabled={false}
-              onSubmit={onSubmit}
-              picked={picked}
-              initialText={fill?.value}
-              onUnknown={unknown}
-              compact={dock.phone && dock.active !== null}
-            />
-          </BlankAnswer.Provider>
-          {/* Sur ordinateur (souris) : rappel que le clavier marche aussi. */}
-          <p className="text-muted mt-1 hidden shrink-0 text-center text-xs font-bold [@media(pointer:fine)]:block">
-            {keyboardTip(question, unknown !== undefined)}
-          </p>
+          <AnswerArea folded={foldedField} value={answerText} onOpen={() => selectTab('reponse')}>
+            <BlankAnswer.Provider value={onBlank ?? null}>
+              <AnswerInput
+                key={`${fill?.nonce ?? 0}-${attempt}`}
+                excluded={excluded}
+                question={question}
+                disabled={false}
+                onSubmit={onSubmit}
+                picked={picked}
+                initialText={fill?.value}
+                onUnknown={unknown}
+                onTextChange={setAnswerText}
+                collapsed={foldedField}
+                compact={dock.phone && dock.active !== null}
+              />
+            </BlankAnswer.Provider>
+            {/* Sur ordinateur (souris) : rappel que le clavier marche aussi. */}
+            <p className="text-muted mt-1 hidden shrink-0 text-center text-xs font-bold [@media(pointer:fine)]:block">
+              {keyboardTip(question, unknown !== undefined)}
+            </p>
+          </AnswerArea>
         </div>
         <ActiveTool
           question={question}
@@ -176,6 +182,39 @@ export function QuestionTools({
       {bigDraft && (
         <BigDraft question={question} picked={picked} strokes={strokes} onChange={setStrokes} onClose={closeBigDraft} />
       )}
+    </div>
+  );
+}
+
+/**
+ * Zone de réponse sur téléphone quand elle est repliée : le champ (valeur saisie, ou « Ta réponse »)
+ * reste visible et s'ouvre au toucher, avec la touche OK à côté (« OK » sans réponse reste possible
+ * au repos) ; la saisie elle-même reste montée, réduite à sa touche de validation (rien n'est perdu).
+ */
+function AnswerArea({
+  folded,
+  value,
+  onOpen,
+  children,
+}: {
+  readonly folded: boolean;
+  readonly value: string;
+  readonly onOpen: () => void;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div className={folded ? 'flex w-full shrink-0 items-center gap-2' : 'contents'}>
+      {folded && (
+        <button
+          type="button"
+          aria-label="Ta réponse"
+          onClick={onOpen}
+          className="cartoon cartoon-press bg-surface font-display flex h-11 min-w-0 flex-1 items-center justify-center px-4 text-2xl"
+        >
+          {value || <span className="text-muted text-base font-bold">Ta réponse</span>}
+        </button>
+      )}
+      {children}
     </div>
   );
 }
@@ -264,17 +303,12 @@ const PHONE_TOOL_HEIGHT: Record<DockTab, string> = {
 
 /**
  * Barre et onglet ouvert. Ailleurs que sur téléphone, la réponse est ouverte par défaut. Sur
- * téléphone, « Réponse » n'existe que pour une réponse au pavé : elle est dépliée d'emblée, sauf si
- * l'énoncé n'y tient pas en entier (`folded`) ; le champ de texte, comme les choix, reste affiché.
- * L'onglet « Équipement » (icône du sac) vient en dernier, seulement s'il y a des équipements.
+ * téléphone, au repos rien n'est ouvert : une réponse à saisir (pavé ou clavier) est repliée dans
+ * la barre — l'icône « Réponse » ou le champ de réponse l'ouvrent — et les réponses données en
+ * touchant (choix, zone, point…) restent affichées. L'onglet « Équipement » (icône du sac) vient
+ * en dernier, seulement s'il y a des équipements.
  */
-function useDockTabs(
-  tabs: readonly DockTab[],
-  typed: boolean,
-  tab: DockTab | 'closed' | null,
-  folded: boolean,
-  withMenu: boolean,
-) {
+function useDockTabs(tabs: readonly DockTab[], typed: boolean, tab: DockTab | 'closed' | null, withMenu: boolean) {
   const phone = usePhonePortrait();
   if (!phone) {
     const open = tab && tab !== 'closed' && tabs.includes(tab) ? tab : 'reponse';
@@ -282,31 +316,8 @@ function useDockTabs(
   }
   const bar = [...(typed ? tabs : tabs.filter((t) => t !== 'reponse')), ...(withMenu ? (['menu'] as const) : [])];
   const chosen = tab === 'closed' ? null : tab;
-  const fallback = typed && !folded ? 'reponse' : null;
-  const active = chosen && bar.includes(chosen) ? chosen : tab === 'closed' ? null : fallback;
+  const active = chosen && bar.includes(chosen) ? chosen : null;
   return { phone, typed, active, bar };
-}
-
-/**
- * Téléphone : la réponse au pavé s'ouvre d'elle-même, puis se replie si l'énoncé (ou sa figure) déborde
- * de sa zone — il a besoin de la place. Mesuré juste après l'affichage, puis une fois les images
- * chargées ; plus jamais ensuite (l'élève garde la main).
- */
-function useFoldToFit(root: React.RefObject<HTMLElement | null>, enabled: boolean, setFolded: (f: boolean) => void) {
-  useLayoutEffect(() => {
-    if (!enabled) return;
-    const check = () => {
-      const panel = root.current?.closest('main')?.querySelector('[data-statement]');
-      if (!panel) return;
-      // Seules les parties qui défilent comptent (le texte de l'énoncé dépasse un peu de sa ligne sans rien cacher).
-      const scrolls = [panel, ...Array.from(panel.children)].filter((el) => getComputedStyle(el).overflowY === 'auto');
-      const overflows = scrolls.some((el) => el.scrollHeight > el.clientHeight + 1);
-      if (overflows) setFolded(true);
-    };
-    check();
-    const later = setTimeout(check, 400);
-    return () => clearTimeout(later);
-  }, [enabled, root, setFolded]);
 }
 
 /** Menu du téléphone : les équipements seuls, chacun avec son icône et son nom. */
@@ -319,12 +330,15 @@ function MenuPanel({ entries, onClose }: { readonly entries: GameMenuEntries; re
   );
 }
 
-/** Place de la réponse : un pavé est caché quand un outil le remplace ; choix et champ de texte restent visibles. */
+/**
+ * Place de la réponse. Sur téléphone, une réponse saisie repliée laisse voir son champ (bouton
+ * fin) ; ouverte, elle prend une hauteur fixe. Les réponses données en touchant restent visibles,
+ * resserrées quand un outil est ouvert.
+ */
 function answerClass({ answer }: Question, dock: ReturnType<typeof useDockTabs>): string {
   if (!dock.phone) return dock.active === 'reponse' ? 'flex min-h-0 flex-1 flex-col' : 'hidden';
   if (dock.typed) {
-    // Pavé replié ou autre outil ouvert : il reste monté (la saisie est gardée) mais invisible.
-    if (dock.active !== 'reponse') return 'hidden';
+    if (dock.active !== 'reponse') return 'flex shrink-0 flex-col';
     const height = answer.kind === 'fraction' ? 'h-[clamp(376px,48dvh,440px)]' : 'h-[clamp(300px,44dvh,400px)]';
     return `flex min-h-0 flex-col ${height}`;
   }

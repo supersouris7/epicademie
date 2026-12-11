@@ -28,7 +28,9 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   // Pas de gros plan du boss : le choix du chapitre s'ouvre directement.
   await expect(page.getByRole('dialog', { name: /te provoque/ })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Histoire', exact: true })).toBeVisible();
+  // Menu des modes : flèche de retour seule en haut, le titre reste lisible par les lecteurs d’écran (sr-only).
+  await expect(page.getByRole('heading', { name: 'Histoire', exact: true })).toHaveClass(/sr-only/);
+  await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
   // Tous les boss sont ouverts d'emblée ; chapitres sans boss « À venir ». Panneau « Équipement ».
   const relatifs = page.getByRole('listitem').filter({ hasText: 'Nombres relatifs' });
   await expect(page.getByRole('heading', { name: 'Équipe-toi pour ce combat' })).toBeVisible();
@@ -54,7 +56,7 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   // Bandeau : mobs restants en barre segmentée, comme des vies.
   await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
-  // Indice gratuit du combat (3 au plus, ADR 0070) : en tête de l'équipement (onglet sac au téléphone).
+  // Indice gratuit du combat (3 au plus, ADR 0072) : en tête de l'équipement (onglet sac au téléphone).
   if (isPhonePortrait(page)) {
     await page.getByRole('tab', { name: 'Équipement' }).click();
     await expect(page.getByRole('button', { name: 'Indice gratuit, 3 restants' })).toBeEnabled();

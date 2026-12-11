@@ -47,7 +47,7 @@ export interface BattleState {
   readonly strongHint: boolean;
   /** L'indice affiché vient du quota gratuit (−30 % d'XP) ; false si c'est un objet. */
   readonly hintFree: boolean;
-  /** Indices gratuits restants pour ce combat (3 au départ, ADR 0070). */
+  /** Indices gratuits restants pour ce combat (3 au départ, ADR 0072). */
   readonly freeHints: number;
   readonly itemsUsed: number;
   /** Bonnes réponses d'affilée (0 après une erreur, même arrêtée par le bouclier). */
@@ -176,7 +176,7 @@ export type BattleHintKind = 'none' | 'free' | 'item';
 /**
  * Coup d'une bonne réponse, après `comboBefore` réussites d'affilée. Indice gratuit : −30 % d'XP
  * (arrondi) et pas de critique ; objet Indice : indice renforcé, pleine XP mais pas de critique
- * (ADR 0070).
+ * (ADR 0072).
  */
 export function strikeFor(comboBefore: number, hint: BattleHintKind): Strike {
   const combo = comboBefore + 1;
@@ -274,7 +274,7 @@ export function applyItem(s: BattleState, item: ItemId): BattleState {
 }
 
 /**
- * Indice gratuit du combat (ADR 0070) : un par question, 3 par combat au plus, −30 % d'XP sur le
+ * Indice gratuit du combat (ADR 0072) : un par question, 3 par combat au plus, −30 % d'XP sur le
  * coup. Refusé (null) si plus de quota ou si un indice est déjà affiché sur la question.
  */
 export function freeHintRefusal(

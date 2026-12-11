@@ -35,6 +35,7 @@ import {
   type BossOverview,
   type Chest,
   type Daily,
+  type EvaluationSummary,
   type PlayedDays,
   type DefiRecord,
   type Inventory,
@@ -193,6 +194,8 @@ export interface FakeApiOptions {
   readonly premium?: boolean;
   /** Campus (par défaut : pas encore ouvert). */
   readonly campus?: FakeCampusOptions;
+  /** Bilans de l'Arène d'évaluation vus par le parent (par défaut : aucune épreuve). */
+  readonly evaluationSummary?: EvaluationSummary;
 }
 
 export const emptyParentWeek = (): ParentWeek => ({
@@ -852,7 +855,7 @@ export function makeStreak(days: number, pending: readonly number[] = []): Daily
   };
 }
 
-/** Parties d'entraînement du faux serveur : création (quota de 3 indices), réponses, indices (ADR 0070). */
+/** Parties d'entraînement du faux serveur : création (quota de 3 indices), réponses, indices (ADR 0072). */
 function sessionHandlers(
   sessions: Map<string, { answered: number; correct: number; hintKeys: string[] }>,
   uuid: () => string,
@@ -880,7 +883,7 @@ function sessionHandlers(
         s.answered++;
         if (result.correct) s.correct++;
       }
-      // Indice demandé avant de répondre : 50 % d'XP (ADR 0070).
+      // Indice demandé avant de répondre : 50 % d'XP (ADR 0072).
       const hinted = s?.hintKeys.includes(`${a.skillId}:${a.level}:${a.seed}`) ?? false;
       return {
         correct: result.correct,
@@ -892,7 +895,7 @@ function sessionHandlers(
   };
 }
 
-/** Indices d'entraînement du faux serveur : quota de 3 par série, 1 par question (comme le vrai, ADR 0070). */
+/** Indices d'entraînement du faux serveur : quota de 3 par série, 1 par question (comme le vrai, ADR 0072). */
 function hintHandlers(
   sessions: Map<string, { answered: number; correct: number; hintKeys: string[] }>,
 ): Partial<Record<keyof typeof api, Handler>> {
@@ -962,6 +965,11 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     },
     updateProfile: ({ params, body }) => {
       const p = patchedProfile(profile(params.id), body);
+      profiles.set(p.id, p);
+      return p;
+    },
+    setTitleChoice: ({ params, body }) => {
+      const p = { ...profile(params.id), titleChoice: body as Profile['titleChoice'] };
       profiles.set(p.id, p);
       return p;
     },
@@ -1040,6 +1048,7 @@ export function createFakeApi(options: FakeApiOptions = {}) {
     },
     disabledContent: () => ({ skills: [...disabledSet] }),
     learningReport: () => options.learning ?? emptyLearning(),
+    evaluationSummary: () => options.evaluationSummary ?? { subjects: [], today: '2026-12-10' },
     journey: () => options.journey ?? emptyJourney(),
     parentWeek: ({ params }) => options.parentWeeks?.[params.id ?? ''] ?? emptyParentWeek(),
     rateSession: () => null,

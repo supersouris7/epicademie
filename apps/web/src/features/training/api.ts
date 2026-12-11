@@ -8,15 +8,6 @@ export { bossesKey, journeyKey, skillsKey, useSkills } from '../../shared/api/qu
 
 export const masteryKey = (profileId: string) => ['mastery-rewards', profileId] as const;
 
-export const learningKey = (profileId: string) => ['learning', profileId] as const;
-
-/** Rapport d’apprentissage du joueur (révisions dues, notions à retravailler) ; même cache que l’Espace parent. */
-export const useLearningReport = (profileId: string) =>
-  useQuery({
-    queryKey: learningKey(profileId),
-    queryFn: () => request(api.learningReport, { params: { id: profileId } }),
-  });
-
 /** Paliers de chapitre et de matière gagnés, relus à chaque visite (une partie a pu en ajouter). */
 export const useMasteryRewards = (profileId: string) =>
   useQuery({
@@ -30,7 +21,7 @@ export const startSession = (input: SessionCreate) => request(api.startSession, 
 export const submitAnswer = (sessionId: string, answer: AnswerSubmit) =>
   request(api.answerSession, { params: { id: sessionId }, body: answer });
 
-/** Indice demandé avant de répondre (1 par question, 3 par série ; le serveur compte, ADR 0070). */
+/** Indice demandé avant de répondre (1 par question, 3 par série ; le serveur compte, ADR 0072). */
 export const takeHint = (sessionId: string, q: HintRequest) =>
   request(api.takeHint, { params: { id: sessionId }, body: q });
 

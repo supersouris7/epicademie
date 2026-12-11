@@ -8,7 +8,7 @@ import { MathText } from './MathText.tsx';
 /**
  * Équipement et bulle de l'indice (le déroulé est dans `useHintAid`).
  *
- * Règle d'aide unique (ADR 0070) : l'indice vient du quota (série à l'Entraînement, combat au Mode
+ * Règle d'aide unique (ADR 0072) : l'indice vient du quota (série à l'Entraînement, combat au Mode
  * Histoire) ou de l'objet Indice équipé (renforcé, sans perte d'XP) ; la bulle de Questy se pose
  * sur la zone de réponse, jamais sur l'énoncé. Un toucher prend l'indice ; la bulle se ferme et se
  * rouvre sans rien prendre de plus.

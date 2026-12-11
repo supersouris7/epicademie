@@ -1,4 +1,4 @@
-# ADR 0070 — Règle d'aide unique (quota d'indices, coût visible, calcul serveur)
+# ADR 0072 — Règle d'aide unique (quota d'indices, coût visible, calcul serveur)
 
 - Statut : Acceptée (remplace en partie [0043](0043-aide-par-objet.md) : l'aide n'est plus réservée à l'objet Indice à l'Entraînement)
 - Date : 2026-12-09

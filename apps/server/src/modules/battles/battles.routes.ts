@@ -34,7 +34,7 @@ export function battlesRoutes(service: BattlesService, owns: Ownership, billing:
       await owns.game(actor(), params.id, BATTLE_NOT_FOUND);
       return service.useItem(params.id, body.item);
     });
-    // Indice gratuit du combat (3 par combat, −30 % d'XP) ; au-delà, l'objet Indice (ADR 0070).
+    // Indice gratuit du combat (3 par combat, −30 % d'XP) ; au-delà, l'objet Indice (ADR 0072).
     route(app, api.battleHint, async ({ params, actor }) => {
       await owns.game(actor(), params.id, BATTLE_NOT_FOUND);
       return service.hint(params.id);

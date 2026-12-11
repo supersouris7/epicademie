@@ -138,7 +138,7 @@ describe('parties d’entraînement', () => {
     expect(profile.xp).toBe(summary.xpGained);
     // Les pièces viennent des coffres de médaille, jamais de l'XP.
     expect(summary.coinsGained).toBe(0);
-    // 5 × 10 + bonus sans-faute 20 + bonus « Série autonome » 5 (aucun indice, ADR 0070).
+    // 5 × 10 + bonus sans-faute 20 + bonus « Série autonome » 5 (aucun indice, ADR 0072).
     expect(summary.xpGained).toBe(5 * 10 + 20 + 5);
     expect(summary.autonomous).toBe(true);
     expect(profile.coins).toBe(coinsIn(summary));
@@ -178,7 +178,7 @@ describe('parties d’entraînement', () => {
     expect(summary.variants).toEqual({ answered: 2, correct: 2 });
     // 5 questions trouvées sur 5 (les 2e essais comptent) : la série est réussie, la médaille est
     // attribuée — Or (5) au niveau 5 : les 2 rattrapages au 2e essai ne sont PAS des questions aidées
-    // (ADR 0070, décision #142 : seul un indice demandé avant de répondre compte).
+    // (ADR 0072, décision #142 : seul un indice demandé avant de répondre compte).
     expect(summary.skills[0]).toMatchObject({ bestAfter: 5 });
     expect((await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>()[0]).toMatchObject({
       best: 5,
@@ -395,7 +395,7 @@ describe('parties d’entraînement', () => {
     return finish(id);
   };
 
-  it('défi : un record gagné avec une question rattrapée au 2e essai ne donne pas de coffre (ADR 0070)', async () => {
+  it('défi : un record gagné avec une question rattrapée au 2e essai ne donne pas de coffre (ADR 0072)', async () => {
     const id = await start('m5-tables', 'survie');
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
     // 6e question : 1re réponse fausse, rattrapée au 2e essai (0 XP en défi, enregistré « avec aide »).

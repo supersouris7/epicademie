@@ -64,7 +64,7 @@ export interface TrainingScreen {
   readonly current: Current | null;
   readonly answered: Answered | null;
   readonly retry: Retry | null;
-  /** Indice pris pour la question en cours (0 ou 1 ; 1 seul par question, ADR 0070). */
+  /** Indice pris pour la question en cours (0 ou 1 ; 1 seul par question, ADR 0072). */
   readonly hintLevel: number;
   /** Indices restants pour la série (quota de 3, annoncé par le serveur). */
   readonly hints: number;
@@ -168,7 +168,7 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
     { result, response }: Extract<TrainingEvent, { type: 'answered' }>,
   ): TrainingScreen => {
     const { correct, why } = result;
-    // Indice demandé avant de répondre : 50 % d'XP sur la question et combo remis à zéro (ADR 0070).
+    // Indice demandé avant de répondre : 50 % d'XP sur la question et combo remis à zéro (ADR 0072).
     const hinted = s.hintLevel > 0;
     const streak = correct && !hinted ? s.streak + 1 : 0;
     const xp = trainingXp({ correct, variant: current.plan.variant, attempt: 1, hinted });

@@ -54,7 +54,7 @@ for (const { name, size } of SIZES) {
     await shot('1-combat');
     const tab = page.getByRole('tab', { name: 'Équipement' });
     await tab.click();
-    // Indice gratuit en tête (ADR 0070), puis les 3 emplacements équipés.
+    // Indice gratuit en tête (ADR 0072), puis les 3 emplacements équipés.
     await expect(page.getByLabel('Objets équipés').getByRole('button')).toHaveCount(4);
     await expectEquipmentFullyVisible(page);
     // L'énoncé reste lisible au-dessus du menu : lui aussi à l'écran, sans être recouvert.
@@ -74,7 +74,7 @@ for (const { name, size } of SIZES) {
   });
 }
 
-test('combat sans objet équipé : l’équipement ne contient que l’indice gratuit (3, ADR 0070)', async ({ page }) => {
+test('combat sans objet équipé : l’équipement ne contient que l’indice gratuit (3, ADR 0072)', async ({ page }) => {
   test.setTimeout(120_000);
   await newPlayer(page);
   await startBoss(page, []);

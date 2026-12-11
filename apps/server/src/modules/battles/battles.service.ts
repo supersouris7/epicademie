@@ -286,7 +286,7 @@ export function createBattlesService({ db, clock, random, onFinished }: BattlesD
     },
 
     /**
-     * Indice gratuit du combat (ADR 0070) : 3 par combat, 1 par question, −30 % d'XP sur le coup
+     * Indice gratuit du combat (ADR 0072) : 3 par combat, 1 par question, −30 % d'XP sur le coup
      * (le coût est appliqué au tir, pas ici). Au-delà du quota : 409, il faut un objet Indice
      * équipé. Le serveur tient le compte (`freeHints`), jamais le client.
      */

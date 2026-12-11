@@ -56,7 +56,7 @@ export type SessionCreate = z.infer<typeof SessionCreateSchema>;
 
 export const SessionCreatedSchema = z.object({
   id: z.uuid(),
-  /** Indices restants pour la série (quota de 3, tenu par le serveur ; ADR 0070). */
+  /** Indices restants pour la série (quota de 3, tenu par le serveur ; ADR 0072). */
   hints: z.number().int().nonnegative(),
 });
 export type SessionCreated = z.infer<typeof SessionCreatedSchema>;
@@ -194,7 +194,7 @@ export const SessionSummarySchema = z.object({
   xpGained: z.number().int().nonnegative(),
   coinsGained: z.number().int().nonnegative(),
   perfect: z.boolean(),
-  /** « Série autonome » : série terminée sans aucun indice, bonus d'XP inclus (ADR 0070). */
+  /** « Série autonome » : série terminée sans aucun indice, bonus d'XP inclus (ADR 0072). */
   autonomous: z.boolean().optional(),
   levelBefore: z.number().int().positive(),
   levelAfter: z.number().int().positive(),

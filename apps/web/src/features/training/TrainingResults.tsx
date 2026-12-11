@@ -104,7 +104,7 @@ function SeriesFacts({ summary, single }: { readonly summary: SessionSummary; re
       {(!single || xpGained > 0) && (
         <EndFact icon="icons-resources-xp" big={`+${xpGained}`} text={perfect ? 'XP, bonus sans-faute' : 'XP'} />
       )}
-      {/* « Série autonome » : aucun indice utilisé, +5 XP (ADR 0070). */}
+      {/* « Série autonome » : aucun indice utilisé, +5 XP (ADR 0072). */}
       {autonomous && <EndFact icon="icons-status-correct" big="+5" text="XP · série autonome, sans aucun indice !" />}
       {coinsGained > 0 && <EndFact icon="icons-resources-coin" big={`+${coinsGained}`} text="pièces" />}
       {levelAfter > levelBefore && <EndFact accent big={`Niveau ${levelAfter}`} text="atteint !" />}

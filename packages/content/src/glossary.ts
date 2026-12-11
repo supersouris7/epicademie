@@ -1578,6 +1578,23 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'division',
   },
   {
+    id: 'facteur-premier',
+    word: 'facteur premier',
+    forms: ['facteur premier', 'facteurs premiers'],
+    definition: 'Dans une décomposition en produit, un facteur qui est un **nombre premier** : 60 = 2 × 2 × 3 × 5.',
+    example: 'Dans 2^2 × 3 × 5, les facteurs premiers sont 2, 3 et 5.',
+    family: 'division',
+  },
+  {
+    id: 'notation-scientifique',
+    word: 'notation scientifique',
+    forms: ['notation scientifique'],
+    definition:
+      'L’écriture d’un nombre sous la forme a × 10^n, avec 1 ≤ a < 10 : elle rend lisibles les très grands et très petits nombres.',
+    example: '45 000 s’écrit 4,5 × 10^4 ; 0,0032 s’écrit 3,2 × 10^(−3).',
+    family: 'operations',
+  },
+  {
     id: 'nombre-rationnel',
     word: 'nombre rationnel',
     forms: ['nombre rationnel', 'nombres rationnels'],
@@ -1631,8 +1648,9 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'image',
     word: 'image',
     forms: ['image', 'images'],
-    definition: 'Le point ou la figure obtenu(e) après une transformation.',
-    example: 'Si une translation envoie A sur B, B est l’image de A.',
+    definition:
+      'Le résultat d’une transformation, ou d’une fonction : dans f(3) = 7, 7 est l’image de 3 (et 3 est un antécédent de 7).',
+    example: 'f(x) = 2x envoie 4 sur 8 : 8 est l’image de 4.',
     family: 'geometrie',
   },
   {
@@ -1652,6 +1670,81 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
       'Un programme qui range des nombres en lignes et en colonnes, et calcule tout seul (moyenne, maximum, médiane…) quand on lui donne une plage de cellules.',
     example: '=MOYENNE(A1:A8) renvoie la moyenne des cellules de A1 à A8.',
     family: 'donnees',
+  },
+  {
+    id: 'antecedent',
+    word: 'antécédent',
+    forms: ['antécédent', 'antécédents'],
+    definition:
+      'Dans f(x) = y, le nombre de départ x : c’est un antécédent de y. Un nombre peut avoir plusieurs antécédents.',
+    example: 'f(3) = 7 : 3 est un antécédent de 7.',
+    family: 'algebre',
+  },
+  {
+    id: 'fonction',
+    word: 'fonction',
+    forms: ['fonction', 'fonctions'],
+    definition: 'Une règle qui associe à chaque nombre x un seul nombre, noté f(x).',
+    example: 'f(x) = 2x + 1 associe 7 à 3.',
+    family: 'algebre',
+  },
+  {
+    id: 'fonction-lineaire',
+    word: 'fonction linéaire',
+    forms: ['fonction linéaire', 'fonctions linéaires', 'linéaire', 'linéaires'],
+    definition:
+      'Une fonction de la forme f(x) = ax : sa représentation graphique est une droite qui passe par l’origine.',
+    example: 'f(x) = 3x est linéaire : f(2) = 6 et f(0) = 0.',
+    family: 'algebre',
+  },
+  {
+    id: 'fonction-affine',
+    word: 'fonction affine',
+    forms: ['fonction affine', 'fonctions affines', 'affine', 'affines'],
+    definition: 'Une fonction de la forme f(x) = ax + b : sa droite ne passe pas forcément par l’origine.',
+    example: 'f(x) = 2x + 3 est affine : f(0) = 3.',
+    family: 'algebre',
+  },
+  {
+    id: 'proportionnalite',
+    word: 'proportionnalité',
+    forms: ['proportionnalité'],
+    definition:
+      'Deux grandeurs sont proportionnelles quand multiplier l’une par un nombre multiplie l’autre par le même nombre.',
+    example: '2 kg de pommes coûtent 6 € : 5 kg coûteront 15 €.',
+    family: 'operations',
+  },
+  {
+    id: 'coefficient-directeur',
+    word: 'coefficient directeur',
+    forms: ['coefficient directeur', 'coefficients directeurs'],
+    definition: 'Le nombre a de la droite f(x) = ax + b : c’est de combien f(x) augmente quand x augmente de 1.',
+    example: 'f(x) = 3x + 1 a pour coefficient directeur 3.',
+    family: 'algebre',
+  },
+  {
+    id: 'ordonnee-origine',
+    word: 'ordonnée à l’origine',
+    forms: ['ordonnée à l’origine', "ordonnée à l'origine"],
+    definition: 'La hauteur où la droite coupe l’axe vertical : c’est b dans f(x) = ax + b.',
+    example: 'f(x) = 2x + 5 coupe l’axe vertical en 5.',
+    family: 'algebre',
+  },
+  {
+    id: 'taux-evolution',
+    word: 'taux d’évolution',
+    forms: ['taux d’évolution'],
+    definition: 'Le pourcentage de variation entre deux valeurs : (finale − initiale) ÷ initiale × 100.',
+    example: 'De 80 € à 100 € : (100 − 80) ÷ 80 × 100 = +25 %.',
+    family: 'fractions',
+  },
+  {
+    id: 'carre-nombre',
+    word: 'carré',
+    forms: ['carré', 'carrés'],
+    definition: 'Le carré d’un nombre est ce nombre multiplié par lui-même ; la fonction carré envoie x sur x^2.',
+    example: 'Le carré de 7 est 49. La fonction carré envoie −3 sur 9.',
+    family: 'operations',
   },
 ];
 

@@ -15,11 +15,13 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   await page.getByRole('button', { name: /Entraînement/ }).click();
   // C'est ici qu'on gagne son équipement (dès le choix de la matière).
   await expect(page.getByText('Entraîne-toi, gagne des médailles et des coffres !')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
+  // Menu des modes : flèche de retour seule en haut, le titre reste lisible par les lecteurs d’écran (sr-only).
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toHaveClass(/sr-only/);
+  await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
   await expect(page.getByRole('note')).toHaveCount(0);
-  // Raccourcis au-dessus du choix manuel : « Surprends-moi » et « Révisions du jour » (profil neuf : aucune révision due).
-  await expect(page.getByRole('button', { name: /^Surprends-moi/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Révisions du jour$/ })).toBeVisible();
+  // « Surprends-moi » et « Révisions du jour » retirés (ticket 155) : le choix manuel reste disponible.
+  await expect(page.getByRole('button', { name: /^Surprends-moi/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Révisions du jour/ })).toHaveCount(0);
   // Le choix manuel reste disponible.
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Entraînement · Maths/ })).toBeVisible();
@@ -44,14 +46,15 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
 
   // 1re réponse fausse : Questy donne un indice et on réessaie la même question.
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
-  // Règle d'aide unique (ADR 0070) : compteur d'indices de la série + bouton d'indice (quota de 3).
+  // Règle d'aide unique (ADR 0072) : compteur d'indices de la série + bouton d'indice (quota de 3).
   await expect(page.getByText('Indices : 3 restants')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Utiliser un indice, il t’en reste 3' })).toBeEnabled();
   // « Explique-moi » retiré avant la réponse (il reste après).
   await expect(page.getByRole('button', { name: 'Explique-moi' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Le truc à retenir' })).toHaveCount(0);
   const wrong = async () => {
-    await expect(page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ })).toBeVisible();
+    // Téléphone au repos : le champ replié « Ta réponse » et la touche « OK » sont visibles ensemble.
+    await expect(page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ }).first()).toBeVisible();
     await openAnswer(page);
     await page.getByRole('button', { name: 'Moins' }).click();
     await page.getByRole('button', { name: '1', exact: true }).click();
@@ -87,8 +90,9 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
   });
 
   // On répond « −1 » (toujours faux) jusqu'à la fin de la série : 5 questions au total, variantes comprises.
-  // Question en attente : la touche « OK », ou le champ de réponse replié (téléphone).
-  const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ });
+  // Question en attente : la touche « OK », ou le champ de réponse replié (téléphone) — les deux
+  // visibles ensemble au repos sur téléphone, d'où le `.first()`.
+  const ok = page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ }).first();
   const next = page.getByRole('button', { name: /^Suivant|^Continuer$|^Oui, j’essaie$/ });
   const end = page.getByText(/On s’accroche/).or(page.getByRole('dialog', { name: /^Un coffre/ }));
   for (let i = 0; i < 80; i++) {
@@ -282,15 +286,18 @@ test('Entraînement : l’ancienne adresse des révisions mène à l’Entraîne
   await createFirstProfile(page);
   await expect(page.getByRole('button', { name: /^Entraînement/ })).toBeVisible();
   await page.goto('/partie/entrainement/revisions/toutes');
-  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
+  // Menu des modes : flèche de retour seule en haut, le titre reste lisible par les lecteurs d’écran (sr-only).
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toHaveClass(/sr-only/);
+  await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
   await expect(page).toHaveURL(/\/jouer\/entrainement$/);
-  // L’ancien mode « Révisions » n’existe plus : seul le raccourci « Révisions du jour » est proposé.
-  await expect(page.getByRole('button', { name: /^Révisions du jour/ })).toHaveCount(1);
+  // L’ancien mode « Révisions » n’existe plus, et aucun raccourci « Révisions du jour » n’est proposé.
+  await expect(page.getByRole('button', { name: /^Révisions du jour/ })).toHaveCount(0);
   await expect(page.getByText(/à revoir/iu)).toHaveCount(0);
 });
 
-test('Entraînement : depuis l’accueil, une partie démarre en au plus 3 taps (« Surprends-moi »)', async ({ page }) => {
-  test.setTimeout(60_000);
+test('Entraînement : depuis l’accueil, le choix de la matière en un tap, sans raccourci « Surprends-moi »', async ({
+  page,
+}) => {
   await signupFamily(page);
   await page.getByPlaceholder('Ex. Léa').fill(`Rapide${Date.now() % 10000}`);
   await page.getByRole('button', { name: 'Une fille' }).click();
@@ -300,9 +307,14 @@ test('Entraînement : depuis l’accueil, une partie démarre en au plus 3 taps 
 
   // Tap 1 : le mode Entraînement depuis l’accueil.
   await page.getByRole('button', { name: /^Entraînement/ }).click();
-  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toBeVisible();
-  // Tap 2 : « Surprends-moi » lance directement une partie (profil neuf : début du programme).
-  await page.getByRole('button', { name: /^Surprends-moi/ }).click();
-  await expect(page).toHaveURL(/\/partie\/entrainement\//);
-  await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
+  await expect(page).toHaveURL(/\/jouer\/entrainement$/);
+  // Menu des modes : flèche de retour seule en haut, le titre reste lisible par les lecteurs d’écran (sr-only).
+  await expect(page.getByRole('heading', { name: 'Entraînement : choisis ta matière' })).toHaveClass(/sr-only/);
+  await expect(page.getByRole('button', { name: 'Retour' })).toBeVisible();
+  // « Surprends-moi » et « Révisions du jour » retirés (ticket 155) : on choisit sa matière soi-même.
+  await expect(page.getByRole('button', { name: /^Surprends-moi/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Révisions du jour/ })).toHaveCount(0);
+  // Tap 2 : la matière, puis son chemin de chapitres.
+  await page.getByRole('button', { name: 'Maths', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Entraînement · Maths/ })).toBeVisible();
 });

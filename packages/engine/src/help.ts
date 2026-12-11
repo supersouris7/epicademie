@@ -1,5 +1,5 @@
 /**
- * Règle d'aide unique (ticket #252, décision client du 09/12/2026, ADR 0070) : l'aide a un coût
+ * Règle d'aide unique (ticket #252, décision client du 09/12/2026, ADR 0072) : l'aide a un coût
  * visible, plafonné, et c'est le serveur qui compte les aides (jamais le client).
  *
  * - Entraînement : 3 indices gratuits par série, 1 seul par question. Chaque indice coûte 50 %

@@ -31,7 +31,7 @@ export function TrainingQuestion({
   readonly screen: TrainingScreen;
   readonly skill: Skill | undefined;
   readonly gender: Profile['gender'];
-  /** Bulle de Questy de l'indice demandé (quota de la série, ADR 0070). */
+  /** Bulle de Questy de l'indice demandé (quota de la série, ADR 0072). */
   readonly bubble: ReactNode;
   readonly onPick: (point: Point | null) => void;
   readonly onSubmit: (response: Response) => void;

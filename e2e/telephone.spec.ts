@@ -22,18 +22,20 @@ async function newPlayer(page: Page): Promise<void> {
 
 const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!;
 
-test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD toujours visibles', async ({ page }) => {
+test('saisie : réponse repliée au repos, barre en bas, un seul outil, énoncé et HUD toujours visibles', async ({
+  page,
+}) => {
   await newPlayer(page);
   await page.goto('/partie/entrainement/m5-espace/m5-disque');
   const tab = (name: string) => page.getByRole('tab', { name });
   const key = page.getByRole('button', { name: '7', exact: true });
   const opened = page.getByRole('tab', { selected: true });
   const title = page.getByRole('heading', { level: 1 });
-  // Plus de champ « toucher pour répondre » : le pavé est déplié d'emblée si l'énoncé tient.
-  await expect(page.getByRole('button', { name: /toucher pour répondre/ })).toHaveCount(0);
-  await expect(key).toBeVisible();
-  await expect(opened).toHaveCount(1);
-  await expect(tab('Répondre')).toHaveAttribute('aria-selected', 'true');
+  // Au repos : le pavé est replié dans la barre, seul le champ de réponse reste au-dessus.
+  await expect(key).toBeHidden();
+  await expect(opened).toHaveCount(0);
+  const field = page.getByRole('button', { name: 'Ta réponse' });
+  await expect(field).toBeVisible();
   await expect(title).toBeInViewport({ ratio: 1 });
   await expectHud(page);
   const height = page.viewportSize()!.height;
@@ -44,12 +46,23 @@ test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD 
   for (const t of await page.getByRole('tab').all()) {
     expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
   }
-  // Entraînement : pas d'onglet sac (l'indice est le quota de la série, dans l'en-tête).
+  // Le champ de réponse replié est aussi une cible tactile.
+  expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+  // Entraînement : plus d'onglet sac (l'indice est le quota de la série, dans l'en-tête).
   await expect(tab('Équipement')).toHaveCount(0);
   await expect(page.getByText('Indices : 3 restants')).toBeVisible();
+  // Toucher le champ de réponse ouvre le pavé.
+  await field.click();
+  await expect(key).toBeVisible();
+  await expect(opened).toHaveCount(1);
+  await expect(tab('Répondre')).toHaveAttribute('aria-selected', 'true');
+  await expect(title).toBeInViewport({ ratio: 1 });
+  expect((await box(page, '[data-hud]')).y).toBe(hud.y);
   await expect(page.getByRole('button', { name: 'OK' })).toBeEnabled();
+  // Retoucher l'icône Réponse replie le pavé.
   await tab('Répondre').click();
   await expect(key).toBeHidden();
+  await expect(opened).toHaveCount(0);
 
   for (const name of ['Calculatrice', 'Répondre']) {
     await tab(name).click();
@@ -85,7 +98,7 @@ test('saisie : réponse dépliée, barre en bas, un seul outil, énoncé et HUD 
   await expect(ok).toBeInViewport({ ratio: 1 });
   await expect(ok).toBeEnabled();
   await ok.click();
-  // Réponse envoyée : la question suivante arrive avec son pavé déplié ; OK reste actif (coup de pouce sans réponse).
+  // Réponse envoyée : la question suivante arrive, sa réponse repliée au repos ; OK reste actif (coup de pouce sans réponse).
   await expect(ok).toBeEnabled();
 });
 
@@ -104,9 +117,12 @@ test('QCM : aucun outil, les choix restent affichés', async ({ page }) => {
 test('clavier de l’appareil ouvert : HUD, énoncé et champ dans la hauteur visible', async ({ page }) => {
   await newPlayer(page);
   await page.goto('/partie/entrainement/a5-verbes-irreguliers/a5-participe');
+  // Réponse au clavier de l’appareil : repliée au repos, l’icône Réponse (ou le champ) l’ouvre.
+  await expect(page.getByRole('tab', { name: 'Répondre' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Ta réponse' })).toBeHidden();
+  await page.getByRole('button', { name: 'Ta réponse' }).click();
   const answer = page.getByRole('textbox', { name: 'Ta réponse' });
   await expect(answer).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole('tab', { name: 'Répondre' })).toHaveCount(0);
   await answer.click();
   // Aucun navigateur de test n'ouvre de clavier : la zone visible est réduite comme il le ferait.
   const visible = Math.round(page.viewportSize()!.height * 0.55);
@@ -142,7 +158,7 @@ test('combat : équipements dans le sac, signalement et Pause dans le menu du HU
   await expect(page.locator('[data-hud]').getByRole('button')).toHaveCount(1);
   await page.getByRole('tab', { name: 'Équipement' }).click();
   const items = page.getByRole('tabpanel').getByLabel('Objets équipés').getByRole('button');
-  // Indice gratuit en tête (ADR 0070), puis les 2 objets équipés.
+  // Indice gratuit en tête (ADR 0072), puis les 2 objets équipés.
   await expect(items).toHaveCount(3);
   await expect(items.first()).toContainText('Indice gratuit');
   await expect(items.nth(1)).toContainText('Bouclier');
@@ -151,7 +167,7 @@ test('combat : équipements dans le sac, signalement et Pause dans le menu du HU
   await expectHud(page, { equipment: true });
 });
 
-test('combat sans objet équipé : l’onglet équipement ne montre que l’indice gratuit (3, ADR 0070)', async ({
+test('combat sans objet équipé : l’onglet équipement ne montre que l’indice gratuit (3, ADR 0072)', async ({
   page,
 }) => {
   await newPlayer(page);

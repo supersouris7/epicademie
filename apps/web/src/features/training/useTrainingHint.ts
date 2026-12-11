@@ -5,7 +5,7 @@ import type { TrainingScreen } from './state.ts';
 const noop = () => undefined;
 
 /**
- * Bulle de Questy de l'indice (ADR 0070) : demandé avant de répondre (quota de 3 par série, le
+ * Bulle de Questy de l'indice (ADR 0072) : demandé avant de répondre (quota de 3 par série, le
  * bouton est dans l'en-tête) ou automatique au 2e essai après une erreur (ce qui cloche, puis
  * l'indice de la correction). La bulle s'ouvre d'elle-même à chaque nouvel indice.
  */

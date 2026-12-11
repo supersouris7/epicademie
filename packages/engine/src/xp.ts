@@ -55,7 +55,7 @@ export function defiXpForAnswer(a: AnswerXpInput): number {
 }
 
 /**
- * Entraînement (ADR 0044, règle d'aide unique ADR 0070) : 10 par question trouvée du premier coup,
+ * Entraînement (ADR 0044, règle d'aide unique ADR 0072) : 10 par question trouvée du premier coup,
  * 5 rattrapée au 2e essai ; ni vitesse ni série (le combo est remis à zéro). Un indice demandé avant
  * de répondre coûte 50 % de l'XP de la question (arrondi). Bonus de sans-faute à part
  * (`PERFECT_BONUS`) et bonus « Série autonome » (`AUTONOMOUS_BONUS_XP`, help.ts).

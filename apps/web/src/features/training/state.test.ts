@@ -91,7 +91,7 @@ describe('réponses', () => {
     const hinted = reducer({ ...playing(), streak: 6 }, { type: 'hinted', level: 1, remaining: 2 });
     expect(hinted).toMatchObject({ hintLevel: 1, hints: 2 });
     const s = reducer(hinted, answer(ok));
-    // Indice demandé : moitié d'XP (5 au lieu de 10) et série (combo) remise à zéro (ADR 0070).
+    // Indice demandé : moitié d'XP (5 au lieu de 10) et série (combo) remise à zéro (ADR 0072).
     expect(s.answered).toMatchObject({ correct: true, xp: 5, streak: 0 });
     expect(s.streak).toBe(0);
     const next = reducer(s, { type: 'drawn', current: playing().current!, lastOne: false });

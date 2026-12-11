@@ -271,7 +271,7 @@ async function settleDefi(
 }
 
 /**
- * Indice avant de répondre (règle d'aide unique, ADR 0070) : 1 par question, 3 par série, gratuits
+ * Indice avant de répondre (règle d'aide unique, ADR 0072) : 1 par question, 3 par série, gratuits
  * (aucun objet consommé). Le serveur compte lui-même les indices pris (`sessions.hints`) : le 4e
  * indice de la série et tout rang au-delà du 1er par question sont refusés (409). Aucun indice
  * hors de l'Entraînement (défis, évaluation…) : 409.
@@ -300,7 +300,7 @@ async function takeHint(tx: Tx, sessionId: string, q: HintRequest): Promise<Hint
 /**
  * Coffre de fin de défi : nouveau record seulement, de la rareté du score (null sous le minimum),
  * et seulement si la série donne droit à un coffre (au plus 1 question aidée, aucune trouvée au
- * 2e essai — ADR 0070). Un seul coffre complet par notion et par jour (décision du 09/12/2026,
+ * 2e essai — ADR 0072). Un seul coffre complet par notion et par jour (décision du 09/12/2026,
  * docs/adr/0019) : si le coffre du jour a déjà été ouvert sur cette portée (notion, ou matière
  * d'un défi), la partie ne donne que les pièces du coffre (`coinsOnly`, `spent`). Le premier
  * coffre du jour joué sur une notion à revoir monte d'un cran de rareté (`reviewDue`).
@@ -461,7 +461,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           const key = { mode: defi, subject: input.subject, grade: playedGrade(profile.grade) };
           await repo.raiseDefiBest(profile.id, { ...key, points: localBest });
         }
-        // Quota d'indices de la série (3), tenu par le serveur (ADR 0070).
+        // Quota d'indices de la série (3), tenu par le serveur (ADR 0072).
         return { id: await repo.insertSession({ ...created, device }), hints: HINTS_PER_SERIES };
       });
     },
@@ -497,7 +497,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         if (a.attempt === 2) {
           // Second essai après l'erreur : seulement après une 1re réponse fausse à CETTE question,
           // une seule fois ; enregistré « avec aide ». Seul l'Entraînement le récompense (0 XP en
-          // défi, et un 2e essai ne compte pas pour le coffre de la série, ADR 0070).
+          // défi, et un 2e essai ne compte pas pour le coffre de la série, ADR 0072).
           const same = previous.filter((p) => p.skillId === a.skillId && p.level === a.level && p.seed === a.seed);
           if (!same.some((p) => p.attempt === 1 && !p.correct)) {
             throw conflict('Pas de second essai pour cette question');
@@ -507,7 +507,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           return { correct: result.correct, invalid: false, xp: caughtUp };
         }
         // L'aide est celle que le serveur a comptée, jamais celle que le client déclare : un indice
-        // demandé avant de répondre coûte 50 % d'XP sur la question (ADR 0070).
+        // demandé avant de répondre coûte 50 % d'XP sur la question (ADR 0072).
         const hinted = session.hints.includes(questionKey(a));
         const xp = defiOf(session.mode)
           ? defiXpForAnswer({
@@ -574,7 +574,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         const perfect = rows.length >= length && correct === rows.length;
         // Défis : bonus de fin selon le score (le sans-faute n'y a pas de sens, la série est sans fin).
         const defi = defiOf(session.mode);
-        // « Série autonome » : série terminée à l'Entraînement sans aucun indice (+5 XP, ADR 0070).
+        // « Série autonome » : série terminée à l'Entraînement sans aucun indice (+5 XP, ADR 0072).
         const autonomous = defi === null && rows.length >= length && session.hints.length === 0;
         const bonus = finishBonus(defi, perfect, correct) + (autonomous ? AUTONOMOUS_BONUS_XP : 0);
         // Droit au coffre de la série : au plus 1 question aidée, aucune trouvée au 2e essai.

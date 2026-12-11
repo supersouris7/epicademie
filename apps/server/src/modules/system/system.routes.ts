@@ -11,7 +11,7 @@ import type { Metrics } from '../../core/observability/metrics.ts';
  * - /api/health : le processus répond (sonde de vivacité) ;
  * - /api/ready  : la base répond aussi (sonde de disponibilité : retirer l'instance du
  *   répartiteur si elle échoue) ;
- * - /api/metrics : métriques Prometheus (jeton optionnel).
+ * - /api/metrics : métriques Prometheus (Bearer `METRICS_TOKEN` exigé ; 404 si aucun jeton configuré).
  */
 export interface SystemDeps {
   readonly ping: () => Promise<void>;
@@ -48,7 +48,10 @@ export function opsRoutes(deps: SystemDeps) {
     );
 
     typed.get('/metrics', { config: noLimit, schema: { hide: true } }, async (request, reply) => {
-      if (deps.metricsToken && request.headers.authorization !== `Bearer ${deps.metricsToken}`) {
+      // Sans jeton configuré, l'endpoint est désactivé : jamais de métriques publiques
+      // (volumétrie, paiements, erreurs — audit pré-production, OWASP A01/A05).
+      if (!deps.metricsToken) return send(reply, request, 'NOT_FOUND', 'Métriques désactivées');
+      if (request.headers.authorization !== `Bearer ${deps.metricsToken}`) {
         return send(reply, request, 'UNAUTHORIZED', 'Jeton requis');
       }
       return reply.type(deps.metrics.registry.contentType).send(await deps.metrics.registry.metrics());
