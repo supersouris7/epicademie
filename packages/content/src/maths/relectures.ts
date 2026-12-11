@@ -287,7 +287,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'm5-conversions-volume', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-disque', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-patron-cube', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
-  { skillId: 'm5-symetrie-axiale', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
+  { skillId: 'm5-symetrie-axiale', version: 2, lot: 'ma-5e-n05', date: '2026-12-11', verdict: 'ok' },
   { skillId: 'm5-symetrie-centrale', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-symetrie-proprietes', version: 2, lot: 'ma-5e-n05', date: '2026-12-09', verdict: 'ok' },
   { skillId: 'm5-angles-vocab', version: 2, lot: 'ma-5e-n06', date: '2026-12-09', verdict: 'ok' },

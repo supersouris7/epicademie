@@ -76,7 +76,7 @@ function axialPoint(rng: Rng, kind: AxisKind, c: number): Node {
 /** Mauvaises images classiques d'un point : autre axe, demi-tour, image décalée. */
 function axialMistakes(kind: AxisKind, c: number, a: Node) {
   const img = axialImage(kind, c, a);
-  const near = kind === 'h' ? { x: img.x + 1, y: img.y } : { x: img.x, y: img.y + 1 };
+  const near = kind === 'v' ? { x: img.x + 1, y: img.y } : { x: img.x, y: img.y + 1 };
   return [
     {
       point: { x: -a.x, y: -a.y },
