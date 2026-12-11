@@ -105,8 +105,9 @@ describe('accueil et lancement', () => {
   });
 
   it('matière sans référentiel : pas encore d’épreuve', async () => {
-    const res = await post('/api/v1/evaluations', { profileId, subject: 'anglais', kind: 'origines' });
+    const res = await post('/api/v1/evaluations', { profileId, subject: 'francais', kind: 'origines' });
     expect(res.statusCode).toBe(400);
+    expect(res.body).toContain('Pas encore d’épreuve');
   });
 
   it('un profil Adulte est évalué au niveau 3e (Origines sur la 4e)', async () => {

@@ -2,7 +2,8 @@
  * Budget de poids du front (`pnpm budget`, après `pnpm build` de production) : échoue si le JavaScript chargé
  * au premier affichage ou un morceau de code dépasse son plafond. Tailles brotli (ce que le serveur envoie).
  *
- *  - démarrage : le script d'entrée et les morceaux préchargés par `index.html` (le jeu) et `admin.html` ;
+ *  - démarrage : le script d'entrée et les morceaux préchargés par `index.html` (le jeu), `admin.html` et
+ *    `rejoindre.html` (page des invités du Quiz TV) ;
  *  - morceau : le plus gros fichier JavaScript du build (le contenu d'une matière : un morceau par matière, ADR 0062) ;
  *  - total : tout le JavaScript du build (tous écrans et toutes matières).
  *
@@ -19,6 +20,8 @@ const BUDGETS = {
   startGame: 290 * KB,
   /** JavaScript du premier affichage de la console d'administration. */
   startAdmin: 125 * KB,
+  /** JavaScript du premier affichage de la page des invités du Quiz TV (téléphones, réseau mobile). */
+  startJoin: 130 * KB,
   /** Plus gros morceau de code, toutes matières comprises (français : contenu 3e, lot fr-3e-06 : 520 → 560 Ko). */
   biggestChunk: 560 * KB,
   /** Total du JavaScript du build (contenu des matières ajouté lot après lot, chargé à la demande : 2800 → 3200 Ko). */
@@ -58,6 +61,7 @@ const kb = (n) => `${(n / KB).toFixed(0)} Ko`;
 const results = [
   ['démarrage du jeu', sum(startFiles('index.html')), BUDGETS.startGame],
   ['démarrage de la console', sum(startFiles('admin.html')), BUDGETS.startAdmin],
+  ['démarrage de la page des invités', sum(startFiles('rejoindre.html')), BUDGETS.startJoin],
   [`plus gros morceau (${biggest?.[1]})`, biggest?.[0] ?? 0, BUDGETS.biggestChunk],
   ['total du JavaScript', sum(allJs), BUDGETS.totalJs],
 ];

@@ -8,9 +8,10 @@ import {
   type Profile,
   type ProfileCreate,
   type ProfileUpdate,
+  type TitleChoice,
 } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
-import { classRewards, inventory, ownedHeroes, profiles, type ProfileRow } from '../../db/schema.ts';
+import { classRewards, inventory, masteryRewards, ownedHeroes, profiles, type ProfileRow } from '../../db/schema.ts';
 
 /** Accès aux données des profils (aucune règle métier ici : voir profiles.service.ts). */
 
@@ -29,6 +30,9 @@ export const toProfile = (row: ProfileRow): Profile => ({
   soundOn: row.soundOn,
   musicOn: row.musicOn,
   duelSubjects: row.duelSubjects ?? null,
+  duelGames: row.duelGames,
+  duelWins: row.duelWins,
+  titleChoice: row.titleChoice ?? null,
   createdAt: row.createdAt.toISOString(),
 });
 
@@ -121,6 +125,35 @@ export function profilesRepo(db: Executor) {
       return row;
     },
 
+    /** Enregistre les titres portés (ceinture + insigne) ; la règle métier est dans le service. */
+    async setTitleChoice(id: string, choice: TitleChoice): Promise<ProfileRow | undefined> {
+      const [row] = await db.update(profiles).set({ titleChoice: choice }).where(eq(profiles.id, id)).returning();
+      return row;
+    },
+
+    /**
+     * Titres gagnés et récupérés d'un profil, prêts à être portés : clés « classe:palier » pour
+     * les titres de classe et « matière:classe:palier » pour les titres de matière.
+     */
+    async wonTitles(
+      id: string,
+    ): Promise<{ readonly classes: ReadonlySet<string>; readonly subjects: ReadonlySet<string> }> {
+      const classRows = await db
+        .select({ grade: classRewards.grade, tier: classRewards.tier })
+        .from(classRewards)
+        .where(and(eq(classRewards.profileId, id), isNotNull(classRewards.titleAt)));
+      const subjectRows = await db
+        .select({ target: masteryRewards.target, tier: masteryRewards.tier })
+        .from(masteryRewards)
+        .where(
+          and(eq(masteryRewards.profileId, id), eq(masteryRewards.kind, 'matiere'), isNotNull(masteryRewards.titleAt)),
+        );
+      return {
+        classes: new Set(classRows.map((r) => `${r.grade}:${r.tier}`)),
+        subjects: new Set(subjectRows.map((r) => `${r.target}:${r.tier}`)),
+      };
+    },
+
     async remove(id: string): Promise<boolean> {
       const removed = await db.delete(profiles).where(eq(profiles.id, id)).returning({ id: profiles.id });
       return removed.length > 0;
@@ -138,6 +171,17 @@ export function profilesRepo(db: Executor) {
         .where(eq(profiles.id, id))
         .returning();
       return row;
+    },
+
+    /** Compte un duel joué, et une victoire pour le gagnant (compteurs de la fiche du profil). */
+    async recordDuel(id: string, won: boolean): Promise<void> {
+      await db
+        .update(profiles)
+        .set({
+          duelGames: sql`${profiles.duelGames} + 1`,
+          duelWins: sql`${profiles.duelWins} + ${won ? 1 : 0}`,
+        })
+        .where(eq(profiles.id, id));
     },
 
     /** Débite des diamants si le solde suffit (sinon `undefined`). */

@@ -107,13 +107,10 @@ describe('retours des joueurs', () => {
 
   it('notions dont les énoncés changent : version relevée', () => {
     for (const id of [
-      'm5-euclide',
       'm6-boss-fractions-gateau',
-      'm5-relatifs-sommes',
       'm5-boss-relatifs-piege-comparer',
       'm5-boss-fractions-piege-comparer',
       'm5-boss-fractions-reste',
-      'm5-fractions-problemes',
       'm5-boss-operations-cinema',
       'mcm1-boss-mental-piege',
     ]) {
@@ -121,6 +118,12 @@ describe('retours des joueurs', () => {
     }
     // La fraction quotient : portée à 5 niveaux (lot ma-6e-n02).
     expect(getAnySkill('m6-fraction-quotient')?.version).toBe(3);
+    // Division euclidienne : portée à 5 niveaux (lot ma-5e-n01).
+    expect(getAnySkill('m5-euclide')?.version).toBe(3);
+    // Fractions : notion portée à 5 niveaux (lot ma-5e-n03).
+    expect(getAnySkill('m5-fractions-problemes')?.version).toBe(3);
+    // Relatifs : énoncés modifiés une seconde fois (lot ma-5e-n02).
+    expect(getAnySkill('m5-relatifs-sommes')?.version).toBe(3);
     // « Estimer » (cm1) : énoncés modifiés une seconde fois (lot ma-cm1-n03).
     expect(getAnySkill('mcm1-estimer')?.version).toBe(3);
   });

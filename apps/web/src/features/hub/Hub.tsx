@@ -26,7 +26,7 @@ const MAIN_LABEL =
   'font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:flex-1 sm:text-3xl lg:text-4xl phone:flex-1';
 
 /** Écran des modes qui n'ouvrent pas l'écran générique de choix de matière. */
-const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene' };
+const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene', quiz: '/quiz-tv' };
 
 /**
  * Accueil : l'encadré du jour à côté des deux grands modes (au-dessus sur téléphone), puis les Défis et
@@ -125,7 +125,7 @@ export function Hub({ profile }: { readonly profile: Profile }) {
               </span>
             )}
           </h2>
-          {/* Multijoueur (ancien onglet « Multi »). Les amis et le mode TV restent joignables par leur adresse. */}
+          {/* Multijoueur (ancien onglet « Multi »). Quiz TV : tuile verrouillée « À venir », mais l'écran de jeu reste joignable par son adresse. */}
           <ul className="grid grid-cols-2 gap-4 phone:grid-cols-1">
             {MODES.filter((m) => m.category === cat.id).map((mode, i) => (
               <ModeTile

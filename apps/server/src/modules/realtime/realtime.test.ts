@@ -213,6 +213,11 @@ describe('temps réel', () => {
     // Second duel du jour : XP seulement, pièces inchangées.
     const after = await totals();
     expect(after.map((p) => [p?.xp, p?.coins])).toEqual(before.map((p) => [40, p?.coins]));
+    // Fiche du profil : deux duels joués par chacun, deux victoires pour Léa (gagnante des deux).
+    expect(after.map((p) => [p?.duelWins, p?.duelGames])).toEqual([
+      [2, 2],
+      [0, 2],
+    ]);
   });
 
   it('ignore les messages invalides et limite le débit des messages', async () => {

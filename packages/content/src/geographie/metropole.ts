@@ -221,7 +221,7 @@ function carteMetropoles(rng: Rng, level: Level): QuestionDraft | undefined {
       prompt:
         level === 1
           ? `Sur quel continent se trouve **${m.nom}** ?`
-          : `Attention aux pièges ! Sur quel continent faut-il placer **${m.nom}** ?`,
+          : `Sur quel continent faut-il placer **${m.nom}** ?`,
       figure: { kind: 'map', map: 'monde' },
       ...choice(
         rng,
