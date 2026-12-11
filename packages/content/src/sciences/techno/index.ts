@@ -12,13 +12,17 @@ import { contraintesUtilisateurs } from './contraintes-utilisateurs.ts';
 import { croquisSchemas } from './croquis-schemas.ts';
 import { cybersecurite3e } from './cybersecurite-3e.ts';
 import { cycleVie } from './cycle-vie.ts';
+import { cycleVieArgumenter } from './cycle-vie-argumenter.ts';
 import { fonctionsEnergie } from './fonctions-energie.ts';
 import { donneesEchangees } from './donnees-echangees.ts';
 import { donnees } from './fichiers.ts';
 import { evenementsMessages3e } from './evenements-messages-3e.ts';
+import { evolutionObjets } from './evolution-objets.ts';
 import { flux } from './flux.ts';
+import { impactEnvironnemental } from './impact-environnemental.ts';
 import { impacts } from './impacts.ts';
 import { internet3e } from './internet-3e.ts';
+import { inventions } from './inventions.ts';
 import { materiaux } from './materiaux.ts';
 import { materiauxProcedes } from './materiaux-procedes.ts';
 import { modifierForme } from './modifier-forme.ts';
@@ -81,6 +85,14 @@ export const TECHNO_CHAPTERS: readonly Chapter[] = [
     domain: 'technologie',
     title: 'Objets communicants',
     skills: [reseauProtocole, adresseIp, programmeEvenements, donneesEchangees],
+  },
+  {
+    id: 't3-innovation-cycle-vie',
+    subject: 'sciences',
+    grade: '3e',
+    domain: 'technologie',
+    title: 'Innovation et cycle de vie',
+    skills: [inventions, evolutionObjets, cycleVieArgumenter, impactEnvironnemental],
   },
   {
     id: 't3-programmation',
