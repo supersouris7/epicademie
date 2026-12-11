@@ -1,5 +1,13 @@
 import { useEffect } from 'react';
-import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
+import { weekOf } from '@epicademie/engine';
 import { api, type Daily, type StreakChestDays } from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
 import { bossesKey } from '../../shared/api/queries.ts';
@@ -21,6 +29,18 @@ export const playedMonthQuery = (profileId: string, month: string) =>
     // Jouer ajoute un jour : relu à chaque retour sur l'onglet.
     staleTime: 0,
   });
+
+/**
+ * Jours joués cette semaine (lundi → dimanche autour de `day`, 0 à 7) : le calendrier des activités
+ * donne les jours joués par mois, et la semaine peut chevaucher deux mois.
+ */
+export function useWeekPlayed(profileId: string, day: string): number {
+  const week = weekOf(day);
+  const months = [...new Set(week.map((d) => d.slice(0, 7)))];
+  const results = useQueries({ queries: months.map((month) => playedMonthQuery(profileId, month)) });
+  const played = new Set(results.flatMap((r) => r.data?.days ?? []));
+  return week.filter((d) => played.has(d)).length;
+}
 
 /** Ouverture du coffre du jour : la carte, le solde et le sac sont remis à jour. */
 export function useOpenDailyChest(profileId: string) {

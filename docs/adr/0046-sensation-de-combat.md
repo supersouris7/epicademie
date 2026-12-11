@@ -21,8 +21,11 @@ Le serveur décide ; l'écran n'affiche que le coup qu'il renvoie.
   bonnes réponses rapides (ADR 0048).
 - **Duels** : critique si la réponse est juste et donnée dans la durée de référence de la question
   (`referenceSecondsOf`, mesurée par le serveur) ; purement visuel : cœurs et XP inchangés.
-- Combo affiché à partir de 2 (`COMBO_SHOWN_FROM`). Critique : étoile et mot, pas la couleur seule. Les animations
-  suivent « réduire les animations » ; les sons suivent le réglage « Effets sonores ».
+- Combo affiché à partir de 2 (`COMBO_SHOWN_FROM`). Critique : étoile et mot, pas la couleur seule — badge doré
+  « ★ CRITIQUE ! » sur le coup en Mode Histoire et sur le dernier tir en Duels. Les animations
+  suivent « réduire les animations » ; les sons suivent le réglage « Effets sonores » (critique ou combo visible :
+  son « combo », comme en Défis).
+- **Bilan de combat** (Mode Histoire) : « Dégâts · ★ Critiques · 🔥 Combo max ».
 
 ## Équilibrage (`combat.test.ts`)
 

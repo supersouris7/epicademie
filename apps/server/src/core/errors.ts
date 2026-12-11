@@ -47,3 +47,5 @@ export const gone = (message: string) => new AppError('GONE', message);
 export const premiumRequired = () =>
   new AppError('PREMIUM_REQUIRED', 'Ce chapitre fait partie de l’abonnement familial : demande à tes parents !');
 export const badRequest = (message: string) => new AppError('BAD_REQUEST', message);
+/** Débit dépassé sur une action précise (ex. mauvaises réponses en boucle) : 429. */
+export const tooManyRequests = (message: string) => new AppError('RATE_LIMITED', message);

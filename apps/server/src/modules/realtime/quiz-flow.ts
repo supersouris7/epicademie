@@ -63,7 +63,7 @@ export function createFlow({ rooms, now, push }: FlowDeps) {
     const q = current(g);
     if (!room || !q) return;
     const order = ranking(g, room, (p) => p.score);
-    const counts = [0, 0, 0, 0];
+    const counts = Array.from({ length: q.options.length }, () => 0);
     g.previousReference = Math.max(0, ...g.asked.values());
     g.asked.set(q.target, (g.asked.get(q.target) ?? 0) + 1);
     for (const s of joined(room)) {

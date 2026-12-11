@@ -1,5 +1,7 @@
 import { BarEnergy, type BarShape } from '../../shared/ui/game/energy/BarEnergy.tsx';
 import { energyLevel } from '../../shared/ui/game/energy/level.ts';
+import { BarFire } from '../../shared/ui/game/fire/BarFire.tsx';
+import { fireLevel } from '../../shared/ui/game/fire/level.ts';
 import type { TrainingScreen } from './state.ts';
 
 /** Forme de la barre de la série : celle des barres du combat (h-5, bordure de 2 px, inclinée en diagonale). */
@@ -20,7 +22,7 @@ const RELIEF = 'shadow-[inset_0_2px_0_rgba(255,255,255,0.4),inset_0_-2px_0_rgba(
  * Progression de la série en cases : une par question prévue, grise tant qu'elle n'est pas jouée,
  * verte si juste, orange si trouvée au 2e essai, rouge si fausse (couleur seule, léger relief) ; la case en cours est soulignée. Les cases se partagent la
  * largeur (elles rétrécissent quand la série est longue). La partie jouée prend feu avec les bonnes
- * réponses d'affilée.
+ * réponses d'affilée (braises à 4, feu doux à 5 d'affilée).
  */
 export function SeriesBar(p: { readonly marks: readonly Issue[]; readonly total: number; readonly streak: number }) {
   const played = Math.min(p.marks.length, p.total);
@@ -62,6 +64,11 @@ export function SeriesBar(p: { readonly marks: readonly Issue[]; readonly total:
       </div>
       <BarEnergy
         level={ratio > 0 ? energyLevel(p.streak, 'training') : null}
+        bar={SERIES_SHAPE}
+        fill={{ from: 'left', ratio }}
+      />
+      <BarFire
+        level={ratio > 0 ? fireLevel(p.streak, 'training') : null}
         bar={SERIES_SHAPE}
         fill={{ from: 'left', ratio }}
       />

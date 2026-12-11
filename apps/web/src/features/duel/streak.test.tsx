@@ -37,13 +37,21 @@ describe('série du duel', () => {
     expect(follow(duel(shot(1)), duel(shot(4, 'opponent')))).toBe(0);
   });
 
-  it('feu sur ma barre seulement, à 3 d’affilée', () => {
+  it('énergie et feu sur ma barre seulement, à 3 d’affilée', () => {
     const { rerender } = render(<DuelBar view={duel()} streak={1} />);
     expect(screen.queryByTestId('bar-energy')).toBeNull();
+    expect(screen.queryByTestId('bar-fire')).toBeNull();
+    rerender(<DuelBar view={duel()} streak={2} />);
+    expect(screen.getByTestId('bar-fire')).toHaveAttribute('data-level', 'embers');
     rerender(<DuelBar view={duel()} streak={3} />);
     expect(screen.getByTestId('bar-energy')).toHaveAttribute('data-level', 'dense');
-    expect(screen.getByRole('img', { name: 'Léa : 3 vies sur 5' }).parentElement).toContainElement(
-      screen.getByTestId('bar-energy'),
+    expect(screen.getByTestId('bar-fire')).toHaveAttribute('data-level', 'flames');
+    const mine = screen.getByRole('img', { name: 'Léa : 3 vies sur 5' }).parentElement!;
+    expect(mine).toContainElement(screen.getByTestId('bar-energy'));
+    expect(mine).toContainElement(screen.getByTestId('bar-fire'));
+    // La barre de l'adversaire ne brûle pas.
+    expect(screen.getByRole('img', { name: 'Tom : 3 vies sur 5' }).parentElement).not.toContainElement(
+      screen.getByTestId('bar-fire'),
     );
   });
 });

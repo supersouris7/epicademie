@@ -7,8 +7,10 @@ vi.mock('socket.io-client', async () => (await import('../testing/fakeSocket.ts'
 
 /** Aucun rappel de révision pour l'enfant (« prévision » reste permis). */
 const REMINDER = /à revoir|(?<!\p{L})révisions?(?!\p{L})/iu;
-/** Seule exception : la correction des erreurs en fin de Défi. */
-const ALLOWED: Readonly<Record<string, RegExp>> = { '../features/defis/DefiPlay.tsx': /Questions à revoir/g };
+/** Exception : la correction des erreurs en fin de Défi. */
+const ALLOWED: Readonly<Record<string, RegExp>> = {
+  '../features/defis/DefiPlay.tsx': /Questions à revoir/g,
+};
 
 const sources = import.meta.glob<string>(
   ['../**/*.{ts,tsx}', '!../**/*.test.{ts,tsx}', '!../design/**', '!../dev/**'],

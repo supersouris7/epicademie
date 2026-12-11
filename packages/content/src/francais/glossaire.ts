@@ -1700,7 +1700,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'valeur-d-un-temps',
     word: 'valeur d’un temps',
-    forms: ['valeurs des temps', 'valeur'],
+    forms: ['valeurs des temps', 'valeur', 'valeurs'],
     definition: 'Sens particulier qu’un temps prend dans une phrase.',
     example: 'Le présent peut annoncer un futur proche.',
   },
@@ -2142,7 +2142,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
   {
     id: 'aspect-borne',
     word: 'aspect borné',
-    forms: ['bornée'],
+    forms: ['bornée', 'borné'],
     definition: 'Façon de montrer une action en entier, avec ses limites.',
     example: 'Le roi régna trente ans.',
   },
@@ -2498,6 +2498,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Il est possible que tu aies dansé.',
   },
   {
+    id: 'voix-active',
+    word: 'voix active',
+    forms: ['active', 'actif'],
+    definition: 'Forme du verbe où le sujet fait l’action.',
+    example: '« La tempête a détruit la toiture. »',
+  },
+  {
     id: 'adjectif-appose',
     word: 'adjectif apposé',
     forms: ['apposé', 'apposée', 'apposés', 'apposées', 'adjectif en apposition'],
@@ -2616,5 +2623,19 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['dictées'],
     definition: 'Texte que l’on écrit sous la voix de quelqu’un d’autre, pour travailler l’orthographe.',
     example: 'Écrire une dictée.',
+  },
+  {
+    id: 'visee',
+    word: 'visée',
+    forms: ['visées'],
+    definition: 'Le but d’un texte : raconter, informer, convaincre, faire rire.',
+    example: 'Une affiche qui dit « Venez ! » veut convaincre.',
+  },
+  {
+    id: 'procede-ecriture',
+    word: 'procédé',
+    forms: ['procédés'],
+    definition: 'Un moyen que choisit l’auteur pour produire un effet.',
+    example: 'Répéter « jamais » est un procédé.',
   },
 ];
