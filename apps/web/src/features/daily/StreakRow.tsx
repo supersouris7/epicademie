@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Chest, Streak } from '@epicademie/shared';
 import { ChestCascade, ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
-import { useOpenStreakChest, useStreakCatchUp, useWeekPlayed } from './api.ts';
+import { useOpenStreakChest, useStreakCatchUp } from './api.ts';
 import { useOpeningSeen } from './openingSeen.ts';
 import { StreakBar } from './StreakBar.tsx';
 import { ECONOMY } from '@epicademie/engine';
@@ -22,8 +22,6 @@ export function StreakRow({
 }) {
   const { data: won } = useStreakCatchUp(profileId);
   const open = useOpenStreakChest(profileId);
-  // La barre compte les jours joués cette semaine, pas la série d'affilée (qui attribue les coffres).
-  const weekDays = useWeekPlayed(profileId, day);
   /** Butin du coffre qui vient d'être ouvert : l'écran d'ouverture le montre. */
   const [opened, setOpened] = useState<Chest | null>(null);
   // L'ouverture du jour (écran plein) montre elle-même les coffres de la série : ils attendent qu'elle soit passée.
@@ -32,7 +30,7 @@ export function StreakRow({
   return (
     <>
       {/* Récompenses miniatures sur la barre, non cliquables ; on ouvre un coffre depuis la tuile dessous. */}
-      <StreakBar weekDays={weekDays} chests={streak.chests} />
+      <StreakBar streak={streak} />
       {/* Seulement la prochaine récompense : le premier coffre pas encore ouvert (sinon le dernier, ouvert). */}
       <RewardsLine />
       {next && (
