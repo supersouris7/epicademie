@@ -10,6 +10,10 @@
 @custom-variant land (@media (orientation: landscape) and (min-width: 900px));
 /* Écran coupé en deux colonnes (outils sur le côté) dès qu'il y a la place en largeur, téléphone couché compris. */
 @custom-variant side (@media (orientation: landscape) and (min-width: 640px));
+/* Téléphone tenu droit : la place manque en hauteur. */
+@custom-variant phone (@media (orientation: portrait) and (max-width: 640px));
+/* Clavier de l'appareil ouvert sur un champ de réponse (voir useDeviceKeyboard). */
+@custom-variant typing (html[data-typing] &);
 
 @theme inline {
   --color-bg: var(--bg);
@@ -43,6 +47,18 @@
   --radius-game-sm: var(--radius-sm);
   --radius-game: var(--radius-md);
   --radius-game-lg: var(--radius-lg);
+  /* Aucun libellé sous 14 px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+}
+
+/* Grand écran (ordinateur, télévision) : tout ce qui est en rem grandit d'environ 1,3 (textes dès 18 px). */
+@media (min-width: 1600px) and (min-height: 850px) {
+  :root {
+    font-size: 21px;
+    /* Le texte plus grand laisse moins de hauteur au dessin. */
+    --figure-max: 26dvh;
+  }
 }
 
 html,
@@ -56,13 +72,26 @@ body {
   overscroll-behavior: none;
 }
 
-body {
-  min-height: 100dvh;
-  /* Halo violet lumineux en haut, lueur orange discrète en bas, sans motif. */
-  background-image:
+:root {
+  /* Halo violet lumineux en haut, lueur orange discrète en bas, sans motif (fond de page, repris par le cache du HUD). */
+  --page-glow:
     radial-gradient(ellipse 90% 45% at 50% 0%, color-mix(in srgb, var(--af-violet-500) 55%, transparent), transparent),
     radial-gradient(ellipse 80% 35% at 50% 100%, color-mix(in srgb, var(--af-orange-500) 14%, transparent), transparent);
+}
+
+body {
+  min-height: 100dvh;
+  background-image: var(--page-glow);
   background-attachment: fixed;
+}
+
+/* Bande fixe en haut de l'écran, peinte comme le fond de la page (même dégradé, calé sur l'écran) : ce qui
+   défile dessous disparaît sans raccord visible. Hauteur fixée par le composant. */
+.page-cover {
+  background-color: var(--bg);
+  background-image: var(--page-glow);
+  background-size: 100% 100dvh;
+  background-repeat: no-repeat;
 }
 
 button {
@@ -103,26 +132,70 @@ button {
     --arena-h: 22dvh;
   }
 }
+/* Téléphone : la figure grandit au repos et se réduit quand un outil est ouvert. */
+@media (orientation: portrait) and (max-width: 640px) {
+  main:has([data-dock='rest']) {
+    --figure-max: 34dvh;
+  }
+  main:has([data-dock='rest'] [role='tabpanel'] button:nth-of-type(3)):has([data-figure]) {
+    --figure-max: 24dvh;
+  }
+  main:has([data-dock='open']) {
+    --figure-max: 12dvh;
+  }
+  /* Outil ouvert : la figure se réduit à la place restante plutôt que d'être coupée. */
+  main:has([data-dock='open']) [data-figure] {
+    min-height: 64px;
+  }
+}
+/* Clavier de l'appareil ouvert : l'écran de partie tient dans la hauteur visible, figure et scène réduites. */
+html[data-typing] .h-dvh:has([data-native-answer]) {
+  position: relative;
+  top: var(--visible-top);
+  height: var(--visible-height);
+}
+html[data-typing] main {
+  --figure-max: calc(var(--visible-height) * 0.18);
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  html[data-typing] main h1 {
+    font-size: 1.25rem;
+  }
+}
+html[data-typing] {
+  --arena-h: calc(var(--visible-height) * 0.18);
+}
 @media (max-height: 500px) {
   :root {
     --arena-h: 30dvh;
   }
 }
 
-/* Outil conseillé : halo doré qui pulse. */
+/* Outil conseillé : halo doré qui pulse. Anneau porté par un pseudo-élément dont seule l'opacité varie (pas de
+   repeinture de l'ombre à chaque image). */
 @keyframes glow {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 80%, transparent);
+    opacity: 0.8;
   }
   50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 0%, transparent);
+    opacity: 0;
   }
 }
 
 @utility glow {
-  animation: glow 1.4s var(--ease-in-out) infinite;
+  position: relative;
   outline: 3px solid var(--gold);
+  &::after {
+    content: '';
+    position: absolute;
+    /* Bord extérieur du cadre (la bordure fait --stroke-md). */
+    inset: calc(-1 * var(--stroke-md));
+    border-radius: inherit;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 80%, transparent);
+    pointer-events: none;
+    animation: glow 1.4s var(--ease-in-out) infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -131,6 +204,105 @@ button {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Coffre de la série gagné, pas encore ouvert : léger balancement, halo doré qui pulse et rayons qui tournent
+   lentement derrière lui. Seuls transform et opacity s'animent (aucun filtre ni ombre repeinte) ; chaque pseudo-
+   élément est sa propre couche composée (will-change). Réduire les animations : halo et rayons fixes. */
+@keyframes chest-ready-sway {
+  0%,
+  100% {
+    rotate: -5deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+@keyframes chest-aura-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+@keyframes chest-aura-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.chest-ready {
+  animation: chest-ready-sway 1.2s ease-in-out infinite;
+}
+.chest-aura {
+  pointer-events: none;
+  position: absolute;
+  inset: -55%;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    will-change: transform, opacity;
+  }
+  /* Rayons : douze faisceaux dorés, fondus vers le bord. */
+  &::before {
+    background: repeating-conic-gradient(
+      from 0deg,
+      color-mix(in srgb, var(--gold) 75%, transparent) 0deg 10deg,
+      transparent 10deg 30deg
+    );
+    mask-image: radial-gradient(circle, #000 15%, transparent 68%);
+    opacity: 0.8;
+    animation: chest-aura-spin 9s linear infinite;
+  }
+  /* Halo central. */
+  &::after {
+    inset: 20%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--gold) 85%, transparent) 0%, transparent 70%);
+    animation: chest-aura-pulse 1.6s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chest-ready,
+  .chest-aura::before,
+  .chest-aura::after {
+    animation: none;
+  }
+}
+
+/* Écran d'ouverture d'un coffre : texte au léger scintillement (un reflet doré le traverse), sans ombre noire
+   qui transparaît (le contour est un drop-shadow). Réduire les animations : texte blanc fixe. */
+@keyframes chest-twinkle {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -50% 0;
+  }
+}
+.chest-twinkle {
+  background: linear-gradient(100deg, #fff 35%, #fff6c8 48%, var(--gold) 52%, #fff 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 var(--outline));
+  animation: chest-twinkle 2.2s linear infinite;
+}
+.chest-twinkle b {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chest-twinkle {
+    animation: none;
+    background: none;
+    color: #fff;
   }
 }
 
@@ -175,6 +347,11 @@ button {
   box-shadow: var(--bevel), var(--drop-md);
 }
 
+/* Arrêt sur image à l'impact (BattleArena) : les personnages se figent un instant. */
+[data-frozen='true'] [data-sprite] {
+  animation-play-state: paused !important;
+}
+
 /* Bandes d'animation (Sprite.tsx) : la bande glisse d'une image à l'autre, sans interpolation. */
 @keyframes af-sprite {
   from {
@@ -182,5 +359,32 @@ button {
   }
   to {
     background-position-x: var(--sprite-to);
+  }
+}
+
+/* Chevron de la tuile « Prochain titre » : petit élan vers la droite toutes les ~4 s. */
+@keyframes nudge-chevron {
+  0%,
+  80%,
+  100% {
+    transform: translateX(0);
+  }
+  85% {
+    transform: translateX(5px);
+  }
+  90% {
+    transform: translateX(0);
+  }
+  95% {
+    transform: translateX(4px);
+  }
+}
+.nudge-chevron {
+  display: inline-block;
+  animation: nudge-chevron 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nudge-chevron {
+    animation: none;
   }
 }

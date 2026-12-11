@@ -52,6 +52,7 @@ export const FAITS_ENERGIE: readonly Fait[] = [
     'cnrtl-nucleaire',
     'Énergie dégagée par la fission du noyau d’atomes lourds ou la fusion de noyaux d’éléments légers',
   ),
+  fait('uranium', 'cnrtl-uranium', 'Corps simple, métal gris toxique'),
   // Conversions.
   prog('conversion', 'Conversion d’une forme d’énergie en une autre.'),
   prog(
@@ -164,6 +165,8 @@ export const FAITS_ENERGIE: readonly Fait[] = [
   fait('cuivre', 'cnrtl-cuivre', 'bon conducteur de l’électricité'),
   fait('argent', 'academie-argent', 'bon conducteur de la chaleur et de l’électricité'),
   fait('graphite', 'academie-charbon', 'Morceau de graphite utilisé comme conducteur.'),
+  fait('graphite-carbone', 'cnrtl-graphite', 'Carbone cristallisé, naturel ou synthétique, gris-noir'),
+  fait('carbone-non-metal', 'cnrtl-carbone', 'Corps simple métalloïde de symbole C'),
   fait(
     'ebonite',
     'academie-ebonite',

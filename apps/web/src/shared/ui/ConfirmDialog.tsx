@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { useEffect, useRef } from 'react';
 import { GameButton } from './game/GameButton.tsx';
 import { Questy } from './mascot/Questy.tsx';
 import type { MoodId } from './mascot/moods.ts';
@@ -16,6 +17,8 @@ interface ConfirmDialogProps {
   readonly mood?: MoodId;
   /** Choix positif (aide, rappel) : bouton de confirmation vert, l'autre neutre. Sinon : quitter. */
   readonly positive?: boolean;
+  /** Focus clavier (et télécommande) sur le bouton d'annulation à l'ouverture. */
+  readonly focusCancel?: boolean;
 }
 
 /** Confirmation aux couleurs de l'appli (remplace window.confirm, peu lisible sur tablette). */
@@ -29,7 +32,12 @@ export function ConfirmDialog({
   extra,
   mood = 'sad',
   positive = false,
+  focusCancel = false,
 }: ConfirmDialogProps) {
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (focusCancel) cancelButton.current?.focus();
+  }, [focusCancel]);
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -47,6 +55,7 @@ export function ConfirmDialog({
         <p className="text-lg">{message}</p>
         <div className="flex flex-wrap justify-center gap-3">
           <GameButton
+            ref={cancelButton}
             variant={positive ? 'surface' : 'success'}
             icon={positive ? undefined : 'icons-navigation-play'}
             onClick={onCancel}

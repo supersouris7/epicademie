@@ -38,7 +38,7 @@ export const FESTIVALS: readonly Festival[] = [
   },
   {
     en: 'Bonfire Night',
-    alt: ['Guy Fawkes Night', 'Fireworks Night'],
+    alt: ['Guy Fawkes Night', 'Fireworks Night', 'Firework Night'],
     date: '5 novembre',
     day: 5,
     month: 'November',
@@ -54,7 +54,7 @@ export const FESTIVALS: readonly Festival[] = [
     month: 'December',
     custom: 'des cartes de vœux et des cadeaux',
     typo: 'Chrismas',
-    clue: 'Pense au moment où l’on envoie des cartes de vœux et où les enfants attendent des cadeaux.',
+    clue: 'Pense aux cartes de vœux et aux cadeaux des enfants.',
   },
   {
     en: 'Pancake Day',

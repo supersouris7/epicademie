@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FamilyFriend, FriendsView, Profile } from '@epicademie/shared';
+import { classRewards } from '../../db/schema.ts';
 import { createTestApp, profileInput } from '../../testing/harness.ts';
 
 let t: Awaited<ReturnType<typeof createTestApp>>;
@@ -31,6 +32,10 @@ describe('amis d’autres familles', () => {
     const { lea, tom, lc, tc } = await twoFamilies();
     const tomCode = (await view(tc, tom.id)).code;
     expect(tomCode).toMatch(/^[A-Z2-9]{6}$/);
+    const chest = { rarity: 'commun', items: {}, coins: 0, diamonds: 0, hero: null };
+    await t.database.db
+      .insert(classRewards)
+      .values({ profileId: tom.id, grade: '5e', tier: 'argent', chest, titleAt: new Date() });
     // Le code est stable.
     expect((await view(tc, tom.id)).code).toBe(tomCode);
 
@@ -50,6 +55,8 @@ describe('amis d’autres familles', () => {
     ).toBe(400);
     const accepted = await tc.inject({ method: 'POST', url: `/api/v1/profiles/${tom.id}/friends/${lea.id}/accept` });
     expect(accepted.json<FriendsView>().friends).toMatchObject([{ id: lea.id, status: 'parents', myParentOk: false }]);
+    // Tant que l'amitié n'est pas active, son titre de classe n'est pas montré.
+    expect((await view(lc, lea.id)).friends[0]).not.toHaveProperty('classTier');
 
     // Espace parent : chaque parent valide pour son enfant.
     const pending = (await lc.inject('/api/v1/family/friends')).json<FamilyFriend[]>();
@@ -57,7 +64,7 @@ describe('amis d’autres familles', () => {
     await lc.inject({ method: 'POST', url: `/api/v1/profiles/${lea.id}/friends/${tom.id}/approve` });
     expect((await view(lc, lea.id)).friends).toMatchObject([{ status: 'parents', myParentOk: true }]);
     await tc.inject({ method: 'POST', url: `/api/v1/profiles/${tom.id}/friends/${lea.id}/approve` });
-    expect((await view(lc, lea.id)).friends).toMatchObject([{ id: tom.id, status: 'active' }]);
+    expect((await view(lc, lea.id)).friends).toMatchObject([{ id: tom.id, status: 'active', classTier: 'argent' }]);
     expect(await t.app.friends.activeIds(lea.id)).toEqual([tom.id]);
 
     // Retrait par l'un des deux : plus amis.

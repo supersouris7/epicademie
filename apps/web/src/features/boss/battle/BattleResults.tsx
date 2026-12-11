@@ -1,94 +1,88 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router';
 import { getSkill, type Chapter } from '@epicademie/content';
 import { accord, BOSS_MEDAL_LABELS, type BattleSummary, type Profile } from '@epicademie/shared';
-import { BossSays, HeroSays } from '../../../shared/battle/BattleScenes.tsx';
-import { bossSays, heroSays } from '../../../shared/lib/dialogue.ts';
-import { Confetti } from '../../../shared/ui/Confetti.tsx';
-import { ChestReveal } from '../../../shared/ui/game/ChestReveal.tsx';
-import { RecapScreen } from '../../training/index.ts';
-import { GameButton } from '../../../shared/ui/game/GameButton.tsx';
+import type { CelebrationEffect } from '../../../shared/ui/Celebration.tsx';
+import { EndFact, EndScreen } from '../../../shared/ui/game/EndScreen.tsx';
 import { GameIcon } from '../../../shared/ui/game/GameIcon.tsx';
-import { RewardBadge } from '../../../shared/ui/game/RewardBadge.tsx';
-import { QuestyPose } from '../../../shared/ui/mascot/QuestyPose.tsx';
+import { GameRecap } from '../../training/index.ts';
 import { characterSrc } from '../../../design/assets.ts';
 import { HeroFace } from '../../../shared/battle/HeroFace.tsx';
 import { bossPoseId } from '../../../design/bosses.ts';
+import { hasCombatPoses, poseImage } from '../../../design/combat-poses.ts';
 import { CharacterSprite } from '../../../shared/ui/game/CharacterSprite.tsx';
 import { BOSS_MEDAL_ICONS, bossOf } from '../../../design/bosses.ts';
 import { RELICS } from '../../../design/relics.ts';
 
-import { FROM_BATTLE } from './constants.ts';
-
-/** Pas encore vaincu : entraînement de la notion à renforcer (ou du chapitre). */
-function TrainButton({
-  chapter,
-  weak,
-  onExit,
-}: {
-  readonly chapter: Chapter;
-  readonly weak: ReturnType<typeof getSkill>;
-  readonly onExit: (to: string, state?: unknown) => void;
-}) {
+/** Bilan de combat : dégâts infligés, coups critiques et plus longue série. */
+export function BattleStats({ summary }: { readonly summary: BattleSummary }) {
+  const stats = [
+    { label: 'Dégâts', value: String(summary.damage) },
+    { label: '★ Critiques', value: String(summary.criticals) },
+    { label: '🔥 Combo max', value: summary.maxCombo > 0 ? `×${summary.maxCombo}` : '—' },
+  ];
   return (
-    <GameButton
-      variant="success"
-      size="lg"
-      icon="icons-navigation-lesson"
-      onClick={() =>
-        onExit(
-          weak
-            ? `/partie/entrainement/${chapter.id}/${weak.id}`
-            : `/jouer/entrainement/${chapter.subject}/${chapter.id}`,
-        )
-      }
-    >
-      {weak ? `On s’entraîne : ${weak.title}` : 'On s’entraîne'}
-    </GameButton>
+    <dl aria-label="Bilan du combat" className="cartoon bg-surface grid grid-cols-3 gap-2 p-3 text-center">
+      {stats.map((s) => (
+        <div key={s.label} className="flex flex-col-reverse justify-end">
+          <dt className="text-muted text-sm font-bold sm:text-base">{s.label}</dt>
+          <dd className="font-display text-3xl tabular-nums sm:text-4xl">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-/** Écran 2 du bilan : récap des notions, entraînement conseillé et suite proposée. */
-function BattleRecap({
-  profileId,
-  chapter,
-  summary,
-  weak,
-  onExit,
-}: {
-  readonly profileId: string;
-  readonly chapter: Chapter;
-  readonly summary: BattleSummary;
-  readonly weak: ReturnType<typeof getSkill>;
-  readonly onExit: (to: string, state?: unknown) => void;
-}) {
-  const navigate = useNavigate();
-  const location = useLocation();
+/** Victoire sans nouveau coffre (celui d'une médaille meilleure s'ouvre tout seul avant le bilan) : un mot positif. */
+function BattleChest({ summary }: { readonly summary: BattleSummary }) {
+  if (summary.chest || !summary.won) return null;
   return (
-    <RecapScreen profileId={profileId} rows={summary.skills}>
-      {!summary.won && <TrainButton chapter={chapter} weak={weak} onExit={onExit} />}
-      <GameButton
-        icon="icons-navigation-retry"
-        onClick={() => void navigate(location.pathname, { replace: true, state: { replay: Date.now() } })}
-      >
-        Rejouer
-      </GameButton>
-      <GameButton
-        variant="accent"
-        icon="icons-navigation-next"
-        onClick={() => onExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`, FROM_BATTLE)}
-      >
-        Autres boss
-      </GameButton>
-      <GameButton variant="accent" icon="icons-navigation-home" onClick={() => onExit('/hub')}>
-        Accueil
-      </GameButton>
-    </RecapScreen>
+    <p className="cartoon bg-surface-2 p-3 text-center font-bold">
+      Déjà maîtrisé ! Défie un autre boss pour gagner un coffre.
+    </p>
   );
 }
 
-/** Bilan du combat : victoire ou défaite, médaille, gains, et la suite proposée. */
+/** Fête du combat : confettis pour un boss vaincu, rien après une défaite. */
+function effectsOf(summary: BattleSummary): readonly CelebrationEffect[] {
+  if (!summary.won) return [];
+  return ['confetti'];
+}
+
+/** Médaille du combat, XP, et niveau ou pièces. */
+function BattleFacts({ summary }: { readonly summary: BattleSummary }) {
+  const { medal, newBest, xpGained, coinsGained, levelAfter, levelBefore } = summary;
+  return (
+    <>
+      {medal && (
+        <EndFact
+          icon={BOSS_MEDAL_ICONS[medal]}
+          big={BOSS_MEDAL_LABELS[medal]}
+          text={newBest ? 'nouveau record !' : 'ton record reste le même'}
+        />
+      )}
+      <EndFact icon="icons-resources-xp" big={`+${xpGained}`} text="XP" />
+      {levelAfter > levelBefore ? (
+        <EndFact accent big={`Niveau ${levelAfter}`} text="atteint !" />
+      ) : (
+        coinsGained > 0 && <EndFact icon="icons-resources-coin" big={`+${coinsGained}`} text="pièces" />
+      )}
+    </>
+  );
+}
+
+/** Éclat de relique de la 1re victoire. */
+function BattleLoot({ chapter }: { readonly chapter: Chapter }) {
+  const relic = RELICS[chapter.subject];
+  return (
+    <section className="cartoon bevel bg-accent flex flex-col items-center gap-3 p-4 text-center">
+      <GameIcon id={relic.icon} size={80} />
+      <h3 className="font-display text-toon text-2xl">1re victoire : un éclat de relique !</h3>
+      <p className="font-bold text-white">Tu gagnes un éclat du {relic.name} : retrouve-le dans Mes progrès.</p>
+    </section>
+  );
+}
+
+/** Bilan du combat : UN écran (boss vaincu ou pas, dégâts, médaille, gains) ; butin et récap à la demande. */
 export function BattleResults({
   profileId,
   summary,
@@ -104,113 +98,79 @@ export function BattleResults({
   readonly hero: Profile['hero'];
   readonly onExit: (to: string, state?: unknown) => void;
 }) {
-  const [screen, setScreen] = useState<'rewards' | 'recap'>('rewards');
+  const navigate = useNavigate();
+  const location = useLocation();
   const boss = bossOf(chapter);
   const weak = summary.weakSkill ? getSkill(summary.weakSkill) : undefined;
-  const bossPose = characterSrc(bossPoseId(boss.id, summary.won ? 'defeat' : 'victory'));
-  // Le mot de la fin : le héros (victoire ou « je reviendrai ») et le boss (KO ou moqueur).
-  const [lines] = useState(() => ({
-    hero: heroSays(hero, summary.won ? 'victory' : 'defeat'),
-    boss: bossSays(summary.won ? 'ko' : 'wins', boss.id),
-  }));
-  if (screen === 'recap') {
-    return <BattleRecap profileId={profileId} chapter={chapter} summary={summary} weak={weak} onExit={onExit} />;
-  }
+  const bossPose = hasCombatPoses(boss.id)
+    ? (poseImage(boss.id, summary.won ? 'ko' : 'victoire')?.src ?? null)
+    : characterSrc(bossPoseId(boss.id, summary.won ? 'defeat' : 'victory'));
+  const trainTo = weak
+    ? `/partie/entrainement/${chapter.id}/${weak.id}`
+    : `/jouer/entrainement/${chapter.subject}/${chapter.id}`;
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-5 px-4 py-6">
-      {summary.won && <Confetti />}
-      <div className="flex flex-col items-center gap-3 text-center">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 10 }}
-          className="flex items-end gap-2"
-        >
-          {/* Le héros en entier : victoire, ou la tête basse après une défaite. */}
+    <EndScreen
+      effects={effectsOf(summary)}
+      title={summary.won ? `${boss.name} est vaincu !` : `${boss.name} n’est pas encore vaincu`}
+      caption={
+        summary.won
+          ? summary.hearts === 3
+            ? `Sans perdre un cœur, ${accord(gender, 'champion', 'championne')} !`
+            : `Il te restait ${summary.hearts} cœur${summary.hearts > 1 ? 's' : ''}.`
+          : 'On s’entraîne un peu, et on revient !'
+      }
+      hero={
+        <div className="flex items-end gap-1">
+          {/* Le héros en entier : victoire, ou la tête basse après une défaite ; le boss KO ou derrière son bouclier. */}
           {summary.won ? (
-            <CharacterSprite hero={hero} state="victory" height={150} />
+            <CharacterSprite hero={hero} state="victory" height={100} />
           ) : (
-            <HeroFace hero={hero} expression={lines.hero.face} size={110} />
+            <HeroFace hero={hero} expression="determine" size={80} />
           )}
-          <QuestyPose pose={summary.won ? 'hero' : 'triste'} mood={summary.won ? 'proud' : 'sad'} size={110} />
-          {/* Le boss : KO après une victoire, à l'abri derrière son bouclier après une défaite. */}
           {bossPose && (
-            <img src={bossPose} alt="" aria-hidden className="h-[110px] w-[110px] object-contain sm:h-36 sm:w-36" />
+            <img
+              src={bossPose}
+              alt=""
+              aria-hidden
+              className={`h-[90px] w-[90px] object-contain${hasCombatPoses(boss.id) ? ' -scale-x-100' : ''}`}
+            />
           )}
-        </motion.div>
-        <h1 className="font-display text-4xl tracking-wide">
-          {summary.won ? `${boss.name} est vaincu !` : `${boss.name} n’est pas encore vaincu`}
-        </h1>
-        {/* Échange final : le héros, puis le boss. */}
-        <div className="flex w-full max-w-xl flex-col gap-2 text-left">
-          <HeroSays hero={hero} face={lines.hero.face} text={lines.hero.text} delay={0.6} />
-          <BossSays bossId={boss.id} name={boss.name} expression={lines.boss.face} text={lines.boss.text} delay={1.4} />
         </div>
-        <p className="text-muted text-xl font-bold">
-          {summary.won
-            ? summary.hearts === 3
-              ? `Sans perdre un cœur, ${accord(gender, 'champion', 'championne')} !`
-              : `Il te restait ${summary.hearts} cœur${summary.hearts > 1 ? 's' : ''}.`
-            : 'On s’entraîne un peu, et on revient le battre !'}
-        </p>
-      </div>
-
-      {summary.medal && (
-        <motion.section
-          initial={{ scale: 0.5, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.2, type: 'spring', stiffness: 220, damping: 12 }}
-          className="cartoon bg-surface flex items-center gap-4 p-4"
-        >
-          <GameIcon id={BOSS_MEDAL_ICONS[summary.medal]} size={72} />
-          <div className="flex min-w-0 flex-col">
-            <h2 className="font-display text-2xl tracking-wide">Médaille {BOSS_MEDAL_LABELS[summary.medal]}</h2>
-            <p className="text-muted font-bold">
-              {summary.newBest ? 'Nouveau record sur ce boss !' : 'Ton record reste le même.'}{' '}
-              {summary.medal === 'diamant'
-                ? 'Sans perdre un cœur et sans aide : parfait !'
-                : 'Reviens sans indice ni objet, en gardant tes cœurs, pour le diamant !'}
-            </p>
-          </div>
-        </motion.section>
-      )}
-
-      <div className="grid grid-cols-2 gap-3">
-        <RewardBadge tone="gold" icon="icons-resources-xp" value={`+${summary.xpGained}`} label="XP" />
-        <RewardBadge icon="icons-resources-coin" value={`+${summary.coinsGained}`} label="pièces" />
-      </div>
-
-      {summary.firstWin && (
-        <motion.section
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.3, type: 'spring' }}
-          className="cartoon bevel bg-accent flex flex-col items-center gap-3 p-4 text-center"
-        >
-          <GameIcon id={RELICS[chapter.subject].icon} size={80} />
-          <h2 className="font-display text-toon text-2xl">1re victoire : un éclat de relique !</h2>
-          <p className="font-bold text-white">
-            Tu gagnes un éclat du {RELICS[chapter.subject].name} : retrouve-le dans Mes progrès.
-          </p>
-        </motion.section>
-      )}
-
-      {/* Coffre de victoire, de la rareté de la médaille (parfois mieux). */}
-      {summary.chest && <ChestReveal chest={summary.chest} />}
-
-      {summary.levelAfter > summary.levelBefore && (
-        <div className="cartoon bevel bg-accent font-display text-toon p-4 text-center text-3xl">
-          Niveau {summary.levelAfter} atteint !
-        </div>
-      )}
-
-      {/* Après une défaite, l'entraînement est proposé tout de suite (pas de récompense à voir). */}
-      <div className="flex flex-wrap justify-center gap-3">
-        {!summary.won && <TrainButton chapter={chapter} weak={weak} onExit={onExit} />}
-        <GameButton size="lg" icon="icons-navigation-next" onClick={() => setScreen('recap')}>
-          Suite
-        </GameButton>
-      </div>
-    </div>
+      }
+      value={String(summary.damage)}
+      unit="dégâts infligés"
+      facts={<BattleFacts summary={summary} />}
+      chests={summary.chest ? [summary.chest] : []}
+      reward={summary.firstWin ? { label: 'Éclat de relique', content: <BattleLoot chapter={chapter} /> } : undefined}
+      details={{
+        label: 'Voir mon récap',
+        content: (
+          <>
+            <BattleChest summary={summary} />
+            <BattleStats summary={summary} />
+            <GameRecap profileId={profileId} rows={summary.skills} />
+          </>
+        ),
+      }}
+      primary={
+        summary.won
+          ? {
+              label: 'Autres boss',
+              icon: 'icons-navigation-next',
+              onClick: () => onExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`),
+            }
+          : {
+              label: weak ? `On s’entraîne : ${weak.title}` : 'On s’entraîne',
+              icon: 'icons-navigation-lesson',
+              variant: 'success',
+              onClick: () => onExit(trainTo),
+            }
+      }
+      secondary={{
+        label: 'Rejouer',
+        icon: 'icons-navigation-retry',
+        onClick: () => void navigate(location.pathname, { replace: true, state: { replay: Date.now() } }),
+      }}
+    />
   );
 }

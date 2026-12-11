@@ -63,9 +63,10 @@ test('Parcours clés utilisables en moins de 300 ms avec 50 ms de latence', asyn
     uploadThroughput: -1,
   });
 
-  // Première ouverture : nouvelle page, rien en mémoire.
+  // Première ouverture : nouvelle page, rien en mémoire, aucun joueur retenu (sinon droit à l'accueil).
+  await page.evaluate(() => localStorage.removeItem('epicademie.currentProfile'));
   await page.goto('/');
-  const player = page.getByRole('button', { name: new RegExp(name) });
+  const player = page.getByRole('button', { name: new RegExp(`^${name}`) });
   await expect(player).toBeVisible();
   await page.waitForTimeout(FIRST_LOOK_MS);
 
@@ -82,14 +83,14 @@ test('Parcours clés utilisables en moins de 300 ms avec 50 ms de latence', asyn
   ]);
   times['entrainement (chapitres)'] = await tap(page, () => button('Maths').click(), [
     ['h1', 'Entraînement · Maths'],
-    ['main ul li button', 'acquise'],
+    ['main ol li button', 'acquise'],
   ]);
   await back();
   await back();
   await home();
 
-  times.boss = await tap(page, () => button(/Mode Histoire/, false).click(), [['h1', 'Mode Histoire']]);
-  // L'Empereur du Savoir se présente une fois par jour : des appuis le passent.
+  times.boss = await tap(page, () => button(/^Histoire$/, false).click(), [['h1', 'Histoire']]);
+  // L'Empereur du Savoir se présente la première fois seulement : des appuis le passent.
   const emperor = page.getByRole('dialog', { name: 'L’Empereur du Savoir' });
   await expect(async () => {
     if (await emperor.count()) await emperor.click({ timeout: 500 });

@@ -21,11 +21,10 @@ describe('amis', () => {
     expect(await within(list).findByText(/Pas encore d’ami/)).toBeInTheDocument();
   });
 
-  it('Multijoueur : une seule mascotte, le bouton « Mes amis » ; plus de bannière sur l’accueil', async () => {
-    const { user } = renderApp('/multi');
-    expect(await screen.findByRole('button', { name: /Joueurs connectés/ })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Mes amis' }));
+  it('la bannière des joueurs connectés est dans « Mes amis » (page par son adresse, plus de bouton à l’accueil)', async () => {
+    renderApp('/amis');
     expect(await screen.findByRole('heading', { name: 'Mes amis' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Joueurs connectés/ })).toBeInTheDocument();
   });
 
   it('accueil : plus de bannière des joueurs connectés', async () => {
@@ -34,9 +33,10 @@ describe('amis', () => {
     expect(screen.queryByRole('button', { name: /Joueurs connectés/ })).not.toBeInTheDocument();
   });
 
-  it('plus aucun classement : ni accès depuis Multijoueur, ni page', async () => {
-    renderApp('/multi');
-    expect(await screen.findByRole('button', { name: 'Mes amis' })).toBeInTheDocument();
+  it('plus aucun classement : ni accès depuis l’accueil, ni page', async () => {
+    renderApp('/hub');
+    expect(await screen.findByRole('group', { name: 'Mon joueur' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mes amis' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Se comparer|Classement/i })).not.toBeInTheDocument();
   });
 });

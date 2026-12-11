@@ -1,6 +1,6 @@
 # Production des contenus — format et chaîne qualité
 
-Décision : [ADR 0034](../adr/0034-contenus-toutes-matieres.md). Référentiel des programmes : [referentiel/](referentiel/README.md).
+Décision : [ADR 0034](../adr/0034-contenus-toutes-matieres.md). Référentiel des programmes : [referentiel/](referentiel/README.md). Campus (campagnes de recherche) : [campus.md](campus.md).
 
 ## 1. Une notion, cinq niveaux
 
@@ -63,15 +63,16 @@ Exemples :
 | Texte à trous                       | `cloze`                         | chaque trou en saisie ou en liste ; correction trou par trou                                         |
 | Ordre (chronologie, phrase, étapes) | `order`                         | 3 à 6 éléments, un seul ordre juste                                                                  |
 | Carte                               | figure `map` + `choice` ou zone | fonds IGN ou Natural Earth ; aucune frontière contestée dans les questions                           |
-| Écoute                              | `audio` + tout type             | synthèse vocale de l'appareil ; le texte écouté n'apparaît pas avant la réponse                      |
+| Écoute (suspendue)                  | `audio` + tout type             | plus posée : pas de synthèse vocale (ADR 0061) ; seules les variantes sans `audio` sont tirées       |
 | Lecture de document                 | figure `document`               | extrait court ; texte original du domaine public ou écrit pour l'exercice                            |
 
 ### Audio
 
-`Question.audio = { text, lang }` (`lang` BCP 47 : `fr-FR`, `en-GB`, `es-ES`). Le texte lu n'apparaît pas dans l'énoncé
-(contrôle `audio` du validateur). Lecture par la voix locale de l'appareil (bouton « Écouter ») ; rien n'est envoyé à
-l'extérieur. Sans voix pour la langue, l'entraînement remplace la question par une autre de la notion : prévoir
-plusieurs variantes sans audio ou avec une autre langue. Au CM1 et CM2, le bouton lit aussi l'énoncé des autres questions.
+`Question.audio = { text, lang }` (`lang` BCP 47) reste décrit dans le type et contrôlé par le validateur (le texte
+écouté n'apparaît pas dans l'énoncé), mais **aucune question avec `audio` n'est posée** : la synthèse vocale a été
+supprimée (ADR 0061). `generate()` (`catalog.ts`) change de graine, de façon déterministe, tant que la question tirée
+a un `audio`. Toute notion doit donc avoir des variantes sans `audio` à chaque niveau (test de garde `sans-audio.test.ts`) ;
+une notion qui deviendrait entièrement audio doit être retirée des chapitres (liste explicite dans ce test).
 
 ### Forme des réponses structurées
 
@@ -99,6 +100,9 @@ plusieurs variantes sans audio ou avec une autre langue. Au CM1 et CM2, le bouto
   les limites des océans sont des conventions simplifiées (pas d'océan Austral).
 - Saisie : toucher (numéros, OK), clavier physique (chiffres, lettres, Retour arrière, Entrée) et télécommande
   (flèches pour passer d'un bouton à l'autre, OK pour valider).
+- Réponse écrite : la **première** réponse acceptée est la référence. Écrite en chiffres (« 300 », « 14 h 05 »,
+  « 4:30 », « 3.60 »), elle se saisit au pavé numérique ; sinon au clavier de l'appareil (ADR 0045). Un test
+  (`entry.test.ts`) vérifie que chaque générateur reste saisissable.
 
 ## 3. Explications, indices, corrections
 
@@ -124,9 +128,8 @@ plusieurs variantes sans audio ou avec une autre langue. Au CM1 et CM2, le bouto
 - Une réponse fausse n'est qu'un « pas encore » : ni « raté », ni « échec », ni « mauvaise réponse », ni
   « points faibles ». On dit « notion à renforcer », « pas encore », « Oups ! » et on invite à réessayer.
 - Après une erreur : explication ciblée, puis « Tu veux réessayer une question du même type ? ».
-- Demander un indice ou l'explication n'est **jamais** une erreur. Entraînement : les deux, à tout moment,
-  sans coût. Épreuve du chapitre : indice seulement (explication après la réponse). Boss : indice seulement,
-  attaque un peu moins forte.
+- Demander un indice n'est **jamais** une erreur. Entraînement et boss : avec un objet Indice (ADR 0043),
+  explication après la réponse.
 - Médailles de notion : réussite avec aide = or ; sans aide = diamant (« Reviens sans indice pour le
   diamant ! »). Une médaille gagnée n'est jamais perdue.
 - Accord selon le profil avec `accord()` (« seul » / « seule ») ; genre non renseigné : tournure neutre
@@ -273,3 +276,4 @@ phrases de l'un des quatre types.
 
 Gabarit et règles : `packages/content/src/referentiel/gabarit.ts`. Enregistrer le référentiel dans `REFERENTIALS` :
 `referentiel.test.ts` le contrôle alors automatiquement (rattachement des chapitres, prérequis, cycles, essentielles).
+Référentiels enregistrés : maths, sciences (version 1). Une classe de moins de 6 chapitres (sciences CM1, CM2) a au moins la moitié de ses compétences essentielles.

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
 import { createRng } from '../rng.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import type { Level, Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -33,9 +35,9 @@ describe('physique-chimie 4e : « Mouvement et interactions »', () => {
   it('porte les quatre notions du référentiel, à 5 niveaux (identifiant historique conservé)', () => {
     expect(notions.map((s) => [s.id, s.version])).toEqual([
       ['p4-vitesse', 2],
-      ['p4-interactions', 1],
+      ['p4-interactions', 2],
       ['p4-forces', 1],
-      ['p4-mouvement-force', 1],
+      ['p4-mouvement-force', 2],
     ]);
     for (const s of notions) expect(s.levels, s.id).toBe(5);
   });
@@ -68,6 +70,34 @@ describe('physique-chimie 4e : « Mouvement et interactions »', () => {
       const pieges = new Set(LEVELS.flatMap((l) => tirages(s.id, l).flatMap((q) => q.traps.map((t) => t.why))));
       expect(pieges.size, s.id).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it('explications : rien pour le détecteur, dernière bulle en gras ; un sens sourcé par notion', () => {
+    const chapitre = { id: 'p4-mouvement', subject: 'sciences', grade: '4e' } as const;
+    for (const s of notions) {
+      const rapport = analyzeSkill(s, chapitre);
+      expect({ counts: rapport.counts, words: rapport.words }, s.id).toEqual({ counts: {}, words: [] });
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) expect(q.steps.at(-1), q.prompt).toContain('**');
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('saisies : chaque écriture acceptée est jugée juste', () => {
+    for (const q of tirages('p4-mouvement-force', 4)) {
+      if (q.answer.kind !== 'text') continue;
+      for (const text of q.answer.accepted) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+    }
+    for (const [id, mot] of [
+      ['p4-interactions', 'interaction'],
+      ['p4-mouvement-force', 'force'],
+    ] as const)
+      for (const q of tirages(id, 3)) {
+        if (q.answer.kind !== 'cloze' || q.answer.blanks[0]?.mode !== 'list') throw new Error('texte à trous attendu');
+        const choix = q.answer.blanks[0].options[q.answer.blanks[0].correct]!;
+        expect(check(q, { kind: 'cloze', answers: [choix, mot] }).correct, q.prompt).toBe(true);
+      }
   });
 
   it('la bonne réponse des QCM change de place', () => {
@@ -145,7 +175,7 @@ describe('physique-chimie 4e : « Mouvement et interactions »', () => {
         expect(nature.correct === 1, auteur).toBe(auteur === 'la Terre' || auteur === 'l’aimant');
       });
     }
-    expect(systemes.size).toBe(3);
+    expect(systemes.size).toBe(6);
   });
 
   it('interactions : au niveau 5, aucune proposition ne répète les mêmes corps', () => {

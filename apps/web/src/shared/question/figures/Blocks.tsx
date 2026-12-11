@@ -6,7 +6,7 @@ const BLOCK_COLORS = {
   ask: '#5cb1d6',
   set: '#ff8c1a',
   change: '#ff8c1a',
-  say: '#9966ff',
+  say: '#bd9bff',
   repeat: '#ffab19',
   if: '#ffab19',
   until: '#ffab19',
@@ -27,7 +27,7 @@ function ControlBlock({
   elseBody?: readonly Block[];
 }) {
   const inner = (blocks: readonly Block[]) => (
-    <div className="ml-5 flex flex-col gap-1 rounded-l-lg bg-[var(--surface-2)] py-2 pl-2">
+    <div className="ml-5 phone:py-1 flex flex-col gap-1 rounded-l-lg bg-[var(--surface-2)] py-2 text-on-light pl-2">
       {blocks.map((c, i) => (
         <BlockView key={i} b={c} />
       ))}
@@ -35,18 +35,18 @@ function ControlBlock({
   );
   return (
     <div
-      className="w-fit rounded-lg border-2 border-black/20 text-base font-bold text-white"
+      className="phone:text-sm w-fit rounded-lg border-2 border-black/20 text-base font-bold text-on-light"
       style={{ backgroundColor: color }}
     >
-      <div className="px-3 py-2">{head}</div>
+      <div className="phone:py-0.5 px-3 py-2">{head}</div>
       {inner(body)}
       {elseBody && (
         <>
-          <div className="px-3 py-2">{elseHead}</div>
+          <div className="phone:py-0.5 px-3 py-2">{elseHead}</div>
           {inner(elseBody)}
         </>
       )}
-      <div className="h-4" />
+      <div className="phone:h-1.5 h-4" />
     </div>
   );
 }
@@ -60,7 +60,7 @@ function Pill({ children }: { children: ReactNode }) {
 function BlockView({ b }: { b: Block }) {
   const style = { backgroundColor: BLOCK_COLORS[b.op] };
   const cls =
-    'w-fit rounded-lg border-2 border-black/20 px-3 py-2 text-base font-bold text-white shadow-[0_3px_0_rgba(0,0,0,0.2)]';
+    'phone:py-0.5 phone:text-sm w-fit rounded-lg border-2 border-black/20 px-3 py-2 text-base font-bold text-on-light shadow-[0_3px_0_rgba(0,0,0,0.2)]';
   switch (b.op) {
     case 'ask':
       return (
@@ -129,8 +129,8 @@ function BlockView({ b }: { b: Block }) {
 
 export function Blocks({ program }: { program: readonly Block[] }) {
   return (
-    <div className="flex flex-col gap-1.5" role="img" aria-label="Programme en blocs">
-      <div className="w-fit rounded-t-2xl rounded-b-lg bg-[#ffbf00] px-3 py-2 text-base font-bold text-on-light">
+    <div className="phone:gap-1 flex flex-col gap-1.5" role="img" aria-label="Programme en blocs">
+      <div className="phone:py-0.5 phone:text-sm w-fit rounded-t-2xl rounded-b-lg bg-[#ffbf00] px-3 py-2 text-base font-bold text-on-light">
         quand le drapeau vert est cliqué
       </div>
       {program.map((b, i) => (

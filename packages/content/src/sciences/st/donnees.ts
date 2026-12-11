@@ -849,6 +849,11 @@ export const FAITS: readonly Fait[] = [
     citation:
       "pour les élèves de maternelle : 8 g de protéines de bonne qualité, 180 mg de calcium, 2,4 mg de fer ; pour les élèves de l'école élémentaire : 11 g de protéines de bonne qualité, 220 mg de calcium,2,8 mg de fer ; pour les adolescents : 17 à 20 g de protéines de bonne qualité, 300 à 400 mg de calcium, 4 à 7 mg de fer.",
   },
+  {
+    id: 'capillaire-nom',
+    source: 'academie-capillaire',
+    citation: 'Emprunté du latin capillaris, « relatif aux cheveux », dérivé de capillus, « cheveu ».',
+  },
   { id: 'repas-fruits', source: 'spf-alimentation-2019', citation: 'Au moins 5 fruits et légumes par jour' },
   {
     id: 'repas-legumes-secs',

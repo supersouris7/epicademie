@@ -1,11 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../check.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
 import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
 import type { Level, Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
 import { NOTIONS, SKILLS, SOURCE } from './reperes-4e.ts';
+
+type Notion = (typeof NOTIONS)[number];
+
+const SAISIE: Level = 4;
+const DOCUMENT: Level = 5;
+
+const ecrites = (n: Notion) => [
+  ...n.libres.map((l) => ({ ...l, montre: l.q, level: SAISIE })),
+  ...n.docs.flatMap((d) => d.qs.map((q) => ({ ...q, montre: [d.title, ...d.lines, q.q].join(' '), level: DOCUMENT }))),
+];
+
+/** La réponse figure-t-elle, en mots entiers, dans le texte montré ? */
+const contient = (texte: string, reponse: string) =>
+  new RegExp(`(?<!\\p{L}|\\d)${reponse.toLowerCase()}(?!\\p{L}|\\d)`, 'u').test(texte.toLowerCase());
 
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
 
@@ -36,7 +52,10 @@ describe('histoire 4e — Repères de 4e', () => {
       'h4-acteurs',
       'h4-vocabulaire-historique',
     ]);
-    for (const s of SKILLS) expect([s.levels, s.version], s.id).toEqual([5, 1]);
+    for (const s of SKILLS) {
+      expect([s.levels, s.version, s.sens?.length], s.id).toEqual([5, 2, 1]);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
   });
 
   it('cite pour chaque fait une source du registre, déclarée par la notion, et une citation', () => {
@@ -57,9 +76,7 @@ describe('histoire 4e — Repères de 4e', () => {
       expect(n.paires5.length, n.id).toBe(5);
       expect(n.libres.length, n.id).toBeGreaterThanOrEqual(5);
       for (const f of n.faits) expect(f.wrong.length, n.id).toBeGreaterThanOrEqual(3);
-      for (const l of n.libres) expect(l.traps.length, n.id).toBeGreaterThanOrEqual(2);
-      expect(n.docs.length, n.id).toBeGreaterThanOrEqual(2);
-      for (const d of n.docs) for (const q of d.qs) expect(q.wrong.length, n.id).toBeGreaterThanOrEqual(2);
+      for (const l of ecrites(n)) expect(l.traps.length, l.q).toBeGreaterThanOrEqual(2);
     }
   });
 
@@ -84,27 +101,69 @@ describe('histoire 4e — Repères de 4e', () => {
     }
   });
 
-  it('accepte les réponses libres justes et refuse leurs pièges', () => {
+  it('accepte les réponses écrites justes et refuse leurs pièges', () => {
     for (const [i, n] of NOTIONS.entries()) {
-      for (const l of n.libres) {
-        const question = questions(SKILLS[i]!.id, 4).find((q) => q.prompt.endsWith(l.q))!;
+      for (const l of ecrites(n)) {
+        const question = questions(SKILLS[i]!.id, l.level, 400).find((x) => x.prompt.endsWith(l.q))!;
         for (const text of l.accepted) expect(check(question, { kind: 'text', text }).correct, text).toBe(true);
-        for (const t of l.traps) expect(check(question, { kind: 'text', text: t.text }).correct, t.text).toBe(false);
+        for (const x of l.traps) expect(check(question, { kind: 'text', text: x.text }).correct, x.text).toBe(false);
       }
     }
   });
 
-  it('accepte à l’écrit les formulations justes relevées à la relecture', () => {
-    const trous = NOTIONS.flatMap((n) => n.faits.map((f) => f.gap));
-    const accepte = (debut: string, texte: string) =>
-      expect(trous.find(([avant]) => avant.startsWith(debut))?.[2], debut).toContain(texte);
-    accepte('En 1848, la France adopte', 'universel masculin');
-    accepte('En 1848, on passe', 'universel masculin');
-    accepte('Le commerce international', 'continuité');
-    accepte('Des années 1670', 'traite négrière');
-    accepte('Des années 1670', 'traite atlantique');
-    const libres = NOTIONS.flatMap((n) => n.libres.flatMap((l) => l.accepted));
-    for (const t of ['une affranchie', 'Louis Napoléon', 'Napoleon III']) expect(libres, t).toContain(t);
+  it('saisie : ni la consigne, ni le document, ni l’indice ne contiennent une réponse acceptée', () => {
+    for (const n of NOTIONS) {
+      for (const l of ecrites(n)) {
+        for (const answer of l.accepted) {
+          expect(contient(`${l.montre} ${l.indice}`, answer), `${l.q} → ${answer}`).toBe(false);
+        }
+      }
+      for (const f of n.faits) {
+        const [avant, apres, accepted] = f.gap;
+        for (const answer of accepted) {
+          expect(contient(`${avant} … ${apres} ${f.indice}`, answer), `${avant} → ${answer}`).toBe(false);
+        }
+        expect(contient(f.indice, f.a), f.q).toBe(false);
+      }
+    }
+  });
+
+  it('vérifie les calculs de durées et de siècles', () => {
+    const frise = NOTIONS[1]!;
+    const reponse = (debut: string) => frise.libres.find((l) => l.q.startsWith(debut))!.accepted[0];
+    expect(reponse('L’Encyclopédie paraît')).toBe(String(1772 - 1751));
+    expect(reponse('Combien d’années séparent le début')).toBe(String(1799 - 1789));
+    expect(reponse('L’affaire Dreyfus va')).toBe(String(1906 - 1894));
+    expect(reponse('Combien d’années séparent la proclamation')).toBe(String(1905 - 1870));
+    const etiquettes = frise.docs[0]!.qs.find((q) => q.q.startsWith('Combien d’années'))!;
+    expect(etiquettes.accepted[0]).toBe(String(1905 - 1789));
+    const romains: Record<number, string> = { 18: 'XVIII', 19: 'XIX' };
+    for (const annee of [1800, 1900]) {
+      expect(reponse(`À quel siècle appartient l’année ${annee}`)).toBe(`${romains[Math.ceil(annee / 100)]}e`);
+    }
+    for (const [bornes, duree] of frise.paires5) {
+      const [debut, fin] = bornes.split('-').map(Number);
+      expect(duree, bornes).toBe(`une durée de ${fin! - debut!} ans`);
+    }
+  });
+
+  it('remise en ordre : la réponse reprend les dates de la frise, dans l’ordre', () => {
+    for (const n of NOTIONS.filter((x) => x.ordre)) {
+      expect(n.ordre!.reperes.length, n.id).toBe(n.frise!.length);
+      expect(n.ordre!.reponse.match(/\d{3,4}/g), n.id).toEqual(n.frise!.map((r) => /\d{3,4}/.exec(r.date)![0]));
+    }
+  });
+
+  it('le détecteur ne signale plus rien et la dernière bulle donne la réponse en gras', () => {
+    for (const s of SKILLS) {
+      const report = analyzeSkill(s, { id: 'h4-reperes', subject: 'histoire', grade: '4e' });
+      expect({ id: s.id, counts: report.counts, words: report.words }).toEqual({ id: s.id, counts: {}, words: [] });
+      for (const level of LEVELS) {
+        for (let seed = 1; seed <= 30; seed++) {
+          expect(s.generate(createRng(seed), level).steps.at(-1), `${s.id} N${level}`).toContain('**');
+        }
+      }
+    }
   });
 
   it('définit au glossaire chaque terme en gras des mémos', () => {

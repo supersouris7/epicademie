@@ -8,14 +8,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  ARENA_VARIANTS,
-  KINDS,
-  PLANNED_ASSETS,
-  QUESTY_LOOK,
-  type AssetKind,
-  type PlannedAsset,
-} from '../../src/design/assets.ts';
+import { KINDS, PLANNED_ASSETS, QUESTY_LOOK, type AssetKind, type PlannedAsset } from '../../src/design/assets.ts';
 import { PALETTE } from '../../src/design/palette.ts';
 
 const WEB = fileURLToPath(new URL('../../', import.meta.url));
@@ -289,13 +282,9 @@ function kitRequests(): KitRequest[] {
   const numberOf = new Map<string, number>();
   const out: KitRequest[] = [];
   // Alex, les arènes et le boss des maths sont livrés (18/11/2026) : plus rien à demander pour eux (l'arme d'Alex reste).
-  // Les variantes d'arène ont leur propre fichier (kit-arenes.md).
   for (const p of PLANNED_ASSETS.filter(
     (q) =>
-      lot.pick(q) &&
-      !q.file.startsWith('characters/alex/') &&
-      !q.file.startsWith('environments/arenas/') &&
-      !q.file.startsWith('bosses/maths/golem-des-equations'),
+      lot.pick(q) && !q.file.startsWith('characters/alex/') && !q.file.startsWith('bosses/maths/golem-des-equations'),
   )) {
     if (numberOf.has(p.id)) continue;
     const n = out.length + 1;
@@ -390,35 +379,6 @@ COHÉRENCE DU KIT COMBAT
   return `${HEADER}\n${head}\n${body}\n\n---\n\n## Correspondance pour l'import (ne concerne pas ChatGPT)\n\n| Demande | Fichiers produits (ordre des cases) |\n|---|---|\n${map}\n`;
 }
 
-/** Fichier des arènes : décors fournis par le client, cadrages tirés par script (rien à demander à ChatGPT). */
-export function arenaFile(): string {
-  const bases = PLANNED_ASSETS.filter((p) => p.kind === 'arena');
-  const rows = ARENA_VARIANTS.map((v) => {
-    const k: AssetKind = KINDS[v.kind];
-    return `| \`${v.suffix || '(aucun)'}\` | ${k.final.join('×')} | ${v.ratio.toFixed(2)}:1 | ${k.framing} |`;
-  }).join('\n');
-  const list = bases.map((b) => `- \`${original(b)}\` — ${b.name} : ${b.prompt}`).join('\n');
-  return `${HEADER}
-# Épicadémie — Arènes
-
-${bases.length} décors fournis par le client (paysage 16:9, style cartoon, sol dégagé au centre), aucun à générer :
-
-${list}
-
-Chaque décor est décliné en ${ARENA_VARIANTS.length} cadrages par \`pnpm --filter @epicademie/web assets:arenas\` (jamais d'étirement) :
-
-| Suffixe | Final | Proportions | Cadrage |
-|---|---|---|---|
-${rows}
-
-Le jeu mesure le cadre et prend le cadrage dont les proportions sont les plus proches. Au-delà du panorama
-(21:9, 32:9, fenêtre très étirée), l'image garde ses proportions, centrée, avec des bords fondus sur un fond
-d'ambiance flouté de la même image ; les combattants restent groupés au centre.
-
-Pour changer un décor : déposer le nouveau PNG 16:9 au même nom dans \`assets-src/originals/environments/arenas/\`, puis relancer le script.
-`;
-}
-
 export function guide(): string {
   const built = buildLots();
   const n = built.at(-1)?.last ?? 0;
@@ -466,6 +426,38 @@ Ces dates viennent de l’article Wikipédia « GPT Image ». OpenAI ne précise
 
 Aucune image ne contient de texte, sauf le logo et le badge « XP ». Les libellés (« Jouer », « Collection », noms des matières, chiffres) sont écrits par l’application, pour rester lisibles et modifiables.
 
+## Poses de combat
+
+Les combattants du Mode Combat (héros et boss) sont des **images fixes**, une par pose ; le mouvement est animé par l’application (respiration, élan, recul, saut, chute). Pour chaque personnage, **deux planches** (consignes générées par la page du client) :
+
+**1. \`poses.png\` — 1024 × 1536, grille 4 × 4 (cases de 256 × 384)**, dans l’ordre de lecture :
+
+| Case | Pose | Utilisation |
+|---|---|---|
+| 1 | garde (debout, prêt) | attente ; **fixe l’échelle** de tout le personnage |
+| 2 | course | entrée en scène |
+| 3 | attaque (coup ou tir, bras tendu) | tir et riposte |
+| 4 | touché (recul) | coup reçu |
+| 5 | bouclier (main tendue, sans bouclier dessiné : le halo est ajouté) | bouclier |
+| 6 | victoire (poing levé) | victoire |
+| 7 | K.-O. (assis, étourdi) | défaite |
+| 8 à 16 | salue, pouce levé, montre du doigt, réfléchit, bras croisés, hausse les épaules, tient un coffre, lit un livre, explique (parle) | gestes du personnage qui parle dans les dialogues et les menus |
+
+**2. \`visages.png\` — 1536 × 1024, grille 4 × 3**, dans l’ordre de lecture : joie, rire, enthousiaste, confiant, déterminé, clin d’œil, surprise, réflexion, affection, colère, triste, étourdi. Ils servent au HUD du combat et aux écrans qui montrent le visage du héros.
+
+Règles pour chaque case : **PNG à fond transparent**, personnage **entier**, **tourné vers la droite** (les adversaires sont retournés par l’application), **même échelle** d’une pose à l’autre, **pieds sur la même ligne** (vers 92 % de la hauteur de la case), pas de décor ni de sol ni d’ombre au sol. Un effet de l’attaque (éclair, flamme) peut rester dans la case. Une planche à fond opaque sombre (dégradé doux, halos) est aussi acceptée : le script la détoure (remplissage depuis les bords, arrêté par le contour noir).
+
+**Rangement** : \`apps/web/assets-src/originals/characters/<personnage>/poses.png\` et \`visages.png\` (pour un boss : \`apps/web/assets-src/originals/bosses/<id>/\`).
+
+**Import** : \`pnpm --filter @epicademie/web assets:poses\` (tous les personnages) ou \`pnpm --filter @epicademie/web assets:poses <dossier>\`. Le script détecte chaque personnage par sa boîte englobante (formes d’opacité reliées, débris ignorés), le range dans sa case, aligne les pieds (bas du corps) et l’axe (centre du corps), pose toutes les images dans un cadre commun sans rien couper, ramène la hauteur debout de la garde à 360 px, puis écrit :
+
+- \`public/assets/combat/<personnage>/pose-*.webp\` (garde, course, attaque, touché, bouclier, victoire, K.-O.) et \`geste-*.webp\` ;
+- \`public/assets/combat/<personnage>/head-<expression>.webp\` pour les visages ;
+- \`src/design/combat-poses.generated.ts\` (tailles, poses et visages livrés) ;
+- une planche de contrôle \`assets-src/controle/combat/<personnage>-poses.png\` (ligne verte = pieds, trait rose = axe) à regarder avant de valider.
+
+Le script ne corrige pas une pose dessinée plus petite ou plus grande que les autres : c’est la garde qui donne l’échelle. À défaut de planche, un dossier \`apps/web/assets-src/poses/<personnage>/\` de PNG individuels (\`pose-attente.png\` obligatoire, \`pose-attaque.png\`, \`geste-pouce.png\`…) complète ou remplace la planche. Une pose manquante retombe sur la garde ; un personnage sans poses garde son image fixe actuelle.
+
 ## Message de départ (à coller dans chaque conversation)
 
 \`\`\`text
@@ -499,7 +491,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(LOT_DIR, { recursive: true });
   for (const [file, content] of lotFiles()) writeFileSync(join(LOT_DIR, file), content);
   writeFileSync(join(LOT_DIR, 'kit-combat.md'), kitFile());
-  writeFileSync(join(LOT_DIR, 'kit-arenes.md'), arenaFile());
   writeFileSync(AVAILABLE, availableFile());
   console.log(
     `${dirs.size} dossiers, ${PLANNED_ASSETS.length} assets, ${sheets().length} planches → docs/ASSETS-CHATGPT.md + docs/chatgpt/`,

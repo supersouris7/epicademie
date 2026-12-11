@@ -8,6 +8,8 @@ interface ToolbarProps {
   readonly color: string;
   readonly canClear: boolean;
   readonly expanded?: boolean;
+  /** Mode « texte au clavier » proposé (pas sur téléphone). */
+  readonly withText?: boolean;
   readonly onColor: (color: string) => void;
   readonly onMode: (mode: BrouillonMode) => void;
   readonly onUndo: () => void;
@@ -19,7 +21,7 @@ const btn = 'cartoon cartoon-press font-display flex h-10 min-w-10 items-center 
 
 /** Barre d'outils du brouillon : couleurs, stylo, texte au clavier, gomme, annuler, tout effacer. */
 export function BrouillonToolbar(p: ToolbarProps) {
-  const { mode, color, canClear, expanded, onToggleExpand } = p;
+  const { mode, color, canClear, expanded, withText = true, onToggleExpand } = p;
   const modeBtn = (m: BrouillonMode) => `${btn} ${mode === m ? 'bg-accent text-white' : 'bg-surface'}`;
   return (
     <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Outils du brouillon">
@@ -42,15 +44,17 @@ export function BrouillonToolbar(p: ToolbarProps) {
       >
         Stylo
       </button>
-      <button
-        type="button"
-        onClick={() => p.onMode('texte')}
-        aria-pressed={mode === 'texte'}
-        aria-label="Texte au clavier"
-        className={modeBtn('texte')}
-      >
-        <span aria-hidden="true">⌨</span>
-      </button>
+      {withText && (
+        <button
+          type="button"
+          onClick={() => p.onMode('texte')}
+          aria-pressed={mode === 'texte'}
+          aria-label="Texte au clavier"
+          className={modeBtn('texte')}
+        >
+          <span aria-hidden="true">⌨</span>
+        </button>
+      )}
       <button
         type="button"
         onClick={() => p.onMode('gomme')}

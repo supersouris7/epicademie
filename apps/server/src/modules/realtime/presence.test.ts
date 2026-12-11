@@ -20,6 +20,20 @@ describe('présence : famille et amis', () => {
     expect(p.linked('lea', 'tom')).toBe(true);
     expect(p.linked('lea', 'max')).toBe(false);
     expect(p.linked('zoe', 'tom')).toBe(false);
+    // Vu d'un seul joueur connecté (l'autre peut être coupé).
+    expect(p.reaches('lea', 'absent', 'f1')).toBe(true);
+    expect(p.reaches('lea', 'tom', 'f2')).toBe(true);
+    expect(p.reaches('zoe', 'tom', 'f2')).toBe(false);
+    expect(p.reaches('absent', 'tom', 'f2')).toBe(false);
+  });
+
+  it('le palier du titre de classe accompagne le joueur ; absent sans titre', () => {
+    const p = createPresence();
+    p.join(socket(), { ...player('lea', 'Léa'), classTier: 'or' }, 'f1');
+    p.join(socket(), player('zoe', 'Zoé'), 'f1');
+    const [lea, zoe] = p.visibleTo('zoe', () => false);
+    expect(lea).toMatchObject({ classTier: 'or' });
+    expect(zoe).not.toHaveProperty('classTier');
   });
 
   it('amitié retirée : plus visibles, et la passerelle est prévenue', () => {

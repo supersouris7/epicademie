@@ -296,7 +296,7 @@ function Sheet({ d }: { readonly d: AccountDetail }) {
               </p>
               <p className={mutedClass}>
                 Créé le {date(p.createdAt)} · dernière activité {date(p.lastActivityAt)} · {p.xp} XP · {p.coins} pièces
-                · {p.rubies} rubis
+                · {p.diamonds} diamants
               </p>
               <p className={mutedClass}>
                 {plural(p.games, 'partie')} · {p.correctAnswers}/{p.answers} bonnes réponses · {p.skillsMastered}/

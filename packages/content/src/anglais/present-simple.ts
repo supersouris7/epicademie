@@ -1,16 +1,24 @@
-import type { Chapter, Level, QuestionDraft, Skill } from '../types.ts';
+import type { Chapter, Level, QuestionDraft, Sens, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
 import { choice } from '../build.ts';
 import { at, de, shuffledOther, some } from './temps.ts';
+import { FAITS } from './present-simple-faits.ts';
 
 /**
  * Anglais 6e — « Le présent simple » (lot an-6e-01, docs/adr/0034). Programme d'anglais du collège (arrêté du
  * 5 mai 2025) ; règles et formes : British Council (voir present-simple-faits.ts : chaque fait y porte sa source
- * et sa citation).
+ * et sa citation). Repasse rp-an-6e-01 : explications guidées (README §3) et « sens » (README §9).
  */
 const PROGRAMME = 'Programme d’anglais du collège (arrêté du 5 mai 2025), classe de 6e';
 const source = (detail: string) =>
   `${PROGRAMME} — ${detail}. Règles : British Council, LearnEnglish, « Present simple » et « Questions and negatives ».`;
+
+/** Phrase « sens » appuyée sur la citation d’un fait déjà vérifié. */
+const sens = (type: Sens['type'], text: string, factId: string): Sens => {
+  const fact = FAITS.find((x) => x.id === factId);
+  if (!fact) throw new Error(`fait inconnu : ${factId}`);
+  return { type, text, source: fact.sourceId, citation: fact.quote };
+};
 
 interface Verb {
   readonly base: string;
@@ -25,8 +33,10 @@ interface Verb {
   readonly tier: 1 | 2 | 3;
   /** Verbe suivi d'un complément d'objet : un seul ordre des mots possible. */
   readonly direct?: boolean;
+  /** Autres verbes anglais justes quand l'enfant doit retrouver le verbe à partir du français. */
+  readonly alt?: readonly string[];
 }
-type Extra = Partial<Pick<Verb, 'bad' | 'direct'>>;
+type Extra = Partial<Pick<Verb, 'bad' | 'direct' | 'alt'>>;
 const verb = (
   tier: Verb['tier'],
   forms: readonly [string, string],
@@ -38,20 +48,31 @@ const direct = { direct: true };
 
 export const VERBS: readonly Verb[] = [
   verb(1, ['ride', 'rides'], 'faire du vélo', ['a bike', 'after school'], direct),
-  verb(1, ['eat', 'eats'], 'manger des fruits', ['fruit', 'every day'], direct),
-  verb(1, ['phone', 'phones'], 'téléphoner à mamie', ['Grandma', 'on Sundays'], direct),
+  verb(1, ['eat', 'eats'], 'manger des fruits', ['fruit', 'every day'], { direct: true, alt: ['have'] }),
+  verb(1, ['phone', 'phones'], 'téléphoner à mamie', ['Grandma', 'on Sundays'], {
+    direct: true,
+    alt: ['call', 'ring'],
+  }),
   verb(1, ['live', 'lives'], 'habiter un petit appartement', ['in a small flat', 'in London']),
-  verb(1, ['work', 'works'], 'travailler dans un magasin', ['in a shop', 'every weekend']),
+  verb(1, ['work', 'works'], 'travailler au jardin', ['in the garden', 'every weekend']),
   verb(1, ['sleep', 'sleeps'], 'dormir huit heures', ['eight hours', 'every night']),
-  verb(1, ['start', 'starts'], 'commencer le travail', ['work', 'at eight o’clock']),
+  verb(1, ['start', 'starts'], 'commencer l’école', ['school', 'at eight o’clock'], { alt: ['begin'] }),
   verb(1, ['come', 'comes'], 'venir au club', ['to the club', 'on Fridays']),
   verb(2, ['play', 'plays'], 'jouer au foot', ['football', 'on Saturdays'], { bad: 'plaies', direct: true }),
   verb(2, ['brush', 'brushes'], 'brosser le chien', ['the dog', 'every evening'], { bad: 'brushs', direct: true }),
-  verb(2, ['finish', 'finishes'], 'finir le travail tôt', ['work', 'early on Fridays'], { bad: 'finishs' }),
+  verb(2, ['finish', 'finishes'], 'finir l’école tôt', ['school', 'early on Fridays'], { bad: 'finishs' }),
   verb(2, ['go', 'goes'], 'aller au parc', ['to the park', 'after school'], { bad: 'gos' }),
-  verb(2, ['do', 'does'], 'faire du judo', ['judo', 'on Wednesdays'], { bad: 'dos', direct: true }),
+  verb(2, ['do', 'does'], 'faire du judo', ['judo', 'on Wednesdays'], {
+    bad: 'dos',
+    direct: true,
+    alt: ['practise', 'practice'],
+  }),
   verb(3, ['tidy', 'tidies'], 'ranger la cuisine', ['the kitchen', 'on Sundays'], { bad: 'tidys', direct: true }),
-  verb(3, ['study', 'studies'], 'étudier l’anglais', ['English', 'every day'], { bad: 'studys', direct: true }),
+  verb(3, ['study', 'studies'], 'étudier l’anglais', ['English', 'every day'], {
+    bad: 'studys',
+    direct: true,
+    alt: ['learn'],
+  }),
   verb(3, ['have', 'has'], 'avoir un cours de musique', ['a music lesson', 'on Mondays'], {
     bad: 'haves',
     direct: true,
@@ -115,19 +136,23 @@ const WHY_S = 'Avec he, she, it (une seule personne ou chose), le verbe prend -s
 const whyForm = (s: Subject) => (isThird(s) ? WHY_S : WHY_BASE);
 const WHY_BE = 'Au présent simple, on n’ajoute pas be (am, is, are) devant le verbe.';
 const WHY_ING = 'La forme en -ing ne s’emploie pas seule : ici, il faut le présent simple.';
-const who = (s: Subject) =>
+/** Première bulle : qui est le sujet ? */
+const look = (s: Subject) =>
   isThird(s)
-    ? `« ${s.text} » : une seule personne, c’est la 3e personne du singulier.`
-    : `« ${s.text} » : ce n’est pas la 3e personne du singulier.`;
+    ? `Regarde le sujet « ${s.text} » : c’est la 3e personne du singulier.`
+    : `Regarde le sujet « ${s.text} » : ce n’est pas he, she ou it.`;
+const change = (v: Verb) => `${v.base} → **${v.s}**`;
+const ing = (v: Verb) => `${v.base}ing`.replace(/eing$/, 'ing');
 
 /** Comment s'écrit la forme avec he, she, it. */
 const spelling = (v: Verb) => {
-  if (v.base === 'have') return 'have est irrégulier : have → **has**.';
-  if (v.base === 'do' || v.base === 'go') return `${v.base} est à part : ${v.base} → **${v.s}**.`;
-  if (v.s.endsWith('ies')) return `Ici le y devient i : ${v.base} → **${v.s}**.`;
-  if (v.s === `${v.base}es`) return `Ce verbe prend -es : ${v.base} → **${v.s}**.`;
-  return `On ajoute -s : ${v.base} → **${v.s}**.`;
+  if (v.base === 'have') return `Retiens la forme irrégulière : ${change(v)}.`;
+  if (v.base === 'do' || v.base === 'go') return `Retiens la forme à part : ${change(v)}.`;
+  if (v.s.endsWith('ies')) return `Remplace le y par -ies : ${change(v)}.`;
+  if (v.s === `${v.base}es`) return `Ajoute -es à ce verbe : ${change(v)}.`;
+  return `Ajoute -s à ce verbe : ${change(v)}.`;
 };
+const keepBase = (v: Verb) => `Garde la base verbale, sans -s : **${v.base}**.`;
 /** Piège « ajoute ou enlève le -s ». */
 const swapped = (s: Subject, v: Verb) => ({ label: isThird(s) ? v.base : v.s, why: whyForm(s) });
 
@@ -139,14 +164,19 @@ function affirmativeSpot(rng: Rng): QuestionDraft {
   const be = s.pronoun === 'I' ? 'am' : 'are';
   const { answer, traps } = choice(rng, good, [
     { label: sentence(s, `${be} ${v.base}`, v), why: WHY_BE },
-    { label: sentence(s, `${v.base}ing`.replace(/eing$/, 'ing'), v), why: WHY_ING },
+    { label: sentence(s, ing(v), v), why: WHY_ING },
   ]);
   return {
-    prompt: `Tu parles d’une habitude (${v.fr}). Quelle phrase affirmative est juste avec « ${s.text} » ?`,
+    prompt: `Choisis la phrase affirmative juste avec « ${s.text} » (habitude : ${v.fr}).`,
     answer,
     traps,
     hint: 'Regarde ce qui suit le sujet : au présent simple, le verbe a-t-il besoin d’un autre mot ou d’une terminaison ?',
-    steps: [`Une habitude se dit au présent simple. ${WHY_BASE}`, `Réponse : **${good}**`],
+    steps: [
+      'Lis la consigne : une habitude se dit au présent simple.',
+      look(s),
+      'Garde la base verbale juste après le sujet, sans am, are ni -ing.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -158,14 +188,14 @@ function affirmativeChoose(rng: Rng): QuestionDraft {
   const { answer, traps } = choice(rng, right, [
     swapped(s, v),
     { label: `${be} ${v.base}`, why: WHY_BE },
-    { label: `${v.base}ing`.replace(/eing$/, 'ing'), why: WHY_ING },
+    { label: ing(v), why: WHY_ING },
   ]);
   return {
     prompt: `Complète au présent simple (${v.base}) : « ${s.text} … ${rest(v)}. »`,
     answer,
     traps,
     hint: 'Cherche le sujet : est-ce une seule personne dont on parle, ou non ?',
-    steps: [who(s), whyForm(s), `Réponse : **${sentence(s, right, v)}**`],
+    steps: [look(s), isThird(s) ? spelling(v) : keepBase(v), `Choisis : **${sentence(s, right, v)}**`],
   };
 }
 
@@ -179,8 +209,10 @@ function affirmativeOrder(rng: Rng): QuestionDraft {
     answer: { kind: 'order', items, correct: words.map((w) => items.indexOf(w)) },
     hint: 'Cherche d’abord qui fait l’action, puis le verbe et ce qui le complète.',
     steps: [
-      'La phrase affirmative suit l’ordre : sujet, verbe, complément, puis le moment.',
-      `Réponse : **${sentence(s, v.base, v)}**`,
+      `Cherche qui fait l’action : « ${s.text} ».`,
+      `Place ensuite le verbe « ${v.base} », puis le complément « ${v.obj} ».`,
+      `Mets le moment « ${v.time} » à la fin.`,
+      `Range ainsi : **${sentence(s, v.base, v)}**`,
     ],
   };
 }
@@ -201,9 +233,10 @@ function affirmativeTwo(rng: Rng): QuestionDraft {
     },
     hint: 'Traite chaque phrase à part : remplace son sujet par he, she ou they.',
     steps: [
-      `« ${many.text} » = they. ${WHY_BASE}`,
-      `« ${one.text} » = ${one.pronoun}. ${WHY_S}`,
-      `Réponse : **${a.base}**, puis **${b.s}**`,
+      `Regarde « ${many.text} » : c’est they, donc garde la base **${a.base}**.`,
+      `Remplace « ${one.text} » par ${one.pronoun} : change la fin du verbe.`,
+      spelling(b),
+      `Écris : **${a.base}**, puis **${b.s}**.`,
     ],
   };
 }
@@ -222,13 +255,14 @@ const ABOUT = 'Écrit pour l’exercice.';
 
 function affirmativeMessages(rng: Rng): QuestionDraft {
   const [a, b] = pairOfKids(rng);
-  const [shared, onlyA, onlyB] = some(rng, DIRECT, 3) as [Verb, Verb, Verb];
+  const [shared, onlyA, onlyB, extra] = some(rng, DIRECT, 4) as [Verb, Verb, Verb, Verb];
   const line = (k: Subject, own: Verb) =>
     `${k.text}: ${rng
       .shuffle([shared, own])
       .map((v) => `I ${v.base} ${rest(v)}.`)
       .join(' ')}`;
-  const objects = rng.shuffle([shared, onlyA, onlyB].map((v) => rest(v)));
+  // Le complément déjà affiché après « also » ne figure pas dans la liste : elle garde trois choix plausibles.
+  const objects = rng.shuffle([shared, onlyB, extra].map((v) => rest(v)));
   return {
     prompt: `Lis les deux messages, puis complète au présent simple : l’activité commune, puis le verbe de l’activité que seul le message ${de(a.text)} annonce.`,
     figure: { kind: 'document', title: 'My week', lines: [line(a, onlyA), line(b, onlyB)], credit: ABOUT },
@@ -243,11 +277,10 @@ function affirmativeMessages(rng: Rng): QuestionDraft {
     },
     hint: 'Les deux sujets réunis valent they. Dans la seconde phrase, on ne parle que d’une personne : regarde la fin du verbe.',
     steps: [
-      `Les deux messages disent « I ${shared.base} ${rest(shared)} ».`,
-      `« ${a.text} and ${b.text} » = they ; après they comme après I, le verbe reste à la base.`,
-      `Seul le message ${de(a.text)} dit « I ${onlyA.base} ${rest(onlyA)} ».`,
-      `« ${a.text} » = ${a.pronoun}, 3e personne du singulier. ${spelling(onlyA)}`,
-      `Réponse : **${shared.base} ${rest(shared)}**, puis **${onlyA.s}**`,
+      `Cherche la phrase écrite dans les deux messages : « I ${shared.base} ${rest(shared)} ».`,
+      `Remplace les deux prénoms par they : garde la base **${shared.base}**.`,
+      `Passe à ${a.pronoun} pour la phrase écrite par ${a.text} seulement : ${change(onlyA)}.`,
+      `Complète : **${shared.base}**, puis **${rest(shared)}**, puis **${onlyA.s}**.`,
     ],
   };
 }
@@ -256,7 +289,7 @@ const affirmative: Skill = {
   id: 'a6-present-affirmatif',
   title: 'Le présent simple à la forme affirmative',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       'Le **présent simple** dit une habitude ou ce qui est vrai : I play football every weekend.',
@@ -266,6 +299,13 @@ const affirmative: Skill = {
     source: source('présent simple, phrases affirmatives'),
     sources: ['anglais-college-2025', 'bc-present-simple', 'bc-present-simple-a1'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Le présent simple dit ce qui arrive régulièrement, comme jouer au foot chaque week-end.',
+      'habitude',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return affirmativeSpot(rng);
     if (level === 2) return affirmativeChoose(rng);
@@ -287,52 +327,31 @@ function thirdSpot(rng: Rng): QuestionDraft {
   const good = sentence(s, v.s, v);
   const { answer, traps } = choice(rng, good, [
     { label: sentence(s, v.base, v), why: WHY_S },
-    { label: sentence(s, `${v.base}ing`.replace(/eing$/, 'ing'), v), why: WHY_ING },
+    { label: sentence(s, ing(v), v), why: WHY_ING },
   ]);
   return {
-    prompt: `Quelle phrase est juste au présent simple pour « ${s.text} » (${v.fr}) ?`,
+    prompt: `Choisis la phrase juste au présent simple avec « ${s.text} » (activité : ${v.fr}).`,
     answer,
     traps,
     hint: 'Une seule personne dont on parle : regarde la fin du verbe.',
-    steps: [who(s), spelling(v), `Réponse : **${good}**`],
+    steps: [look(s), spelling(v), `Choisis : **${good}**`],
   };
 }
 
 function thirdRecognise(rng: Rng): QuestionDraft {
-  if (coin(rng)) {
-    const rows = [
-      rng.pick(VERBS.filter((v) => v.tier === 1)),
-      ...some(
-        rng,
-        VERBS.filter((v) => v.tier > 1),
-        2,
-      ),
-    ];
-    const left = rows.map((v) => v.base);
-    const right = shuffledOther(
-      rng,
-      rows.map((v) => v.s),
-    );
-    return {
-      prompt: `Associe chaque verbe à sa forme avec he, she, it : ${left.join(', ')}.`,
-      answer: { kind: 'match', left, right, pairs: rows.map((v) => right.indexOf(v.s)) },
-      hint: 'Repère le début de chaque verbe, puis regarde comment sa fin change.',
-      steps: [...rows.map(spelling), `Réponse : **${rows.map((v) => `${v.base} → ${v.s}`).join(', ')}**`],
-    };
-  }
   const s = rng.pick(THIRD);
   const v = rng.pick(VERBS.filter((x) => x.bad));
   const { answer, traps } = choice(rng, v.s, [
     { label: v.base, why: WHY_S },
     { label: v.bad ?? '', why: `Vérifie l’orthographe. ${spelling(v)}` },
-    { label: `${v.base}ing`.replace(/eing$/, 'ing'), why: WHY_ING },
+    { label: ing(v), why: WHY_ING },
   ]);
   return {
     prompt: `Choisis la bonne forme (${v.base}) : « ${s.text} … ${rest(v)}. »`,
     answer,
     traps,
     hint: 'Deux choses à vérifier : la personne, puis l’orthographe de la fin du verbe.',
-    steps: [who(s), spelling(v), `Réponse : **${sentence(s, v.s, v)}**`],
+    steps: [look(s), spelling(v), `Choisis : **${sentence(s, v.s, v)}**`],
   };
 }
 
@@ -343,7 +362,7 @@ function thirdWrite(rng: Rng, s: Subject, v: Verb): QuestionDraft {
     answer: { kind: 'text', accepted: [right] },
     traps: isThird(s) ? thirdTraps(v) : [{ text: v.s, why: WHY_BASE }],
     hint: 'Remplace le sujet par he, she ou they. Faut-il changer la fin du verbe ? Comment ?',
-    steps: [who(s), isThird(s) ? spelling(v) : WHY_BASE, `Réponse : **${sentence(s, right, v)}**`],
+    steps: [look(s), isThird(s) ? spelling(v) : keepBase(v), `Écris : **${right}**.`],
   };
 }
 
@@ -383,11 +402,12 @@ function thirdPresent(rng: Rng): QuestionDraft {
       ],
       blanks: rows.map((v) => ({ mode: 'text' as const, accepted: [v.s] })),
     },
-    hint: 'Retrouve chaque ligne du message grâce à la fin de la phrase, puis passe de I à he ou she.',
+    hint: 'Retrouve chaque ligne grâce à la fin de la phrase. Puis passe de I à he ou she.',
     steps: [
-      `Le message dit I ; toi, tu parles de ${kid.text} : c’est la 3e personne du singulier.`,
-      ...rows.map(spelling),
-      `Réponse : **${rows.map((v) => v.s).join(', ')}**`,
+      `Passe de I à ${kid.pronoun} : tu parles maintenant de ${kid.text}.`,
+      'Mets chaque verbe à la 3e personne du singulier.',
+      `Vérifie chaque forme : ${rows.map(change).join(', ')}.`,
+      `Écris : **${rows.map((v) => v.s).join(', ')}**.`,
     ],
   };
 }
@@ -396,20 +416,27 @@ const thirdPerson: Skill = {
   id: 'a6-present-3e-personne',
   title: 'Le présent simple avec he, she, it',
   levels: 5,
-  version: 2,
+  version: 3,
   lesson: {
     memo: [
-      'À la **3e personne du singulier** (he, she, it), on ajoute -s ou -es : she works, he goes.',
-      'Parfois le y devient i : he tidies. Mais play donne plays.',
-      'À retenir : have → has, do → does.',
+      'Avec la **3e personne du singulier** (he, she, it), ajoute -s ou -es : she works, he goes.',
+      'Parfois le y devient i (he tidies), mais play donne plays.',
+      'Retiens aussi : have → has, do → does.',
     ],
     source: source('présent simple, 3e personne du singulier'),
     sources: ['anglais-college-2025', 'bc-present-simple', 'bc-present-simple-a1'],
   },
+  sens: [
+    sens(
+      'usage',
+      'Pour dire ce que fait quelqu’un avec he ou she, on ajoute -s au verbe : She works in London.',
+      'troisieme-s',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return thirdSpot(rng);
     if (level === 2) return thirdRecognise(rng);
-    if (level === 3) return thirdWrite(rng, rng.pick(THIRD), rng.pick(upTo(2)));
+    if (level === 3) return thirdWrite(rng, rng.pick(THIRD), rng.pick(upTo(1)));
     if (level === 4) return thirdHard(rng);
     return thirdPresent(rng);
   },
@@ -420,6 +447,8 @@ const WHY_NOT = 'Au présent simple, « not » ne suffit pas : on emploie don’
 const WHY_DONT = '« don’t » va avec I, you, we, they (ou plusieurs personnes).';
 const WHY_DOESNT = '« doesn’t » va avec he, she, it (une seule personne ou chose).';
 const whyAux = (s: Subject) => (isThird(s) ? WHY_DOESNT : WHY_DONT);
+const auxStep = (s: Subject) =>
+  isThird(s) ? 'Prends **doesn’t** : il va avec he, she, it.' : 'Prends **don’t** : il va avec I, you, we, they.';
 const WHY_NO_S = 'Après don’t, doesn’t, do ou does, le verbe reste à la base : on n’y ajoute pas de -s.';
 
 function negativeSpot(rng: Rng): QuestionDraft {
@@ -432,11 +461,11 @@ function negativeSpot(rng: Rng): QuestionDraft {
     { label: sentence(s, `${v.base} not`, v), why: WHY_NOT },
   ]);
   return {
-    prompt: `Quelle phrase négative est juste avec « ${s.text} » (ne pas ${v.fr}) ?`,
+    prompt: `Choisis la phrase négative juste avec « ${s.text} » (activité : ${v.fr}).`,
     answer,
     traps,
     hint: 'En anglais, la négation du présent simple demande un petit mot de plus, avant le verbe.',
-    steps: [`${WHY_DONT} Il se place devant la base verbale.`, `Réponse : **${good}**`],
+    steps: [look(s), 'Place **don’t** après le sujet, devant la base verbale.', `Choisis : **${good}**`],
   };
 }
 
@@ -455,7 +484,7 @@ function negativeChoose(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde le sujet : de combien de personnes parle-t-on, et lesquelles ?',
-    steps: [who(s), whyAux(s), `Réponse : **${sentence(s, `${right} ${v.base}`, v)}**`],
+    steps: [look(s), auxStep(s), `Complète : **${sentence(s, `${right} ${v.base}`, v)}**`],
   };
 }
 
@@ -465,7 +494,7 @@ function negativeGap(rng: Rng): QuestionDraft {
   const accepted = negations(s, v.base);
   const wrongAux = isThird(s) ? 'don’t' : 'doesn’t';
   return {
-    prompt: `Mets à la forme négative : « ${sentence(s, formFor(s, v), v)} » → « ${s.text} … ${rest(v)}. »`,
+    prompt: `Mets à la forme négative, avec don’t ou doesn’t : « ${sentence(s, formFor(s, v), v)} » → « ${s.text} … ${rest(v)}. »`,
     answer: { kind: 'text', accepted },
     traps: [
       { text: `${wrongAux} ${v.base}`, why: whyAux(s) },
@@ -473,7 +502,7 @@ function negativeGap(rng: Rng): QuestionDraft {
       { text: `not ${v.base}`, why: WHY_NOT },
     ],
     hint: 'Il faut deux éléments : le petit mot de la négation qui va avec le sujet, puis le verbe.',
-    steps: [who(s), whyAux(s), WHY_NO_S, `Réponse : **${at(accepted, 0)}**`],
+    steps: [look(s), auxStep(s), keepBase(v), `Écris : **${at(accepted, 0)}**.`],
   };
 }
 
@@ -483,12 +512,12 @@ function negativeWrite(rng: Rng): QuestionDraft {
   const have = v.base === 'have';
   const groups = [
     ...negations(s, v.base),
-    // Avec have, la forme sans do est aussi correcte (British Council, « Questions and negatives »).
-    ...(have ? (isThird(s) ? ['hasn’t', 'has not'] : ['haven’t', 'have not']) : []),
+    // Avec have, les formes sans do, avec ou sans got, sont aussi correctes (British Council).
+    ...(have ? (isThird(s) ? ['hasn’t', 'has not'] : ['haven’t', 'have not']).flatMap((f) => [f, `${f} got`]) : []),
   ];
   const full = (group: string) => `${s.text} ${group} ${rest(v)}`;
   return {
-    prompt: `Écris toute la phrase à la forme négative : « ${sentence(s, formFor(s, v), v)} »`,
+    prompt: `Écris toute la phrase à la forme négative, avec don’t ou doesn’t : « ${sentence(s, formFor(s, v), v)} »`,
     answer: { kind: 'text', accepted: dotted(groups.map(full)) },
     // La saisie sans point final reçoit la même explication.
     traps: [
@@ -497,36 +526,46 @@ function negativeWrite(rng: Rng): QuestionDraft {
       { text: full(`not ${formFor(s, v)}`), why: WHY_NOT },
     ].flatMap((t) => dotted([t.text]).map((text) => ({ text, why: t.why }))),
     hint: 'Garde le sujet et la fin de la phrase. Entre les deux : la négation, puis le verbe sans -s.',
-    steps: [who(s), whyAux(s), WHY_NO_S, `Réponse : **${full(at(groups, 0))}.**`],
+    steps: [look(s), auxStep(s), keepBase(v), `Écris : **${full(at(groups, 0))}.**`],
   };
 }
 
 function negativeSurvey(rng: Rng): QuestionDraft {
-  const [a, b] = pairOfKids(rng);
-  const [one, none, other] = some(rng, NOT_HAVE, 3) as [Verb, Verb, Verb];
-  const yn = (v: boolean) => (v ? 'yes' : 'no');
-  const row = (v: Verb, x: boolean, y: boolean) => `${v.base} ${rest(v)} — ${a.text}: ${yn(x)} — ${b.text}: ${yn(y)}`;
-  const lines = rng.shuffle([row(one, true, false), row(none, false, false), row(other, false, true)]);
+  const columns = pairOfKids(rng);
+  // L’enfant qui dit yes est tiré au sort, à part de l’ordre des colonnes.
+  const [a, b] = rng.shuffle(columns) as [Subject, Subject];
+  const [one, none, all] = some(rng, NOT_HAVE, 3) as [Verb, Verb, Verb];
+  const yesKids: ReadonlyMap<Verb, readonly Subject[]> = new Map([
+    [one, [a]],
+    [none, []],
+    [all, [a, b]],
+  ]);
+  const row = (v: Verb) =>
+    `${v.base} ${rest(v)} — ${columns.map((k) => `${k.text}: ${yesKids.get(v)?.includes(k) ? 'yes' : 'no'}`).join(' — ')}`;
+  const lines = rng.shuffle([one, none, all].map(row));
   const no = negations(b, one.base);
   const both = ['don’t', 'do not'].map((n) => `${n} ${none.base}`);
+  // L’ordre des trois phrases change d’une fois à l’autre.
+  const asks = rng.shuffle([
+    { about: `sur ${a.text}`, start: `${a.text} `, v: one, accepted: [one.s] },
+    { about: `sur ${b.text}`, start: `${b.text} `, v: one, accepted: no },
+    { about: 'sur les deux enfants', start: `${a.text} and ${b.text} `, v: none, accepted: both },
+  ]);
+  const [x, y, z] = asks as [(typeof asks)[number], (typeof asks)[number], (typeof asks)[number]];
   return {
-    prompt: `Lis l’enquête (yes = oui, no = non). Complète avec « ${one.base} » (deux fois) puis « ${none.base} », au présent simple. Pour dire non : don’t ou doesn’t.`,
+    prompt: `Lis l’enquête (yes = oui, no = non). Complète au présent simple la phrase ${x.about}, puis ${y.about}, puis ${z.about}. Pour dire non : don’t ou doesn’t.`,
     figure: { kind: 'document', title: 'Class survey', lines, credit: ABOUT },
     answer: {
       kind: 'cloze',
-      parts: [`${a.text} `, ` ${rest(one)}. ${b.text} `, ` ${rest(one)}. ${a.text} and ${b.text} `, ` ${rest(none)}.`],
-      blanks: [
-        { mode: 'text', accepted: [one.s] },
-        { mode: 'text', accepted: no },
-        { mode: 'text', accepted: both },
-      ],
+      parts: [x.start, ` ${rest(x.v)}. ${y.start}`, ` ${rest(y.v)}. ${z.start}`, ` ${rest(z.v)}.`],
+      blanks: asks.map((q) => ({ mode: 'text' as const, accepted: q.accepted })),
     },
     hint: 'Pour chaque trou : lis la bonne ligne, yes ou no, puis compte les personnes du sujet.',
     steps: [
-      `${a.text} : yes → phrase affirmative, 3e personne : ${one.s}.`,
-      `${b.text} : no → ${at(no, 0)}. ${WHY_NO_S}`,
-      `Les deux réunis valent they : ${at(both, 0)}.`,
-      `Réponse : **${one.s}**, **${at(no, 0)}**, **${at(both, 0)}**`,
+      `Cherche la ligne « ${one.base} » : ${a.text} dit yes, ${b.text} dit no.`,
+      `Écris **${one.s}** pour ${a.text}, puis **${at(no, 0)}** pour ${b.text}.`,
+      `Cherche la ligne « ${none.base} » : les deux disent no, donc **${at(both, 0)}**.`,
+      `Écris dans l’ordre : **${asks.map((q) => q.accepted[0]).join(', ')}**.`,
     ],
   };
 }
@@ -535,15 +574,22 @@ const negative: Skill = {
   id: 'a6-present-negation',
   title: 'La négation : don’t et doesn’t',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
       'La **négation** au présent simple utilise un **auxiliaire** : **don’t** (do not) avec I, you, we, they.',
       'Avec he, she, it : **doesn’t** (does not). Le verbe reste à la base : she doesn’t live here.',
     ],
     source: source('présent simple, phrases négatives'),
-    sources: ['anglais-college-2025', 'bc-present-simple', 'bc-questions-negatives'],
+    sources: ['anglais-college-2025', 'bc-present-simple', 'bc-questions-negatives', 'bc-have-got'],
   },
+  sens: [
+    sens(
+      'savais-tu',
+      'En anglais, « don’t » est la forme courte de « do not » : I don’t like football.',
+      'negation-contraction',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return negativeSpot(rng);
     if (level === 2) return negativeChoose(rng);
@@ -557,6 +603,8 @@ const negative: Skill = {
 const WHY_DO = '« Do » ouvre la question avec I, you, we, they (ou plusieurs personnes).';
 const WHY_DOES = '« Does » ouvre la question avec he, she, it (une seule personne ou chose).';
 const whyDo = (s: Subject) => (isThird(s) ? WHY_DOES : WHY_DO);
+const goesWith = (s: Subject) => (isThird(s) ? 'il va avec he, she, it' : 'il va avec I, you, we, they');
+const doStep = (s: Subject) => `Commence par **${cap(doFor(s))}** : ${goesWith(s)}.`;
 const WHY_INVERT = 'Au présent simple, on ne déplace pas le verbe devant le sujet : on commence par Do ou Does.';
 const ASKABLE: readonly Subject[] = [subject('You', 'you', 'you'), ...THIRD.slice(0, 6), ...PLURAL.slice(0, 2)];
 
@@ -570,11 +618,11 @@ function questionSpot(rng: Rng): QuestionDraft {
     { label: question(isThird(s) ? 'Do' : 'Does', s, v.base, v), why: whyDo(s) },
   ]);
   return {
-    prompt: `Quelle question est juste à propos de « ${s.mid} » (${v.fr}) ?`,
+    prompt: `Choisis la question juste à propos de « ${s.mid} » (activité : ${v.fr}).`,
     answer,
     traps,
     hint: 'Une question commence par un petit mot qui dépend du sujet ; le verbe vient après le sujet.',
-    steps: [whyDo(s), 'Ordre : Do ou Does, le sujet, puis la base verbale.', `Réponse : **${good}**`],
+    steps: [look(s), doStep(s), 'Place ensuite le sujet, puis la base verbale.', `Choisis : **${good}**`],
   };
 }
 
@@ -599,8 +647,10 @@ function questionRecognise(rng: Rng): QuestionDraft {
       answer: { kind: 'match', left, right, pairs: people.map((p) => right.indexOf(p.reply)) },
       hint: 'Qui répond, ou de qui parle-t-on ? La réponse reprend ce sujet sous forme de pronom.',
       steps: [
-        'La réponse courte reprend un pronom, puis do ou does. À « Do you… ? », on répond avec I.',
-        `Réponse : **${left.map((q, i) => `${q} ${at(people, i).reply}`).join(' ; ')}**`,
+        'Regarde le sujet de chaque question.',
+        `Trouve le pronom de réponse : ${people.map((p) => `${p.s.mid} → ${p.reply.split(' ')[1]}`).join(', ')}.`,
+        'Garde ensuite do ou does, comme dans la question.',
+        `Associe : **${people.map((p) => `${p.s.mid} → ${p.reply.replace(/\.$/, '')}`).join(' ; ')}**`,
       ],
     };
   }
@@ -617,14 +667,15 @@ function questionRecognise(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde le sujet, placé juste après le trou, et le verbe qui suit.',
-    steps: [whyDo(s), `Réponse : **${question(right, s, v.base, v)}**`],
+    steps: [look(s), doStep(s), `Complète : **${question(right, s, v.base, v)}**`],
   };
 }
 
 function questionOrder(rng: Rng): QuestionDraft {
   const s = rng.pick(ASKABLE);
   // « do » est écarté : il ferait doublon avec « Do » parmi les mots à ranger.
-  const v = rng.pick(DIRECT.filter((x) => x.base !== 'do'));
+  // « phone » aussi : « Does Grandma phone my sister…? » serait une seconde question juste.
+  const v = rng.pick(DIRECT.filter((x) => x.base !== 'do' && x.base !== 'phone'));
   const words = [cap(doFor(s)), s.mid, v.base, v.obj, v.time];
   const items = shuffledOther(rng, words);
   return {
@@ -632,17 +683,26 @@ function questionOrder(rng: Rng): QuestionDraft {
     answer: { kind: 'order', items, correct: words.map((w) => items.indexOf(w)) },
     hint: 'Après le premier petit mot, demande-toi : qui ? fait quoi ?',
     steps: [
-      'Question : Do ou Does, sujet, base verbale, complément, moment.',
-      `Réponse : **${question(cap(doFor(s)), s, v.base, v)}**`,
+      doStep(s),
+      `Place ensuite le sujet « ${s.mid} », puis le verbe « ${v.base} ».`,
+      `Ajoute le complément « ${v.obj} », puis le moment « ${v.time} ».`,
+      `Range ainsi : **${question(cap(doFor(s)), s, v.base, v)}**`,
     ],
   };
 }
 
 /** Question avec un mot interrogatif : le complément demandé disparaît de la question. */
-const WH: readonly { readonly base: string; readonly wh: string; readonly keep: string; readonly asks: string }[] = [
-  { base: 'live', wh: 'Where', keep: '', asks: 'le lieu' },
-  { base: 'go', wh: 'Where', keep: ' after school', asks: 'le lieu' },
-  { base: 'start', wh: 'What time', keep: ' work', asks: 'l’heure' },
+const WH: readonly {
+  readonly base: string;
+  /** Écritures justes du mot interrogatif ; la première est celle de la consigne. */
+  readonly whs: readonly [string, ...string[]];
+  /** Fins de question justes ; la première est la plus complète. */
+  readonly keeps: readonly [string, ...string[]];
+  readonly asks: string;
+}[] = [
+  { base: 'live', whs: ['Where'], keeps: [''], asks: 'le lieu' },
+  { base: 'go', whs: ['Where'], keeps: [' after school', ''], asks: 'le lieu' },
+  { base: 'start', whs: ['What time', 'At what time'], keeps: [' school'], asks: 'l’heure' },
 ];
 
 /** « My brother… » : la question posée à la personne qui parle (« your brother ») est aussi correcte. */
@@ -654,20 +714,32 @@ function questionWh(rng: Rng): QuestionDraft {
   const w = rng.pick(WH);
   const v = VERBS.find((x) => x.base === w.base) ?? at(VERBS, 0);
   const statement = w.base === 'live' ? `${s.text} ${formFor(s, v)} in London.` : sentence(s, formFor(s, v), v);
-  const build = (to: Subject, aux: string, form: string) => `${w.wh} ${aux} ${to.mid} ${form}${w.keep}`;
-  const good = build(s, doFor(s), v.base);
+  const [wh] = w.whs;
+  /** Toutes les écritures d’une question : mot interrogatif et fin de phrase. */
+  const build = (to: Subject, aux: string, form: string) =>
+    w.whs.flatMap((start) => w.keeps.map((keep) => `${start} ${aux} ${to.mid} ${form}${keep}`));
+  const wrong = (texts: readonly string[], why: string) => texts.map((text) => ({ text, why }));
+  const good = at(build(s, doFor(s), v.base), 0);
   return {
-    prompt: `Pose la question avec « ${w.wh} » pour demander ${w.asks} : « ${statement} »`,
-    answer: { kind: 'text', accepted: asked(mids(s).map((to) => build(to, doFor(s), v.base))) },
+    prompt: `Pose la question avec « ${wh} » pour demander ${w.asks} : « ${statement} »`,
+    answer: { kind: 'text', accepted: asked(mids(s).flatMap((to) => build(to, doFor(s), v.base))) },
     traps: askedTraps(
       mids(s).flatMap((to) => [
-        { text: build(to, isThird(s) ? 'do' : 'does', v.base), why: whyDo(s) },
-        { text: build(to, doFor(s), v.s), why: WHY_NO_S },
-        { text: `${w.wh} ${to.mid} ${formFor(s, v)}${w.keep}`, why: 'Après le mot interrogatif, il faut do ou does.' },
+        ...wrong(build(to, isThird(s) ? 'do' : 'does', v.base), whyDo(s)),
+        ...wrong(build(to, doFor(s), v.s), WHY_NO_S),
+        ...wrong(
+          w.keeps.map((keep) => `${wh} ${to.mid} ${formFor(s, v)}${keep}`),
+          'Après le mot interrogatif, il faut do ou does.',
+        ),
       ]),
     ),
     hint: 'Ordre : le mot interrogatif, le petit mot de la question, le sujet, puis le verbe.',
-    steps: ['Le mot interrogatif se place devant do ou does.', whyDo(s), `Réponse : **${good}?**`],
+    steps: [
+      `Place le mot interrogatif **${wh}** en premier.`,
+      `Mets ensuite **${doFor(s)}** : ${goesWith(s)}.`,
+      `Ajoute le sujet, puis la base verbale « ${v.base} ».`,
+      `Écris : **${good}?**`,
+    ],
   };
 }
 
@@ -680,7 +752,9 @@ function questionTransform(rng: Rng): QuestionDraft {
   // Avec have, la question sans do est aussi correcte (British Council, « Questions and negatives »).
   const accepted = mids(s).flatMap((to) => [
     build(to, cap(doFor(s)), v.base),
-    ...(v.base === 'have' ? [`${isThird(s) ? 'Has' : 'Have'} ${to.mid} ${rest(v)}`] : []),
+    ...(v.base === 'have'
+      ? ['', 'got '].map((got) => `${isThird(s) ? 'Has' : 'Have'} ${to.mid} ${got}${rest(v)}`)
+      : []),
   ]);
   return {
     prompt: `Transforme en question (réponse attendue : oui ou non) : « ${sentence(s, formFor(s, v), v)} »`,
@@ -695,7 +769,7 @@ function questionTransform(rng: Rng): QuestionDraft {
         .filter((t) => v.base !== 'have' || t.why !== WHY_INVERT),
     ),
     hint: 'Commence par le petit mot qui va avec le sujet, puis vérifie la fin du verbe.',
-    steps: [whyDo(s), WHY_NO_S, `Réponse : **${good}?**`],
+    steps: [look(s), doStep(s), `Ajoute le sujet, puis la base verbale « ${v.base} ».`, `Écris : **${good}?**`],
   };
 }
 
@@ -738,18 +812,17 @@ function questionInterview(rng: Rng): QuestionDraft {
         answerList(first.does),
         { mode: 'text', accepted: reply(first.does) },
         { mode: 'text', accepted: ['Does'] },
-        { mode: 'text', accepted: [second.v.base] },
+        { mode: 'text', accepted: [second.v.base, ...(second.v.alt ?? [])] },
         answerList(second.does),
         { mode: 'text', accepted: reply(second.does) },
       ],
     },
     hint: `Lis seulement le message ${de(kid.text)}. La réponse courte reprend le petit mot de la question, pas le verbe.`,
     steps: [
-      `${WHY_DOES} Le verbe qui suit reste à la base.`,
-      ...rows.map(
-        (r) => `Message ${de(kid.text)} : « ${says(r.v, r.does)} » → ${word(r.does)}, ${He} ${reply(r.does)[0]}.`,
-      ),
-      `Réponse : **Does, ${word(first.does)}, ${reply(first.does)[0]} ; Does, ${second.v.base}, ${word(second.does)}, ${reply(second.does)[0]}**`,
+      `Commence chaque question par **Does** : tu parles d’une seule personne.`,
+      `Écris ensuite la base du verbe : « ${second.v.fr} » se dit **${second.v.base}**.`,
+      `Cherche chez ${kid.text} : « don’t » donne No, doesn’t ; sinon Yes, does.`,
+      `Complète : **Does, ${word(first.does)}, ${reply(first.does)[0]} ; Does, ${second.v.base}, ${word(second.does)}, ${reply(second.does)[0]}**`,
     ],
   };
 }
@@ -758,16 +831,29 @@ const questions: Skill = {
   id: 'a6-present-questions',
   title: 'Les questions avec do et does',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Question : **Do** (ou **Does** avec he, she, it), puis le **sujet**, puis la **base verbale** : Does he speak English?',
-      'La **réponse courte** reprend le même petit mot : Yes, he does. No, I don’t.',
-      'Un **mot interrogatif** (where, what time) se place avant do ou does : Where do you live?',
+      'Question : **Do** (ou **Does** avec he, she, it), le **sujet**, la **base verbale** : Does he speak English?',
+      'La **réponse courte** reprend le même petit mot, comme dans « Yes, he does ».',
+      'Place le **mot interrogatif** (where, what time) avant do ou does.',
     ],
     source: source('présent simple, phrases interrogatives'),
-    sources: ['anglais-college-2025', 'bc-present-simple', 'bc-present-simple-a1', 'bc-questions-negatives'],
+    sources: [
+      'anglais-college-2025',
+      'bc-present-simple',
+      'bc-present-simple-a1',
+      'bc-questions-negatives',
+      'bc-have-got',
+    ],
   },
+  sens: [
+    sens(
+      'usage',
+      'Avec « do », tu peux demander à un camarade ce qu’il aime faire pendant son temps libre.',
+      'programme-poser-questions',
+    ),
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return questionSpot(rng);
     if (level === 2) return questionRecognise(rng);

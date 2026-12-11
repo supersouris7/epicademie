@@ -1,0 +1,6 @@
+/* Teintes de l'énergie des barres du HUD, relues par le canvas. */
+.energy-canvas {
+  --energy-core: #ffffff;
+  --energy-cyan: #3fe0ff;
+  --energy-violet: #a46bff;
+}

@@ -15,13 +15,14 @@ const FAMILY_SCREENS = [
   '/hub',
   '/jouer/entrainement',
   '/jouer/entrainement/maths',
+  '/jouer/entrainement/maths/m5-calcul',
+  '/jouer/entrainement/maths/m5-calcul/m5-tables',
   '/jouer/boss',
   '/jouer/chrono',
   '/jouer/survie',
   '/arene',
-  '/multi',
+  '/jour',
   '/amis',
-  '/heros',
   '/shop',
   '/progres',
   '/parametres',
@@ -30,8 +31,7 @@ const FAMILY_SCREENS = [
   '/parent/abonnement',
   '/parent/profils',
   '/parent/reglages',
-  '/tv',
-  '/',
+  '/tv/arene',
 ];
 
 /** Éléments qui dépassent à droite/à gauche de l'écran ou dont le texte est coupé. */
@@ -131,6 +131,10 @@ test.describe('tablette : aucun débordement', () => {
       await page.getByRole('button', { name: 'Oui', exact: true }).click();
       await createFirstProfile(page);
       for (const path of FAMILY_SCREENS) await audit(page, path);
+      await audit(page, '/jouer/boss');
+      // Choix du joueur, en dernier : sans joueur retenu, sinon l’ouverture mène à l’accueil.
+      await page.evaluate(() => localStorage.removeItem('epicademie.currentProfile'));
+      await audit(page, '/');
     });
   }
 });

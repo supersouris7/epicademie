@@ -97,7 +97,7 @@ const MATRIX: Record<AdminPermission, readonly [boolean, boolean, boolean, boole
 };
 
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
-const PARAMS: Record<string, string> = { id: UNKNOWN_ID, status: 'nouveau', skillId: 'm5-tables' };
+const PARAMS: Record<string, string> = { id: UNKNOWN_ID, status: 'nouveau', skillId: 'm5-tables', days: '30' };
 const BODIES: Partial<Record<keyof typeof api, object>> = {
   adminAccounts: {},
   adminAudit: {},

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -252,7 +254,55 @@ describe('banques et réponses de la phrase complexe (6e)', () => {
   it('coordination : ce que relie chaque conjonction suit l’ordre de la phrase', () => {
     for (const q of tirages('f6-coordination', 4)) {
       const d = DOUBLES.find((x) => x.texte === citee(q));
-      expect(trous(q)).toEqual(d?.nomsDabord ? ['deux mots', 'deux propositions'] : ['deux propositions', 'deux mots']);
+      const noms = 'deux groupes nominaux';
+      expect(trous(q)).toEqual(d?.nomsDabord ? [noms, 'deux propositions'] : ['deux propositions', noms]);
+    }
+  });
+});
+
+describe('repasse de la phrase complexe (6e)', () => {
+  it('le détecteur de lisibilité ne relève plus rien', () => {
+    for (const s of skills)
+      expect(analyzeSkill(s, { id: 'f6', subject: 'francais', grade: '6e' }).counts, s.id).toEqual({});
+  });
+
+  it('chaque notion a un sens conforme, dont la source est citée par la leçon', () => {
+    for (const s of skills) {
+      expect(s.version).toBe(2);
+      expect(s.sens?.length, s.id).toBe(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? []) expect(s.lesson.sources).toContain(x.source);
+    }
+  });
+
+  it('explications : la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) expect(q.steps.at(-1), `${s.id} N${level}`).toMatch(/\*\*.+\*\*/);
+  });
+
+  it('niveau 1 : les phrases simples proposées sont sans piège ni temps composé', () => {
+    for (const id of ['f6-phrase-simple-complexe', 'f6-juxtaposition', 'f6-coordination'])
+      for (const q of tirages(id, 1))
+        for (const o of options(q).toutes) {
+          const s = SIMPLES.find((x) => x.texte === o);
+          if (s) expect(s.piege === undefined && !s.verbe.includes(' '), o).toBe(true);
+        }
+  });
+
+  it('sujet avec « œ » accepté aussi écrit « oe »', () => {
+    const q = tirages('f6-proposition', 3).find((x) => trous(x)[0] === 'ma sœur');
+    if (!q) throw new Error('tirage absent');
+    const verbe = trous(q)[1] ?? '';
+    expect(check(q, { kind: 'cloze', answers: ['Ma soeur', verbe] }).correct).toBe(true);
+  });
+
+  it('juxtaposition N4 : le point-virgule est accepté quel que soit son espacement', () => {
+    for (const q of tirages('f6-juxtaposition', 4)) {
+      if (q.answer.kind !== 'text') throw new Error('forme inattendue');
+      const bon = q.answer.accepted[0] ?? '';
+      for (const ecrit of [bon.replace(' ; ', ';'), bon.replace(' ; ', ' ;')])
+        expect(check(q, { kind: 'text', text: ecrit }).correct, ecrit).toBe(true);
     }
   });
 });

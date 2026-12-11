@@ -78,16 +78,20 @@ describe('invités sans compte', () => {
     expect(await t.app.metrics.registry.metrics()).toMatch(/epicademie_open_rooms\{[^}]*\} 1/);
   });
 
-  it('salle verrouillée ou code inconnu : même refus', async () => {
+  it('code inconnu, partie en cours, salle complète : trois messages distincts, sans place créée', async () => {
     const code = openRoom();
+    expect(await refusal(guest('ZZZZZ'))).toBe(REALTIME_REFUSALS.unknownCode);
+    for (let i = 0; i < 10; i++) await join(code);
+    expect(await refusal(guest(code, undefined, '198.51.100.20'))).toBe(REALTIME_REFUSALS.roomFull);
+    expect(realtime.rooms.get(code)?.seats).toHaveLength(10);
     realtime.rooms.start(code);
-    expect(await refusal(guest(code))).toBe(REALTIME_REFUSALS.roomUnavailable);
-    expect(await refusal(guest('ZZZZZ'))).toBe(REALTIME_REFUSALS.roomUnavailable);
+    expect(await refusal(guest(code, undefined, '198.51.100.21'))).toBe(REALTIME_REFUSALS.inProgress);
   });
 
   it('jeton : même place après une coupure, l’ancienne connexion est fermée', async () => {
     const code = openRoom();
     const first = await join(code);
+    realtime.rooms.setup(code, first.seatId, { pseudo: 'Zoé', grade: '5e' });
     realtime.rooms.start(code);
     const replaced = once(first.s, 'replaced');
     const second = guest(code, first.token);
@@ -109,15 +113,21 @@ describe('invités sans compte', () => {
     await once(player, 'presence');
     const received: string[] = [];
     player.onAny((event: string) => received.push(event));
-    const g = await join(openRoom());
+    const room = openRoom();
+    const g = await join(room);
     const seenByGuest: string[] = [];
     g.s.onAny((event: string) => seenByGuest.push(event));
     g.s.emit('chat', { to: lea.id, payload: { kind: 'preset', index: 0 } });
     g.s.emit('arena:create', { chapterId: 'm5-calcul', invite: [lea.id] });
-    for (const event of ['arena:start', 'arena:leave', 'quiz:start', 'quiz:close']) g.s.emit(event);
+    for (const event of ['arena:start', 'arena:leave', 'quiz:open', 'quiz:start', 'quiz:replay', 'quiz:close'])
+      g.s.emit(event);
+    g.s.emit('quiz:kick', { seatId: g.seatId });
+    g.s.emit('quiz:configure', { mode: 'teams' });
     await settle();
     expect(received).toEqual([]);
     expect(seenByGuest).toEqual([]);
+    // Aucune commande de l'hôte ne passe par un téléphone : sa place est intacte.
+    expect(realtime.rooms.get(room)?.seats).toHaveLength(1);
     expect(g.s.connected).toBe(true);
     expect(t.app.presence.allIds()).toEqual([lea.id]);
   });
@@ -142,8 +152,8 @@ describe('invités sans compte', () => {
   it('11e code faux refusé, par adresse lue derrière le proxy ; adresse absente des journaux', async () => {
     const code = openRoom();
     const before = await failures();
-    for (let i = 0; i < 10; i++) expect(await refusal(guest('ZZZ'))).toBe(REALTIME_REFUSALS.roomUnavailable);
-    expect(await refusal(guest('ZZZ'))).toBe(REALTIME_REFUSALS.tooManyAttempts);
+    for (let i = 0; i < 10; i++) expect(await refusal(guest('ZZZZZ'))).toBe(REALTIME_REFUSALS.unknownCode);
+    expect(await refusal(guest('ZZZZZ'))).toBe(REALTIME_REFUSALS.tooManyAttempts);
     // Un en-tête forgé par le client (avant celui du proxy) ne change pas son adresse comptée.
     expect(await refusal(guest(code, undefined, `198.51.100.9, ${IP}`))).toBe(REALTIME_REFUSALS.tooManyAttempts);
     // Un autre téléphone, derrière le même proxy, n'est pas bloqué.

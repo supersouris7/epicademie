@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill, sentences, wordCount } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -238,5 +240,94 @@ describe('correction des réponses', () => {
   it('expression : « coeur » sans ligature est accepté', () => {
     const q = trouve('fcm2-expressions-locutions', 3, 'sur la main');
     for (const mot of ['cœur', 'coeur']) expect(check(q, saisie(mot)).correct).toBe(true);
+  });
+});
+
+describe('repasse du vocabulaire : explications, sens et difficulté', () => {
+  const chapitre = { id: 'fcm2-vocabulaire', subject: 'francais', grade: 'cm2' } as const;
+
+  it.each(skills.map((s) => [s.id, s] as const))('%s : le détecteur ne signale plus rien', (_, skill) => {
+    const rapport = analyzeSkill(skill, chapitre);
+    expect({ counts: rapport.counts, words: rapport.words }).toEqual({ counts: {}, words: [] });
+  });
+
+  it('chaque notion est en version 2 et dit pourquoi l’apprendre, citation à l’appui', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const sens of s.sens ?? []) expect(FAITS_VOCABULAIRE_CM2.map((f) => f.citation)).toContain(sens.citation);
+    }
+  });
+
+  it('3 ou 4 bulles, courtes, et la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          for (const bulle of q.steps) {
+            expect(sentences(bulle, /(?<=[.!?…])\s+/).length, bulle).toBeLessThanOrEqual(2);
+            expect(wordCount(bulle), bulle).toBeLessThanOrEqual(30);
+          }
+          const fin = q.steps.at(-1) ?? '';
+          expect(fin, q.prompt).toMatch(/\*\*.+\*\*/);
+          if (q.answer.kind === 'text') expect(fin).toContain(q.answer.accepted[0]);
+          if (q.answer.kind === 'choice') expect(fin).toContain(q.answer.options[q.answer.correct]);
+        }
+  });
+
+  it('association : chaque paire juste est donnée en gras dans l’explication', () => {
+    for (const s of skills)
+      for (const level of [2, 4] as const)
+        for (const q of tirages(s.id, level)) {
+          if (q.answer.kind !== 'match') continue;
+          const { left, right, pairs } = q.answer;
+          const texte = q.steps.join(' ');
+          left.forEach((a, i) => expect(texte).toContain(`${a} → ${right[pairs[i] ?? -1]}`));
+        }
+  });
+
+  it('mot générique, niveau 4 : le groupe de l’intrus est refusé, celui des trois autres accepté', () => {
+    const qs = tirages('fcm2-mot-generique', 4).filter((q) => q.answer.kind === 'text');
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs) {
+      const cites = [...q.prompt.matchAll(/« ([^»]+) »/g)].map((m) => m[1] ?? '');
+      const groupes = cites.map((mot) => GROUPES.find((g) => g.particuliers.some((p) => p.mot === mot)));
+      const bon = groupes.find((g) => groupes.filter((x) => x === g).length === 3);
+      const autre = groupes.find((g) => g !== bon);
+      expect(cites).toHaveLength(4);
+      expect(check(q, saisie(bon?.generique ?? '')).correct, q.prompt).toBe(true);
+      expect(check(q, saisie(autre?.generique ?? '')).why, q.prompt).toContain('intrus');
+    }
+  });
+
+  it('niveau 5 : la relation inverse et le mot trop large font partie des propositions', () => {
+    const options = (id: string) =>
+      tirages(id, 5).flatMap((q) =>
+        q.answer.kind === 'cloze' ? q.answer.blanks.map((b) => (b.mode === 'list' ? b.options : [])) : [],
+      );
+    for (const o of options('fcm2-mot-generique'))
+      expect(o.some((x) => GROUPES.some((g) => g.larges[0] === x))).toBe(true);
+    expect(options('fcm2-synonymes-antonymes').some((o) => o.includes('victoire') || o.includes('défaite'))).toBe(true);
+    for (const o of options('fcm2-expressions-locutions')) expect(o).toHaveLength(4);
+  });
+
+  it('expressions : « tomber dans les pommes » n’est jamais demandé sans la première lettre', () => {
+    for (const q of tirages('fcm2-expressions-locutions', 4)) expect(q.prompt).not.toContain('tomber dans les ___');
+  });
+
+  it('niveau 4 : préfixes et suffixes en saisie, jamais une définition qui montre la réponse', () => {
+    for (const id of ['fcm2-prefixes', 'fcm2-suffixes'])
+      for (const q of tirages(id, 4)) expect(q.answer.kind, q.prompt).toBe('text');
+    expect(check(trouve('fcm2-prefixes', 3, '« coiffer »'), saisie('decoiffer')).correct).toBe(true);
+  });
+
+  it('les écritures sans accent ou au féminin sont acceptées', () => {
+    expect(check(trouve('fcm2-suffixes', 4, 'petit garçon'), saisie('garconnet')).correct).toBe(true);
+    expect(check(trouve('fcm2-suffixes', 4, 'met en danger'), saisie('dangereuse')).correct).toBe(true);
+    expect(
+      check(trouve('fcm2-synonymes-antonymes', 3, 'antonyme du nom « victoire »'), saisie('defaite')).correct,
+    ).toBe(true);
   });
 });

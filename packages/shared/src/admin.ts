@@ -98,7 +98,7 @@ export const AccountDetailSchema = z.object({
       grade: z.enum(GRADES).nullable(),
       xp: z.number().int(),
       coins: z.number().int(),
-      rubies: z.number().int(),
+      diamonds: z.number().int(),
       createdAt: z.string(),
       lastActivityAt: z.string().nullable(),
       games: z.number().int(),

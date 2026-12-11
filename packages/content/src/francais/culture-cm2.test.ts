@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level } from '../types.ts';
-import { BANQUES, FAITS_CULTURE_CM2 } from './culture-cm2.donnees.ts';
+import { BANQUES, FAITS_CULTURE_CM2, SENS_CULTURE_CM2 } from './culture-cm2.donnees.ts';
 import { FCM2_CULTURE } from './culture-cm2.ts';
 
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
@@ -41,10 +43,7 @@ describe('francais cm2 — culture littéraire', () => {
     for (const s of FCM2_CULTURE) {
       expect(s.lesson.sources).toContain('francais-cycle3-2025');
       for (const id of s.lesson.sources ?? []) expect(getSource(id), id).toBeDefined();
-      const steps = LEVELS.flatMap((l) => tirages(s.id, l).flatMap((q) => q.steps));
       for (const term of s.lesson.memo.flatMap(boldTerms))
-        expect(isDefined(term, SUBJECT_GLOSSARIES.francais ?? []), term).toBe(true);
-      for (const [, term = ''] of steps.join('\n').matchAll(/^(?:Un|Une|Le|La|Dans un) \*\*([^*]+)\*\*/gm))
         expect(isDefined(term, SUBJECT_GLOSSARIES.francais ?? []), term).toBe(true);
     }
   });
@@ -86,6 +85,62 @@ describe('francais cm2 — culture littéraire', () => {
   });
 });
 
+describe('repasse : explications, sens et détecteur', () => {
+  it('le détecteur ne signale plus rien', () => {
+    for (const s of FCM2_CULTURE) {
+      const r = analyzeSkill(s, { id: 'fcm2-culture-litteraire', subject: 'francais', grade: 'cm2' });
+      expect({ counts: r.counts, words: r.words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('chaque notion est en version 2, avec un sens conforme et sourcé', () => {
+    for (const s of FCM2_CULTURE) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+    expect(new Set(Object.values(SENS_CULTURE_CM2).map((x) => x.type)).size).toBe(3);
+  });
+
+  it('3 bulles ; la dernière donne la réponse en gras', () => {
+    for (const s of FCM2_CULTURE)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps, q.prompt).toHaveLength(3);
+          const fin = q.steps.at(-1) ?? '';
+          expect(fin, q.prompt).toMatch(/\*\*[^*]+\*\*/);
+          const sansPoint = (t = '') => t.replace(/\.$/, '');
+          const a = q.answer;
+          if (a.kind === 'text') expect(fin).toContain(a.accepted[0]);
+          if (a.kind === 'choice') expect(fin).toContain(sansPoint(a.options[a.correct]));
+          if (a.kind === 'match')
+            for (const i of a.pairs) expect(fin, q.prompt).toContain(`→ ${sansPoint(a.right[i])}`);
+          if (a.kind === 'cloze')
+            for (const b of a.blanks) if (b.mode === 'list') expect(fin).toContain(b.options[b.correct]);
+        }
+  });
+
+  it('associations : l’énoncé distingue les tirages par des cartes courtes', () => {
+    for (const b of banques)
+      for (const paires of [b.paires, b.cinq]) expect(new Set(paires.map((p) => p[2])).size).toBe(paires.length);
+  });
+
+  it('nouvelles saisies et consignes précisées : écritures acceptées et pièges expliqués', () => {
+    const cas = [
+      ['fcm2-theatre', 3, 'trois parties de cet acte', ['scènes', 'des scenes', 'scène'], 'répliques'],
+      ['fcm2-poesie', 3, 'Quel nom précis', ['quatrain', 'un quatrain'], 'strophe'],
+      ['fcm2-recit-narrateur', 3, 'commence par « h »', ['héroïne', 'heros'], 'narratrice'],
+    ] as const;
+    for (const [id, level, morceau, justes, faux] of cas) {
+      const q = trouve(id, level, morceau);
+      for (const t of justes) expect(check(q, saisie(t)).correct, t).toBe(true);
+      const r = check(q, saisie(faux));
+      expect(r.correct, faux).toBe(false);
+      expect(r.why, faux).toBeTruthy();
+    }
+  });
+});
+
 describe('données', () => {
   it('paires : descriptions et noms distincts', () => {
     for (const b of banques)
@@ -93,6 +148,21 @@ describe('données', () => {
         expect(new Set(paires.map(([a]) => a)).size).toBe(paires.length);
         expect(new Set(paires.map(([, n]) => n)).size).toBe(paires.length);
       }
+  });
+
+  it('aucune réponse acceptée n’apparaît dans le titre du document', () => {
+    // Mots sans accents ni marque du pluriel : « humain » dans le titre trahit « humains ».
+    const mots = (t: string) =>
+      ` ${t
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter(Boolean)
+        .map((m) => m.replace(/s$/, ''))
+        .join(' ')} `;
+    for (const s of banques.flatMap((b) => [...b.ecrire, ...b.pieges]))
+      for (const reponse of s.accepted) expect(mots(s.titre), `${s.titre} : ${reponse}`).not.toContain(mots(reponse));
   });
 
   it('textes longs : trois propositions distinctes ; expressions citées présentes dans le texte', () => {

@@ -3,21 +3,16 @@ import type { SkillState } from './srs.ts';
 import { skillWeight, startLevel } from './adaptive.ts';
 
 /**
- * Déroulé d’une série d’Entraînement : 4 questions régulières (5 pour le calcul de tête, très court),
- * plus une variante immédiate (même notion, même niveau, nouvelle graine) après chaque erreur.
+ * Déroulé d’une série d’Entraînement : 5 questions **au total**, variantes comprises (décision client du
+ * 09/12, ADR 0017 point 4) : après une erreur, la question similaire (même notion, même niveau, nouvelle
+ * graine) prend la place d’une question régulière au lieu de s’ajouter.
  */
 export const TRAINING_LENGTH = 5;
-export const SHORT_TRAINING_LENGTH = 4;
+export const SHORT_TRAINING_LENGTH = 5;
 
-/** Longueur d'une série : 5 si toutes les notions sont du calcul de tête, sinon 4. */
+/** Longueur d'une série : 5 questions (calcul de tête compris). */
 export const seriesLength = (allMental: boolean) => (allMental ? TRAINING_LENGTH : SHORT_TRAINING_LENGTH);
 
-/** Épreuve du chapitre : série mélangée de 10 questions, réussie à 80 % ou plus (8 sur 10). */
-export const EPREUVE_LENGTH = 10;
-export const EPREUVE_PASS_RATE = 0.8;
-/** Épreuve réussie : série complète et au moins 80 % de bonnes réponses du premier coup. */
-export const epreuvePassed = (correct: number, answered: number) =>
-  answered >= EPREUVE_LENGTH && correct >= EPREUVE_PASS_RATE * answered;
 export const MAX_VARIANTS = 3;
 
 export interface PlannedQuestion {
@@ -42,7 +37,7 @@ export interface TrainingState {
   readonly maxLevels?: Readonly<Record<string, Level>>;
   /** Variante à proposer juste après une erreur. */
   readonly pendingVariant: { skillId: string; level: Level } | null;
-  /** Questions régulières de la série (4, ou 5 en calcul de tête). */
+  /** Questions de la série au total, variantes comprises (4, ou 5 en calcul de tête). */
   readonly length: number;
 }
 
@@ -66,7 +61,8 @@ export const regularCount = (s: TrainingState) => s.answers.filter((a) => !a.var
 export const variantCount = (s: TrainingState) => s.answers.filter((a) => a.variant).length;
 
 export function isFinished(s: TrainingState): boolean {
-  return regularCount(s) >= s.length && s.pendingVariant === null;
+  // La série fait `length` questions au total : une variante occupe la place d'une question régulière.
+  return s.answers.length >= s.length && s.pendingVariant === null;
 }
 
 /** Tirage d'une question : `random` ∈ [0, 1) pour le choix pondéré, `seed` pour le générateur. */
@@ -120,8 +116,9 @@ export function recordAnswer(s: TrainingState, q: PlannedQuestion, correct: bool
   if (streak.length === needed && streak.every((a) => a.correct && a.level === level))
     level = levelUp(level, s.maxLevels?.[q.skillId] ?? 3);
   else if (lastTwo.length === 2 && lastTwo.every((a) => !a.correct)) level = levelDown(level);
+  // Variante après une erreur, seulement s'il reste une place dans la série (elle ne s'ajoute pas).
   const pendingVariant =
-    !correct && !q.variant && variantCount({ ...s, answers }) < MAX_VARIANTS
+    !correct && !q.variant && variantCount({ ...s, answers }) < MAX_VARIANTS && answers.length < s.length
       ? { skillId: q.skillId, level: q.level }
       : null;
   return { ...s, answers, levels: { ...s.levels, [q.skillId]: level }, pendingVariant };
