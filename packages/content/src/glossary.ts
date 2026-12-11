@@ -1648,7 +1648,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   {
     id: 'carre',
     word: 'carré',
-    forms: ['carré', 'carrés', 'carre', 'carres'],
+    forms: ['carre', 'carres'],
     definition: 'Un **quadrilatère** qui a quatre côtés de même longueur et quatre **angles droits**.',
     example: 'Un carré de côté 3 cm a un périmètre de 12 cm.',
     family: 'geometrie',
