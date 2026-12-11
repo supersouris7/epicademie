@@ -56,6 +56,8 @@ describe('Mes progrès : ceinture et insigne portés', () => {
     const mine = await header();
     await user.click(within(mine).getByRole('button', { name: 'Changer de titre' }));
     const picker = await screen.findByRole('dialog', { name: 'Changer de titre' });
+    // La fenêtre apparaît en fondu : attendre que l'opacité soit posée avant de contrôler la visibilité.
+    await vi.waitFor(() => expect(picker).toBeVisible());
     // Ceinture de base toujours disponible, plus les titres de classe gagnés seulement.
     const belts = within(within(picker).getByRole('list', { name: 'Ceintures gagnées' }));
     expect(belts.getByRole('button', { name: 'Ceinture de base' })).toBeVisible();
