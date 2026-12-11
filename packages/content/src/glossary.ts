@@ -72,7 +72,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'quotient',
     word: 'quotient',
     forms: ['quotient', 'quotients'],
-    definition: 'Le résultat de la division : le nombre de paquets entiers qu’on peut faire.',
+    definition:
+      'Le résultat d’une division. Dans la division euclidienne, c’est le nombre de paquets entiers qu’on peut faire.',
     example: 'Dans 23 ÷ 5, le quotient est **4** : on fait 4 paquets de 5.',
     visual: DIVISION,
     family: 'division',
@@ -1576,6 +1577,23 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     definition: 'Un nombre entier qui a exactement deux diviseurs : 1 et lui-même.',
     example: '7 est un nombre premier.',
     family: 'division',
+  },
+  {
+    id: 'facteur-premier',
+    word: 'facteur premier',
+    forms: ['facteur premier', 'facteurs premiers'],
+    definition: 'Dans une décomposition en produit, un facteur qui est un **nombre premier** : 60 = 2 × 2 × 3 × 5.',
+    example: 'Dans 2^2 × 3 × 5, les facteurs premiers sont 2, 3 et 5.',
+    family: 'division',
+  },
+  {
+    id: 'notation-scientifique',
+    word: 'notation scientifique',
+    forms: ['notation scientifique'],
+    definition:
+      'L’écriture d’un nombre sous la forme a × 10^n, avec 1 ≤ a < 10 : elle rend lisibles les très grands et très petits nombres.',
+    example: '45 000 s’écrit 4,5 × 10^4 ; 0,0032 s’écrit 3,2 × 10^(−3).',
+    family: 'operations',
   },
   {
     id: 'nombre-rationnel',

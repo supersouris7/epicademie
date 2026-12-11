@@ -229,4 +229,13 @@ export const SOURCES: readonly Source[] = [
   { ...academie('adresse', 'adresse'), consultedOn: '2026-12-06' },
   { ...academie('evenement', 'événement'), consultedOn: '2026-12-06' },
   { ...academie('donnee', 'donnée'), consultedOn: '2026-12-06' },
+  // ——— Technologie 3e (lot te-3e-01) ; « développement durable » (INSEE) est dans `../../sources-communes.ts` ———
+  { ...academie('invention', 'invention'), consultedOn: '2026-12-06' },
+  { ...academie('innovation', 'innovation'), consultedOn: '2026-12-06' },
+  { ...academie('decouverte', 'découverte'), consultedOn: '2026-12-06' },
+  { ...academie('lignee', 'lignée'), consultedOn: '2026-12-06' },
+  { ...academie('obsolescence', 'obsolescence'), consultedOn: '2026-12-06' },
+  { ...academie('incidence', 'incidence'), consultedOn: '2026-12-06' },
+  { ...academie('recyclage', 'recyclage'), consultedOn: '2026-12-06' },
+  { ...academie('durabilite', 'durabilité'), consultedOn: '2026-12-06' },
 ];

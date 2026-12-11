@@ -107,7 +107,6 @@ describe('retours des joueurs', () => {
 
   it('notions dont les énoncés changent : version relevée', () => {
     for (const id of [
-      'm6-fraction-quotient',
       'm6-boss-fractions-gateau',
       'm5-boss-relatifs-piege-comparer',
       'm5-boss-fractions-piege-comparer',
@@ -117,6 +116,8 @@ describe('retours des joueurs', () => {
     ]) {
       expect(getAnySkill(id)?.version, id).toBe(2);
     }
+    // La fraction quotient : portée à 5 niveaux (lot ma-6e-n02).
+    expect(getAnySkill('m6-fraction-quotient')?.version).toBe(3);
     // Division euclidienne : portée à 5 niveaux (lot ma-5e-n01).
     expect(getAnySkill('m5-euclide')?.version).toBe(3);
     // Fractions : notion portée à 5 niveaux (lot ma-5e-n03).
