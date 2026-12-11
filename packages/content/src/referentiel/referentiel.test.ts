@@ -8,6 +8,7 @@ import {
   GEOGRAPHIE_REFERENTIAL,
   MATHS_REFERENTIAL,
   REFERENTIALS,
+  SCIENCES_REFERENTIAL,
   competencesOf,
 } from './index.ts';
 
@@ -115,6 +116,14 @@ describe('référentiel de géographie (effectifs figés)', () => {
     const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('geographie', g).length]));
     expect(counts).toEqual({ ce2: 0, cm1: 2, cm2: 4, '6e': 5, '5e': 4, '4e': 4, '3e': 4 });
     expect(GEOGRAPHIE_REFERENTIAL.version).toBe(1);
+  });
+});
+
+describe('référentiel de sciences (effectifs figés)', () => {
+  it('fige les effectifs attendus (changer = incrémenter la version)', () => {
+    const counts = Object.fromEntries(GRADES.map((g) => [g, competencesOf('sciences', g).length]));
+    expect(counts).toEqual({ cm1: 4, cm2: 5, '6e': 9, '5e': 11, '4e': 11, '3e': 10 });
+    expect(SCIENCES_REFERENTIAL.version).toBe(2);
   });
 });
 
