@@ -14,12 +14,12 @@
     "reports": "tsx src/cli/reports.ts"
   },
   "dependencies": {
-    "@electric-sql/pglite": "0.5.15",
+    "@electric-sql/pglite": "0.6.0",
     "@fastify/helmet": "13.2.0",
-    "@fastify/rate-limit": "11.2.2",
-    "@fastify/static": "^10.1.11",
-    "@fastify/swagger": "9.9.3",
-    "@fastify/swagger-ui": "6.1.3",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/static": "^10.1.12",
+    "@fastify/swagger": "9.9.5",
+    "@fastify/swagger-ui": "6.1.5",
     "@prometheus-io/client": "0.16.1",
     "@epicademie/content": "workspace:*",
     "@epicademie/engine": "workspace:*",
