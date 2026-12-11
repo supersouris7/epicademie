@@ -18,27 +18,28 @@ const Q_POTABLE = 'Qui peut se boire sans danger pour la santé';
 const Q_CAPTAGE =
   "Action de recueillir de l'eau (source, cours d'eau, vagues, etc.) par différents moyens, en vue de son utilisation";
 const Q_NAPPE = 'Nappe souterraine située à un niveau peu profond et exploitée par des puits';
-const Q_SOUTERRAINES = '"eaux souterraines": toutes les eaux se trouvant sous la surface du sol';
+const Q_SOUTERRAINES = '"eaux souterraines": toutes les eaux se trouvant sous la surface du sol …';
 const Q_PATRIMOINE =
   "L'eau n'est pas un bien marchand comme les autres mais un patrimoine qu'il faut protéger, défendre et traiter comme tel";
 const Q_USAGES = 'destinées à la boisson, à la cuisson, à la préparation d’aliments, ou à d’autres usages domestiques';
 const Q_ETAPES_EAU = 'du prélèvement à la distribution des eaux en passant par le traitement et le stockage';
 const Q_RENOUVELABLE =
-  "une énergie produite à partir de sources non fossiles renouvelables, à savoir l'énergie éolienne, l'énergie solaire (solaire thermique et solaire photovoltaïque) et géothermique";
+  "une énergie produite à partir de sources non fossiles renouvelables, à savoir l'énergie éolienne, l'énergie solaire (solaire thermique et solaire photovoltaïque) et géothermique, …";
 const Q_GEOTHERMIE = "l'énergie emmagasinée sous forme de chaleur sous la surface de la terre solide";
-const Q_EOLIENNE = "Machine qui transforme en force motrice l'énergie du vent";
+const Q_EOLIENT =
+  "à savoir l'énergie éolienne, l'énergie solaire (solaire thermique et solaire photovoltaïque) et géothermique, …";
 const Q_BARRAGE =
-  "Ouvrage construit sur un cours d'eau, soit pour dériver ou régulariser le cours, soit pour en utiliser la retenue comme source d'énergie";
+  "Ouvrage construit sur un cours d'eau, soit pour dériver ou régulariser le cours, soit pour en utiliser la retenue comme source d'énergie …";
 const Q_CHARBON = 'Solide résultant de la fossilisation de végétaux et qui existe en gisements';
 const Q_DENREE =
   "toute substance ou produit, transformé, partiellement transformé ou non transformé, destiné à être ingéré ou raisonnablement susceptible d'être ingéré par l'être humain";
-const Q_BOISSONS = 'Ce terme recouvre les boissons, les gommes à mâcher';
+const Q_BOISSONS = 'Ce terme recouvre les boissons, les gommes à mâcher …';
 const Q_ETAPES =
-  'toutes les étapes de la production, de la transformation et de la distribution des denrées alimentaires';
+  'toutes les étapes de la production, de la transformation et de la distribution des denrées alimentaires …';
 const Q_PRIMAIRE = "la production, l'élevage ou la culture de produits primaires, y compris la récolte, la traite";
 const Q_TRACE =
   "la capacité de retracer, à travers toutes les étapes de la production, de la transformation et de la distribution, le cheminement d'une denrée alimentaire";
-const Q_COURT = "un circuit d'approvisionnement impliquant un nombre limité d'opérateurs économiques";
+const Q_COURT = "un circuit d'approvisionnement impliquant un nombre limité d'opérateurs économiques …";
 const Q_LIENS =
   'des relations géographiques et sociales étroites entre les producteurs, les transformateurs et les consommateurs';
 const Q_INTERMEDIAIRE = 'Agent économique se plaçant entre le producteur et le consommateur';
@@ -284,21 +285,24 @@ const energie: Notion = {
   memo: [
     'Se chauffer, s’éclairer : tu as un **besoin** d’énergie. Pour la produire, on utilise des **ressources**.',
     'Une **énergie renouvelable** vient d’une source non **fossile** : le vent, le Soleil, la chaleur du sous-sol, l’eau.',
-    'Exemple : une éolienne utilise le vent. Le charbon, lui, est une **énergie fossile**.',
+    'Exemple : une **éolienne** utilise le vent. Le charbon, lui, est une **énergie fossile**.',
   ],
   faits: [
     {
-      q: 'Quelle machine utilise l’énergie du vent ?',
-      a: 'une éolienne',
+      q: 'Dans la liste européenne des énergies renouvelables, comment s’appelle l’énergie du vent ?',
+      a: 'l’énergie éolienne',
       wrong: [
-        { label: 'un puits', why: 'Un puits sert à atteindre l’eau, pas à utiliser le vent.' },
-        { label: 'un poêle à charbon', why: 'Un poêle à charbon brûle du charbon : le vent ne le fait pas marcher.' },
-        { label: 'un barrage', why: 'Un barrage retient l’eau d’un cours d’eau, pas le vent.' },
+        { label: 'l’énergie solaire', why: 'Le solaire vient du Soleil, pas du vent.' },
+        { label: 'l’énergie géothermique', why: 'La géothermie vient de la chaleur du sous-sol, pas du vent.' },
+        {
+          label: 'l’énergie du charbon',
+          why: 'Le charbon est fossile : il ne figure pas dans la liste des renouvelables.',
+        },
       ],
-      gap: ['Une ', ' transforme l’énergie du vent.', ['éolienne', 'eolienne']],
-      quote: Q_EOLIENNE,
-      src: 'cnrtl-eolienne',
-      explain: 'L’éolienne transforme l’énergie du vent.',
+      gap: ['Dans la liste européenne, l’énergie du vent s’appelle l’énergie ', '.', ['éolienne', 'eolienne']],
+      quote: Q_EOLIENT,
+      src: 'ue-directive-renouvelables-2018',
+      explain: 'La liste cite l’énergie éolienne : c’est l’énergie produite par le vent.',
     },
     {
       q: 'Quelle énergie est renouvelable, d’après la liste européenne ?',
@@ -383,15 +387,15 @@ const energie: Notion = {
   ],
   libres: [
     {
-      q: 'comment s’appelle la machine qui transforme l’énergie du vent ?',
-      accepted: ['éolienne', 'eolienne', 'une éolienne', 'l’éolienne', 'moulin à vent', 'un moulin à vent'],
+      q: 'comment s’appelle l’énergie produite par le vent, dans la liste européenne (un adjectif) ?',
+      accepted: ['éolienne', 'eolienne', 'l’énergie éolienne', 'une énergie éolienne', 'éolien'],
       traps: [
-        { text: 'barrage', why: 'Le barrage utilise l’eau d’un cours d’eau, pas le vent.' },
-        { text: 'moulin à eau', why: 'Un moulin à eau tourne grâce à l’eau, pas grâce au vent.' },
+        { text: 'solaire', why: 'Solaire vient du Soleil, pas du vent.' },
+        { text: 'géothermique', why: 'Géothermique vient de la chaleur du sous-sol.' },
       ],
-      quote: Q_EOLIENNE,
-      src: 'cnrtl-eolienne',
-      explain: 'C’est l’éolienne.',
+      quote: Q_EOLIENT,
+      src: 'ue-directive-renouvelables-2018',
+      explain: 'L’énergie du vent est l’énergie éolienne.',
     },
     {
       q: 'une énergie qui vient d’une source non fossile, comme le vent, est une énergie … (un adjectif).',

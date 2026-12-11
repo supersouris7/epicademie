@@ -227,6 +227,13 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Un puits va chercher de l’eau souterraine.',
   },
   {
+    id: 'eolienne',
+    word: 'éolienne',
+    forms: ['éolienne', 'éoliennes'],
+    definition: 'Une machine dont les grandes ailes tournent grâce au vent pour produire de l’électricité.',
+    example: 'Dans un champ, les éoliennes produisent de l’électricité avec le vent.',
+  },
+  {
     id: 'energie-renouvelable',
     word: 'énergie renouvelable',
     forms: ['énergie renouvelable', 'énergies renouvelables', 'renouvelable', 'renouvelables'],

@@ -325,14 +325,6 @@ export const SOURCES: readonly Source[] = [
     consultedOn: CONSULTED,
   },
   {
-    id: 'cnrtl-eolienne',
-    title: 'Trésor de la langue française informatisé, article « éolienne »',
-    publisher: 'CNRTL (CNRS, ATILF)',
-    url: 'https://www.cnrtl.fr/definition/%C3%A9olienne',
-    textDate: '2026',
-    consultedOn: CONSULTED,
-  },
-  {
     id: 'cnrtl-barrage',
     title: 'Trésor de la langue française informatisé, article « barrage »',
     publisher: 'CNRTL (CNRS, ATILF)',
