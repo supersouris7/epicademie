@@ -722,6 +722,11 @@ const REPRISES = [
   'g4-reperes-flux-migratoires',
   'g4-reperes-routes-maritimes',
   'g4-reperes-vocabulaire',
+  // lot rp-hi-3e-02
+  'h3-guerre-aneantissement',
+  'h3-genocide-juifs-tsiganes',
+  'h3-france-occupee',
+  'h3-vichy-resistance',
   'g3-aires-urbaines',
   'g3-espaces-productifs',
   'g3-faible-densite',
@@ -755,6 +760,17 @@ const REPRISES = [
   'm3-produit-nul',
   'm3-inequation',
   'm3-oppose-expression',
+  'm3-image-antecedent',
+  'm3-lineaire',
+  'm3-affine-graphique',
+  'm3-affine',
+  'm3-fonction-carre',
+  'm3-evolution',
+  'm3-partage-ratio',
+  'm3-lineaire-proportionnalite',
+  'm3-conditions-composees',
+  'm3-boucle-conditionnelle',
+  'm3-structurer',
 ];
 
 describe('détecteur : catalogue', () => {
