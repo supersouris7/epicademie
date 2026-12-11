@@ -47,7 +47,8 @@ export interface Room {
 export type SeatRemoval = Extract<QuizClosedReason, 'kicked' | 'left' | 'disconnected'>;
 export type RoomClosure = Extract<QuizClosedReason, 'host' | 'expired' | 'host-left'>;
 
-export type EnterRefusal = 'unknownCode' | 'roomFull' | 'inProgress' | 'roomUnavailable' | 'tooManyAttempts';
+export type EnterRefusal =
+  'unknownCode' | 'roomFull' | 'inProgress' | 'roomUnavailable' | 'tooManyAttempts' | 'tooManySeats';
 export type EnterResult =
   | { readonly ok: true; readonly room: Room; readonly seat: Seat }
   | { readonly ok: false; readonly reason: EnterRefusal };

@@ -87,7 +87,7 @@ export function Notions({ profile }: { readonly profile: Profile }) {
   );
 }
 
-/** Bas du chemin : le coffre du chapitre (grisé avec sa progression, ou à récupérer d'un toucher). */
+/** Bas du chemin : le coffre du chapitre (grisé tant qu'il n'est pas gagné, ou à récupérer d'un toucher). */
 function ChapterRewards({
   profile,
   chapter,

@@ -5,6 +5,7 @@ import { mustFlip } from '../../design/orientation.ts';
 import { HeroFace } from './HeroFace.tsx';
 import { HUD_FRAME, HudBar as LifeBar, HudPortrait as Portrait, LastLifeAnnouncer } from '../ui/game/Hud.tsx';
 import { energyLevel } from '../ui/game/energy/level.ts';
+import { fireLevel } from '../ui/game/fire/level.ts';
 
 interface BattleBarProps {
   readonly hero: HeroId;
@@ -22,7 +23,7 @@ interface BattleBarProps {
   readonly bossMax: number;
   readonly mobsLeft: number;
   readonly mobsMax: number;
-  /** Coups réussis d'affilée : la barre de vie du boss prend feu. */
+  /** Coups réussis d'affilée : la barre de vie du boss prend feu (braises à 2, feu doux à 3). */
   readonly streak: number;
   /** Change à chaque coup reçu par le héros / par l'adversaire : le portrait tremble. */
   readonly riposte: number;
@@ -113,6 +114,7 @@ export function BattleBar(p: BattleBarProps) {
           // Le dernier mob n'est pas un danger : l'alerte est réservée à la vie du joueur.
           alert={false}
           fire={onBoss ? energyLevel(p.streak, 'boss') : null}
+          flame={onBoss ? fireLevel(p.streak, 'boss') : null}
         />
       </div>
       <motion.div

@@ -2,9 +2,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import { COMBO_SHOWN_FROM, type Strike } from '@epicademie/shared';
 
 /**
- * Retours d'un coup, communs aux modes de jeu : critique doré des Défis (étoile et mot, jamais la couleur
- * seule ; il rapporte des points), flamme des bonnes réponses d'affilée, dégâts des combats. Fixes avec « réduire les
- * animations ».
+ * Retours d'un coup, communs aux modes de jeu : critique doré (étoile et mot, jamais la couleur seule),
+ * flamme des bonnes réponses d'affilée, dégâts des combats. Fixes avec « réduire les animations ».
  */
 
 const GOLD_BADGE =
@@ -38,7 +37,8 @@ export function ComboBolt({ combo, className = '' }: { readonly combo: number; r
 }
 
 /**
- * Coup du héros, par-dessus l'arène : flamme au-dessus du héros (à gauche), dégâts au-dessus de l'adversaire (à droite). `delay` : temps de vol du tir avant l'impact (secondes).
+ * Coup du héros, par-dessus l'arène : flamme au-dessus du héros (à gauche), dégâts au-dessus de l'adversaire
+ * (à droite), badge « CRITIQUE ! » doré quand le coup est critique. `delay` : temps de vol du tir avant l'impact (secondes).
  */
 export function StrikeOverlay({ strike, delay }: { readonly strike: Strike; readonly delay: number }) {
   const reduce = useReducedMotion();
@@ -53,6 +53,7 @@ export function StrikeOverlay({ strike, delay }: { readonly strike: Strike; read
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ delay: reduce ? 0 : delay, type: 'spring', stiffness: 260, damping: 14 }}
       >
+        {strike.critical && <CriticalLabel />}
         <span className="font-display text-toon text-4xl text-white sm:text-5xl">−{strike.damage}</span>
       </motion.div>
     </div>

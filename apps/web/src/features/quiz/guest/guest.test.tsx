@@ -184,6 +184,20 @@ describe('Quiz TV : téléphone invité', () => {
     expect(screen.queryByRole('button', { name: /^Réponse/ })).not.toBeInTheDocument();
   });
 
+  it('manette : autant de boutons que de réponses proposées (2 à 4)', async () => {
+    const { show } = await arrive();
+    show(
+      seatView({
+        phase: 'question',
+        active: true,
+        choices: 3,
+        clock: { index: 1, total: 6, remaining: 15_000, duration: 20_000 },
+      }),
+    );
+    const buttons = screen.getAllByRole('button', { name: /^Réponse [ABCD]/ });
+    expect(buttons.map((b) => b.textContent)).toEqual(['▲A', '◆B', '●C']);
+  });
+
   it('libellés des réponses : seulement à la demande du joueur', async () => {
     const { show, sent, user } = await arrive();
     const clock = { index: 1, total: 6, remaining: 15_000, duration: 20_000 };
