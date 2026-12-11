@@ -4288,4 +4288,11 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     definition: 'Prendre un territoire pour le rattacher à son pays.',
     example: 'En 1938, l’Allemagne peut annexer les Sudètes.',
   },
+  {
+    id: 'segregation',
+    word: 'ségrégation',
+    forms: ['ségrégation'],
+    definition: 'Le fait de mettre des personnes à part, avec moins de droits que les autres.',
+    example: 'En 1935, des lois organisent la ségrégation des Juifs en Allemagne.',
+  },
 ];
