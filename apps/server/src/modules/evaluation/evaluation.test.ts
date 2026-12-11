@@ -99,9 +99,10 @@ describe('accueil et lancement', () => {
   it('ancien client : « physique » est normalisé en « sciences » (chemin et création)', async () => {
     const home = await t.http.inject(`/api/v1/profiles/${profileId}/evaluations/physique/home`);
     expect(home.json<EvaluationHome>().subject).toBe('sciences');
-    expect(
-      (await post('/api/v1/evaluations', { profileId, subject: 'physique', kind: 'origines' })).body,
-    ).not.toContain('physique');
+    const res = await post('/api/v1/evaluations', { profileId, subject: 'physique', kind: 'origines' });
+    expect(res.statusCode, res.body).toBe(201);
+    // L'ancien identifiant de matière ne fuite pas dans la réponse (les domaines « physique-chimie » y figurent légitimement).
+    expect(res.body).not.toContain('"physique"');
   });
 
   it('matière sans référentiel : pas encore d’épreuve', async () => {
