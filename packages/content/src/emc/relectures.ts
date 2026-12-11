@@ -9,6 +9,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'emcm1-regles-en-ligne', version: 1, lot: 'em-cm1-02', date: '2026-11-24', verdict: 'ok' },
   { skillId: 'emcm1-chercher-information', version: 1, lot: 'em-cm1-02', date: '2026-11-24', verdict: 'ok' },
   { skillId: 'emcm1-respect-en-ligne', version: 1, lot: 'em-cm1-02', date: '2026-11-24', verdict: 'ok' },
+  { skillId: 'emcm1-respect-en-ligne', version: 7, lot: 'rp-em-cm1-02', date: '2026-12-11', verdict: 'ok' },
   { skillId: 'emcm1-signaler', version: 1, lot: 'em-cm1-02', date: '2026-11-24', verdict: 'ok' },
   { skillId: 'emcm1-sobriete-numerique', version: 1, lot: 'em-cm1-02', date: '2026-11-24', verdict: 'ok' },
   { skillId: 'emcm2-valeurs-symboles', version: 1, lot: 'em-cm2-01', date: '2026-11-24', verdict: 'ok' },
