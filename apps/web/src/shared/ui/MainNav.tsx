@@ -17,17 +17,15 @@ const ITEMS = [
 ] as const;
 
 /**
- * Place prise par les textes du joueur, en caractères : au-delà de 7 pour les montants, les pièces s'empilent sur
- * téléphone ; au-delà de 14 avec le prénom, la barre d'XP reste sous la ligne du joueur sur tous les écrans.
- * (Les diamants n'ont aucun usage : plus affichés ici, décision du 09/12/2026.)
+ * Place prise par le prénom du joueur, en caractères : au-delà de 14, la barre d'XP reste sous la ligne du
+ * joueur sur tous les écrans. (Pièces et diamants ne sont plus affichés dans la barre, décisions du 09/12
+ * et du 11/12/2026.)
  */
-function playerLayout(name: string, coins: string) {
-  return { stackedWallet: coins.length > 7, crowded: name.length + coins.length > 14 };
-}
+const crowdedName = (name: string) => name.length > 14;
 
 /**
- * Barre du haut des écrans principaux, figée, au style du HUD de combat (même cadre, barre segmentée inclinée) : le joueur en bref (avatar, prénom, niveau,
- * pièces) et les cinq onglets. Sur téléphone, le joueur puis les onglets (icônes seules) ; à partir de la tablette en paysage, une ligne.
+ * Barre du haut des écrans principaux, figée, au style du HUD de combat (même cadre, barre segmentée inclinée) : le joueur en bref (avatar, prénom, niveau)
+ * et les cinq onglets. Sur téléphone, le joueur puis les onglets (icônes seules) ; à partir de la tablette en paysage, une ligne.
  */
 /**
  * Hauteur du cache du haut de l'écran : jusqu'au milieu du HUD (décision client du 02/12), suivie quand le HUD
@@ -53,8 +51,7 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { level, xpInLevel, xpForNext } = levelFromXp(profile.xp, profile.gender);
-  const coins = profile.coins.toLocaleString('fr-FR');
-  const { stackedWallet, crowded } = playerLayout(profile.name, coins);
+  const crowded = crowdedName(profile.name);
   const toCollect = useTodayToCollect(profile.id);
   const [hudFrame, coverHeight] = useHudCover();
   return (
@@ -67,9 +64,9 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
         style={{ height: coverHeight }}
       />
       <div ref={hudFrame} className={`${HUD_FRAME} flex flex-wrap items-center gap-x-3 gap-y-1.5 p-1.5 lg:flex-nowrap`}>
-        {/* Le joueur : toucher l'avatar pour changer de joueur. Avatar, prénom (jamais tronqué), pièces
-              (toujours à droite), puis le niveau et la barre d'XP sur toute la largeur ; dès la tablette, si la place le
-              permet, la barre d'XP passe au milieu de la ligne. */}
+        {/* Le joueur : toucher l'avatar pour changer de joueur. Avatar, prénom (jamais tronqué), puis le niveau
+              et la barre d'XP sur toute la largeur ; dès la tablette, si la place le permet, la barre d'XP passe
+              au milieu de la ligne. Pas de pièces dans la barre (décision client du 11/12). */}
         <div
           className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 pl-1"
           aria-label="Mon joueur"
@@ -99,17 +96,7 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
               />
             </span>
           </div>
-          <div
-            className={`ml-auto flex shrink-0 items-center gap-x-2 ${stackedWallet ? 'max-sm:flex-col max-sm:items-end' : ''}`}
-          >
-            <span
-              className="font-display text-toon flex shrink-0 items-center gap-1 text-base sm:text-lg"
-              role="status"
-              aria-label={`${profile.coins} pièces`}
-            >
-              <GameIcon id="icons-resources-coin" size={24} />
-              {coins}
-            </span>
+          <div className="ml-auto flex shrink-0 items-center gap-x-2">
             {/* Pas de drapeau sur téléphone : tablette et ordinateur seulement. */}
             <GeneralReportButton className="max-sm:hidden" />
           </div>
