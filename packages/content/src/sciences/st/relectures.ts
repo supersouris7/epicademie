@@ -102,4 +102,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'v6-classification', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v6-reproduction', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'v6-developpement', version: 2, lot: 'rp-st-6e-03', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'tcm1-familles-materiaux', version: 1, lot: 'st-cm1-04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'tcm1-besoin-fonction', version: 1, lot: 'st-cm1-04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'tcm1-evolution-objet', version: 1, lot: 'st-cm1-04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'tcm1-circuit-simple', version: 1, lot: 'st-cm1-04', date: '2026-12-10', verdict: 'ok' },
 ];
