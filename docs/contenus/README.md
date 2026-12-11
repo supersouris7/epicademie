@@ -276,3 +276,4 @@ phrases de l'un des quatre types.
 
 Gabarit et règles : `packages/content/src/referentiel/gabarit.ts`. Enregistrer le référentiel dans `REFERENTIALS` :
 `referentiel.test.ts` le contrôle alors automatiquement (rattachement des chapitres, prérequis, cycles, essentielles).
+Référentiels enregistrés : maths, sciences (version 1). Une classe de moins de 6 chapitres (sciences CM1, CM2) a au moins la moitié de ses compétences essentielles.
