@@ -765,7 +765,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   {
     id: 'symetrie-centrale',
     word: 'symétrie centrale',
-    forms: ['symétrie centrale', 'symétries centrales', 'demi-tour', 'demi-tours'],
+    forms: ['symétrie centrale', 'symétries centrales'],
     definition: 'Un demi-tour autour d’un point O : O est le milieu du segment qui joint un point à son image.',
     example: 'Par un demi-tour de centre O, le symétrique de A est le point A′ tel que O est le milieu de [AA′].',
     family: 'geometrie',
