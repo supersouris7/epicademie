@@ -1,5 +1,5 @@
 import { getChapter } from '@epicademie/content';
-import { classTitle, highestTier, subjectTitle } from '@epicademie/engine';
+import { CLASS_TIER_PERCENT, classTitle, highestTier, subjectTitle } from '@epicademie/engine';
 import {
   gradeInfo,
   subjectLabel,
@@ -15,6 +15,8 @@ import {
 
 /** « Médaille de bronze », « Médaille d’or ». */
 export const medalName = (tier: BossMedal) => `Médaille ${tier === 'argent' || tier === 'or' ? 'd’' : 'de '}${tier}`;
+/** « Trophée de bronze », « Trophée d’argent ». */
+export const trophyName = (tier: BossMedal) => `Trophée ${tier === 'argent' || tier === 'or' ? 'd’' : 'de '}${tier}`;
 /** Paliers d'une cible dont le coffre ou le titre est gagné et pas encore récupéré. */
 export const pendingTiers = (
   rewards: readonly MasteryState[],
@@ -68,3 +70,6 @@ export function bestRewards(rewards: readonly MasteryReward[], kind: MasteryKind
 /** Nom seul d'un titre de classe : « Coach », « Grand maître » (sans « de 5e »). */
 export const classTitleName = (tier: BossMedal, grade: Grade): string =>
   classTitle(tier, grade).replace(/ (de|·) .*$/, '');
+
+/** Condition courte d'un titre de classe (docs/adr/0058) : « 40 % des notions médaillées ». */
+export const classTierCondition = (tier: BossMedal): string => `${CLASS_TIER_PERCENT[tier]} % des notions médaillées`;

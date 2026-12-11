@@ -44,6 +44,7 @@ import type {
   QuestId,
   StudiedStatus,
   SubjectId,
+  TitleChoice,
 } from '@epicademie/shared';
 
 /**
@@ -208,16 +209,27 @@ export const profiles = pgTable(
     musicOn: boolean('music_on').notNull().default(true),
     /** Matières cochées pour le Duel (null : toutes les matières entraînées). */
     duelSubjects: jsonb('duel_subjects').$type<SubjectId[]>(),
+    /** Duels (arène) joués et gagnés : historique du profil, jamais de classement public. */
+    duelGames: integer('duel_games').notNull().default(0),
+    duelWins: integer('duel_wins').notNull().default(0),
     /** Objets équipés pour les combats de boss (3 au plus, pris dans l'inventaire). */
     equipped: jsonb('equipped').$type<ItemId[]>().notNull().default([]),
     /** Code ami (6 caractères), à donner en vrai à un copain d'une autre famille. */
     friendCode: text('friend_code'),
+    /**
+     * Titres portés (ceinture de classe + insigne de matière), choisis par l'enfant dans l'en-tête
+     * de « Mes progrès » (docs/adr/0070) ; null : ceinture de base et emplacement vide.
+     */
+    titleChoice: jsonb('title_choice').$type<TitleChoice | null>(),
     createdAt: createdAt(),
   },
   (t) => [
     check('profiles_xp_nonnegative', sql`${t.xp} >= 0`),
     check('profiles_coins_nonnegative', sql`${t.coins} >= 0`),
     check('profiles_diamonds_nonnegative', sql`${t.diamonds} >= 0`),
+    check('profiles_duel_games_nonnegative', sql`${t.duelGames} >= 0`),
+    check('profiles_duel_wins_nonnegative', sql`${t.duelWins} >= 0`),
+    check('profiles_duel_wins_le_games', sql`${t.duelWins} <= ${t.duelGames}`),
     index('profiles_created_at_idx').on(t.createdAt),
     index('profiles_family_idx').on(t.familyId),
     uniqueIndex('profiles_friend_code_idx').on(t.friendCode),
@@ -1008,6 +1020,11 @@ export const campusSites = pgTable(
     check('campus_sites_lane', sql`${t.lane} is null or ${t.lane} in ('a', 'b')`),
     check('campus_sites_position', sql`${t.position} between 0 and 2`),
     check('campus_sites_progress', sql`${t.errors} >= 0 and ${t.paid} >= 0`),
+    // Cohérence étape/voie (défense en profondeur) : l'étape 1 est commune (sans voie), les étapes 2 et 3 ont une voie.
+    check(
+      'campus_sites_step_lane',
+      sql`(${t.step} = 1 and ${t.lane} is null) or (${t.step} > 1 and ${t.lane} is not null)`,
+    ),
   ],
 );
 
@@ -1042,7 +1059,10 @@ export const campusMigration = pgTable('campus_migration', {
   at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Archive des données du Campus v3 (tables supprimées) : une ligne JSON par profil, gardée jusqu'à l'accord du client. */
+/**
+ * Archive des données du Campus v3 (tables supprimées) : une ligne JSON par profil. Purge datée (migration 0057,
+ * 2026-12-10, après accord du client) : la table reste, vide, et disparaît avec le profil.
+ */
 export const campusV3Archive = pgTable('campus_v3_archive', {
   profileId: uuid('profile_id')
     .primaryKey()

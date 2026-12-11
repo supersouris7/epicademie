@@ -183,8 +183,11 @@ describe('API profils', () => {
         'musicOn',
         'name',
         'diamonds',
+        'duelGames',
         'duelSubjects',
+        'duelWins',
         'soundOn',
+        'titleChoice',
         'xp',
       ].sort(),
     );
