@@ -498,4 +498,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'f3-interpretation', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-procedes-ecriture', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
   { skillId: 'f3-langue-sens', version: 1, lot: 'fr-3e-09', date: '2026-12-07', verdict: 'ok' },
+  { skillId: 'f3-recit-reel', version: 1, lot: 'fr-3e-10', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'f3-amour-poesie', version: 1, lot: 'fr-3e-10', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'f3-scene-cite', version: 1, lot: 'fr-3e-10', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'f3-ecrivains-engages', version: 1, lot: 'fr-3e-10', date: '2026-12-10', verdict: 'ok' },
 ];
