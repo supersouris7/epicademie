@@ -9,9 +9,9 @@ import type { Referential } from './types.ts';
  */
 export const SCIENCES_REFERENTIAL: Referential = {
   subject: 'sciences',
-  version: 1,
+  version: 2,
   grades: {
-    cm1: [E('pcm1-matiere'), o('pcm1-mouvement-energie'), E('vcm1-vivant')],
+    cm1: [E('pcm1-matiere'), o('pcm1-mouvement-energie'), E('vcm1-vivant'), E('tcm1-materiaux-objets', 'pcm1-matiere')],
     cm2: [
       E('pcm2-materiaux-melanges', 'pcm1-matiere'),
       o('pcm2-mouvement-energie', 'pcm1-mouvement-energie'),

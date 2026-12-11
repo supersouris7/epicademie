@@ -122,8 +122,8 @@ describe('référentiel de géographie (effectifs figés)', () => {
 describe('référentiel de sciences (effectifs figés)', () => {
   it('fige les effectifs attendus (changer = incrémenter la version)', () => {
     const counts = Object.fromEntries(GRADES.map((g) => [g, competencesOf('sciences', g).length]));
-    expect(counts).toEqual({ cm1: 3, cm2: 5, '6e': 9, '5e': 11, '4e': 11, '3e': 10 });
-    expect(SCIENCES_REFERENTIAL.version).toBe(1);
+    expect(counts).toEqual({ cm1: 4, cm2: 5, '6e': 9, '5e': 11, '4e': 11, '3e': 10 });
+    expect(SCIENCES_REFERENTIAL.version).toBe(2);
   });
 });
 
