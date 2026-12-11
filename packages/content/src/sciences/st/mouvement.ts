@@ -309,8 +309,7 @@ export const mouvement: Skill = {
       type: 'usage',
       text: 'Avec un robot qui roule, on mesure la distance parcourue lors de son déplacement.',
       source: PROGRAMME,
-      citation:
-        'En lien avec l’enseignement des mathématiques sont proposées des activités de mesure de distances, de durées (la durée est définie comme l’intervalle entre deux instants), et de vitesse. Les robots motorisés programmables peuvent constituer un support pertinent pour la réalisation de ces activités.',
+      citation: 'Mesurer une distance lors du déplacement d’un objet.',
     },
   ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
