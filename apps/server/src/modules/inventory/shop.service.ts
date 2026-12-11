@@ -2,7 +2,7 @@ import {
   ITEM_PRICES,
   MAX_ITEM_STOCK,
   PurchaseSchema,
-  RUBY_PRICE,
+  DIAMOND_PRICE,
   ITEM_INFO,
   type Buy,
   type Purchase,
@@ -14,7 +14,7 @@ import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
 import { inventoryRepo } from './inventory.repo.ts';
 
 /**
- * Boutique : un consommable ou un rubis contre des pièces, en une seule transaction. Avec une
+ * Boutique : un consommable ou un diamant contre des pièces, en une seule transaction. Avec une
  * clé d'idempotence, une requête rejouée (double appui, réseau qui renvoie) rend le même achat
  * au lieu de débiter une seconde fois.
  */
@@ -29,15 +29,15 @@ export function createShopService(db: Db) {
         if (!profile) throw notFound(PROFILE_NOT_FOUND);
         const done = replay && (await idempotencyRepo(tx).find(replay.familyId, replay.key, 'buy'));
         if (done) return PurchaseSchema.parse(done);
-        const price = item === 'rubis' ? RUBY_PRICE : ITEM_PRICES[item];
+        const price = item === 'diamant' ? DIAMOND_PRICE : ITEM_PRICES[item];
         if (profile.coins < price) throw conflict(`Il te faut ${price} pièces`);
-        if (item !== 'rubis' && (await items.read(profileId))[item] >= MAX_ITEM_STOCK) {
+        if (item !== 'diamant' && (await items.read(profileId))[item] >= MAX_ITEM_STOCK) {
           throw conflict(`${MAX_ITEM_STOCK} ${ITEM_INFO[item].name.toLowerCase()}s au maximum`);
         }
-        const after = await profiles.spend(profileId, price, item === 'rubis' ? 1 : 0);
+        const after = await profiles.spend(profileId, price, item === 'diamant' ? 1 : 0);
         if (!after) throw conflict(`Il te faut ${price} pièces`);
-        if (item !== 'rubis') await items.add(profileId, { [item]: 1 });
-        const purchase = { coins: after.coins, rubies: after.rubies, inventory: await items.read(profileId) };
+        if (item !== 'diamant') await items.add(profileId, { [item]: 1 });
+        const purchase = { coins: after.coins, diamonds: after.diamonds, inventory: await items.read(profileId) };
         if (replay) await idempotencyRepo(tx).save(replay.familyId, replay.key, 'buy', purchase, new Date());
         return purchase;
       });

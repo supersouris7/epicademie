@@ -2,7 +2,7 @@ import { choice } from '../build.ts';
 import type { Rng } from '../rng.ts';
 import { association, maj, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { references } from './donnees-matiere.ts';
+import { PROGRAMME, references } from './donnees-matiere.ts';
 
 // ——— Corps purs et mélanges (5e) ———
 
@@ -60,8 +60,10 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Combien de sortes de matière y a-t-il dans chaque échantillon ?',
     steps: [
-      'Un corps pur ne contient aucune autre matière ; un mélange associe plusieurs corps.',
-      `La bonne réponse est : **${bon}**.`,
+      'Regarde chaque échantillon et compte les sortes de matière qu’il contient.',
+      'Retiens : un corps pur ne contient qu’une matière ; un mélange en associe plusieurs.',
+      `Choisis l’échantillon ${cherchePur ? 'qui ne contient qu’une matière' : 'qui en associe plusieurs'}.`,
+      `Conclus : c’est **${bon}**.`,
     ],
     targetSeconds: 25,
   };
@@ -78,8 +80,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, trois),
       hint: 'Un mélange homogène a l’air « uni » ; un hétérogène montre ses constituants.',
       steps: [
-        'On distingue corps pur et mélange, puis les deux sortes de mélanges.',
-        `Réponse : **${trois.map(([t, d]) => `${t} → ${d.toLowerCase()}`).join(' ; ')}**.`,
+        'Lis chaque terme, puis cherche sa description dans la colonne de droite.',
+        'Rappelle-toi : un mélange homogène a l’air uni ; un mélange hétérogène montre ses constituants.',
+        `Relie : **${trois.map(([t, d]) => `${t} → ${d.toLowerCase()}`).join(' ; ')}**.`,
       ],
       targetSeconds: 45,
     };
@@ -101,8 +104,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Peut-on voir les différents constituants ?',
     steps: [
-      'Dans un mélange homogène, on ne distingue pas les constituants ; dans un hétérogène, on les voit.',
-      `La bonne réponse est : **${bon}**`,
+      'Regarde chaque échantillon : peux-tu distinguer ses constituants à l’œil ?',
+      `Retiens : dans un mélange ${homogene ? 'homogène, on ne les distingue pas' : 'hétérogène, on les distingue'}.`,
+      `Choisis l’échantillon qui correspond : **${bon}**`,
     ],
     targetSeconds: 40,
   };
@@ -128,9 +132,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       traps,
       hint: '« Hétéro » signifie différent, « homo » signifie semblable.',
       steps: [
-        'On regarde si l’on distingue les constituants.',
-        homogene ? 'On ne les distingue pas.' : 'On les distingue.',
-        `Le mélange est **${bon}**.`,
+        'Lis l’observation et cherche si l’on distingue les constituants.',
+        homogene
+          ? 'Note : on ne les distingue pas, la composition paraît uniforme.'
+          : 'Note : on les distingue, on voit des parties différentes.',
+        `Écris le mot : le mélange est **${bon}**.`,
       ],
       targetSeconds: 35,
     };
@@ -158,8 +164,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Regarde ce que l’observation dit de ce que l’on voit.',
     steps: [
-      homogene ? 'La composition paraît uniforme.' : 'On voit des parties différentes.',
-      `C’est un mélange **${homogene ? 'homogène' : 'hétérogène'}**.`,
+      'Lis l’observation et cherche si l’on voit des parties différentes.',
+      homogene
+        ? 'Note : la composition paraît uniforme, on ne distingue rien.'
+        : 'Note : on voit des parties différentes.',
+      `Complète : c’est un mélange **${homogene ? 'homogène' : 'hétérogène'}**, dont les constituants **${homogene ? 'ne se distinguent pas' : 'se distinguent'}**.`,
     ],
     targetSeconds: 35,
   };
@@ -183,9 +192,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Pense à ce que contient une eau salée.',
       steps: [
-        'Un mélange homogène a l’air uni : on ne voit pas ses constituants.',
-        'Voir un liquide limpide ne prouve donc pas qu’il est pur.',
-        `La réponse est **${rep}**.`,
+        'Rappelle-toi : un mélange homogène a l’air uni, on n’y voit pas ses constituants.',
+        'Pense à l’eau salée : elle est limpide et pourtant ce n’est pas un corps pur.',
+        `Réponds : **${rep}**.`,
       ],
       targetSeconds: 40,
     };
@@ -209,8 +218,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       traps,
       hint: 'Ce n’est pas le gaz que nous utilisons en respirant.',
       steps: [
-        'L’air n’est pas un corps pur : il associe plusieurs gaz.',
-        'Celui qui occupe environ 4/5 est l’**azote** (diazote).',
+        'Observe : l’air n’est pas un corps pur, il associe plusieurs gaz.',
+        'Rappelle-toi : le dioxygène que nous respirons n’est pas le gaz le plus abondant.',
+        'Écris : le gaz qui occupe environ 4/5 est l’**azote** (ou diazote).',
       ],
       targetSeconds: 35,
     };
@@ -226,8 +236,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Cherche d’abord si l’échantillon est pur, puis son état.',
     steps: [
-      'On sépare les corps purs des mélanges, puis on regarde l’état et l’aspect.',
-      'Réponse : **eau pure → corps pur liquide ; eau limpide avec un solide dissous → mélange homogène ; eau et sable → mélange hétérogène ; air → mélange de gaz ; métal pur → corps pur solide**.',
+      'Sépare d’abord les corps purs des mélanges.',
+      'Regarde ensuite l’état de chaque échantillon et, pour un mélange, si on distingue ses constituants.',
+      'Relie : **eau pure → corps pur liquide ; eau salée → mélange homogène liquide ; eau avec du sable → mélange hétérogène ; air → mélange de gaz ; fer pur → corps pur solide**.',
     ],
     targetSeconds: 70,
   };
@@ -286,7 +297,12 @@ const releveDeFusion = (rng: Rng): QuestionDraft => {
     answer,
     traps,
     hint: 'Regarde d’abord si la température reste constante pendant la fusion, puis compare avec le tableau.',
-    steps: ['Un corps pur fond à température constante : on cherche un palier.', why, `Conclusion : **${bon}**.`],
+    steps: [
+      'Cherche un palier : un corps pur fond à température constante.',
+      `Lis les relevés du solide ${cible.nom} : ${releves(cible.cas, cible.t)}.`,
+      `Compare : ${why.charAt(0).toLowerCase()}${why.slice(1)}`,
+      `Conclus : **${bon}**.`,
+    ],
     targetSeconds: 90,
   };
 };
@@ -327,9 +343,10 @@ const etiquette = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Compare ce que l’on voit et ce que l’étiquette indique.',
     steps: [
-      'On compte les matières présentes, puis on regarde si on les distingue.',
-      e.indice,
-      `C’est **${e.bon.toLowerCase()}**.`,
+      'Compte les matières présentes dans le flacon.',
+      'Regarde ensuite si on les distingue.',
+      `Note : ${e.indice.charAt(0).toLowerCase()}${e.indice.slice(1)}`,
+      `Choisis **${e.bon.toLowerCase()}**.`,
     ],
     targetSeconds: 70,
   };
@@ -342,11 +359,20 @@ export const corpsPurs: Skill = {
   title: 'Corps purs et mélanges',
   levels: 5,
   version: 1,
+  sens: [
+    {
+      type: 'usage',
+      text: 'Distinguer corps purs et mélanges aide à comprendre le traitement de l’eau : dépollution, purification, désalinisation.',
+      source: PROGRAMME,
+      citation:
+        'illustrer les différentes méthodes de traitement des eaux (dépollution, purification, désalinisation…)',
+    },
+  ],
   lesson: {
     memo: [
-      'Un **corps pur** ne contient aucune matière étrangère. Un **mélange** associe plusieurs corps qui gardent leurs propriétés.',
-      'Mélange **homogène** : on ne distingue pas les constituants (eau salée). Mélange **hétérogène** : on les voit (eau et sable). Limpide ne veut pas dire pur !',
-      'L’air est un mélange de gaz, dont environ 4/5 d’azote. Un corps pur fond à température constante (un palier), ce qui aide à l’identifier ; si la température monte encore pendant la fusion, il n’est pas pur.',
+      'Un **corps pur** ne contient qu’une matière ; un **mélange** en associe plusieurs, comme l’air (environ 4/5 d’azote).',
+      'Dans un mélange **homogène**, on ne distingue pas les constituants (eau salée, limpide mais pas pure) ; dans un mélange **hétérogène**, on les voit (eau et sable).',
+      'Un corps pur fond à température constante (un palier) ; si la température monte pendant la fusion, c’est un mélange.',
     ],
     ...references(
       'corps-pur',

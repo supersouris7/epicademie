@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../../glossaires.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import type { Level, Question, Skill } from '../../types.ts';
 import { validateVariants } from '../../validate.ts';
-import { CAPS, executer, parcours } from './algorithmes.ts';
+import { CAPS, algorithmes, executer, parcours } from './algorithmes.ts';
 import { chaineInformation } from './chaine-information.ts';
 import { FAITS } from './donnees.ts';
 import { ST_CHAPTERS } from './index.ts';
-import { BONS_GESTES, DANGERS } from './securite-electrique.ts';
+import { BONS_GESTES, DANGERS, securiteElectrique } from './securite-electrique.ts';
 
 const chapitre = (id: string) => ST_CHAPTERS.find((c) => c.id === id);
 const cm2 = chapitre('tcm2-objets-programmation');
@@ -85,6 +87,19 @@ describe('sciences : « Objets techniques et programmation » (CM2) et « Élect
       }
   });
 
+  it('sécurité, niveau 3 : au moins six phrases, et le mot attendu n’est pas écrit dans la phrase', () => {
+    const phrases = new Map(
+      tirages(securiteElectrique, 3).map((q) => [q.prompt, q.answer.kind === 'text' ? q.answer.accepted : []]),
+    );
+    expect(phrases.size).toBeGreaterThanOrEqual(6);
+    for (const [prompt, accepted] of phrases)
+      expect(prompt.toLowerCase().split(/[^\p{L}-]+/u), prompt).not.toContain(accepted[0]);
+  });
+
+  it('algorithme, niveau 4 : l’indice ne donne pas les directions', () => {
+    for (const q of tirages(algorithmes, 4)) expect(q.hint).not.toMatch(/\b(nord|sud|est|ouest)\b/);
+  });
+
   it('sécurité : un geste n’est jamais à la fois dangereux et bon réflexe', () => {
     const dangers = new Set(DANGERS.map((g) => g.texte));
     expect(BONS_GESTES.some((g) => dangers.has(g.texte))).toBe(false);
@@ -112,5 +127,16 @@ describe('sciences : « Objets techniques et programmation » (CM2) et « Élect
     );
     expect(saisies.length).toBeGreaterThan(0);
     expect(saisies[0]).toEqual(expect.arrayContaining(['moteur électrique', 'le moteur électrique']));
+  });
+
+  it('repasse : sens sourcé, version 2 et plus aucun signalement du détecteur', () => {
+    for (const chapter of [cm2, sixieme])
+      for (const s of chapter?.skills ?? []) {
+        if (s === chaineInformation || !chapter) continue;
+        expect(s.version, s.id).toBe(2);
+        expect(s.sens?.length, s.id).toBeGreaterThan(0);
+        expect(sensIssues(s), s.id).toEqual([]);
+        expect(analyzeSkill(s, chapter).counts, s.id).toEqual({});
+      }
   });
 });

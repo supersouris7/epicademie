@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../../glossaires.ts';
 import { createRng } from '../../rng.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import type { Level, Question, Skill } from '../../types.ts';
 import { validateVariants } from '../../validate.ts';
@@ -111,5 +113,36 @@ describe('sciences CM2 : « Mouvement et énergie »', () => {
     const renouvelables = notions.find((s) => s.id === 'pcm2-renouvelables')!;
     for (const level of LEVELS)
       expect(JSON.stringify(tirages(renouvelables, level))).not.toMatch(/uranium|\bgaz\b|nucléaire/i);
+  });
+
+  it('repasse : version 2, un sens conforme et rien à signaler par le détecteur', () => {
+    for (const s of notions) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(analyzeSkill(s, chapitre!).counts, s.id).toEqual({});
+    }
+  });
+
+  it('explications : la dernière bulle donne la réponse en gras', () => {
+    for (const s of notions)
+      for (const level of LEVELS)
+        for (const q of tirages(s, level)) expect(q.steps.at(-1), q.prompt).toMatch(/\*\*[^*]+\*\*/);
+  });
+
+  it('saisies : les autres écritures justes sont acceptées', () => {
+    const acceptees = (id: string, level: Level) =>
+      tirages(
+        notions.find((s) => s.id === id)!,
+        level,
+      ).flatMap((q) => (q.answer.kind === 'text' ? [{ prompt: q.prompt, accepted: q.answer.accepted }] : []));
+    for (const { prompt, accepted } of acceptees('pcm2-trajectoire', 4))
+      expect(accepted, prompt).toContain(accepted[0] === 'circulaire' ? 'en rond' : 'tout droit');
+    for (const { prompt, accepted } of acceptees('pcm2-conversions-energie', 4)) {
+      if (accepted.includes('pesanteur')) expect(accepted, prompt).toContain('énergie potentielle');
+      if (accepted.includes('électrique')) expect(accepted, prompt).toContain('électricité');
+    }
+    for (const { prompt, accepted } of acceptees('pcm2-renouvelables', 5))
+      expect(accepted, prompt).toContain(`du ${accepted[0] === 'houille' ? 'charbon' : accepted[0]}`);
   });
 });

@@ -1,97 +1,125 @@
-import { motion } from 'motion/react';
+import { PathList, PathPlayButton, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { chapterSens, getChapter, type Sens } from '@epicademie/content';
-import { SensNote } from '../../shared/ui/SensNote.tsx';
-import type { Profile } from '@epicademie/shared';
-import { useDisabledSkills, useSkills } from './api.ts';
+import { type Chapter, getOpenChapter } from '@epicademie/content';
+import { acquired, medal, nextChapterTier } from '@epicademie/engine';
+import type { Profile, SkillProgress } from '@epicademie/shared';
+import { useDisabledSkills, useMasteryRewards, useSkills } from './api.ts';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { MedalBadge } from '../../shared/ui/game/RewardBadge.tsx';
-import { medal } from '@epicademie/engine';
-import { localToday } from '../../shared/lib/dates.ts';
 import { masteryOf } from '../../shared/lib/progress.ts';
-import { EPREUVE_SKILL } from './epreuve.ts';
-import { useEntrance } from '../../shared/lib/entrance.ts';
+import { skillPath, skillPlayPath } from './path.ts';
+import { earnedTier } from './mastery.ts';
+import { ChestReward, PathStep, useCollect } from './MasteryViews.tsx';
+import { useToast } from '../../shared/ui/Toast.tsx';
+import { useChapterAccess } from '../parent/index.ts';
+import { PremiumLock } from '../../shared/ui/game/PremiumLock.tsx';
+import { useContent } from '../../shared/lib/content.ts';
 
-/** Entraînement : « Épreuve du chapitre » ou une notion précise. */
+/** Chapitre réservé à l'abonnement familial. */
+const LOCKED = 'Ce chapitre fait partie de l’abonnement familial : demande à tes parents !';
+
+/** Entraînement : le chemin des notions d'un chapitre, jusqu'à son coffre. */
 export function Notions({ profile }: { readonly profile: Profile }) {
-  const enter = useEntrance();
   const { subject = '', chapterId = '' } = useParams();
+  useContent(subject);
   const navigate = useNavigate();
-  const chapter = getChapter(chapterId);
+  const chapter = getOpenChapter(chapterId);
   const { data } = useSkills(profile.id);
   const { data: disabled } = useDisabledSkills();
+  const canPlay = useChapterAccess();
+  const [toast, showToast] = useToast(3000);
   if (chapter?.subject !== subject) return <Navigate to={`/jouer/entrainement/${subject}`} replace />;
   const states = new Map((data ?? []).map((s) => [s.skillId, s]));
-  const today = localToday();
-  const play = (skill: string) => void navigate(`/partie/entrainement/${chapter.id}/${skill}`);
+  const open = (skillId: string) => void navigate(skillPath({ chapterId: chapter.id, skillId }));
   return (
-    <PageShell title={chapter.title} back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
-      <WhyLearn sens={chapterSens(chapter)} />
-      <button
-        type="button"
-        onClick={() => play(EPREUVE_SKILL)}
-        className="cartoon cartoon-press bg-primary font-display flex min-h-20 flex-col items-center justify-center gap-1 p-2 text-2xl tracking-wide text-white"
-      >
-        <span>Épreuve du chapitre</span>
-        <span className="font-body text-base font-bold tracking-normal">
-          Réussis 80 % pour valider le chapitre et gagner son coffre
-        </span>
-      </button>
-      <ul className="flex flex-col gap-3">
-        {chapter.skills.map((s, i) => {
+    <PageShell title={chapter.title} hideTitle back={`/jouer/entrainement/${subject}?classe=${chapter.grade}`}>
+      {/* Chemin de notions, chacune avec sa médaille ; au bout, le coffre du chapitre. */}
+      <PathList wide label="Chemin des notions">
+        {chapter.skills.map((s) => {
           const st = states.get(s.id);
           const m = masteryOf(st, profile.gender);
-          const due = st?.due != null && st.due <= today;
           const off = disabled?.has(s.id) === true;
+          const titleId = `notion-${s.id}`;
+          const target = { chapterId: chapter.id, skillId: s.id };
           return (
-            <motion.li
-              key={s.id}
-              initial={enter ? { x: -20, opacity: 0 } : false}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: i * 0.03 }}
-            >
-              <button
-                type="button"
-                onClick={() => play(s.id)}
-                disabled={off}
-                className="cartoon cartoon-press bg-surface flex w-full flex-wrap items-center gap-3 p-4 text-left disabled:opacity-60"
+            <PathStep key={s.id} done={acquired(st)}>
+              <div
+                className={`cartoon bg-surface relative flex flex-wrap items-center gap-3 p-4 ${off ? 'opacity-60' : 'cartoon-press'}`}
               >
-                {/* Médaille tout à gauche, même taille que dans le combat de boss (64 px). */}
-                <span className="shrink-0" data-testid="notion-medal">
-                  <MedalBadge medal={medal(st)} size={64} />
-                </span>
-                {/* Titre sur toute la largeur, état en dessous : rien n'écrase le titre sur téléphone. */}
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="font-display text-xl tracking-wide">{s.title}</span>
-                  <span className="text-sm font-bold" style={{ color: m.color }}>
-                    {m.label}
+                {/* Toute la tuile (hors « Jouer ») ouvre la fiche de la notion. */}
+                <button
+                  type="button"
+                  onClick={() => open(s.id)}
+                  disabled={off}
+                  className="-m-1 flex min-w-0 flex-1 flex-wrap items-center gap-3 p-1 text-left after:absolute after:inset-0"
+                >
+                  {/* Médaille tout à gauche, même taille que dans le combat de boss (64 px). */}
+                  <span className="shrink-0" data-testid="notion-medal">
+                    <MedalBadge medal={medal(st)} size={64} />
                   </span>
-                </span>
-                {off ? (
-                  <span className="bg-surface-2 rounded-full px-3 py-1 text-sm font-bold">en maintenance</span>
-                ) : (
-                  due && <span className="bg-danger rounded-full px-3 py-1 text-sm font-bold text-white">à revoir</span>
-                )}
-              </button>
-            </motion.li>
+                  {/* Titre sur toute la largeur, état en dessous : rien n'écrase le titre sur téléphone. */}
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span id={titleId} className="font-display text-xl tracking-wide">
+                      {s.title}
+                    </span>
+                    {!canPlay(chapter.id) && <PremiumLock />}
+                    <span className="text-sm font-bold" style={{ color: m.color }}>
+                      {m.label}
+                    </span>
+                  </span>
+                  {off && <span className="bg-surface-2 rounded-full px-3 py-1 text-sm font-bold">en maintenance</span>}
+                </button>
+                <PathPlayButton
+                  aria-describedby={titleId}
+                  disabled={off}
+                  onClick={() => (canPlay(chapter.id) ? void navigate(skillPlayPath(target)) : showToast(LOCKED))}
+                >
+                  Jouer
+                </PathPlayButton>
+              </div>
+            </PathStep>
           );
         })}
-      </ul>
+        <ChapterRewards profile={profile} chapter={chapter} states={states} disabled={disabled} />
+      </PathList>
+      {toast}
     </PageShell>
   );
 }
 
-/** Ouverture du chapitre : donner envie, sans clic. Rien si le chapitre n'a pas encore de « sens ». */
-function WhyLearn({ sens }: { readonly sens: readonly Sens[] }) {
-  if (sens.length === 0) return null;
+/** Bas du chemin : le coffre du chapitre (grisé tant qu'il n'est pas gagné, ou à récupérer d'un toucher). */
+function ChapterRewards({
+  profile,
+  chapter,
+  states,
+  disabled,
+}: {
+  readonly profile: Profile;
+  readonly chapter: Chapter;
+  readonly states: ReadonlyMap<string, SkillProgress>;
+  readonly disabled: ReadonlySet<string> | undefined;
+}) {
+  const { data: rewards = [] } = useMasteryRewards(profile.id);
+  const { collect, view } = useCollect(profile);
+  const earned = earnedTier(rewards, 'chapitre', chapter.id);
+  // Une notion en maintenance ne compte pas, comme sur le serveur.
+  const skillIds = chapter.skills.map((s) => s.id).filter((id) => !disabled?.has(id));
+  const next = nextChapterTier({ id: chapter.id, skillIds }, (id) => states.get(id)?.best ?? 0, earned);
   return (
-    <section aria-labelledby="pourquoi" className="cartoon bg-surface-2 flex flex-col gap-1 p-3">
-      <h2 id="pourquoi" className="font-display text-xl tracking-wide">
-        Pourquoi apprendre ça ?
-      </h2>
-      {sens.map((s) => (
-        <SensNote key={s.text} sens={s} />
-      ))}
-    </section>
+    <>
+      <RewardsHeading />
+      <PathStep last>
+        <ChestReward
+          rewards={rewards}
+          kind="chapitre"
+          target={chapter.id}
+          next={next}
+          allDone="Tous les coffres du chapitre sont à toi !"
+          iconSize={64}
+          onCollect={collect}
+        />
+        {view}
+      </PathStep>
+    </>
   );
 }

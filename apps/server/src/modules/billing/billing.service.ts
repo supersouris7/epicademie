@@ -1,5 +1,5 @@
 import { chapterOfAnySkill, getChapter, isFreeChapter } from '@epicademie/content';
-import { premiumEndFor, type Billing } from '@epicademie/shared';
+import { premiumEndFor, REVIEW_CHAPTER, type Billing } from '@epicademie/shared';
 import type { Db } from '../../db/client.ts';
 import type { Clock } from '../../core/clock.ts';
 import type { BillingConfig } from '../../config.ts';
@@ -78,8 +78,14 @@ export function createBillingService({ db, clock, config, appUrl, fetcher, onSet
     status,
     isPremium,
 
-    /** Un chapitre payant demande l'abonnement (le 1er chapitre de chaque classe est gratuit). */
+    /**
+     * Un chapitre payant demande l'abonnement (le 1er chapitre de chaque classe est gratuit).
+     * Le pseudo-chapitre « revisions » (série de révision) mélange plusieurs chapitres : aucune
+     * règle au niveau chapitre, le contrôle se fait notion par notion (requireSkill), à la
+     * création de la série comme à chaque réponse.
+     */
     async requireChapter(familyId: string, chapterId: string): Promise<void> {
+      if (chapterId === REVIEW_CHAPTER) return;
       if (!getChapter(chapterId) || isFreeChapter(chapterId)) return;
       if (!(await isPremium(familyId))) throw premiumRequired();
     },

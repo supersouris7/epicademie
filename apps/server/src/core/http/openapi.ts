@@ -24,6 +24,7 @@ const TAG_DESCRIPTIONS: Record<(typeof API_TAGS)[number], string> = {
   inventaire: 'Équipement et boutique',
   amis: 'Amis d’autres familles : code ami, demandes, validation par les parents',
   telemetrie: 'Erreurs remontées par le navigateur',
+  campus: 'Campus : cinq arbres de bâtiments, chantiers de questions, collection (facultatif, ne crédite rien)',
 };
 
 export async function registerOpenApi(app: FastifyInstance, options: { ui: boolean; version: string }): Promise<void> {

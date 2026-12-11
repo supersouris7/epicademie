@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import type { BossMedal } from './battle.ts';
 import type { DuelClientEvents, DuelServerEvents } from './duel.ts';
-import { GuestAuthSchema, type QuizClientEvents, type QuizServerEvents } from './party.ts';
+import { DisplayAuthSchema, GuestAuthSchema, type QuizClientEvents, type QuizServerEvents } from './party.ts';
 import { ContentIdSchema, ResponseSchema, type Level } from './play.ts';
 import type { AvatarConfig, HeroId } from './profile.ts';
+import type { Chest } from './items.ts';
 
 /**
  * Contrats du temps réel (socket.io) : présence, messages prédéfinis, arène.
@@ -16,6 +18,8 @@ export interface OnlinePlayer {
   readonly name: string;
   readonly hero: HeroId;
   readonly avatar: AvatarConfig;
+  /** Palier de son meilleur titre de classe (contour de l'avatar) ; absent sans titre. */
+  readonly classTier?: BossMedal;
   /** En partie d'arène (ne peut pas être invité). */
   readonly busy: boolean;
   /** Ami d'une autre famille (sinon : joueur de la famille). */
@@ -109,6 +113,8 @@ export interface ArenaPlayer {
   readonly hearts: number;
   /** A accepté l'invitation (l'hôte : d'emblée). */
   readonly ready: boolean;
+  /** Bonnes réponses d'affilée à ses tours (absent ou 0 : aucune). */
+  readonly combo?: number;
   /** Connexion perdue : sa place est gardée quelques secondes (reconnexion possible). */
   readonly away?: boolean;
 }
@@ -126,6 +132,8 @@ export interface ArenaEvent {
   /** Joueur attaqué (bonne réponse). */
   readonly targetId: string | null;
   readonly timeout: boolean;
+  /** Réponse juste et rapide : effet visuel seulement (aucun effet sur les cœurs ni l'XP). */
+  readonly critical: boolean;
 }
 
 export type ArenaPhase = 'lobby' | 'playing' | 'over';
@@ -146,6 +154,15 @@ export interface ArenaView {
   readonly waitingFor?: string | null;
   readonly last: ArenaEvent | null;
   readonly winnerId: string | null;
+}
+
+/** Récompense de participation d'un joueur, calculée et créditée par le serveur en fin de duel. */
+export interface ArenaReward {
+  readonly arenaId: string;
+  /** 0 : plafond quotidien de duels récompensés atteint. */
+  readonly xp: number;
+  /** Coffre du jour ; null s'il a déjà été ouvert aujourd'hui. */
+  readonly chest: Chest | null;
 }
 
 /** Invitation reçue. */
@@ -192,6 +209,7 @@ export interface ServerToClientEvents extends DuelServerEvents, QuizServerEvents
   arena: (view: ArenaView) => void;
   'arena:invite': (invite: ArenaInvite) => void;
   'arena:closed': (arenaId: string) => void;
+  'arena:reward': (reward: ArenaReward) => void;
   /** Ce profil vient d'être ouvert sur un autre appareil : cette connexion est fermée. */
   replaced: () => void;
 }
@@ -205,13 +223,21 @@ export const RealtimeAuthSchema = z.union([
   z.object({ profileId: z.uuid() }),
   z.object({ tv: z.literal(true) }),
   z.object({ guest: GuestAuthSchema }),
+  z.object({ display: DisplayAuthSchema }),
 ]);
 
 /** Raisons de refus de connexion (message affiché tel quel). */
 export const REALTIME_REFUSALS = {
   unknownProfile: 'Profil introuvable',
   replaced: 'Ce joueur vient d’être ouvert sur un autre appareil.',
-  /** Une seule réponse pour code inconnu, salle pleine ou verrouillée, jeton périmé. */
-  roomUnavailable: 'Salle introuvable, complète, ou partie déjà commencée.',
+  /** Salle de Quiz TV : code faux, salle pleine, partie commencée, jeton périmé, trop de places créées. */
+  roomUnavailable: 'Cette partie est terminée ou n’existe plus.',
+  unknownCode: 'Code inconnu : vérifie les 5 lettres.',
+  roomFull: 'La salle est complète (10 joueurs).',
+  inProgress: 'Partie en cours : attends la prochaine.',
   tooManyAttempts: 'Trop d’essais. Réessaie dans quelques minutes.',
+  tooManySeats: 'Trop de places créées depuis cette adresse. Réessaie dans quelques minutes.',
+  /** Télé : jeton d'affichage périmé (salle terminée) ou trop de télés en attente. */
+  displayExpired: 'Cette télé n’est plus liée à une partie.',
+  displayBusy: 'Trop de télés en attente. Réessaie dans un instant.',
 } as const;

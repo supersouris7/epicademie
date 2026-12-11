@@ -16,12 +16,12 @@ const word = (en: string, fr: string, typo: string, alt: readonly string[] = [])
 // ——— L'école ———
 /** Fiche « Classroom objects flashcards ». */
 export const SCHOOL_THINGS: readonly Word[] = [
-  word('pen', 'le stylo', 'penn'),
+  word('pen', 'le stylo', 'penn', ['ballpoint pen', 'biro']),
   word('pencil', 'le crayon à papier', 'pensil'),
   word('ruler', 'la règle', 'rouler'),
-  word('bag', 'le sac', 'bage', ['school bag', 'schoolbag']),
+  word('bag', 'le sac', 'bage', ['school bag', 'schoolbag', 'backpack']),
   word('glue', 'la colle', 'glu', ['glue stick']),
-  word('scissors', 'les ciseaux', 'sissors'),
+  word('scissors', 'les ciseaux', 'sissors', ['pair of scissors']),
   word('desk', 'le bureau d’élève', 'desck'),
   word('eraser', 'la gomme', 'eraiser', ['rubber']),
   word('pencil case', 'la trousse', 'pencil caze'),
@@ -52,7 +52,7 @@ export interface Riddle {
 export const SCHOOL_RIDDLES: readonly Riddle[] = [
   { en: 'scissors', clue: 'Je coupe le papier.' },
   { en: 'ruler', clue: 'Je t’aide à tracer un trait bien droit.' },
-  { en: 'glue', clue: 'Je colle une feuille sur une autre.' },
+  { en: 'glue', clue: 'On m’étale sur le papier pour coller.' },
   { en: 'eraser', clue: 'J’efface tes traits de crayon.' },
   { en: 'calculator', clue: 'Je fais les calculs quand tu appuies sur mes touches.' },
   { en: 'pencil sharpener', clue: 'Je taille la pointe de ton crayon.' },
@@ -71,10 +71,10 @@ export const FOOD: readonly Word[] = [
   word('chicken', 'le poulet', 'chiken'),
   word('cake', 'le gâteau', 'caik'),
   word('pasta', 'les pâtes', 'pasto'),
-  word('chips', 'les frites', 'chipps'),
+  word('chips', 'les frites', 'chipps', ['fries', 'french fries']),
   word('crisps', 'les chips', 'crips'),
   word('ice cream', 'la glace', 'ice creem', ['ice-cream']),
-  word('sweets', 'les bonbons', 'sweats', ['sweet']),
+  word('sweets', 'les bonbons', 'sweats', ['sweet', 'candy', 'candies']),
   word('jam', 'la confiture', 'jame'),
   word('yoghurt', 'le yaourt', 'yaourt', ['yogurt']),
   word('sausage', 'la saucisse', 'sausige', ['sausages']),
@@ -129,16 +129,18 @@ export interface Counted {
   readonly one: string;
   readonly article: 'a' | 'an';
   readonly many: string;
+  /** Pluriel français, après « des » ou « de » : « bananes ». */
+  readonly fr: string;
 }
 
 export const COUNTABLE: readonly Counted[] = [
-  { one: 'banana', article: 'a', many: 'bananas' },
-  { one: 'pear', article: 'a', many: 'pears' },
-  { one: 'sandwich', article: 'a', many: 'sandwiches' },
-  { one: 'biscuit', article: 'a', many: 'biscuits' },
-  { one: 'apple', article: 'an', many: 'apples' },
-  { one: 'orange', article: 'an', many: 'oranges' },
-  { one: 'egg', article: 'an', many: 'eggs' },
+  { one: 'banana', article: 'a', many: 'bananas', fr: 'bananes' },
+  { one: 'pear', article: 'a', many: 'pears', fr: 'poires' },
+  { one: 'sandwich', article: 'a', many: 'sandwiches', fr: 'sandwichs' },
+  { one: 'biscuit', article: 'a', many: 'biscuits', fr: 'biscuits' },
+  { one: 'apple', article: 'an', many: 'apples', fr: 'pommes' },
+  { one: 'orange', article: 'an', many: 'oranges', fr: 'oranges' },
+  { one: 'egg', article: 'an', many: 'eggs', fr: 'œufs' },
 ];
 
 // ——— Les animaux ———
@@ -149,7 +151,7 @@ export const BUGS: readonly Word[] = [
   word('fly', 'la mouche', 'flie'),
   word('spider', 'l’araignée', 'spyder'),
   word('butterfly', 'le papillon', 'buterfly'),
-  word('ladybird', 'la coccinelle', 'ladybirde'),
+  word('ladybird', 'la coccinelle', 'ladybirde', ['ladybug']),
   word('caterpillar', 'la chenille', 'caterpilar'),
   word('mosquito', 'le moustique', 'mosquitto'),
   word('dragonfly', 'la libellule', 'dragonflie'),
@@ -164,7 +166,7 @@ export const OTHER_ANIMALS: readonly Word[] = [
   word('snail', 'l’escargot', 'snale'),
   word('squirrel', 'l’écureuil', 'squirel'),
   word('seal', 'le phoque', 'seel'),
-  word('deer', 'le cerf', 'dear'),
+  word('deer', 'le cerf', 'dear', ['stag']),
   word('eagle', 'l’aigle', 'eagel'),
   word('dove', 'la colombe', 'duv'),
   word('flamingo', 'le flamant rose', 'flamengo'),

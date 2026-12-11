@@ -31,12 +31,15 @@ const ARIA: Record<string, string> = {
   'tan⁻¹': 'Arc tangente (angle dont la tangente vaut)',
 };
 
-/** Pavé principal (4 colonnes) : le 0 sous le 1, comme sur une vraie calculatrice. */
+/**
+ * Pavé principal (4 colonnes) : le 0 sous le 1, comme sur une vraie calculatrice. Dernière ligne :
+ * 0, « = » et, pour une réponse en nombre, « Envoyer ➜ réponse » juste à côté du « = ».
+ */
 const PAD = [
   ['C', '⌫', '÷', '×'],
   ['7', '8', '9', '−'],
   ['4', '5', '6', '+'],
-  ['1', '2', '3', '='],
+  ['1', '2', '3', ','],
 ] as const;
 
 const OPS = new Set(['÷', '×', '−', '+']);
@@ -48,6 +51,8 @@ interface CalculatorProps {
   readonly grade?: Grade;
   /** Envoie le résultat dans la réponse (questions à saisie numérique). */
   readonly onUse?: (value: string) => void;
+  /** Hauteur voulue (téléphone) ; elle ne descend jamais sous celle qui garde toutes les touches entières. */
+  readonly className?: string;
 }
 
 /**
@@ -55,7 +60,7 @@ interface CalculatorProps {
  * suivent la classe (trigonométrie en degrés en 3e) ; clavier physique pris en charge (p = π, ^).
  * Résultats à 6 décimales au plus, comme les réponses.
  */
-export function Calculator({ state, onChange, grade, onUse }: CalculatorProps) {
+export function Calculator({ state, onChange, grade, onUse, className = 'h-full' }: CalculatorProps) {
   useEffect(() => {
     document.body.dataset.keyboard = 'calc';
     const onKey = (e: KeyboardEvent) => {
@@ -97,7 +102,12 @@ export function Calculator({ state, onChange, grade, onUse }: CalculatorProps) {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-1.5" data-tool="calc">
+    // Hauteur minimale : affichage, rangées de fonctions (2,25 rem) et 5 rangées de touches d'au moins 2,5 rem.
+    <div
+      className={`flex flex-col gap-1.5 ${className}`}
+      style={{ minHeight: `${(2.75 + rows.length * 2.625 + 14.375).toFixed(3)}rem` }}
+      data-tool="calc"
+    >
       <div
         className="bg-surface-2 border-outline flex shrink-0 items-baseline gap-2 rounded-xl border-4 px-3 py-0.5"
         aria-live="polite"
@@ -131,10 +141,10 @@ export function Calculator({ state, onChange, grade, onUse }: CalculatorProps) {
         </div>
       ))}
 
-      <div className="grid min-h-0 flex-1 grid-cols-4 grid-rows-5 gap-1.5">
+      <div className="grid min-h-[14rem] flex-1 grid-cols-4 grid-rows-5 gap-1.5">
         {PAD.flat().map((k) => key(k))}
         {key('0', onUse ? '' : 'col-span-3')}
-        {key(',')}
+        {key('=')}
         {onUse && (
           <button
             type="button"
@@ -143,7 +153,7 @@ export function Calculator({ state, onChange, grade, onUse }: CalculatorProps) {
             aria-label={value ? `Envoyer ${value} dans ma réponse` : 'Envoyer le résultat dans ma réponse'}
             className={`${base} bg-primary col-span-2 truncate px-2 text-base text-white disabled:opacity-40`}
           >
-            Envoyer ➜ réponse
+            Envoyer ➜
           </button>
         )}
       </div>

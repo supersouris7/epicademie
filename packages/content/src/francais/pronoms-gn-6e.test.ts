@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -68,6 +70,30 @@ describe('francais 6e — pronoms et groupe nominal', () => {
     }
   });
 
+  it('repasse : version 2, un sens sourcé par notion, rien à signaler au détecteur', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+      expect(s.lesson.sources, s.id).toContain(s.sens?.[0]?.source);
+      const report = analyzeSkill(s, { id: 'f6-pronoms-gn', subject: 'francais', grade: '6e' });
+      expect({ counts: report.counts, words: report.words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('explications : 3 ou 4 bulles, la dernière donne chaque réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          expect(q.steps.length, s.id).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, s.id).toBeLessThanOrEqual(4);
+          const fin = q.steps.at(-1) ?? '';
+          expect(fin, s.id).toContain('**');
+          if (q.answer.kind === 'cloze') for (const mot of trous(q)) expect(fin, `${s.id} N${level}`).toContain(mot);
+          else expect(fin, `${s.id} N${level}`).toContain(`**${juste(q)}**`);
+        }
+  });
+
   it('questions valides et distinctes aux 5 niveaux, pièges expliqués et refusés', () => {
     for (const s of skills) {
       let niveauxAvecPieges = 0;
@@ -131,6 +157,11 @@ describe('réponses des pronoms et du groupe nominal (6e)', () => {
       const r = trouve(RECITS, (x) => lignes(q)[0] === x.lignes[0]);
       expect(trous(q)).toEqual([r.milieu.antecedent, r.milieu.fonction, r.sujet.antecedent, r.complement.antecedent]);
     }
+  });
+
+  it('récits : assez de textes différents et un seul antécédent possible par pronom', () => {
+    expect(RECITS.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(RECITS.map((r) => r.lignes[0])).size).toBe(RECITS.length);
   });
 
   it('groupe nominal : noyau dans le groupe, une seule fonction demandée', () => {

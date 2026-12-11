@@ -3,6 +3,7 @@ import type { ParentWeek, Profile } from '@epicademie/shared';
 import { ago } from '../../shared/lib/dates.ts';
 import { BlockSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { ParentCard } from './ParentShell.tsx';
+import { PlayedDays } from './PlayedDays.tsx';
 import { parentWeekQuery } from './queries.ts';
 import { skillTitle } from './summary.ts';
 import { adviceText, answersIn, effortLines, FEELINGS, feelingTrend } from './week.ts';
@@ -117,6 +118,7 @@ export function WeekReport({ child }: { readonly child: Profile }) {
       </ParentCard>
       <Gains week={week} />
       <Feelings week={week} child={child} />
+      <PlayedDays profileId={child.id} />
     </>
   );
 }

@@ -3,6 +3,7 @@ import type { Rng } from '../rng.ts';
 import { association, saisie } from '../sciences/st/outils.ts';
 import type { Figure, QuestionDraft, Skill } from '../types.ts';
 import { referencesMouvement } from './donnees-mouvement.ts';
+import { PROGRAMME } from './donnees-matiere.ts';
 
 // ——— Trajectoire : la ligne décrite, rectiligne, circulaire ou autre courbe, selon le référentiel (5e) ———
 
@@ -90,13 +91,13 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Relie les positions dans l’ordre des numéros : quel trait obtiens-tu ?',
     steps: [
-      'La trajectoire est la ligne décrite par le point : on relie ses positions dans l’ordre.',
+      'Relie les positions dans l’ordre des numéros : ce tracé est la trajectoire.',
       forme === 'rectiligne'
-        ? 'Les positions sont alignées.'
+        ? 'Regarde le tracé : toutes les positions sont alignées sur une droite.'
         : forme === 'circulaire'
-          ? 'Les positions sont placées sur un même cercle.'
-          : 'La ligne ondule : elle n’est ni droite ni en cercle.',
-      `La trajectoire est **${NOM[forme]}**.`,
+          ? 'Regarde le tracé : toutes les positions sont sur un même cercle.'
+          : 'Regarde le tracé : il ondule, ce n’est ni une droite ni un cercle.',
+      `Conclus : la trajectoire est **${NOM[forme]}**.`,
     ],
     targetSeconds: 25,
   };
@@ -105,6 +106,8 @@ const niveau1 = (rng: Rng): QuestionDraft => {
 interface Scene {
   /** Description complète : objet observé et référentiel. */
   readonly texte: string;
+  /** Nom court, pour la correction. */
+  readonly nom: string;
   readonly forme: Forme;
   readonly why: string;
 }
@@ -112,33 +115,51 @@ interface Scene {
 const SCENES: readonly Scene[] = [
   {
     texte: 'la cabine d’un ascenseur, par rapport à l’immeuble',
+    nom: 'la cabine',
     forme: 'rectiligne',
     why: 'La cabine monte ou descend sans dévier : sa trajectoire est une droite.',
   },
   {
     texte: 'une bille lâchée sans vitesse, à l’abri du vent, par rapport au sol',
+    nom: 'la bille',
     forme: 'rectiligne',
     why: 'La bille tombe à la verticale : sa trajectoire est une droite.',
   },
   {
     texte: 'le bout de la grande aiguille d’une horloge, par rapport au cadran',
+    nom: 'l’aiguille',
     forme: 'circulaire',
     why: 'Le bout de l’aiguille reste à la même distance du centre : il décrit un cercle.',
   },
   {
     texte: 'un siège de manège qui tourne à plat, par rapport au sol',
+    nom: 'le siège',
     forme: 'circulaire',
     why: 'Le siège tourne autour de l’axe du manège : il décrit un cercle.',
   },
   {
     texte: 'un skieur qui slalome entre des piquets, par rapport à la piste',
+    nom: 'le skieur',
     forme: 'autre',
     why: 'Le skieur tourne d’un côté puis de l’autre : la ligne ondule.',
   },
   {
     texte: 'une voiture sur une route de montagne en lacets, par rapport à la route',
+    nom: 'la voiture',
     forme: 'autre',
     why: 'La voiture enchaîne des virages dans les deux sens : ni droite ni cercle.',
+  },
+  {
+    texte: 'la poignée d’un tiroir qu’on ouvre, par rapport au meuble',
+    nom: 'la poignée',
+    forme: 'rectiligne',
+    why: 'La poignée avance tout droit avec le tiroir : sa trajectoire est une droite.',
+  },
+  {
+    texte: 'le bout d’une pale d’éolienne qui tourne, par rapport au mât immobile',
+    nom: 'la pale',
+    forme: 'circulaire',
+    why: 'Le bout de la pale reste à la même distance de l’axe : il décrit un cercle.',
   },
 ];
 
@@ -161,7 +182,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer,
       traps,
       hint: 'Pense à la trace que laisserait l’objet en se déplaçant.',
-      steps: ['La trajectoire est un tracé, pas une durée ni une distance par seconde.', `C’est **${bon}**.`],
+      steps: [
+        'Imagine un objet qui laisse une trace derrière lui en avançant.',
+        'Élimine les durées et les distances : la trajectoire est un tracé.',
+        `Choisis donc : c’est **${bon}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -177,9 +202,8 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     ),
     hint: 'Imagine la trace laissée par chaque objet, vue depuis la référence indiquée.',
     steps: [
-      'On imagine la ligne décrite dans chaque situation.',
-      trio.map((s) => s.why).join(' '),
-      'Chaque situation a **sa** trajectoire.',
+      ...trio.map((s) => `Imagine la trace. ${s.why}`),
+      `Associe : **${trio.map((s) => `${s.nom} → ${s.forme === 'autre' ? 'autre courbe' : s.forme}`).join(' ; ')}**.`,
     ],
     targetSeconds: 55,
   };
@@ -189,7 +213,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
   const s = rng.pick(SCENES.filter((x) => x.forme !== 'autre'));
   const bon = s.forme === 'rectiligne' ? 'rectiligne' : 'circulaire';
   return {
-    prompt: `On observe ${s.texte}. Complète la phrase avec les mots justes.`,
+    prompt: `On observe ${s.texte}. Complète la phrase avec les mots utilisés en physique.`,
     answer: {
       kind: 'cloze',
       parts: ['La ligne décrite est la ', ' ; ici, elle est ', '.'],
@@ -198,8 +222,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         { mode: 'text', accepted: [bon] },
       ],
     },
-    hint: 'Le premier mot nomme la ligne ; le second est l’adjectif utilisé en physique pour dire sa forme.',
-    steps: [s.why, `La ligne décrite est la **trajectoire**, ici **${bon}**.`],
+    hint: 'Le premier mot nomme la ligne. Le second est un adjectif qui dit sa forme.',
+    steps: [
+      'Suis des yeux l’objet : la ligne qu’il décrit s’appelle la trajectoire.',
+      `Observe sa forme. ${s.why}`,
+      `Complète : la ligne décrite est la **trajectoire**, ici **${bon}**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -266,14 +294,14 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ],
   );
   return {
-    prompt: `${c.texte} Qualifie la trajectoire par l’adjectif utilisé en physique.`,
+    prompt: `${c.texte} Écris l’adjectif de physique qui qualifie la trajectoire.`,
     answer,
     traps,
     hint: 'Place-toi sur la référence citée et suis seulement le point demandé.',
     steps: [
-      'La forme de la trajectoire se décide depuis la référence indiquée.',
-      c.why,
-      `La trajectoire est **${c.bon}**.`,
+      'Repère la référence citée : observe le mouvement depuis elle.',
+      `Imagine la trace. ${c.why}`,
+      `Conclus : la trajectoire est **${c.bon}**.`,
     ],
     targetSeconds: 45,
   };
@@ -359,9 +387,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Repère la référence citée dans la question, puis la ligne du document qui s’y rapporte.',
     steps: [
-      'La trajectoire dépend du référentiel : on retient la ligne qui correspond à la question.',
-      v.why,
-      `Réponse : **${NOM[v.forme]}**.`,
+      'Repère dans la question l’objet observé et la référence choisie.',
+      `Relis la ligne utile. ${v.why}`,
+      `Conclus : la trajectoire observée est **${NOM[v.forme]}**.`,
     ],
     targetSeconds: 70,
   };
@@ -373,12 +401,21 @@ export const trajectoireNotion: Skill = {
   id: 'p5-trajectoire',
   title: 'La trajectoire',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Dans un premier modèle simplifié, on peut considérer que les planètes décrivent des cercles.',
+      source: PROGRAMME,
+      citation:
+        'trajectoires des planètes, qu’on peut considérer dans un premier modèle simplifié comme circulaires et parcourues à vitesse constante.',
+    },
+  ],
   lesson: {
     memo: [
-      'La **trajectoire** est la ligne décrite par un point d’un objet au cours de son mouvement.',
-      'Elle est **rectiligne** si c’est une droite, **circulaire** si c’est un cercle (ou un arc de cercle) ; sinon c’est une autre courbe.',
-      'Précise toujours par rapport à quoi tu observes : la valve d’un vélo décrit un cercle par rapport à l’axe, pas par rapport à la route.',
+      'La **trajectoire** est la ligne décrite par un point d’un objet en mouvement.',
+      'Elle est **rectiligne** si c’est une droite, **circulaire** si c’est un cercle ou un arc de cercle.',
+      'Précise ta référence : la valve d’un vélo décrit un cercle par rapport à l’axe, pas par rapport à la route.',
     ],
     ...referencesMouvement('formes', 'trajectoire-definition', 'rectiligne', 'circulaire', 'point-de-vue', 'planetes'),
   },

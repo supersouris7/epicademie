@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
@@ -87,6 +89,47 @@ describe('anglais 6e : modaux et impératif', () => {
         sequences.add(answers.join(','));
       }
       expect(sequences.size, s.id).toBeGreaterThan(3);
+    }
+  });
+
+  it('repasse : version 2, détecteur muet, un sens cité mot pour mot', () => {
+    for (const s of skills) {
+      expect(s.version, s.id).toBe(2);
+      expect(analyzeSkill(s, ENGLISH_MODALS_CHAPTER).counts, s.id).toEqual({});
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS.some((f) => f.sourceId === x.source && f.quote === x.citation),
+          s.id,
+        ).toBe(true);
+    }
+  }, 30_000);
+
+  it('explications : 3 ou 4 bulles, la dernière donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const l of LEVELS)
+        for (const q of questions(s.id, l)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          expect(q.steps.at(-1), q.prompt).toMatch(/\*\*.+\*\*/);
+        }
+  }, 30_000);
+
+  it('niveau 3 : la phrase recopiée en entier est acceptée', () => {
+    accepts(find('a6-can', 3, '(Tom sait nager.)'), 'can swim', 'Tom can swim.');
+    accepts(find('a6-must', 3, '(Tom doit attendre ici.)'), 'must wait here', 'Tom must wait here.');
+    accepts(find('a6-imperatif-affirmatif', 3, '« Assieds-toi ! »'), 'Sit down!', 'Take a seat.');
+    accepts(find('a6-imperatif-affirmatif', 3, '« Entre ! »'), 'Come in', 'Come inside!');
+  });
+
+  it('must, association : une seule action, trois sens', () => {
+    const all = questions('a6-must', 2).filter((q) => q.answer.kind === 'match');
+    expect(all.length).toBeGreaterThan(0);
+    for (const q of all) {
+      if (q.answer.kind !== 'match') continue;
+      expect(new Set(q.answer.left.map((l) => l.replace(/^You (must|mustn’t|can) /, ''))).size).toBe(1);
+      expect([...q.answer.right].sort()).toEqual(['autorisation', 'interdiction', 'obligation']);
     }
   });
 

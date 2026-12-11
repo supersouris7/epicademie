@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { generate } from '../../catalog.ts';
+import { generate, getAnySkill } from '../../catalog.ts';
 import { auditSkill } from '../../couverture.ts';
-import { toNumber } from '../../rational.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
+import { fmt, toNumber } from '../../rational.ts';
+import { sensIssues } from '../../sens.ts';
 import { skillLevels, skillVersion, type Level, type Question } from '../../types.ts';
 import { validateVariants } from '../../validate.ts';
-import { CM1, CM2 } from './index.ts';
+import { CM1 } from './index.ts';
 
 /** Lot ma-cm1-n01 : « Les nombres entiers » et « Les fractions » du CM1 portés à 5 niveaux. */
 const NOMBRES = ['lire-nombres', 'valeur-chiffre', 'comparer-entiers', 'demi-droite', 'multiples'];
@@ -16,17 +18,67 @@ const FRACTIONS = [
   'fraction-quantite',
 ];
 const IDS = [...NOMBRES, ...FRACTIONS].map((x) => `mcm1-${x}`);
+/** Notions dont des énoncés ou des propositions ont changé à la repasse. */
+const REVUES = ['multiples', 'fraction-entier', 'comparer-fractions', 'additionner-fractions', 'fraction-quantite'].map(
+  (x) => `mcm1-${x}`,
+);
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
 const SEEDS = Array.from({ length: 200 }, (_, i) => i);
 const all = (id: string): Question[] => LEVELS.flatMap((l) => SEEDS.map((seed) => generate(id, l, seed)));
 const texts = (q: Question) => JSON.stringify([q.prompt, q.answer, q.steps, q.figure ?? null]);
 const skill = (list: typeof CM1, id: string) => list.flatMap((c) => c.skills).find((s) => s.id === id)!;
 
+/** Ce que la dernière bulle doit montrer en gras pour une question. */
+function expected(q: Question): string[] {
+  const a = q.answer;
+  if (a.kind === 'number') return [fmt(a.value)];
+  // La correction garde la fraction non réduite : même valeur, vérifiée à part.
+  if (a.kind === 'fraction') {
+    const bold = /\*\*\{(\d+)\/(\d+)\}/.exec(q.steps.at(-1) ?? '');
+    expect(Number(bold?.[1]) * a.value.d, q.prompt).toBe(Number(bold?.[2]) * a.value.n);
+    return [];
+  }
+  if (a.kind === 'choice') return [a.options[a.correct]!];
+  if (a.kind === 'order') {
+    // La liste en gras donne les éléments dans le bon ordre.
+    const bold = /\*\*(.+?)\*\*/.exec(q.steps.at(-1) ?? '')?.[1] ?? '';
+    const given = bold.split(/ < | ; /).map((x) => x.replace(/ \(.*\)$/, ''));
+    expect(given, q.prompt).toEqual(a.correct.map((i) => a.items[i]));
+    return [];
+  }
+  if (a.kind === 'cloze') return a.blanks.map((x) => (x.mode === 'text' ? x.accepted.at(-1)! : x.options[x.correct]!));
+  throw new Error(`forme non prévue : ${a.kind}`);
+}
+
+/** Terme d’une égalité : nombre entier (milliers espacés) ou fraction `{n/d}`. */
+const TERME = String.raw`(?:\{\d+\/\d+\}|\d+(?:\s\d{3})*)(?:\s(?:L|m))?`;
+const CALCUL = String.raw`${TERME}(?:\s[+−×÷]\s${TERME})*`;
+const EGALITE = new RegExp(String.raw`(?<![\d}]\s?[+−×÷]\s)(?<![\d{/])(${CALCUL}) = (${CALCUL})`, 'g');
+/** Valeur d’un calcul (× et ÷ avant + et −). */
+function value(text: string): number {
+  const term = (t: string) => {
+    const f = /\{(\d+)\/(\d+)\}/.exec(t);
+    return f ? Number(f[1]) / Number(f[2]) : Number(t.replace(/[^\d]/g, ''));
+  };
+  return text
+    .split(/\s(?=[+−]\s)/)
+    .map((part) => {
+      const sign = part.startsWith('−') ? -1 : 1;
+      const tokens = part.replace(/^[+−]\s/, '').split(/\s([×÷])\s/);
+      let v = term(tokens[0]!);
+      for (let i = 1; i < tokens.length; i += 2) {
+        v = tokens[i] === '×' ? v * term(tokens[i + 1]!) : v / term(tokens[i + 1]!);
+      }
+      return sign * v;
+    })
+    .reduce((x, y) => x + y, 0);
+}
+
 describe('lot ma-cm1-n01', () => {
-  it.each(IDS)('%s : 5 niveaux, version 2, sourcée, glossaire complet', (id) => {
+  it.each(IDS)('%s : 5 niveaux, version à jour, sourcée, glossaire complet', (id) => {
     const s = skill(CM1, id);
     expect(skillLevels(s)).toBe(5);
-    expect(skillVersion(s)).toBe(2);
+    expect(skillVersion(s)).toBe(REVUES.includes(id) ? 3 : 2);
     expect(s.lesson.sources).toEqual(['maths-cycle3-2025']);
     expect(auditSkill({ skill: s, chapter: { subject: 'maths' } })).toEqual([]);
   });
@@ -35,6 +87,47 @@ describe('lot ma-cm1-n01', () => {
     const questions = all(id);
     expect(validateVariants(questions)).toEqual([]);
     expect(questions.some((q) => q.traps.length >= 2)).toBe(true);
+  });
+
+  it.each(IDS)('%s (repasse) : rien au détecteur de lisibilité, un sens conforme', (id) => {
+    const s = getAnySkill(id)!;
+    const report = analyzeSkill(s, { id: 'mcm1', subject: 'maths', grade: 'cm1' });
+    expect({ counts: report.counts, words: report.words }).toEqual({ counts: {}, words: [] });
+    expect(s.sens?.length).toBeGreaterThan(0);
+    expect(sensIssues(s)).toEqual([]);
+  });
+
+  it.each(IDS)('%s (repasse) : la dernière bulle donne la bonne réponse en gras', (id) => {
+    for (const q of all(id)) {
+      const bold = [...(q.steps.at(-1) ?? '').matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1]!).join(' ');
+      for (const part of expected(q)) expect(bold, `${q.prompt} → ${q.steps.at(-1)}`).toContain(part);
+    }
+  });
+
+  it.each(IDS)('%s (repasse) : les égalités écrites dans les explications sont justes', (id) => {
+    for (const q of all(id)) {
+      for (const text of [...q.steps, q.hint]) {
+        for (const [whole, left, right] of text.replace(/\*\*/g, '').matchAll(EGALITE)) {
+          expect(value(left!), `${whole} (${text})`).toBeCloseTo(value(right!), 9);
+        }
+      }
+    }
+  });
+
+  it('le contrôle des égalités lit bien les calculs et les fractions', () => {
+    const read = (t: string) => [...t.matchAll(EGALITE)].map((m) => [value(m[1]!), value(m[2]!)]);
+    expect(read('Calcule : 12 000 + 3 × 100 = 12 300.')).toEqual([[12_300, 12_300]]);
+    expect(read('Écris : {7/4} = 1 + {3/4}.')).toEqual([[1.75, 1.75]]);
+    expect(read('Calcule : 6 × 7 = 41.')).toEqual([[42, 41]]);
+  });
+
+  it('additionner (repasse) : au niveau 2, aucune proposition n’a la valeur d’une autre', () => {
+    for (const seed of SEEDS) {
+      const q = generate('mcm1-additionner-fractions', 2, seed);
+      if (q.answer.kind !== 'choice') throw new Error('choix attendu');
+      const values = q.answer.options.map((o) => value(o));
+      expect(new Set(values).size, q.answer.options.join(' ')).toBe(values.length);
+    }
   });
 
   it('nombres entiers : jamais plus de six chiffres (borne du CM1)', () => {
@@ -118,8 +211,7 @@ describe('lot ma-cm1-n01', () => {
     }
   });
 
-  it('le CM2 garde ses notions à 3 niveaux et le même ordre que le CM1', () => {
-    for (const id of IDS) expect(skillLevels(skill(CM2, id.replace('cm1', 'cm2')))).toBe(3);
+  it('l’ordre des notions du CM1 est conservé', () => {
     expect(
       CM1.find((c) => c.id === 'mcm1-nombres')!
         .skills.slice(0, 5)

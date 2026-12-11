@@ -26,31 +26,58 @@ src/
 
 ## Modules
 
-| Module      | Rôle                                                                        |
-| ----------- | --------------------------------------------------------------------------- |
-| `accounts`  | familles, comptes parents, sessions, verrou parent, isolation (`ownership`) |
-| `profiles`  | profils joueurs ; crédit/débit atomiques d'XP, pièces, rubis                |
-| `training`  | parties hors boss, correction serveur, répétition espacée, coffres          |
-| `battles`   | combats de boss (état serveur), boss vaincus, médailles, équipement         |
-| `inventory` | objets possédés, équipement, boutique                                       |
-| `realtime`  | présence, messages prédéfinis, arène, salles à code (socket.io)             |
-| `system`    | santé, disponibilité, métriques, réseau local, présence                     |
-| `telemetry` | erreurs remontées par le navigateur                                         |
+| Module      | Rôle                                                                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `accounts`  | familles, comptes parents, sessions, verrou parent, isolation (`ownership`)                                                                                        |
+| `profiles`  | profils joueurs ; crédit/débit atomiques d'XP, pièces, diamant                                                                                                     |
+| `training`  | parties hors boss, correction serveur, répétition espacée, coffres                                                                                                 |
+| `battles`   | combats de boss (état serveur), boss vaincus, médailles, équipement                                                                                                |
+| `inventory` | objets possédés, équipement, boutique                                                                                                                              |
+| `campus`    | arbres de bâtiments (étape commune, deux voies), chantiers de trois questions, étoiles, collection, « Recommencer l'arbre » ([ADR 0066](../adr/0066-campus-v4.md)) |
+| `realtime`  | présence, messages prédéfinis, arène, Duel, salles à code (socket.io)                                                                                              |
+| `system`    | santé, disponibilité, métriques, réseau local, présence                                                                                                            |
+| `telemetry` | erreurs remontées par le navigateur                                                                                                                                |
 
-## Salles à code (temps réel)
+## Duel à distance (temps réel)
 
-Socle du Duel et du Quiz TV ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)), dans `modules/realtime` :
+Dans `modules/realtime` ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)) ; règles pures dans
+`@epicademie/engine` (`shootout.ts`), contrat dans `packages/shared/src/duel.ts`.
 
-- contrat : `packages/shared/src/duel.ts` et `party.ts` (messages, vues, durées) ;
-- `rooms.ts` : registre en mémoire (code, places, reconnexion, verrouillage, expirations, limite
-  des codes faux via `attempt-limiter.ts` et `client-ip.ts`) ; exposé par `attachRealtime`
-  (`rooms`). L'orchestrateur appelle `open`, `setup`, `start`, `touch`, `kick`, `close` et, pour un
-  profil, `joinProfile` ; il contrôle que le message vient de l'écran de la famille hôte ou de la
-  place concernée. `touch` à chaque activité de jeu, sinon la salle expire ;
-- `class-pool.ts` : notions d'une matière pour la classe de chacun, selon les chapitres que la
-  famille qui paie peut jouer ;
-- invité : `auth: { guest: { code, token? } }`. Le client joint le jeton reçu dans `quiz:joined`
-  à chaque reconnexion.
+- `duel.ts` : parties ouvertes visibles des joueurs liés, salon (« Prêt », messages prédéfinis à débit limité),
+  question commune aux deux ([ADR 0060](../adr/0060-duel-salon.md)) ; correction et minuteurs côté serveur,
+  reconnexion, revanche. Rien n'est écrit en base (ni médaille ni gain) ;
+- `duel-access.ts` : matières communes aux deux joueurs (débloquées, `defiAccess`,
+  [ADR 0048](../adr/0048-defis-verrouilles.md), et cochées par chacun), contrôlées à l'ouverture, à l'entrée au salon puis au
+  lancement (refus `duel:locked`, phrase unique sans nom ni motif ; jamais la liste des matières de
+  l'autre) ; la question commune est tirée parmi les notions médaillées des deux (hors chapitres qu'une des familles ne peut pas jouer), au niveau du plus faible (`sharedLevel`). La lecture en base (`medals.ts`, lecture seule) est
+  construite par `app.ts` et fournie à la passerelle (`medalsOf`) par `realtime.ts` ; sans elle,
+  tout duel est refusé ;
+- `duel-view.ts` : état en mémoire et vue de chaque joueur (jamais le bilan de l'autre) ;
+- un joueur n'est occupé que par un mode à la fois : démarrer un duel fait quitter les salons
+  d'arène ; une partie d'arène annule les parties ouvertes et salons en duel ;
+- `duel:games` renvoie la liste complète à chaque changement (jamais les matières de l'hôte) ; `duel:chat` :
+  liste fermée d'identifiants, rien n'est conservé ;
+- une revanche ferme le duel (`duel:closed`) puis en ouvre un nouveau ;
+- après plus de 30 s de coupure, le serveur n'envoie plus rien au joueur : le client efface son
+  duel à la reconnexion et n'affiche que l'état reçu.
+
+## Salles à code et Quiz TV (temps réel)
+
+Dans `modules/realtime` ([ADR 0067](../adr/0067-quiz-tv.md), socle de [0040](../adr/0040-duel-et-quiz-tv.md)) :
+
+- contrat : `packages/shared/src/party.ts` (réglages, vues de l'écran et du téléphone, messages `quiz:*`, durées) ;
+  règles pures dans `@epicademie/engine` (`quiz.ts` : niveaux à tour de rôle, points, score d'équipe, équipes) ;
+- `rooms.ts` : registre en mémoire (code de 5 lettres, 10 places, reconnexion par jeton, verrouillage, expirations,
+  équipes, pseudo filtré par `pseudo-filter.ts`, limite des codes faux via `attempt-limiter.ts` et `client-ip.ts`) ;
+  exposé par `attachRealtime` (`rooms`). `touch` à chaque activité de jeu, sinon la salle expire ;
+- `quiz.ts` : déroulé d'une partie (annonce du niveau, question, révélation, classement, podium), réponses, points,
+  pause, vues de l'écran hôte et de chaque téléphone (jamais l'énoncé ni la bonne réponse avant la révélation) ;
+- `quiz-questions.ts` et `class-pool.ts` : questions tirées au lancement, par niveau visé, dans les matières de l'hôte et
+  les chapitres que sa famille peut jouer (QCM à 4 réponses) ;
+- l'écran de la famille se connecte avec `auth: { tv: true }` (cookie de session) et commande la salle (`quiz:open`,
+  `configure`, `kick`, `move`, `start`, `pause`, `replay`, `close`) ; un téléphone invité n'a que `quiz:setup`,
+  `quiz:answer`, `quiz:leave` ;
+- invité : `auth: { guest: { code, token? } }`. Le client joint le jeton reçu dans `quiz:joined` à chaque reconnexion.
 
 ## Couches et règles
 
@@ -66,9 +93,14 @@ Socle du Duel et du Quiz TV ([ADR 0040](../adr/0040-duel-et-quiz-tv.md)), dans `
 
 - Une requête qui modifie une partie la **verrouille** (`findSessionForUpdate`) : un double
   envoi (double clic, réseau qui rejoue) est traité séquentiellement ; le second voit la partie
-  terminée et reçoit 409.
+  terminée et reçoit 409. Idem pour le Campus : le profil est verrouillé (`FOR UPDATE`) pour
+  `unlock` / `answer` / `reset` (double `reset` ou double `unlock` = un seul débit ou crédit).
 - Les gains sont crédités par **incrément atomique** (`profilesRepo.credit`), les achats par un
   débit conditionnel (`spend` : `where coins >= prix`), les stocks par `least(count + n, 9)`.
+- Campus : au-delà de 10 **mauvaises réponses** par minute et par profil, `answer` répond 429
+  `RATE_LIMITED` sans écriture (chaque erreur est une écriture) ; les bonnes réponses ne sont
+  jamais limitées. `campus_sites` porte un CHECK de cohérence étape/voie (étape 1 sans voie,
+  étapes 2 et 3 avec voie).
 
 ### Erreurs
 
@@ -103,3 +135,21 @@ l'équipe, sans compte de jeu, dont le rôle a la `permission` de la route (modu
 qui désigne un profil, une partie ou un combat appelle d'abord `owns.profile()` / `owns.game()`
 (module `accounts`) : 404 si la donnée n'est pas à la famille connectée. Voir
 [ADR 0012](../adr/0012-comptes-familiaux.md).
+
+## Rendez-vous du jour
+
+`modules/daily` tire les quêtes au premier appel du jour (`daily_quests`, clé profil + jour), les
+valide sur les réponses, parties et médailles enregistrées, ouvre le coffre du jour une seule fois
+calcule la série de feu, attribue ses coffres (`streak_chests`,
+[ADR 0054](../adr/0054-serie-de-feu.md)) et lit les jours joués (fuseau de la famille). Règles pures :
+`packages/engine/src/daily.ts` ([ADR 0049](../adr/0049-rendez-vous-du-jour.md)).
+
+## Récompenses des duels (arène)
+
+À la fin d'une partie, `modules/realtime/arena.ts` désigne les participants (au moins une réponse,
+sans abandon) et le gagnant ; `modules/duel-rewards` crédite à chacun, dans une transaction, la même
+XP et, au premier duel du jour, un coffre, dans la limite quotidienne comptée par `duel_daily_rewards`
+(clé primaire profil + jour ; au-delà : XP 0), et compte le duel sur le profil (`profiles.duel_games`,
+`profiles.duel_wins` pour le gagnant — affiché « 3 victoires / 5 duels » sur la fiche du profil, sans
+aucun classement public), puis le joueur
+reçoit `arena:reward`. Barème : `ECONOMY.duel` ([ADR 0019](../adr/0019-economie.md)).

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { getAnySkill, glossaryEntry } from '@epicademie/content';
 import { MathText } from '../../shared/question/MathText.tsx';
@@ -10,7 +9,7 @@ import { oftenMissed, type RecapRow } from './advice.ts';
 import type { Missed } from './types.ts';
 
 /**
- * Récap de fin de partie (écran qui suit celui des récompenses), commun à tous les modes : tableau
+ * Récap de fin de partie (ouvert depuis l'écran de fin), commun à tous les modes : tableau
  * des notions, questions à revoir (énoncé et bonne réponse) et, si une notion est à renforcer, le
  * mot de Questy avec un bouton qui lance directement son entraînement.
  */
@@ -95,7 +94,7 @@ export function GameRecap({
       {advice ? (
         <div className="bg-surface-2 flex flex-wrap items-center gap-3 rounded-2xl p-3">
           <Questy mood="wink" size={56} />
-          <p className="min-w-0 flex-1 font-bold">
+          <p className="min-w-48 flex-1 font-bold">
             Notion à renforcer : <span className="font-display tracking-wide">{title(advice.skillId)}</span>. Un
             entraînement et tu vas la réussir !
           </p>
@@ -107,33 +106,12 @@ export function GameRecap({
           </GameButton>
         </div>
       ) : (
-        <p className="font-bold">Rien à retravailler pour l’instant : bravo !</p>
+        <p className="font-bold">
+          {missed.length === 0 && rows.every((r) => r.correct >= r.answered)
+            ? 'Rien à retravailler pour l’instant : bravo !'
+            : 'Chaque erreur t’apprend quelque chose : tu feras mieux la prochaine fois !'}
+        </p>
       )}
     </section>
-  );
-}
-
-/**
- * Écran « Ton récap » (2e écran de fin de partie, tous modes) : le récap puis les actions
- * proposées (`children`). Le 1er écran ne montre que les récompenses.
- */
-export function RecapScreen({
-  children,
-  title = 'Ton récap',
-  ...recap
-}: {
-  readonly profileId: string;
-  readonly rows: readonly RecapRow[];
-  readonly table?: boolean;
-  readonly missed?: readonly Missed[];
-  readonly title?: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-5 px-4 py-6">
-      <h1 className="font-display text-3xl tracking-wide">{title}</h1>
-      <GameRecap {...recap} />
-      <div className="flex flex-wrap justify-center gap-3">{children}</div>
-    </div>
   );
 }

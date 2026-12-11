@@ -2,13 +2,14 @@ import type { FastifyInstance } from 'fastify';
 import { api } from '@epicademie/shared';
 import { route } from '../../core/http/route.ts';
 import type { Ownership } from '../accounts/index.ts';
+import type { UsageService } from '../usage/index.ts';
 import type { EvaluationService } from './evaluation.service.ts';
 
 /**
  * Routes HTTP de l'Arène d'évaluation : chaque route vérifie que le profil (ou l'épreuve, via son
  * profil) appartient à la famille connectée (autre famille : 404), puis appelle le service.
  */
-export function evaluationRoutes(service: EvaluationService, owns: Ownership) {
+export function evaluationRoutes(service: EvaluationService, owns: Ownership, usage: UsageService) {
   return async (app: FastifyInstance) => {
     route(app, api.evaluationHome, async ({ params, actor }) => {
       await owns.profile(actor(), params.id);
@@ -30,9 +31,9 @@ export function evaluationRoutes(service: EvaluationService, owns: Ownership) {
       await owns.profile(actor(), params.id);
       return service.summary(params.id);
     });
-    route(app, api.startEvaluation, async ({ body, actor }) => {
+    route(app, api.startEvaluation, async ({ body, request, actor }) => {
       await owns.profile(actor(), body.profileId);
-      return service.start(body);
+      return service.start(body, await usage.deviceFor(actor().familyId, request.headers));
     });
     route(app, api.evaluationNext, async ({ params, actor }) => {
       await owns.evaluation(actor(), params.id);

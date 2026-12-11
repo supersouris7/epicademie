@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavigationType, useLocation, useNavigate, useNavigationType } from 'react-router';
+import { useGameFlag } from './inGame.ts';
 
 /**
  * Sorties d'une page de partie (entraînement ou combat).
@@ -123,6 +124,12 @@ export function useBackGuard(active: boolean, onBack: () => void) {
   const rearm = useCallback(() => {
     if (!guarded()) window.history.pushState({ ...(window.history.state as object), partieGarde: true }, '');
   }, []);
+
+  // Signale au reste de l'application si une partie est en cours (invitations mises en attente).
+  useEffect(() => {
+    useGameFlag.setState({ playing: active });
+    return () => useGameFlag.setState({ playing: null });
+  }, [active]);
 
   useEffect(() => {
     if (!active) {
