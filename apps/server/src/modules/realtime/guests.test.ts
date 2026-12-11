@@ -55,6 +55,7 @@ beforeAll(async () => {
   url = `http://127.0.0.1:${(t.raw.server.address() as AddressInfo).port}`;
 });
 afterAll(async () => {
+  for (const s of sockets.splice(0)) s.disconnect();
   await realtime.close();
   await t.close();
   vi.restoreAllMocks();

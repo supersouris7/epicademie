@@ -11,7 +11,9 @@ let t: Awaited<ReturnType<typeof createTestApp>>;
 beforeAll(async () => {
   t = await createTestApp({ config: PORTAL });
 });
-afterAll(() => t.close());
+afterAll(async () => {
+  await t.close();
+});
 beforeEach(() => t.reset());
 
 /** Requête telle que le proxy la transmet (avec son secret) ; une valeur `undefined` retire l'en-tête. */
@@ -143,24 +145,30 @@ describe('connexion par le portail', () => {
   it('le portail est annoncé au client ; limite de débit stricte', async () => {
     expect((await t.http.inject('/api/v1/auth/options')).json()).toMatchObject({ portalLogin: true });
     const strict = await createTestApp({ config: { ...PORTAL, authRateLimitMax: 2 } });
-    const hit = () => strict.app.http.inject({ url: '/api/v1/auth/portail' });
-    await hit();
-    await hit();
-    expect((await hit()).statusCode).toBe(429);
-    await strict.close();
+    try {
+      const hit = () => strict.app.http.inject({ url: '/api/v1/auth/portail' });
+      await hit();
+      await hit();
+      expect((await hit()).statusCode).toBe(429);
+    } finally {
+      await strict.close();
+    }
   });
 
   it('réglage désactivé (défaut, production) : 404, rien d’annoncé, en-tête sans effet', async () => {
     const off = await createTestApp();
-    const res = await off.app.http.inject({
-      url: '/api/v1/auth/portail',
-      headers: { ...as('camille@portail.test'), 'x-portal-secret': SECRET },
-      remoteAddress: '127.0.0.1',
-    });
-    expect(res.statusCode).toBe(404);
-    expect(res.headers['set-cookie']).toBeUndefined();
-    expect((await off.http.inject('/api/v1/auth/options')).json()).not.toHaveProperty('portalLogin');
-    expect((await off.http.inject('/api/v1/auth/me')).json()).not.toHaveProperty('needsPin');
-    await off.close();
+    try {
+      const res = await off.app.http.inject({
+        url: '/api/v1/auth/portail',
+        headers: { ...as('camille@portail.test'), 'x-portal-secret': SECRET },
+        remoteAddress: '127.0.0.1',
+      });
+      expect(res.statusCode).toBe(404);
+      expect(res.headers['set-cookie']).toBeUndefined();
+      expect((await off.http.inject('/api/v1/auth/options')).json()).not.toHaveProperty('portalLogin');
+      expect((await off.http.inject('/api/v1/auth/me')).json()).not.toHaveProperty('needsPin');
+    } finally {
+      await off.close();
+    }
   });
 });

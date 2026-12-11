@@ -263,6 +263,8 @@ export async function createTestApp(options: TestHarnessOptions = {}) {
     mailIdle: app.mailIdle,
     async close() {
       await app.mailIdle();
+      // Aucune connexion persistante (keep-alive, websocket) ne doit retenir l'arrêt du serveur.
+      app.http.server.closeAllConnections();
       await app.http.close();
       await database.close();
     },

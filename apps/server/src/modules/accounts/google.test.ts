@@ -52,7 +52,9 @@ beforeAll(async () => {
     fetcher,
   });
 });
-afterAll(() => t.close());
+afterAll(async () => {
+  await t.close();
+});
 beforeEach(async () => {
   exchanges.length = 0;
   await t.reset();

@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import { sql } from 'drizzle-orm';
 import { io as connect, type Socket } from 'socket.io-client';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { chaptersOf } from '@epicademie/content';
 import { DEFI_MIN_MEDALS } from '@epicademie/engine';
 import {
@@ -41,8 +41,16 @@ async function profile(name: string, grade: string, cookie = t.family().cookie):
   const res = await t.as(cookie).inject({ method: 'POST', url: '/api/v1/profiles', payload });
   return res.json<Profile>();
 }
+const settle = () => new Promise((r) => setTimeout(r, 150));
+
 function join(profileId: string, cookie = t.family().cookie) {
-  const s = connect(url, { auth: { profileId }, transports: ['websocket'], forceNew: true, extraHeaders: { cookie } });
+  const s = connect(url, {
+    auth: { profileId },
+    transports: ['websocket'],
+    forceNew: true,
+    reconnection: false,
+    extraHeaders: { cookie },
+  });
   sockets.push(s);
   return s;
 }
@@ -68,6 +76,10 @@ beforeAll(async () => {
   realtime = startRealtime(t.app, null, 0);
   await t.raw.listen({ port: 0, host: '127.0.0.1' });
   url = `http://127.0.0.1:${(t.raw.server.address() as AddressInfo).port}`;
+});
+afterEach(async () => {
+  for (const s of sockets.splice(0)) s.disconnect();
+  await settle();
 });
 afterAll(async () => {
   for (const s of sockets.splice(0)) s.disconnect();
