@@ -39,22 +39,6 @@ const DIVISION: Demo = { kind: 'division', dividend: 23, divisor: 5 };
 
 export const GLOSSARY: readonly GlossaryEntry[] = [
   {
-    id: 'puissance',
-    word: 'puissance',
-    forms: ['puissance', 'puissances'],
-    definition: 'Un produit où le même nombre est répété.',
-    example: '5^3 = 5 × 5 × 5 = 125.',
-    family: 'operations',
-  },
-  {
-    id: 'exposant',
-    word: 'exposant',
-    forms: ['exposant', 'exposants'],
-    definition: 'Le petit chiffre écrit en haut : il compte les facteurs identiques.',
-    example: 'Dans 7^2, l’exposant est 2 : 7^2 = 7 × 7 = 49.',
-    family: 'operations',
-  },
-  {
     id: 'expression-litterale',
     word: 'expression littérale',
     forms: ['expression littérale', 'expressions littérales'],
@@ -68,30 +52,6 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     forms: ['égalité', 'égalités'],
     definition: 'Deux écritures reliées par le signe =. Elle est vraie si les deux côtés valent le même nombre.',
     example: '2 + 3 = 5 est vraie.',
-    family: 'algebre',
-  },
-  {
-    id: 'developper',
-    word: 'développer',
-    forms: ['développer', 'développe'],
-    definition: 'Transformer un produit en somme ou en différence, en distribuant le facteur.',
-    example: '3(x + 5) = 3x + 15.',
-    family: 'algebre',
-  },
-  {
-    id: 'factoriser',
-    word: 'factoriser',
-    forms: ['factoriser', 'factorise'],
-    definition: 'Transformer une somme ou une différence en produit, avec un facteur commun.',
-    example: '4x + 12 = 4(x + 3).',
-    family: 'algebre',
-  },
-  {
-    id: 'reduire',
-    word: 'réduire',
-    forms: ['réduire'],
-    definition: 'Écrire une expression plus courte en regroupant les termes de même sorte.',
-    example: '2x + 3x = 5x.',
     family: 'algebre',
   },
   // ——— La division ———
