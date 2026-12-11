@@ -99,7 +99,7 @@ const written = (prompt: string, l: LibreGuide): QuestionDraft => {
 
 function qcm(rng: Rng, f: FaitGuide, level: 1 | 2): QuestionDraft {
   return {
-    prompt: level === 1 ? f.q : `Attention aux pièges ! ${f.q}`,
+    prompt: f.q,
     ...choice(rng, f.a, level === 1 ? f.wrong.slice(0, 2) : f.wrong),
     hint: f.indice,
     steps: steps(f.etapes, f.a),
