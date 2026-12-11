@@ -17,17 +17,17 @@ const ITEMS = [
 ] as const;
 
 /**
- * Place prise par les textes du joueur, en caractères : au-delà de 7 pour les montants, pièces et diamants s'empilent
- * sur téléphone ; au-delà de 14 avec le prénom, la barre d'XP reste sous la ligne du joueur sur tous les écrans.
+ * Place prise par les textes du joueur, en caractères : au-delà de 7 pour les montants, les pièces s'empilent sur
+ * téléphone ; au-delà de 14 avec le prénom, la barre d'XP reste sous la ligne du joueur sur tous les écrans.
+ * (Les diamants n'ont aucun usage : plus affichés ici, décision du 09/12/2026.)
  */
-function playerLayout(name: string, coins: string, diamonds: string) {
-  const amounts = coins.length + diamonds.length;
-  return { stackedWallet: amounts > 7, crowded: name.length + amounts > 14 };
+function playerLayout(name: string, coins: string) {
+  return { stackedWallet: coins.length > 7, crowded: name.length + coins.length > 14 };
 }
 
 /**
  * Barre du haut des écrans principaux, figée, au style du HUD de combat (même cadre, barre segmentée inclinée) : le joueur en bref (avatar, prénom, niveau,
- * pièces et diamants) et les cinq onglets. Sur téléphone, le joueur puis les onglets (icônes seules) ; à partir de la tablette en paysage, une ligne.
+ * pièces) et les cinq onglets. Sur téléphone, le joueur puis les onglets (icônes seules) ; à partir de la tablette en paysage, une ligne.
  */
 /**
  * Hauteur du cache du haut de l'écran : jusqu'au milieu du HUD (décision client du 02/12), suivie quand le HUD
@@ -54,8 +54,7 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
   const { pathname } = useLocation();
   const { level, xpInLevel, xpForNext } = levelFromXp(profile.xp, profile.gender);
   const coins = profile.coins.toLocaleString('fr-FR');
-  const diamonds = profile.diamonds.toLocaleString('fr-FR');
-  const { stackedWallet, crowded } = playerLayout(profile.name, coins, diamonds);
+  const { stackedWallet, crowded } = playerLayout(profile.name, coins);
   const toCollect = useTodayToCollect(profile.id);
   const [hudFrame, coverHeight] = useHudCover();
   return (
@@ -68,7 +67,7 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
         style={{ height: coverHeight }}
       />
       <div ref={hudFrame} className={`${HUD_FRAME} flex flex-wrap items-center gap-x-3 gap-y-1.5 p-1.5 lg:flex-nowrap`}>
-        {/* Le joueur : toucher l'avatar pour changer de joueur. Avatar, prénom (jamais tronqué), pièces et diamants
+        {/* Le joueur : toucher l'avatar pour changer de joueur. Avatar, prénom (jamais tronqué), pièces
               (toujours à droite), puis le niveau et la barre d'XP sur toute la largeur ; dès la tablette, si la place le
               permet, la barre d'XP passe au milieu de la ligne. */}
         <div
@@ -110,13 +109,6 @@ export function MainNav({ profile }: { readonly profile: Profile }) {
             >
               <GameIcon id="icons-resources-coin" size={24} />
               {coins}
-            </span>
-            <span
-              className="font-display text-toon flex shrink-0 items-center gap-1 pr-1 text-base sm:text-lg"
-              aria-label={`${profile.diamonds} ${profile.diamonds > 1 ? 'diamants' : 'diamant'}`}
-            >
-              <GameIcon id="icons-resources-gem" size={22} />
-              {diamonds}
             </span>
             {/* Pas de drapeau sur téléphone : tablette et ordinateur seulement. */}
             <GeneralReportButton className="max-sm:hidden" />
