@@ -1667,6 +1667,23 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'division',
   },
   {
+    id: 'facteur-premier',
+    word: 'facteur premier',
+    forms: ['facteur premier', 'facteurs premiers'],
+    definition: 'Dans une décomposition en produit, un facteur qui est un **nombre premier** : 60 = 2 × 2 × 3 × 5.',
+    example: 'Dans 2^2 × 3 × 5, les facteurs premiers sont 2, 3 et 5.',
+    family: 'division',
+  },
+  {
+    id: 'notation-scientifique',
+    word: 'notation scientifique',
+    forms: ['notation scientifique'],
+    definition:
+      'L’écriture d’un nombre sous la forme a × 10^n, avec 1 ≤ a < 10 : elle rend lisibles les très grands et très petits nombres.',
+    example: '45 000 s’écrit 4,5 × 10^4 ; 0,0032 s’écrit 3,2 × 10^(−3).',
+    family: 'operations',
+  },
+  {
     id: 'nombre-rationnel',
     word: 'nombre rationnel',
     forms: ['nombre rationnel', 'nombres rationnels'],
