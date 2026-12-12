@@ -13,7 +13,7 @@ const questions = (id: string, level: Level) => {
   return Array.from({ length: 60 }, (_, seed) => skill!.generate(createRng(seed), level));
 };
 
-describe('géographie cm1 — Repères : la France', () => {
+describe('géographie cm2 — Repères : la France', () => {
   it('compte les quatre notions du lot, à 5 niveaux, en gardant l’identifiant des régions', () => {
     expect(SKILLS.map((s) => [s.id, s.version])).toEqual([
       ['gcm1-regions', 2],
@@ -23,7 +23,7 @@ describe('géographie cm1 — Repères : la France', () => {
     ]);
     for (const s of SKILLS) {
       expect(s.levels).toBe(5);
-      expect(s.lesson.source).toContain('classe de CM1');
+      expect(s.lesson.source).toContain('classe de CM2');
     }
   });
 

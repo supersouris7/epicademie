@@ -111,13 +111,13 @@ const chapter = (id: string, grade: Chapter['grade'], title: string, skills: rea
 });
 
 export const GEOGRAPHIE_CHAPTERS: readonly Chapter[] = [
-  chapter('gcm1-regions', 'cm1', 'Repères : la France', REPERES_FRANCE),
   chapter('gcm1-lieux', 'cm1', 'Les lieux où j’habite', LIEUX),
   chapter('gcm1-se-loger', 'cm1', 'Se loger, travailler, avoir des loisirs', VIE),
   chapter('gcm2-se-deplacer', 'cm2', 'Se déplacer', TRANSPORTS),
   chapter('gcm2-internet', 'cm2', 'Communiquer grâce à Internet', INTERNET),
   chapter('gcm2-mieux-habiter', 'cm2', 'Mieux habiter', MIEUX_HABITER),
   chapter('gcm2-departements', 'cm2', 'Repères : France et Europe', REPERES),
+  chapter('gcm2-regions', 'cm2', 'Repères : la France', REPERES_FRANCE),
   chapter('g6-habiter-metropole', '6e', 'Habiter une métropole', METROPOLE),
   chapter('g6-faible-densite', '6e', 'Habiter un espace de faible densité', FAIBLE_DENSITE),
   chapter('g6-littoraux', '6e', 'Habiter les littoraux', LITTORAUX),

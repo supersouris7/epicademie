@@ -7,9 +7,10 @@ import { notion, type Fait, type Libre, type Notion } from './kit.ts';
 import { ecritures, repereA, toucher, troisReperes } from './reperes.ts';
 
 /**
- * CM1, « Repères : la France » (lot ge-cm1-04) : compétence du cycle 3 « Nommer et localiser les grands repères
- * géographiques » et thème 1 « Découvrir le(s) lieu(x) où j’habite » (relief, hydrologie ; région, France, Europe,
- * monde). Sources du registre avec citation exacte : INSEE (fichier « Régions » du code officiel géographique 2025),
+ * CM2, « Repères : la France » (lot ge-cm1-04, rebasculé du CM1) : thème 1 « L’organisation du territoire français »
+ * du programme du cycle 3 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, annexe 4, applicable CM2 rentrée 2027) :
+ * les dix-huit Régions administratives et leur capitale régionale, les grands fleuves français, les principaux
+ * massifs de montagne français. Sources du registre avec citation exacte : INSEE (fichier « Régions » du code officiel géographique 2025),
  * Géoconfluences (glossaire), dictionnaires publiés par le CNRTL. La position des zones vient du registre des cartes.
  * Les textes à lire du niveau 5 sont écrits pour l’exercice.
  */
@@ -133,7 +134,7 @@ const carteRegions = (rng: Rng, level: Level): QuestionDraft => {
 };
 
 const regions: Notion = {
-  classe: 'CM1',
+  classe: 'CM2',
   id: 'gcm1-regions',
   title: 'Les régions et leur chef-lieu',
   hint: 'Ce n’est pas toujours la ville la plus connue de la région.',
@@ -325,7 +326,7 @@ const MER_INTER =
   'D’autres types de mers sont parfois plus nettement séparées des continents, comme la mer des Caraïbes ou la Méditerranée';
 
 const fleuves: Notion = {
-  classe: 'CM1',
+  classe: 'CM2',
   id: 'gcm1-fleuves',
   title: 'Les fleuves de France',
   hint: 'L’eau d’un grand cours d’eau finit à la mer.',
@@ -591,7 +592,7 @@ const F_ALPES = "Nom de la chaîne de montagnes qui sépare la France de l'Itali
 const F_CHAINE = 'Suite ininterrompue de montagnes généralement élevées caractérisées par une structure commune';
 
 const massifs: Notion = {
-  classe: 'CM1',
+  classe: 'CM2',
   id: 'gcm1-massifs',
   title: 'Les massifs de France',
   hint: 'Pense aux sommets et aux vallées, pas à l’eau.',
@@ -840,7 +841,7 @@ const carteMers = (rng: Rng, level: Level): QuestionDraft => {
 };
 
 const mersOceans: Notion = {
-  classe: 'CM1',
+  classe: 'CM2',
   id: 'gcm1-mers-oceans',
   title: 'Les mers et océans bordant la France',
   hint: 'Une immense étendue d’eau, ou seulement une partie près d’un rivage ?',
