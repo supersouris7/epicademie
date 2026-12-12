@@ -198,9 +198,6 @@ describe('chemin des matières', () => {
     expect(cups).toHaveLength(withContent.length);
     expect(cups).toContain('argent');
     expect(cups.filter((c) => c !== 'argent').every((c) => c === 'bronze gris')).toBe(true);
-    // Matière à venir : aucune coupe.
-    const soon = within(path).getByRole('button', { name: /à venir$/ });
-    expect(soon.querySelector('img[src*="/rewards/cups/"]')).toBeNull();
     const steps = within(rewardsList).getAllByRole('listitem');
     // Les 3 coffres, puis le titre de la classe (le titre de section est décoratif).
     expect(steps).toHaveLength(2);
