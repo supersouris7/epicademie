@@ -67,7 +67,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Regarde ce qui reste visible : rien, tout le solide, ou seulement une partie ?',
-    steps: ['On observe ce qui reste visible après agitation.', s.pourquoi, `**${s.bon}**.`],
+    steps: ['Relis ce qu’on voit après avoir remué.', `Observe : ${s.pourquoi}`, `Conclus : **${s.bon}**.`],
     targetSeconds: 25,
   };
 };
@@ -93,8 +93,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         ? 'Le préfixe « in » veut dire « ne pas ».'
         : 'Demande-toi qui dissout, qui est dissous, et ce qui est possible ou non.',
       steps: [
-        'Chaque mot désigne une chose précise.',
-        `Réponse : **${trois.map(([m, d]) => `${m} → ${d}`).join(' ; ')}**.`,
+        'Lis les trois mots, puis les trois définitions.',
+        'Associe d’abord le mot dont la définition te semble évidente.',
+        `Vérifie : **${trois.map(([m, d]) => `${m} → ${d}`).join(' ; ')}**.`,
       ],
       targetSeconds: 45,
     };
@@ -113,7 +114,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Demande-toi qui dissout, qui est dissous, et ce qui est possible ou non.',
-    steps: ['On relie la définition à son mot.', `Réponse : **${bon}**.`],
+    steps: [
+      'Lis la définition entre guillemets.',
+      'Cherche le mot qui la résume, en éliminant les autres.',
+      `Choisis le mot : **${bon}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -130,8 +135,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [eau, 'Le sel dissous ne se voit plus, mais sa masse compte toujours.'],
         [eau - sel, 'La dissolution ne fait pas perdre de masse.'],
       ]),
-      hint: 'La masse totale se conserve lors du mélange.',
-      steps: [`Masse totale = eau + sel = ${eau} + ${sel}.`, `La solution a une masse de **${eau + sel} g**.`],
+      hint: 'Le sel dissous ne se voit plus, mais il est toujours là.',
+      steps: [
+        `Lis les données : ${eau} g d’eau et ${sel} g de sel.`,
+        'Rappelle-toi : la masse totale se conserve, même quand le sel disparaît à la vue.',
+        `Calcule la masse de la solution : ${eau} + ${sel} = **${eau + sel} g**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -143,8 +152,12 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [eau + sel, 'C’est la masse de toute la solution.'],
         [eau, 'C’est la masse de l’eau.'],
       ]),
-      hint: 'Masse de la solution = masse du solvant + masse du soluté.',
-      steps: [`Sel = ${eau + sel} − ${eau}.`, `Il y a **${sel} g** de sel.`],
+      hint: 'Cherche ce qu’il faut ajouter à l’eau pour obtenir la solution.',
+      steps: [
+        `Lis les données : la solution pèse ${eau + sel} g, l’eau ${eau} g.`,
+        'Rappelle-toi : masse de la solution = masse d’eau + masse de sel.',
+        `Calcule la masse de sel : ${eau + sel} − ${eau} = **${sel} g**.`,
+      ],
       targetSeconds: 35,
     };
   }
@@ -159,7 +172,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       ],
     },
     hint: 'L’un des deux dissout, l’autre est dissous.',
-    steps: ['L’eau dissout le sel.', 'Elle est le **solvant** ; le sel est le **soluté**.'],
+    steps: [
+      'Cherche qui dissout : c’est l’eau, le solvant.',
+      'Cherche qui est dissous : c’est le sel, le soluté.',
+      'Complète : l’eau est le **solvant** et le sel est le **soluté**.',
+    ],
     targetSeconds: 35,
   };
 };
@@ -184,8 +201,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [max, 'C’est le maximum pour 100 g d’eau seulement.'],
         [max + eau, 'On n’additionne pas : on utilise la proportionnalité.'],
       ]),
-      hint: 'Combien de fois 100 g d’eau y a-t-il ?',
-      steps: [`${eau} g = ${k} fois 100 g.`, `${max} × ${k} = **${max * k} g**.`],
+      hint: 'La masse maximale est proportionnelle à la masse d’eau.',
+      steps: [
+        `Rappelle-toi la donnée : ${max} g au maximum pour 100 g d’eau.`,
+        `Compte les paquets de 100 g : ${eau} g = ${k} fois 100 g.`,
+        `Calcule ${max} × ${k} = **${max * k} g**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -200,8 +221,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [max * k, 'C’est la masse dissoute, pas celle qui reste au fond.'],
         [0, 'La solution est saturée : le surplus ne se dissout pas.'],
       ]),
-      hint: 'Trouve d’abord la masse maximale qui se dissout dans toute cette eau.',
-      steps: [`Maximum dissous : ${max} × ${k} = ${max * k} g.`, `Au fond : ${verse} − ${max * k} = **${reste} g**.`],
+      hint: 'Le solide qui ne se dissout pas reste au fond.',
+      steps: [
+        `Calcule le maximum dissous dans ${eau} g d’eau : ${max} × ${k} = ${max * k} g.`,
+        `Compare avec les ${verse} g versés : le surplus ne se dissout pas.`,
+        `Calcule le dépôt : ${verse} − ${max * k} = **${reste} g**.`,
+      ],
       targetSeconds: 75,
     };
   }
@@ -217,8 +242,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: `${regle} On verse ${verse} g de ${nom} dans ${eau} g d’eau et on remue. Reste-t-il du solide au fond ? Réponds par oui ou non.`,
       answer,
       traps: tr,
-      hint: 'Calcule le maximum pour toute l’eau, puis compare.',
-      steps: [`Maximum : ${max * k} g ; on en verse ${verse} g.`, `Réponse : **${bon}**.`],
+      hint: 'Compare la masse versée à une limite.',
+      steps: [
+        `Calcule le maximum pour ${eau} g d’eau : ${max} × ${k} = ${max * k} g.`,
+        `Compare avec la masse versée : ${verse} g.`,
+        `Réponds : **${bon}**.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -230,8 +259,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       [eau, 'Le solide versé, dissous ou au fond, compte dans la masse.'],
       [eau + max * k, 'Le dépôt au fond fait aussi partie du mélange.'],
     ]),
-    hint: 'La masse totale se conserve, que le solide soit dissous ou non.',
-    steps: [`Masse totale = ${eau} + ${solide}.`, `**${eau + solide} g**.`],
+    hint: 'Que devient la masse du solide quand il ne se dissout pas ?',
+    steps: [
+      'Rappelle-toi : la masse totale se conserve, solide dissous ou non.',
+      `Additionne la masse d’eau et celle du solide : ${eau} + ${solide}.`,
+      `Note le résultat : **${eau + solide} g**.`,
+    ],
     targetSeconds: 60,
   };
 };
@@ -271,7 +304,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [max * k, 'C’est la masse dissoute, pas le dépôt.'],
       ]),
       hint: 'Dépôt = masse versée moins masse dissoute au maximum.',
-      steps: [`Versé : ${total} g ; dissous : ${max * k} g.`, `Dépôt : ${total} − ${max * k} = **${depot} g**.`],
+      steps: [
+        `Lis le compte rendu : au total, on a versé ${total} g de ${nom}.`,
+        `Relève la masse maximale dissoute : ${max * k} g.`,
+        `Calcule le dépôt : ${total} − ${max * k} = **${depot} g**.`,
+      ],
       targetSeconds: 75,
     };
   }
@@ -285,7 +322,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [eau, 'La masse du solide versé s’ajoute à celle de l’eau.'],
       ]),
       hint: 'Le mélange contient l’eau et tout le solide versé.',
-      steps: [`La masse se conserve : ${eau} + ${total}.`, `**${eau + total} g**.`],
+      steps: [
+        `Lis le compte rendu : l’eau pèse ${eau} g et on a versé ${total} g de solide.`,
+        'Rappelle-toi : la masse se conserve, dépôt compris.',
+        `Calcule ${eau} + ${total} = **${eau + total} g**.`,
+      ],
       targetSeconds: 75,
     };
   }
@@ -301,7 +342,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Il existe une limite à la quantité de solide qu’une eau peut dissoudre.',
-      steps: ['Au-delà du maximum, le solide ajouté ne se dissout plus.', `**${bon}**.`],
+      steps: [
+        'Lis le compte rendu : le dernier ajout laisse un dépôt.',
+        'Rappelle-toi : une eau ne dissout qu’une masse maximale de solide.',
+        `Choisis l’explication : **${bon}**.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -310,7 +355,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     figure,
     answer: ordre(rng, EVAPORATION),
     hint: 'Le dépôt n’était pas dissous : sépare-le avant de t’occuper du solide caché dans le liquide.',
-    steps: ['On sépare le dépôt, puis on fait évaporer l’eau.', `Ordre : **${EVAPORATION.map(maj).join(' → ')}**.`],
+    steps: [
+      'Rappelle-toi : le dépôt n’est pas dissous, mais le solide dissous est caché dans le liquide.',
+      'Sépare d’abord le dépôt, puis fais évaporer l’eau.',
+      `Classe les étapes : **${EVAPORATION.map(maj).join(' → ')}**.`,
+    ],
     targetSeconds: 80,
   };
 };
@@ -321,11 +370,21 @@ export const dissolutionMatiere: Skill = {
   id: 'p6-dissolution',
   title: 'Dissolution et conservation de la masse',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'On peut récupérer un solide dissous dans l’eau en faisant évaporer l’eau.',
+      source: 'cycle3-2020',
+      citation:
+        'Observer que certains solides peuvent se dissoudre dans l’eau et qu’il est possible de les récupérer par évaporation.',
+    },
+  ],
   lesson: {
     memo: [
-      'Un solide **soluble** peut se **dissoudre** dans un **solvant** comme l’eau : c’est le **soluté**. La masse totale se conserve : 100 g d’eau + 10 g de sel = 110 g.',
-      'Quand le solvant ne peut plus rien dissoudre à cette température, la solution est **saturée** : le surplus reste au fond. On récupère le solide dissous par **évaporation** de l’eau.',
+      'Un solide **soluble** peut se **dissoudre** dans un **solvant** comme l’eau ; il devient le **soluté**.',
+      'La masse totale se conserve : 100 g d’eau et 10 g de sel donnent 110 g.',
+      'Quand le solvant ne dissout plus rien à cette température, la solution est **saturée** ; on récupère le solide par **évaporation**.',
     ],
     ...references('dissoudre', 'conservation', 'saturation', 'soluble', 'insoluble', 'solvant', 'solute', 'saturee'),
   },

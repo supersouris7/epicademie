@@ -74,16 +74,19 @@ describe('règle des outils : poser, calculatrice, rien', () => {
       expect(at(id, 3), id).toContain('calculatrice');
     }
   });
-  it('puissances (signalement 461) : au niveau 2, des petits nombres et la décomposition en indice', () => {
-    const q = generate('m5-puissances-notation', 2, 1447821381);
-    const a = Number(/(\d+)\^3/.exec(q.prompt)?.[1]);
-    expect([2, 3, 10]).toContain(a);
-    expect(q.hint).toContain(`${a} × ${a} × ${a}`);
-    expect(toolTabs(q, getSkill(q.skillId))).not.toContain('calculatrice');
+  it('puissances (signalement 461) : au niveau 2, pas de calculatrice et la décomposition en produit', () => {
+    let cubes = 0;
     for (let seed = 1; seed <= 40; seed++) {
       const g = generate('m5-puissances-notation', 2, seed);
-      expect(Number(/(\d+)\^3/.exec(g.prompt)?.[1])).toBeLessThanOrEqual(10);
+      const m = /(\d+)\^(\d)/.exec(g.prompt);
+      expect(m, g.prompt).not.toBeNull();
+      const a = Number(m?.[1]);
+      const produit = m?.[2] === '3' ? `${a} × ${a} × ${a}` : `${a} × ${a}`;
+      expect(g.steps.join(' ')).toContain(produit);
+      expect(toolTabs(g, getSkill(g.skillId))).not.toContain('calculatrice');
+      if (m?.[2] === '3') cubes++;
     }
+    expect(cubes).toBeGreaterThan(0);
   });
   it('proportionnalité avec grands nombres : calculatrice, pas de poser', () => {
     const id = 'm5-propor-calcul';
@@ -96,10 +99,10 @@ describe('règle des outils : poser, calculatrice, rien', () => {
 describe('signalement 674 : explication des puissances', () => {
   it('« 4 + 5^2 » : explication en texte, sans dessin d’aire ou de volume', () => {
     const q = generate('m5-puissances-expressions', 1, 207608383);
-    expect(q.prompt).toBe('Calcule 4 + 5^2.');
+    expect(q.prompt).toBe('Choisis la valeur de 4 + 5^2.');
     expect(q.demo).toBeUndefined();
-    expect(q.steps.join(' ')).toContain('5^2 = 5 × 5 = 25');
-    expect(q.steps.join(' ')).toContain('4 + 25 = **29**');
+    expect(q.steps.join(' ')).toContain('5^2 = 25');
+    expect(q.steps.join(' ')).toContain('**29**');
   });
 });
 

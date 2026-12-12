@@ -38,6 +38,22 @@ export type GlossaryFamily = keyof typeof GLOSSARY_FAMILIES;
 const DIVISION: Demo = { kind: 'division', dividend: 23, divisor: 5 };
 
 export const GLOSSARY: readonly GlossaryEntry[] = [
+  {
+    id: 'expression-litterale',
+    word: 'expression littérale',
+    forms: ['expression littérale', 'expressions littérales'],
+    definition: 'Un calcul écrit avec au moins une lettre qui représente un nombre.',
+    example: '3x + 2 vaut 14 quand x = 4.',
+    family: 'algebre',
+  },
+  {
+    id: 'egalite',
+    word: 'égalité',
+    forms: ['égalité', 'égalités'],
+    definition: 'Deux écritures reliées par le signe =. Elle est vraie si les deux côtés valent le même nombre.',
+    example: '2 + 3 = 5 est vraie.',
+    family: 'algebre',
+  },
   // ——— La division ———
   {
     id: 'division-euclidienne',
@@ -1638,6 +1654,30 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'geometrie',
   },
   {
+    id: 'hypotenuse',
+    word: 'hypoténuse',
+    forms: ['hypoténuse', 'hypoténuses'],
+    definition: 'Dans un **triangle rectangle**, le côté en face de l’angle droit : c’est toujours le plus long.',
+    example: 'Dans un triangle de côtés 3, 4 et 5, l’hypoténuse mesure 5.',
+    family: 'geometrie',
+  },
+  {
+    id: 'carre',
+    word: 'carré',
+    forms: ['carre', 'carres'],
+    definition: 'Un **quadrilatère** qui a quatre côtés de même longueur et quatre **angles droits**.',
+    example: 'Un carré de côté 3 cm a un périmètre de 12 cm.',
+    family: 'geometrie',
+  },
+  {
+    id: 'angles-consecutifs',
+    word: 'angles consécutifs',
+    forms: ['angle consécutif', 'angles consécutifs'],
+    definition: 'Deux angles qui se suivent et partagent un même côté.',
+    example: 'Dans un parallélogramme, deux angles consécutifs font 180°.',
+    family: 'geometrie',
+  },
+  {
     id: 'demi-tour',
     word: 'demi-tour',
     forms: ['demi-tour', 'demi-tours'],
@@ -1670,6 +1710,88 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     definition:
       'Un programme qui range des nombres en lignes et en colonnes, et calcule tout seul (moyenne, maximum, médiane…) quand on lui donne une plage de cellules.',
     example: '=MOYENNE(A1:A8) renvoie la moyenne des cellules de A1 à A8.',
+    family: 'donnees',
+  },
+  {
+    id: 'vecteur',
+    word: 'vecteur',
+    forms: ['vecteur', 'vecteurs'],
+    definition:
+      'Un déplacement caractérisé par une direction, un sens et une longueur : une flèche qui va de A vers B.',
+    example: 'Le vecteur →AB déplace le point A sur le point B.',
+    family: 'geometrie',
+  },
+  {
+    id: 'vecteur-nul',
+    word: 'vecteur nul',
+    forms: ['vecteur nul', 'vecteurs nuls'],
+    definition: 'Le vecteur de déplacement nul : ses deux extrémités sont confondues.',
+    example: '→AB + →BA = →AA, le vecteur nul.',
+    family: 'geometrie',
+  },
+  {
+    id: 'relation-chasles',
+    word: 'relation de Chasles',
+    forms: ['relation de chasles'],
+    definition: '→AB + →BC = →AC : dans une somme de vecteurs, le point du milieu « s’efface ».',
+    example: '→AB + →BC + →CD = →AD.',
+    family: 'geometrie',
+  },
+  {
+    id: 'quartile',
+    word: 'quartile',
+    forms: ['quartile', 'quartiles'],
+    definition:
+      'Une valeur qui partage une série rangée en quatre parts égales : Q1 (25 %), médiane (50 %), Q3 (75 %).',
+    example: 'Q1 d’une série de 8 valeurs rangées est la 2e valeur.',
+    family: 'donnees',
+  },
+  {
+    id: 'boite-a-moustaches',
+    word: 'boîte à moustaches',
+    forms: ['boîte à moustaches', 'boîtes à moustaches'],
+    definition: 'Un diagramme qui résume une série par cinq valeurs : min, Q1, médiane, Q3 et max.',
+    example: 'La boîte va de Q1 à Q3 ; les moustaches vont jusqu’au min et au max.',
+    family: 'donnees',
+  },
+  {
+    id: 'ecart-interquartile',
+    word: 'écart interquartile',
+    forms: ['écart interquartile', 'écarts interquartiles'],
+    definition: 'Q3 − Q1 : la largeur de la boîte, qui mesure l’étalement de la moitié centrale des valeurs.',
+    example: 'Si Q1 = 10 et Q3 = 15, l’écart interquartile vaut 5.',
+    family: 'donnees',
+  },
+  {
+    id: 'effectif-cumule',
+    word: 'effectif cumulé',
+    forms: [
+      'effectif cumulé',
+      'effectifs cumulés',
+      'effectif cumulé croissant',
+      'effectifs cumulés croissants',
+      'effectif cumulé décroissant',
+      'effectifs cumulés décroissants',
+    ],
+    definition:
+      'Le nombre de données inférieures ou égales à une valeur (cumul croissant), ou supérieures ou égales (décroissant).',
+    example: '3 élèves ont 0 frère ou sœur et 5 en ont 1 : le cumul croissant de 1 vaut 8.',
+    family: 'donnees',
+  },
+  {
+    id: 'independant',
+    word: 'indépendant',
+    forms: ['indépendant', 'indépendante', 'indépendants', 'indépendantes'],
+    definition: 'Deux épreuves sont indépendantes quand le résultat de l’une ne change pas les chances de l’autre.',
+    example: 'Deux lancers de pièce sont indépendants : on multiplie les probabilités.',
+    family: 'donnees',
+  },
+  {
+    id: 'stabilisation',
+    word: 'stabilisation',
+    forms: ['stabilisation', 'stabilise', 'stabilisent', 'stabilisé', 'stabilisée'],
+    definition: 'Quand on répète beaucoup une expérience, la fréquence observée se rapproche de la probabilité.',
+    example: 'Sur 10 000 lancers de pièce, la fréquence de « pile » approche 0,5.',
     family: 'donnees',
   },
   {
