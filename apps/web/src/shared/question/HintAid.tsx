@@ -6,14 +6,15 @@ import { Questy } from '../ui/mascot/Questy.tsx';
 import { MathText } from './MathText.tsx';
 
 /**
- * Équipement et bulle de l'objet Indice (le déroulé est dans `useHintAid`).
+ * Équipement et bulle de l'indice (le déroulé est dans `useHintAid`).
  *
- * L'aide par l'objet Indice (docs/adr/0043-aide-par-objet.md) : un objet parmi les équipements du
- * HUD et une bulle de Questy posée sur la zone de réponse, jamais sur l'énoncé. Un toucher utilise
- * l'objet ; la bulle se ferme et se rouvre sans rien utiliser de plus.
+ * Règle d'aide unique (ADR 0072) : l'indice vient du quota (série à l'Entraînement, combat au Mode
+ * Histoire) ou de l'objet Indice équipé (renforcé, sans perte d'XP) ; la bulle de Questy se pose
+ * sur la zone de réponse, jamais sur l'énoncé. Un toucher prend l'indice ; la bulle se ferme et se
+ * rouvre sans rien prendre de plus.
  */
 export interface HintAid {
-  /** Objets Indice disponibles (sac à l'Entraînement, équipement au Mode Histoire). */
+  /** Indices disponibles (quota de la série à l'Entraînement ; quota du combat + objets Indice équipés au Mode Histoire). */
   readonly count: number;
   /** Indices déjà pris pour la question : 0, 1 (indice) ou 2 (indice renforcé). */
   readonly level: number;

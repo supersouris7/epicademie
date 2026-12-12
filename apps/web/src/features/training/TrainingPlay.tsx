@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getSkill, getOpenChapter } from '@epicademie/content';
+import { NO_HINTS_LEFT } from '@epicademie/engine';
 import type { Profile } from '@epicademie/shared';
 import { useDisabledSkills, useSkills } from './api.ts';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
@@ -16,6 +17,7 @@ import { ReportButton } from '../../shared/question/ReportButton.tsx';
 import { Results } from './TrainingResults.tsx';
 import { TrainingQuestion } from './TrainingQuestion.tsx';
 import { useTraining, type TrainingSetup } from './useTraining.ts';
+import type { TrainingScreen } from './state.ts';
 import { useTrainingHint } from './useTrainingHint.ts';
 import { LevelUnlocked } from './LevelUnlocked.tsx';
 import { useLevelUnlocked } from './useLevelUnlocked.ts';
@@ -49,6 +51,40 @@ export function TrainingPlay({ profile }: { readonly profile: Profile }) {
   const states = new Map(progress.map((p) => [p.skillId, p]));
   return (
     <Game key={location.key} profile={profile} chapterId={chapterId} skills={skills} states={states} exitTo={exitTo} />
+  );
+}
+
+/**
+ * Règle d'aide unique (ADR 0072) : compteur d'indices de la série, lu par les lecteurs d'écran
+ * (aria-live), et bouton d'indice (1 par question, 3 par série ; grisé quand le quota est épuisé).
+ */
+function SeriesHint({ screen: s, onUse }: { readonly screen: TrainingScreen; readonly onUse: () => void }) {
+  if (!s.sessionId) return null;
+  return (
+    <>
+      <span role="status" aria-live="polite" className="text-muted ml-auto shrink-0 text-sm font-bold">
+        Indices : {s.hints} {s.hints === 1 ? 'restant' : 'restants'}
+      </span>
+      {s.current && !s.answered && (
+        <GameButton
+          variant="surface"
+          size="sm"
+          icon="icons-navigation-hint"
+          disabled={s.hints === 0 || s.hintLevel > 0}
+          onClick={onUse}
+          aria-label={
+            s.hints === 0
+              ? NO_HINTS_LEFT
+              : s.hintLevel > 0
+                ? 'Indice déjà pris pour cette question'
+                : `Utiliser un indice, il t’en reste ${s.hints}`
+          }
+          title={s.hints === 0 ? NO_HINTS_LEFT : undefined}
+        >
+          Indice
+        </GameButton>
+      )}
+    </>
   );
 }
 
@@ -119,6 +155,7 @@ function Game(setup: TrainingSetup) {
             nonce={s.hero.nonce}
           />
           <SeriesBar marks={s.marks} total={s.training.length} streak={s.streak} />
+          <SeriesHint screen={s} onUse={act.useHint} />
         </header>
       </GameHud>
 

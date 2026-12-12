@@ -138,7 +138,9 @@ describe('parties d’entraînement', () => {
     expect(profile.xp).toBe(summary.xpGained);
     // Les pièces viennent des coffres de médaille, jamais de l'XP.
     expect(summary.coinsGained).toBe(0);
-    expect(summary.xpGained).toBe(5 * 10 + 20);
+    // 5 × 10 + bonus sans-faute 20 + bonus « Série autonome » 5 (aucun indice, ADR 0072).
+    expect(summary.xpGained).toBe(5 * 10 + 20 + 5);
+    expect(summary.autonomous).toBe(true);
     expect(profile.coins).toBe(coinsIn(summary));
     const skills = (await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>();
     expect(skills[0]).toMatchObject({ skillId: 'm5-tables', stage: 1, attempts: 5, correct: 5 });
@@ -175,10 +177,11 @@ describe('parties d’entraînement', () => {
     expect(summary.regular).toEqual({ answered: 3, correct: 1 });
     expect(summary.variants).toEqual({ answered: 2, correct: 2 });
     // 5 questions trouvées sur 5 (les 2e essais comptent) : la série est réussie, la médaille est
-    // attribuée — Argent (4) au niveau 3, plafonnée car 2 questions ont été aidées.
-    expect(summary.skills[0]).toMatchObject({ bestAfter: 4 });
+    // attribuée — Or (5) au niveau 5 : les 2 rattrapages au 2e essai ne sont PAS des questions aidées
+    // (ADR 0072, décision #142 : seul un indice demandé avant de répondre compte).
+    expect(summary.skills[0]).toMatchObject({ bestAfter: 5 });
     expect((await app.inject(`/api/v1/profiles/${profileId}/skills`)).json<SkillProgress[]>()[0]).toMatchObject({
-      best: 4,
+      best: 5,
     });
   });
 
@@ -194,51 +197,47 @@ describe('parties d’entraînement', () => {
   const setHints = (count: number) =>
     t.database.db.update(inventory).set({ count }).where(eq(inventory.profileId, profileId));
 
-  it('indice : un objet du sac par rang ; redemandé, il ne coûte rien ; XP entière', async () => {
+  it('indice : quota de 3 par série, 1 par question, aucun objet consommé ; redemandé, il ne compte pas deux fois', async () => {
     const id = await start();
     expect(await bag()).toEqual({ bouclier: 0, soin: 0, indice: 5 });
     for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
-    expect((await hint(id, 6)).json()).toEqual({ remaining: 4, level: 1 });
+    expect((await hint(id, 6)).json()).toEqual({ remaining: 2, level: 1 });
     // Bulle rouverte, double appui : rien de plus.
-    expect((await hint(id, 6)).json()).toEqual({ remaining: 4, level: 1 });
-    expect((await hint(id, 6, 2)).json()).toEqual({ remaining: 3, level: 2 });
-    expect((await hint(id, 6, 2)).json()).toEqual({ remaining: 3, level: 2 });
-    // Le renforcé ne se prend pas avant le premier.
+    expect((await hint(id, 6)).json()).toEqual({ remaining: 2, level: 1 });
+    // Un seul indice par question : le rang 2 est refusé.
+    expect((await hint(id, 6, 2)).statusCode).toBe(409);
     expect((await hint(id, 7, 2)).statusCode).toBe(409);
-    // 6e bonne réponse d'affilée, avec indice : 10 XP, ni série ni vitesse.
-    expect((await answer(id, 6, true)).xp).toBe(10);
+    expect((await hint(id, 7)).json()).toEqual({ remaining: 1, level: 1 });
+    expect((await hint(id, 8)).json()).toEqual({ remaining: 0, level: 1 });
+    // 4e indice de la série : refusé (409), message positif.
+    const fourth = await hint(id, 9);
+    expect(fourth.statusCode).toBe(409);
+    expect(fourth.body).toContain('tes 3 indices');
+    // Aucun objet du sac n'a été consommé.
+    expect((await bag()).indice).toBe(5);
+    const [row] = await t.database.db.select().from(sessions).where(eq(sessions.id, id));
+    expect(row?.hints).toHaveLength(3);
+    // Bonne réponse avec indice : 50 % d'XP (5), ni série ni vitesse.
+    expect((await answer(id, 6, true)).xp).toBe(5);
     // Après la réponse, plus d'indice.
     expect((await hint(id, 6, 1)).statusCode).toBe(409);
-    expect((await bag()).indice).toBe(3);
   });
 
-  it('sac vide : aucun indice, rien n’est enregistré', async () => {
-    const id = await start();
-    await setHints(0);
-    const refused = await hint(id, 1);
-    expect(refused.statusCode).toBe(409);
-    expect(refused.body).toContain('plus d’Indice');
-    expect((await hint(id, 1, 2)).statusCode).toBe(409);
-    expect((await bag()).indice).toBe(0);
-    const [row] = await t.database.db.select().from(sessions).where(eq(sessions.id, id));
-    expect(row?.hints).toEqual([]);
+  it('aucune aide dans les défis ni à l’évaluation : 409, aucun objet consommé', async () => {
+    for (const mode of ['survie', 'chrono'] as const) {
+      expect((await hint(await start('m5-tables', mode), 1)).statusCode).toBe(409);
+    }
+    expect((await bag()).indice).toBe(5);
   });
 
-  it('la partie annonce le stock d’Indices du sac', async () => {
+  it('la partie annonce le quota d’indices de la série (3), quel que soit le sac', async () => {
     await setHints(2);
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/sessions',
       payload: { profileId, mode: 'entrainement', subject: 'maths', chapterId: 'm5-calcul', skillId: null },
     });
-    expect(res.json()).toMatchObject({ hints: 2 });
-  });
-
-  it('aucune aide dans les défis : 409, aucun objet consommé', async () => {
-    for (const mode of ['survie', 'chrono'] as const) {
-      expect((await hint(await start('m5-tables', mode), 1)).statusCode).toBe(409);
-    }
-    expect((await bag()).indice).toBe(5);
+    expect(res.json()).toMatchObject({ hints: 3 });
   });
 
   /** Série de 5 : les graines de `missed` sont fausses, rattrapées au 2e essai si `retry`. */
@@ -255,22 +254,32 @@ describe('parties d’entraînement', () => {
   };
   const me = async () => (await app.inject(`/api/v1/profiles/${profileId}`)).json<Profile>();
 
-  it('3 erreurs rattrapées : jamais l’Or ; 1 seule : l’Or ; 5 XP par question rattrapée', async () => {
+  it('questions rattrapées au 2e essai : 5 XP chacune, pas comptées comme aidées (#142) → Or', async () => {
     // Erreurs non consécutives : le niveau ne descend pas.
-    const four = await series({ missed: [1, 3, 5], retry: true });
-    expect(four.skills[0]).toMatchObject({ bestAfter: 4 });
-    expect(four.xpGained).toBe(2 * 10 + 3 * 5);
+    const three = await series({ missed: [1, 3, 5], retry: true });
+    expect(three.skills[0]).toMatchObject({ bestAfter: 5 });
+    expect(three.xpGained).toBe(2 * 10 + 3 * 5 + 5); // +5 « Série autonome » (0 indice)
     const one = await series({ missed: [1], retry: true });
     expect(one.skills[0]).toMatchObject({ bestAfter: 5 });
     expect(one).toMatchObject({ coinsGained: 0, chests: [] });
     expect((await me()).coins).toBe(0);
   });
 
-  it('1 question aidée par l’Indice ou rattrapée : Or ; les deux : Argent ; sans aide : Diamant', async () => {
-    expect((await series({ hints: 1, missed: [3], retry: true })).skills[0]).toMatchObject({ bestAfter: 4 });
+  it('Or : au plus 1 question aidée (indice demandé) ; ≥2 indices : Argent ; sans aide : Diamant', async () => {
+    // 2 indices demandés : plus l'Or (Argent). Une médaille gagnée n'est jamais perdue : on
+    // monte ensuite, jamais on ne redescend.
     expect((await series({ hints: 2 })).skills[0]).toMatchObject({ bestAfter: 4 });
+    // 1 indice + 1 rattrapée : une seule aidée (#142) → Or.
+    expect((await series({ hints: 1, missed: [3], retry: true })).skills[0]).toMatchObject({ bestAfter: 5 });
     expect((await series({ hints: 1 })).skills[0]).toMatchObject({ bestAfter: 5 });
     expect((await series()).skills[0]).toMatchObject({ bestAfter: 6 });
+  });
+
+  it('indice demandé : 50 % d’XP sur la question, pas de bonus « Série autonome »', async () => {
+    const s = await series({ hints: 1 });
+    // 4 × 10 + 1 × 5 (indice) + 20 sans-faute ; pas de +5 autonome.
+    expect(s.xpGained).toBe(4 * 10 + 5 + 20);
+    expect(s.autonomous).toBe(false);
   });
 
   it('« Je n’ai pas compris » : jamais une erreur, la notion repasse à revoir demain', async () => {
@@ -385,6 +394,23 @@ describe('parties d’entraînement', () => {
     for (let seed = 1; seed <= right; seed++) await answer(id, seed, true);
     return finish(id);
   };
+
+  it('défi : un record gagné avec une question rattrapée au 2e essai ne donne pas de coffre (ADR 0072)', async () => {
+    const id = await start('m5-tables', 'survie');
+    for (let seed = 1; seed <= 5; seed++) await answer(id, seed, true);
+    // 6e question : 1re réponse fausse, rattrapée au 2e essai (0 XP en défi, enregistré « avec aide »).
+    await answer(id, 6, false);
+    expect((await answer(id, 6, true, false, 2)).xp).toBe(0);
+    const got = await finish(id);
+    expect(got.defi).toMatchObject({ record: true });
+    // 2e essai ne compte pas pour le coffre : record acquis, mais aucun coffre.
+    expect(got.chest).toBeNull();
+    expect(got.chests).toEqual([]);
+    // Sans 2e essai, le record donne bien son coffre (le coffre du jour n'a pas été ouvert).
+    const clean = await start('m5-tables', 'survie');
+    for (let seed = 1; seed <= 6; seed++) await answer(clean, seed, true);
+    expect((await finish(clean)).chest).not.toBeNull();
+  });
 
   it('défis : XP plafonnée par partie ; un seul coffre complet par jour, tenu par le serveur', async () => {
     const first = await survive(12);

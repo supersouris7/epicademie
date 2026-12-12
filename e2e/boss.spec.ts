@@ -4,7 +4,7 @@ import { answerBattle } from './battle.ts';
 import { revealBubbles, skipDialogue } from './dialogues.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 import { skipEmperor } from './heroSelect.ts';
-import { openGameMenu } from './hudChecks.ts';
+import { isPhonePortrait, openGameMenu } from './hudChecks.ts';
 
 test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', async ({ page }) => {
   test.setTimeout(90_000);
@@ -56,6 +56,14 @@ test('Mode Histoire : ouvert d’emblée, mobs, riposte, victoire et coffre', as
   // Bandeau : mobs restants en barre segmentée, comme des vies.
   await expect(page.getByRole('progressbar', { name: 'Mobs restants' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('img', { name: '3 cœurs sur 3' })).toBeVisible();
+  // Indice gratuit du combat (3 au plus, ADR 0072) : en tête de l'équipement (onglet sac au téléphone).
+  if (isPhonePortrait(page)) {
+    await page.getByRole('tab', { name: 'Équipement' }).click();
+    await expect(page.getByRole('button', { name: 'Indice gratuit, 3 restants' })).toBeEnabled();
+    await page.getByRole('tab', { name: 'Équipement' }).click();
+  } else {
+    await expect(page.getByRole('button', { name: 'Indice gratuit, 3 restants' })).toBeEnabled();
+  }
   // Pause : le même bouton qu'à l'entraînement.
   await openGameMenu(page);
   await page.getByRole('button', { name: 'Pause' }).click();

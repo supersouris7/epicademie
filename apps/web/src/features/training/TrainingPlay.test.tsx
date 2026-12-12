@@ -97,13 +97,54 @@ describe('partie d’entraînement', () => {
     server.calls
       .filter((c) => c.path.endsWith('/answers'))
       .map((c) => c.body as { attempt: number; response: unknown });
+  const hintCalls = (server: ReturnType<typeof renderApp>['server']) =>
+    server.calls.filter((c) => c.path.endsWith('/hints'));
+  /** Question du dernier indice demandé au serveur (pour trouver la bonne réponse). */
+  const hintedQuestion = (server: ReturnType<typeof renderApp>['server']): Question => {
+    const sent = hintCalls(server).at(-1)?.body as { skillId: string; level: 1 | 2 | 3; seed: number } | undefined;
+    if (!sent) throw new Error('aucun indice demandé');
+    return generate(sent.skillId, sent.level, sent.seed);
+  };
+  const counter = () => screen.getByText(/Indices : \d+ restants?/);
 
-  it('plus d’objet Indice à l’entraînement, même avec des Indices au sac : ni bouton, ni équipement', async () => {
-    const { server } = renderApp(PATH, { inventory: STOCK });
+  it('compteur « Indices : 3 restants » (aria-live) ; pas de « Le truc à retenir » avant la réponse', async () => {
+    renderApp(PATH, { inventory: STOCK });
     await screen.findByRole('button', { name: ANSWER_KEY });
-    expect(screen.queryByRole('button', { name: /Indice/ })).not.toBeInTheDocument();
+    expect(counter()).toHaveTextContent('Indices : 3 restants');
+    expect(counter().closest('[aria-live="polite"]')).not.toBeNull();
+    // « Explique-moi » retiré avant la réponse (il reste après).
+    expect(screen.queryByRole('button', { name: 'Le truc à retenir' })).not.toBeInTheDocument();
     expect(document.querySelector('[aria-label="Objets équipés"]')).toBeNull();
-    expect(server.calls.some((c) => c.path.endsWith('/hints'))).toBe(false);
+  });
+
+  it('indice demandé avant la réponse : bulle, quota décompté (3 → 2), 50 % d’XP, bouton grisé ensuite', async () => {
+    const { user, server } = renderApp(PATH);
+    await screen.findByRole('button', { name: ANSWER_KEY });
+    await user.click(screen.getByRole('button', { name: 'Utiliser un indice, il t’en reste 3' }));
+    expect(await screen.findByText('Indice :')).toBeInTheDocument();
+    expect(hintCalls(server)).toHaveLength(1);
+    await waitFor(() => expect(counter()).toHaveTextContent('Indices : 2 restants'));
+    // Un seul indice par question : le bouton est grisé.
+    expect(screen.getByRole('button', { name: 'Indice déjà pris pour cette question' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await answer(user, rightAnswer(hintedQuestion(server)));
+    // 50 % d'XP sur la question (5 au lieu de 10).
+    expect(await screen.findByText(/\+5 XP/)).toBeInTheDocument();
+  });
+
+  it('4e indice refusé : bouton grisé avec le message positif, aucun appel de plus', async () => {
+    const { user, server } = renderApp(PATH);
+    await screen.findByRole('button', { name: ANSWER_KEY });
+    for (let i = 0; i < 3; i++) {
+      await user.click(screen.getByRole('button', { name: /Utiliser un indice, il t’en reste \d/ }));
+      await screen.findByText('Indice :');
+      await user.click(screen.getByRole('button', { name: 'Fermer' }));
+      await answer(user, rightAnswer(hintedQuestion(server)));
+      await screen.findByRole('button', { name: ANSWER_KEY });
+    }
+    expect(counter()).toHaveTextContent('Indices : 0 restants');
+    expect(hintCalls(server)).toHaveLength(3);
+    expect(screen.getByRole('button', { name: 'Tu as utilisé tes 3 indices, tu peux y arriver !' })).toBeDisabled();
   });
 
   it('« OK » sans réponse : actif, coup de pouce sans erreur annoncée, tentative ratée, pas de double envoi', async () => {

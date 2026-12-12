@@ -2,9 +2,9 @@ import { bossOf } from '../../../design/bosses.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { check, generate, getAnySkill, type Chapter, type Response } from '@epicademie/content';
-import { itemRefusal } from '@epicademie/engine';
+import { FREE_HINTS_PER_BATTLE, itemRefusal } from '@epicademie/engine';
 import { COMBO_SHOWN_FROM, type BattleView, type ItemId, type Profile } from '@epicademie/shared';
-import { answerBattle, bossesKey, finishBattle, sendBattleItem, startBattle } from '../api.ts';
+import { answerBattle, battleHint, bossesKey, finishBattle, sendBattleItem, startBattle } from '../api.ts';
 import { ApiError } from '../../../shared/api/client.ts';
 import { bossSays, heroSays, mobSays, questySays } from '../../../shared/lib/dialogue.ts';
 import { playSound, preloadSounds, setSoundEnabled } from '../../../shared/lib/sound.ts';
@@ -28,6 +28,7 @@ import {
   createBattleReducer,
   initialBattleScreen,
   type BattleError,
+  type BattleEvent,
   type BattleScreen,
 } from './state.ts';
 
@@ -243,6 +244,19 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
     }
   };
 
+  /**
+   * Indice de la question en cours (ADR 0072) : gratuit tant que le quota du combat dure (3 au
+   * plus, 1 par question, −30 % d'XP), puis objet Indice équipé (renforcé, sans perte d'XP).
+   */
+  const useHint = () => {
+    const { battle, busy, missed } = latest.current;
+    if (!battle || busy || missed || using.current) return;
+    const freeLeft = FREE_HINTS_PER_BATTLE - battle.hintsAsked;
+    if (freeLeft <= 0 || battle.hintShown) return void spendItem('indice');
+    using.current = true;
+    void requestFreeHint(battle.id, dispatch, notify).finally(() => (using.current = false));
+  };
+
   return {
     state,
     question,
@@ -250,6 +264,7 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
     sendMobs,
     submit: (response: Response) => void submit(response),
     spendItem: (item: ItemId) => void spendItem(item),
+    useHint,
     /** Après le panneau d'erreur : la suite du combat. */
     next: (battle: BattleView) => advance(battle),
     pick: (point: { readonly x: number; readonly y: number } | null) => dispatch({ type: 'picked', point }),
@@ -258,4 +273,25 @@ export function useBattle(profile: Profile, chapter: Chapter, notify: (message: 
     nextRage: () => dispatch({ type: 'rageTapped' }),
     skipRetry: () => dispatch({ type: 'retrySkipped' }),
   };
+}
+
+/** Échec d'un indice gratuit du combat : combat expiré (rejouable) ou simple notification. */
+function onHintError(err: unknown, dispatch: (e: BattleEvent) => void, notify: (message: string) => void): void {
+  if (err instanceof ApiError && err.code === 'GONE') dispatch({ type: 'failed', error: blocking(err, '') });
+  else notify(err instanceof ApiError ? err.message : 'Problème de connexion');
+}
+
+/** Envoie l'indice gratuit du combat au serveur, qui tient lui-même le compte du quota (ADR 0072). */
+async function requestFreeHint(
+  id: string,
+  dispatch: (e: BattleEvent) => void,
+  notify: (message: string) => void,
+): Promise<void> {
+  try {
+    const next = await battleHint(id);
+    playSound('reveal');
+    dispatch({ type: 'itemUsed', item: 'indice', battle: next });
+  } catch (err) {
+    onHintError(err, dispatch, notify);
+  }
 }

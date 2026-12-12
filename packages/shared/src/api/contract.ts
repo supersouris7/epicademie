@@ -763,7 +763,8 @@ export const api = {
     method: 'POST',
     path: '/sessions/:id/hints',
     tag: 'entrainement',
-    summary: 'Utilise un objet Indice du sac (2 par question au plus, aucun dans les défis)',
+    summary:
+      'Indice de la série : 1 par question, 3 par série (50 % d’XP sur la question) ; aucun dans les défis (ADR 0072)',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
@@ -894,7 +895,8 @@ export const api = {
     method: 'POST',
     path: '/battles/:id/hint',
     tag: 'combats',
-    summary: 'Retiré (anciens indices gratuits) : répond toujours 409 ; utiliser l’objet Indice',
+    summary:
+      'Indice gratuit du combat : 3 par combat, 1 par question, −30 % d’XP ; au-delà 409, objet Indice requis (ADR 0072)',
     access: 'family',
     status: 200,
     params: IdParamsSchema,

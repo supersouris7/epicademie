@@ -16,7 +16,11 @@ import {
   acquired,
   isDue,
   medalsUpTo,
-  NO_HINT_ITEM,
+  AUTONOMOUS_BONUS_XP,
+  HINTS_PER_QUESTION,
+  HINTS_PER_SERIES,
+  NO_HINTS_LEFT,
+  seriesChestEligible,
   levelFromXp,
   newSkillState,
   recordAnswer,
@@ -64,7 +68,7 @@ import type { Clock } from '../../core/clock.ts';
 import type { Random } from '../../core/random.ts';
 import { badRequest, conflict, notFound } from '../../core/errors.ts';
 import { PROFILE_NOT_FOUND, profilesRepo } from '../profiles/index.ts';
-import { grantChest, inventoryRepo } from '../inventory/index.ts';
+import { grantChest } from '../inventory/index.ts';
 import type { DeviceCategory } from '../usage/index.ts';
 import { trainingRepo } from './training.repo.ts';
 import { awardMastery, collectMastery, hasPendingMastery } from './mastery.ts';
@@ -106,9 +110,12 @@ const isSolved = (first: FirstAttempt, all: readonly FirstAttempt[]) =>
   first.correct ||
   all.some((a) => a.attempt === 2 && a.correct && a.skillId === first.skillId && a.seed === first.seed);
 
-/** Question trouvée avec aide : indice demandé avant de répondre, ou rattrapée au 2e essai. */
-const isAided = (first: FirstAttempt, all: readonly FirstAttempt[]) =>
-  isSolved(first, all) && (first.hinted || !first.correct);
+/**
+ * Question trouvée avec aide : un indice demandé avant d'y répondre (décision #142 : l'indice
+ * automatique du 2e essai après une erreur n'est PAS compté comme aidé). Le serveur calcule
+ * lui-même cette aide d'après `sessions.hints`, jamais d'après le client.
+ */
+const isAided = (first: FirstAttempt, all: readonly FirstAttempt[]) => isSolved(first, all) && first.hinted;
 
 /** Premières réponses justes consécutives en fin de partie. */
 function currentStreak(previous: readonly FirstAttempt[]): number {
@@ -264,9 +271,10 @@ async function settleDefi(
 }
 
 /**
- * Indice avant de répondre : un objet Indice du sac, consommé dans la même transaction (409 sans
- * stock). Le rang 2 donne l'indice renforcé ; un rang déjà pris est rendu sans rien consommer.
- * Aucun dans les défis.
+ * Indice avant de répondre (règle d'aide unique, ADR 0072) : 1 par question, 3 par série, gratuits
+ * (aucun objet consommé). Le serveur compte lui-même les indices pris (`sessions.hints`) : le 4e
+ * indice de la série et tout rang au-delà du 1er par question sont refusés (409). Aucun indice
+ * hors de l'Entraînement (défis, évaluation…) : 409.
  */
 async function takeHint(tx: Tx, sessionId: string, q: HintRequest): Promise<HintResult> {
   if (!getSkill(q.skillId)) throw badRequest(UNKNOWN_SKILL);
@@ -278,23 +286,24 @@ async function takeHint(tx: Tx, sessionId: string, q: HintRequest): Promise<Hint
   const key = questionKey(q);
   const answered = await repo.attemptsOf(sessionId);
   if (answered.some((a) => questionKey(a) === key)) throw conflict('Question déjà répondue');
-  // Une entrée par objet consommé : le rang est le nombre d'entrées de la question.
   const level = session.hints.filter((k) => k === key).length;
-  const items = inventoryRepo(tx);
-  const stock = async () => (await items.read(session.profileId)).indice;
-  if (q.rank <= level) return { remaining: await stock(), level };
+  const remaining = () => HINTS_PER_SERIES - session.hints.length;
+  // Redemande d'un rang déjà pris (double appui, réseau qui renvoie) : rendue sans rien compter.
+  if (q.rank <= level) return { remaining: remaining(), level: Math.max(level, 1) };
   if (q.rank > level + 1) throw conflict('Prends d’abord le premier indice');
-  if (!(await items.take(session.profileId, 'indice'))) throw conflict(NO_HINT_ITEM);
+  if (level >= HINTS_PER_QUESTION) throw conflict('Un seul indice par question');
+  if (session.hints.length >= HINTS_PER_SERIES) throw conflict(NO_HINTS_LEFT);
   await repo.updateSession(sessionId, { hints: [...session.hints, key] });
-  return { remaining: await stock(), level: q.rank };
+  return { remaining: remaining() - 1, level: q.rank };
 }
 
 /**
- * Coffre de fin de défi : nouveau record seulement, de la rareté du score (null sous le minimum).
- * Un seul coffre complet par notion et par jour (décision du 09/12/2026, docs/adr/0019) : si le
- * coffre du jour a déjà été ouvert sur cette portée (notion, ou matière d'un défi), la partie ne
- * donne que les pièces du coffre (`coinsOnly`, `spent`). Le premier coffre du jour joué sur une
- * notion à revoir monte d'un cran de rareté (`reviewDue`).
+ * Coffre de fin de défi : nouveau record seulement, de la rareté du score (null sous le minimum),
+ * et seulement si la série donne droit à un coffre (au plus 1 question aidée, aucune trouvée au
+ * 2e essai — ADR 0072). Un seul coffre complet par notion et par jour (décision du 09/12/2026,
+ * docs/adr/0019) : si le coffre du jour a déjà été ouvert sur cette portée (notion, ou matière
+ * d'un défi), la partie ne donne que les pièces du coffre (`coinsOnly`, `spent`). Le premier
+ * coffre du jour joué sur une notion à revoir monte d'un cran de rareté (`reviewDue`).
  */
 async function defiReward(
   tx: Tx,
@@ -308,9 +317,10 @@ async function defiReward(
     readonly result: DefiResult;
     readonly correct: number;
     readonly reviewDue: boolean;
+    readonly chestEligible: boolean;
   },
 ): Promise<{ chest: Chest | null; coinsOnly: number; spent: boolean }> {
-  if (!p.result.record) return { chest: null, coinsOnly: 0, spent: false };
+  if (!p.result.record || !p.chestEligible) return { chest: null, coinsOnly: 0, spent: false };
   const repo = trainingRepo(tx);
   const scope = p.session.skillId ?? p.session.subject;
   const openedToday = await repo.defiChestOpenedToday(p.profileId, p.kind, scope, p.day, p.timeZone);
@@ -330,12 +340,17 @@ async function settleRewards(
   random: Random,
   profile: Parameters<typeof settleDefi>[1],
   p: {
-    readonly session: { readonly mode: string; readonly subject: SubjectId; readonly skillId: string | null };
+    readonly session: {
+      readonly mode: string;
+      readonly subject: SubjectId;
+      readonly skillId: string | null;
+    } & Parameters<typeof settleDefi>[2];
     readonly day: string;
     readonly timeZone: string;
     readonly rows: readonly FirstAttempt[];
     readonly correct: number;
     readonly reviewDue: boolean;
+    readonly chestEligible: boolean;
   },
 ): Promise<{
   defi?: DefiResult;
@@ -358,6 +373,7 @@ async function settleRewards(
     result: defi,
     correct: p.correct,
     reviewDue: p.reviewDue,
+    chestEligible: p.chestEligible,
   });
   if (chest) await profilesRepo(tx).credit(profile.id, { xp: 0, coins: chest.coins, diamonds: chest.diamonds });
   return {
@@ -445,8 +461,8 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           const key = { mode: defi, subject: input.subject, grade: playedGrade(profile.grade) };
           await repo.raiseDefiBest(profile.id, { ...key, points: localBest });
         }
-        const { indice } = await inventoryRepo(tx).read(profile.id);
-        return { id: await repo.insertSession({ ...created, device }), hints: indice };
+        // Quota d'indices de la série (3), tenu par le serveur (ADR 0072).
+        return { id: await repo.insertSession({ ...created, device }), hints: HINTS_PER_SERIES };
       });
     },
 
@@ -479,8 +495,9 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           diagnosis: result.correct ? null : (result.why ?? null),
         };
         if (a.attempt === 2) {
-          // Second essai après l'indice : seulement après une 1re réponse fausse à CETTE question,
-          // une seule fois ; enregistré « avec aide ». Seul l'Entraînement le récompense.
+          // Second essai après l'erreur : seulement après une 1re réponse fausse à CETTE question,
+          // une seule fois ; enregistré « avec aide ». Seul l'Entraînement le récompense (0 XP en
+          // défi, et un 2e essai ne compte pas pour le coffre de la série, ADR 0072).
           const same = previous.filter((p) => p.skillId === a.skillId && p.level === a.level && p.seed === a.seed);
           if (!same.some((p) => p.attempt === 1 && !p.correct)) {
             throw conflict('Pas de second essai pour cette question');
@@ -489,7 +506,8 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           await repo.insertAttempt({ ...recorded, xp: caughtUp, attempt: 2, hinted: true });
           return { correct: result.correct, invalid: false, xp: caughtUp };
         }
-        // L'aide est celle que le serveur a comptée, jamais celle que le client déclare.
+        // L'aide est celle que le serveur a comptée, jamais celle que le client déclare : un indice
+        // demandé avant de répondre coûte 50 % d'XP sur la question (ADR 0072).
         const hinted = session.hints.includes(questionKey(a));
         const xp = defiOf(session.mode)
           ? defiXpForAnswer({
@@ -501,7 +519,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
               // plafonné à ×1,5 (décision du 09/12/2026).
               streak: result.correct ? currentStreak(previous) + 1 : 0,
             })
-          : trainingXp({ ...recorded, attempt: 1 });
+          : trainingXp({ ...recorded, attempt: 1, hinted });
         await repo.insertAttempt({ ...recorded, xp, attempt: 1, hinted });
         return { correct: result.correct, invalid: false, xp };
       });
@@ -556,7 +574,14 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
         const perfect = rows.length >= length && correct === rows.length;
         // Défis : bonus de fin selon le score (le sans-faute n'y a pas de sens, la série est sans fin).
         const defi = defiOf(session.mode);
-        const bonus = finishBonus(defi, perfect, correct);
+        // « Série autonome » : série terminée à l'Entraînement sans aucun indice (+5 XP, ADR 0072).
+        const autonomous = defi === null && rows.length >= length && session.hints.length === 0;
+        const bonus = finishBonus(defi, perfect, correct) + (autonomous ? AUTONOMOUS_BONUS_XP : 0);
+        // Droit au coffre de la série : au plus 1 question aidée, aucune trouvée au 2e essai.
+        const chestEligible = seriesChestEligible(
+          all.filter((r) => r.hinted).length,
+          rows.filter((r) => !r.correct && isSolved(r, all)).length,
+        );
 
         // Profil verrouillé avant de lire paliers et record : deux fins de partie simultanées ne
         // peuvent pas récompenser deux fois la même progression.
@@ -576,6 +601,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           timeZone,
           rows,
           correct,
+          chestEligible,
           reviewDue,
         });
         const xpGained = gainedXp(all, bonus, defi !== null);
@@ -601,6 +627,7 @@ export function createTrainingService({ db, clock, random, timeZone, onFinished 
           xpGained,
           coinsGained,
           perfect,
+          autonomous,
           levelBefore: levelFromXp(profile.xp).level,
           levelAfter: levelFromXp(profile.xp + xpGained).level,
           skills,

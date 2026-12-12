@@ -46,9 +46,12 @@ test('Entraînement : série complète de tables, correction, leçon et résulta
 
   // 1re réponse fausse : Questy donne un indice et on réessaie la même question.
   await expect(page.getByRole('progressbar', { name: 'Progression de la série' })).toBeVisible();
-  // Plus d'objet Indice à l'entraînement : l'aide vient de Questy après une erreur (ou un « OK » sans réponse).
-  await expect(page.getByRole('button', { name: /Indice/ })).toHaveCount(0);
+  // Règle d'aide unique (ADR 0072) : compteur d'indices de la série + bouton d'indice (quota de 3).
+  await expect(page.getByText('Indices : 3 restants')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Utiliser un indice, il t’en reste 3' })).toBeEnabled();
+  // « Explique-moi » retiré avant la réponse (il reste après).
   await expect(page.getByRole('button', { name: 'Explique-moi' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Le truc à retenir' })).toHaveCount(0);
   const wrong = async () => {
     // Téléphone au repos : le champ replié « Ta réponse » et la touche « OK » sont visibles ensemble.
     await expect(page.getByRole('button', { name: /^(OK|Ta réponse.*)$/ }).first()).toBeVisible();

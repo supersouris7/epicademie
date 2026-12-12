@@ -54,7 +54,8 @@ for (const { name, size } of SIZES) {
     await shot('1-combat');
     const tab = page.getByRole('tab', { name: 'Équipement' });
     await tab.click();
-    await expect(page.getByLabel('Objets équipés').getByRole('button')).toHaveCount(3);
+    // Indice gratuit en tête (ADR 0072), puis les 3 emplacements équipés.
+    await expect(page.getByLabel('Objets équipés').getByRole('button')).toHaveCount(4);
     await expectEquipmentFullyVisible(page);
     // L'énoncé reste lisible au-dessus du menu : lui aussi à l'écran, sans être recouvert.
     await expect(page.locator('main h1')).toBeInViewport();
@@ -73,27 +74,32 @@ for (const { name, size } of SIZES) {
   });
 }
 
-test('combat sans équipement : pas d’onglet sac', async ({ page }) => {
+test('combat sans objet équipé : l’équipement ne contient que l’indice gratuit (3, ADR 0072)', async ({ page }) => {
   test.setTimeout(120_000);
   await newPlayer(page);
   await startBoss(page, []);
-  await expect(page.getByRole('tab', { name: 'Équipement' })).toHaveCount(0);
+  // L'indice gratuit du combat tient dans l'équipement même sans objet : l'onglet sac s'affiche.
+  const tab = page.getByRole('tab', { name: 'Équipement' });
+  await expect(tab).toBeVisible();
+  await tab.click();
+  await expect(page.getByRole('button', { name: 'Indice gratuit, 3 restants' })).toBeVisible();
   if (dir) {
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${dir}/pixel7-4-sans-equipement.png` });
   }
 });
 
-test('entraînement : plus d’Indice ; « OK » sans réponse donne un coup de pouce, sans erreur annoncée', async ({
+test('entraînement : indice sur demande (quota de 3) ; « OK » sans réponse donne un coup de pouce, sans erreur annoncée', async ({
   page,
 }) => {
   test.setTimeout(120_000);
   await newPlayer(page);
   await page.goto('/partie/entrainement/m5-espace/m5-disque');
   await page.getByRole('heading', { level: 1 }).waitFor();
-  // Pas d'objet Indice : ni onglet sac, ni équipement.
+  // Pas d'objet Indice : ni onglet sac, ni équipement — mais le quota d'indices de la série est affiché.
   await expect(page.getByRole('tab', { name: 'Équipement' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Indice/ })).toHaveCount(0);
+  await expect(page.getByText('Indices : 3 restants')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Utiliser un indice, il t’en reste 3' })).toBeEnabled();
   const shot = async (file: string) => {
     if (!dir) return;
     await page.waitForTimeout(700);

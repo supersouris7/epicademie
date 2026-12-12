@@ -302,17 +302,63 @@ describe('équipement et objets en combat', () => {
     expect(rows.map((r) => [r.correct, r.hinted, r.xp])).toEqual([[true, true, 10]]);
   });
 
-  it('sans Indice équipé : aucun indice, même avec un stock ; l’ancien indice gratuit est refusé', async () => {
+  it('indice gratuit : 3 par combat, 1 par question, −30 % d’XP ; le 4e est refusé (409) sans objet équipé', async () => {
     const b = (await startBattle()).json<BattleView>();
-    const item = await app.inject({
+    expect(b.hintsAsked).toBe(0);
+    const hint = (id: string) => app.inject({ method: 'POST', url: `/api/v1/battles/${id}/hint` });
+    // Sans objet équipé, l'indice gratuit fonctionne quand même.
+    const first = await hint(b.id);
+    expect(first.statusCode).toBe(200);
+    expect(first.json<BattleView>()).toMatchObject({ hintShown: true, hintsAsked: 1 });
+    // Un seul indice gratuit par question.
+    expect((await hint(b.id)).statusCode).toBe(409);
+    // Réponse juste avec l'indice gratuit : 10 − 30 % = 7 XP, enregistré comme aidé.
+    const hit = await reply(first.json<BattleView>(), true);
+    expect(hit.strike).toMatchObject({ damage: 7, critical: false });
+    expect(hit.battle.hintShown).toBe(false);
+    const rows = await t.database.db.select().from(attempts).where(eq(attempts.sessionId, b.id));
+    expect(rows.map((r) => [r.correct, r.hinted, r.xp])).toEqual([[true, true, 7]]);
+    // 2e et 3e indices gratuits sur les questions suivantes, puis le 4e est refusé.
+    let view = hit.battle;
+    for (let i = 0; i < 2; i++) {
+      const h = await hint(view.id);
+      expect(h.statusCode).toBe(200);
+      view = (await reply(h.json<BattleView>(), true)).battle;
+    }
+    expect(view.hintsAsked).toBe(3);
+    const fourth = await hint(view.id);
+    expect(fourth.statusCode).toBe(409);
+    expect(fourth.body).toContain('objet Indice');
+    // Aucun objet consommé (le sac est intact).
+    expect((await overview()).inventory.indice).toBe(5);
+  });
+
+  it('au-delà des 3 indices gratuits : l’objet Indice donne l’indice renforcé, sans perte d’XP', async () => {
+    await stock({ indice: 1 });
+    await equip(['indice']);
+    let b = (await startBattle()).json<BattleView>();
+    const hint = () => app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/hint` });
+    // Les 3 gratuits d'abord.
+    for (let i = 0; i < 3; i++) {
+      const h = await hint();
+      expect(h.statusCode).toBe(200);
+      b = (await reply(h.json<BattleView>(), true)).battle;
+    }
+    // 4e indice gratuit : refusé (409), il faut l'objet Indice équipé.
+    expect((await hint()).statusCode).toBe(409);
+    const used = await app.inject({
       method: 'POST',
       url: `/api/v1/battles/${b.id}/items`,
       payload: { item: 'indice' },
     });
-    expect(item.statusCode).toBe(409);
-    const free = await app.inject({ method: 'POST', url: `/api/v1/battles/${b.id}/hint` });
-    expect(free.statusCode).toBe(409);
-    expect((await overview()).inventory.indice).toBe(5);
+    expect(used.statusCode).toBe(200);
+    const withItem = used.json<BattleView>();
+    expect(withItem).toMatchObject({ hintShown: true, hintsAsked: 3 });
+    expect((await overview()).inventory.indice).toBe(0);
+    // Objet Indice : pas de perte d'XP (10 + 5 de combo après 3 justes, pas de −30 %).
+    const hit = await reply(withItem, true);
+    expect(hit.strike).toMatchObject({ damage: 15, critical: false });
+    expect(hit.battle.hintsAsked).toBe(3);
   });
 
   it('combat inconnu ou terminé : 404 / 409', async () => {

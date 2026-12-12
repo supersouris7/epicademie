@@ -4,7 +4,16 @@ import { check, getChapter, getSkill, maxLevelOf, type Response } from '@epicade
 import { isFinished, nextQuestion, seriesLength, startTraining, type TrainingState } from '@epicademie/engine';
 import type { Profile, SkillProgress } from '@epicademie/shared';
 import { ApiError } from '../../shared/api/client.ts';
-import { finishSession, journeyKey, markConfused, masteryKey, skillsKey, startSession, submitAnswer } from './api.ts';
+import {
+  finishSession,
+  journeyKey,
+  markConfused,
+  masteryKey,
+  skillsKey,
+  startSession,
+  submitAnswer,
+  takeHint,
+} from './api.ts';
 import { localToday, randomSeed } from '../../shared/lib/dates.ts';
 import { heroSays } from '../../shared/lib/dialogue.ts';
 import { freshQuestion, recentPrompts, rememberPrompt } from '../../shared/lib/recent.ts';
@@ -198,6 +207,24 @@ export function useTraining({ profile, chapterId, skills, states }: TrainingSetu
     }
   };
 
+  /**
+   * Indice demandé avant de répondre (1 par question, 3 par série) : le serveur compte et répond
+   * le quota restant ; un refus (4e indice, question déjà répondue…) est annoncé sans bloquer.
+   */
+  const useHint = () => {
+    const s = latest.current;
+    const { current, sessionId, answered, hints, hintLevel } = s;
+    if (!current || answered || !sessionId || hints <= 0 || hintLevel > 0) return;
+    const { plan } = current;
+    void takeHint(sessionId, { skillId: plan.skillId, level: plan.level, seed: plan.seed, rank: 1 })
+      .then((res) => dispatch({ type: 'hinted', level: res.level, remaining: res.remaining }))
+      .catch((err: unknown) =>
+        notify(
+          err instanceof ApiError && err.status !== 0 ? err.message : 'Indice non enregistré (problème de connexion).',
+        ),
+      );
+  };
+
   /** « Je n'ai pas compris » : signalé une fois par notion (la notion sera reprise plus tôt). */
   const reportConfused = () => {
     const { current, sessionId } = latest.current;
@@ -213,6 +240,7 @@ export function useTraining({ profile, chapterId, skills, states }: TrainingSetu
     submit,
     next: (skipSimilar?: boolean) => void next(skipSimilar),
     blank,
+    useHint,
     reportConfused,
     pick: (point: { readonly x: number; readonly y: number } | null) => dispatch({ type: 'picked', point }),
   };

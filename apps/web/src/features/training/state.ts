@@ -64,9 +64,9 @@ export interface TrainingScreen {
   readonly current: Current | null;
   readonly answered: Answered | null;
   readonly retry: Retry | null;
-  /** Indices pris pour la question en cours : 0, 1 (indice) ou 2 (renforcé). */
+  /** Indice pris pour la question en cours (0 ou 1 ; 1 seul par question, ADR 0072). */
   readonly hintLevel: number;
-  /** Objets Indice dans le sac. */
+  /** Indices restants pour la série (quota de 3, annoncé par le serveur). */
   readonly hints: number;
   /** Nœud choisi sur une figure (réponse « point »). */
   readonly picked: { readonly x: number; readonly y: number } | null;
@@ -110,7 +110,7 @@ export type TrainingEvent =
       readonly response: Response;
       readonly durationMs: number;
     }
-  /** Objet Indice consommé par le serveur : rang obtenu et stock restant. */
+  /** Indice de la série pris (serveur) : rang obtenu et quota restant. */
   | { readonly type: 'hinted'; readonly level: number; readonly remaining: number }
   | { readonly type: 'variantDeclined' }
   | { readonly type: 'picked'; readonly point: { readonly x: number; readonly y: number } | null }
@@ -124,10 +124,10 @@ export const canRetry = (q: Question) => q.answer.kind !== 'choice' || q.answer.
 /** Série de bonnes réponses après cette 1re réponse. */
 const streakAfter = (s: TrainingScreen, correct: boolean) => (correct ? s.streak + 1 : 0);
 
-/** Son de la réponse : combo toutes les 5 bonnes réponses d'affilée (hors 2e essai). */
+/** Son de la réponse : combo toutes les 5 bonnes réponses d'affilée (hors 2e essai et indice). */
 export function answerSound(s: TrainingScreen, correct: boolean): SoundName {
   if (!correct) return 'wrong';
-  if (s.retry) return 'correct';
+  if (s.retry || s.hintLevel > 0) return 'correct';
   const streak = streakAfter(s, true);
   return streak > 0 && streak % 5 === 0 ? 'combo' : 'correct';
 }
@@ -168,8 +168,10 @@ export function createTrainingReducer(heroSays: (moment: HeroMoment) => HeroLine
     { result, response }: Extract<TrainingEvent, { type: 'answered' }>,
   ): TrainingScreen => {
     const { correct, why } = result;
-    const streak = streakAfter(s, correct);
-    const xp = trainingXp({ correct, variant: current.plan.variant, attempt: 1 });
+    // Indice demandé avant de répondre : 50 % d'XP sur la question et combo remis à zéro (ADR 0072).
+    const hinted = s.hintLevel > 0;
+    const streak = correct && !hinted ? s.streak + 1 : 0;
+    const xp = trainingXp({ correct, variant: current.plan.variant, attempt: 1, hinted });
     // « OK » sans réponse : le héros ne réagit pas à une erreur.
     const reacted =
       response.kind === 'unknown' ? s : react(s, correct ? (streak >= 3 ? 'streak' : 'correct') : 'wrong');

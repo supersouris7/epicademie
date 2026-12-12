@@ -82,6 +82,7 @@ et les options écartées. Une ADR acceptée ne se modifie pas : une nouvelle AD
 | [0070](0070-flamme-en-sprites.md)                      | Flamme en sprites (bande de 8 images) : pastilles de la série de feu et ouverture du jour               | Acceptée                                                                                          |
 | [0070](0070-barre-de-la-serie-refaite.md)              | Barre de la série refaite : style XP à pastilles, flamme plate centrée                                  | Remplacée par [0054](0054-serie-de-feu.md) (barre épaisse à feu contenu, ticket de pilotage #187) |
 | [0071](0071-feu-de-la-semaine-jours-joues.md)          | Feu de la semaine : barre remplie selon les jours joués cette semaine, lettres des jours retirées       | Acceptée                                                                                          |
+| [0072](0072-aide-unique.md)                            | Règle d'aide unique : 3 indices par série à 50 % d'XP, 3 gratuits par combat (−30 %), calcul serveur    | Acceptée                                                                                          |
 
 ## Modèle
 

@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { api, type AnswerSubmit, type SessionCreate } from '@epicademie/shared';
+import { api, type AnswerSubmit, type HintRequest, type SessionCreate } from '@epicademie/shared';
 import { request } from '../../shared/api/client.ts';
 import { LONG_FRESH_MS } from '../../shared/api/queryClient.ts';
 
@@ -20,6 +20,10 @@ export const startSession = (input: SessionCreate) => request(api.startSession, 
 
 export const submitAnswer = (sessionId: string, answer: AnswerSubmit) =>
   request(api.answerSession, { params: { id: sessionId }, body: answer });
+
+/** Indice demandé avant de répondre (1 par question, 3 par série ; le serveur compte, ADR 0072). */
+export const takeHint = (sessionId: string, q: HintRequest) =>
+  request(api.takeHint, { params: { id: sessionId }, body: q });
 
 export const finishSession = (sessionId: string) => request(api.finishSession, { params: { id: sessionId } });
 

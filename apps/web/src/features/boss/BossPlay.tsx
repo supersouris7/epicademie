@@ -54,7 +54,7 @@ function Battle({ profile, chapter }: { readonly profile: Profile; readonly chap
   const { state: s, question, skill, ...act } = useBattle(profile, chapter, showToast);
   const exchange = useFaceOff(profile, chapter);
   const asked = askedQuestion(s.battle, question);
-  const hint = useBattleHint(s.battle, asked?.question, act.spendItem);
+  const hint = useBattleHint(s.battle, asked?.question, act.useHint);
 
   // Sorties : le combat est remplacé dans l'historique (« précédent » ne le relance pas).
   const { exit, restart } = useGameExit(`/jouer/boss/${chapter.subject}?classe=${chapter.grade}`);

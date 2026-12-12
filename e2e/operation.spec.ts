@@ -78,6 +78,7 @@ test('poser 347 + 58 à 360×640, envoyer 405 dans la réponse, valider', async 
   await tool.getByRole('button', { name: /Envoyer 405 dans ma réponse/ }).click();
   await expect(tool).toBeHidden();
   await page.getByRole('button', { name: 'OK', exact: true }).click();
-  // La réponse (fausse : l'outil ne corrige pas) est évaluée par la partie : l'élève voit le retour.
-  await expect(page.getByRole('status')).toContainText('Pas encore');
+  // La réponse (fausse : l'outil ne corrige pas) est évaluée par la partie : l'élève voit le retour
+  // (le compteur d'indices de la série a aussi role="status" dans l'en-tête).
+  await expect(page.getByRole('status').filter({ hasText: 'Pas encore' })).toBeVisible();
 });
