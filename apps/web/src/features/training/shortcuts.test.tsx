@@ -36,12 +36,11 @@ describe('Entraînement : choix de la matière', () => {
     expect(screen.queryByRole('button', { name: /^Reprendre/ })).not.toBeInTheDocument();
   });
 
-  it('Français grisé (« à venir »), le toucher explique « arrive bientôt »', async () => {
+  it('Français publié : tuile jouable, plus de pastille « à venir »', async () => {
     localStorage.clear();
-    const { user } = renderApp('/jouer/entrainement');
-    const tile = await screen.findByRole('button', { name: 'Français, à venir' });
-    expect(tile).toHaveAttribute('aria-disabled', 'true');
-    await user.click(tile);
-    expect(await screen.findByRole('status')).toHaveTextContent('Français arrive bientôt !');
+    renderApp('/jouer/entrainement');
+    expect(await screen.findByRole('button', { name: 'Français' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Français, à venir' })).not.toBeInTheDocument();
+    expect(screen.queryByText('À venir')).not.toBeInTheDocument();
   });
 });
