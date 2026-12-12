@@ -208,15 +208,20 @@ describe('duel : parties ouvertes', () => {
     await duels.create(lea, { subjects: ['maths'] });
     elsewhere.clear();
     await cooldown();
-    // Matière pas encore ouverte.
-    await duels.create(lea, { subjects: ['francais'] });
+    // Aucune matière demandée.
     await duels.create(lea, { subjects: [] });
+    // Matière ouverte mais pas débloquée (aucune médaille) : refus explicite, pas de silence.
+    await duels.create(lea, { subjects: ['francais'] });
+    await cooldown();
     // Moins de 5 médailles : pas débloqué, mais refus explicite (pas de silence, #882).
     medals.set(lea.id, freeMaths.slice(0, DEFI_MIN_MEDALS - 1));
     await cooldown();
     await duels.create(lea, { subjects: ['maths'] });
     expect(games(tom)).toEqual([]);
-    expect(refusals(lea)).toEqual([{ to: lea.id, message: DUEL_LOCKED_MESSAGE }]);
+    expect(refusals(lea)).toEqual([
+      { to: lea.id, message: DUEL_LOCKED_MESSAGE },
+      { to: lea.id, message: DUEL_LOCKED_MESSAGE },
+    ]);
   });
 
   it('expire après le délai, ou annulée par son auteur ; coupure de l’auteur : retirée aussitôt', async () => {
