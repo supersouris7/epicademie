@@ -111,6 +111,18 @@ export const SOURCES: readonly Source[] = [
     consultedOn: '2026-11-25',
   },
   tlfi('xenophobie', 'xénophobie', 'x%C3%A9nophobie'),
+  // Définitions relevées pour la repasse du lot em-cm1-01.
+  // (« empathie » est déjà au registre via le français : id academie-empathie.)
+  academie('dignite', 'dignité'),
+  tlfi('incivilite', 'incivilité', 'incivilit%C3%A9'),
+  tlfi('politesse', 'politesse', 'politesse'),
+  tlfi('civilite', 'civilité', 'civilit%C3%A9'),
+  tlfi('integrite', 'intégrité', 'int%C3%A9grit%C3%A9'),
+  tlfi('discrimination', 'discrimination', 'discrimination'),
+  tlfi('tolerance', 'tolérance', 'tol%C3%A9rance'),
+  tlfi('egoisme', 'égoïsme', '%C3%A9go%C3%AFsme'),
+  tlfi('altruisme', 'altruisme', 'altruisme'),
+  tlfi('fraternite', 'fraternité', 'fraternit%C3%A9'),
   {
     id: 'code-penal-222-33-2-2',
     title: 'Code pénal, article 222-33-2-2 (harcèlement moral)',

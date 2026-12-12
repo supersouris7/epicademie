@@ -14,9 +14,10 @@ describe('libellé de matière selon la classe', () => {
     expect(SUBJECT_IDS).not.toContain('physique');
   });
 
-  it('le français existe, avec son libellé, mais n’est pas jouable tant qu’aucun chapitre n’est publié', () => {
+  it('le français est publié et jouable (chapitres en ligne, décision client 12/12/2026)', () => {
     expect(SUBJECT_IDS).toContain('francais');
     expect(subjectLabel('francais', '6e')).toBe('Français');
-    expect(SUBJECTS.find((s) => s.id === 'francais')).toMatchObject({ color: 'francais', available: false });
+    expect(SUBJECTS.find((s) => s.id === 'francais')).toMatchObject({ color: 'francais', available: true });
+    expect(SUBJECTS.every((s) => s.available)).toBe(true);
   });
 });

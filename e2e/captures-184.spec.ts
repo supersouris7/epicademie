@@ -1,12 +1,29 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { Chest, Daily } from '../packages/shared/src/index.ts';
+import type { Chest, Daily, WeekFire } from '../packages/shared/src/index.ts';
+import { weekDays, weekOf } from '../packages/engine/src/index.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 
 /**
- * Captures de l'écran d'ouverture « Série de feu » (plein écran, fond des menus, feu du fond, sans barre de
- * la série) : `CAPTURES_184=<dossier>` les écrit, une par profil (tablette et smartphone) ; sans cette
- * variable (CI), le test est ignoré.
+ * Captures de l'écran d'ouverture « Feu de la semaine » (plein écran, fond des menus, flamme qui naît au
+ * centre puis rejoint sa place sur la ligne) : `CAPTURES_184=<dossier>` les écrit, une par profil (tablette
+ * et smartphone) ; sans cette variable (CI), le test est ignoré.
  */
+
+/** Feu de la semaine simulé : `logs` jours joués (les premiers de la semaine). */
+function fireOf(day: string, logs: number): WeekFire {
+  const week = weekOf(day);
+  return {
+    week: week[0] ?? day,
+    days: weekDays(week, new Set(week.slice(0, logs))),
+    logs,
+    steps: ([2, 4, 7] as const).map((rank) => ({
+      days: rank,
+      granted: logs >= rank,
+      opened: rank === 4 ? logs >= rank : true,
+      item: rank === 7 && logs >= rank ? 'soin' : null,
+    })),
+  };
+}
 const dir = process.env.CAPTURES_184;
 
 async function readDaily(page: Page): Promise<Daily> {
@@ -14,17 +31,16 @@ async function readDaily(page: Page): Promise<Daily> {
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
 }
 
-/** Réponses du jour simulées : `days` jours d'affilée, et les coffres de la série encore à récupérer. */
-async function mockStreak(page: Page, days: number, chests: Chest[] = []) {
+/** Feu de la semaine simulé : `logs` jours joués, et les coffres de flamme rattrapés à montrer. */
+async function mockFire(page: Page, logs: number, chests: Chest[] = []) {
   const real = await readDaily(page);
   await page.route('**/api/v1/profiles/*/daily', (route) => {
-    const granted = ([4, 7] as const).map((rank) => ({ days: rank, granted: days >= rank, opened: days >= rank }));
-    return route.fulfill({ json: { ...real, streak: { days, chests: granted } } satisfies Daily });
+    return route.fulfill({ json: { ...real, fire: fireOf(real.day, logs) } satisfies Daily });
   });
-  await page.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
-    route.fulfill({ json: { chests, keys: chests.map(() => ({ cycle: real.day, days: 4 as const })) } }),
+  await page.route('**/api/v1/profiles/*/daily/fire/catch-up', (route) =>
+    route.fulfill({ json: { chests, weeks: chests.map(() => weekOf(real.day)[0]!), steps: [] } }),
   );
-  await page.route('**/api/v1/profiles/*/daily/streak/seen', (route) => route.fulfill({ status: 204 }));
+  await page.route('**/api/v1/profiles/*/daily/fire/seen', (route) => route.fulfill({ status: 204 }));
   // L'ouverture du jour n'a pas encore été vue sur cet appareil.
   await page.addInitScript(() => {
     for (const key of Object.keys(localStorage)) {
@@ -33,7 +49,9 @@ async function mockStreak(page: Page, days: number, chests: Chest[] = []) {
   });
 }
 
-test('captures : ouverture « Série de feu », jour sans récompense et 4e jour avec coffre', async ({ page }, info) => {
+test('captures : ouverture « Feu de la semaine », jour sans récompense et 4e jour avec coffre', async ({
+  page,
+}, info) => {
   test.skip(!dir, 'captures à la demande');
   test.setTimeout(120_000);
   await signupFamily(page);
@@ -43,41 +61,40 @@ test('captures : ouverture « Série de feu », jour sans récompense et 4e jour
   await page.getByRole('button', { name: 'Oui', exact: true }).click();
   await createFirstProfile(page);
 
-  // Jour sans récompense : 5 jours d'affilée, le feu monté, puis un toucher pour jouer.
-  await mockStreak(page, 5);
+  // Jour sans récompense : 5 jours joués, la flamme rejoint sa station sur la ligne, puis un toucher pour jouer.
+  await mockFire(page, 5);
   await page.goto('/hub');
   const opening = page.getByTestId('daily-opening');
   await opening.waitFor();
-  await expect(opening).toContainText('5');
-  await expect(opening).toContainText('jours d’affilée !');
-  await expect(opening).toContainText('Touche l’écran pour jouer');
-  await page.waitForTimeout(2800);
+  await expect(opening.getByTestId('opening-flame')).toBeVisible();
+  await expect(opening.locator('[data-testid="week-station"]')).toHaveCount(7);
+  await page.waitForTimeout(2200);
   await page.screenshot({ path: `${dir}/${info.project.name}-1-ouverture-5-jours.png` });
   await opening.click();
   await expect(opening).toHaveCount(0);
 
-  // 4e jour : récompense annoncée, puis l'écran d'ouverture du coffre et le retour au jeu.
+  // 4e jour : le coffre de flamme rattrapé s'ouvre depuis l'ouverture, puis retour au jeu.
   const won: Chest = {
-    rarity: 'rare',
-    from: 'Série quotidienne',
+    rarity: 'epique',
+    startRarity: 'epique',
+    from: 'Feu de la semaine',
     items: { indice: 1 },
-    coins: 20,
+    coins: 65,
     diamonds: 0,
     hero: null,
   };
-  await mockStreak(page, 4, [won]);
+  await mockFire(page, 4, [won]);
   await page.goto('/hub');
   await opening.waitFor();
-  await expect(opening).toContainText('4');
-  await expect(opening).toContainText('Touche pour récupérer ta récompense');
-  await page.waitForTimeout(2800);
+  await expect(opening.getByTestId('opening-flame')).toBeVisible();
+  await page.waitForTimeout(2200);
   await page.screenshot({ path: `${dir}/${info.project.name}-2-ouverture-4e-jour.png` });
   await opening.click();
   await page
     .getByRole('dialog')
     .getByRole('button', { name: /Ouvrir le coffre/ })
     .click();
-  await expect(page.getByText('+20 pièces')).toBeVisible();
+  await expect(page.getByText('+65 pièces')).toBeVisible();
   await page.screenshot({ path: `${dir}/${info.project.name}-3-coffre-ouvert.png` });
   await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(opening).toHaveCount(0);

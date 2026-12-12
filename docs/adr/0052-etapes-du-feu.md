@@ -1,6 +1,6 @@
 # 0052 — Feu de la semaine : ligne à sept stations, étapes et flamme animée
 
-- Statut : Remplacée par [0054](0054-serie-de-feu.md)
+- Statut : Remplacée par [0070](0070-feu-de-la-semaine-metro.md)
 - Date : 2026-12-01
 
 ## Contexte

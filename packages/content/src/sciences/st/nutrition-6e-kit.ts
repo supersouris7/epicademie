@@ -87,11 +87,12 @@ export const notion = (s: {
   faits: readonly string[];
   sens: NonNullable<Skill['sens']>;
   niveaux: readonly [Niveau, Niveau, Niveau, Niveau, Niveau];
+  version?: number;
 }): Skill => ({
   id: s.id,
   title: s.title,
   levels: 5,
-  version: 1,
+  version: s.version ?? 1,
   lesson: { memo: s.memo, ...referencesNutrition(...s.faits) },
   sens: s.sens,
   generate: (rng, level) => (s.niveaux[level - 1] ?? s.niveaux[0])(rng),

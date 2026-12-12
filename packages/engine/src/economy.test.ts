@@ -196,11 +196,12 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
       add(ZERO, expected(draw(tier, ECONOMY.masteryChest.rise[kind])), ECONOMY.masteryChest.chests[kind]),
     );
   const daily = ECONOMY.dailyChest;
-  const streak = ECONOMY.streakChests;
+  const fire = ECONOMY.fireChest;
 
   const AFTER: Gain = [
     add(ZERO, add(expected(daily), hint), 120),
-    add(add(ZERO, add(expected(streak[4]), hint), 20), add(expected(streak[7]), hint), 10),
+    // Feu de la semaine (docs/adr/0070) : une fois par semaine, coffre de flamme + 10 pièces + 1 objet.
+    add(add(ZERO, add(expected(fire), hint), ECONOMY.fireSteps[2].coins), [ECONOMY.fireSteps[7].items, 0, 0]),
     add(ZERO, expected(ECONOMY.duel.dailyChest), 30),
     add(add(ZERO, expected(ECONOMY.evaluation.chest), 3), expected(ECONOMY.evaluation.chestPersevering), 3),
     byTier(BOSS, (tier) => expected(draw(tier, ECONOMY.chest.bossRise))),
@@ -214,13 +215,13 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
   const BEFORE: Gain = [469, 13_030, 66];
 
   /**
-   * Campus (docs/adr/0066) : pièces gagnées par jour de jeu = coffre du jour, coffres de la série de feu (4e et 7e
-   * jour d'un cycle) et coffres de maîtrise de la simulation (la médiane de l'année, ramenée au jour). Le duel n'est pas
-   * compté (il suppose un partenaire).
+   * Campus (docs/adr/0066) : pièces gagnées par jour de jeu = coffre du jour, feu de la semaine
+   * (coffre de flamme + étape à 10 pièces, une fois par semaine) et coffres de maîtrise de la
+   * simulation (la médiane de l'année, ramenée au jour). Le duel n'est pas compté (il suppose un partenaire).
    */
   const coinsPerDay = (player: Player) =>
     expected(daily)[1] +
-    (expected(streak[4])[1] + expected(streak[7])[1]) / 7 +
+    (expected(ECONOMY.fireChest)[1] + ECONOMY.fireSteps[2].coins) / 7 +
     median(population(player).map((o) => o.coins)) / SCHOOL_DAYS;
   /** Un bâtiment : étape commune, puis deux étapes de voie (30 + 80 + 150). */
   const [FIRST, SECOND, THIRD] = CAMPUS_STEP_PRICES;
@@ -252,7 +253,9 @@ describe('gains attendus des coffres : l’échelle unique garde l’économie',
   });
 
   it.each([
-    ['objets', 0, 0.1],
+    // Objets : le feu de la semaine (ADR 0070) donne un coffre de moins par semaine que la série de feu,
+    // remplacé par 10 pièces et un objet bonus à 7 jours.
+    ['objets', 0, 0.2],
     ['pièces', 1, 0.1],
     ['diamants', 2, 0.2],
   ] as const)('%s : proches de l’ancien barème', (_name, key, margin) => {

@@ -154,12 +154,12 @@ describe('duel : préparation', () => {
     expect(emitted('duel:leave')).toHaveLength(1);
   });
 
-  it('choisir Anglais affiche les chapitres d’anglais ; « à venir » grisée avec pastille ; la partie part en anglais', async () => {
+  it('choisir Anglais affiche les chapitres d’anglais ; la partie part en anglais', async () => {
     const { user } = await open({ skills: bronze('anglais') });
-    // Matière « bientôt » : tuile grisée, non cliquable, pastille « À venir ».
-    const soon = await screen.findByRole('button', { name: 'Français, à venir' });
-    expect(soon).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByText('À venir')).toBeInTheDocument();
+    // Toutes les matières sont publiées : plus de tuile « à venir » (on attend le picker via Maths).
+    await screen.findByRole('button', { name: 'Maths' });
+    expect(screen.queryByRole('button', { name: 'Français, à venir' })).not.toBeInTheDocument();
+    expect(screen.queryByText('À venir')).not.toBeInTheDocument();
     // Les trois étapes : matière choisie, puis classe, puis chapitres d'anglais (classe du profil : 5e).
     await user.click(screen.getByRole('button', { name: 'Anglais' }));
     expect(await screen.findByRole('heading', { name: '2. La classe' })).toBeInTheDocument();

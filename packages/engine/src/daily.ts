@@ -1,11 +1,13 @@
 import {
-  STREAK_CHEST_DAYS,
-  STREAK_CYCLE,
+  FIRE_STEP_DAYS,
+  ITEMS,
+  MAX_ITEM_STOCK,
   type Chest,
+  type FireStepDays,
+  type Inventory,
+  type ItemId,
   type Quest,
   type QuestId,
-  type StreakChestDays,
-  type StreakChestKey,
   type WeekDay,
 } from '@epicademie/shared';
 import { ECONOMY } from './economy.ts';
@@ -13,12 +15,13 @@ import { addDays } from './srs.ts';
 import { fillChest } from './loot.ts';
 
 /**
- * Rendez-vous du jour (docs/adr/0049, 0054) : tirage des quêtes, jours joués de la semaine, coffre du
- * jour, série de feu et ses coffres. Fonctions pures ; le serveur fournit les faits et le hasard.
+ * Rendez-vous du jour (docs/adr/0049, 0051, 0052, 0070) : tirage des quêtes, jours joués de la
+ * semaine, coffre du jour, feu de la semaine et ses étapes. Fonctions pures ; le serveur fournit
+ * les faits et le hasard.
  */
 
 export const DAILY_QUESTS = 3;
-/** Jours joués dans la semaine visés (Espace parent). */
+/** Jours joués dans la semaine qui donnent le coffre de flamme (étape du milieu). */
 export const FIRE_GOAL = 4;
 
 /** Objectif chiffré de chaque quête : toujours des actions d'apprentissage, jamais une durée. */
@@ -84,59 +87,79 @@ export function dailyChest(random: () => number): Chest {
   return withHint(fillChest(ECONOMY.dailyChest, random));
 }
 
-/** Premier jour qui compte dans la série : aucun coffre n'est attribué pour les jours antérieurs. */
-export const STREAK_SINCE = '2026-11-30';
+/**
+ * Premier lundi où le feu de la semaine existe : les semaines antérieures ne sont pas rattrapées
+ * (aucune attribution rétroactive).
+ */
+export const FIRE_SINCE = '2026-11-30';
 
-/** Rang (1 à 7) du `days`-ième jour d'affilée dans son cycle ; 0 sans série. */
-export const cyclePosition = (days: number) => (days === 0 ? 0 : ((days - 1) % STREAK_CYCLE) + 1);
+/** Lundi de la semaine qui contient `day` (AAAA-MM-JJ). */
+export const weekStart = (day: string) => weekOf(day)[0] ?? day;
 
-/** Jours joués d'affilée qui finissent le jour `last` (inclus). */
-function runEndingOn(last: string, played: ReadonlySet<string>): number {
-  let days = 0;
-  for (let day = last; day >= STREAK_SINCE && played.has(day); day = addDays(day, -1)) days += 1;
-  return days;
+/** Jours joués d'une semaine (désignée par son lundi). */
+export const weekLogs = (week: string, played: ReadonlySet<string>) => weekOf(week).filter((d) => played.has(d)).length;
+
+/** Une étape du feu d'une semaine (désignée par son lundi). */
+export interface DueFireStep {
+  readonly week: string;
+  readonly days: FireStepDays;
 }
 
-/**
- * Série en cours au jour `today` : jours joués d'affilée jusqu'à aujourd'hui, ou jusqu'à hier tant
- * qu'aujourd'hui n'est pas joué (0 sinon), et premier jour de son cycle (null sans série).
- */
-export function streakOf(today: string, played: ReadonlySet<string>): { days: number; cycle: string | null } {
-  const last = played.has(today) ? today : addDays(today, -1);
-  const days = runEndingOn(last, played);
-  return { days, cycle: days === 0 ? null : addDays(last, 1 - cyclePosition(days)) };
-}
-
-/** Clé d'un coffre de la série. */
-export const streakChestKey = ({ cycle, days }: { readonly cycle: string; readonly days: number }) =>
-  `${cycle}:${days}`;
+/** Clé d'une étape déjà attribuée. */
+export const fireStepKey = ({ week, days }: { readonly week: string; readonly days: number }) => `${week}:${days}`;
 
 /**
- * Coffres gagnés et pas encore attribués, du plus ancien au plus récent jusqu'à `today` compris :
- * toutes les séries passées sont relues, un coffre gagné n'est donc jamais perdu.
+ * Étapes atteintes et pas encore attribuées, de la semaine la plus ancienne à celle de `today`
+ * comprise : elles sont données dès qu'elles sont atteintes, et rattrapées ensuite (jamais perdues).
+ * Rien avant `FIRE_SINCE`.
  */
-export function dueStreakChests(
-  today: string,
-  played: ReadonlySet<string>,
-  granted: ReadonlySet<string>,
-): StreakChestKey[] {
-  const due: StreakChestKey[] = [];
-  const days = [...played].filter((d) => d >= STREAK_SINCE && d <= today).toSorted();
-  let run = 0;
-  let previous = '';
-  for (const day of days) {
-    run = previous && addDays(previous, 1) === day ? run + 1 : 1;
-    previous = day;
-    const position = cyclePosition(run);
-    const reached = STREAK_CHEST_DAYS.find((d) => d === position);
-    if (!reached) continue;
-    const key = { cycle: addDays(day, 1 - reached), days: reached };
-    if (!granted.has(streakChestKey(key))) due.push(key);
+export function dueFireSteps(today: string, played: ReadonlySet<string>, granted: ReadonlySet<string>): DueFireStep[] {
+  const current = weekStart(today);
+  const due: DueFireStep[] = [];
+  for (let week = FIRE_SINCE; week <= current; week = addDays(week, 7)) {
+    const logs = weekLogs(week, played);
+    for (const days of FIRE_STEP_DAYS) {
+      if (logs >= days && !granted.has(fireStepKey({ week, days }))) due.push({ week, days });
+    }
   }
   return due;
 }
 
-/** Coffre de la série (départ argent au 4e jour, or au 7e), qui peut monter, avec un Indice en plus. */
-export function streakChest(days: StreakChestDays, random: () => number): Chest {
-  return { ...withHint(fillChest(ECONOMY.streakChests[days], random)), from: 'Série quotidienne' };
+/**
+ * Semaines passées (désignées par leur lundi, de la plus ancienne à la plus récente) dont le feu a
+ * été complet et dont le coffre de flamme n'a pas été ouvert : à ouvrir d'office. La semaine de
+ * `today` n'en fait pas partie : son coffre attend le joueur jusqu'au dimanche soir.
+ */
+export function missedFireWeeks(today: string, played: ReadonlySet<string>, opened: ReadonlySet<string>): string[] {
+  const current = weekStart(today);
+  const missed: string[] = [];
+  for (let monday = FIRE_SINCE; monday < current; monday = addDays(monday, 7)) {
+    if (!opened.has(monday) && weekLogs(monday, played) >= FIRE_GOAL) missed.push(monday);
+  }
+  return missed;
+}
+
+/** Objet bonus : tiré parmi ceux qui ont encore une place au sac (null : sac plein, à donner plus tard). */
+export function bonusItem(bag: Inventory, random: () => number): ItemId | null {
+  const room = ITEMS.filter((i) => bag[i] < MAX_ITEM_STOCK);
+  return room.at(Math.floor(random() * room.length)) ?? null;
+}
+
+/** Coffre de flamme (étape à 4 jours) : départ épique, qui peut monter, avec un Indice en plus. */
+export function fireChest(random: () => number): Chest {
+  return { ...withHint(fillChest(ECONOMY.fireChest, random)), from: 'Feu de la semaine' };
+}
+
+/** Récompense d'une étape automatique (2 jours → pièces, 7 jours → objet bonus). */
+export function fireStepReward(days: 2 | 7, item: ItemId | null): Chest {
+  const { coins, items } = ECONOMY.fireSteps[days];
+  return {
+    rarity: 'commun',
+    startRarity: 'commun',
+    from: 'Feu de la semaine',
+    items: items > 0 && item ? { [item]: items } : {},
+    coins,
+    diamonds: 0,
+    hero: null,
+  };
 }

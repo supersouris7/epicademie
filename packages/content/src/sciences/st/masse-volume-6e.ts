@@ -34,8 +34,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'La masse se lit sur une balance ; le volume dit la place occupée.',
     steps: [
-      volume ? 'Le volume mesure la place occupée.' : 'La masse se mesure avec une balance.',
-      `La bonne unité est **${bon}**.`,
+      `Lis la question : on cherche une unité ${volume ? 'de volume' : 'de masse'}.`,
+      volume
+        ? 'Rappelle-toi : le volume est la place occupée par un objet.'
+        : 'Rappelle-toi : la masse se mesure avec une balance.',
+      `Choisis l’unité qui convient : **${bon}**.`,
     ],
     targetSeconds: 20,
   };
@@ -67,7 +70,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer,
       traps: t,
       hint: e.gauche.endsWith('t') || e.gauche.endsWith('q') ? 'Compte en kilogrammes.' : 'Relie les litres aux cubes.',
-      steps: ['On utilise la correspondance entre les unités.', `${e.gauche} = **${e.droite}**.`],
+      steps: [
+        'Repère l’unité de départ dans la question.',
+        'Rappelle-toi la correspondance entre les unités du programme.',
+        `Choisis la proposition égale : ${e.gauche} = **${e.droite}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -81,10 +88,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       rng,
       trois.map((e) => [e.gauche, e.droite]),
     ),
-    hint: 'Sépare d’abord les masses des volumes.',
+    hint: 'Commence par la paire dont tu es le plus sûr.',
     steps: [
-      'Une masse ne peut être égale qu’à une masse, un volume qu’à un volume.',
-      `Réponse : **${trois.map((e) => `${e.gauche} = ${e.droite}`).join(' ; ')}**.`,
+      'Sépare d’abord les masses (t, q) des volumes (L, mL, m³).',
+      'Associe chaque quantité à une autre de la même sorte : masse avec masse, volume avec volume.',
+      `Vérifie : **${trois.map((e) => `${e.gauche} = ${e.droite}`).join(' ; ')}**.`,
     ],
     targetSeconds: 45,
   };
@@ -125,13 +133,13 @@ const conversion = (c: Conversion, v: Rational): QuestionDraft => {
     prompt: `Convertis : ${fmt(v)} ${c.de} = … ${c.vers}`,
     answer: num(res, c.vers),
     traps: traps(res, faux),
-    hint: 'Écris d’abord l’égalité entre les deux unités.',
+    hint: 'Compare les deux unités : combien de l’une tiennent dans l’autre ?',
     steps: [
-      `Règle : ${c.regle}.`,
+      `Écris la règle : ${c.regle}.`,
       c.facteur.n === 1
-        ? 'Les deux unités sont égales : le nombre ne change pas.'
-        : `On calcule ${fmt(v)} × ${fmt(c.facteur)}.`,
-      `Résultat : **${fmt(res)} ${c.vers}**.`,
+        ? 'Observe : les deux unités sont égales, donc le nombre ne change pas.'
+        : `Calcule ${fmt(v)} × ${fmt(c.facteur)}.`,
+      `Note le résultat : **${fmt(res)} ${c.vers}**.`,
     ],
     targetSeconds: 30,
   };
@@ -154,11 +162,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
         [r(v), `Tu n’as pas converti : ${c.regle}.`],
         [mul(res, r(10)), `Mauvais facteur : ${c.regle}.`],
       ]),
-      hint: 'On passe à une unité plus grande : le nombre devient plus petit.',
+      hint: 'Compare la taille des deux unités avant de calculer.',
       steps: [
-        `Règle : ${c.regle}.`,
-        `On calcule ${fmt(v)} ÷ ${fmt(c.facteur)}.`,
-        `Résultat : **${fmt(res)} ${c.de}**.`,
+        `Écris la règle : ${c.regle}.`,
+        'Rappelle-toi : vers une plus grande unité, le nombre devient plus petit.',
+        `Calcule ${fmt(v)} ÷ ${fmt(c.facteur)}.`,
+        `Note le résultat : **${fmt(res)} ${c.de}**.`,
       ],
       targetSeconds: 45,
     };
@@ -175,8 +184,10 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Le gaz prend exactement la place de l’eau qu’il chasse.',
       steps: [
-        `On mesure un volume de gaz par déplacement de liquide : l’eau passe de ${avant} mL à ${avant - gaz} mL.`,
-        `Le gaz occupe la place de l’eau chassée : ${avant} − ${avant - gaz} = **${gaz} mL**.`,
+        'Rappelle-toi : on mesure un volume de gaz par déplacement de liquide.',
+        `Regarde l’eau : elle passe de ${avant} mL à ${avant - gaz} mL.`,
+        `Calcule la différence : ${avant} − ${avant - gaz}.`,
+        `Note le résultat : le gaz occupe **${gaz} mL**.`,
       ],
       targetSeconds: 45,
     };
@@ -193,8 +204,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Commence par les masses, puis les volumes.',
       steps: [
-        'On utilise 1 L = 1 dm³, 1 mL = 1 cm³, 1 m³ = 1 000 L, 1 t = 1 000 kg et 1 q = 100 kg.',
-        'Réponse : **2 L = 2 dm³ ; 2 mL = 2 cm³ ; 2 m³ = 2 000 L ; 2 t = 2 000 kg ; 2 q = 200 kg**.',
+        'Sépare les masses (t, q) des volumes (L, mL, m³).',
+        'Rappelle-toi : 1 L = 1 dm³ ; 1 mL = 1 cm³ ; 1 m³ = 1 000 L ; 1 t = 1 000 kg ; 1 q = 100 kg.',
+        'Associe chaque quantité à son égale : **2 L = 2 dm³ ; 2 mL = 2 cm³ ; 2 m³ = 2 000 L ; 2 t = 2 000 kg ; 2 q = 200 kg**.',
       ],
       targetSeconds: 70,
     };
@@ -214,10 +226,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     prompt: `Deux liquides non miscibles : ${v} mL du liquide X ont une masse de ${mx} g, ${v} mL du liquide Y une masse de ${my} g. Quel liquide forme la couche du dessus ? Écris X ou Y.`,
     answer,
     traps: tr,
-    hint: 'Compare les masses : les volumes sont les mêmes.',
+    hint: 'Pense à de l’huile qui flotte sur de l’eau.',
     steps: [
-      'À volume égal, le liquide qui a la plus petite masse reste au-dessus.',
-      `Le liquide **${haut}** forme la couche du dessus.`,
+      'Compare les masses : les deux volumes sont égaux.',
+      'Rappelle-toi : à volume égal, le liquide de plus petite masse reste au-dessus.',
+      `Conclus : le liquide **${haut}** forme la couche du dessus.`,
     ],
     targetSeconds: 50,
   };
@@ -249,9 +262,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Combien de fois le nouveau volume contient-il le premier ?',
       steps: [
-        `Le volume est multiplié par ${v2} ÷ ${v1} = ${k}.`,
-        `La masse, proportionnelle au volume, est multipliée par ${k} : ${m1} × ${k}.`,
-        `Masse : **${m1 * k} g**.`,
+        `Compare les volumes : ${v2} ÷ ${v1} = ${k}.`,
+        `Rappelle-toi : la masse est proportionnelle au volume, donc elle est aussi multipliée par ${k}.`,
+        `Calcule ${m1} × ${k}.`,
+        `Note le résultat : **${m1 * k} g**.`,
       ],
       targetSeconds: 70,
     };
@@ -268,9 +282,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       ]),
       hint: 'Cherche par combien la masse a été multipliée.',
       steps: [
-        `La masse est multipliée par ${m2} ÷ ${m1} = ${k}.`,
-        `Le volume aussi : ${v1} × ${k}.`,
-        `Volume : **${v1 * k} cm³**.`,
+        `Compare les masses : ${m2} ÷ ${m1} = ${k}.`,
+        `Rappelle-toi : le volume est proportionnel à la masse, donc il est aussi multiplié par ${k}.`,
+        `Calcule ${v1} × ${k}.`,
+        `Note le résultat : **${v1 * k} cm³**.`,
       ],
       targetSeconds: 80,
     };
@@ -297,9 +312,10 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Trouve la masse de 1 cm³, puis convertis les litres.',
     steps: [
-      `${eau} cm³ ont une masse de ${eau * d} g : 1 cm³ a une masse de ${d} g.`,
-      `${n} L = ${fmt(n * 1000)} cm³.`,
-      `Masse : **${fmt(n * 1000 * d)} g**.`,
+      `Cherche la masse de 1 cm³ : ${eau * d} ÷ ${eau} = ${d} g.`,
+      `Convertis les litres : ${n} L = ${fmt(n * 1000)} cm³.`,
+      `Calcule ${fmt(n * 1000)} × ${d}.`,
+      `Note le résultat : **${fmt(n * 1000 * d)} g**.`,
     ],
     targetSeconds: 90,
   };
@@ -311,11 +327,21 @@ export const masseVolumeMatiere: Skill = {
   id: 'p6-masse-volume',
   title: 'Masse et volume',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'usage',
+      text: 'La balance te permet de mesurer la masse d’un solide ou d’un liquide.',
+      source: 'cycle3-2020',
+      citation:
+        'Mesurer la masse d’un solide ou d’un liquide à l’aide d’une balance, en tarant la balance le cas échéant.',
+    },
+  ],
   lesson: {
     memo: [
-      'La **masse** se mesure avec une **balance** ; le **volume** dit la place occupée (1 L = 1 dm³, 1 mL = 1 cm³, 1 m³ = 1 000 L, 1 t = 1 000 kg, 1 q = 100 kg). Le volume d’un gaz se mesure par **déplacement de liquide**.',
-      'Pour un corps homogène, la masse est proportionnelle au volume : deux fois plus de volume, deux fois plus de masse. Entre deux liquides non miscibles, à volume égal, le plus léger reste au-dessus.',
+      'La **masse** se mesure avec une **balance** ; le **volume** est la place occupée (1 L = 1 dm³, 1 mL = 1 cm³).',
+      'Pour un corps homogène, la masse est proportionnelle au volume : deux fois plus de volume, deux fois plus de masse.',
+      'À volume égal, le liquide le plus léger reste au-dessus de l’autre.',
     ],
     ...references(
       'vocabulaire',

@@ -1,6 +1,6 @@
 # 0054 — Série de feu : jours joués d’affilée, un coffre au 4e et au 7e jour
 
-- Statut : Acceptée
+- Statut : Remplacée par [0070](0070-feu-de-la-semaine-metro.md)
 - Date : 2026-12-01
 - Remplace : [0051](0051-coffre-de-flamme.md), [0052](0052-etapes-du-feu.md)
 
