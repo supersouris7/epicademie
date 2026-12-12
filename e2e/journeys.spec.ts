@@ -562,11 +562,6 @@ test('Accueil : feu de la semaine à 0, 2, 3, 4 et 7 jours joués ; coffre montr
       const reached = await fireFrame(page).locator('[data-testid="fire-pill"][data-reached="true"]').count();
       expect(reached).toBe(count);
     }).toPass();
-    // Pièces du 2e jour gagnées dès 2 jours joués cette semaine.
-    await expect(fireFrame(page).locator('[data-testid="streak-prize"][data-day="2"]')).toHaveAttribute(
-      'data-won',
-      String(count >= 2),
-    );
     await testInfo.attach(`serie-${count}-jours`, {
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
@@ -593,7 +588,7 @@ test('Accueil : feu de la semaine à 0, 2, 3, 4 et 7 jours joués ; coffre montr
  * Barre du feu de la semaine, sur toute la largeur de l'encadré : trait parfaitement centré sur les
  * pastilles ; un feu continu brûle dans le gris de la partie parcourue, selon le nombre de jours joués
  * cette semaine ; les coffres (4e et 7e) sont posés sur leur pastille, au moins aussi grands ; la
- * récompense en pièces du 2e jour est centrée au-dessus de la pastille 2 ; aucune lettre de jour
+ * aucune lettre de jour
  * dessous, et « N jours cette semaine » en petit sous la barre (absent sur un téléphone tenu droit,
  * comme tout texte).
  */
@@ -626,7 +621,6 @@ async function expectStreakBar(page: Page): Promise<void> {
           reached: !step.getAttribute('aria-label')!.includes('pas encore'),
           pills: step.querySelectorAll('[data-testid="fire-pill"]').length,
           chests: [...step.querySelectorAll('[data-testid="streak-chest"]')].map(box),
-          prizes: [...step.querySelectorAll('[data-testid="streak-prize"]')].map(box),
         })),
       };
     });
@@ -660,12 +654,6 @@ async function expectStreakBar(page: Page): Promise<void> {
         expect(Math.abs(chest.y - step.y)).toBeLessThanOrEqual(1);
         expect(Math.min(chest.width, chest.height)).toBeGreaterThanOrEqual(boxes.pill);
       }
-    }
-    // Une seule récompense au-dessus des pastilles : les pièces du 2e jour, centrées sur la pastille 2.
-    const prizes = boxes.steps.flatMap((s, i) => s.prizes.map((p) => ({ step: i + 1, ...p })));
-    expect(prizes.map((p) => p.step)).toEqual([2]);
-    for (const prize of prizes) {
-      expect(Math.abs(prize.x - boxes.steps[prize.step - 1]!.x)).toBeLessThanOrEqual(1);
     }
     // Aucune lettre de jour sous les pastilles (elles ne correspondent plus aux jours de la semaine).
     expect(boxes.letters).toEqual([]);

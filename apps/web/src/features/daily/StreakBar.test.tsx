@@ -54,14 +54,11 @@ describe('barre du feu de la semaine « plus épaisse » (repère de 360 px, 1 u
     expect(chests).toEqual([expect.stringContaining('width: 2.25rem'), expect.stringContaining('width: 2.75rem')]);
   });
 
-  it('espace titre → barre : la récompense du 2e jour monte au-dessus ; marge droite pour le dernier coffre', () => {
+  it('espace titre → barre : marge droite pour le dernier coffre', () => {
     const view = mount(3);
     const root = list(view).parentElement!.parentElement!;
-    expect(root.className).toContain('pt-3');
     expect(root.className).toContain('pr-[0.4375rem]');
-    // Pièces du 2e jour au-dessus de la pastille 2, gagnées dès 2 jours joués cette semaine.
-    const prize = within(list(view)).getByTestId('streak-prize');
-    expect(prize).toHaveAttribute('data-day', '2');
-    expect(prize).toHaveAttribute('data-won', 'true');
+    // Plus de récompense en pièces au-dessus des pastilles (demande client 12/12, #879).
+    expect(within(list(view)).queryByTestId('streak-prize')).toBeNull();
   });
 });

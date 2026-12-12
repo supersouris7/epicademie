@@ -2,13 +2,10 @@ import { ECONOMY } from '@epicademie/engine';
 import { STREAK_CYCLE, type Streak, type StreakChestDays } from '@epicademie/shared';
 import { assetSrc } from '../../design/assets.ts';
 import { simpleChestIcon } from '../../design/items.ts';
-import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { FireTrail } from './FireTrail.tsx';
 
 /** Une pastille par jour joué possible dans la semaine (1 à 7). */
 const STEPS = Array.from({ length: STREAK_CYCLE }, (_, i) => i + 1);
-/** Pièces de la récompense du 2e jour (valeur affichée sur tablette et PC). */
-const COINS_PRIZE = 10;
 /** Côtés en `rem` : les coffres grandissent avec les pastilles qu'ils cachent (grand écran). */
 const CHEST_SIZE = '2.25rem';
 /** Coffre du dernier jour, un peu plus gros : c'est le plus beau (demande client du 02/12). */
@@ -33,7 +30,6 @@ const boxOf = (days: number) => {
 const TRACK = 'absolute top-1/2 left-4 -translate-y-1/2';
 const CENTER = 'pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
 /** Au-dessus de la pastille, centré dessus. */
-const ABOVE = 'pointer-events-none absolute top-0 left-1/2 z-30 -translate-x-1/2';
 /** Léger relief : la bordure pose une ombre dessous ; le gris est creusé (ombre en haut, reflet en bas). */
 const RAISED = { boxShadow: '0 0.125rem 0 rgba(0, 0, 0, 0.35)' };
 const HOLLOW = {
@@ -79,32 +75,6 @@ function Chest({ chest: { days, granted, opened } }: { readonly chest: StreakChe
   );
 }
 
-/** Coche de la récompense gagnée (tablette et PC seulement). */
-function WonCheck({ won }: { readonly won: boolean }) {
-  if (!won) return null;
-  return <GameIcon id="icons-navigation-check" size={12} className="phone:hidden" />;
-}
-
-/**
- * Récompense du 2e jour : pièces, mini-icône centrée au-dessus de la pastille 2. Tablette et PC :
- * la valeur à côté (« 10 ») et une coche quand elle est gagnée. Jamais cliquable.
- */
-function CoinsPrize({ won }: { readonly won: boolean }) {
-  return (
-    <span
-      aria-hidden
-      data-testid="streak-prize"
-      data-day={2}
-      data-won={won}
-      className={`${ABOVE} flex items-center gap-0.5`}
-    >
-      <GameIcon id="icons-resources-coin" size={14} />
-      <span className="phone:hidden text-xs font-bold">{COINS_PRIZE}</span>
-      <WonCheck won={won} />
-    </span>
-  );
-}
-
 /** Pastille d'un jour : bordure noire et disque gris ; le feu brûle dans le disque des jours atteints. */
 function Pill({ reached }: { readonly reached: boolean }) {
   return (
@@ -137,9 +107,7 @@ function Step({
   const reached = rank <= position;
   const prize = chest
     ? `, ${CHEST_NAMES[chest.days]} ${chest.opened ? 'ouvert' : chest.granted ? 'gagné, à ouvrir' : 'à gagner'}`
-    : rank === 2
-      ? `, ${COINS_PRIZE} pièces ${reached ? 'gagnées' : 'à gagner'}`
-      : '';
+    : '';
   return (
     <li
       aria-label={`${daysLabel(rank)} : ${reached ? 'atteint' : 'pas encore'}${prize}`}
@@ -147,7 +115,6 @@ function Step({
     >
       <Pill reached={reached} />
       {chest && <Chest chest={chest} />}
-      {rank === 2 && <CoinsPrize won={reached} />}
     </li>
   );
 }
