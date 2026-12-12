@@ -30,11 +30,11 @@ test('Quiz TV : code, pseudo refusé puis accepté, niveaux, équipes, partie ju
   const tv = await newPlayer(browser, `Léa${Date.now() % 10000}`, {});
   await tv.setViewportSize({ width: 1920, height: 1080 });
 
-  // Accueil : la tuile Quiz TV est visible mais verrouillée « à venir » ; l'écran de jeu reste joignable par son adresse.
-  const tile = tv.getByRole('button', { name: 'Quiz TV, à venir' });
+  // Accueil : la tuile Quiz TV est visible et mène à l'écran du jeu.
+  const tile = tv.getByRole('button', { name: 'Quiz TV' });
   await expect(tile).toBeVisible();
-  await expect(tile).toHaveAttribute('aria-disabled', 'true');
-  await tv.goto('/quiz-tv');
+  await expect(tile).not.toHaveAttribute('aria-disabled', 'true');
+  await tile.click();
   await expect(tv).toHaveURL(/\/quiz-tv$/);
   // Entrée : l'écran de cet appareil (l'autre choix est la télé appairée, testé plus bas).
   await tv.getByRole('button', { name: 'Utiliser cet écran' }).click();
@@ -196,7 +196,7 @@ test('Quiz TV appairé : /tv affiche un code, le téléphone de l’hôte devien
   // Le téléphone de l'hôte (compte famille) : Quiz TV, puis « Afficher sur la TV » et le code.
   const host = await newPlayer(browser, name, {});
   await host.setViewportSize({ width: 390, height: 844 });
-  // Tuile « à venir » à l'accueil : l'entrée du Quiz TV se teste par son adresse directe.
+  // Tuile de l'accueil : entrée du Quiz TV.
   await host.goto('/quiz-tv');
   await expect(host.getByRole('button', { name: 'Utiliser cet écran' })).toBeVisible();
   await shot(host, 'tel-choix');
