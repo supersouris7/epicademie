@@ -1,18 +1,17 @@
 import { useState } from 'react';
 import type { Daily } from '@epicademie/shared';
 import { ECONOMY } from '@epicademie/engine';
-import { simpleChestIcon } from '../../design/items.ts';
+import { chestIcon, simpleChestIcon } from '../../design/items.ts';
 import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
-import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
 import { useOpenDailyChest } from './api.ts';
 import { Missions } from './Missions.tsx';
 
 /**
  * Encadré des missions du jour : en-tête « Missions du jour · n/3 » avec le coffre du jour en petite
- * icône (« Coffre ouvert » coché une fois ouvert), la liste des missions (un toucher sur une ligne
- * à faire mène au jeu qui la remplit), puis, quand elles sont toutes faites, le bouton
- * « Ouvrir le coffre du jour » sous la liste. Aucun coffre n'est dessiné seul dans l'encadré.
+ * icône (« Coffre ouvert » coché une fois ouvert), puis la rangée des trois pastilles avec, au bout,
+ * le coffre du jour : cadenas tant que les missions ne sont pas faites, il s'ouvre d'un toucher une
+ * fois gagné, puis reste ouvert. Aucune phrase d'explication.
  */
 export function DailyQuests({ profileId, daily }: { readonly profileId: string; readonly daily: Daily }) {
   const open = useOpenDailyChest(profileId);
@@ -38,21 +37,30 @@ export function DailyQuests({ profileId, daily }: { readonly profileId: string; 
           </span>
         )}
       </h2>
-      <Missions quests={quests} />
-      {chest.ready && !completed && (
-        <GameButton
-          variant="accent"
-          size="sm"
-          icon={simpleChestIcon(ECONOMY.dailyChest.floor, false)}
-          data-testid="ouvrir-coffre-du-jour"
-          className="w-full"
+      {/* La rangée des missions, avec le coffre du jour au bout. */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Missions quests={quests} />
+        <button
+          type="button"
+          aria-label={
+            completed
+              ? 'Coffre du jour : ouvert'
+              : chest.ready
+                ? 'Coffre du jour : à ouvrir'
+                : 'Coffre du jour : termine les missions'
+          }
+          data-testid="coffre-du-jour"
+          data-state={completed || open.data ? 'claimed' : chest.ready ? 'ready' : 'locked'}
           onClick={() => {
-            if (!open.isPending) open.mutate();
+            if (!open.isPending && chest.ready && !completed) open.mutate();
           }}
+          className={`focus-visible:outline-gold relative flex h-[3.25rem] w-[3.25rem] shrink-0 cursor-pointer items-center justify-center rounded-full border-3 border-outline shadow-[0_2px_0_rgba(0,0,0,0.3)] active:scale-[0.96] ${
+            completed || open.data ? 'bg-surface' : chest.ready ? 'bg-[var(--gold)]' : 'bg-locked-text'
+          } focus-visible:outline-4`}
         >
-          Ouvrir le coffre du jour
-        </GameButton>
-      )}
+          <GameIcon id={chestIcon(ECONOMY.dailyChest.floor, completed)} size={30} />
+        </button>
+      </div>
       {open.data && !seen && <ChestReveal chest={open.data.chest} onDone={() => setSeen(true)} />}
     </section>
   );

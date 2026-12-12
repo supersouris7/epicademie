@@ -13,7 +13,7 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 | `admin`    | console d'administration pédagogique (signalements, notions)                                                                                                                                                |
 | `profiles` | choix et création de profil, héros ; profil choisi (`session.ts`)                                                                                                                                           |
 | `hub`      | menu principal, choix du mode et de la matière, modes multijoueur                                                                                                                                           |
-| `daily`    | carte du jour de l’accueil : quêtes, coffre du jour, série de feu                                                                                                                                           |
+| `daily`    | carte du jour : quêtes, coffre du jour, feu de la semaine (plan de métro)                                                                                                                                   |
 | `campus`   | Campus : un bâtiment par page, arbre de haut en bas, choix de voie, chantier de questions, collection ([ADR 0066](../adr/0066-campus-v4.md))                                                                |
 | `training` | chapitres, notions, partie d'entraînement et bilan                                                                                                                                                          |
 | `boss`     | chapitres de boss, combat, choix du héros, Empereur du Savoir, boutique                                                                                                                                     |
@@ -22,7 +22,7 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 | `realtime` | connexion temps réel, joueurs connectés, notifications, messages                                                                                                                                            |
 | `progress` | progression par notion, médailles, reliques                                                                                                                                                                 |
 | `settings` | paramètres, à propos, crédits                                                                                                                                                                               |
-| `legal`    | pages légales de la bêta, publiques (`/legal/*`) : mentions, CGU bêta, confidentialité (registre des traitements), consentement parental (moins de 15 ans) ; renvoyées depuis « À propos » et l’inscription |
+| `legal`    | pages légales de la bêta, publiques (`/legal/*`) : mentions, CGU bêta, confidentialité (registre des traitements), consentement parental (moins de 15 ans) ; renvoyées depuis « À propos » et l'inscription |
 
 Aucun rappel de révision n'est montré à l'enfant (ni pastille, ni mode dédié, ni message ; test
 `app/noReviewReminder.test.tsx`). Seule la fin d'un Défi propose « Questions à revoir » (correction de la
