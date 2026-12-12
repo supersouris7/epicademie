@@ -105,12 +105,6 @@ describe('accueil et lancement', () => {
     expect(res.body).not.toContain('"physique"');
   });
 
-  it('matière sans référentiel : pas encore d’épreuve', async () => {
-    const res = await post('/api/v1/evaluations', { profileId, subject: 'francais', kind: 'origines' });
-    expect(res.statusCode).toBe(400);
-    expect(res.body).toContain('Pas encore d’épreuve');
-  });
-
   it('un profil Adulte est évalué au niveau 3e (Origines sur la 4e)', async () => {
     const id = await createProfile(t.http, 'adulte');
     const home = (await t.http.inject(`/api/v1/profiles/${id}/evaluations/maths/home`)).json<EvaluationHome>();

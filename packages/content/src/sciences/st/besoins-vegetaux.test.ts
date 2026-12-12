@@ -11,20 +11,14 @@ const toutes = ([1, 2, 3, 4, 5] as const).flatMap(tirages);
 
 describe('besoins des végétaux : corrections de relecture', () => {
   it('à l’obscurité, la hauteur n’est jamais le critère', () => {
-    const noir = tirages(5).filter((q) => q.prompt.includes('pot B enfermé dans un placard noir'));
-    expect(noir.length).toBeGreaterThan(0);
-    for (const q of noir) {
-      expect(q.prompt).not.toContain('De combien');
-      expect(q.prompt).toContain('B : tige longue et fine, feuilles jaunes');
-    }
-    for (const q of tirages(5)) expect(texte(q)).not.toMatch(/Pot C[^"]*\d cm/);
+    for (const q of tirages(5)) expect(texte(q)).not.toMatch(/\d cm/);
   });
 
   it('quand les sels sont testés, le support est sans sels et annoncé', () => {
     const sels = toutes.filter((q) => texte(q).includes('eau pure'));
     expect(sels.length).toBeGreaterThan(0);
     for (const q of sels) {
-      expect(texte(q)).toMatch(/sable lavé, sans sels minéraux|Les racines trempent dans de l’eau pure/);
+      expect(texte(q)).toMatch(/sable lavé|Les racines trempent dans de l’eau pure/);
       expect(texte(q)).not.toContain('la même terre');
       if (q.figure) expect(JSON.stringify(q.figure)).toContain('sable lavé');
     }

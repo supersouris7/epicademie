@@ -11,6 +11,15 @@ export const SOURCES: readonly Source[] = [
   academie('charbon', 'charbon'),
   academie('petrole', 'pétrole'),
   {
+    id: 'cycle3-st-2026',
+    title:
+      'Programme de sciences et technologie du cycle 3 (arrêté du 5 juin 2026, BO n° 24 du 11 juin 2026, annexe 2)',
+    publisher: 'Ministère de l’Éducation nationale (BOEN)',
+    url: 'https://www.education.gouv.fr/sites/default/files/document/bulletin-officiel-ndeg-24-du-11-juin-2026-519026.pdf',
+    textDate: '2026-06-11',
+    consultedOn: '2026-11-29',
+  },
+  {
     id: 'ecologie-energies-renouvelables',
     title: '« Les énergies renouvelables »',
     publisher: 'Ministère chargé de la transition écologique (ecologie.gouv.fr)',

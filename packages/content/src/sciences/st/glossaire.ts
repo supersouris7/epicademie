@@ -393,6 +393,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'La plantule a ses premières feuilles.',
   },
   {
+    id: 'st-proches-parents',
+    word: 'proches parents',
+    forms: ['proches parents', 'proche parent'],
+    definition: 'Êtres vivants rangés ensemble dans la même petite boîte de la classification.',
+    example: 'Le chat et la baleine sont proches parents : ce sont deux mammifères.',
+  },
+  {
+    id: 'st-eclosion',
+    word: 'éclosion',
+    forms: ['éclosion', 'éclore', 'éclot'],
+    definition: 'Moment où le petit sort de son œuf.',
+    example: 'À l’éclosion, le poussin casse sa coquille.',
+  },
+  {
     id: 'st-larve',
     word: 'larve',
     forms: ['larve', 'larves'],
@@ -431,7 +445,7 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'st-mollusque',
     word: 'mollusque',
     forms: ['mollusque', 'mollusques'],
-    definition: 'Animal au corps mou, souvent protégé par une coquille.',
+    definition: 'Animal invertébré au corps mou, souvent recouvert d’une coquille calcaire.',
     example: 'L’escargot est un mollusque.',
   },
   {
@@ -445,8 +459,38 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     id: 'st-embryon',
     word: 'embryon',
     forms: ['embryon', 'embryons'],
-    definition: 'Tout début d’un être vivant, quand il se forme dans l’œuf ou dans la graine.',
-    example: 'Dans l’œuf de grenouille, l’embryon se développe.',
+    definition:
+      'Tout début d’un être vivant, qui se forme après la fécondation, dans l’œuf ou dans le corps de la mère.',
+    example: 'Dans l’œuf de poule, l’embryon se développe avant l’éclosion.',
+  },
+  {
+    id: 'st-fecondation',
+    word: 'fécondation',
+    forms: ['fécondation'],
+    definition:
+      'Union d’une cellule du mâle et d’une cellule de la femelle, au tout début du développement d’un être vivant.',
+    example: 'Chez le pigeon, la fécondation a lieu avant la ponte de l’œuf.',
+  },
+  {
+    id: 'st-tetard',
+    word: 'têtard',
+    forms: ['têtard', 'têtards'],
+    definition: 'Larve de la grenouille, qui vit dans l’eau avec des branchies.',
+    example: 'Le têtard devient grenouille en grandissant.',
+  },
+  {
+    id: 'st-ecailles',
+    word: 'écaille',
+    forms: ['écailles', 'écaille'],
+    definition: 'Petite plaque dure qui recouvre le corps des poissons et de certains reptiles.',
+    example: 'La truite a le corps couvert d’écailles.',
+  },
+  {
+    id: 'st-antennes',
+    word: 'antenne',
+    forms: ['antennes', 'antenne'],
+    definition: 'Organe sensoriel sur la tête de certains animaux, comme les insectes.',
+    example: 'La coccinelle a deux antennes sur la tête.',
   },
   {
     id: 'st-materiau',

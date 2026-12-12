@@ -13,6 +13,8 @@ export interface Fait {
 
 export const PROGRAMME = 'cycle3-2020';
 export const SI = 'si-prefixes-bipm';
+/** Programme applicable au CM1 depuis la rentrée 2026. */
+export const PROGRAMME_2026 = 'cycle3-st-2026';
 
 export const FAITS: readonly Fait[] = [
   {
@@ -218,6 +220,98 @@ export const FAITS: readonly Fait[] = [
     source: PROGRAMME,
     citation:
       'Exploiter des observations issues de cultures ou d’élevages pour identifier les différentes étapes d’un cycle de vie (naissance, croissance, reproduction, vieillissement, mort) et les formes associées (graine-plantule-plante fleurie, œuf-embryon-larve ou jeune-adulte).',
+  },
+  {
+    id: 'vivant26-classer',
+    source: PROGRAMME_2026,
+    citation:
+      'Réaliser une classification en groupes emboités à partir d’un petit nombre d’espèces possédant des attributs identifiés, puis en déduire les liens de parenté.',
+  },
+  {
+    id: 'vivant26-parente',
+    source: PROGRAMME_2026,
+    citation: 'déduit des liens de parenté (« qui est plus proche de qui ? »)',
+  },
+  {
+    id: 'vivant26-diversite',
+    source: PROGRAMME_2026,
+    citation:
+      'La classification des êtres vivants permet d’organiser sous forme de groupes la grande diversité des formes de vie sur Terre',
+  },
+  {
+    id: 'vivant26-vegetaux',
+    source: PROGRAMME_2026,
+    citation:
+      'Expérimenter pour identifier les besoins des végétaux et les relier à leur capacité à produire de la matière organique.',
+  },
+  {
+    id: 'vivant26-demarche',
+    source: PROGRAMME_2026,
+    citation:
+      'il conçoit et réalise une expérience ; il exploite les résultats pour valider ou non les hypothèses formulées.',
+  },
+  {
+    id: 'vivant26-animaux',
+    source: PROGRAMME_2026,
+    citation:
+      'Relier la production de matière par les animaux à leur consommation de nourriture provenant d’autres êtres vivants.',
+  },
+  {
+    id: 'vivant26-reseau',
+    source: PROGRAMME_2026,
+    citation: 'Représenter par un réseau les liens alimentaires entre les êtres vivants.',
+  },
+  {
+    id: 'vivant26-fleches',
+    source: PROGRAMME_2026,
+    citation: 'des flèches indiquant le transfert de matière (du mangé vers le mangeur)',
+  },
+  {
+    id: 'vivant26-action',
+    source: PROGRAMME_2026,
+    citation: 'Envisager les conséquences d’une action humaine sur un réseau alimentaire.',
+  },
+  {
+    id: 'vivant26-croissance',
+    source: PROGRAMME_2026,
+    citation: 'met en relation consommation de nourriture et croissance (en longueur ou en masse)',
+  },
+  {
+    id: 'vivant26-milieux',
+    source: PROGRAMME_2026,
+    citation:
+      'Si certaines actions humaines peuvent dégrader la biodiversité, d’autres sont conduites afin de préserver et de restaurer les milieux.',
+  },
+  {
+    id: 'vivant26-developpement',
+    source: PROGRAMME_2026,
+    citation: 'Décrire les étapes du développement des animaux de la fécondation à la naissance.',
+  },
+  {
+    id: 'vivant26-etapes',
+    source: PROGRAMME_2026,
+    citation:
+      'fécondation, développement de l’embryon (dans l’œuf ou les voies génitales de la femelle), éclosion ou naissance de la larve ou du jeune.',
+  },
+  {
+    id: 'vivant26-modes',
+    source: PROGRAMME_2026,
+    citation: 'L’élève distingue les modes de reproduction d’une espèce vivipare et d’une espèce ovipare.',
+  },
+  {
+    id: 'cm1-fecondation',
+    source: 'cnrtl-fecondation',
+    citation: 'une fusion des gamètes mâle et femelle en une cellule unique',
+  },
+  {
+    id: 'cm1-ovipare',
+    source: 'cnrtl-ovipare',
+    citation: 'Qui pond des oeufs qui éclosent après avoir été pondus.',
+  },
+  {
+    id: 'cm1-vivipare',
+    source: 'cnrtl-vivipare',
+    citation: 'dont les petits accomplissent leur évolution embryonnaire dans le corps de la mère',
   },
   {
     id: 'vertebre-classes',
