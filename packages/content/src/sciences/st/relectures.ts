@@ -107,4 +107,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'tcm1-besoin-fonction', version: 1, lot: 'st-cm1-04', date: '2026-12-10', verdict: 'ok' },
   { skillId: 'tcm1-evolution-objet', version: 1, lot: 'st-cm1-04', date: '2026-12-10', verdict: 'ok' },
   { skillId: 'tcm1-circuit-simple', version: 1, lot: 'st-cm1-04', date: '2026-12-10', verdict: 'ok' },
+  { skillId: 'pcm1-mouvement', version: 3, lot: 'rp-st-cm1-02', date: '2026-12-11', verdict: 'ok' },
+  { skillId: 'pcm1-sources-energie', version: 2, lot: 'rp-st-cm1-02', date: '2026-12-12', verdict: 'ok' },
+  { skillId: 'pcm1-formes-energie', version: 2, lot: 'rp-st-cm1-02', date: '2026-12-12', verdict: 'ok' },
+  { skillId: 'pcm1-energie-quotidien', version: 2, lot: 'rp-st-cm1-02', date: '2026-12-12', verdict: 'ok' },
 ];

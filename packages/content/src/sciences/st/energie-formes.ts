@@ -64,11 +64,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `${rng.pick(FORMES[f].scenes)} Quelle forme d’énergie voit-on surtout ici ?`,
     answer,
     traps,
-    hint: 'Cherche un mot-clé : en haut, qui bouge, ou courant dans les fils.',
+    hint: 'Cherche un indice : en haut, qui bouge, ou courant dans les fils.',
     steps: [
-      'Chaque forme d’énergie a son indice : la hauteur, le mouvement ou le courant.',
-      `Ici, ${FORMES[f].regle}.`,
-      `Forme d’énergie : **${FORMES[f].nom}**.`,
+      'Lis la scène et cherche l’indice.',
+      `Regarde : ${FORMES[f].regle}.`,
+      `Écris la forme : **${FORMES[f].nom}**.`,
     ],
     targetSeconds: 20,
   };
@@ -83,11 +83,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
         [FORMES.cinetique.scenes[1] ?? '', 'énergie cinétique'],
         [FORMES.electrique.scenes[2] ?? '', 'énergie électrique'],
       ]),
-      hint: 'Haut et immobile, qui bouge, courant dans un fil : trois indices, trois formes.',
+      hint: 'Haut, mouvement, courant : trois indices, trois formes.',
       steps: [
-        'On cherche l’indice de chaque situation.',
-        'Haut : pesanteur. Mouvement : cinétique. Courant dans un fil : électrique.',
-        'Chaque situation est reliée à **sa** forme.',
+        'Prends une situation et cherche son indice.',
+        'Relie haut à pesanteur, mouvement à cinétique, courant à électrique.',
+        'Vérifie que chaque situation a **sa** forme.',
       ],
       targetSeconds: 45,
     };
@@ -107,9 +107,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps,
     hint: FORMES[f].regle.replace(/^./, (m) => m.toUpperCase()) + '.',
     steps: [
-      `Pour ${FORMES[f].nom}, ${FORMES[f].regle}.`,
-      'On garde la situation qui montre cet indice.',
-      `Bonne situation : **${bonne}**`,
+      `Cherche l’indice de ${FORMES[f].nom}.`,
+      'Compare les quatre situations une par une.',
+      `Choisis la bonne : **${bonne}**`,
     ],
     targetSeconds: 30,
   };
@@ -117,18 +117,15 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 
 const niveau3 = (rng: Rng): QuestionDraft => {
   if (rng.int(0, 1) === 0) {
-    const juste = [
-      'La bille est immobile tout en haut du toboggan',
-      'Elle descend et prend de la vitesse',
-      'Elle roule vite en bas du toboggan',
-    ];
+    const juste = ['La bille est en haut du toboggan', 'Elle prend de la vitesse', 'Elle roule en bas'];
     return {
       prompt: 'Une bille descend un toboggan. Remets les étapes dans l’ordre.',
       answer: ordre(rng, juste),
-      hint: 'Au début, la bille est haut placée et ne bouge pas.',
+      hint: 'Repère le début : la bille est en haut.',
       steps: [
-        'La bille part de tout en haut (énergie de pesanteur) et finit en mouvement (énergie cinétique).',
-        `Ordre : **${juste.join(' → ')}**.`,
+        'Lis les étapes et repère le début.',
+        'Suis la bille du haut vers le bas.',
+        `Range tout : **${juste.join(' → ')}**.`,
       ],
       targetSeconds: 35,
     };
@@ -146,9 +143,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Les trois formes du CM : pesanteur, cinétique, électrique.',
     steps: [
-      'On relie la définition au nom de la forme.',
-      `${FORMES[f].def} : ${FORMES[f].regle}.`,
-      `Forme d’énergie : **${FORMES[f].nom}**.`,
+      'Lis la définition et cherche le mot qui va avec.',
+      `Regarde : ${FORMES[f].regle}.`,
+      `Écris la forme : **${FORMES[f].nom}**.`,
     ],
     targetSeconds: 30,
   };
@@ -158,22 +155,22 @@ const CAS_CINETIQUE: readonly { q: string; oui: boolean; why: string }[] = [
   {
     q: 'Une balle est immobile dans ta main. A-t-elle de l’énergie cinétique ?',
     oui: false,
-    why: 'La balle ne bouge pas : sans mouvement, pas d’énergie cinétique.',
+    why: 'Regarde : la balle ne bouge pas, donc pas d’énergie cinétique.',
   },
   {
     q: 'Un ballon roule sur le sol. A-t-il de l’énergie cinétique ?',
     oui: true,
-    why: 'Le ballon bouge : il a de l’énergie cinétique.',
+    why: 'Regarde : le ballon bouge, donc il a de l’énergie cinétique.',
   },
   {
     q: 'Un livre est posé sur une table. A-t-il de l’énergie cinétique ?',
     oui: false,
-    why: 'Le livre ne bouge pas : il n’a pas d’énergie cinétique.',
+    why: 'Regarde : le livre est immobile, pas d’énergie cinétique.',
   },
   {
     q: 'Un train traverse la gare à toute vitesse. A-t-il de l’énergie cinétique ?',
     oui: true,
-    why: 'Le train bouge : il a de l’énergie cinétique.',
+    why: 'Regarde : le train file à toute vitesse, il a de l’énergie cinétique.',
   },
 ];
 
@@ -200,8 +197,12 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: `${cas.q} Réponds par oui ou non.`,
       answer,
       traps,
-      hint: 'L’énergie cinétique est liée au mouvement : est-ce que ça bouge ?',
-      steps: ['L’énergie cinétique est liée au mouvement.', cas.why, `Réponse : **${cas.oui ? 'oui' : 'non'}**.`],
+      hint: 'Regarde si l’objet bouge ou non.',
+      steps: [
+        'Relis la question : est-ce que l’objet bouge ?',
+        cas.why,
+        `Écris la réponse : **${cas.oui ? 'oui' : 'non'}**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -221,11 +222,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     prompt: `${monte ? o.monte : o.descend} Son énergie de pesanteur augmente ou diminue ? Écris le bon verbe.`,
     answer,
     traps,
-    hint: 'L’énergie de pesanteur dépend de l’altitude : plus c’est haut, plus il y en a.',
+    hint: 'Regarde l’altitude : plus c’est haut, plus il y en a.',
     steps: [
-      'On regarde si l’altitude de l’objet monte ou descend.',
-      monte ? 'L’objet monte : son altitude augmente.' : 'L’objet descend : son altitude diminue.',
-      `Son énergie de pesanteur **${bonne}**.`,
+      'Repère si l’objet monte ou descend.',
+      monte ? 'Regarde l’altitude : elle augmente.' : 'Regarde l’altitude : elle diminue.',
+      `Écris le verbe : **${bonne}**.`,
     ],
     targetSeconds: 30,
   };
@@ -249,9 +250,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, juste),
       hint: 'D’abord l’eau est en haut, puis elle bouge, puis le courant part.',
       steps: [
-        'L’eau retenue en haut a de l’énergie de pesanteur.',
-        'En dévalant le tuyau, elle bouge : énergie cinétique.',
-        `Le courant dans les fils : énergie électrique. Ordre : **${juste.join(' → ')}**.`,
+        'Lis le texte et repère chaque instant.',
+        'Cherche la forme de l’eau en haut, puis en mouvement, puis le courant.',
+        `Range tout : **${juste.join(' → ')}**.`,
       ],
       targetSeconds: 50,
     };
@@ -284,9 +285,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps,
     hint: 'Relève le mot-clé de la question : altitude, mouvement ou courant.',
     steps: [
-      'On repère dans le texte ce que fait l’objet ou l’eau à cet instant.',
-      `Ici, ${FORMES[cas.f].regle}.`,
-      `Forme d’énergie : **${FORMES[cas.f].nom}**.`,
+      'Lis le texte et relève le mot-clé.',
+      `Regarde : ${FORMES[cas.f].regle}.`,
+      `Écris la forme : **${FORMES[cas.f].nom}**.`,
     ],
     targetSeconds: 45,
   };
@@ -298,14 +299,24 @@ export const formesEnergie: Skill = {
   id: 'pcm1-formes-energie',
   title: 'Les formes d’énergie',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'L’**énergie** existe sous plusieurs formes. L’**énergie de pesanteur** dépend de l’**altitude** : une bille tout en haut d’un toboggan en a beaucoup.',
-      'L’**énergie cinétique** est liée au mouvement : plus ça bouge, plus il y en a. L’**énergie électrique** est celle du courant qui circule dans les fils.',
+      'L’**énergie** existe sous plusieurs formes.',
+      'L’**énergie de pesanteur** dépend de l’**altitude** : en haut, il y en a plus.',
+      'L’**énergie cinétique** est liée au mouvement ; l’**énergie électrique** passe dans les fils.',
     ],
     source: `${PROGRAMME} : « énergie de pesanteur (dépendant de l’altitude sur Terre), énergie cinétique (liée au mouvement) et énergie électrique, par exemple dans le contexte de la production d’électricité par une centrale hydro-électrique ou une éolienne ».`,
     sources: [PROGRAMME],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Une bille en haut d’un toboggan a de l’énergie sans bouger : c’est l’énergie de pesanteur.',
+      source: PROGRAMME,
+      citation:
+        'Identifier différentes formes d’énergie : énergie de pesanteur (dépendant de l’altitude sur Terre), énergie cinétique (liée au mouvement) et énergie électrique, par exemple dans le contexte de la production d’électricité par une centrale hydro-électrique ou une éolienne.',
+    },
+  ],
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),
 };

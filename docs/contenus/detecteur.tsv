@@ -626,6 +626,9 @@ maths	3e	m3-espace	m3-volume-boule	entrainement	2.00	etapes-nombre=90, bulle-san
 sciences	cm1	vcm1-vivant	vcm1-developpement	entrainement	1.59	bulle-sans-action=150, etapes-nombre=86, memo-long=1, phrase-longue=1	
 sciences	cm1	vcm1-vivant	vcm1-besoins-vegetaux	entrainement	1.55	bulle-sans-action=150, enonce-long=35, etapes-nombre=30, bulle-chargee=6, phrase-longue=10, memo-long=1	
 sciences	cm1	vcm1-vivant	vcm1-classer	entrainement	1.36	bulle-sans-action=150, etapes-nombre=39, phrase-longue=14, memo-long=1	
+sciences	cm1	pcm1-matiere	pcm1-melanges	entrainement	1.33	bulle-sans-action=150, phrase-longue=37, etapes-nombre=12, memo-long=1	
+sciences	cm1	pcm1-matiere	pcm1-eau	entrainement	1.31	bulle-sans-action=150, etapes-nombre=16, phrase-longue=30	
+sciences	cm1	pcm1-matiere	pcm1-etats	entrainement	1.30	bulle-sans-action=150, phrase-longue=44, memo-long=1	
 sciences	cm1	pcm1-mouvement-energie	pcm1-sources-energie	entrainement	1.29	bulle-sans-action=150, phrase-longue=30, etapes-nombre=12, memo-long=1	
 sciences	cm1	pcm1-mouvement-energie	pcm1-formes-energie	entrainement	1.25	bulle-sans-action=150, bulle-chargee=12, etapes-nombre=12, phrase-longue=12, memo-long=1	
 sciences	cm1	pcm1-mouvement-energie	pcm1-energie-quotidien	entrainement	1.07	bulle-sans-action=150, etapes-nombre=8, peu-de-variantes=1, memo-long=1	

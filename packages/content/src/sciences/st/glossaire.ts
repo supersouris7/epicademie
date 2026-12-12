@@ -266,6 +266,20 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     example: 'Entre la marque 40 cm et la marque 340 cm, la distance est de 300 cm.',
   },
   {
+    id: 'st-instant',
+    word: 'instant',
+    forms: ['instant', 'instants'],
+    definition: 'Un moment précis, par exemple l’heure du départ.',
+    example: 'Le robot part à 9 h 10 : c’est l’instant de départ.',
+  },
+  {
+    id: 'st-chronometre',
+    word: 'chronomètre',
+    forms: ['chronomètre', 'chronomètres'],
+    definition: 'Instrument qui mesure un temps, du départ à l’arrivée.',
+    example: 'Tu lances le chronomètre au départ et tu l’arrêtes à l’arrivée.',
+  },
+  {
     id: 'st-duree',
     word: 'durée',
     forms: ['durée', 'durées'],
