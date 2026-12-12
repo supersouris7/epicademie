@@ -12,13 +12,12 @@ import {
 import { BuySchema, EquipmentSchema, PurchaseSchema } from '../items.ts';
 import {
   DailyChestResultSchema,
-  StreakOpenSchema,
   DailySchema,
+  FireCatchUpSchema,
+  FireSeenSchema,
   PlayedDaysSchema,
   PlayedMonthSchema,
   CalendarMonthSchema,
-  StreakCatchUpSchema,
-  StreakSeenSchema,
 } from '../daily.ts';
 import {
   AnswerResultSchema,
@@ -657,7 +656,7 @@ export const api = {
     method: 'GET',
     path: '/profiles/:id/daily',
     tag: 'suivi',
-    summary: 'Quêtes du jour (tirées au premier appel du jour), coffre du jour et série de feu',
+    summary: 'Quêtes du jour (tirées au premier appel du jour), coffre du jour et feu de la semaine',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
@@ -673,36 +672,36 @@ export const api = {
     params: IdParamsSchema,
     response: DailyChestResultSchema,
   }),
-  claimStreakChests: endpoint({
+  claimFire: endpoint({
     method: 'POST',
-    path: '/profiles/:id/daily/streak/catch-up',
+    path: '/profiles/:id/daily/fire/catch-up',
     tag: 'suivi',
-    summary: 'Attribue les coffres de la série de feu gagnés et rend ceux pas encore vus',
+    summary:
+      'Attribue les étapes du feu de la semaine atteintes (rattrapage compris) et rend les coffres pas encore vus',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
-    response: StreakCatchUpSchema,
+    response: FireCatchUpSchema,
   }),
-  openStreakChest: endpoint({
+  openFireChest: endpoint({
     method: 'POST',
-    path: '/profiles/:id/daily/streak/open',
+    path: '/profiles/:id/daily/fire/chest',
     tag: 'suivi',
-    summary: 'Ouvre un coffre de la série gagné (butin crédité à l’ouverture, une seule fois)',
+    summary: 'Ouvre le coffre de flamme de la semaine (feu complet), une seule fois par semaine',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
-    body: StreakOpenSchema,
     response: DailyChestResultSchema,
   }),
-  seeStreakChests: endpoint({
+  seeFireChests: endpoint({
     method: 'POST',
-    path: '/profiles/:id/daily/streak/seen',
+    path: '/profiles/:id/daily/fire/seen',
     tag: 'suivi',
-    summary: 'Marque comme vus les coffres de la série montrés à l’écran',
+    summary: 'Marque comme vus les coffres de flamme montrés à l’écran',
     access: 'family',
     status: 204,
     params: IdParamsSchema,
-    body: StreakSeenSchema,
+    body: FireSeenSchema,
     response: null,
   }),
   playedDays: endpoint({

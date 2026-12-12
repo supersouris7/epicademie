@@ -1,5 +1,169 @@
 matiere	classe	chapitre	notion	type	score	indices	mots_non_definis
 anglais	5e	a5-verbes-irreguliers	a5-participe	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
+anglais	5e	a5-verbes-irreguliers	a5-phrase	entrainement	2.00	etapes-nombre=120, bulle-sans-action=150, consigne-sans-verbe=30	
+anglais	5e	a5-modaux-souhait-opinion	a5-souhait	entrainement	1.80	etapes-nombre=120, bulle-sans-action=150	
+anglais	5e	a5-modaux-souhait-opinion	a5-could	entrainement	1.69	etapes-nombre=90, bulle-sans-action=150, bulle-chargee=12, phrase-longue=1	
+anglais	5e	a5-modaux-souhait-opinion	a5-should	entrainement	1.60	etapes-nombre=90, bulle-sans-action=150	
+anglais	5e	a5-present	a5-marqueurs-temps	entrainement	1.53	etapes-nombre=78, bulle-sans-action=150, memo-long=1	
+anglais	5e	a5-futur	a5-be-going-to	entrainement	1.41	etapes-nombre=60, bulle-sans-action=150, memo-long=1	
+anglais	5e	a5-futur	a5-be-ing-projet	entrainement	1.41	etapes-nombre=60, bulle-sans-action=150, memo-long=1	
+anglais	5e	a5-present	a5-present-formes	entrainement	1.41	etapes-nombre=30, bulle-chargee=30, bulle-sans-action=150, memo-long=1	
+anglais	5e	a5-verbes-irreguliers	a5-preterit-did	entrainement	1.41	etapes-nombre=30, bulle-chargee=30, bulle-sans-action=150, memo-long=1	
+anglais	5e	a5-verbes-irreguliers	a5-preterit-regulier	entrainement	1.33	etapes-nombre=48, bulle-sans-action=150, memo-long=1	
+anglais	5e	a5-futur	a5-will	entrainement	1.33	etapes-nombre=48, bulle-sans-action=150, memo-long=1	
+anglais	5e	a5-verbes-irreguliers	a5-preterit	entrainement	1.23	bulle-sans-action=150, etapes-nombre=35	
+anglais	5e	a5-present	a5-present-ou-be-ing	entrainement	1.07	bulle-sans-action=150, etapes-nombre=9, memo-long=1	
+anglais	4e	a4-comparatif	a4-comparatif	entrainement	2.02	etapes-nombre=90, bulle-sans-action=90, peu-de-variantes=1, memo-long=1	
+anglais	3e	a3-present-perfect	a3-present-perfect	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
+espagnol	5e	e5-se-presenter	e5-nombres	entrainement	2.01	etapes-nombre=150, bulle-sans-action=150, memo-long=1	
+espagnol	5e	e5-se-presenter	e5-se-presenter	entrainement	1.91	etapes-nombre=120, bulle-sans-action=150, phrase-longue=16, memo-long=1	
+espagnol	5e	e5-ser-estar-hay	e5-hay	entrainement	1.81	etapes-nombre=120, bulle-sans-action=150, memo-long=1	
+espagnol	5e	e5-se-presenter	e5-saluer	entrainement	1.74	etapes-nombre=90, bulle-sans-action=150, bulle-chargee=20, memo-long=1	
+espagnol	5e	e5-present	e5-pronoms-sujets	entrainement	1.69	etapes-nombre=102, bulle-sans-action=150, memo-long=1	
+espagnol	5e	e5-se-presenter	e5-alphabet-accent	entrainement	1.61	etapes-nombre=90, bulle-sans-action=150, phrase-longue=1	
+espagnol	5e	e5-ser-estar-hay	e5-ser-estar	entrainement	1.57	etapes-nombre=42, bulle-sans-action=150, phrase-longue=30, bulle-chargee=12, memo-long=1	
+espagnol	5e	e5-present	e5-present-er	entrainement	1.41	etapes-nombre=60, bulle-sans-action=150, phrase-longue=1	
+espagnol	5e	e5-present	e5-present-ir	entrainement	1.41	etapes-nombre=60, bulle-sans-action=150, phrase-longue=1	
+espagnol	5e	e5-present	e5-present-reguliers	entrainement	1.41	etapes-nombre=60, bulle-sans-action=150, phrase-longue=1	
+espagnol	5e	e5-ser-estar-hay	e5-estar	entrainement	1.09	bulle-sans-action=150, etapes-nombre=12, memo-long=1	
+espagnol	5e	e5-ser-estar-hay	e5-ser	entrainement	1.09	bulle-sans-action=150, etapes-nombre=12, memo-long=1	
+espagnol	4e	e4-irreguliers	e4-present-irreguliers	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
+espagnol	4e	e4-passe	e4-preterito-indefinido	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
+espagnol	3e	e3-futur	e3-futur	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
+espagnol	3e	e3-passe-compose	e3-preterito-perfecto	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
+francais	cm1	fcm1-temps	fcm1-passe-compose-negatif	entrainement	3.21	etapes-nombre=150, bulle-sans-action=150, phrase-longue=150, bulle-chargee=30, memo-long=1	
+francais	cm1	fcm1-orthographe-mots	fcm1-ces-ses	entrainement	2.81	etapes-nombre=120, bulle-chargee=150, bulle-sans-action=150, memo-long=1	
+francais	cm1	fcm1-lecture	fcm1-inferences	entrainement	2.55	bulle-sans-action=150, phrase-longue=150, etapes-nombre=54, bulle-chargee=19, peu-de-variantes=1, enonce-long=7, memo-long=1	
+francais	cm1	fcm1-accords	fcm1-accord-sujet-verbe	entrainement	2.33	bulle-sans-action=150, phrase-longue=139, etapes-nombre=60, memo-long=1	
+francais	cm1	fcm1-groupe-nominal	fcm1-gn-pronom	entrainement	2.25	bulle-sans-action=150, phrase-longue=91, consigne-sans-verbe=90, bulle-chargee=5, memo-long=1	
+francais	cm1	fcm1-present	fcm1-present-variations	entrainement	2.03	etapes-nombre=129, bulle-sans-action=150, bulle-chargee=26	
+francais	cm1	fcm1-verbe-sujet	fcm1-groupe-sujet	entrainement	2.01	bulle-chargee=120, bulle-sans-action=150, phrase-longue=30, memo-long=1	
+francais	cm1	fcm1-orthographe-mots	fcm1-et-est	entrainement	1.81	etapes-nombre=120, bulle-sans-action=150, memo-long=1	
+francais	cm1	fcm1-complements	fcm1-groupes-circonstanciels	entrainement	1.81	bulle-chargee=60, bulle-sans-action=150, phrase-longue=61, memo-long=1	
+francais	cm1	fcm1-orthographe-mots	fcm1-on-ont	entrainement	1.81	etapes-nombre=120, bulle-sans-action=150, memo-long=1	
+francais	cm1	fcm1-orthographe-mots	fcm1-son-sont	entrainement	1.80	etapes-nombre=120, bulle-sans-action=150	
+francais	cm1	fcm1-temps	fcm1-passe-compose	entrainement	1.76	etapes-nombre=73, bulle-sans-action=150, bulle-chargee=38, phrase-longue=3	
+francais	cm1	fcm1-temps	fcm1-futur	entrainement	1.75	bulle-sans-action=150, etapes-nombre=82, bulle-chargee=30	
+francais	cm1	fcm1-temps	fcm1-imparfait	entrainement	1.75	bulle-sans-action=150, etapes-nombre=82, bulle-chargee=30	
+francais	cm1	fcm1-lecture	fcm1-lire-qui-quoi	entrainement	1.62	bulle-sans-action=150, etapes-nombre=46, bulle-chargee=16, phrase-longue=30, memo-long=1	
+francais	cm1	fcm1-orthographe-mots	fcm1-a-a	entrainement	1.61	etapes-nombre=90, bulle-sans-action=150, memo-long=1	
+francais	cm1	fcm1-complements	fcm1-objet-circonstanciel	entrainement	1.61	bulle-sans-action=150, bulle-chargee=30, phrase-longue=60, memo-long=1	
+francais	cm1	fcm1-accords	fcm1-participe-etre	entrainement	1.60	bulle-sans-action=150, consigne-sans-verbe=30, phrase-longue=30, etapes-nombre=30	
+francais	cm1	fcm1-lecture	fcm1-ordre-recit	entrainement	1.59	bulle-sans-action=150, etapes-nombre=30, bulle-chargee=25, consigne-sans-verbe=30, phrase-longue=4	
+francais	cm1	fcm1-vocabulaire	fcm1-mots-polysemiques	entrainement	1.47	bulle-sans-action=150, etapes-nombre=48, bulle-chargee=22	
+francais	cm1	fcm1-lecture	fcm1-consigne-document	entrainement	1.45	bulle-sans-action=150, etapes-nombre=54, bulle-chargee=12, memo-long=1	
+francais	cm1	fcm1-vocabulaire	fcm1-familles-de-mots	entrainement	1.44	bulle-sans-action=150, etapes-nombre=66	
+francais	cm1	fcm1-vocabulaire	fcm1-sens-contexte	entrainement	1.44	bulle-sans-action=150, etapes-nombre=66	
+francais	cm1	fcm1-nature-mots	fcm1-nature-fonction	entrainement	1.41	bulle-sans-action=150, consigne-sans-verbe=30, phrase-longue=30, memo-long=1	
+francais	cm1	fcm1-verbe-sujet	fcm1-nom-ou-verbe	entrainement	1.41	bulle-sans-action=150, phrase-longue=60, memo-long=1	
+francais	cm1	fcm1-nature-mots	fcm1-pronoms-personnels	entrainement	1.41	bulle-sans-action=150, consigne-sans-verbe=60, memo-long=1	
+francais	cm1	fcm1-accords	fcm1-accord-gn	entrainement	1.40	bulle-sans-action=150, consigne-sans-verbe=30, etapes-nombre=30	
+francais	cm1	fcm1-orthographe-mots	fcm1-mots-invariables	entrainement	1.40	bulle-sans-action=150, phrase-longue=30, etapes-nombre=30	
+francais	cm1	fcm1-lecture	fcm1-sens-mot-texte	entrainement	1.37	bulle-sans-action=150, etapes-nombre=54, memo-long=1	
+francais	cm1	fcm1-vocabulaire	fcm1-synonymes	entrainement	1.36	bulle-sans-action=150, etapes-nombre=54	
+francais	cm1	fcm1-groupe-nominal	fcm1-gn-composition	entrainement	1.34	bulle-sans-action=150, consigne-sans-verbe=30, bulle-chargee=20, phrase-longue=1	
+francais	cm1	fcm1-vocabulaire	fcm1-prefixes-suffixes	entrainement	1.32	bulle-sans-action=150, etapes-nombre=48	
+francais	cm1	fcm1-complements	fcm1-manipulations	entrainement	1.31	bulle-sans-action=150, bulle-chargee=30, enonce-long=15, memo-long=1	
+francais	cm1	fcm1-present	fcm1-present-er	entrainement	1.31	bulle-sans-action=150, etapes-nombre=46	
+francais	cm1	fcm1-temps	fcm1-infinitif-participe	entrainement	1.29	bulle-sans-action=150, etapes-nombre=42, memo-long=1	
+francais	cm1	fcm1-vocabulaire	fcm1-antonymes	entrainement	1.28	bulle-sans-action=150, etapes-nombre=42	
+francais	cm1	fcm1-groupe-nominal	fcm1-adjectif-epithete	entrainement	1.21	bulle-sans-action=150, phrase-longue=30, memo-long=1	
+francais	cm1	fcm1-nature-mots	fcm1-articles	entrainement	1.21	bulle-sans-action=150, consigne-sans-verbe=30, memo-long=1	
+francais	cm1	fcm1-complements	fcm1-cod-coi	entrainement	1.21	bulle-sans-action=150, consigne-sans-verbe=30, memo-long=1, phrase-longue=1	
+francais	cm1	fcm1-nature-mots	fcm1-determinants-poss-dem	entrainement	1.21	bulle-sans-action=150, consigne-sans-verbe=30, phrase-longue=1	
+francais	cm1	fcm1-present	fcm1-etre-avoir	entrainement	1.20	bulle-sans-action=150, etapes-nombre=30	
+francais	cm1	fcm1-accords	fcm1-feminin	entrainement	1.20	bulle-sans-action=150, phrase-longue=30	
+francais	cm1	fcm1-accords	fcm1-genre-nombre	entrainement	1.20	bulle-sans-action=150, consigne-sans-verbe=30	
+francais	cm1	fcm1-present	fcm1-present-ir	entrainement	1.20	bulle-sans-action=150, etapes-nombre=30	
+francais	cm1	fcm1-present	fcm1-present-irreguliers	entrainement	1.20	bulle-sans-action=150, etapes-nombre=30	
+francais	cm1	fcm1-accords	fcm1-pluriels	entrainement	1.18	bulle-sans-action=150, etapes-nombre=26, memo-long=1	
+francais	cm1	fcm1-verbe-sujet	fcm1-verbe-conjugue	entrainement	1.13	bulle-sans-action=150, phrase-longue=18, memo-long=1	
+francais	cm1	fcm1-nature-mots	fcm1-conjonctions-coordination	entrainement	1.05	bulle-sans-action=150, bulle-chargee=5, memo-long=1, phrase-longue=1	
+francais	cm1	fcm1-nature-mots	fcm1-adverbes	entrainement	1.01	bulle-sans-action=150, memo-long=1	
+francais	cm1	fcm1-groupe-nominal	fcm1-gn-noyau	entrainement	1.01	bulle-sans-action=150, memo-long=1	
+francais	cm1	fcm1-verbe-sujet	fcm1-infinitif	entrainement	1.01	bulle-sans-action=150, memo-long=1	
+francais	cm1	fcm1-verbe-sujet	fcm1-types-sujets	entrainement	1.01	bulle-sans-action=150, memo-long=1	
+francais	cm1	fcm1-present	fcm1-radical-terminaison	entrainement	1.00	bulle-sans-action=150	
+francais	cm2	fcm2-temps-composes	fcm2-temps-composes-negatifs	entrainement	3.20	etapes-nombre=150, bulle-sans-action=150, phrase-longue=150, bulle-chargee=30	
+francais	cm2	fcm2-orthographe-mots	fcm2-quel-quelle	entrainement	2.76	etapes-nombre=120, bulle-sans-action=150, phrase-longue=114, bulle-chargee=30	
+francais	cm2	fcm2-temps-composes	fcm2-passe-compose-ou-plus-que-parfait	entrainement	2.70	bulle-chargee=150, bulle-sans-action=150, consigne-sans-verbe=60, etapes-nombre=44, memo-long=1	
+francais	cm2	fcm2-lecture	fcm2-inferences	entrainement	2.66	bulle-sans-action=150, phrase-longue=150, etapes-nombre=54, bulle-chargee=24, enonce-long=19, peu-de-variantes=1, memo-long=1	
+francais	cm2	fcm2-passe-simple	fcm2-passe-simple-2e-groupe	entrainement	2.60	bulle-sans-action=150, phrase-longue=150, etapes-nombre=60, bulle-chargee=30	
+francais	cm2	fcm2-culture-litteraire	fcm2-poesie	entrainement	2.51	bulle-sans-action=150, phrase-longue=150, etapes-nombre=54, consigne-sans-verbe=8, peu-de-variantes=1, bulle-chargee=12, enonce-long=1, memo-long=1	
+francais	cm2	fcm2-orthographe-mots	fcm2-leur-leurs	entrainement	2.50	etapes-nombre=120, bulle-sans-action=150, bulle-chargee=104, memo-long=1	
+francais	cm2	fcm2-phrase-simple	fcm2-attribut-ou-objet	entrainement	2.40	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=30, bulle-chargee=30	
+francais	cm2	fcm2-groupe-nominal	fcm2-chaine-accord-expansions	entrainement	2.40	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=30, bulle-chargee=30	
+francais	cm2	fcm2-temps-composes	fcm2-marques-temps-personne	entrainement	2.21	etapes-nombre=120, bulle-sans-action=150, consigne-sans-verbe=30, bulle-chargee=30, memo-long=1	
+francais	cm2	fcm2-accords	fcm2-participe-avoir-cod	entrainement	2.21	bulle-sans-action=150, phrase-longue=150, etapes-nombre=30, memo-long=1	
+francais	cm2	fcm2-groupe-nominal	fcm2-epithete-attribut	entrainement	2.19	bulle-sans-action=150, phrase-longue=118, consigne-sans-verbe=30, etapes-nombre=30, memo-long=1	
+francais	cm2	fcm2-phrase-simple	fcm2-cod-coi	entrainement	2.01	bulle-sans-action=150, phrase-longue=120, consigne-sans-verbe=30, memo-long=1	
+francais	cm2	fcm2-phrase-simple	fcm2-circonstanciels-temps-lieu-cause	entrainement	2.00	bulle-chargee=120, bulle-sans-action=150, phrase-longue=30	
+francais	cm2	fcm2-vocabulaire	fcm2-mot-generique	entrainement	1.84	etapes-nombre=126, bulle-sans-action=150	
+francais	cm2	fcm2-accords	fcm2-accord-attribut	entrainement	1.81	bulle-sans-action=150, etapes-nombre=60, consigne-sans-verbe=60, memo-long=1	
+francais	cm2	fcm2-orthographe-mots	fcm2-ou-ou	entrainement	1.81	etapes-nombre=120, bulle-sans-action=150, phrase-longue=1, memo-long=1	
+francais	cm2	fcm2-phrase-simple	fcm2-sujet-inverse	entrainement	1.81	bulle-chargee=120, bulle-sans-action=150, memo-long=1	
+francais	cm2	fcm2-orthographe-mots	fcm2-ce-se	entrainement	1.80	etapes-nombre=120, bulle-sans-action=150	
+francais	cm2	fcm2-orthographe-mots	fcm2-la-la-la	entrainement	1.74	etapes-nombre=120, bulle-sans-action=140, memo-long=1	
+francais	cm2	fcm2-lecture	fcm2-texte-documentaire	entrainement	1.73	bulle-sans-action=150, etapes-nombre=69, bulle-chargee=39, peu-de-variantes=1, memo-long=1	
+francais	cm2	fcm2-culture-litteraire	fcm2-fable-morale	entrainement	1.71	bulle-sans-action=150, etapes-nombre=54, bulle-chargee=36, enonce-long=12, consigne-sans-verbe=4	
+francais	cm2	fcm2-passe-simple	fcm2-passe-simple-irreguliers	entrainement	1.70	bulle-sans-action=150, etapes-nombre=74, bulle-chargee=30, memo-long=1	
+francais	cm2	fcm2-temps-composes	fcm2-variations-radical	entrainement	1.67	etapes-nombre=70, bulle-sans-action=150, bulle-chargee=30, memo-long=1	
+francais	cm2	fcm2-passe-simple	fcm2-passe-simple-etre-avoir	entrainement	1.64	bulle-sans-action=150, phrase-longue=49, etapes-nombre=47	
+francais	cm2	fcm2-phrase-complexe	fcm2-mots-qui-relient	entrainement	1.61	bulle-sans-action=150, etapes-nombre=60, consigne-sans-verbe=30, memo-long=1	
+francais	cm2	fcm2-passe-simple	fcm2-passe-simple-ou-imparfait	entrainement	1.61	bulle-sans-action=150, consigne-sans-verbe=60, etapes-nombre=30, memo-long=1	
+francais	cm2	fcm2-culture-litteraire	fcm2-theatre	entrainement	1.61	bulle-sans-action=150, etapes-nombre=54, consigne-sans-verbe=12, peu-de-variantes=1, bulle-chargee=12, enonce-long=11, memo-long=1	
+francais	cm2	fcm2-lecture	fcm2-personnages-narrateur	entrainement	1.59	bulle-sans-action=150, phrase-longue=21, peu-de-variantes=1, etapes-nombre=42, bulle-chargee=12, enonce-long=12, memo-long=1	
+francais	cm2	fcm2-lecture	fcm2-sens-mot	entrainement	1.59	bulle-sans-action=150, etapes-nombre=60, bulle-chargee=22, enonce-long=5, memo-long=1	
+francais	cm2	fcm2-vocabulaire	fcm2-expressions-locutions	entrainement	1.57	bulle-sans-action=150, etapes-nombre=66, bulle-chargee=19	
+francais	cm2	fcm2-lecture	fcm2-texte-narratif	entrainement	1.56	bulle-sans-action=150, bulle-chargee=39, phrase-longue=15, etapes-nombre=30	
+francais	cm2	fcm2-culture-litteraire	fcm2-conte-merveilleux	entrainement	1.55	bulle-sans-action=150, etapes-nombre=54, bulle-chargee=24, consigne-sans-verbe=4, memo-long=1	
+francais	cm2	fcm2-culture-litteraire	fcm2-recit-narrateur	entrainement	1.55	bulle-sans-action=150, etapes-nombre=54, consigne-sans-verbe=4, bulle-chargee=24, memo-long=1	
+francais	cm2	fcm2-temps-composes	fcm2-plus-que-parfait	entrainement	1.49	bulle-sans-action=150, etapes-nombre=44, bulle-chargee=30	
+francais	cm2	fcm2-passe-simple	fcm2-passe-simple-1er-groupe	entrainement	1.48	bulle-sans-action=150, etapes-nombre=41, bulle-chargee=30, memo-long=1	
+francais	cm2	fcm2-phrase-simple	fcm2-constituants-phrase	entrainement	1.47	bulle-sans-action=150, bulle-chargee=70, memo-long=1	
+francais	cm2	fcm2-vocabulaire	fcm2-suffixes	entrainement	1.47	bulle-sans-action=150, etapes-nombre=66, bulle-chargee=5	
+francais	cm2	fcm2-vocabulaire	fcm2-prefixes	entrainement	1.45	bulle-sans-action=150, etapes-nombre=61, bulle-chargee=6, memo-long=1	
+francais	cm2	fcm2-vocabulaire	fcm2-familles-de-mots	entrainement	1.44	bulle-sans-action=150, etapes-nombre=66	
+francais	cm2	fcm2-vocabulaire	fcm2-synonymes-antonymes	entrainement	1.44	bulle-sans-action=150, etapes-nombre=66	
+francais	cm2	fcm2-orthographe-mots	fcm2-lettres-muettes	entrainement	1.40	bulle-sans-action=150, etapes-nombre=30, phrase-longue=30	
+francais	cm2	fcm2-accords	fcm2-participe-etre	entrainement	1.40	bulle-sans-action=150, consigne-sans-verbe=30, etapes-nombre=30	
+francais	cm2	fcm2-nature-mots	fcm2-pronoms-complements	entrainement	1.35	bulle-sans-action=150, consigne-sans-verbe=51, memo-long=1	
+francais	cm2	fcm2-accords	fcm2-accord-sujet-verbe	entrainement	1.21	bulle-sans-action=150, etapes-nombre=30, memo-long=1	
+francais	cm2	fcm2-phrase-complexe	fcm2-phrase-simple-complexe	entrainement	1.21	bulle-sans-action=150, consigne-sans-verbe=30, etapes-nombre=1, memo-long=1	
+francais	cm2	fcm2-accords	fcm2-pluriels-feminins	entrainement	1.21	bulle-sans-action=150, etapes-nombre=30, memo-long=1	
+francais	cm2	fcm2-nature-mots	fcm2-conjonctions-subordination	entrainement	1.20	bulle-sans-action=150, consigne-sans-verbe=29, memo-long=1	
+francais	cm2	fcm2-nature-mots	fcm2-mots-variables	entrainement	1.13	bulle-sans-action=150, peu-de-variantes=1, consigne-sans-verbe=18, memo-long=1	
+francais	cm2	fcm2-groupe-nominal	fcm2-complement-du-nom	entrainement	1.01	bulle-sans-action=150, memo-long=1	
+francais	cm2	fcm2-groupe-nominal	fcm2-gn-expansions	entrainement	1.01	bulle-sans-action=150, memo-long=1	
+francais	cm2	fcm2-nature-mots	fcm2-prepositions	entrainement	1.01	bulle-sans-action=150, memo-long=1	
+francais	cm2	fcm2-nature-mots	fcm2-variations-pronom	entrainement	1.01	bulle-sans-action=150, peu-de-variantes=1, memo-long=1	
+francais	cm2	fcm2-phrase-complexe	fcm2-verbes-conjugues	entrainement	1.01	bulle-sans-action=150, memo-long=1	
+francais	6e	f6-phrase-complexe	f6-juxtaposition	entrainement	2.61	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=60, bulle-chargee=30, memo-long=1	
+francais	6e	f6-phrase-simple	f6-attribut-ou-cod	entrainement	2.60	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=30, bulle-chargee=60	
+francais	6e	f6-accords	f6-chaine-accord-gn	entrainement	2.60	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=60, etapes-nombre=30	
+francais	6e	f6-phrase-complexe	f6-coordination	entrainement	2.41	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=60, memo-long=1	
+francais	6e	f6-accords	f6-participe-avoir-cod	entrainement	2.41	bulle-sans-action=150, phrase-longue=150, etapes-nombre=60, memo-long=1	
+francais	6e	f6-phrase-complexe	f6-subordination	entrainement	2.40	bulle-sans-action=150, phrase-longue=150, consigne-sans-verbe=30, bulle-chargee=30	
+francais	6e	f6-phrase-simple	f6-construction-verbe	entrainement	2.21	bulle-sans-action=150, phrase-longue=120, consigne-sans-verbe=30, bulle-chargee=30, memo-long=1	
+francais	6e	f6-pronoms-gn	f6-groupe-nominal	entrainement	2.20	bulle-sans-action=150, phrase-longue=120, consigne-sans-verbe=30, bulle-chargee=30	
+francais	6e	f6-conjugaison	f6-passe-compose-plus-que-parfait	entrainement	2.20	bulle-chargee=150, bulle-sans-action=150, etapes-nombre=30	
+francais	6e	f6-phrase-simple	f6-constituants-phrase	entrainement	2.05	bulle-sans-action=150, phrase-longue=127, bulle-chargee=30	
+francais	6e	f6-pronoms-gn	f6-pronom-fonction	entrainement	2.01	bulle-sans-action=150, phrase-longue=90, consigne-sans-verbe=30, bulle-chargee=30, memo-long=1	
+francais	6e	f6-accords	f6-accord-sujet-verbe	entrainement	1.81	bulle-sans-action=150, bulle-chargee=60, etapes-nombre=30, consigne-sans-verbe=30, memo-long=1	
+francais	6e	f6-phrase-simple	f6-coi	entrainement	1.60	bulle-sans-action=150, phrase-longue=90	
+francais	6e	f6-conjugaison	f6-variations-radical	entrainement	1.53	etapes-nombre=80, bulle-sans-action=150	
+francais	6e	f6-conjugaison	f6-marques-temps	entrainement	1.52	bulle-sans-action=150, etapes-nombre=48, phrase-longue=30	
+francais	6e	f6-phrase-simple	f6-complements-circonstanciels	entrainement	1.40	bulle-sans-action=150, bulle-chargee=60	
+francais	6e	f6-conjugaison	f6-conditionnel-present	entrainement	1.40	etapes-nombre=60, bulle-sans-action=150	
+francais	6e	f6-phrase-complexe	f6-conjonctions	entrainement	1.40	bulle-sans-action=150, consigne-sans-verbe=30, bulle-chargee=30	
+francais	6e	f6-pronoms-gn	f6-epithete-complement-nom	entrainement	1.40	bulle-sans-action=150, consigne-sans-verbe=30, bulle-chargee=30	
+francais	6e	f6-conjugaison	f6-imperatif-present	entrainement	1.21	bulle-sans-action=150, phrase-longue=30, memo-long=1	
+francais	6e	f6-phrase-complexe	f6-phrase-simple-complexe	entrainement	1.21	bulle-sans-action=150, phrase-longue=2, consigne-sans-verbe=30	
+francais	6e	f6-accords	f6-participe-etre	entrainement	1.20	bulle-sans-action=150, etapes-nombre=30	
+francais	6e	f6-phrase-complexe	f6-proposition	entrainement	1.20	bulle-sans-action=150, consigne-sans-verbe=30	
+francais	6e	f6-pronoms-gn	f6-pronom-antecedent	entrainement	1.01	bulle-sans-action=150, peu-de-variantes=1, memo-long=1	
+geographie	cm1	gcm1-se-loger	gcm1-espaces-touristiques	entrainement	2.85	bulle-chargee=79, bulle-sans-action=150, phrase-longue=119, consigne-sans-verbe=53, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
+geographie	cm1	gcm1-se-loger	gcm1-logement	entrainement	2.43	bulle-sans-action=150, phrase-longue=110, consigne-sans-verbe=42, bulle-chargee=37, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
 espagnol	5e	e5-gouts-quantites	e5-gustar	entrainement	1.21	bulle-sans-action=150, bulle-chargee=30, memo-long=1	
 espagnol	5e	e5-gouts-quantites	e5-ordinaux	entrainement	1.01	bulle-sans-action=150, memo-long=1	
 espagnol	5e	e5-gouts-quantites	e5-muy-mucho	entrainement	1.00	bulle-sans-action=150	
@@ -13,10 +177,6 @@ espagnol	4e	e4-comparer-obliger	e4-apocope	entrainement	0.20	bulle-sans-action=3
 espagnol	4e	e4-comparer-obliger	e4-comparatifs	entrainement	0.20	bulle-sans-action=30	
 espagnol	4e	e4-comparer-obliger	e4-usted-ustedes	entrainement	0.20	bulle-sans-action=30	
 espagnol	4e	e4-imparfait	e4-imparfait-terminaisons	entrainement	0.01	phrase-longue=1	
-geographie	cm1	gcm1-lieux	gcm1-espace-proche	entrainement	2.42	bulle-sans-action=150, phrase-longue=126, bulle-chargee=18, consigne-sans-verbe=43, etapes-nombre=24, peu-de-variantes=1, memo-long=1	
-geographie	cm1	gcm1-lieux	gcm1-france-carte	entrainement	2.28	bulle-chargee=60, bulle-sans-action=150, phrase-longue=97, etapes-nombre=30, consigne-sans-verbe=4, memo-long=1	
-geographie	cm1	gcm1-lieux	gcm1-commune	entrainement	2.22	bulle-chargee=19, bulle-sans-action=150, phrase-longue=120, etapes-nombre=24, peu-de-variantes=1, consigne-sans-verbe=18, memo-long=1	
-geographie	cm1	gcm1-lieux	gcm1-grands-reperes	entrainement	2.03	bulle-sans-action=150, phrase-longue=54, consigne-sans-verbe=41, bulle-chargee=34, etapes-nombre=24, memo-long=1	
 geographie	cm1	gcm1-regions	gcm1-regions	entrainement	2.00	etapes-nombre=90, bulle-sans-action=90	
 geographie	6e	g6-habiter-metropole	g6-ville-demain	entrainement	1.35	bulle-sans-action=150, bulle-chargee=11, phrase-longue=17, etapes-nombre=24, memo-long=1	
 histoire	cm1	emcm1-civisme-numerique	emcm1-sobriete-numerique	entrainement	2.74	bulle-chargee=78, bulle-sans-action=150, phrase-longue=139, etapes-nombre=24, peu-de-variantes=1, consigne-sans-verbe=18, memo-long=1	

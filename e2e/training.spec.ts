@@ -264,7 +264,9 @@ test('outils : calculatrice, brouillon, tableau de conversion', async ({ page })
 
   // Puissances : le principe prime, petits nombres sans calculatrice au début (elle arrive au niveau 3).
   await page.goto('/partie/entrainement/m5-puissances/m5-puissances-expressions');
-  await expect(page.getByRole('tab', { name: 'Brouillon' })).toBeVisible();
+  // Niveaux 1 et 2 : QCM « Choisis la valeur » ; sur téléphone, un QCM n'a que l'onglet « Répondre ».
+  if (phone) await expect(page.getByRole('tab', { name: 'Brouillon' })).toHaveCount(0);
+  else await expect(page.getByRole('tab', { name: 'Brouillon' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Calculatrice' })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Opération' })).toHaveCount(0);
 

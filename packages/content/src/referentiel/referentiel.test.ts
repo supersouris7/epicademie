@@ -5,6 +5,7 @@ import { CE2_CHAPTERS } from '../ce2.ts';
 import {
   ANGLAIS_REFERENTIAL,
   ESPAGNOL_REFERENTIAL,
+  FRANCAIS_REFERENTIAL,
   GEOGRAPHIE_REFERENTIAL,
   MATHS_REFERENTIAL,
   REFERENTIALS,
@@ -108,6 +109,14 @@ describe("référentiel d'espagnol (effectifs figés)", () => {
     const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('espagnol', g).length]));
     expect(counts).toEqual({ ce2: 0, cm1: 0, cm2: 0, '6e': 0, '5e': 6, '4e': 6, '3e': 6 });
     expect(ESPAGNOL_REFERENTIAL.version).toBe(3);
+  });
+});
+
+describe('référentiel de français (effectifs figés)', () => {
+  it('fige les effectifs attendus (changer = incrémenter la version)', () => {
+    const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('francais', g).length]));
+    expect(counts).toEqual({ ce2: 0, cm1: 11, cm2: 11, '6e': 10, '5e': 10, '4e': 10, '3e': 10 });
+    expect(FRANCAIS_REFERENTIAL.version).toBe(1);
   });
 });
 
