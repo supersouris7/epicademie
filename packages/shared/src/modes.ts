@@ -62,7 +62,7 @@ export const MODES: readonly ModeInfo[] = [
     name: 'Quiz TV',
     pitch: 'Le jeu télévisé en famille, buzzer en main',
     category: 'multi',
-    available: false,
+    available: true,
   },
 ];
 
