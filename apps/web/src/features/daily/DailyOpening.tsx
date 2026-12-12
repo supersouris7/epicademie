@@ -2,25 +2,29 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, useReducedMotionConfig } from 'motion/react';
 import { useLocation } from 'react-router';
-import { api, type Chest, type Streak, type StreakCatchUp } from '@epicademie/shared';
+import { api, type Chest, type FireCatchUp, type WeekFire } from '@epicademie/shared';
 import { ChestReveal } from '../../shared/ui/game/ChestReveal.tsx';
 import { request } from '../../shared/api/client.ts';
-import { dailyQuery, streakCatchUpKey, useStreakCatchUpQuery } from './api.ts';
+import { dailyQuery, fireCatchUpKey, useFireCatchUpQuery } from './api.ts';
 import { markOpeningSeen, openingSeen } from './openingSeen.ts';
-import { OpeningFlame } from './OpeningFlame.tsx';
-
-/** Le compteur, puis le mot, puis l'invitation arrivent à la suite du feu (s). */
-const NOOP = (): void => undefined;
-const COUNT_AT = 1.1;
-const LABEL_AT = 1.6;
-const HINT_AT = 2.4;
+import { Flame } from './Flame.tsx';
+import { WeekLine } from './WeekLine.tsx';
 
 /**
- * Ouverture du jour : à la première arrivée du jour sur l'accueil (par profil, sur cet appareil), un écran
- * plein, au même fond que les menus, où la grande flamme animée rejoint sa pastille et annonce les jours d'affilée (pas de barre de
- * la série ici : elle reste sur l'accueil). Un jour de récompense (4e, 7e), un toucher mène à l'écran
- * d'ouverture du coffre, puis au jeu. Un toucher ou Échap passe. Figé avec les animations réduites.
+ * Ouverture du jour : à la première arrivée du jour sur l'accueil (par profil, sur cet appareil), un
+ * écran plein, au même fond que les menus, où la flamme naît au centre, grandit avec ses étincelles
+ * puis rejoint sa place sur la ligne du feu de la semaine (~1,5 s). Un toucher ou Échap passe ; aucun
+ * message de pression. Les coffres rattrapés par le serveur s'ouvrent ensuite. Sans les animations
+ * réduites : pas d'écran animé, seuls les coffres rattrapés sont montrés.
  */
+
+/** Durée totale de l'animation (s) avant le retour à l'accueil. */
+const TOTAL_S = 1.5;
+/** La flamme grandit pendant cette part, puis vole vers sa place sur la ligne. */
+const GROW_S = 0.55;
+/** Côté de la flamme au centre de l'écran (part du plus petit côté de l'écran). */
+const CENTER_SHARE = 0.42;
+
 export function DailyOpening({ profileId }: { readonly profileId: string | null }) {
   const onHome = useLocation().pathname === '/hub';
   if (!onHome || !profileId) return null;
@@ -32,142 +36,167 @@ function FirstOfDay({ profileId }: { readonly profileId: string }) {
   const { data } = useQuery({ ...dailyQuery(profileId), refetchOnMount: false });
   const [seen] = useState(() => openingSeen(profileId));
   const [done, setDone] = useState(false);
-  const idle = !!data && data.streak.days < 1;
-  // Pas encore de jour joué : rien à annoncer, et le jour est compté vu (la série qui naîtra en jouant attendra demain).
+  const idle = !!data && data.fire.logs < 1;
+  // Pas encore de jour joué cette semaine : rien à annoncer, et le jour est compté vu.
   useEffect(() => {
     if (idle && data.day !== seen) markOpeningSeen(profileId, data.day);
   }, [idle, data, seen, profileId]);
   if (done || !data || data.day === seen || idle) return null;
-  return <Due profileId={profileId} day={data.day} streak={data.streak} onDone={() => setDone(true)} />;
+  return <Due profileId={profileId} day={data.day} fire={data.fire} onDone={() => setDone(true)} />;
 }
 
-/** Attend les coffres de la série : l'invitation dit s'il y a une récompense à récupérer. */
-function Due({ profileId, day, streak, onDone }: Props) {
-  const { isPending, data } = useStreakCatchUpQuery(profileId);
+/** Attend le rattrapage du feu : les coffres ouverts d'office sont montrés après l'animation. */
+function Due({
+  profileId,
+  day,
+  fire,
+  onDone,
+}: {
+  readonly profileId: string;
+  readonly day: string;
+  readonly fire: WeekFire;
+  readonly onDone: () => void;
+}) {
+  const { isPending, data } = useFireCatchUpQuery(profileId);
   if (isPending) return null;
   return (
     <Opening
       profileId={profileId}
       day={day}
-      streak={streak}
+      fire={fire}
       chests={data?.chests ?? []}
-      keys={data?.keys ?? []}
+      weeks={data?.weeks ?? []}
       onDone={onDone}
     />
   );
 }
 
-interface Props {
-  readonly profileId: string;
-  readonly day: string;
-  readonly streak: Streak;
-  readonly onDone: () => void;
-}
-
 function Opening({
   profileId,
   day,
-  streak,
+  fire,
   chests,
-  keys,
+  weeks,
   onDone,
-}: Props & { readonly chests: readonly Chest[]; readonly keys: StreakCatchUp['keys'] }) {
+}: {
+  readonly profileId: string;
+  readonly day: string;
+  readonly fire: WeekFire;
+  readonly chests: readonly Chest[];
+  readonly weeks: readonly string[];
+  readonly onDone: () => void;
+}) {
   const reduce = useReducedMotionConfig() ?? false;
-  const days = streak.days;
   const qc = useQueryClient();
-  /** Coffre en cours d'ouverture (rang), sinon l'écran du feu. */
+  /** Coffre en cours d'ouverture, sinon l'écran de la flamme. */
   const [opening, setOpening] = useState<number | null>(null);
   const reward = chests.length > 0;
+  /** Destination de la flamme : sa station sur la ligne, mesurée une fois la ligne montée. */
+  const [dest, setDest] = useState<{ x: number; y: number; scale: number } | null>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
 
-  const act = useRef({ advance: NOOP, finish: NOOP });
+  const act = useRef({ finish: (): void => undefined });
   useEffect(() => {
     const finish = () => {
       markOpeningSeen(profileId, day);
-      // Les coffres ont été ouverts ici : la barre de la série ne les montre pas une seconde fois (ni ici, ni dans
-      // l'onglet « Aujourd'hui », qui relit les coffres) : on les signale vus au serveur.
+      // Les coffres ont été montrés ici : la ligne du feu ne les montre pas une seconde fois.
       if (reward) {
-        qc.setQueryData<StreakCatchUp>(streakCatchUpKey(profileId), (d) => d && { ...d, chests: [] });
-        if (keys.length > 0) {
-          request(api.seeStreakChests, { params: { id: profileId }, body: { keys } }).catch(() => undefined);
+        qc.setQueryData<FireCatchUp>(fireCatchUpKey(profileId), (d) => d && { ...d, chests: [], weeks: [] });
+        if (weeks.length > 0) {
+          request(api.seeFireChests, { params: { id: profileId }, body: { weeks: [...weeks] } }).catch(() => undefined);
         }
       }
       onDone();
     };
-    act.current = { finish, advance: () => (reward && opening === null ? setOpening(0) : finish()) };
+    act.current = { finish };
   });
+  /** Coffre montré : l'indice en cours, ou le premier en animations réduites. */
+  const shown = opening ?? (reduce && reward ? 0 : null);
+
   useEffect(() => {
     const skip = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && opening === null) act.current.advance();
+      if (e.key === 'Escape' && shown === null) act.current.finish();
     };
     window.addEventListener('keydown', skip);
     return () => window.removeEventListener('keydown', skip);
-  }, [opening]);
+  }, [shown]);
 
-  if (opening !== null) {
-    const chest = chests[opening];
+  // Mesure la station de la flamme sur la ligne affichée dans l'écran.
+  useEffect(() => {
+    if (reduce) return;
+    const el = lineRef.current?.querySelector('[data-flame-target]');
+    const r = el?.getBoundingClientRect();
+    if (!r) return;
+    const side = Math.min(window.innerWidth, window.innerHeight) * CENTER_SHARE;
+    setDest({
+      x: r.left + r.width / 2 - window.innerWidth / 2,
+      y: r.top + r.height / 2 - window.innerHeight / 2,
+      scale: r.width / side,
+    });
+  }, [reduce]);
+
+  // Animations réduites : pas d'écran animé ; seuls les coffres rattrapés sont montrés.
+  useEffect(() => {
+    if (reduce && opening === null && !reward) act.current.finish();
+  }, [reduce, opening, reward]);
+
+  // filet de sécurité : l'écran passe de toute façon au bout de l'animation
+  useEffect(() => {
+    if (reduce || shown !== null) return;
+    const timer = window.setTimeout(() => (reward ? setOpening(0) : act.current.finish()), TOTAL_S * 1000 + 400);
+    return () => window.clearTimeout(timer);
+  }, [reduce, shown, reward]);
+
+  if (shown !== null) {
+    const chest = chests[shown];
     if (!chest) return null;
     return (
       <ChestReveal
-        key={opening}
+        key={shown}
         chest={chest}
-        toOpen={chests.length > 1 ? chests.length - opening : undefined}
-        onDone={() => (opening + 1 < chests.length ? setOpening(opening + 1) : act.current.finish())}
+        toOpen={chests.length > 1 ? chests.length - shown : undefined}
+        onDone={() => (shown + 1 < chests.length ? setOpening(shown + 1) : act.current.finish())}
       />
     );
   }
 
-  const appear = (delay: number, from: object) =>
-    reduce
-      ? { initial: false }
-      : {
-          initial: { opacity: 0, ...from },
-          animate: { opacity: 1, x: 0, y: 0, scale: 1 },
-          transition: { delay, duration: 0.5 },
-        };
+  if (reduce) return null;
+
   return (
     <button
       type="button"
-      onClick={() => act.current.advance()}
-      aria-label={reward ? 'Récupérer ta récompense' : 'Jouer'}
+      onClick={() => (reward ? setOpening(0) : act.current.finish())}
+      aria-label="Jouer"
       data-testid="daily-opening"
       // Le même fond que les menus de l'app (halo de page défini dans index.css).
-      className="fixed inset-0 z-[60] flex cursor-pointer flex-col items-center justify-between overflow-hidden bg-[var(--bg)] [background-image:var(--page-glow)] px-4 text-center"
+      className="fixed inset-0 z-[60] flex cursor-pointer flex-col items-center justify-between overflow-hidden bg-[var(--bg)] [background-image:var(--page-glow)]"
     >
-      <OpeningFlame days={days} />
-      <span aria-hidden />
-      <span className="relative z-10 flex flex-col items-center gap-1 pb-[14vh]">
+      <span aria-hidden className="flex flex-1 items-center justify-center">
         <motion.span
-          data-testid="opening-count"
-          className="font-display text-[clamp(5rem,28vw,10rem)] leading-[0.9] text-[var(--gold)] [text-shadow:0_6px_0_#7a2a0a,0_0_40px_rgb(255_150_40/0.55)]"
-          {...(reduce
-            ? { initial: false }
-            : {
-                initial: { opacity: 0, scale: 0.4 },
-                animate: { opacity: 1, scale: 1 },
-                transition: { delay: COUNT_AT, type: 'spring', stiffness: 260, damping: 14 },
-              })}
+          data-testid="opening-flame"
+          className="block"
+          style={{ width: `${CENTER_SHARE * 100}vmin`, height: `${CENTER_SHARE * 100}vmin` }}
+          animate={{
+            // La flamme naît au centre (0), grandit (1), puis rejoint sa station sur la ligne.
+            scale: dest ? [0, 1, dest.scale] : [0, 1],
+            opacity: [0, 1, 1],
+            x: dest ? [0, 0, dest.x] : [0, 0],
+            y: dest ? [0, 0, dest.y] : [0, 0],
+          }}
+          transition={{
+            duration: TOTAL_S,
+            times: [0, GROW_S / TOTAL_S, 1],
+            ease: [[0.34, 1.4, 0.64, 1], 'easeInOut'],
+          }}
+          onAnimationComplete={() => (reward ? setOpening(0) : act.current.finish())}
         >
-          {days}
-        </motion.span>
-        <motion.span
-          className="font-display text-toon text-[clamp(1.6rem,7vw,2.4rem)]"
-          {...appear(LABEL_AT, { y: 12 })}
-        >
-          {days > 1 ? 'jours d’affilée !' : 'jour : la série commence !'}
+          <Flame size="100%" days={fire.logs} />
         </motion.span>
       </span>
-      <motion.span
-        className="font-display text-toon relative z-10 pb-6 text-xl"
-        {...(reduce
-          ? { initial: false }
-          : {
-              initial: { opacity: 0 },
-              animate: { opacity: [0.45, 1, 0.45] },
-              transition: { delay: HINT_AT, duration: 1.6, repeat: Infinity },
-            })}
-      >
-        {reward ? 'Touche pour récupérer ta récompense' : 'Touche l’écran pour jouer'}
-      </motion.span>
+      {/* La ligne du feu de la semaine, en bas de l'écran : la flamme vient s'y poser. */}
+      <span ref={lineRef} aria-hidden className="pointer-events-none relative z-10 block w-full max-w-md px-6 pb-[8vh]">
+        <WeekLine fire={fire} interactive={false} />
+      </span>
     </button>
   );
 }

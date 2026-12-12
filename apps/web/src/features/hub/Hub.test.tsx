@@ -7,8 +7,7 @@ vi.mock('socket.io-client', async () => (await import('../../testing/fakeSocket.
 
 const GROUPS: readonly [string, readonly string[]][] = [
   ['Défis', ['Contre-la-montre', 'Survie', 'Arène d’évaluation']],
-  // Quiz TV verrouillé « à venir » : son aria-label porte le verrou.
-  ['En famille', ['Duels', 'Quiz TV, à venir']],
+  ['En famille', ['Duels', 'Quiz TV']],
 ];
 
 describe('accueil : deux grands modes, Défis et En famille dessous', () => {
@@ -47,6 +46,7 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     renderApp('/hub');
     const play = await screen.findByRole('list', { name: 'Jouer' });
     expect(screen.queryByRole('region', { name: 'Série quotidienne' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Feu de la semaine' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /^Missions du jour/ })).not.toBeInTheDocument();
     expect(play.closest('main')!.querySelector('[data-sprite]')).toBeNull();
     expect(screen.queryByRole('button', { name: /changer de héros/ })).not.toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     expect(screen.queryByRole('button', { name: 'Multi' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Missions' }));
     expect(address()).toBe('/jour');
-    expect(await screen.findByRole('region', { name: 'Série quotidienne' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Feu de la semaine' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /^Missions du jour/ })).toBeInTheDocument();
   });
 
@@ -68,15 +68,13 @@ describe('accueil : deux grands modes, Défis et En famille dessous', () => {
     expect(await screen.findByRole('heading', { name: 'Duel' })).toBeInTheDocument();
   });
 
-  it('Quiz TV est visible avec son icône buzzer mais verrouillée « À venir » (clic sans effet)', async () => {
+  it('Quiz TV mène à son écran', async () => {
     const { user, address } = renderApp('/hub');
-    const tile = await screen.findByRole('button', { name: 'Quiz TV, à venir' });
-    expect(tile).toHaveAttribute('aria-disabled', 'true');
-    // Pastille « À venir » posée sur la tuile (li parent), comme les autres modes à venir.
-    expect(tile.closest('li')).toHaveTextContent(/À venir/);
+    const tile = await screen.findByRole('button', { name: 'Quiz TV' });
+    expect(tile).not.toHaveAttribute('aria-disabled');
     // Icône de la planche (buzzer), pas l’ancienne humeur de Questy.
     expect(tile.querySelector('img')?.getAttribute('src')).toContain('/assets/icons/modes/quiz.webp');
     await user.click(tile);
-    expect(address()).toBe('/hub');
+    expect(address()).toBe('/quiz-tv');
   });
 });

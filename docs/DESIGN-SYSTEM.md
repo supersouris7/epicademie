@@ -58,10 +58,12 @@ catégorie et par statut.
 Planche livrée dans un autre ordre ou avec d'autres objets : la ranger dans `assets-src/chatgpt/`, puis
 `assets:cut` attribue chaque case utile à un chemin du catalogue (`-` pour ignorer), avant `assets:import`.
 
-Flamme de la série de feu (planche du client de 8 images, 4 × 2, hors catalogue : rien à générer) : original
-`assets-src/originals/effects/flame/flamme-sprites-4x2.png`, découpé en bande par
-`pnpm --filter @epicademie/web assets:flame` vers `public/assets/effects/flame/strip.webp` (images recalées sur leur
-base). Les originaux des flammes précédentes sont conservés, plus utilisés.
+Flamme du feu de la semaine (planches du client, hors catalogue : rien à générer) : originaux
+`assets-src/originals/effects/flame/flamme-complete.png` (image figée) et `flamme-planche-couches.png`
+(2 × 2 : grande flamme rouge, flamme jaune intérieure, volute, étincelles), découpés par
+`pnpm --filter @epicademie/web assets:flame` en quatre couches posées dans un même repère carré vers
+`public/assets/effects/flame/couche-*.webp`, plus `complete.webp`. Les originaux des flammes
+précédentes sont conservés, plus utilisés.
 
 Coupes des paliers : plus affichées comme récompense (décision client, ticket pilotage #178) — un chapitre montre
 sa médaille (`MedalBadge`) et une matière sa relique (`SubjectIcon`, `useRelicProgress`, colorée par les éclats des
@@ -137,15 +139,13 @@ interactifs sont gérés par les attributs ARIA et les variantes, et les animati
 - **États prévus** : idle, run, shoot, hurt, victory, defeat pour les héros ; 16 poses et 12 humeurs pour Questy.
 - **Point d'ancrage commun** : le milieu des pieds. Il est garanti par le cadrage imposé à la génération : pieds à 92 % de la hauteur, même échelle.
 - **Pas de planches de sprites** : les générateurs d'images ne produisent pas d'images successives cohérentes. On anime donc des poses clés avec `transform` et `opacity` (exception : la flamme, planche fournie).
-- **Flamme en sprites** (`features/daily/Flame.tsx`, planche fournie) : la bande de 8 images défile en boucle
-  à 8 images/s en `steps(8)` sur `transform` seul (composé par la carte graphique). Elle sert de grande flamme à
-  l'ouverture du jour (`OpeningFlame.tsx`). Animations réduites : première image figée.
-- **Feu de la série** (`features/daily/FireTrail.tsx`) : feu continu sur canvas, découpé dans le gris de la
-  partie parcourue de la barre (bordure 20, gris 12, pastilles 30/22, repère de 360 px = 1 unité par px) :
-  aucune flamme hors du gris, bordure noire visible, seules quelques cendres s'échappent par le haut dans la
-  marge haute réduite (le titre « Série quotidienne » est collé à la barre). Dessin et boucle communs dans
-  `shared/ui/game/fire/` : 30 images/s au plus, densité d'écran plafonnée à 2, arrêté hors de l'écran, figé si
-  les animations réduites.
+- **Flamme** (`features/daily/Flame.tsx`) : les quatre couches superposées, animées en décalé avec Motion sur
+  `transform` et `opacity` seulement (ondulation des deux flammes, volute qui monte, étincelles qui
+  s'élèvent) ; taille et vivacité selon les jours joués de la semaine. Animations réduites : `complete.webp`, figée.
+- **Feu de la semaine** (`features/daily/WeekLine.tsx`) : ligne « plan de métro » à sept stations
+  (L M M J V S D), un jour joué allume sa station (or), la flamme est posée sur le dernier jour joué ;
+  objectifs sous la ligne (2 jours → 10 pièces, 4 → coffre de flamme, 7 → objet bonus), assombris tant que
+  le serveur ne les a pas attribués. Aucun texte d'explication.
 - **Énergie des barres du HUD** (`shared/ui/game/energy/BarEnergy.tsx`, seuils dans `level.ts`) : arcs électriques
   (cyan, blanc, violet) qui crépitent dans la partie remplie, découpés à sa capsule, plus des arcs le long de la
   bordure. Aucun arc ne traverse la bordure (client, 01/12) : seules les étincelles en sortent un peu, comme des
@@ -181,20 +181,19 @@ l'Entraînement et du Mode Histoire. En Mode Histoire, le chemin des matières m
 
 ## Accueil
 
-Deux encadrés empilés, « Série de feu » puis les missions du jour, tiennent la colonne de gauche, à la
+Deux encadrés empilés, « Feu de la semaine » puis les missions du jour, tiennent la colonne de gauche, à la
 même hauteur ensemble que les deux grands modes. Sur téléphone tenu droit (`phone:`), ils passent en haut et tous les boutons de mode deviennent
 des bandes sur toute la largeur : icône à gauche, nom à droite, une par ligne.
 
-Série de feu : barre épaisse (bordure 20, gris 12, pastilles 30/22 en unités de 1/16 rem) à sept pastilles,
-remplie selon le rang atteint dans le cycle de 7 jours ; le feu continu brûle dans le gris parcouru, cendres
-seules au-dessus (titre collé à la barre). Les coffres (petit au 4e jour, d’or au 7e ; assombris puis ouverts)
-sont posés sur leur pastille et la cachent entièrement. « n jours d’affilée » en petit dessous (masqué sur
-téléphone). Aucun texte d’explication.
+Feu de la semaine : ligne « plan de métro » à sept stations (L M M J V S D) ; un jour joué allume sa
+station, la flamme animée (quatre couches, figée avec les animations réduites) est posée sur le dernier jour
+joué. Sous la ligne, les trois objectifs (2 jours → 10 pièces, 4 → coffre de flamme ouvrable d'un toucher,
+7 → objet bonus). Aucun texte d’explication.
 
-Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » et coffre du jour en petite icône
-(« Coffre ouvert » coché ensuite) ; une ligne d'au moins 44 px par mission (case à cocher, libellé court,
-avancement à droite) qui lance le jeu ; le bouton « Ouvrir le coffre du jour » n'apparaît que sous la liste,
-quand le coffre est gagné.
+Missions du jour (second encadré) : en-tête « Missions du jour · n/3 » ; la rangée de trois pastilles
+rondes (icône, anneau de progression, mot court), coche quand c'est fait, et le coffre du jour au bout de la
+rangée (assombri tant que les missions ne sont pas faites, ouvrable d'un toucher ensuite) ; toucher une
+pastille lance le jeu qui la remplit. Aucune phrase d'explication.
 
 ## Écran de jeu : écran coupé
 

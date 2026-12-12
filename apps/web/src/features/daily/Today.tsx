@@ -7,8 +7,8 @@ import { DailyCard } from './DailyCard.tsx';
 import { Effort } from './Effort.tsx';
 
 /**
- * Onglet « Missions » (refonte du menu du 02/12, à la place de « Multi ») : la série de feu et les missions du
- * jour, retirées de l'accueil. Sur tablette, les deux encadrés côte à côte ; puis les efforts de la semaine ; en bas, le calendrier des activités.
+ * Onglet « Missions » (refonte du menu du 02/12, à la place de « Multi ») : le feu de la semaine et les missions du
+ * jour, retirés de l'accueil. Sur tablette, les deux encadrés côte à côte ; puis les efforts de la semaine ; en bas, le calendrier des activités.
  */
 export function Today({ profile }: { readonly profile: Profile }) {
   const { data: daily } = useQuery(dailyQuery(profile.id));

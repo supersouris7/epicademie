@@ -17,6 +17,9 @@ const CONSULTED_ES_4E_04 = '2026-12-07';
 /** Date de consultation des textes du lot es-4e-05 (copies d’archive web.archive.org). */
 const CONSULTED_ES_4E_05 = '2026-12-07';
 
+/** Date de consultation des textes du lot es-3e-03 (copies d’archive web.archive.org). */
+const CONSULTED_ES_3E_03 = '2026-12-07';
+
 /** Article du Diccionario panhispánico de dudas (Real Academia Española). */
 const dpd = (id: string, word: string, path: string = word): Source => ({
   id: `rae-dpd-${id}`,
@@ -256,6 +259,77 @@ export const SOURCES: readonly Source[] = [
     url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm',
     textDate: '2025',
     consultedOn: '2026-12-07',
+  },
+  // Lot es-3e-03 (subjonctif présent, groupe nominal) : copies d’archive web.archive.org (année de la copie en `textDate`).
+  ...(
+    [
+      ['hablar', '2023'],
+      ['cantar', '2024'],
+      ['bailar', '2024'],
+      ['trabajar', '2023'],
+      ['escuchar', '2024'],
+      ['estudiar', '2024'],
+      ['comer', '2023'],
+      ['beber', '2023'],
+      ['aprender', '2023'],
+      ['escribir', '2023'],
+      ['abrir', '2023'],
+      ['vivir', '2023'],
+      ['proteger', '2023'],
+      ['coger', '2022'],
+      ['poder', '2024'],
+      ['volver', '2023'],
+      ['empezar', '2023'],
+      ['querer', '2022'],
+      ['pedir', '2023'],
+      ['repetir', '2024'],
+      ['tener', '2023'],
+      ['saber', '2023'],
+      ['hacer', '2023'],
+      ['ser', '2023'],
+      ['ir', '2024'],
+      ['poner', '2024'],
+      ['salir', '2024'],
+      ['venir', '2023'],
+      ['decir', '2023'],
+    ] as const
+  ).map(([v, textDate]) => ({ ...dle(`subj3e-${v}`, v), textDate, consultedOn: CONSULTED_ES_3E_03 })),
+  ...(
+    [
+      ['suf-ito', '-ito', '2024'],
+      ['suf-illo', '-illo', '2022'],
+      ['art-el', 'el', '2022'],
+      ['muneco', 'muñeco', '2023'],
+      ['sierra', 'sierra', '2024'],
+      ['piso', 'piso', '2024'],
+      ['cuarto', 'cuarto', '2023'],
+      ['banco', 'banco', '2024'],
+      ['carta', 'carta', '2024'],
+      ['estacion', 'estación', '2024'],
+      ['ilusion', 'ilusión', '2024'],
+      ['exito', 'éxito', '2023'],
+      ['constipado', 'constipado', '2023'],
+      ['largo', 'largo', '2024'],
+      ['carpeta', 'carpeta', '2023'],
+      ['subir', 'subir', '2024'],
+      ['sens-salir', 'salir', '2024'],
+    ] as const
+  ).map(([id, word, textDate]) => ({ ...dle(id, word), textDate, consultedOn: CONSULTED_ES_3E_03 })),
+  {
+    id: 'cervantes-pcic-subjuntivo',
+    title: 'Plan curricular del Instituto Cervantes, « Gramática. Inventario B1-B2 », 9.2.1. Presente de subjuntivo',
+    publisher: 'Instituto Cervantes',
+    url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm',
+    textDate: '2026',
+    consultedOn: CONSULTED_ES_3E_03,
+  },
+  {
+    id: 'cervantes-pcic-neutro-lo',
+    title: 'Plan curricular del Instituto Cervantes, « Gramática. Inventario B1-B2 », 3. El artículo',
+    publisher: 'Instituto Cervantes',
+    url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm',
+    textDate: '2026',
+    consultedOn: CONSULTED_ES_3E_03,
   },
   // Lot es-3e-05 (subjonctif imparfait) : tableaux « Subjuntivo » du Diccionario de la lengua española et article « si »
   // du Diccionario panhispánico de dudas, copies d’archive (année de la copie en `textDate`).

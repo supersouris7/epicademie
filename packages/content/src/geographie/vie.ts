@@ -1,380 +1,677 @@
 import type { Skill } from '../types.ts';
-import { notion, type Notion } from './kit.ts';
+import { notionGuidee, type NotionGuidee } from './vie-guide.ts';
+import { P } from './vie-sources.ts';
 
 /**
- * CM1, thème 2 « Se loger, travailler, se cultiver, avoir des loisirs en France » (lot ge-cm1-02). Chaque fait cite
- * le programme du cycle 3 (registre `cycle3-2020`) avec sa citation exacte ; les textes à lire du niveau 5 sont
- * écrits pour l’exercice.
+ * CM1, thème 2 « Se loger, travailler, se cultiver, avoir des loisirs en France » (lot ge-cm1-02, repassé par
+ * rp-ge-cm1-02). Chaque fait cite sa source et la citation exacte (`vie-sources.ts`) ; les textes à lire du niveau 5
+ * sont écrits pour l’exercice.
  */
 
-const Q_THEME = 'Se loger, travailler, se cultiver, avoir des loisirs en France';
-const Q_URBAIN = 'Dans des espaces urbains';
-const Q_TOURISTIQUE = 'Dans un espace touristique';
-const Q_ACTES =
-  'Ils comprennent que les actes du quotidien s’accomplissent dans des espaces qui sont organisés selon différentes logiques et nécessitent des déplacements';
-const Q_TOURIST =
-  'Le travail sur un espace touristique montre par ailleurs qu’on peut habiter un lieu de façon temporaire et il permet d’observer la cohabitation de divers acteurs';
-const Q_PROD = 'Ils découvrent la spécificité des espaces de production';
-const Q_IDENT = 'les élèves apprennent à identifier et à caractériser des espaces et leurs fonctions';
-const Q_ACCES =
-  'Il faut pour cela pouvoir y accéder, le parcourir, en connaître les fonctions, le partager avec d’autres';
-const Q_OUTILS =
-  'En privilégiant les outils du géographe (documents cartographiques, photographies, systèmes d’information géographique)';
-const Q_PRATIQUER =
-  'pratiquer un lieu, pour une personne, c’est en avoir l’usage et y accomplir des actes du quotidien comme le travail, les achats, les loisirs';
-const Q_HABITER =
-  'habiter ne se réduit pas à résider, avoir son domicile quelque part. S’intéresser à l’habiter consiste à observer les façons dont les humains organisent et pratiquent leurs espaces de vie';
+type Piege = readonly [string, string];
 
-// ——— Notion 1 : espaces urbains ———
+/** Pièges d'une réponse écrite : [réponse tapée, explication]. */
+const pieges = (...liste: readonly Piege[]) => liste.map(([text, why]) => ({ text, why }));
 
-const espacesUrbains: Notion = {
+/** Écritures acceptées d'un nom, avec ou sans article. */
+const avec = (articles: readonly string[], ...mots: string[]) => [
+  ...mots,
+  ...articles.flatMap((a) => mots.map((m) => a + m)),
+];
+const MASCULIN = ['un ', 'le '];
+const FEMININ = ['une ', 'la '];
+const VOYELLE = ['un ', 'l’'];
+
+const IMMEUBLE = [
+  ...avec(VOYELLE, 'immeuble'),
+  'immeuble d’habitation',
+  'un immeuble d’habitation',
+  ...avec(FEMININ, 'résidence', 'residence'),
+];
+const GARE = [...avec(FEMININ, 'gare'), 'gare ferroviaire', 'la gare ferroviaire', 'gare SNCF', 'la gare SNCF'];
+const STADE = [
+  ...avec(MASCULIN, 'stade', 'stade d’athlétisme', 'stade d’athletisme'),
+  ...avec(['au ', 'dans un ', 'dans le '], 'stade', 'stade d’athlétisme', 'stade d’athletisme'),
+  'stade de sport',
+  'terrain de sport',
+  'un terrain de sport',
+];
+const CINEMA = [
+  ...avec(MASCULIN, 'cinéma', 'cinema', 'ciné', 'cine'),
+  ...avec(FEMININ, 'salle de cinéma', 'salle de cinema'),
+];
+const FONCTION = [...avec(FEMININ, 'fonction'), 'fonctions', 'les fonctions', 'sa fonction'];
+const DEPLACEMENT = [
+  ...avec(MASCULIN, 'déplacement', 'deplacement', 'trajet', 'parcours'),
+  'se déplacer',
+  'se deplacer',
+  'se déplace',
+  'elle se déplace',
+  ...avec(FEMININ, 'mobilité', 'mobilite'),
+];
+const TOURISTE = [
+  ...avec(['un ', 'une ', 'le ', 'la '], 'touriste'),
+  ...avec(MASCULIN, 'vacancier'),
+  ...avec(FEMININ, 'vacancière', 'vacanciere'),
+  'touristes',
+  'des touristes',
+  'les touristes',
+  'vacanciers',
+  'des vacanciers',
+  'les vacanciers',
+];
+const CAMPEUSE = [...TOURISTE, ...avec(MASCULIN, 'campeur'), ...avec(FEMININ, 'campeuse')];
+const TEMPORAIRE = [
+  'temporaire',
+  'provisoire',
+  'passagère',
+  'passagere',
+  'passager',
+  'momentanée',
+  'momentané',
+  'saisonnière',
+  'saisonniere',
+  'saisonnier',
+  'éphémère',
+  'ephemere',
+  'transitoire',
+  'bref',
+  'brève',
+];
+/** « De quelle façon ? » admet aussi l’adverbe, mais pas les mots qui disent seulement « court ». */
+const DE_FACON_TEMPORAIRE = [
+  ...TEMPORAIRE.filter((m) => !/^(passag|bref|brève)/.test(m)),
+  'temporairement',
+  'de façon temporaire',
+  'provisoirement',
+  'momentanément',
+];
+const COHABITATION = [...avec(FEMININ, 'cohabitation', 'co-habitation')];
+const CAMPING = [...avec(MASCULIN, 'camping'), 'faire du camping', 'du camping'];
+const APPARTEMENT = [...avec(VOYELLE, 'appartement', 'appart'), 'un appart'];
+const LOISIRS = [
+  'loisirs',
+  'loisir',
+  'des loisirs',
+  'les loisirs',
+  'un loisir',
+  'activités de loisirs',
+  'distractions',
+  'des distractions',
+  'divertissements',
+  'des divertissements',
+  'jeux',
+  'des jeux',
+  'les jeux',
+];
+const HABITER = ['habiter', 'habite', 'elle habite', 'habiter un lieu', 'vivre', 'vit', 'elle vit'];
+const PRATIQUER = ['pratique', 'il pratique', 'pratiquer'];
+const RESIDER = ['résider', 'resider', 'loger', 'se loger', 'demeurer'];
+const QUOTIDIEN = ['quotidien', 'quotidienne', 'quotidiens', 'journalier', 'journalière'];
+const USINE = [...avec(['une ', 'l’'], 'usine'), ...avec(FEMININ, 'fabrique', 'manufacture')];
+const HOPITAL = [...avec(VOYELLE, 'hôpital', 'hopital'), 'à l’hôpital', 'centre hospitalier', 'un centre hospitalier'];
+const BOULANGER = [...avec(MASCULIN, 'boulanger'), ...avec(FEMININ, 'boulangère', 'boulangere'), 'il est boulanger'];
+const OUVRIER = [
+  ...avec(['un ', 'l’'], 'ouvrier'),
+  ...avec(['une ', 'l’'], 'ouvrière', 'ouvriere'),
+  ...avec(FEMININ, 'monteuse', 'assembleuse', 'salariée', 'salariee'),
+  ...avec(['une ', 'l’'], 'employée', 'employee'),
+];
+const PRODUCTION = [...avec(FEMININ, 'production'), 'de production'];
+
+// ——— Notion 1 : les espaces urbains ———
+
+const espacesUrbains: NotionGuidee = {
   id: 'gcm1-espaces-urbains',
   title: 'Les espaces urbains',
-  hint: 'Pense à une ville : à quoi servent l’école, la gare, le marché, et comment y va-t-on ?',
   memo: [
-    'Un **espace urbain**, c’est la ville. On y accomplit des actes du quotidien : se loger, travailler, avoir des loisirs.',
-    'Chaque lieu a une **fonction** : l’école sert à apprendre, le marché à acheter. Pour passer de l’un à l’autre, on fait des **déplacements**.',
-    'Le géographe utilise des cartes, des photographies et des **systèmes d’information géographique** (des cartes sur ordinateur) pour repérer ces fonctions. Exemple : sur un plan, la gare est le lieu des départs.',
+    'Un **espace urbain**, c’est un espace de la ville.',
+    'Chaque lieu a une **fonction** : se loger, travailler ou s’amuser.',
+    'Pour aller d’un lieu à l’autre, on fait un **déplacement**.',
   ],
+  sens: {
+    type: 'metier',
+    text: 'Les géographes étudient les lieux avec des cartes et des photographies.',
+    source: P.outils.source,
+    citation: P.outils.quote,
+  },
   faits: [
     {
-      q: 'Que cherche-t-on à identifier dans un espace urbain, avec les outils du géographe ?',
-      a: 'ses fonctions',
+      ...P.urbain,
+      q: 'Le mot « urbain » parle de quel genre de lieu ?',
+      a: 'de la ville',
       wrong: [
-        {
-          label: 'le nom de chaque habitant',
-          why: 'On étudie les espaces et ce à quoi ils servent, pas la liste des habitants.',
-        },
-        { label: 'son prix en euros', why: 'Le programme parle de fonctions, pas de prix.' },
-        {
-          label: 'la couleur des maisons',
-          why: 'La couleur n’explique pas à quoi sert un espace : ce sont ses fonctions qu’on cherche.',
-        },
+        { label: 'de la campagne', why: 'La campagne se dit « rural ». C’est le contraire d’urbain.' },
+        { label: 'de la mer', why: 'La mer a ses mots à elle, comme « marin ».' },
+        { label: 'de la montagne', why: 'La montagne se dit « montagnard », pas urbain.' },
       ],
-      gap: [
-        'Les élèves apprennent à identifier et à caractériser des espaces et leurs ',
-        '.',
-        ['fonctions', 'fonction'],
-      ],
-      quote: Q_IDENT,
-      explain: 'Le programme demande d’identifier et de caractériser des espaces et leurs fonctions.',
+      gap: ['Un espace urbain est un espace de ', ' (mot qui commence par v).', ['ville', 'la ville']],
+      indice: 'Pense au contraire de « rural ».',
+      etapes: ['Cherche le contraire de « rural ».', 'Élimine la campagne, la mer et la montagne.'],
     },
     {
-      q: 'Pour accomplir les actes du quotidien en ville, il faut souvent…',
-      a: 'se déplacer',
+      ...P.immeuble,
+      q: 'En ville, quel bâtiment à plusieurs étages peut abriter des appartements ?',
+      a: 'un immeuble',
       wrong: [
-        {
-          label: 'ne jamais bouger',
-          why: 'Les actes du quotidien nécessitent des déplacements : on va d’un lieu à l’autre.',
-        },
-        {
-          label: 'tout faire au même endroit',
-          why: 'Les espaces sont organisés selon différentes logiques : les lieux sont séparés.',
-        },
-        { label: 'quitter la ville', why: 'Les actes du quotidien se font justement dans la ville, en s’y déplaçant.' },
+        { label: 'une gare', why: 'La gare sert à prendre le train.' },
+        { label: 'un stade', why: 'Le stade sert à faire du sport.' },
+        { label: 'un cinéma', why: 'Le cinéma sert à voir des films.' },
       ],
-      gap: [
-        'Les actes du quotidien s’accomplissent dans des espaces et nécessitent des ',
-        '.',
-        ['déplacements', 'déplacement'],
-      ],
-      quote: Q_ACTES,
-      explain: 'Les actes du quotidien s’accomplissent dans des espaces et nécessitent des déplacements.',
+      gap: ['Un grand bâtiment à étages, avec des appartements, est un ', ' (mot qui commence par i).', ['immeuble']],
+      indice: 'Pense à l’endroit où l’on se loge.',
+      etapes: ['Cherche le bâtiment où l’on se loge.', 'Élimine les lieux de train, de sport et de films.'],
     },
     {
-      q: 'Quels outils aident le géographe à étudier une ville ?',
-      a: 'des cartes, des photographies et des systèmes d’information géographique',
+      ...P.gare,
+      q: 'Dans quel lieu les voyageurs montent-ils dans le train ?',
+      a: 'à la gare',
       wrong: [
-        {
-          label: 'des recettes de cuisine',
-          why: 'Une recette ne montre pas un espace. Le géographe utilise cartes et photographies.',
-        },
-        { label: 'des partitions de musique', why: 'Une partition n’aide pas à localiser ni à décrire un espace.' },
-        { label: 'des tickets de cinéma', why: 'Un ticket n’est pas un outil du géographe.' },
+        { label: 'au stade', why: 'Au stade, on fait du sport.' },
+        { label: 'au cinéma', why: 'Au cinéma, on regarde des films.' },
+        { label: 'dans un immeuble', why: 'Dans un immeuble, on se loge ou on travaille.' },
       ],
-      gap: [
-        'Les outils du géographe : documents ',
-        ', photographies, systèmes d’information géographique.',
-        ['cartographiques'],
-      ],
-      quote: Q_OUTILS,
-      explain: 'Le programme cite : documents cartographiques, photographies, systèmes d’information géographique.',
+      gap: ['Pour prendre le train, les voyageurs vont à la ', ' (mot qui commence par g).', ['gare']],
+      indice: 'Pense aux quais et aux voyageurs.',
+      etapes: ['Imagine des voyageurs avec leurs valises.', 'Cherche le lieu où les trains s’arrêtent pour eux.'],
     },
     {
-      q: 'Dans un espace urbain, les actes du quotidien s’accomplissent dans des espaces organisés selon différentes…',
-      a: 'logiques',
+      ...P.stade,
+      q: 'Quel lieu de la ville est un terrain aménagé pour le sport ?',
+      a: 'le stade',
       wrong: [
-        {
-          label: 'saisons',
-          why: 'Les saisons sont des périodes de l’année. Le programme parle de logiques d’organisation.',
-        },
-        { label: 'monnaies', why: 'Une monnaie sert à payer. Le programme parle de logiques d’organisation.' },
-        { label: 'langues', why: 'Les langues ne décrivent pas l’organisation d’un espace.' },
+        { label: 'la gare', why: 'La gare sert à prendre le train.' },
+        { label: 'le cinéma', why: 'Au cinéma, on est assis devant un film.' },
+        { label: 'l’immeuble', why: 'L’immeuble abrite des logements ou des bureaux.' },
       ],
-      gap: ['Ces espaces sont organisés selon différentes ', '.', ['logiques', 'logique']],
-      quote: Q_ACTES,
-      explain: 'Les espaces sont organisés selon différentes logiques : chaque lieu a sa place et sa fonction.',
+      gap: ['Sur un grand terrain, pour courir et jouer au ballon, on va au ', ' (mot qui commence par s).', ['stade']],
+      indice: 'Pense à un match de ballon.',
+      etapes: ['Imagine un match avec des joueurs.', 'Cherche le lieu avec un grand terrain.'],
+    },
+    {
+      ...P.cinema,
+      q: 'Dans quelle salle de la ville projette-t-on des films ?',
+      a: 'au cinéma',
+      wrong: [
+        { label: 'à la gare', why: 'La gare sert à prendre le train.' },
+        { label: 'au stade', why: 'Le stade est un terrain de sport.' },
+        { label: 'dans une usine', why: 'Dans une usine, on fabrique des objets.' },
+      ],
+      gap: [
+        'La salle où l’on projette des films est un ',
+        ' (mot qui commence par c).',
+        ['cinéma', 'cinema', 'ciné', 'cine'],
+      ],
+      indice: 'Pense à un grand écran.',
+      etapes: ['Imagine une salle sombre avec un grand écran.', 'Élimine les lieux de train, de sport et de travail.'],
+    },
+    {
+      ...P.actes,
+      q: 'Tu es à l’école. Tu veux aller au stade de ta ville, qui est loin. Que dois-tu faire ?',
+      a: 'me déplacer',
+      wrong: [
+        { label: 'changer de logement', why: 'Aller au stade ne demande pas de déménager.' },
+        { label: 'rester à l’école', why: 'Sans bouger, tu n’arrives pas au stade.' },
+        { label: 'changer de ville', why: 'Le stade est ici dans ta ville : il suffit d’y aller.' },
+      ],
+      gap: [
+        'Aller d’un lieu à un autre, c’est faire un ',
+        ' (mot qui commence par dépl).',
+        ['déplacement', 'deplacement'],
+      ],
+      indice: 'Pense à ce que font tes jambes ou le bus.',
+      etapes: ['Compare les deux lieux : ils sont éloignés.', 'Cherche l’action qui permet d’aller de l’un à l’autre.'],
+    },
+    {
+      ...P.fonctions,
+      q: 'Le géographe note à quoi sert chaque lieu. Que note-t-il ?',
+      a: 'la fonction du lieu',
+      wrong: [
+        { label: 'la couleur du lieu', why: 'La couleur ne dit pas à quoi sert un lieu.' },
+        { label: 'la taille du lieu', why: 'La taille dit s’il est grand, pas à quoi il sert.' },
+        { label: 'l’adresse du lieu', why: 'L’adresse dit où il est, pas à quoi il sert.' },
+      ],
+      gap: ['Ce à quoi sert un lieu s’appelle sa ', ' (mot qui commence par f).', ['fonction']],
+      indice: 'Pense au rôle de l’école ou du marché.',
+      etapes: ['Demande-toi : à quoi sert ce lieu ?', 'Élimine la couleur, la taille et l’adresse.'],
+    },
+    {
+      ...P.outils,
+      q: 'Quel outil le géographe utilise-t-il pour étudier une ville ?',
+      a: 'une carte',
+      wrong: [
+        { label: 'une montre', why: 'Une montre donne l’heure, pas la place des lieux.' },
+        { label: 'un thermomètre', why: 'Un thermomètre mesure la température.' },
+        { label: 'une balance', why: 'Une balance sert à peser.' },
+      ],
+      gap: [
+        'Le géographe étudie un lieu avec des cartes et des ',
+        ' (mot qui commence par ph).',
+        ['photographies', 'photos'],
+      ],
+      indice: 'Pense à ce qui montre où sont les lieux.',
+      etapes: ['Cherche ce qui permet de voir un lieu.', 'Élimine les objets qui mesurent le temps ou le poids.'],
     },
   ],
   paires3: [
-    ['Urbain', 'Qui concerne la ville'],
-    ['Fonction', 'Ce à quoi sert un espace'],
-    ['Déplacement', 'Aller d’un lieu à un autre'],
+    ['Gare', 'Prendre le train'],
+    ['Stade', 'Faire du sport'],
+    ['Immeuble', 'Se loger'],
   ],
   paires5: [
-    ['Urbain', 'Qui concerne la ville'],
-    ['Fonction', 'Ce à quoi sert un espace'],
-    ['Déplacement', 'Aller d’un lieu à un autre'],
-    ['Carte', 'Un document qui montre un espace vu de dessus'],
-    ['Quotidien', 'Qui se passe tous les jours'],
+    ['Gare', 'Prendre le train'],
+    ['Stade', 'Faire du sport'],
+    ['Immeuble', 'Se loger'],
+    ['Cinéma', 'Voir un film'],
+    ['Carte', 'Montrer où sont les lieux'],
   ],
   libres: [
     {
-      q: 'Les actes du quotidien en ville nécessitent des … (un mot : aller d’un lieu à un autre).',
-      accepted: ['déplacements', 'déplacement', 'les déplacements'],
-      traps: [
-        { text: 'repos', why: 'Le repos est le contraire : on ne bouge pas. Le programme parle de déplacements.' },
-        {
-          text: 'vacances',
-          why: 'Les vacances sont une période. Le mot cherché veut dire « aller d’un lieu à un autre ».',
-        },
-      ],
-      quote: Q_ACTES,
-      explain: 'Les actes du quotidien nécessitent des déplacements.',
+      ...P.urbain,
+      q: 'Écris l’adjectif qui veut dire « de la ville ».',
+      accepted: ['urbain', 'urbaine', 'urbains', 'urbaines', 'citadin', 'citadine'],
+      traps: pieges(
+        ['rural', 'Rural veut dire « de la campagne ».'],
+        ['ville', 'La ville est un nom. On te demande un adjectif.'],
+      ),
+      indice: 'Un adjectif accompagne le mot « espace ».',
+      etapes: ['Pense à la phrase : « un espace … ».', 'Cherche l’adjectif qui parle de la ville.'],
     },
     {
-      q: 'Dans un espace urbain, on cherche à identifier ses … (un mot : à quoi servent ses lieux).',
-      accepted: ['fonctions', 'fonction', 'les fonctions'],
-      traps: [
-        { text: 'prix', why: 'Le prix n’est pas ce que le programme demande d’identifier.' },
-        { text: 'couleurs', why: 'Les couleurs ne disent pas à quoi sert un lieu.' },
-      ],
-      quote: Q_IDENT,
-      explain: 'On apprend à identifier les espaces et leurs fonctions.',
+      ...P.urbain,
+      q: 'Écris le contraire de « urbain » : l’adjectif qui parle de la campagne.',
+      accepted: ['rural', 'rurale', 'ruraux', 'rurales', 'campagnard', 'campagnarde', 'champêtre', 'champetre'],
+      traps: pieges(
+        ['campagne', 'La campagne est un nom. On te demande un adjectif.'],
+        ['citadin', 'Citadin parle de la ville : c’est l’inverse.'],
+      ),
+      indice: 'Pense aux champs et aux fermes.',
+      etapes: ['Pense à la phrase : « un espace … » au milieu des champs.', 'Cherche l’adjectif opposé à « urbain ».'],
     },
     {
-      q: 'Un espace où l’on se loge, travaille et a des loisirs dans une ville est un espace … (un mot).',
-      accepted: ['urbain', 'urbains', 'un espace urbain'],
-      traps: [
-        { text: 'rural', why: 'Rural veut dire « de la campagne », pas de la ville.' },
-        { text: 'touristique', why: 'Un espace touristique est étudié à part dans le programme.' },
-      ],
-      quote: Q_URBAIN,
-      explain: 'Le programme étudie « se loger, travailler… » dans des espaces urbains.',
+      ...P.gare,
+      q: 'Écris le nom du lieu où les voyageurs montent dans le train.',
+      accepted: GARE,
+      traps: pieges(
+        ['quai', 'Le quai est une partie du lieu. Nomme le lieu entier.'],
+        ['aéroport', 'À l’aéroport, on monte dans un avion.'],
+      ),
+      indice: 'Les trains s’y arrêtent.',
+      etapes: ['Imagine des quais et des rails.', 'Cherche le nom du lieu entier.'],
+    },
+    {
+      ...P.cinema,
+      q: 'Écris le nom de la salle où l’on projette des films.',
+      accepted: CINEMA,
+      traps: pieges(
+        ['théâtre', 'Au théâtre, des acteurs jouent devant toi, sans projection.'],
+        ['stade', 'Le stade est un terrain de sport.'],
+      ),
+      indice: 'Il y a un grand écran.',
+      etapes: ['Imagine une salle sombre et un grand écran.', 'Écris le nom de cette salle.'],
     },
   ],
   docs: [
     {
-      title: 'Une journée en ville',
+      title: 'La journée de Nina',
       lines: [
-        'Une élève dort dans son appartement. Son école est à l’autre bout du quartier.',
-        'Le mercredi, elle va au stade en bus. Le samedi, elle fait les courses au marché.',
+        'Nina dort au quatrième étage d’un grand bâtiment plein d’appartements.',
+        'Le matin, elle prend le bus pour rejoindre son école.',
+        'Le mercredi, elle court sur une piste entourée de gradins.',
       ],
       qs: [
         {
-          q: 'Pourquoi l’élève doit-elle se déplacer ?',
-          a: 'parce que l’appartement, l’école, le stade et le marché sont à des endroits différents',
-          wrong: [
-            {
-              label: 'parce qu’elle n’aime pas rester chez elle',
-              why: 'Le texte ne parle pas de ses goûts : il montre des lieux séparés.',
-            },
-            {
-              label: 'parce que la ville n’a aucune fonction',
-              why: 'Au contraire, chaque lieu a une fonction : dormir, apprendre, jouer, acheter.',
-            },
-          ],
-          quote: Q_ACTES,
-          explain:
-            'Les actes du quotidien s’accomplissent dans des espaces différents : ils nécessitent des déplacements.',
+          ...P.immeuble,
+          q: 'Comment appelle-t-on le grand bâtiment où Nina dort ? Écris un nom.',
+          accepted: IMMEUBLE,
+          traps: pieges(
+            ['appartement', 'L’appartement est une partie du bâtiment. Nomme le bâtiment entier.'],
+            ['maison', 'Une maison n’a pas plein d’appartements.'],
+          ),
+          indice: 'Le mot nomme le bâtiment entier, pas une pièce.',
+          etapes: ['Lis la première ligne du texte.', 'Cherche le nom d’un bâtiment rempli d’appartements.'],
+        },
+        {
+          ...P.stade,
+          q: 'Dans quel lieu Nina court-elle le mercredi ? Écris un nom.',
+          accepted: STADE,
+          traps: pieges(
+            ['gymnase', 'Un gymnase est une salle fermée, sans grande piste à gradins.'],
+            ['école', 'Elle va à l’école le matin, pas pour cette course.'],
+            ['piste', 'La piste est une partie du lieu. Nomme le grand lieu qui l’entoure.'],
+            ['la piste', 'La piste est une partie du lieu. Nomme le grand lieu qui l’entoure.'],
+            ['sur la piste', 'La piste est une partie du lieu. Nomme le grand lieu qui l’entoure.'],
+          ),
+          indice: 'Pense à un grand terrain pour le sport.',
+          etapes: ['Lis la dernière ligne du texte.', 'Trouve le lieu de sport avec piste et gradins.'],
+        },
+        {
+          ...P.actes,
+          q: 'Nina va de chez elle à l’école. Comment appelle-t-on ce qu’elle fait ?',
+          accepted: DEPLACEMENT,
+          traps: pieges(
+            ['déménagement', 'Déménager, c’est changer de logement.'],
+            ['loisir', 'Aller à l’école n’est pas un loisir.'],
+          ),
+          indice: 'Pense au passage d’un lieu à un autre.',
+          etapes: ['Lis la deuxième ligne du texte.', 'Nomme le fait d’aller d’un lieu à un autre.'],
         },
       ],
     },
     {
-      title: 'Sur le plan de la ville',
+      title: 'Le plan de Sami',
       lines: [
-        'Le plan montre une mairie, une gare, une école, un stade et un marché.',
-        'Un géographe regarde le plan et note à quoi sert chaque lieu.',
+        'Sami regarde le plan de sa ville, vu de dessus.',
+        'Il repère le bâtiment où les voyageurs prennent le train.',
+        'Plus loin, il trouve la salle où l’on projette des films.',
+        'Il note à côté de chaque lieu à quoi il sert.',
       ],
       qs: [
         {
-          q: 'Que fait le géographe avec ce plan ?',
-          a: 'il identifie les fonctions des espaces',
-          wrong: [
-            { label: 'il compte les habitants', why: 'Le plan montre des lieux, pas des habitants.' },
-            { label: 'il mesure la température', why: 'Un plan ne mesure pas la température : il montre des lieux.' },
-          ],
-          quote: Q_IDENT,
-          explain: 'Noter à quoi sert chaque lieu, c’est identifier les fonctions des espaces.',
+          ...P.gare,
+          q: 'Quel est le nom du bâtiment des trains ? Écris-le.',
+          accepted: GARE,
+          traps: pieges(
+            ['aéroport', 'À l’aéroport, on prend l’avion.'],
+            ['mairie', 'La mairie sert à diriger la commune.'],
+          ),
+          indice: 'Les voyageurs y attendent sur des quais.',
+          etapes: ['Lis la deuxième ligne du texte.', 'Cherche le lieu où l’on prend le train.'],
+        },
+        {
+          ...P.cinema,
+          q: 'Quel est le nom de la salle des films ? Écris-le.',
+          accepted: CINEMA,
+          traps: pieges(
+            ['théâtre', 'Au théâtre, des acteurs jouent sur une scène.'],
+            ['musée', 'Un musée montre des objets et des œuvres.'],
+          ),
+          indice: 'Pense à un grand écran.',
+          etapes: ['Lis la troisième ligne du texte.', 'Cherche la salle qui a un grand écran.'],
+        },
+        {
+          ...P.fonctions,
+          q: 'Sami note à quoi sert chaque lieu. Quel mot de la leçon nomme cela ?',
+          accepted: FONCTION,
+          traps: pieges(
+            ['adresse', 'L’adresse dit où est le lieu, pas à quoi il sert.'],
+            ['plan', 'Le plan est le document. On te demande ce que Sami note.'],
+          ),
+          indice: 'Pense au mot de la leçon pour « à quoi ça sert ».',
+          etapes: ['Lis la dernière ligne du texte.', 'Retrouve le mot de la leçon qui dit à quoi sert un lieu.'],
         },
       ],
     },
   ],
 };
 
-// ——— Notion 2 : espaces touristiques ———
+// ——— Notion 2 : les espaces touristiques ———
 
-const espacesTouristiques: Notion = {
+const espacesTouristiques: NotionGuidee = {
   id: 'gcm1-espaces-touristiques',
   title: 'Les espaces touristiques',
-  hint: 'Pense à un lieu de vacances : qui y vient, qui y travaille, et pour combien de temps ?',
   memo: [
-    'Un **espace touristique** accueille des visiteurs : plage, montagne, musée. Les touristes y habitent de façon **temporaire**, pas pour toujours.',
-    'Dans ce lieu, plusieurs **acteurs** se croisent : les touristes, les commerçants, les habitants. C’est la **cohabitation**.',
-    'Exemple : une famille loue un appartement une semaine au bord de la mer.',
+    'Un **touriste** dort au moins une nuit loin de chez lui, pour son plaisir.',
+    'Il habite le lieu de façon **temporaire** : pas pour toujours.',
+    'Plusieurs **acteurs** partagent ce lieu : c’est la **cohabitation**.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'Un aller-retour dans la journée ne fait pas de toi un touriste pour les géographes !',
+    source: P.excursion.source,
+    citation: P.excursion.quote,
+  },
   faits: [
     {
-      q: 'Dans un espace touristique, on peut habiter un lieu de façon…',
-      a: 'temporaire',
+      ...P.touriste,
+      q: 'Qui dort au moins une nuit loin de chez lui, pour son plaisir ?',
+      a: 'un touriste',
       wrong: [
-        { label: 'éternelle', why: 'Un touriste ne reste pas pour toujours : il repart.' },
-        { label: 'secrète', why: 'Le programme parle de la durée du séjour, pas de secret.' },
-        { label: 'obligatoire', why: 'Le programme parle de la durée du séjour, pas d’une obligation.' },
+        { label: 'un habitant à l’année', why: 'L’habitant à l’année vit chez lui, sur place.' },
+        { label: 'un visiteur d’un seul jour', why: 'Il rentre dormir le soir : il ne passe pas de nuit sur place.' },
+        { label: 'un voisin', why: 'Un voisin vit à côté de chez toi.' },
       ],
-      gap: ['On peut habiter un lieu de façon ', ' dans un espace touristique.', ['temporaire', 'temporairement']],
-      quote: Q_TOURIST,
-      explain: 'Un espace touristique montre qu’on peut habiter un lieu de façon temporaire.',
+      gap: ['Celui qui dort loin de chez lui pour son plaisir est un ', ' (mot qui commence par t).', ['touriste']],
+      indice: 'Pense à quelqu’un en vacances.',
+      etapes: ['Pense à une personne en vacances.', 'Vérifie qu’elle dort au moins une nuit sur place.'],
     },
     {
-      q: 'Dans un espace touristique, on observe la cohabitation de divers…',
-      a: 'acteurs',
+      ...P.temporaire,
+      q: 'Une famille loue un appartement une semaine à la mer. Comment habite-t-elle ?',
+      a: 'pour un temps seulement',
       wrong: [
-        {
-          label: 'volcans',
-          why: 'Un volcan est un relief. Il ne cohabite pas : le programme parle de personnes ou de groupes.',
-        },
-        {
-          label: 'saisons',
-          why: 'Les saisons se suivent. Le programme parle de personnes ou de groupes qui agissent.',
-        },
-        { label: 'océans', why: 'Un océan n’est pas un acteur : le programme parle de personnes ou de groupes.' },
+        { label: 'toute l’année', why: 'Elle repart après une semaine.' },
+        { label: 'pour toujours', why: 'La location dure une semaine, pas toujours.' },
+        { label: 'sans jamais dormir là', why: 'Elle loue le logement pour y dormir.' },
       ],
-      gap: ['Un espace touristique permet d’observer la cohabitation de divers ', '.', ['acteurs', 'acteur']],
-      quote: Q_TOURIST,
-      explain: 'On observe la cohabitation de divers acteurs : touristes, commerçants, habitants.',
+      gap: ['En vacances, on habite un lieu de façon ', ' (mot qui commence par temp).', ['temporaire']],
+      indice: 'Compare une semaine et toute une vie.',
+      etapes: ['Compte la durée : une semaine seulement.', 'Élimine « toujours » et « toute l’année ».'],
     },
     {
-      q: 'Une famille passe une semaine de vacances dans un village. Comment habite-t-elle le lieu ?',
-      a: 'de façon temporaire',
+      ...P.temporaire,
+      q: 'Sur une plage, un pêcheur, des touristes et un marchand agissent. Qui sont-ils ?',
+      a: 'des acteurs du lieu',
       wrong: [
-        { label: 'de façon permanente', why: 'Elle repart après une semaine : ce n’est pas permanent.' },
-        {
-          label: 'elle n’habite pas du tout le lieu',
-          why: 'Le programme dit qu’on peut habiter un lieu de façon temporaire.',
-        },
-        { label: 'comme un maire', why: 'Le maire dirige la commune. Une famille en vacances ne la dirige pas.' },
+        { label: 'des touristes seulement', why: 'Le pêcheur et le marchand travaillent là.' },
+        { label: 'des habitants seulement', why: 'Les touristes ne vivent pas là toute l’année.' },
+        { label: 'des visiteurs d’un jour', why: 'Le marchand et le pêcheur ne font pas une visite.' },
       ],
-      gap: ['Un touriste habite le lieu de façon ', ', pas pour toujours.', ['temporaire', 'temporairement']],
-      quote: Q_TOURIST,
-      explain: 'Le séjour est court : celui qui passe des vacances habite le lieu de façon temporaire.',
+      gap: ['Les personnes qui agissent dans un lieu sont des ', ' (mot qui commence par act).', ['acteurs']],
+      indice: 'Chacun fait quelque chose dans ce lieu.',
+      etapes: ['Observe : chaque personne a un rôle différent.', 'Cherche le mot pour ceux qui agissent.'],
     },
     {
-      q: 'Pour pratiquer un lieu touristique (une plage, un musée), il faut pouvoir…',
+      ...P.temporaire,
+      q: 'Des touristes et des habitants partagent le même lieu. Comment le dit-on ?',
+      a: 'la cohabitation',
+      wrong: [
+        { label: 'la production', why: 'Produire, c’est fabriquer ou cultiver.' },
+        { label: 'la location', why: 'Louer, c’est payer pour utiliser un logement.' },
+        { label: 'la solitude', why: 'La solitude, c’est être seul.' },
+      ],
+      gap: ['Des acteurs différents partagent un lieu : c’est la ', ' (mot qui commence par coh).', ['cohabitation']],
+      indice: 'Pense à « habiter ensemble ».',
+      etapes: [
+        'Remarque : plusieurs groupes sont au même endroit.',
+        'Cherche un mot proche de « habiter », avec « ensemble ».',
+      ],
+    },
+    {
+      ...P.station,
+      q: 'Quel lieu est créé par et pour les touristes ?',
+      a: 'une station touristique',
+      wrong: [
+        { label: 'une usine', why: 'Une usine sert à fabriquer des objets.' },
+        { label: 'un hôpital', why: 'Un hôpital reçoit les malades.' },
+        {
+          label: 'une gare de marchandises',
+          why: 'Elle sert à charger des produits, pas à accueillir des vacanciers.',
+        },
+      ],
+      gap: ['Une ', ' touristique est créée pour les touristes (mot qui commence par s).', ['station']],
+      indice: 'On y skie ou on s’y baigne.',
+      etapes: ['Imagine un lieu fait pour les vacances.', 'Élimine les lieux pour fabriquer ou soigner.'],
+    },
+    {
+      ...P.camping,
+      q: 'Comment appelle-t-on le fait de vivre en plein air, sous la tente ?',
+      a: 'le camping',
+      wrong: [
+        { label: 'le jardinage', why: 'Jardiner, c’est s’occuper des plantes.' },
+        { label: 'la randonnée', why: 'Randonner, c’est marcher longtemps.' },
+        { label: 'la baignade', why: 'Se baigner, c’est entrer dans l’eau.' },
+      ],
+      gap: ['Vivre sous la tente, en plein air, c’est faire du ', ' (mot qui commence par camp).', ['camping']],
+      indice: 'Pense à un terrain plein de tentes.',
+      etapes: ['Imagine des tentes sur un terrain.', 'Cherche le nom de cette façon de dormir dehors.'],
+    },
+    {
+      ...P.acces,
+      q: 'Pour profiter d’une plage, que faut-il pouvoir faire ?',
       a: 'y accéder',
       wrong: [
-        { label: 'le déplacer', why: 'Un lieu ne se déplace pas : on s’y rend.' },
-        { label: 'l’acheter', why: 'Le programme dit qu’il faut pouvoir y accéder, pas l’acheter.' },
-        { label: 'le fermer', why: 'Le programme dit qu’il faut pouvoir y accéder, pas le fermer.' },
+        { label: 'l’acheter', why: 'On profite d’une plage sans la posséder.' },
+        { label: 'y construire un immeuble', why: 'Construire n’est pas nécessaire pour en profiter.' },
+        { label: 'y vivre toute l’année', why: 'On peut venir seulement quelques jours.' },
       ],
-      gap: ['Pour pratiquer un lieu, il faut pouvoir y ', ', le parcourir et le partager.', ['accéder', 'acceder']],
-      quote: Q_ACCES,
-      explain: 'Pour pratiquer un lieu, il faut pouvoir y accéder, le parcourir, en connaître les fonctions.',
+      gap: ['Pour profiter d’une plage, il faut pouvoir y ', ' (verbe qui commence par acc).', ['accéder', 'acceder']],
+      indice: 'Commence par arriver sur place.',
+      etapes: ['Demande-toi : que faire avant de se baigner ?', 'Pense au chemin qui mène à la plage.'],
     },
   ],
   paires3: [
-    ['Touriste', 'Visiteur qui séjourne un temps dans un lieu'],
-    ['Acteur', 'Personne ou groupe qui agit dans un espace'],
-    ['Cohabitation', 'Fait de vivre ou d’agir ensemble au même endroit'],
+    ['Touriste', 'Dort loin de chez lui'],
+    ['Habitant', 'Vit là toute l’année'],
+    ['Station', 'Lieu créé pour les vacanciers'],
   ],
   paires5: [
-    ['Touriste', 'Visiteur qui séjourne un temps dans un lieu'],
-    ['Acteur', 'Personne ou groupe qui agit dans un espace'],
-    ['Cohabitation', 'Fait de vivre ou d’agir ensemble au même endroit'],
-    ['Temporaire', 'Qui ne dure pas toujours'],
-    ['Accéder', 'Pouvoir arriver dans un lieu'],
+    ['Touriste', 'Dort loin de chez lui'],
+    ['Habitant', 'Vit là toute l’année'],
+    ['Station', 'Lieu créé pour les vacanciers'],
+    ['Camping', 'Vivre sous la tente'],
+    ['Cohabitation', 'Partage d’un même lieu'],
   ],
   libres: [
     {
-      q: 'Un touriste habite un lieu de façon … (un mot : pas pour toujours).',
-      accepted: ['temporaire', 'temporairement'],
-      traps: [
-        { text: 'permanente', why: 'Permanent veut dire « pour toujours ». Un touriste repart.' },
-        { text: 'éternelle', why: 'Éternel veut dire « sans fin ». Un touriste repart.' },
-      ],
-      quote: Q_TOURIST,
-      explain: 'Un touriste habite le lieu de façon temporaire.',
+      ...P.touriste,
+      q: 'Écris le nom d’une personne qui dort loin de chez elle pour son plaisir.',
+      accepted: TOURISTE,
+      traps: pieges(
+        ['habitant', 'L’habitant vit là toute l’année.'],
+        ['visiteur', 'Un visiteur peut repartir le soir même. Cherche un mot plus précis.'],
+      ),
+      indice: 'Pense aux vacances.',
+      etapes: ['Pense à quelqu’un qui part en vacances.', 'Écris le nom de cette personne.'],
     },
     {
-      q: 'Dans un espace touristique cohabitent divers … (un mot : les personnes ou groupes qui agissent).',
-      accepted: ['acteurs', 'acteur', 'les acteurs'],
-      traps: [
-        { text: 'paysages', why: 'Un paysage se regarde : il n’agit pas.' },
-        { text: 'volcans', why: 'Un volcan est un relief, pas une personne ni un groupe.' },
-      ],
-      quote: Q_TOURIST,
-      explain: 'On y observe la cohabitation de divers acteurs.',
+      ...P.temporaire,
+      q: 'Écris l’adjectif qui veut dire « qui ne dure pas toujours ».',
+      accepted: TEMPORAIRE,
+      traps: pieges(
+        ['permanent', 'Permanent veut dire « qui dure toujours ».'],
+        ['éternel', 'Éternel veut dire « sans fin ».'],
+      ),
+      indice: 'C’est le contraire de « pour toujours ».',
+      etapes: ['Pense à une visite qui s’arrête un jour.', 'Cherche l’adjectif contraire de « permanent ».'],
     },
     {
-      q: 'Un lieu où viennent des visiteurs pour la plage ou le musée est un espace … (un mot).',
-      accepted: ['touristique', 'touristiques', 'un espace touristique'],
-      traps: [
-        { text: 'agricole', why: 'Un espace agricole sert à cultiver, pas à accueillir des visiteurs.' },
-        { text: 'industriel', why: 'Un espace industriel sert à fabriquer, pas à accueillir des visiteurs.' },
+      ...P.temporaire,
+      q: 'Des acteurs différents partagent un même lieu. Écris le nom de ce partage, vu dans la leçon.',
+      accepted: COHABITATION,
+      traps: pieges(
+        ['colocation', 'La colocation, c’est louer un logement à plusieurs.'],
+        ['solitude', 'La solitude, c’est être seul.'],
+      ),
+      indice: 'Le mot ressemble à « habiter ».',
+      etapes: ['Pense à plusieurs groupes au même endroit.', 'Trouve le nom qui ressemble à « habiter ».'],
+    },
+    {
+      ...P.temporaire,
+      q: 'Écris le mot de la leçon : une personne ou un groupe qui agit dans un lieu.',
+      accepted: [
+        ...avec(['un ', 'l’'], 'acteur'),
+        ...avec(['une ', 'l’'], 'actrice'),
+        'acteurs',
+        'des acteurs',
+        'les acteurs',
       ],
-      quote: Q_TOURISTIQUE,
-      explain: 'Le programme étudie « se loger, travailler… » dans un espace touristique.',
+      traps: pieges(
+        ['spectateur', 'Un spectateur regarde. Ici, la personne agit.'],
+        ['paysage', 'Un paysage se regarde : il n’agit pas.'],
+      ),
+      indice: 'Le mot ressemble à « agir ».',
+      etapes: ['Pense au pêcheur et au marchand de la plage.', 'Cherche le nom qui ressemble à « action ».'],
     },
   ],
   docs: [
     {
       title: 'Une semaine à la mer',
       lines: [
-        'Une famille loue un appartement au bord de la mer pour une semaine.',
-        'Un restaurateur sert les touristes. Un pêcheur vend son poisson. Des habitants se promènent sur la plage.',
+        'En août, la famille Roux dort sept nuits au bord de la mer, pour se détendre.',
+        'Un restaurateur sert des repas. Un pêcheur vend son poisson.',
+        'Des villageois se promènent sur la plage.',
       ],
       qs: [
         {
-          q: 'Que montre ce texte pour la famille ?',
-          a: 'elle habite le lieu de façon temporaire',
-          wrong: [
-            { label: 'elle habite là toute l’année', why: 'Le texte dit qu’elle loue pour une semaine.' },
-            { label: 'elle dirige le village', why: 'Le texte ne dit rien de tel : elle est en vacances.' },
-          ],
-          quote: Q_TOURIST,
-          explain: 'Une location d’une semaine, c’est habiter un lieu de façon temporaire.',
+          ...P.touriste,
+          q: 'Quel nom donne-t-on aux membres de la famille Roux ici ?',
+          accepted: TOURISTE,
+          traps: pieges(
+            ['villageois', 'Les villageois vivent là. La famille vient seulement pour sept nuits.'],
+            ['restaurateurs', 'La famille ne sert pas de repas.'],
+          ),
+          indice: 'Regarde la durée et le but du séjour.',
+          etapes: ['Lis la première ligne du texte.', 'Cherche le nom de ceux qui viennent se détendre.'],
         },
         {
-          q: 'Que montre ce texte sur les personnes présentes sur la plage ?',
-          a: 'la cohabitation de divers acteurs',
-          wrong: [
-            {
-              label: 'il n’y a qu’un seul acteur',
-              why: 'Le texte en cite plusieurs : touristes, restaurateur, pêcheur, habitants.',
-            },
-            {
-              label: 'les touristes sont seuls au monde',
-              why: 'Le texte montre aussi un restaurateur, un pêcheur et des habitants.',
-            },
-          ],
-          quote: Q_TOURIST,
-          explain: 'Touristes, restaurateur, pêcheur, habitants : divers acteurs cohabitent.',
+          ...P.temporaire,
+          q: 'La famille repart après sept nuits. De quelle façon habite-t-elle ce lieu ?',
+          accepted: DE_FACON_TEMPORAIRE,
+          traps: pieges(
+            ['permanente', 'La famille repart : elle ne reste pas toujours.'],
+            ['définitive', 'Définitive veut dire « pour toujours ».'],
+          ),
+          indice: 'Écris un adjectif. Pense à la durée.',
+          etapes: ['Lis la première ligne et la question.', 'Cherche l’adjectif contraire de « permanent ».'],
+        },
+        {
+          ...P.temporaire,
+          q: 'Tous partagent la plage et le village. Écris le nom de ce partage.',
+          accepted: COHABITATION,
+          traps: pieges(
+            ['colocation', 'La colocation, c’est partager un logement loué.'],
+            ['production', 'Produire, c’est fabriquer ou cultiver.'],
+          ),
+          indice: 'Le mot ressemble à « habiter ».',
+          etapes: ['Lis les trois lignes et compte les groupes.', 'Cherche le mot de la leçon pour ce partage.'],
         },
       ],
     },
     {
-      title: 'Au musée',
-      lines: ['On arrive au musée en train, en bus ou à pied.', 'Il est ouvert tous les jours.'],
+      title: 'Les vacances d’Inès',
+      lines: [
+        'Inès pose sa tente près d’un lac pour cinq nuits.',
+        'Elle est venue de loin pour son plaisir.',
+        'Chaque matin, elle croise des habitants qui font leurs courses.',
+      ],
       qs: [
         {
-          q: 'De quoi a-t-on besoin pour pratiquer ce lieu ?',
-          a: 'pouvoir y accéder',
-          wrong: [
-            { label: 'pouvoir le déplacer', why: 'Un musée ne se déplace pas : on s’y rend.' },
-            { label: 'être seul dedans', why: 'Le programme dit qu’on partage un lieu avec d’autres.' },
-          ],
-          quote: Q_ACCES,
-          explain: 'Train, bus, à pied : le texte parle de la façon d’y accéder.',
+          ...P.camping,
+          q: 'Quel nom donne-t-on à cette façon de dormir dehors ?',
+          accepted: CAMPING,
+          traps: pieges(['hôtel', 'À l’hôtel, on dort dans une chambre.'], ['randonnée', 'Randonner, c’est marcher.']),
+          indice: 'Regarde l’objet qu’Inès installe.',
+          etapes: ['Lis la première ligne du texte.', 'Cherche le nom de la vie sous la tente.'],
+        },
+        {
+          ...P.touriste,
+          q: 'Inès est ici cinq nuits. Quel nom peut-on lui donner ?',
+          accepted: CAMPEUSE,
+          traps: pieges(['habitante', 'Inès repart après cinq nuits.'], ['voisine', 'Inès est venue de loin.']),
+          indice: 'Pense aux vacances et au voyage.',
+          etapes: ['Lis les deux premières lignes.', 'Nomme une personne venue de loin pour son plaisir.'],
+        },
+      ],
+    },
+    {
+      title: 'La sortie de Tom',
+      lines: [
+        'Tom vit à Lyon.',
+        'Samedi, il prend le train pour voir un musée dans une autre ville.',
+        'Le soir, il rentre dormir chez lui.',
+      ],
+      qs: [
+        {
+          ...P.excursion,
+          q: 'Combien de nuits Tom passe-t-il sur place, dans l’autre ville ? Écris un nombre.',
+          accepted: ['0', 'zéro', 'zero', 'aucune', 'aucune nuit', '0 nuit', 'zéro nuit'],
+          traps: pieges(
+            ['1', 'Le soir, Tom rentre chez lui : il ne dort pas là-bas.'],
+            ['une', 'Le soir, Tom rentre chez lui : il ne dort pas là-bas.'],
+          ),
+          indice: 'Regarde où Tom dort le soir.',
+          etapes: ['Lis la dernière ligne du texte.', 'Compte les nuits passées dans l’autre ville.'],
         },
       ],
     },
@@ -383,171 +680,273 @@ const espacesTouristiques: Notion = {
 
 // ——— Notion 3 : se loger ———
 
-const logement: Notion = {
+const logement: NotionGuidee = {
   id: 'gcm1-logement',
   title: 'Se loger',
-  hint: 'Pense à la différence entre dormir chez toi et vivre dans ton quartier.',
   memo: [
-    'Se loger, c’est avoir un **logement** : un lieu où l’on vit. Mais **habiter**, c’est plus que **résider**.',
-    'Habiter, c’est aussi pratiquer les lieux autour : l’école, les magasins, les **loisirs**. Ce sont des actes du **quotidien**.',
-    'Exemple : tu résides dans ton appartement, mais tu habites aussi ton quartier.',
+    'Un **logement** est un local où l’on habite, comme un appartement.',
+    '**Résider**, c’est avoir son **domicile** quelque part.',
+    'Habiter, c’est aussi pratiquer les lieux autour : école, magasins, **loisirs**.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'Pour les géographes, habiter, c’est bien plus qu’avoir son domicile quelque part !',
+    source: P.habiter.source,
+    citation: P.habiter.quote,
+  },
   faits: [
     {
-      q: 'Se loger, travailler, se cultiver, avoir des… Quel mot complète le titre du thème ?',
-      a: 'loisirs',
+      ...P.logement,
+      q: 'Comment appelle-t-on un local fait pour y habiter ?',
+      a: 'un logement',
       wrong: [
-        { label: 'soucis', why: 'Le thème parle des actes du quotidien : les loisirs en font partie, pas les soucis.' },
-        { label: 'impôts', why: 'Les impôts ne sont pas au titre de ce thème.' },
-        { label: 'voyages en avion', why: 'Le titre dit « avoir des loisirs ».' },
+        { label: 'un magasin', why: 'Dans un magasin, on achète.' },
+        { label: 'un bureau', why: 'Dans un bureau, on travaille.' },
+        { label: 'un stade', why: 'Au stade, on fait du sport.' },
       ],
-      gap: ['Se loger, travailler, se cultiver, avoir des ', ' en France.', ['loisirs']],
-      quote: Q_THEME,
-      explain: 'Le thème s’intitule : se loger, travailler, se cultiver, avoir des loisirs en France.',
+      gap: ['Un local fait pour y habiter est un ', ' (mot qui commence par log).', ['logement', 'logis']],
+      indice: 'Pense à l’endroit où tu dors chaque soir.',
+      etapes: ['Pense à l’endroit où tu dors chaque soir.', 'Élimine les lieux pour acheter, travailler ou jouer.'],
     },
     {
-      q: 'Habiter ne se réduit pas à…',
-      a: 'résider, avoir son domicile quelque part',
+      ...P.appartement,
+      q: 'Quel logement est fait de plusieurs pièces, dans un immeuble ?',
+      a: 'un appartement',
       wrong: [
-        { label: 'voyager loin', why: 'Le programme oppose habiter à résider, pas à voyager.' },
-        { label: 'pratiquer des lieux', why: 'C’est l’inverse : habiter, c’est aussi pratiquer des lieux.' },
-        { label: 'observer son quartier', why: 'Observer et pratiquer ses espaces de vie fait partie d’habiter.' },
+        { label: 'une maison avec jardin', why: 'La maison est un bâtiment à part, pas une partie d’immeuble.' },
+        { label: 'une tente', why: 'Une tente se pose dehors.' },
+        { label: 'un bureau', why: 'Un bureau sert à travailler, pas à se loger.' },
       ],
-      gap: ['Habiter ne se réduit pas à ', ', avoir son domicile quelque part.', ['résider', 'resider']],
-      quote: Q_HABITER,
-      explain: 'Résider, c’est avoir son domicile quelque part. Habiter est plus large.',
+      gap: ['Dans cet immeuble, la famille habite un ', ' (mot qui commence par app).', ['appartement', 'appart']],
+      indice: 'Il y en a plusieurs à chaque immeuble.',
+      etapes: ['Imagine les portes dans l’escalier d’un immeuble.', 'Cherche le logement qui se trouve derrière.'],
     },
     {
-      q: 'Quel est le point commun entre se loger, travailler et avoir des loisirs ?',
-      a: 'ce sont des actes du quotidien',
+      ...P.habiter,
+      q: 'Quel verbe veut dire « avoir son domicile quelque part » ?',
+      a: 'résider',
       wrong: [
-        {
-          label: 'ce sont des vacances',
-          why: 'Les vacances ne sont pas tous les jours : ici on parle d’actes du quotidien.',
-        },
-        { label: 'ce sont des métiers', why: 'Un loisir n’est pas un métier : ce sont des actes de tous les jours.' },
-        { label: 'ce sont des lieux', why: 'Se loger est un acte, pas un lieu : on l’accomplit dans des lieux.' },
+        { label: 'voyager', why: 'Voyager, c’est se déplacer.' },
+        { label: 'visiter', why: 'Visiter, c’est passer un moment dans un lieu.' },
+        { label: 'travailler', why: 'Travailler, c’est faire un métier.' },
       ],
-      gap: ['Le travail, les achats, les loisirs sont des actes du ', '.', ['quotidien']],
-      quote: Q_PRATIQUER,
-      explain: 'Pratiquer un lieu, c’est y accomplir des actes du quotidien.',
+      gap: [
+        'Avoir son domicile quelque part, c’est ',
+        ' à cet endroit (verbe qui commence par rés).',
+        ['résider', 'resider'],
+      ],
+      indice: 'Le domicile, c’est l’endroit où l’on vit.',
+      etapes: ['Pense au mot « domicile ».', 'Élimine les verbes de voyage et de travail.'],
     },
     {
-      q: 'Pour pratiquer un lieu, il faut pouvoir y accéder, le parcourir et en connaître…',
-      a: 'les fonctions',
+      ...P.habiter,
+      q: 'Dormir chez toi et te servir de ton quartier : quel verbe dit les deux ?',
+      a: 'habiter',
       wrong: [
-        { label: 'le prix', why: 'Le programme demande d’en connaître les fonctions, pas le prix.' },
-        { label: 'le nombre de fenêtres', why: 'Le nombre de fenêtres ne dit pas à quoi sert un lieu.' },
-        { label: 'la date de construction', why: 'Le programme demande d’en connaître les fonctions.' },
+        { label: 'dormir', why: 'Dormir ne dit rien de la vie dans le quartier.' },
+        { label: 'déménager', why: 'Déménager, c’est changer de logement.' },
+        { label: 'voyager', why: 'Voyager, c’est partir ailleurs.' },
       ],
-      gap: ['Il faut en connaître les ', ' et le partager avec d’autres.', ['fonctions']],
-      quote: Q_ACCES,
-      explain: 'Pour pratiquer un lieu, on doit en connaître les fonctions et le partager avec d’autres.',
+      gap: [
+        'Dormir chez soi et se servir de son quartier, c’est ',
+        ' ce lieu (verbe qui commence par h).',
+        ['habiter'],
+      ],
+      indice: 'Ce verbe veut dire plus que « résider ».',
+      etapes: ['Pense à un verbe plus large que « résider ».', 'Élimine les verbes de sommeil et de départ.'],
+    },
+    {
+      ...P.pratiquer,
+      q: 'Tu vas à l’école et au magasin. Que fais-tu de ces lieux ?',
+      a: 'je les pratique',
+      wrong: [
+        { label: 'je les fabrique', why: 'Tu ne construis pas ces lieux.' },
+        { label: 'je les déménage', why: 'Un lieu ne se déménage pas.' },
+        { label: 'je les loue', why: 'Tu t’en sers sans les louer.' },
+      ],
+      gap: ['Se servir d’un lieu chaque jour, c’est le ', ' (verbe qui commence par prat).', ['pratiquer']],
+      indice: 'Il s’agit de se servir du lieu.',
+      etapes: ['Observe : tu utilises ces lieux.', 'Cherche le verbe de la leçon pour « s’en servir ».'],
+    },
+    {
+      ...P.pratiquer,
+      q: 'Aller au cinéma ou à la piscine pour s’amuser, comment ça s’appelle ?',
+      a: 'des loisirs',
+      wrong: [
+        { label: 'des achats', why: 'Les achats, c’est acheter des choses.' },
+        { label: 'des métiers', why: 'Un métier, c’est un travail.' },
+        { label: 'des logements', why: 'Un logement est un endroit où l’on habite.' },
+      ],
+      gap: ['Jouer ou voir un film pour s’amuser : ce sont des ', ' (mot qui commence par l).', ['loisirs', 'loisir']],
+      indice: 'Pense à ton temps libre.',
+      etapes: ['Demande-toi pourquoi on y va : pour s’amuser.', 'Élimine l’argent, le travail et le logement.'],
+    },
+    {
+      ...P.quotidien,
+      q: 'Que veut dire le mot « quotidien » ?',
+      a: 'qui se fait tous les jours',
+      wrong: [
+        { label: 'qui se fait une fois par an', why: 'Une fois par an, c’est « annuel ».' },
+        { label: 'qui se fait seulement en vacances', why: 'Les vacances ne reviennent pas chaque jour.' },
+        { label: 'qui se fait chaque mois', why: 'Chaque mois, c’est « mensuel ».' },
+      ],
+      gap: [
+        'Une activité qui se fait chaque jour est une activité ',
+        ' (mot qui commence par q).',
+        ['quotidienne', 'quotidien'],
+      ],
+      indice: 'Pense au mot « jour ».',
+      etapes: ['Pense à ce que tu fais chaque matin.', 'Élimine « une fois par an » et « chaque mois ».'],
     },
   ],
   paires3: [
-    ['Résider', 'Avoir son domicile quelque part'],
-    ['Habiter', 'Organiser et pratiquer ses espaces de vie'],
-    ['Loisirs', 'Activités pour se détendre'],
+    ['Résider', 'Avoir son domicile'],
+    ['Appartement', 'Logement dans un immeuble'],
+    ['Loisirs', 'Activités pour s’amuser'],
   ],
   paires5: [
-    ['Résider', 'Avoir son domicile quelque part'],
-    ['Habiter', 'Organiser et pratiquer ses espaces de vie'],
-    ['Loisirs', 'Activités pour se détendre'],
-    ['Quotidien', 'Qui se passe tous les jours'],
-    ['Logement', 'Lieu où l’on vit et où l’on dort'],
+    ['Résider', 'Avoir son domicile'],
+    ['Appartement', 'Logement dans un immeuble'],
+    ['Loisirs', 'Activités pour s’amuser'],
+    ['Quotidien', 'Qui revient chaque jour'],
+    ['Habiter', 'Vivre et pratiquer des lieux'],
   ],
   libres: [
     {
-      q: 'Avoir son domicile quelque part, c’est … (un verbe en -er).',
-      accepted: ['résider', 'resider'],
-      traps: [
-        { text: 'voyager', why: 'Voyager, c’est se déplacer. Le mot cherché veut dire « avoir son domicile ».' },
-        {
-          text: 'visiter',
-          why: 'Visiter, c’est passer un moment dans un lieu. Le mot cherché veut dire « avoir son domicile ».',
-        },
-        {
-          text: 'habiter',
-          why: 'Habiter est plus large : c’est aussi pratiquer les lieux. Ici, on cherche seulement « avoir son domicile ».',
-        },
-      ],
-      quote: Q_HABITER,
-      explain: 'Résider, c’est avoir son domicile quelque part.',
+      ...P.habiter,
+      q: 'Écris le verbe de la leçon qui dit seulement « avoir son domicile ».',
+      accepted: RESIDER,
+      traps: pieges(
+        ['habiter', 'Habiter est plus large : c’est aussi pratiquer les lieux.'],
+        ['voyager', 'Voyager, c’est se déplacer.'],
+      ),
+      indice: 'Pense à ton domicile, ton adresse.',
+      etapes: ['Pense à l’adresse de ta maison.', 'Écris le verbe qui parle seulement du domicile.'],
     },
     {
-      q: 'Se loger est un acte du … (un mot : de tous les jours).',
-      accepted: ['quotidien', 'le quotidien'],
-      traps: [
-        {
-          text: 'dimanche',
-          why: 'Le dimanche n’arrive qu’une fois par semaine. Le mot cherché veut dire « de tous les jours ».',
-        },
-        { text: 'hasard', why: 'Le hasard n’a rien à voir : on parle des actes de tous les jours.' },
-      ],
-      quote: Q_PRATIQUER,
-      explain: 'Se loger, travailler, avoir des loisirs : ce sont des actes du quotidien.',
+      ...P.pratiquer,
+      q: 'Écris le nom des activités qu’on fait pour s’amuser.',
+      accepted: LOISIRS,
+      traps: pieges(
+        ['achats', 'Les achats, c’est acheter des choses.'],
+        ['travail', 'Le travail est un métier, pas un amusement.'],
+      ),
+      indice: 'On les fait pendant son temps libre.',
+      etapes: ['Pense au cinéma, à la piscine, aux jeux.', 'Trouve le nom qui les réunit.'],
     },
     {
-      q: 'Habiter, c’est organiser et … ses espaces de vie (un verbe en -er).',
-      accepted: ['pratiquer'],
-      traps: [
-        { text: 'oublier', why: 'On n’oublie pas ses espaces de vie : on les organise et on s’en sert.' },
-        { text: 'vendre', why: 'Vendre n’est pas ce que dit le programme : on pratique ses espaces de vie.' },
-      ],
-      quote: Q_HABITER,
-      explain: 'Habiter, c’est observer comment les humains organisent et pratiquent leurs espaces de vie.',
+      ...P.quotidien,
+      q: 'Écris l’adjectif qui veut dire « qui revient chaque jour ».',
+      accepted: QUOTIDIEN,
+      traps: pieges(
+        ['annuel', 'Annuel veut dire « chaque année ».'],
+        ['mensuel', 'Mensuel veut dire « chaque mois ».'],
+      ),
+      indice: 'Pense à un mot qui parle de « tous les jours ».',
+      etapes: ['Pense à ce qui se répète chaque matin.', 'Cherche l’adjectif qui parle de chaque jour.'],
+    },
+    {
+      ...P.appartement,
+      q: 'Écris le nom d’un logement de plusieurs pièces, situé dans un immeuble.',
+      accepted: APPARTEMENT,
+      traps: pieges(
+        ['immeuble', 'L’immeuble est le bâtiment entier.'],
+        ['maison', 'Une maison n’est pas une partie d’immeuble.'],
+      ),
+      indice: 'Ce n’est pas le bâtiment entier.',
+      etapes: ['Pense à une porte dans un escalier.', 'Écris le nom du logement derrière cette porte.'],
     },
   ],
   docs: [
     {
-      title: 'Mon quartier',
+      title: 'Le quartier de Lina',
       lines: [
-        'Une élève dort dans son appartement.',
-        'Le matin, elle va à l’école à pied. Le mercredi, elle joue au stade.',
+        'Lina dort et mange avec sa famille dans quelques pièces au troisième étage d’un immeuble.',
+        'Elle achète du pain à la boulangerie d’en face.',
+        'Le mercredi, elle nage à la piscine pour s’amuser.',
       ],
       qs: [
         {
-          q: 'Quel mot décrit le fait d’avoir son domicile quelque part, comme son appartement ?',
-          a: 'résider',
-          wrong: [
-            {
-              label: 'pratiquer un lieu',
-              why: 'Pratiquer, c’est s’en servir pour des actes du quotidien, comme aller à l’école.',
-            },
-            { label: 'voyager', why: 'Voyager, c’est partir loin : elle reste dans son quartier.' },
-          ],
-          quote: Q_HABITER,
-          explain: 'Avoir son domicile quelque part, c’est résider.',
+          ...P.appartement,
+          q: 'Quel nom précis donne-t-on au logement de Lina ?',
+          accepted: APPARTEMENT,
+          traps: pieges(
+            ['immeuble', 'L’immeuble est le bâtiment entier.'],
+            ['maison', 'Lina vit dans des pièces au milieu d’un immeuble.'],
+          ),
+          indice: 'Ce logement est une partie d’un immeuble.',
+          etapes: ['Lis la première ligne du texte.', 'Cherche le nom des pièces d’une famille dans un immeuble.'],
         },
         {
-          q: 'Que fait-elle en allant à l’école et au stade ?',
-          a: 'elle pratique des lieux',
-          wrong: [
-            {
-              label: 'elle réside seulement',
-              why: 'Résider, c’est avoir son domicile. Aller à l’école et au stade, c’est pratiquer des lieux.',
-            },
-            { label: 'elle déménage', why: 'Déménager, c’est changer de domicile : le texte n’en parle pas.' },
-          ],
-          quote: Q_PRATIQUER,
-          explain: 'École et loisirs sont des actes du quotidien : elle pratique ces lieux.',
+          ...P.pratiquer,
+          q: 'La piscine sert à s’amuser. Quel nom donne-t-on à ce genre d’activités ?',
+          accepted: LOISIRS,
+          traps: pieges(
+            ['achats', 'Lina n’achète rien à la piscine.'],
+            ['travail', 'Nager pour s’amuser n’est pas un métier.'],
+          ),
+          indice: 'Pense au temps libre.',
+          etapes: ['Lis la dernière ligne du texte.', 'Cherche le nom des activités pour s’amuser.'],
+        },
+        {
+          ...P.habiter,
+          q: 'Lina dort ici et se sert de son quartier. Quel verbe résume tout ?',
+          accepted: HABITER,
+          traps: pieges(
+            ['résider', 'Résider parle seulement du domicile.'],
+            ['dormir', 'Dormir ne dit rien de la boulangerie ni de la piscine.'],
+          ),
+          indice: 'C’est un verbe plus large que « résider ».',
+          etapes: ['Lis les trois lignes du texte.', 'Cherche le verbe qui dit « dormir et vivre son quartier ».'],
         },
       ],
     },
     {
-      title: 'Le week-end',
-      lines: ['Samedi, un enfant va au cinéma avec sa famille.', 'Dimanche, il va à la piscine.'],
+      title: 'La semaine de Karim',
+      lines: [
+        'Karim a son adresse dans un village.',
+        'Chaque jour, il va dans la ville voisine.',
+        'Il y travaille, y fait ses courses et y voit des films.',
+      ],
       qs: [
         {
-          q: 'Comment appelle-t-on ces sorties dans le programme ?',
-          a: 'des loisirs',
-          wrong: [
-            { label: 'du travail', why: 'Le cinéma et la piscine ne sont pas du travail : ce sont des loisirs.' },
-            { label: 'des achats', why: 'Il ne s’agit pas d’acheter : ce sont des sorties pour se détendre.' },
-          ],
-          quote: Q_PRATIQUER,
-          explain: 'Le programme cite : le travail, les achats, les loisirs. Cinéma et piscine sont des loisirs.',
+          ...P.pratiquer,
+          q: 'Quel verbe de la leçon veut dire « se servir d’un lieu » ? Complète : Karim … les lieux de la ville.',
+          accepted: PRATIQUER,
+          traps: pieges(
+            ['réside', 'Résider, c’est avoir son domicile : ici, c’est au village.'],
+            ['fabrique', 'Karim ne construit pas ces lieux.'],
+          ),
+          indice: 'Pense au verbe de la leçon pour « se servir d’un lieu ».',
+          etapes: ['Lis les deux dernières lignes.', 'Cherche le verbe qui veut dire « s’en servir ».'],
+        },
+        {
+          ...P.quotidien,
+          q: 'Karim va en ville chaque jour. Écris l’adjectif qui qualifie ce trajet.',
+          accepted: QUOTIDIEN,
+          traps: pieges(
+            ['annuel', 'Annuel veut dire « une fois par an ».'],
+            ['mensuel', 'Mensuel veut dire « chaque mois ».'],
+          ),
+          indice: 'Regarde les deux premiers mots de la ligne 2.',
+          etapes: ['Lis la deuxième ligne du texte.', 'Cherche l’adjectif qui veut dire « de chaque jour ».'],
+        },
+      ],
+    },
+    {
+      title: 'Le week-end de Zoé',
+      lines: ['Samedi, Zoé joue au ballon au stade.', 'Dimanche, elle voit un film au cinéma avec son père.'],
+      qs: [
+        {
+          ...P.pratiquer,
+          q: 'Quel nom réunit ces deux sorties pour s’amuser ?',
+          accepted: LOISIRS,
+          traps: pieges(
+            ['achats', 'Zoé n’achète rien dans ce texte.'],
+            ['métiers', 'Jouer et voir un film ne sont pas un travail pour elle.'],
+          ),
+          indice: 'Pense au temps libre.',
+          etapes: ['Lis les deux lignes du texte.', 'Cherche le nom commun à ces deux sorties.'],
         },
       ],
     },
@@ -556,167 +955,273 @@ const logement: Notion = {
 
 // ——— Notion 4 : travailler ———
 
-const travail: Notion = {
+const travail: NotionGuidee = {
   id: 'gcm1-travail',
   title: 'Travailler',
-  hint: 'Pense à un métier : où se fait-il, et que produit-on ?',
   memo: [
-    'Travailler est un acte du **quotidien** : on le fait dans des lieux précis. Pour y aller, on fait un **déplacement**.',
-    'Certains lieux sont des **espaces de production** : on y fabrique ou on y cultive. Exemple : un fournil où l’on fait le pain.',
-    'Le géographe repère la **fonction** de chaque lieu avec des cartes et des photographies.',
+    'On travaille dans des lieux précis : usine, hôpital ou fournil.',
+    'Certains sont des **espaces de production** : on y produit des choses.',
+    'Pour aller au travail, on fait souvent un **déplacement**.',
   ],
+  sens: {
+    type: 'usage',
+    text: 'Tu comprends pourquoi les actes de tous les jours obligent souvent à se déplacer.',
+    source: P.actes.source,
+    citation: P.actes.quote,
+  },
   faits: [
     {
-      q: 'Les élèves découvrent la spécificité des espaces de…',
-      a: 'production',
-      wrong: [
-        { label: 'vacances', why: 'Les vacances sont liées aux espaces touristiques, pas aux espaces de production.' },
-        { label: 'repos', why: 'Un espace de production sert à produire, pas à se reposer.' },
-        { label: 'fête', why: 'Le programme parle d’espaces de production.' },
-      ],
-      gap: ['Ils découvrent la spécificité des espaces de ', '.', ['production']],
-      quote: Q_PROD,
-      explain: 'Le programme cite les espaces de production, où l’on travaille pour fabriquer ou cultiver.',
-    },
-    {
-      q: 'Parmi les actes du quotidien cités par le programme, lequel parle du métier ?',
+      ...P.travail,
+      q: 'Quelle activité demande un effort pour produire de nouvelles choses ?',
       a: 'le travail',
       wrong: [
-        { label: 'les achats', why: 'Les achats, c’est acheter. Le métier, c’est le travail.' },
-        { label: 'les loisirs', why: 'Les loisirs servent à se détendre. Le métier, c’est le travail.' },
-        { label: 'le paysage', why: 'Le paysage est ce qu’on voit : ce n’est pas un acte.' },
+        { label: 'les vacances', why: 'En vacances, on se repose.' },
+        { label: 'le sommeil', why: 'Dormir ne produit rien.' },
+        { label: 'les loisirs', why: 'Les loisirs servent à s’amuser.' },
       ],
-      gap: [
-        'Pratiquer un lieu, c’est y faire des actes du quotidien comme le ',
-        ', les achats, les loisirs.',
-        ['travail'],
-      ],
-      quote: Q_PRATIQUER,
-      explain: 'Le programme cite : le travail, les achats, les loisirs.',
+      gap: ['Faire un effort pour produire des choses, c’est le ', ' (mot qui commence par t).', ['travail']],
+      indice: 'Pense à ce que font les adultes dans leur métier.',
+      etapes: ['Pense à quelqu’un qui fabrique un objet.', 'Élimine le repos, le sommeil et les jeux.'],
     },
     {
-      q: 'Pour aller travailler, on a souvent besoin de…',
-      a: 'se déplacer',
+      ...P.usine,
+      q: 'Où fabrique-t-on beaucoup d’objets pareils avec des machines ?',
+      a: 'dans une usine',
       wrong: [
-        { label: 'ne plus bouger', why: 'Les actes du quotidien nécessitent des déplacements.' },
-        {
-          label: 'changer de pays',
-          why: 'Le programme parle de déplacements du quotidien d’un lieu à un autre, pas de changer de pays.',
-        },
-        { label: 'dormir sur place', why: 'Le programme parle de déplacements pour accomplir les actes du quotidien.' },
+        { label: 'dans un stade', why: 'Au stade, on fait du sport.' },
+        { label: 'dans un cinéma', why: 'Au cinéma, on regarde des films.' },
+        { label: 'dans une gare', why: 'À la gare, on prend le train.' },
       ],
-      gap: ['Les actes du quotidien, comme le travail, nécessitent des ', '.', ['déplacements', 'déplacement']],
-      quote: Q_ACTES,
-      explain: 'Les actes du quotidien, dont le travail, nécessitent des déplacements.',
+      gap: ['On fabrique des objets en grand nombre dans une ', ' (mot qui commence par u).', ['usine']],
+      indice: 'Pense à de grandes machines.',
+      etapes: ['Imagine un grand bâtiment plein de machines.', 'Élimine les lieux de sport, de films et de trains.'],
     },
     {
-      q: 'Quels outils aident à repérer les lieux de travail sur un territoire ?',
-      a: 'des cartes et des photographies',
+      ...P.fournil,
+      q: 'Dans quel local se trouve le four du boulanger ?',
+      a: 'dans le fournil',
       wrong: [
-        { label: 'des chansons', why: 'Une chanson ne montre pas un espace.' },
-        { label: 'des recettes', why: 'Une recette ne montre pas un espace.' },
-        { label: 'des horoscopes', why: 'Un horoscope ne montre pas un espace.' },
+        { label: 'dans le bureau', why: 'Au bureau, on écrit et on gère des papiers.' },
+        { label: 'à la gare', why: 'La gare sert à prendre le train.' },
+        { label: 'à l’hôpital', why: 'L’hôpital reçoit les malades.' },
+      ],
+      gap: ['Le local où se trouve le four du boulanger est le ', ' (mot qui commence par fourn).', ['fournil']],
+      indice: 'Ce mot ressemble à « four ».',
+      etapes: ['Pense à l’endroit où l’on cuit le pain.', 'Cherche un mot qui contient « four ».'],
+    },
+    {
+      ...P.boulanger,
+      q: 'Qui fait le pain et peut aussi le vendre ?',
+      a: 'le boulanger',
+      wrong: [
+        { label: 'le médecin', why: 'Le médecin soigne les malades.' },
+        { label: 'le conducteur de train', why: 'Il conduit le train.' },
+        { label: 'le facteur', why: 'Le facteur apporte le courrier.' },
+      ],
+      gap: ['La personne qui fait le pain est le ', ' (mot qui commence par b).', ['boulanger']],
+      indice: 'Pense aux baguettes.',
+      etapes: ['Pense aux baguettes du matin.', 'Cherche le métier qui les fabrique.'],
+    },
+    {
+      ...P.hopital,
+      q: 'Quel établissement reçoit les malades et les blessés ?',
+      a: 'l’hôpital',
+      wrong: [
+        { label: 'l’usine', why: 'À l’usine, on fabrique des objets.' },
+        { label: 'le fournil', why: 'Au fournil, on cuit le pain.' },
+        { label: 'le stade', why: 'Au stade, on fait du sport.' },
+      ],
+      gap: ['Les malades et les blessés sont reçus à l’', ' (mot qui commence par hôp).', ['hôpital', 'hopital']],
+      indice: 'Des médecins et des infirmiers y travaillent.',
+      etapes: ['Imagine des médecins et des infirmiers.', 'Cherche le lieu où ils soignent.'],
+    },
+    {
+      ...P.production,
+      q: 'Une usine fabrique des vélos. Quel genre d’espace est-ce ?',
+      a: 'un espace de production',
+      wrong: [
+        { label: 'un espace de loisirs', why: 'Les loisirs servent à s’amuser.' },
+        { label: 'un espace de logement', why: 'On ne parle pas ici d’un endroit où dormir.' },
+        { label: 'un espace de vacances', why: 'Les vacances ne fabriquent rien.' },
+      ],
+      gap: ['Un lieu où l’on fabrique des choses est un espace de ', ' (mot qui commence par prod).', ['production']],
+      indice: 'Pense au verbe « produire ».',
+      etapes: ['Regarde ce que fait l’usine : elle fabrique.', 'Cherche le nom qui vient de « produire ».'],
+    },
+    {
+      ...P.actes,
+      q: 'Marc travaille loin de chez lui. Que fait-il chaque matin ?',
+      a: 'un déplacement',
+      wrong: [
+        { label: 'un déménagement', why: 'Déménager, c’est changer de logement.' },
+        { label: 'une location', why: 'Louer, c’est payer pour utiliser un bien.' },
+        { label: 'un repos', why: 'Se reposer ne mène pas au travail.' },
+      ],
+      gap: ['Aller de chez soi au travail, c’est un ', ' (mot qui commence par dépl).', ['déplacement', 'deplacement']],
+      indice: 'Il doit aller d’un lieu à un autre.',
+      etapes: ['Repère les deux lieux : la maison et le travail.', 'Cherche le nom du passage de l’un à l’autre.'],
+    },
+    {
+      ...P.ouvrier,
+      q: 'Qui travaille de ses mains à l’usine et reçoit un salaire pour cela ?',
+      a: 'un ouvrier',
+      wrong: [
+        { label: 'un client', why: 'Le client achète, il ne travaille pas là.' },
+        { label: 'un touriste', why: 'Le touriste visite pour son plaisir.' },
+        { label: 'un élève', why: 'L’élève apprend à l’école : il n’est pas payé.' },
       ],
       gap: [
-        'Les outils du géographe : documents cartographiques, ',
-        ', systèmes d’information géographique.',
-        ['photographies', 'photos'],
+        'La personne payée pour travailler de ses mains à l’usine est un ',
+        ' (mot qui commence par ouv).',
+        ['ouvrier'],
       ],
-      quote: Q_OUTILS,
-      explain: 'Le géographe utilise des documents cartographiques et des photographies.',
+      indice: 'Il travaille avec ses mains.',
+      etapes: ['Pense à une personne qui assemble des objets.', 'Élimine celui qui achète, visite ou apprend.'],
     },
   ],
   paires3: [
-    ['Travail', 'Un acte du quotidien fait dans un lieu'],
-    ['Production', 'Fabriquer ou cultiver pour fournir des biens'],
-    ['Déplacement', 'Aller d’un lieu à un autre'],
+    ['Usine', 'Fabrique des objets'],
+    ['Fournil', 'Abrite le four à pain'],
+    ['Hôpital', 'Reçoit les malades'],
   ],
   paires5: [
-    ['Travail', 'Un acte du quotidien fait dans un lieu'],
-    ['Production', 'Fabriquer ou cultiver pour fournir des biens'],
-    ['Déplacement', 'Aller d’un lieu à un autre'],
-    ['Fonction', 'Ce à quoi sert un espace'],
-    ['Acteur', 'Personne ou groupe qui agit dans un espace'],
+    ['Usine', 'Fabrique des objets'],
+    ['Fournil', 'Abrite le four à pain'],
+    ['Hôpital', 'Reçoit les malades'],
+    ['Boulanger', 'Fait le pain'],
+    ['Déplacement', 'Aller de chez soi au travail'],
   ],
   libres: [
     {
-      q: 'Le travail, les achats et les loisirs sont des actes du … (un mot : de tous les jours).',
-      accepted: ['quotidien', 'le quotidien'],
-      traps: [
-        { text: 'hasard', why: 'Le hasard n’a rien à voir : on parle des actes de tous les jours.' },
-        {
-          text: 'dimanche',
-          why: 'Le dimanche n’arrive qu’une fois par semaine. Le mot cherché veut dire « de tous les jours ».',
-        },
-      ],
-      quote: Q_PRATIQUER,
-      explain: 'Le travail est un acte du quotidien.',
+      ...P.usine,
+      q: 'Écris le nom du lieu où des machines fabriquent beaucoup d’objets.',
+      accepted: USINE,
+      traps: pieges(['fournil', 'Au fournil, on cuit le pain.'], ['magasin', 'Dans un magasin, on vend.']),
+      indice: 'C’est un grand bâtiment plein de machines.',
+      etapes: ['Imagine des machines alignées.', 'Écris le nom de ce lieu.'],
     },
     {
-      q: 'Un espace où l’on fabrique ou cultive est un espace de … (un mot).',
-      accepted: ['production', 'la production'],
-      traps: [
-        { text: 'vacances', why: 'Les vacances sont liées aux espaces touristiques.' },
-        { text: 'repos', why: 'On ne se repose pas dans un espace de production : on y fabrique ou on y cultive.' },
-      ],
-      quote: Q_PROD,
-      explain: 'Le programme cite la spécificité des espaces de production.',
+      ...P.boulanger,
+      q: 'Écris le nom du métier de la personne qui fait le pain.',
+      accepted: BOULANGER,
+      traps: pieges(
+        ['pâtissier', 'Le pâtissier fait surtout des gâteaux.'],
+        ['boulangerie', 'La boulangerie est le lieu. On te demande le métier.'],
+      ),
+      indice: 'On lui achète des baguettes.',
+      etapes: ['Pense aux baguettes du matin.', 'Écris le métier qui les fabrique.'],
     },
     {
-      q: 'Pour aller travailler, on fait un … (un mot : aller d’un lieu à un autre).',
-      accepted: ['déplacement', 'deplacement', 'un déplacement'],
-      traps: [
-        { text: 'sommeil', why: 'Le sommeil, c’est dormir. Le mot cherché veut dire « aller d’un lieu à un autre ».' },
-        {
-          text: 'repos',
-          why: 'Le repos, c’est ne pas bouger. Le mot cherché veut dire « aller d’un lieu à un autre ».',
-        },
-      ],
-      quote: Q_ACTES,
-      explain: 'Aller travailler nécessite un déplacement.',
+      ...P.hopital,
+      q: 'Écris le nom de l’établissement public qui reçoit les malades et les blessés.',
+      accepted: HOPITAL,
+      traps: pieges(['pharmacie', 'La pharmacie vend des médicaments.'], ['école', 'L’école sert à apprendre.']),
+      indice: 'Des médecins y soignent jour et nuit.',
+      etapes: ['Imagine une ambulance qui arrive.', 'Écris le nom du lieu où elle va.'],
+    },
+    {
+      ...P.actes,
+      q: 'Écris le nom du fait d’aller de chez soi à son travail.',
+      accepted: DEPLACEMENT,
+      traps: pieges(
+        ['déménagement', 'Déménager, c’est changer de logement.'],
+        ['repos', 'Le repos, c’est ne pas bouger.'],
+      ),
+      indice: 'On passe d’un lieu à un autre.',
+      etapes: ['Pense au bus ou au vélo du matin.', 'Nomme le passage d’un lieu à un autre.'],
     },
   ],
   docs: [
     {
-      title: 'Une boulangerie',
+      title: 'La journée d’Amir',
       lines: [
-        'Un boulanger se lève à quatre heures. Il fabrique le pain dans son fournil.',
-        'Puis il le vend dans sa boutique. Les clients viennent à pied.',
+        'Amir se lève à quatre heures. Il prépare la pâte à pain près de son four.',
+        'Il cuit des baguettes pour les vendre à ses clients.',
       ],
       qs: [
         {
-          q: 'Quelle est la fonction du fournil ?',
-          a: 'fabriquer le pain',
-          wrong: [
-            { label: 'vendre aux clients', why: 'On vend dans la boutique. Le fournil sert à fabriquer.' },
-            { label: 'loger les clients', why: 'Les clients viennent à pied acheter : ils ne logent pas au fournil.' },
-          ],
-          quote: Q_IDENT,
-          explain: 'Le fournil a pour fonction de fabriquer le pain : c’est un lieu de production.',
+          ...P.boulanger,
+          q: 'Quel est le métier d’Amir ? Écris-le.',
+          accepted: BOULANGER,
+          traps: pieges(
+            ['pâtissier', 'Amir cuit des baguettes, pas des gâteaux.'],
+            ['client', 'Les clients achètent. Amir fabrique et vend.'],
+          ),
+          indice: 'Regarde ce qu’il cuit.',
+          etapes: ['Lis les deux lignes du texte.', 'Trouve le métier de celui qui fait le pain.'],
+        },
+        {
+          ...P.production,
+          q: 'Amir fabrique du pain ici. Avec un nom proche de « produire », complète : un espace de …',
+          accepted: PRODUCTION,
+          traps: pieges(
+            ['loisirs', 'Amir travaille : il ne joue pas.'],
+            ['logement', 'On ne parle pas ici de se loger.'],
+          ),
+          indice: 'Pense au verbe « produire ».',
+          etapes: ['Lis la première ligne du texte.', 'Cherche le nom qui parle de fabriquer.'],
         },
       ],
     },
     {
-      title: 'Le trajet du matin',
+      title: 'Le matin de Léa',
       lines: [
-        'Une infirmière habite à la campagne.',
-        'Chaque matin, elle prend sa voiture pour aller travailler à l’hôpital de la ville.',
+        'Léa habite à la campagne.',
+        'En ville, elle soigne des malades et des blessés dans un grand établissement public.',
+        'Chaque jour, elle roule trente minutes pour y arriver.',
       ],
       qs: [
         {
-          q: 'Que montre ce texte ?',
-          a: 'qu’on doit se déplacer pour aller travailler',
-          wrong: [
-            { label: 'qu’on travaille toujours chez soi', why: 'Le texte montre le contraire : elle va à l’hôpital.' },
-            { label: 'qu’on ne se déplace jamais', why: 'Elle prend sa voiture chaque matin.' },
-          ],
-          quote: Q_ACTES,
-          explain: 'Le lieu de travail est loin du logement : les actes du quotidien nécessitent des déplacements.',
+          ...P.hopital,
+          q: 'Quel est le nom du lieu où Léa travaille ? Écris-le.',
+          accepted: HOPITAL,
+          traps: pieges(
+            ['pharmacie', 'À la pharmacie, on achète des médicaments.'],
+            ['mairie', 'La mairie sert à diriger la commune.'],
+          ),
+          indice: 'On y reçoit les blessés.',
+          etapes: ['Lis la deuxième ligne du texte.', 'Cherche le grand lieu de soins.'],
+        },
+        {
+          ...P.actes,
+          q: 'Léa roule de chez elle à son travail. Quel nom donne-t-on à cela ?',
+          accepted: DEPLACEMENT,
+          traps: pieges(['déménagement', 'Léa garde le même logement.'], ['loisir', 'Ce n’est pas pour s’amuser.']),
+          indice: 'Elle passe d’un lieu à un autre.',
+          etapes: ['Lis la dernière ligne du texte.', 'Nomme ce passage de la maison au travail.'],
+        },
+      ],
+    },
+    {
+      title: 'Des vélos en série',
+      lines: [
+        'Dans un grand établissement, des machines fabriquent des vélos en série.',
+        'Julie y travaille de ses mains : elle assemble les roues. Elle est payée pour cela.',
+      ],
+      qs: [
+        {
+          ...P.usine,
+          q: 'Quel nom donne-t-on à ce lieu de fabrication ? Écris-le.',
+          accepted: USINE,
+          traps: pieges(['magasin', 'Dans un magasin, on vend.'], ['fournil', 'Au fournil, on cuit le pain.']),
+          indice: 'Des machines y travaillent en grand nombre.',
+          etapes: ['Lis la première ligne du texte.', 'Cherche le nom d’un lieu où l’on fabrique en série.'],
+        },
+        {
+          ...P.ouvrier,
+          q: 'Quel nom désigne Julie, payée pour travailler de ses mains ?',
+          accepted: OUVRIER,
+          traps: pieges(
+            ['cliente', 'Julie ne vient pas acheter.'],
+            ['patronne', 'Le texte dit qu’elle est payée pour assembler : elle ne dirige pas.'],
+          ),
+          indice: 'Elle assemble des roues avec ses mains.',
+          etapes: ['Lis la deuxième ligne du texte.', 'Cherche le nom de celui qui travaille de ses mains.'],
         },
       ],
     },
   ],
 };
 
-export const NOTIONS: readonly Notion[] = [espacesUrbains, espacesTouristiques, logement, travail];
-export const SKILLS: readonly Skill[] = NOTIONS.map((n) => notion(n));
+export const NOTIONS: readonly NotionGuidee[] = [espacesUrbains, espacesTouristiques, logement, travail];
+export const SKILLS: readonly Skill[] = NOTIONS.map((n) => notionGuidee(n));

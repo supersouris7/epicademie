@@ -5,7 +5,9 @@ import { CE2_CHAPTERS } from '../ce2.ts';
 import {
   ANGLAIS_REFERENTIAL,
   ESPAGNOL_REFERENTIAL,
+  FRANCAIS_REFERENTIAL,
   GEOGRAPHIE_REFERENTIAL,
+  HISTOIRE_REFERENTIAL,
   MATHS_REFERENTIAL,
   REFERENTIALS,
   SCIENCES_REFERENTIAL,
@@ -106,8 +108,16 @@ describe("référentiel d'anglais (effectifs figés)", () => {
 describe("référentiel d'espagnol (effectifs figés)", () => {
   it('fige les effectifs attendus (changer = incrémenter la version)', () => {
     const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('espagnol', g).length]));
-    expect(counts).toEqual({ ce2: 0, cm1: 0, cm2: 0, '6e': 0, '5e': 6, '4e': 6, '3e': 4 });
-    expect(ESPAGNOL_REFERENTIAL.version).toBe(2);
+    expect(counts).toEqual({ ce2: 0, cm1: 0, cm2: 0, '6e': 0, '5e': 6, '4e': 6, '3e': 6 });
+    expect(ESPAGNOL_REFERENTIAL.version).toBe(3);
+  });
+});
+
+describe('référentiel de français (effectifs figés)', () => {
+  it('fige les effectifs attendus (changer = incrémenter la version)', () => {
+    const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('francais', g).length]));
+    expect(counts).toEqual({ ce2: 0, cm1: 11, cm2: 11, '6e': 10, '5e': 10, '4e': 10, '3e': 10 });
+    expect(FRANCAIS_REFERENTIAL.version).toBe(1);
   });
 });
 
@@ -119,11 +129,19 @@ describe('référentiel de géographie (effectifs figés)', () => {
   });
 });
 
+describe("référentiel d'histoire (effectifs figés)", () => {
+  it('fige les effectifs attendus (changer = incrémenter la version)', () => {
+    const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('histoire', g).length]));
+    expect(counts).toEqual({ ce2: 0, cm1: 6, cm2: 8, '6e': 7, '5e': 6, '4e': 6, '3e': 7 });
+    expect(HISTOIRE_REFERENTIAL.version).toBe(1);
+  });
+});
+
 describe('référentiel de sciences (effectifs figés)', () => {
   it('fige les effectifs attendus (changer = incrémenter la version)', () => {
     const counts = Object.fromEntries(GRADES.map((g) => [g, competencesOf('sciences', g).length]));
-    expect(counts).toEqual({ cm1: 4, cm2: 5, '6e': 9, '5e': 11, '4e': 11, '3e': 10 });
-    expect(SCIENCES_REFERENTIAL.version).toBe(2);
+    expect(counts).toEqual({ cm1: 4, cm2: 5, '6e': 9, '5e': 11, '4e': 11, '3e': 11 });
+    expect(SCIENCES_REFERENTIAL.version).toBe(3);
   });
 });
 

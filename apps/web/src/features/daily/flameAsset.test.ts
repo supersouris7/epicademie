@@ -4,24 +4,42 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
-const STRIP = fileURLToPath(new URL('../../../public/assets/effects/flame/strip.webp', import.meta.url));
+const DIR = '../../../public/assets/effects/flame';
+const LAYERS = ['couche-rouge', 'couche-jaune', 'couche-volute', 'couche-etincelles'] as const;
+const file = (name: string) => fileURLToPath(new URL(`${DIR}/${name}.webp`, import.meta.url));
 
-describe('bande de la flamme', () => {
-  it('8 images carrées, moins de 200 Ko', async () => {
-    const { width, height, hasAlpha } = await sharp(STRIP).metadata();
-    expect(width).toBe(8 * height);
-    expect(hasAlpha).toBe(true);
-    expect(statSync(STRIP).size).toBeLessThan(200 * 1024);
+describe('couches de la flamme (découpées par assets:flame)', () => {
+  it('quatre couches carrées, même taille, transparentes, légères — plus l’image complète', async () => {
+    const sizes: [number, number][] = [];
+    for (const name of [...LAYERS, 'complete']) {
+      const meta = await sharp(file(name)).metadata();
+      expect(meta.hasAlpha).toBe(true);
+      sizes.push([meta.width, meta.height]);
+      expect(statSync(file(name)).size).toBeLessThan(60 * 1024);
+    }
+    // Les quatre couches se superposent telles quelles : même repère carré.
+    for (const [w, h] of sizes.slice(0, 4)) {
+      expect([w, h]).toEqual(sizes[0]);
+      expect(w).toBe(h);
+    }
   });
 
-  it('boucle à 8 images/s en 8 pas, translateX seul', () => {
-    const css = readFileSync(fileURLToPath(new URL('./flame.css', import.meta.url)), 'utf8');
-    expect(css).toContain('animation: flame-sprites 1s steps(8) infinite');
-    // Le défilement n'utilise que translateX : composé par la carte graphique, fluide sur téléphone.
-    const keyframes = css.slice(css.indexOf('@keyframes flame-sprites'), css.indexOf('.flame-sprites'));
-    expect(keyframes).toContain('translateX(0)');
-    // La huitième image est atteinte : -87,5 % de la largeur de l'image (800 % du cadre).
-    expect(keyframes).toContain('translateX(-87.5%)');
-    expect(keyframes).not.toMatch(/rotate|skew|scale\(|background|left:|top:|margin/);
+  it('l’animation ne touche que transform et opacity (fluide sur un petit téléphone)', () => {
+    const src = readFileSync(fileURLToPath(new URL('./Flame.tsx', import.meta.url)), 'utf8');
+    // Jamais de rotation ni d'inclinaison.
+    expect(src).not.toMatch(/rotate|skew/);
+    // Motion : les blocs `animate` ne cités que scale/x/y/opacity.
+    const allowed = new Set(['scale', 'scaleX', 'scaleY', 'x', 'y', 'opacity']);
+    const blocks = src.match(/animate=\{[\s\S]*?\}\}/g) ?? [];
+    expect(blocks.length).toBe(4);
+    for (const block of blocks) {
+      for (const key of [...block.matchAll(/(\w+)\s*:/g)].map((m) => m[1]!)) {
+        expect(allowed.has(key), `clé d’animation ${key}`).toBe(true);
+      }
+    }
+    expect(src).toContain('repeat: Infinity');
+    // Animations réduites : l’image complète, figée.
+    expect(src).toContain('useReducedMotionConfig');
+    expect(src).toContain('complete.webp');
   });
 });
