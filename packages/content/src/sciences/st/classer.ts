@@ -206,7 +206,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     ['invertébré', '« Invertébré » dit seulement qu’il n’a pas de vertèbres. Écris le nom de son groupe.'],
   ]);
   return {
-    prompt: `${a.fiche} C’est ${a.nom}. Écris le nom de son groupe, sans répondre « vertébré » ni « invertébré ».`,
+    prompt: `Enquête ! ${a.fiche} C’est ${a.nom}. Écris le nom de son groupe, sans répondre « vertébré » ni « invertébré ».`,
     answer,
     traps: tr,
     hint: 'Regarde ce que l’animal possède, pas son lieu de vie.',
