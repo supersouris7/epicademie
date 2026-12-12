@@ -85,10 +85,7 @@ export function DefiSubjects({
                           className="font-display text-toon flex items-center gap-1.5 rounded-full bg-black/25 py-0.5 pr-3 pl-1 text-sm"
                         >
                           {best > 0 ? (
-                            <>
-                              <GameIcon id="rewards-collectibles-trophy" size={20} />
-                              Record : {best}
-                            </>
+                            <span className="px-1.5">Record : {best}</span>
                           ) : (
                             <span className="px-1.5">Premier record à poser</span>
                           )}
