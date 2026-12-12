@@ -7,6 +7,7 @@ import {
   ESPAGNOL_REFERENTIAL,
   FRANCAIS_REFERENTIAL,
   GEOGRAPHIE_REFERENTIAL,
+  HISTOIRE_REFERENTIAL,
   MATHS_REFERENTIAL,
   REFERENTIALS,
   SCIENCES_REFERENTIAL,
@@ -125,6 +126,14 @@ describe('référentiel de géographie (effectifs figés)', () => {
     const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('geographie', g).length]));
     expect(counts).toEqual({ ce2: 0, cm1: 2, cm2: 4, '6e': 5, '5e': 4, '4e': 4, '3e': 4 });
     expect(GEOGRAPHIE_REFERENTIAL.version).toBe(1);
+  });
+});
+
+describe("référentiel d'histoire (effectifs figés)", () => {
+  it('fige les effectifs attendus (changer = incrémenter la version)', () => {
+    const counts = Object.fromEntries(ALL_GRADES.map((g) => [g, competencesOf('histoire', g).length]));
+    expect(counts).toEqual({ ce2: 0, cm1: 6, cm2: 8, '6e': 7, '5e': 6, '4e': 6, '3e': 7 });
+    expect(HISTOIRE_REFERENTIAL.version).toBe(1);
   });
 });
 
