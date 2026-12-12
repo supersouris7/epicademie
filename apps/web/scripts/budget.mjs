@@ -25,8 +25,9 @@ const BUDGETS = {
   /** Plus gros morceau de code, toutes matières comprises (français : contenu 3e, lot fr-3e-06 : 520 → 560 Ko ;
    * lot fr-3e-10 « Culture littéraire » : mesure 570 Ko → 660 Ko). */
   biggestChunk: 660 * KB,
-  /** Total du JavaScript du build (contenu des matières ajouté lot après lot, chargé à la demande : 2800 → 3200 Ko). */
-  totalJs: 3200 * KB,
+  /** Total du JavaScript du build (contenu des matières ajouté lot après lot, chargé à la demande : 2800 → 3200 → 3300 Ko ;
+   * lot rp-st-cm1-03 « Le vivant » + main : mesure 3211 Ko). */
+  totalJs: 3300 * KB,
 };
 
 const dist = new URL('../dist/', import.meta.url).pathname;
