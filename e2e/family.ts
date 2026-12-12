@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { chooseHero } from './heroSelect.ts';
 
 /**
  * Compte familial des tests de bout en bout : chaque test crée sa propre famille (adresse
@@ -29,13 +30,14 @@ export async function signupFamily(
   return email;
 }
 
-/** Envoi du 1er profil après l'inscription, puis passage de l'appareil à l'enfant : arrive au jeu. */
+/** Envoi du 1er profil après l'inscription, puis passage de l'appareil à l'enfant et choix du héros : arrive au jeu. */
 export async function createFirstProfile(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Créer son profil et jouer' }).click();
   await expect(page.getByRole('heading', { name: /^Le profil de .+ est prêt\s!$/ })).toBeVisible();
   const start = page.getByRole('button', { name: /^C’est parti, .+\s!$/ });
   await expect(start).toBeFocused();
   await start.click();
+  await chooseHero(page);
   await expect(page).toHaveURL(/\/hub$/);
 }
 

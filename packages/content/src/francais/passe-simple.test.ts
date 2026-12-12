@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
 import { getSource } from '../sources.ts';
@@ -77,6 +79,68 @@ describe('francais cm2 — le passé simple', () => {
       expect(niveauxAvecPieges, s.id).toBeGreaterThanOrEqual(3);
       expect(enonces.size, s.id).toBe(5);
     }
+  });
+});
+
+describe('repasse : explications, sens et indices', () => {
+  it('plus aucun signalement du détecteur, un sens sourcé par notion', () => {
+    for (const s of skills) {
+      const r = analyzeSkill(s, { id: 'fcm2-passe-simple', subject: 'francais', grade: 'cm2' });
+      expect({ counts: r.counts, words: r.words }, s.id).toEqual({ counts: {}, words: [] });
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('la dernière bulle donne la réponse en gras ; l’indice ne la contient pas', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          const fin = q.steps.at(-1) ?? '';
+          const reponses =
+            q.answer.kind === 'text'
+              ? [q.answer.accepted[0] ?? '']
+              : q.answer.kind === 'cloze'
+                ? q.answer.blanks.flatMap((b) => (b.mode === 'text' ? b.accepted : []))
+                : q.answer.kind === 'choice'
+                  ? [juste(q)]
+                  : q.answer.kind === 'match'
+                    ? q.answer.right
+                    : [];
+          expect(fin).toContain('**');
+          for (const r of reponses) {
+            expect(fin, q.prompt).toContain(r.replace(/\.$/, ''));
+            if (r !== 'imparfait' && r !== 'passé simple')
+              expect(q.hint.split(/[^\p{L}]+/u), `${q.hint} / ${r}`).not.toContain(r);
+          }
+        }
+  });
+
+  it('le mémo ne donne aucune réponse du niveau 5 mot pour mot', () => {
+    for (const s of skills) {
+      const mots = new Set(s.lesson.memo.join(' ').split(/[^\p{L}]+/u));
+      for (const q of tirages(s.id, 5)) {
+        if (q.answer.kind !== 'cloze') throw new Error('forme inattendue');
+        for (const b of q.answer.blanks) if (b.mode === 'text') expect(mots, s.id).not.toContain(b.accepted[0]);
+      }
+    }
+  });
+
+  it('les formes données par « radical + terminaison » redonnent la forme relevée', () => {
+    let vues = 0;
+    for (const q of ([3, 4] as const).flatMap((l) => tirages('fcm2-passe-simple-irreguliers', l))) {
+      for (const bulle of q.steps) {
+        const m = /Ajoute « -(\S+) » au radical « (\S+) » du verbe « (\S+) »/.exec(bulle);
+        if (!m) continue;
+        vues++;
+        const v = HUIT_IRREGULIERS.find((x) => x === m[3]);
+        expect(
+          PERSONNES.map((p) => (v ? passeSimple(v, p) : '')),
+          bulle,
+        ).toContain(`${m[2]}${m[1]}`);
+      }
+    }
+    expect(vues).toBe(400);
   });
 });
 

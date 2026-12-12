@@ -22,6 +22,11 @@
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).
 
+## Retirés
+
+- `gcm1-se-loger` « Se loger, travailler, avoir des loisirs » : retiré du programme (arrêté du 22 avril 2026), plus
+  proposé ; gardé dans le catalogue des chapitres retirés pour l’historique des enfants.
+
 ## En ligne mais hors du programme du CM1 2026-2027
 
 - `gcm1-lieux` « Les lieux où j’habite » et `gcm1-se-loger` « Se loger, travailler, avoir des loisirs ».

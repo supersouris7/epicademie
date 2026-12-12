@@ -1,5 +1,5 @@
 import type { Grade } from '@epicademie/shared';
-import { allSkillEntries } from './catalog.ts';
+import { allSkillEntries } from './catalog-core.ts';
 import { createRng } from './rng.ts';
 import { SUBJECT_GLOSSARIES } from './glossaires.ts';
 import { skillLevels, type Chapter, type Level, type QuestionDraft, type Skill, type SubjectTerm } from './types.ts';

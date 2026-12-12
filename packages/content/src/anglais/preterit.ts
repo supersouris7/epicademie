@@ -15,6 +15,7 @@ import {
   dottedTraps,
   listed,
   mids,
+  withPronoun,
   type Person,
 } from './outils-5e.ts';
 
@@ -52,7 +53,7 @@ export const REGULAR_VERBS: readonly RegularVerb[] = [
   reg('ed', 'watch', 'watched', 'regarder', 'a documentary'),
   reg('ed', 'walk', 'walked', 'marcher', 'to the park'),
   reg('d', 'like', 'liked', 'aimer', 'the film'),
-  reg('d', 'agree', 'agreed', 'être d’accord', 'with me'),
+  reg('d', 'agree', 'agreed', 'être d’accord', 'with the idea'),
   reg('d', 'arrive', 'arrived', 'arriver', 'at school'),
   reg('d', 'escape', 'escaped', 's’échapper', 'from the maze'),
   reg('double', 'stop', 'stopped', 's’arrêter', 'at the shop'),
@@ -73,6 +74,13 @@ const SPELLING: Record<Spelling, string> = {
   double: 'Voyelle puis consonne à la fin : ici, la consonne est doublée avant -ed.',
   ied: 'Consonne puis -y à la fin : le y disparaît, on ajoute -ied.',
   'vowel-y': 'Voyelle puis -y à la fin : on garde le y et on ajoute -ed.',
+};
+const SHORT: Record<Spelling, string> = {
+  ed: 'ajoute -ed',
+  d: 'après -e, ajoute -d',
+  double: 'ici, double la consonne finale',
+  ied: 'consonne + y donne -ied',
+  'vowel-y': 'voyelle + y, ajoute -ed',
 };
 /** Orthographe fausse typique de chaque groupe. */
 export const misspelt = (v: RegularVerb): string => {
@@ -97,7 +105,11 @@ function regularSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Regarde la fin de chaque forme : laquelle porte la marque du passé ?',
-    steps: [SPELLING[v.spelling], `Réponse : **${v.past}**`],
+    steps: [
+      'Cherche la forme qui porte la marque du passé à la fin.',
+      `Regarde la fin du verbe. ${SPELLING[v.spelling]}`,
+      `Choisis : **${v.past}**`,
+    ],
   };
 }
 
@@ -114,8 +126,9 @@ function regularSpell(rng: Rng): QuestionDraft {
       answer: { kind: 'match', left, right, pairs: rows.map((v) => right.indexOf(v.past)) },
       hint: 'Repère le début de chaque verbe, puis observe ce qui change à la fin.',
       steps: [
-        ...rows.map((v) => `${v.base} : ${SPELLING[v.spelling]}`),
-        `Réponse : **${rows.map((v) => `${v.base} → ${v.past}`).join(', ')}**`,
+        'Regarde les dernières lettres de chaque base verbale.',
+        `Retiens les règles utiles : ${[...new Set(rows.map((v) => v.spelling))].map((k) => SHORT[k]).join(' ; ')}.`,
+        `Associe : **${rows.map((v) => `${v.base} → ${v.past}`).join(', ')}**`,
       ],
     };
   }
@@ -130,7 +143,11 @@ function regularSpell(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Observe les deux dernières lettres de la base verbale.',
-    steps: [SPELLING[v.spelling], `Réponse : **${v.past}**`],
+    steps: [
+      'Regarde les deux dernières lettres de la base verbale.',
+      `Applique la règle. ${SPELLING[v.spelling]}`,
+      `Choisis : **${v.past}**`,
+    ],
   };
 }
 
@@ -148,9 +165,9 @@ function regularType(rng: Rng, pool: readonly RegularVerb[]): QuestionDraft {
     ],
     hint: 'La terminaison est la même pour toutes les personnes. Vérifie la fin de la base verbale.',
     steps: [
-      'Au prétérit, la forme est la même avec I, you, he, she, we et they.',
-      SPELLING[v.spelling],
-      `Réponse : **${when}, ${p.mid} ${v.past} ${v.obj}.**`,
+      'Garde la même forme avec I, you, he, she, we et they.',
+      `Regarde la fin du verbe. ${SPELLING[v.spelling]}`,
+      `Écris : **${when}, ${p.mid} ${v.past} ${v.obj}.**`,
     ],
   };
 }
@@ -176,9 +193,10 @@ function regularDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Retrouve d’abord la base verbale (enlève la marque de he ou she), puis forme le passé.',
     steps: [
-      `${third(first.base)} → base « ${first.base} ». ${SPELLING[first.spelling]}`,
-      `${third(second.base)} → base « ${second.base} ». ${SPELLING[second.spelling]}`,
-      `Réponse : **${first.past}** ; **${second.past}**`,
+      `Trouve les bases : ${third(first.base)} → ${first.base} ; ${third(second.base)} → ${second.base}.`,
+      `Applique la règle à « ${first.base} ». ${SPELLING[first.spelling]}`,
+      `Applique la règle à « ${second.base} ». ${SPELLING[second.spelling]}`,
+      `Écris : **${first.past}** ; **${second.past}**`,
     ],
   };
 }
@@ -187,16 +205,24 @@ const regular: Skill = {
   id: 'a5-preterit-regulier',
   title: 'Le prétérit des verbes réguliers',
   levels: 5,
-  version: 2,
+  version: 3,
   lesson: {
     memo: [
-      'Le **prétérit** raconte un fait terminé. Un **verbe régulier** prend -ed : call → called.',
-      'Fin en -e : ajoute -d (like → liked). Consonne + y : try → tried. Mais play → played.',
-      'Voyelle + consonne : la consonne est souvent doublée (stop → stopped).',
+      'Le **prétérit** raconte un fait terminé : un **verbe régulier** prend -ed (call → called).',
+      'Après -e, ajoute -d (like → liked) ; avec consonne + y, écris -ied (try → tried).',
+      'Après voyelle + consonne, double souvent la consonne (stop → stopped) ; play donne played.',
     ],
     source: source('prétérit des verbes réguliers'),
     sources: ['anglais-college-2025', 'bc-past-simple', 'bct-past-regular'],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Pour la plupart des verbes anglais, on forme le passé en ajoutant -ed.',
+      source: 'bc-past-simple',
+      citation: 'With most verbs, the past tense is formed by adding –ed',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return regularSpot(rng);
     if (level === 2) return regularSpell(rng);
@@ -217,8 +243,10 @@ const pastOf = (base: string) => at(irregular(base).past, 0);
 const WHY_IRREGULAR = (v: IrregularVerb) => `« ${v.base} » est irrégulier : pas de -ed au prétérit.`;
 const WHY_PARTICIPLE = (p: string) => `« ${p} » est une autre forme du verbe (participe passé), pas le prétérit.`;
 const principal = (v: IrregularVerb) => [
-  `« to ${v.base} » veut dire « ${v.french} ».`,
-  `C’est un verbe irrégulier : prétérit **${both(v.past)}**, à apprendre.`,
+  `Retiens le sens : « to ${v.base} » veut dire « ${v.french} ».`,
+  v.past.includes(v.base)
+    ? 'Retiens-le : ce verbe garde la même forme au prétérit.'
+    : 'N’ajoute pas -ed : rappelle-toi la forme spéciale de ce verbe irrégulier.',
 ];
 const irregularTraps = (v: IrregularVerb) => [
   ...(v.past.includes(regularised(v.base)) ? [] : [{ text: regularised(v.base), why: WHY_IRREGULAR(v) }]),
@@ -242,7 +270,7 @@ function irregularSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Ce verbe est irrégulier : la terminaison habituelle du passé ne convient pas.',
-    steps: [...principal(v), `Réponse : **${right}**`],
+    steps: [...principal(v), `Choisis : **${right}**`],
   };
 }
 
@@ -262,8 +290,9 @@ function irregularPairs(rng: Rng): QuestionDraft {
     answer: { kind: 'match', left, right, pairs: rows.map((v) => right.indexOf(pastOf(v.base))) },
     hint: 'Commence par les formes que tu connais : les premières lettres aident souvent.',
     steps: [
-      'Les verbes irréguliers ont leur propre forme au passé.',
-      `Réponse : **${rows.map((v) => `${v.base} → ${pastOf(v.base)}`).join(', ')}**`,
+      'Cherche d’abord les formes que tu connais.',
+      'Compare les premières lettres : elles aident souvent à retrouver le verbe.',
+      `Associe : **${rows.map((v) => `${v.base} → ${pastOf(v.base)}`).join(', ')}**`,
     ],
   };
 }
@@ -275,7 +304,7 @@ function irregularType(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: v.past },
     traps: irregularTraps(v),
     hint: 'Récite la liste dans ta tête : base, puis passé. Aucune règle ne remplace la liste.',
-    steps: [...principal(v), `Réponse : **${both(v.past)}**`],
+    steps: [...principal(v), `Écris : **${both(v.past)}**`],
   };
 }
 
@@ -304,7 +333,11 @@ function irregularRare(rng: Rng): QuestionDraft {
         { text: 'beed', why: '« be » est irrégulier : pas de -ed.' },
       ],
       hint: 'Be a deux formes au passé : regarde le sujet.',
-      steps: [why, `Réponse : **Yesterday, ${s.text} ${s.past} ${end}.**`],
+      steps: [
+        `Regarde le sujet : « ${s.text} ».`,
+        'Choisis was avec I, he, she, it ; were avec you, we, they.',
+        `Écris : **Yesterday, ${s.text} ${s.past} ${end}.**`,
+      ],
     };
   }
   // « lie » est écarté : « lied » existe (mentir), le piège serait ambigu.
@@ -314,7 +347,7 @@ function irregularRare(rng: Rng): QuestionDraft {
     answer: { kind: 'text', accepted: v.past },
     traps: irregularTraps(v),
     hint: 'Certains verbes changent de voyelle, d’autres de fin, d’autres ne changent pas.',
-    steps: [...principal(v), `Réponse : **${both(v.past)}**`],
+    steps: [...principal(v), `Écris : **${both(v.past)}**`],
   };
 }
 
@@ -355,8 +388,9 @@ function irregularDocument(rng: Rng): QuestionDraft {
     },
     hint: 'Retrouve la base de chaque verbe (sans la marque de he ou she), puis sa forme irrégulière.',
     steps: [
-      ...rows.map((r) => `${r.s} → ${r.base} → **${pastOf(r.base)}**`),
-      `Réponse : **${rows.map((r) => pastOf(r.base)).join(' ; ')}**`,
+      `Trouve les bases : ${rows.map((r) => `${r.s} → ${r.base}`).join(' ; ')}.`,
+      `Cherche chaque prétérit : ${rows.map((r) => `${r.base} → **${pastOf(r.base)}**`).join(' ; ')}.`,
+      `Écris : **${rows.map((r) => pastOf(r.base)).join(' ; ')}**`,
     ],
   };
 }
@@ -368,12 +402,20 @@ const irregularSkill: Skill = {
   version: 2,
   lesson: {
     memo: [
-      'Un verbe **irrégulier** a sa propre forme au **prétérit** : go → went, see → saw. Il faut l’apprendre.',
-      'La forme est la même pour toutes les personnes, sauf be : I was, they were.',
+      'Un verbe **irrégulier** a sa propre forme au **prétérit** : go → went, see → saw.',
+      'Apprends ces formes, identiques à toutes les personnes, sauf be : I was, they were.',
     ],
     source: source('prétérit des verbes irréguliers'),
     sources: ['anglais-college-2025', 'british-council-irregular-verbs', 'bct-past-irregular'],
   },
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Certains verbes anglais sont irréguliers : leur passé ne se termine pas par -ed.',
+      source: 'bct-past-irregular',
+      citation: 'Some verbs are irregular. Their past forms do not end in –ed .',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return irregularSpot(rng);
     if (level === 2) return irregularPairs(rng);
@@ -413,9 +455,6 @@ const ACTIONS: readonly Action[] = [
 const TIMES = ['yesterday', 'last week', 'two days ago'] as const;
 /** Sujets des questions et négations : « we » est écarté des questions (on s’adresse alors à « you »). */
 const ASKABLE = PEOPLE.filter((p) => p.pronoun !== 'we');
-/** Le sujet repris par son pronom (« My parents » → « they ») est aussi une réponse correcte. */
-const withPronoun = (p: Person, subjects: readonly Person[]): readonly Person[] =>
-  p.mid === p.pronoun ? subjects : [...subjects, { ...p, text: cap(p.pronoun), mid: p.pronoun }];
 const WHY_DID = 'Au prétérit, la question et la négation se font avec did (didn’t) pour toutes les personnes.';
 const WHY_BASE = 'Après did ou didn’t, le verbe reste à la base : did porte déjà le passé.';
 
@@ -444,8 +483,10 @@ function didSpot(rng: Rng): QuestionDraft {
     traps,
     hint: 'Cherche le petit mot du passé et le point d’interrogation.',
     steps: [
-      'Affirmative : verbe au passé. Négative : didn’t. Question : Did devant le sujet.',
-      `Réponse : **${right.text}**`,
+      'Cherche un point d’interrogation : une question commence ici par Did.',
+      'Repère didn’t : ce mot sert à dire non au passé.',
+      'Vérifie la phrase sans ces mots : son verbe est au passé, elle affirme.',
+      `Choisis : **${right.text}**`,
     ],
   };
 }
@@ -479,7 +520,11 @@ function didChoose(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Un seul des deux verbes porte la marque du passé : lequel ?',
-    steps: [WHY_DID, WHY_BASE, `Réponse : **${good}**`],
+    steps: [
+      'Utilise did (ou didn’t) au passé, avec toutes les personnes.',
+      'Garde ensuite le verbe à la base : did porte déjà le passé.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -501,7 +546,11 @@ function didGaps(rng: Rng): QuestionDraft {
       ],
     },
     hint: 'Le passé passe dans le petit mot ajouté : que redevient alors le verbe ?',
-    steps: [WHY_DID, WHY_BASE, `Réponse : **${denied(p, a, when)}** puis **${wondered(p, a, when)}**`],
+    steps: [
+      'Utilise did (ou didn’t) au passé, avec toutes les personnes.',
+      'Garde ensuite le verbe à la base : did porte déjà le passé.',
+      `Écris : **${denied(p, a, when)}** puis **${wondered(p, a, when)}**`,
+    ],
   };
 }
 
@@ -517,7 +566,15 @@ function didTransform(rng: Rng): QuestionDraft {
       prompt: `Mets à la forme négative : « ${said(p, a, when)} »`,
       answer: {
         kind: 'text',
-        accepted: dotted(subjects.flatMap((to) => [build(to, 'didn’t', a.base), build(to, 'did not', a.base)])),
+        // Le marqueur de temps en tête de phrase est aussi correct.
+        accepted: dotted(
+          subjects.flatMap((to) =>
+            ['didn’t', 'did not'].flatMap((aux) => {
+              const fronted = `${to.mid} ${aux} ${a.base} ${a.obj}`;
+              return [build(to, aux, a.base), `${cap(when)}, ${fronted}`, `${cap(when)} ${fronted}`];
+            }),
+          ),
+        ),
       },
       traps: dottedTraps(
         subjects.flatMap((to) => [
@@ -526,7 +583,11 @@ function didTransform(rng: Rng): QuestionDraft {
         ]),
       ),
       hint: 'Ajoute le petit mot du passé à la forme négative, puis reviens à la base du verbe.',
-      steps: [WHY_DID, WHY_BASE, `Réponse : **${denied(p, a, when)}**`],
+      steps: [
+        'Place didn’t (ou did not) après le sujet.',
+        'Garde ensuite le verbe à la base : didn’t porte déjà le passé.',
+        `Écris : **${denied(p, a, when)}**`,
+      ],
     };
   }
   if (mode === 1) {
@@ -536,10 +597,13 @@ function didTransform(rng: Rng): QuestionDraft {
     const subjects = withPronoun(p, mids(p));
     const forms = subjects.flatMap((to) => {
       const question = build(to, 'did', go.base);
-      return [question, `${question} to`].flatMap((q) => [q, `${q} ${when}`]);
+      const later = `where did ${to.mid} ${go.base}`;
+      // Le marqueur de temps en tête de question est aussi correct.
+      const fronted = [later, `${later} to`].flatMap((q) => [`${cap(when)}, ${q}`, `${cap(when)} ${q}`]);
+      return [...[question, `${question} to`].flatMap((q) => [q, `${q} ${when}`]), ...fronted];
     });
     return {
-      prompt: `Pose la question avec « Where » pour demander le lieu : « ${said(p, go, when)} »`,
+      prompt: `Garde le même verbe et pose la question avec « Where » pour demander le lieu : « ${said(p, go, when)} »`,
       answer: { kind: 'text', accepted: asked(forms) },
       traps: askedTraps(
         subjects.flatMap((to) => [
@@ -548,14 +612,26 @@ function didTransform(rng: Rng): QuestionDraft {
         ]),
       ),
       hint: 'Ordre : le mot interrogatif, le petit mot du passé, le sujet, puis le verbe.',
-      steps: ['Le mot interrogatif se place devant did.', WHY_BASE, `Réponse : **Where did ${p.mid} ${go.base}?**`],
+      steps: [
+        'Commence par Where, puis mets did devant le sujet.',
+        'Garde ensuite le verbe à la base : did porte déjà le passé.',
+        `Écris : **Where did ${p.mid} ${go.base}?**`,
+      ],
     };
   }
   const build = (to: Person, aux: string, form: string) => `${aux} ${to.mid} ${form} ${a.obj} ${when}`;
   const subjects = withPronoun(p, mids(p));
   return {
     prompt: `Transforme en question (réponse attendue : oui ou non) : « ${said(p, a, when)} »`,
-    answer: { kind: 'text', accepted: asked(subjects.map((to) => build(to, 'Did', a.base))) },
+    answer: {
+      kind: 'text',
+      accepted: asked(
+        subjects.flatMap((to) => {
+          const fronted = `did ${to.mid} ${a.base} ${a.obj}`;
+          return [build(to, 'Did', a.base), `${cap(when)}, ${fronted}`, `${cap(when)} ${fronted}`];
+        }),
+      ),
+    },
     traps: askedTraps(
       subjects.flatMap((to) => [
         { text: build(to, 'Did', a.past), why: WHY_BASE },
@@ -563,7 +639,11 @@ function didTransform(rng: Rng): QuestionDraft {
       ]),
     ),
     hint: 'Commence par le petit mot du passé, puis le sujet.',
-    steps: [WHY_DID, WHY_BASE, `Réponse : **${wondered(p, a, when)}**`],
+    steps: [
+      'Commence par Did, puis mets le sujet.',
+      'Garde ensuite le verbe à la base : did porte déjà le passé.',
+      `Écris : **${wondered(p, a, when)}**`,
+    ],
   };
 }
 
@@ -594,11 +674,12 @@ function didPostcard(rng: Rng): QuestionDraft {
       parts: [...intro, ...end.parts],
       blanks: [{ mode: 'text', accepted: ['Did'] }, { mode: 'text', accepted: reply }, ...end.blanks],
     },
-    hint: 'La réponse courte reprend le petit mot de la question. Puis regarde si le message affirme ou nie la seconde action.',
+    hint: 'Reprends dans la réponse courte le petit mot de la question. Puis vérifie si le message affirme ou nie.',
     steps: [
-      WHY_DID,
-      `Le message dit : « I ${yes.past} ${yes.obj} » et « I didn’t ${no.base} ${no.obj} ».`,
-      `Réponse : **Did**, **${reply[0]}**, **${first ? `didn’t ${other.base}` : other.past}**`,
+      'Commence la question par Did, puis reprends did ou didn’t dans la réponse.',
+      `Lis le message : « I ${yes.past} ${yes.obj} » et « I didn’t ${no.base} ${no.obj} ».`,
+      first ? 'Mets didn’t et la base pour l’action qui n’a pas eu lieu.' : 'Mets au prétérit l’action qui a eu lieu.',
+      `Écris : **Did**, **${reply[0]}**, **${first ? `didn’t ${other.base}` : other.past}**`,
     ],
   };
 }
@@ -607,12 +688,12 @@ const did: Skill = {
   id: 'a5-preterit-did',
   title: 'La négation et les questions avec did',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Non : **didn’t** (did not) puis la **base verbale** : They didn’t go to school.',
-      'Question : **Did**, le sujet, puis la base : Did you play? Yes, I did. No, I didn’t.',
-      'Avec be, pas de did : Was he at home? He wasn’t at home.',
+      'Dis non avec **didn’t** (did not) puis la **base verbale** : They didn’t go.',
+      'Pose la question avec **Did**, le sujet, la base (Did you play?), puis réponds : Yes, I did.',
+      'Avec be, n’emploie pas did : dis « He wasn’t at home », sans ajouter did.',
     ],
     source: source('prétérit : phrases négatives et interrogatives'),
     sources: [
@@ -623,6 +704,14 @@ const did: Skill = {
       'bc-questions-negatives',
     ],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Pour répondre par oui ou non à une question au passé, tu reprends did ou didn’t.',
+      source: 'bck-past-questions',
+      citation: "We make yes or no answers with did or didn't .",
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return didSpot(rng);
     if (level === 2) return didChoose(rng);
@@ -652,7 +741,11 @@ function tellSpot(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Observe le verbe : lequel est à un temps du passé ?',
-    steps: ['Pour un fait passé, le verbe est au **prétérit**.', `Réponse : **${good}**`],
+    steps: [
+      'Cherche le verbe dans chaque phrase.',
+      'Garde la forme du **prétérit** : elle raconte un fait terminé.',
+      `Choisis : **${good}**`,
+    ],
   };
 }
 
@@ -674,7 +767,13 @@ function tellChoose(rng: Rng): QuestionDraft {
     answer,
     traps,
     hint: 'Le début de la phrase donne le moment. Le verbe est-il régulier ?',
-    steps: [WHY_PAST, `Réponse : **${when}, ${p.mid} ${a.past} ${a.obj}.**`],
+    steps: [
+      `Repère « ${when} » : le fait est terminé.`,
+      v
+        ? 'Mets le prétérit : ce verbe est irrégulier, sa forme s’apprend.'
+        : 'Mets le prétérit : ce verbe est régulier, il prend -ed.',
+      `Choisis : **${when}, ${p.mid} ${a.past} ${a.obj}.**`,
+    ],
   };
 }
 
@@ -701,7 +800,7 @@ function tellType(rng: Rng): QuestionDraft {
   const n = rng.pick(NARRATIVE);
   const v = IRREGULAR_VERBS.find((x) => x.base === n.base);
   return {
-    prompt: `Écris « ${n.base} » au bon temps pour raconter : « ${n.before} … ${n.after} »`,
+    prompt: `Écris « ${n.base} » au prétérit simple pour raconter : « ${n.before} … ${n.after} »`,
     answer: { kind: 'text', accepted: [n.past] },
     traps: [
       { text: n.base, why: 'On raconte un fait terminé : le verbe passe au prétérit.' },
@@ -710,15 +809,20 @@ function tellType(rng: Rng): QuestionDraft {
         ? [
             {
               text: n.past === 'was' ? 'were' : 'was',
-              why: 'Was pour une seule personne ou chose ; were pour plusieurs.',
+              why: 'Was va avec I, he, she, it ; were va avec you, we, they.',
             },
           ]
         : []),
     ],
     hint: 'La phrase fait partie d’un récit : demande-toi si le verbe est régulier ou non.',
     steps: [
-      'Un récit d’évènements terminés se fait au **prétérit**.',
-      `Réponse : **${n.before} ${n.past} ${n.after}**`,
+      'Lis la phrase : elle raconte un fait terminé.',
+      n.base === 'be'
+        ? 'Remplace le sujet par un pronom : it donne was, they donne were.'
+        : v
+          ? 'Mets le prétérit : ce verbe est irrégulier, sa forme s’apprend.'
+          : 'Mets le prétérit : ce verbe est régulier, il prend -ed.',
+      `Écris : **${n.before} ${n.past} ${n.after}**`,
     ],
   };
 }
@@ -727,19 +831,31 @@ function tellRewrite(rng: Rng): QuestionDraft {
   const p = rng.pick(SINGLE);
   const a = rng.pick(ACTIONS);
   const body = `${p.mid} ${a.past} ${a.obj}`;
-  const wrong = (form: string) => [`Yesterday, ${p.mid} ${form} ${a.obj}`, `Yesterday ${p.mid} ${form} ${a.obj}`];
+  const subjects = withPronoun(p, [p]);
+  const wrong = (form: string) =>
+    subjects.flatMap((to) => [`Yesterday, ${to.mid} ${form} ${a.obj}`, `Yesterday ${to.mid} ${form} ${a.obj}`]);
   const presentForm = a.base === 'go' ? 'goes' : third(a.base);
-  const accepted = dotted([`Yesterday, ${body}`, `Yesterday ${body}`, `${p.text} ${a.past} ${a.obj} yesterday`]);
+  const accepted = dotted(
+    subjects.flatMap((to) => [
+      `Yesterday, ${to.mid} ${a.past} ${a.obj}`,
+      `Yesterday ${to.mid} ${a.past} ${a.obj}`,
+      `${to.text} ${a.past} ${a.obj} yesterday`,
+    ]),
+  );
   const v = IRREGULAR_VERBS.find((x) => x.base === a.base);
   return {
-    prompt: `Raconte ce qui s’est passé hier, en commençant par « Yesterday » : « Every day, ${present(p, a).replace(p.text, p.mid)}. »`,
+    prompt: `Écris au passé, en commençant par « Yesterday » : « Every day, ${present(p, a).replace(p.text, p.mid)}. »`,
     answer: { kind: 'text', accepted },
     traps: dottedTraps([
       ...wrong(presentForm).map((text) => ({ text, why: WHY_PAST })),
       ...(v ? wrong(regularised(a.base)).map((text) => ({ text, why: WHY_IRREGULAR(v) })) : []),
     ]),
     hint: 'Remplace le marqueur d’habitude, puis change le temps du verbe.',
-    steps: [WHY_PAST, `Réponse : **Yesterday, ${body}.**`],
+    steps: [
+      'Remplace « Every day » par « Yesterday » : le fait est terminé.',
+      v ? 'Mets le verbe au prétérit : il est irrégulier.' : 'Mets le verbe au prétérit : ajoute la terminaison -ed.',
+      `Écris : **Yesterday, ${body}.**`,
+    ],
   };
 }
 
@@ -774,12 +890,12 @@ function tellStory(rng: Rng): QuestionDraft {
         { mode: 'text', accepted: [not.base] },
       ],
     },
-    hint: 'Suis l’ordre des notes. La dernière phrase dit ce qui n’a pas eu lieu : un seul des deux verbes change.',
+    hint: 'Suis l’ordre des notes. La dernière phrase dit ce qui n’a pas eu lieu.',
     steps: [
-      `Faits terminés : **${one.past}**, puis **${two.past}**.`,
-      'Be avec « the weather » (une seule chose) : **was**.',
-      `Ce qui n’a pas eu lieu : **didn’t ${not.base}** (base verbale après didn’t).`,
-      `Réponse : **${one.past}** ; **${two.past}** ; **was** ; **didn’t ${not.base}**`,
+      `Mets au prétérit les deux faits terminés : **${one.past}**, puis **${two.past}**.`,
+      'Choisis le passé de be pour « the weather », une seule chose : **was**.',
+      `Écris pour l’action non faite : **didn’t ${not.base}**, avec la base.`,
+      `Écris : **${one.past}** ; **${two.past}** ; **was** ; **didn’t ${not.base}**`,
     ],
   };
 }
@@ -788,12 +904,12 @@ const tell: Skill = {
   id: 'a5-phrase',
   title: 'Raconter au passé',
   levels: 5,
-  version: 2,
+  version: 4,
   lesson: {
     memo: [
-      'Pour un **récit** au passé, mets les verbes au **prétérit** : I watched a documentary, I went to the museum.',
-      'Situe les faits avec yesterday, last week ou two days ago, et enchaîne avec first, then.',
-      'Pour dire ce qui n’a pas eu lieu : didn’t puis la base verbale.',
+      'Pour un **récit** au passé, mets les verbes au **prétérit** : I went to the museum.',
+      'Situe les faits avec yesterday ou last week, puis enchaîne avec first, then.',
+      'Pour ce qui n’a pas eu lieu, écris didn’t puis la base verbale.',
     ],
     source: source('l’expression du passé, raconter'),
     sources: [
@@ -804,6 +920,14 @@ const tell: Skill = {
       'british-council-irregular-verbs',
     ],
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Avec le prétérit, tu peux raconter ta visite : « I went to the museum ».',
+      source: 'anglais-college-2025',
+      citation: 'I watched a documentary, I discovered artists, I went to the museum',
+    },
+  ],
   generate: (rng, level: Level): QuestionDraft => {
     if (level === 1) return tellSpot(rng);
     if (level === 2) return tellChoose(rng);

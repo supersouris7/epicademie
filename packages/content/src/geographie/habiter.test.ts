@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { analyzeSkill } from '../lisibilite.ts';
+import { createRng } from '../rng.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
+import type { Level } from '../types.ts';
 import { NOTIONS, SKILLS } from './habiter.ts';
 import { PROGRAMME } from './kit.ts';
-import { createRng } from '../rng.ts';
 
 describe('géographie cm2 — Mieux habiter', () => {
   it('compte les quatre notions du lot, à 5 niveaux', () => {
@@ -17,7 +20,7 @@ describe('géographie cm2 — Mieux habiter', () => {
 
   it('cite une source du registre et une citation non vide pour chaque fait', () => {
     for (const n of NOTIONS) {
-      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => d.qs)];
+      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => [...d.qs, ...(d.ecrire ?? [])])];
       for (const f of all) {
         expect(getSource(f.src ?? PROGRAMME), n.id).toBeDefined();
         expect(f.quote.trim().length, n.id).toBeGreaterThan(20);
@@ -43,18 +46,16 @@ describe('géographie cm2 — Mieux habiter', () => {
       expect(n.paires3.length, n.id).toBe(3);
       expect(n.paires5.length, n.id).toBe(5);
       expect(n.libres.length, n.id).toBeGreaterThanOrEqual(3);
-      expect(n.docs.length, n.id).toBeGreaterThanOrEqual(2);
+      expect(n.docs.length, n.id).toBeGreaterThanOrEqual(3);
     }
   });
 
-  it('annonce la classe de CM2 et la source de chaque première bulle', () => {
+  it('annonce la classe de CM2 sur chaque texte à lire', () => {
     for (const s of SKILLS) {
       expect(s.lesson.source).toContain('classe de CM2');
       for (let seed = 0; seed < 20; seed++) {
         const { figure } = s.generate(createRng(seed), 5);
         expect(figure?.kind === 'document' ? figure.credit : '').toContain('CM2');
-        const [first] = s.generate(createRng(seed), 1).steps;
-        expect(first).toMatch(/^Cherchons (ce que dit|dans le dictionnaire)/);
       }
     }
   });
@@ -74,7 +75,90 @@ describe('géographie cm2 — Mieux habiter', () => {
         'valoriser d’une autre façon',
       ]);
       expect(q.prompt).not.toContain('plus petit');
-      expect(q.steps[0]).toContain('ministère de la Transition écologique');
+      expect(q.steps.at(-1)).toContain('**éviter de produire le déchet**');
     }
+  });
+
+  it('ne déclenche plus aucun indice du détecteur', () => {
+    for (const s of SKILLS) {
+      const report = analyzeSkill(s, { id: 'gcm2-habiter', subject: 'geographie', grade: 'cm2' });
+      expect({ id: s.id, counts: report.counts, words: report.words }).toEqual({ id: s.id, counts: {}, words: [] });
+    }
+  });
+
+  it('donne à chaque notion sa version 2 et un sens conforme', () => {
+    for (const s of SKILLS) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
+  });
+
+  it('guide chaque question : indice propre, et réponse en gras dans la dernière bulle seulement', () => {
+    for (const n of NOTIONS) {
+      const all = [...n.faits, ...n.libres, ...n.docs.flatMap((d) => [...d.qs, ...(d.ecrire ?? [])])];
+      for (const f of all) {
+        expect(f.indice?.length, f.q).toBeGreaterThan(0);
+        expect(f.bulles, f.q).toHaveLength(2);
+      }
+    }
+    for (const s of SKILLS) {
+      for (const level of [1, 2, 3, 4, 5] as Level[]) {
+        for (let seed = 1; seed <= 30; seed++) {
+          const q = s.generate(createRng(seed), level);
+          if (q.answer.kind === 'match') continue;
+          expect(q.steps.at(-1), q.prompt).toMatch(/\*\*.+\*\*/);
+          expect(q.steps.slice(0, -1).join(' '), q.prompt).not.toContain('**');
+        }
+      }
+    }
+  });
+
+  it('n’écrit pas la réponse saisie dans l’énoncé, l’indice ni les bulles qui précèdent', () => {
+    for (const n of NOTIONS) {
+      const ecrites = [...n.libres, ...n.docs.flatMap((d) => d.ecrire ?? [])];
+      const saisies = [
+        ...ecrites.map((l) => ({ ...l, enonce: l.q, reponses: l.accepted })),
+        ...n.faits.map((f) => ({ ...f, enonce: `${f.gap[0]} ${f.gap[1]}`, reponses: f.gap[2] })),
+      ];
+      for (const x of saisies) {
+        const aides = [x.indice ?? '', ...(x.bulles ?? [])];
+        // « développement » fait partie de l’énoncé : seules les réponses d’au moins quatre lettres comptent.
+        for (const a of x.reponses.filter((r) => r.length > 3)) {
+          const mot = new RegExp(`(?<![\\p{L}-])${a}(?![\\p{L}])`, 'iu');
+          for (const texte of [x.enonce, ...aides]) expect(texte, x.q).not.toMatch(mot);
+        }
+      }
+    }
+  });
+
+  it('refuse les pièges parmi les réponses acceptées', () => {
+    for (const n of NOTIONS) {
+      for (const l of [...n.libres, ...n.docs.flatMap((d) => d.ecrire ?? [])]) {
+        for (const t of l.traps) expect(l.accepted, l.q).not.toContain(t.text);
+      }
+    }
+  });
+
+  it('fait écrire les trous du niveau 3, sauf listes d’au moins quatre propositions proches', () => {
+    for (const n of NOTIONS) {
+      const listes = n.faits.flatMap((f) => (f.choix ? [f.choix] : []));
+      expect(listes.length, n.id).toBeLessThanOrEqual(1);
+      for (const choix of listes) expect(choix.length, n.id).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('ne donne aucune aide au niveau 4 : ni début de mot, ni titre de la notion, ni redite d’une couleur', () => {
+    for (const n of NOTIONS) {
+      for (const l of n.libres) {
+        expect(l.q).not.toMatch(/(commence par|en) « \p{L}+ »/u);
+        expect(l.q).not.toMatch(/couleur de la trame/);
+        expect(l.accepted).not.toContain('transition');
+      }
+    }
+  });
+
+  it('n’emploie plus « berge », que la source citée ne définit pas', () => {
+    expect(JSON.stringify(NOTIONS)).not.toMatch(/berge/i);
   });
 });

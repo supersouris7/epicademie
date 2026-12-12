@@ -21,9 +21,11 @@ export interface CarteProps {
   readonly disabled?: boolean;
 }
 
-const LAND = 'var(--surface)';
-const SEA = 'color-mix(in srgb, var(--primary) 16%, var(--surface))';
-const BACK = 'color-mix(in srgb, var(--text) 14%, var(--surface-2))';
+/* Terres claires sur mer violet foncé : contraste d'au moins 4,5:1, contours foncés. */
+const LAND = 'var(--af-cream-200)';
+const SEA = 'var(--af-violet-800)';
+const BACK = 'var(--af-violet-300)';
+const LINE = 'var(--af-ink)';
 
 function fillOf(z: ZoneFond, p: CarteProps): string {
   if (p.picked === z.id) return 'var(--primary)';
@@ -54,7 +56,7 @@ function Zone({ z, p }: { readonly z: ZoneFond; readonly p: CarteProps }) {
         <path
           d={z.d}
           fill="none"
-          stroke={p.picked === z.id ? 'var(--primary)' : on ? 'var(--accent)' : 'var(--text)'}
+          stroke={p.picked === z.id ? 'var(--primary)' : on ? 'var(--accent)' : LINE}
           strokeWidth={on ? 4 : 2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -85,7 +87,7 @@ function Zone({ z, p }: { readonly z: ZoneFond; readonly p: CarteProps }) {
       d={z.d}
       fill={fill}
       fillRule="evenodd"
-      stroke={focusRing ? 'var(--accent)' : land ? fill : 'var(--text)'}
+      stroke={focusRing ? 'var(--accent)' : land ? fill : LINE}
       strokeWidth={focusRing ? 3.5 : land ? 1.6 : 1}
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
@@ -112,7 +114,7 @@ export function Carte(p: CarteProps) {
           d={fond.back}
           fill={BACK}
           fillRule="evenodd"
-          stroke="var(--text)"
+          stroke={LINE}
           strokeWidth={0.8}
           vectorEffect="non-scaling-stroke"
         />
@@ -126,9 +128,9 @@ export function Carte(p: CarteProps) {
         <path
           key={`halo-${z.id}`}
           d={z.d}
-          fill="var(--text)"
+          fill={LINE}
           fillRule="evenodd"
-          stroke="var(--text)"
+          stroke={LINE}
           strokeWidth={3}
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
@@ -151,7 +153,7 @@ export function Carte(p: CarteProps) {
         if (!z) return null;
         return (
           <g key={m.zone} pointerEvents="none" aria-hidden>
-            <circle cx={z.c[0]} cy={z.c[1]} r={r} fill="var(--text)" stroke="var(--surface)" strokeWidth={2} />
+            <circle cx={z.c[0]} cy={z.c[1]} r={r} fill={LINE} stroke={LAND} strokeWidth={2} />
             <text
               x={z.c[0]}
               y={z.c[1]}
@@ -159,7 +161,7 @@ export function Carte(p: CarteProps) {
               dominantBaseline="central"
               fontSize={r * 1.25}
               fontWeight="bold"
-              fill="var(--surface)"
+              fill={LAND}
             >
               {m.label}
             </text>

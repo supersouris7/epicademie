@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '../rng.ts';
 import { getSource } from '../sources.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level } from '../types.ts';
 import { GEOGRAPHIE_CHAPTERS } from './index.ts';
@@ -93,6 +95,21 @@ describe('géographie 5e — Repères de 5e', () => {
     for (const level of LEVELS) {
       const cartes = questions('g5-cartes', level).filter((q) => q.figure?.kind === 'map');
       expect(cartes.length > 0, `${level}`).toBe(level <= 2);
+    }
+  });
+
+  it('est reprise : sens sourcé, aucun indice du détecteur', () => {
+    for (const skill of SKILLS) {
+      expect(skill.sens?.length, skill.id).toBeGreaterThan(0);
+      expect(sensIssues(skill), skill.id).toEqual([]);
+      const report = analyzeSkill(skill, { id: 'g5-reperes', subject: 'geographie', grade: '5e' });
+      expect(report.counts, skill.id).toEqual({});
+    }
+  });
+
+  it('propose la bonne réponse dans chaque liste à trou', () => {
+    for (const n of NOTIONS) {
+      for (const f of n.faits) if (f.choix) expect(f.choix, f.q).toContain(f.gap[2][0]);
     }
   });
 });

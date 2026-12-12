@@ -3,7 +3,8 @@ import type { Rng } from '../rng.ts';
 import { association, ordre, saisie } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
 import { referencesEnergie } from './donnees-energie.ts';
-import type { FormeEnergie } from './formes-energie.ts';
+import { PROGRAMME_C3 } from './donnees-matiere.ts';
+import { ecrituresForme, type FormeEnergie } from './formes-energie.ts';
 
 // ——— Conversions d'énergie (5e) ———
 
@@ -13,27 +14,43 @@ export interface Convertisseur {
   readonly dans: string;
   readonly entree: FormeEnergie;
   readonly sortie: FormeEnergie;
+  /** Autres adjectifs justes pour l’énergie de départ ou d’arrivée de ce dispositif. */
+  readonly autresEntree?: readonly string[];
+  readonly autresSortie?: readonly string[];
 }
 
 /** Dispositifs dont la conversion principale est dite par les textes cités. */
 export const CONVERTISSEURS: readonly Convertisseur[] = [
   { nom: 'une pile', dans: 'une pile', entree: 'chimique', sortie: 'électrique' },
-  { nom: 'une photopile', dans: 'une photopile', entree: 'lumineuse', sortie: 'électrique' },
-  { nom: 'une éolienne', dans: 'une éolienne', entree: 'cinétique', sortie: 'électrique' },
+  { nom: 'une photopile', dans: 'une photopile', entree: 'lumineuse', sortie: 'électrique', autresEntree: ['solaire'] },
+  {
+    nom: 'une éolienne',
+    dans: 'une éolienne',
+    entree: 'cinétique',
+    sortie: 'électrique',
+    autresEntree: ['mécanique', 'éolienne'],
+  },
   { nom: 'une lampe électrique', dans: 'une lampe électrique', entree: 'électrique', sortie: 'lumineuse' },
-  { nom: 'un moteur électrique', dans: 'un moteur électrique', entree: 'électrique', sortie: 'cinétique' },
+  {
+    nom: 'un moteur électrique',
+    dans: 'un moteur électrique',
+    entree: 'électrique',
+    sortie: 'cinétique',
+    autresSortie: ['mécanique'],
+  },
   { nom: 'un radiateur électrique', dans: 'un radiateur électrique', entree: 'électrique', sortie: 'thermique' },
-  { nom: 'un moteur à essence', dans: 'un moteur à essence', entree: 'chimique', sortie: 'cinétique' },
+  {
+    nom: 'un moteur à essence',
+    dans: 'un moteur à essence',
+    entree: 'chimique',
+    sortie: 'cinétique',
+    autresSortie: ['mécanique'],
+  },
   { nom: 'une centrale nucléaire', dans: 'une centrale nucléaire', entree: 'nucléaire', sortie: 'électrique' },
 ];
 
 const conversion = (c: Convertisseur) => `énergie ${c.entree} → énergie ${c.sortie}`;
 const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const sansAccent = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
-const variantes = (f: FormeEnergie): string[] => {
-  const base = [f, `énergie ${f}`, ...(f === 'potentielle' ? ['de pesanteur', 'énergie de pesanteur'] : [])];
-  return [...new Set([...base, ...base.map(sansAccent)])];
-};
 
 const niveau1 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CONVERTISSEURS);
@@ -64,8 +81,12 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       : `Quelle forme d’énergie utile fournit ${c.nom} ?`,
     answer,
     traps: t,
-    hint: 'Un convertisseur part d’une forme d’énergie et en fournit une autre : repère le départ et l’arrivée.',
-    steps: [`Dans ${c.dans} : ${conversion(c)}.`, `Réponse : **énergie ${bon}**.`],
+    hint: 'Repère le départ et l’arrivée : qu’est-ce qui entre, qu’est-ce qui sort ?',
+    steps: [
+      `Repère ce que reçoit ${c.nom}, puis ce qui en sort.`,
+      `Suis la flèche : ${conversion(c)}.`,
+      `Choisis l’énergie ${entree ? 'du départ' : 'fournie'} : **énergie ${bon}**.`,
+    ],
     targetSeconds: 30,
   };
 };
@@ -84,8 +105,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       ),
       hint: 'La flèche part de ce que le dispositif reçoit et va vers ce qu’il fournit.',
       steps: [
-        'Pour chaque dispositif, on cherche l’énergie reçue puis l’énergie fournie.',
-        `Réponse : **${trois.map((c) => `${c.nom} : ${conversion(c)}`).join(' ; ')}**.`,
+        'Cherche pour chaque dispositif l’énergie reçue.',
+        'Cherche ensuite l’énergie fournie.',
+        `Associe : **${trois.map((c) => `${c.nom} : ${conversion(c)}`).join(' ; ')}**.`,
       ],
       targetSeconds: 50,
     };
@@ -105,7 +127,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Demande-toi ce que le dispositif reçoit, puis ce qu’il fournit.',
-    steps: [`Dans ${c.dans}, l’énergie ${c.entree} est convertie.`, `Réponse : **${conversion(c)}**.`],
+    steps: [
+      `Repère ce que reçoit ${c.nom} : de l’énergie ${c.entree}.`,
+      `Cherche ce qui en sort : de l’énergie ${c.sortie}.`,
+      `Choisis : **${conversion(c)}**.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -113,19 +139,20 @@ const niveau2 = (rng: Rng): QuestionDraft => {
 const niveau3 = (rng: Rng): QuestionDraft => {
   const c = rng.pick(CONVERTISSEURS);
   return {
-    prompt: `Complète avec les adjectifs justes : que fait ${c.nom} ?`,
+    prompt: `Écris les deux adjectifs justes : que fait ${c.nom} ?`,
     answer: {
       kind: 'cloze',
       parts: [`Dans ${c.dans}, l’énergie `, ' est convertie en énergie ', '.'],
       blanks: [
-        { mode: 'text', accepted: [c.entree, sansAccent(c.entree)] },
-        { mode: 'text', accepted: [c.sortie, sansAccent(c.sortie)] },
+        { mode: 'text', accepted: ecrituresForme(c.entree, c.autresEntree) },
+        { mode: 'text', accepted: ecrituresForme(c.sortie, c.autresSortie) },
       ],
     },
     hint: 'Premier trou : l’énergie de départ. Second trou : l’énergie fournie.',
     steps: [
-      `On repère l’entrée puis la sortie : ${conversion(c)}.`,
-      `Réponse : **${c.entree}**, puis **${c.sortie}**.`,
+      `Repère l’énergie reçue par ${c.nom}.`,
+      `Suis la conversion : ${conversion(c)}.`,
+      `Écris **${c.entree}**, puis **${c.sortie}**.`,
     ],
     targetSeconds: 45,
   };
@@ -177,8 +204,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       traps: t,
       hint: 'Cherche le dispositif qui brûle un combustible.',
       steps: [
-        'La combustion de gaz ou de pétrole libère du dioxyde de carbone.',
-        `Réponse : **${bon.toLowerCase()}**.`,
+        'Cherche le dispositif qui brûle quelque chose.',
+        'Retiens que brûler du gaz ou du pétrole libère du dioxyde de carbone.',
+        `Choisis : **${bon.toLowerCase()}**.`,
       ],
       targetSeconds: 40,
     };
@@ -190,8 +218,9 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, c.etapes),
       hint: 'Commence par la réserve ou la source, termine par ce que l’on observe.',
       steps: [
-        'L’énergie part de la source, passe dans le convertisseur, circule, puis est convertie à nouveau.',
-        `Réponse : **${c.etapes.join(' → ')}**.`,
+        'Pars de la source ou de la réserve d’énergie.',
+        `Place d’abord : **${c.etapes.slice(0, 2).join(' → ')}**.`,
+        `Termine avec : **${c.etapes.slice(2).join(' → ')}**.`,
       ],
       targetSeconds: 70,
     };
@@ -212,7 +241,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   ]);
   const demandeSortie = rng.int(0, 1) === 0;
   const bon = demandeSortie ? c.sortie : c.entree;
-  const { answer, traps: t } = saisie(variantes(bon), [
+  const { answer, traps: t } = saisie(ecrituresForme(bon), [
     [
       demandeSortie ? c.entree : c.sortie,
       'Tu as inversé le départ et l’arrivée : regarde ce qui diminue et ce qui augmente.',
@@ -224,7 +253,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'En hauteur : énergie qui dépend de la position. En mouvement : énergie liée à la vitesse.',
-    steps: [c.pourquoi, `La conversion est énergie potentielle → énergie cinétique : **énergie ${bon}**.`],
+    steps: [
+      `Observe le mouvement. ${c.pourquoi}`,
+      'Suis la conversion : énergie potentielle → énergie cinétique.',
+      `Écris : **${bon}**.`,
+    ],
     targetSeconds: 50,
   };
 };
@@ -303,14 +336,14 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       traps: t,
       hint: 'Traite chaque dispositif l’un après l’autre : entrée, puis sortie.',
       steps: [
-        `${maj(premier.nom)} : ${conversion(premier)}.`,
-        `${maj(second.nom)} : ${conversion(second)}.`,
-        `Réponse : **énergie ${premier.entree} → énergie ${premier.sortie} → énergie ${second.sortie}**.`,
+        `Observe le premier appareil, ${premier.nom} : ${conversion(premier)}.`,
+        `Regarde ensuite ${second.nom} : ${conversion(second)}.`,
+        `Choisis : **énergie ${premier.entree} → énergie ${premier.sortie} → énergie ${second.sortie}**.`,
       ],
       targetSeconds: 90,
     };
   }
-  const { answer, traps: t } = saisie(variantes(premier.entree), [
+  const { answer, traps: t } = saisie(ecrituresForme(premier.entree, premier.autresEntree), [
     [premier.sortie, `C’est l’énergie fournie par ${premier.nom}, pas celle du départ.`],
     [second.sortie, 'C’est l’effet obtenu à la fin de la chaîne, pas l’énergie de départ.'],
   ]);
@@ -321,8 +354,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Repère d’abord le premier dispositif qui change la forme de l’énergie, puis ce qui lui arrive.',
     steps: [
-      `Le premier convertisseur est ${premier.nom} : ${conversion(premier)}.`,
-      `Il part de l’**énergie ${premier.entree}**.`,
+      `Repère le premier convertisseur : ${premier.nom}.`,
+      `Suis sa conversion : ${conversion(premier)}.`,
+      `Écris l’énergie du départ : **${premier.entree}**.`,
     ],
     targetSeconds: 80,
   };
@@ -332,12 +366,12 @@ export const conversionsEnergie: Skill = {
   id: 'p5-conversions-energie',
   title: 'Les conversions d’énergie',
   levels: 5,
-  version: 1,
+  version: 2,
   lesson: {
     memo: [
-      'Une **conversion d’énergie** change la forme de l’énergie : une lampe reçoit de l’**énergie électrique** et fournit de l’**énergie lumineuse**. L’appareil qui fait ce changement est un convertisseur ; une **photopile**, par exemple, transforme la lumière du Soleil en électricité.',
-      'Convertir n’est pas transférer : l’énergie électrique sert à un transfert, un fil la transporte jusqu’à la lampe sans changer sa forme.',
-      'Brûler du gaz ou un carburant tiré du pétrole émet du **dioxyde de carbone**.',
+      'Un **convertisseur** réalise une **conversion d’énergie** : la lampe change l’**énergie électrique** en **énergie lumineuse**.',
+      'Ne confonds pas : le fil transporte l’énergie jusqu’à la lampe, sans la convertir.',
+      'Retiens que brûler du gaz ou de l’essence émet du **dioxyde de carbone**.',
     ],
     ...referencesEnergie(
       'conversion',
@@ -359,5 +393,14 @@ export const conversionsEnergie: Skill = {
       'co2-combustion',
     ),
   },
+  sens: [
+    {
+      type: 'usage',
+      text: 'Dans un moteur à pile, l’énergie chimique est convertie en mouvement.',
+      source: PROGRAMME_C3,
+      citation:
+        'conversion d’énergie chimique en énergie cinétique dans un dispositif constitué d’un moteur alimenté par une pile électrique',
+    },
+  ],
   generate: (rng, level) => ([niveau1, niveau2, niveau3, niveau4, niveau5][level - 1] ?? niveau1)(rng),
 };

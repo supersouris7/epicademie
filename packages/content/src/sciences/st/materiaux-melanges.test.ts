@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../../check.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../../glossaires.ts';
 import type { Level, Question, QuestionDraft, Skill } from '../../types.ts';
@@ -135,6 +137,31 @@ describe('sciences : « Matériaux et mélanges » (CM2) et « Signal et informa
     for (const b of trous)
       expect(b).toMatchObject({ mode: 'list', options: ['dissout', 'transforme en vapeur', 'dépose'] });
     expect(JSON.stringify(tirages(dissolution, 5))).toContain('s’évaporer dans une assiette');
+  });
+
+  it('repasse : version 2, un sens conforme et plus aucun signalement du détecteur', () => {
+    for (const s of notions) {
+      expect(s.version, s.id).toBe(2);
+      expect(s.sens?.length, s.id).toBeGreaterThan(0);
+      expect(sensIssues(s), s.id).toEqual([]);
+      const chapter = ST_CHAPTERS.find((c) => c.skills.includes(s));
+      const report = analyzeSkill(s, chapter!);
+      expect({ counts: report.counts, words: report.words }, s.id).toEqual({ counts: {}, words: [] });
+    }
+  });
+
+  it('repasse : l’explication finit par la réponse en gras, en 3 ou 4 bulles', () => {
+    for (const s of notions)
+      for (const level of LEVELS)
+        for (const q of tirages(s, level)) {
+          expect(q.steps.length, q.prompt).toBeGreaterThanOrEqual(3);
+          expect(q.steps.length, q.prompt).toBeLessThanOrEqual(4);
+          expect(q.steps.at(-1), q.prompt).toContain('**');
+        }
+  });
+
+  it('séparer : au niveau 2, on garde l’eau (l’évaporation ne peut pas être juste)', () => {
+    for (const q of tirages(separer, 2)) if (q.prompt.includes('eau')) expect(q.prompt).toMatch(/garder l’eau|craie/);
   });
 
   it('signal : l’énoncé à trous ne souffle pas « information »', () => {

@@ -35,12 +35,14 @@ const act = (
 ): Action => ({ verb, alt, s, ing, rest, fr, i, iNot });
 const PLAY = ['play', 'plays', 'playing'] as const;
 const LIKE = ['like', 'likes', 'liking'] as const;
+/** Autres verbes justes pour « aimer ». */
+const LOVE = ['love', 'adore', 'enjoy'];
 
 export const ACTIONS: readonly Action[] = [
   act(PLAY, 'football', ['jouer au foot', 'Je joue au foot.', 'Je ne joue pas au foot.']),
   act(PLAY, 'the piano', ['jouer du piano', 'Je joue du piano.', 'Je ne joue pas de piano.']),
-  act(LIKE, 'pizza', ['aimer la pizza', 'J’aime la pizza.', 'Je n’aime pas la pizza.'], ['love']),
-  act(LIKE, 'cats', ['aimer les chats', 'J’aime les chats.', 'Je n’aime pas les chats.'], ['love']),
+  act(LIKE, 'pizza', ['aimer la pizza', 'J’aime la pizza.', 'Je n’aime pas la pizza.'], LOVE),
+  act(LIKE, 'cats', ['aimer les chats', 'J’aime les chats.', 'Je n’aime pas les chats.'], LOVE),
   act(['live', 'lives', 'living'], 'in London', [
     'habiter à Londres',
     'J’habite à Londres.',
@@ -113,12 +115,12 @@ export const ROUTINES: readonly Routine[] = [
   ),
   routine(
     ['get up', 'se lever', 'Je me lève.', 'get op'],
-    [],
-    ['I', 'up.', ['get'], 'wake', '« wake up », c’est se réveiller. Se lever, c’est « get up ».'],
+    ['stand up'],
+    ['I', 'up.', ['get', 'stand'], 'wake', '« wake up », c’est se réveiller. Se lever, c’est « get up ».'],
   ),
   routine(
     ['have a shower', 'prendre une douche', 'Je prends une douche.', 'have a shouer'],
-    ['take a shower'],
+    ['take a shower', 'shower'],
     ['I', 'a shower.', ['have', 'take'], 'do', 'On ne dit pas « do a shower » : on dit « have a shower ».'],
   ),
   routine(
@@ -128,7 +130,7 @@ export const ROUTINES: readonly Routine[] = [
   ),
   routine(
     ['have breakfast', 'prendre le petit déjeuner', 'Je prends le petit déjeuner.', 'have brekfast'],
-    ['eat breakfast'],
+    ['eat breakfast', 'have my breakfast', 'eat my breakfast'],
     ['I have', '.', ['breakfast'], 'lunch', '« lunch » est le repas de midi. Le matin, c’est « breakfast ».'],
   ),
   routine(
@@ -143,12 +145,12 @@ export const ROUTINES: readonly Routine[] = [
   ),
   routine(
     ['have lunch', 'déjeuner à midi', 'Je prends le repas de midi.', 'have lonch'],
-    ['eat lunch'],
+    ['eat lunch', 'have my lunch', 'eat my lunch'],
     ['I', 'lunch.', ['have', 'eat'], 'do', 'On ne dit pas « do lunch » ici : on dit « have lunch ».'],
   ),
   routine(
     ['go home', 'rentrer à la maison', 'Je rentre à la maison.', 'go hom'],
-    ['go back home', 'come home', 'come back home', 'get home'],
+    ['go back home', 'come home', 'come back home', 'get home', 'get back home', 'return home'],
     ['I go', '.', ['home', 'back home'], 'to home', 'Devant « home », pas de « to » : on dit « go home ».'],
   ),
   routine(
@@ -158,8 +160,19 @@ export const ROUTINES: readonly Routine[] = [
   ),
   routine(
     ['have dinner', 'dîner', 'Je dîne.', 'have diner'],
-    ['eat dinner'],
-    ['I have', '.', ['dinner'], 'diner', 'Presque ! « dinner » s’écrit avec deux n.'],
+    [
+      'eat dinner',
+      'have my dinner',
+      'eat my dinner',
+      'have supper',
+      'eat supper',
+      'have my supper',
+      'eat my supper',
+      'have tea',
+      'have my tea',
+      'dine',
+    ],
+    ['I have', '.', ['dinner', 'supper', 'tea'], 'diner', 'Presque ! « dinner » s’écrit avec deux n.'],
   ),
   routine(
     ['go to bed', 'aller se coucher', 'Je vais me coucher.', 'go to bad'],
@@ -296,6 +309,12 @@ export const FAITS: readonly Fait[] = [
     'bc-present-simple-a1',
     'What time do you get up at weekends?',
     'Pour demander l’heure d’une habitude : What time do you…?',
+  ),
+  fait(
+    'programme-expressions',
+    'cycle3-2020',
+    "mobilisation de mots isolés, d'expressions simples et d'éléments culturels pour des informations sur la personne, les besoins quotidiens, son environnement",
+    'Des mots et des expressions simples servent à informer sur soi et sa vie quotidienne.',
   ),
   ...ROUTINES.map(card),
   fait(

@@ -3,6 +3,8 @@ import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { glossaryIssues, sourceIssues } from '../couverture.ts';
 import { getSource, isAllowedUrl } from '../sources.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { skillLevels, type Level, type Question } from '../types.ts';
 import { validateVariants } from '../validate.ts';
 import { ENGLISH_PRESENT_5E_CHAPTER, ADVERBS, FRAMES } from './present-5e.ts';
@@ -42,14 +44,14 @@ const find = (id: string, level: Level, part: string) => {
 describe('anglais 5e : présent simple, be + ing et prétérit', () => {
   it('8 notions à 5 niveaux, identifiants historiques conservés', () => {
     expect(LOT.map((s) => [s.id, s.version])).toEqual([
-      ['a5-present-formes', 1],
-      ['a5-present-ou-be-ing', 1],
-      ['a5-adverbes-frequence', 1],
+      ['a5-present-formes', 2],
+      ['a5-present-ou-be-ing', 2],
+      ['a5-adverbes-frequence', 2],
       ['a5-marqueurs-temps', 1],
-      ['a5-preterit-regulier', 2],
+      ['a5-preterit-regulier', 3],
       ['a5-preterit', 2],
-      ['a5-preterit-did', 1],
-      ['a5-phrase', 2],
+      ['a5-preterit-did', 2],
+      ['a5-phrase', 4],
     ]);
   });
 
@@ -143,7 +145,8 @@ describe('anglais 5e : présent simple, be + ing et prétérit', () => {
   it('did : base verbale après did ; « your » accepté pour « my »', () => {
     const q = find('a5-preterit-did', 4, 'oui ou non) : « My brother');
     if (q.answer.kind !== 'text') throw new Error('saisie attendue');
-    for (const a of q.answer.accepted) expect(a).toMatch(/^Did (my brother|your brother|he) /);
+    for (const a of q.answer.accepted)
+      expect(a).toMatch(/^(Did|(Yesterday|Last week|Two days ago),? did) (my brother|your brother|he) /);
   });
 
   it('did : « to » final et pronom sujet acceptés dans la question avec Where', () => {
@@ -174,6 +177,30 @@ describe('anglais 5e : présent simple, be + ing et prétérit', () => {
     expect(text(no, `He didn’t play football ${noWhen}.`)).toBe(false);
   });
 
+  it('did : marqueur de temps en tête accepté à la négation, même verbe demandé avec Where', () => {
+    const no = find('a5-preterit-did', 4, 'négative : « Lisa played football');
+    const when = /football (.+)\. »/.exec(no.prompt)![1]!;
+    const first = when.charAt(0).toUpperCase() + when.slice(1);
+    for (const t of [`${first}, Lisa didn’t play football.`, `${first} she did not play football`])
+      expect(text(no, t), t).toBe(true);
+    expect(text(no, `${first}, Lisa didn’t played football.`)).toBe(false);
+    const where = find('a5-preterit-did', 4, 'le lieu');
+    expect(where.prompt).toMatch(/^Garde le même verbe/);
+    const ask = find('a5-preterit-did', 4, 'oui ou non) : « Lisa played football');
+    const at = /football (.+)\. »/.exec(ask.prompt)![1]!;
+    expect(text(ask, `${at.charAt(0).toUpperCase()}${at.slice(1)}, did Lisa play football?`)).toBe(true);
+  });
+
+  it('récit : le temps attendu est nommé (« was watching » n’est pas demandé)', () => {
+    for (const q of questions('a5-phrase', 3)) expect(q.prompt).toContain('au prétérit simple');
+  });
+
+  it('prétérit : pas de « We agreed with me », verbe invariable expliqué', () => {
+    for (const q of questions('a5-preterit-regulier', 3)) expect(q.prompt).not.toContain('with me');
+    const put = find('a5-preterit', 3, '« to put »');
+    expect(put.steps.join(' ')).toContain('garde la même forme');
+  });
+
   it('did : le document du niveau 5 est un message, pas une carte postale', () => {
     for (const q of questions('a5-preterit-did', 5)) {
       expect(q.figure?.kind === 'document' && q.figure.title).toMatch(/^A message from /);
@@ -198,6 +225,30 @@ describe('anglais 5e : présent simple, be + ing et prétérit', () => {
     for (const x of questions('a5-marqueurs-temps', 4)) {
       if (x.answer.kind !== 'text' || !x.answer.accepted[0]!.startsWith('in ')) continue;
       expect(text(x, `${x.answer.accepted[1]!}’ time`), x.prompt).toBe(true);
+    }
+  });
+
+  it('explications lisibles, sens de chaque notion, aucun indice du détecteur', () => {
+    for (const { chapter } of CHAPTERS)
+      for (const s of chapter.skills.filter((x) => LOT.includes(x))) {
+        expect(analyzeSkill(s, chapter).counts, s.id).toEqual({});
+        expect(s.sens?.length, s.id).toBeGreaterThan(0);
+        expect(sensIssues(s), s.id).toEqual([]);
+      }
+  });
+
+  it('pronom sujet, formes courtes de be : écritures correctes acceptées', () => {
+    const neg = find('a5-present-formes', 4, 'négative : « Tom plays football');
+    expect(text(neg, `He doesn’t play football ${/football (.+)\. »/.exec(neg.prompt)![1]!}.`)).toBe(true);
+    const adv = find('a5-adverbes-frequence', 4, '« Tom is ');
+    const [, adverb, end] = /« (\w+) » à sa place : « Tom is (\w+)\./.exec(adv.prompt)!;
+    expect(text(adv, `Tom’s ${adverb} ${end}.`)).toBe(true);
+    const tell = find('a5-phrase', 4, 'Every day, Tom plays football');
+    expect(text(tell, 'Yesterday, he played football.')).toBe(true);
+    for (const q of questions('a5-present-ou-be-ing', 5)) {
+      if (q.answer.kind !== 'cloze') throw new Error('texte à trous attendu');
+      const last = q.answer.blanks[2]!;
+      expect(last.mode === 'text' && last.accepted.some((a) => a.startsWith('’s not '))).toBe(true);
     }
   });
 

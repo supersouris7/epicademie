@@ -36,13 +36,13 @@ describe('période récompensée', () => {
 describe('récompenses (exemple F)', () => {
   const base = { kind: 'origines', inPeriod: true, partial: false, daysSinceLast: null, newlyMastered: 0 } as const;
   it('Origines terminée : 40 XP et coffre rare ; 2 compétences maîtrisées : +30 XP, 70 XP, 7 pièces', () => {
-    expect(evaluationRewards(base)).toMatchObject({ xp: 40, chest: 'rare' });
+    expect(evaluationRewards(base)).toMatchObject({ xp: 40, chest: { floor: 'rare' } });
     const r = evaluationRewards({ ...base, newlyMastered: 2 });
     expect(r.xp).toBe(70);
     expect(coinsForXp(r.xp)).toBe(7);
   });
   it('fin partielle : coffre commun (pas de persévérance)', () => {
-    expect(evaluationRewards({ ...base, partial: true }).chest).toBe('commun');
+    expect(evaluationRewards({ ...base, partial: true }).chest).toMatchObject({ floor: 'commun' });
   });
   it('hors période : 20 XP, pas de coffre', () => {
     expect(evaluationRewards({ ...base, kind: 'progression', inPeriod: false })).toMatchObject({ xp: 20, chest: null });

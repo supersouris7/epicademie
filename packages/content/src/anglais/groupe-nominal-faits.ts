@@ -123,7 +123,8 @@ export interface Thing {
 }
 
 export const THINGS: readonly Thing[] = [
-  { one: 'ball', many: 'balls', fr: 'ballon', frMany: 'ballons', feminine: false, animal: false },
+  // « balle » et non « ballon », qui pourrait aussi se traduire par « balloon ».
+  { one: 'ball', many: 'balls', fr: 'balle', frMany: 'balles', feminine: true, animal: false },
   { one: 'car', many: 'cars', fr: 'voiture', frMany: 'voitures', feminine: true, animal: false },
   { one: 'bag', many: 'bags', fr: 'sac', frMany: 'sacs', feminine: false, animal: false },
   { one: 'box', many: 'boxes', fr: 'boîte', frMany: 'boîtes', feminine: true, animal: false },
@@ -252,6 +253,12 @@ export const FAITS: readonly Fait[] = [
     claim: 'On dit an hour : le choix dépend du son, pas de l’écriture.',
   },
   {
+    id: 'article-teacher-idea',
+    sourceId: 'bc-count-nouns',
+    quote: 'a teacher a book a wish an idea',
+    claim: 'On dit a teacher et an idea.',
+  },
+  {
     id: 'article-pluriel',
     sourceId: 'bc-indefinite-article',
     quote: 'We do not use an indefinite article with plural nouns',
@@ -281,6 +288,24 @@ export const FAITS: readonly Fait[] = [
     sourceId: 'bc-demonstratives',
     quote: 'We can also use this, these, that and those with nouns.',
     claim: 'Les démonstratifs peuvent se placer devant un nom.',
+  },
+  {
+    id: 'demonstratif-maison',
+    sourceId: 'bc-demonstratives',
+    quote: "This is our house, and that's Rebecca's house over there.",
+    claim: 'that … house over there : une maison éloignée.',
+  },
+  {
+    id: 'adjectif-exemples-memo',
+    sourceId: 'bck-adjectives',
+    quote: 'She watched some old films.',
+    claim: 'old films : l’adjectif précède le nom et ne prend pas de s.',
+  },
+  {
+    id: 'adjectif-apres-be-memo',
+    sourceId: 'bck-adjectives',
+    quote: 'That building is tall and grey.',
+    claim: 'Après le verbe be, l’adjectif suit le verbe.',
   },
   {
     id: 'adjectif-role',

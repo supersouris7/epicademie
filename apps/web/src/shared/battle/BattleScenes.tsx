@@ -2,55 +2,19 @@ import { useEffect, useState } from 'react';
 import { Sprite } from '../ui/game/Sprite.tsx';
 import { motion, useReducedMotion } from 'motion/react';
 import type { HeroId } from '@epicademie/shared';
-import type { HeroExpression } from '../../design/assets.ts';
-import { BlinkText } from '../ui/game/BlinkText.tsx';
 import { PassZone } from '../ui/game/PassZone.tsx';
 import { GameButton } from '../ui/game/GameButton.tsx';
-import { QuestyPose } from '../ui/mascot/QuestyPose.tsx';
-import type { QuestyPoseId } from '../ui/mascot/poses.ts';
-import type { MoodId } from '../ui/mascot/moods.ts';
 import { HeroFace } from './HeroFace.tsx';
 import { Bubble } from '../ui/Bubble.tsx';
-import { assetSrc, PLACEHOLDER_SRC, type BossExpression } from '../../design/assets.ts';
-import { bossHeadId } from '../../design/bosses.ts';
-import { mustFlip } from '../../design/orientation.ts';
+import { assetSrc, PLACEHOLDER_SRC } from '../../design/assets.ts';
 import { RETRY_SECONDS } from '../lib/battleLines.ts';
-
-/** Questy en pied qui parle, bulle à sa droite (au-dessus de l'arène). */
-export function QuestySays({
-  text,
-  pose = 'montre',
-  mood = 'happy',
-  delay = 0.5,
-}: {
-  readonly text: string;
-  readonly pose?: QuestyPoseId;
-  readonly mood?: MoodId;
-  readonly delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ y: 30, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ delay, type: 'spring', stiffness: 220, damping: 16 }}
-      className="flex items-center gap-3"
-      role="status"
-    >
-      <span className="shrink-0">
-        <QuestyPose pose={pose} mood={mood} size={96} />
-      </span>
-      <Bubble tail="left" className="flex-1 px-4 py-3 text-lg sm:text-xl">
-        {text}
-      </Bubble>
-    </motion.div>
-  );
-}
 
 /** Secousse de l'écran quand le boss atterrit. */
 export function Shake({ children, delay = 0.9 }: { readonly children: React.ReactNode; readonly delay?: number }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
+      className="absolute inset-0"
       animate={reduce ? undefined : { x: [0, -10, 10, -6, 6, 0], y: [0, 4, -4, 2, 0] }}
       transition={{ delay, duration: 0.45 }}
     >
@@ -119,124 +83,8 @@ export function RetryCountdown({
   );
 }
 
-/** Tête du boss avec son expression (portrait livré, sinon remplaçant). */
-function bossPortrait(bossId: string, expression: BossExpression) {
-  return assetSrc(bossHeadId(bossId, expression)) ?? PLACEHOLDER_SRC;
-}
-
-/** Le boss parle : sa tête à droite, bulle rouge à gauche (face au héros). */
-export function BossSays({
-  bossId,
-  name,
-  text,
-  expression = 'moqueur',
-  delay = 0.5,
-}: {
-  readonly bossId: string;
-  readonly name: string;
-  readonly text: string;
-  readonly expression?: BossExpression;
-  readonly delay?: number;
-}) {
-  const src = bossPortrait(bossId, expression);
-  return (
-    <motion.div
-      initial={{ scale: 0.85, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ delay, type: 'spring', stiffness: 220, damping: 16 }}
-      className="flex items-center gap-3"
-      role="status"
-      aria-label={`${name} : ${text}`}
-    >
-      <Bubble tail="right" tone="villain" className="flex-1 px-4 py-3 text-lg sm:text-xl">
-        {text}
-      </Bubble>
-      {src && (
-        // Posée à droite : la tête regarde vers le centre (le héros), à gauche.
-        <img
-          src={src}
-          alt=""
-          aria-hidden
-          className="h-20 w-20 shrink-0 object-contain"
-          style={{ transform: mustFlip(bossHeadId(bossId, expression), 'left') ? 'scaleX(-1)' : undefined }}
-        />
-      )}
-    </motion.div>
-  );
-}
-
 /**
- * Gros plan du boss à l'entrée d'une matière : son illustration en grand arrive en zoom, l'écran tremble,
- * il provoque (son nom n'est pas écrit).
- * Un toucher n'importe où passe au choix du chapitre.
- */
-export function BossCloseUp({
-  bossId,
-  name,
-  text,
-  expression = 'moqueur',
-  onDone,
-}: {
-  readonly bossId: string;
-  readonly name: string;
-  readonly text: string;
-  readonly expression?: BossExpression;
-  readonly onDone: () => void;
-}) {
-  const reduce = useReducedMotion();
-  // Sans bouton : on passe le gros plan en touchant l'écran (comme pour l'Empereur du Savoir).
-  // Le boss de face (portrait en pied, le plus propre) ; sa tête si le portrait n'est pas livré.
-  const src = assetSrc(`bosses-${bossId}-portrait`) ?? bossPortrait(bossId, expression);
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${name} te provoque`}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#7a1238_0%,#2a0b2e_45%,#0d0618_80%)] px-4 py-6 text-center"
-    >
-      {/* Toucher n'importe où passe le gros plan. */}
-      <PassZone onPass={onDone} />
-      {/* Le nom du méchant en titre, comme pour l'Empereur du Savoir. */}
-      <motion.h1
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="font-display text-toon pointer-events-none relative text-3xl tracking-wide sm:text-5xl"
-      >
-        {name}
-      </motion.h1>
-      <motion.div
-        initial={reduce ? false : { scale: 1.8, opacity: 0 }}
-        animate={reduce ? { opacity: 1 } : { scale: [1.8, 1, 1.04, 1], opacity: 1, x: [0, 0, -8, 8, -4, 0] }}
-        transition={{ duration: 0.9, ease: 'easeOut' }}
-        className="pointer-events-none relative"
-      >
-        <span aria-hidden className="absolute inset-[-12%] rounded-full bg-[#ff4fa0]/25 blur-2xl" />
-        {src && (
-          <img
-            src={src}
-            alt=""
-            aria-hidden
-            className="relative max-h-[28dvh] w-[min(56vw,336px)] object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
-          />
-        )}
-      </motion.div>
-      <motion.p
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.8, type: 'spring', stiffness: 240, damping: 14 }}
-        className="pointer-events-none relative max-w-lg"
-      >
-        <Bubble tail="none" tone="villain" className="px-5 py-4 text-xl sm:text-2xl">
-          {text}
-        </Bubble>
-      </motion.p>
-      <BlinkText>Touche l’écran pour continuer</BlinkText>
-    </div>
-  );
-}
-
-/**
- * Passage en rage du boss (dernière vie), plein écran, en trois paliers (≈ 3 s chacun, un toucher avance) :
+ * Passage en rage du boss (dernière vie), en grand sous le HUD, en trois paliers (≈ 3 s chacun, un toucher avance) :
  * « début » (il s'énerve), « montée » (l'image de rage remplace peu à peu la 1re, flashs blancs, le fond
  * rougit), puis « rage » qui éclate (secousse).
  */
@@ -265,11 +113,10 @@ export function RageScene({
   return (
     <div
       role="dialog"
-      aria-modal="true"
       aria-label={`${name} passe en rage`}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-hidden px-4 py-6 text-center transition-colors duration-1000 ${bg}`}
+      className={`cartoon relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-4 py-6 text-center transition-colors duration-1000 ${bg}`}
     >
-      <PassZone step={stage} onPass={onNext} className="absolute inset-0" />
+      <PassZone onPass={onNext} className="absolute inset-0" />
       <motion.div
         className="pointer-events-none relative"
         animate={
@@ -310,7 +157,7 @@ export function RageScene({
         <motion.div
           key={`flash-${stage}`}
           aria-hidden
-          className="pointer-events-none fixed inset-0 bg-white"
+          className="pointer-events-none absolute inset-0 bg-white"
           initial={{ opacity: 0 }}
           animate={{
             opacity: stage === 'montee' ? [0, 0.25, 0, 0, 0.45, 0, 0, 0.7, 0] : [0.95, 0, 0.6, 0],
@@ -337,40 +184,14 @@ export function RageScene({
           {lines[stage]}
         </Bubble>
       </motion.p>
-      <BlinkText key={`touche-${stage}`}>Touche l’écran pour continuer</BlinkText>
     </div>
   );
 }
 
-/** Le héros parle : sa tête à gauche (avec l'expression de la réplique), bulle crème à droite. */
-export function HeroSays({
-  hero,
-  face,
-  text,
-  delay = 0.5,
-}: {
-  readonly hero: HeroId;
-  readonly face: HeroExpression;
-  readonly text: string;
-  readonly delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ scale: 0.85, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ delay, type: 'spring', stiffness: 220, damping: 16 }}
-      className="flex items-center gap-3"
-      role="status"
-    >
-      <HeroFace hero={hero} expression={face} size={72} />
-      <Bubble tail="left" className="flex-1 text-base sm:text-lg">
-        {text}
-      </Bubble>
-    </motion.div>
-  );
-}
-
-/** Petites répliques pendant le combat, sous le bandeau : le héros à gauche, l'adversaire à droite. */
+/**
+ * Petites répliques des scènes de combat, sous le HUD : le héros à gauche, l'adversaire à droite.
+ * Leur hauteur est réservée : rien ne bouge à leur arrivée.
+ */
 export function QuipRow({
   hero,
   enemy,
@@ -390,7 +211,11 @@ export function QuipRow({
     return () => window.clearTimeout(t);
   }, [enemy]);
   return (
-    <div className="pointer-events-none relative z-30 -mt-1 flex h-0 justify-between gap-2" aria-live="polite">
+    <div
+      data-quips
+      className="pointer-events-none flex min-h-16 shrink-0 justify-between gap-2 pb-1.5"
+      aria-live="polite"
+    >
       {hero && hidden.hero !== hero.nonce ? (
         <motion.div
           key={`h-${hero.nonce}`}

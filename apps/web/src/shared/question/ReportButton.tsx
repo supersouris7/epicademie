@@ -4,34 +4,49 @@ import type { Question } from '@epicademie/content';
 import { ApiError, request } from '../api/client.ts';
 import { useSession } from '../lib/session.ts';
 import { GameButton } from '../ui/game/GameButton.tsx';
+import { HudButton } from '../ui/game/HudButton.tsx';
 
 /**
  * « Signaler cette question » : un motif à choisir (et une précision facultative),
  * envoyé à l'équipe avec la notion, le niveau et la graine (la question exacte se régénère).
- * Petit bouton discret, à côté de la pause.
+ * Drapeau discret du HUD, à côté de la Pause. La fenêtre porte sur la question affichée à son
+ * ouverture ; `onOpenChange` permet de figer le temps pendant la saisie, `notice` prévient quand
+ * il continue (duel).
  */
-export function ReportButton({ question }: { readonly question: Question }) {
-  const [open, setOpen] = useState(false);
+export function ReportButton({
+  question,
+  onOpenChange,
+  notice,
+}: {
+  readonly question: Question;
+  readonly notice?: string;
+  readonly onOpenChange?: (open: boolean) => void;
+}) {
+  const [reported, setReported] = useState<Question | null>(null);
+  const show = (next: Question | null) => {
+    setReported(next);
+    onOpenChange?.(next !== null);
+  };
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Signaler cette question"
-        title="Signaler cette question"
-        className="cartoon cartoon-press bg-surface-2 flex h-11 w-11 shrink-0 items-center justify-center hover:brightness-110 focus-visible:outline-4 focus-visible:outline-offset-2"
-      >
-        <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
-          <path d="M6 3v18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M6 4h11l-2.5 4L17 12H6z" fill="currentColor" />
-        </svg>
-      </button>
-      {open && <ReportDialog question={question} onClose={() => setOpen(false)} />}
+      <HudButton label="Signaler cette question" shortLabel="Signaler" onClick={() => show(question)}>
+        <path d="M6 3v18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M6 4h12l-2.5 4.5L18 13H6z" fill="currentColor" />
+      </HudButton>
+      {reported && <ReportDialog question={reported} notice={notice} onClose={() => show(null)} />}
     </>
   );
 }
 
-function ReportDialog({ question, onClose }: { readonly question: Question; readonly onClose: () => void }) {
+function ReportDialog({
+  question,
+  notice,
+  onClose,
+}: {
+  readonly question: Question;
+  readonly notice: string | undefined;
+  readonly onClose: () => void;
+}) {
   const profileId = useSession((s) => s.profileId);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [comment, setComment] = useState('');
@@ -75,6 +90,7 @@ function ReportDialog({ question, onClose }: { readonly question: Question; read
           </>
         ) : (
           <>
+            {notice && <p className="font-bold">{notice}</p>}
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1 font-bold">Qu’est-ce qui ne va pas ?</legend>
               {QUESTION_REPORT_REASONS.map((r) => (

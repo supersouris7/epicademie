@@ -3,10 +3,10 @@ import { keyIsForGame } from '../lib/keys.ts';
 import type { Question, Response } from '@epicademie/content';
 import { MathText } from './MathText.tsx';
 import { applyKey } from './numpad.ts';
-import { typeKey } from './keyboard.ts';
-import { Keyboard } from './tools/Keyboard.tsx';
+import { padSeparator } from './entry.ts';
+import { TextField } from './TextField.tsx';
 import { NumPad, SubmitKey } from './NumPad.tsx';
-import { isStructured } from './answers.ts';
+import { choiceColumns, isStructured, isTyped } from './answers.ts';
 import { StructuredAnswer } from './StructuredAnswers.tsx';
 import { ZoneAnswer } from './ZoneAnswer.tsx';
 
@@ -20,12 +20,74 @@ interface AnswerInputProps {
   readonly initialText?: string;
   /** Option de QCM déjà essayée : grisée au 2e essai. */
   readonly excluded?: number;
-  /** Rien de saisi : le bouton OK devient « ? » (aide au lieu d'une réponse au hasard). */
+  /** Rien de saisi : le bouton OK devient « ? » (« je ne sais pas » au lieu d'une réponse au hasard). */
   readonly onUnknown?: () => void;
+  /** Valeur affichée remontée à chaque saisie (champ de réponse replié sur téléphone). */
+  readonly onTextChange?: (text: string) => void;
+  /** Réponse repliée (téléphone au repos) : seule la touche de validation reste montée et visible. */
+  readonly collapsed?: boolean;
+  /** Téléphone, outil ouvert : choix resserrés pour garder l'énoncé visible. */
+  readonly compact?: boolean;
 }
 
 function unitLabel(unit?: string) {
   return unit ? <MathText text={unit} className="font-display text-muted text-3xl" /> : null;
+}
+
+/** Touche OK quand la réponse est repliée (téléphone) : à côté du champ « Ta réponse ». */
+const COLLAPSED_SUBMIT = 'cartoon cartoon-press font-display min-h-11 w-20 shrink-0 text-2xl';
+
+/**
+ * Réponse saisie repliée (téléphone au repos) : seule la touche de validation reste visible, à côté
+ * du champ replié — « OK » sans réponse (coup de pouce) reste possible. La saisie, elle, reste en
+ * mémoire dans `AnswerInput`.
+ */
+function CollapsedSubmit({
+  answer,
+  disabled,
+  text,
+  num,
+  den,
+  onSubmit,
+  onUnknown,
+}: {
+  readonly answer: Question['answer'];
+  readonly disabled: boolean;
+  readonly text: string;
+  readonly num: string;
+  readonly den: string;
+  readonly onSubmit: (r: Response) => void;
+  readonly onUnknown?: () => void;
+}) {
+  if (!isTyped(answer)) return null;
+  const help = disabled ? undefined : onUnknown;
+  const helpIf = (empty: boolean) => (empty ? help : undefined);
+  if (answer.kind === 'fraction')
+    return (
+      <SubmitKey
+        className={COLLAPSED_SUBMIT}
+        canSubmit={!disabled && num !== '' && num !== '−' && den !== ''}
+        onSubmit={() => onSubmit({ kind: 'fraction', num, den })}
+        onUnknown={helpIf(num === '' && den === '')}
+      />
+    );
+  if (answer.kind === 'text' && padSeparator(answer.accepted) === null)
+    return (
+      <SubmitKey
+        className={COLLAPSED_SUBMIT}
+        canSubmit={!disabled && text.trim() !== ''}
+        onSubmit={() => onSubmit({ kind: 'text', text })}
+        onUnknown={helpIf(text.trim() === '')}
+      />
+    );
+  return (
+    <SubmitKey
+      className={COLLAPSED_SUBMIT}
+      canSubmit={!disabled && text !== '' && text !== '−'}
+      onSubmit={() => onSubmit({ kind: answer.kind, text })}
+      onUnknown={helpIf(text === '')}
+    />
+  );
 }
 
 /** Saisie adaptée au type de réponse : pavé numérique, fraction, QCM, point. */
@@ -37,6 +99,9 @@ export function AnswerInput({
   initialText,
   excluded,
   onUnknown,
+  onTextChange,
+  collapsed,
+  compact,
 }: AnswerInputProps) {
   const help = disabled ? undefined : onUnknown;
   /** « ? » seulement tant que rien n'est saisi. */
@@ -46,16 +111,8 @@ export function AnswerInput({
   const [num, setNum] = useState('');
   const [den, setDen] = useState('');
   const [focus, setFocus] = useState<'num' | 'den'>('num');
-  const [upper, setUpper] = useState(false);
 
   const onNumberKey = useCallback((k: string) => setText((v) => applyKey(v, k)), []);
-  const onLetter = useCallback(
-    (k: string) => {
-      setText((v) => typeKey(v, k, upper));
-      if (k !== '⌫') setUpper(false);
-    },
-    [upper],
-  );
   const onFractionKey = useCallback(
     (k: string) => {
       if (k === ',') return;
@@ -65,14 +122,39 @@ export function AnswerInput({
     [focus],
   );
 
-  if (a.kind === 'choice')
-    return <ChoiceAnswer options={a.options} disabled={disabled} excluded={excluded} onSubmit={onSubmit} />;
-  if (isStructured(a))
-    return <StructuredAnswer question={question} disabled={disabled} onSubmit={onSubmit} onUnknown={help} />;
-  if (a.kind === 'zone')
-    return <ZoneAnswer key={question.seed} spec={a} disabled={disabled} onSubmit={onSubmit} onUnknown={help} />;
-  if (a.kind === 'point')
-    return <PointAnswer picked={picked} disabled={disabled} onSubmit={onSubmit} onUnknown={help} />;
+  // Valeur affichée, pour le champ replié sur téléphone : « 12,5 » ou « 3/4 ».
+  const display = a.kind === 'fraction' ? [num, den].filter((s) => s !== '').join('/') : text;
+  useEffect(() => {
+    onTextChange?.(display);
+  }, [display, onTextChange]);
+
+  // Réponse saisie repliée (téléphone) : la saisie reste en mémoire mais seul OK reste visible,
+  // à côté du champ replié (sinon « OK » sans réponse ne serait plus possible au repos).
+  if (collapsed)
+    return (
+      <CollapsedSubmit
+        answer={a}
+        disabled={disabled}
+        text={text}
+        num={num}
+        den={den}
+        onSubmit={onSubmit}
+        onUnknown={onUnknown}
+      />
+    );
+
+  if (!isTyped(a))
+    return (
+      <PickedAnswer
+        question={question}
+        disabled={disabled}
+        onSubmit={onSubmit}
+        picked={picked}
+        excluded={excluded}
+        compact={compact}
+        onUnknown={help}
+      />
+    );
 
   if (a.kind === 'fraction') {
     const box = (which: 'num' | 'den', value: string) => (
@@ -109,29 +191,23 @@ export function AnswerInput({
     );
   }
 
-  if (a.kind === 'text') {
+  const separator = a.kind === 'text' ? padSeparator(a.accepted) : ',';
+  if (separator === null) {
     return (
-      <div className="flex h-full min-h-0 w-full flex-col items-center gap-2">
-        <div
-          className="cartoon bg-surface font-display flex min-h-12 w-full shrink-0 items-center px-4 text-3xl break-all"
-          aria-label="Ta réponse"
-          aria-live="polite"
-        >
-          {text || <span className="text-muted">?</span>}
-          <span aria-hidden className="bg-primary ml-0.5 inline-block h-8 w-1 animate-pulse rounded" />
-        </div>
-        <Keyboard
-          onKey={onLetter}
+      <div className="side:justify-center flex h-full min-h-0 w-full flex-col items-center">
+        <TextField
+          label="Ta réponse"
+          value={text}
+          onChange={setText}
           onSubmit={() => onSubmit({ kind: 'text', text })}
           canSubmit={!disabled && text.trim() !== ''}
           onUnknown={helpIf(text.trim() === '')}
-          upper={upper}
-          onShift={() => setUpper((u) => !u)}
         />
       </div>
     );
   }
 
+  // Nombre, ou réponse écrite en chiffres (année, heure) : le pavé de l'application.
   return (
     <div className="flex h-full min-h-0 flex-col items-center gap-2">
       <div className="flex shrink-0 items-center gap-3" aria-live="polite">
@@ -141,16 +217,39 @@ export function AnswerInput({
         >
           {text || <span className="text-muted">?</span>}
         </div>
-        {unitLabel(a.unit)}
+        {unitLabel(a.kind === 'number' ? a.unit : undefined)}
       </div>
       <NumPad
         onKey={onNumberKey}
-        onSubmit={() => onSubmit({ kind: 'number', text })}
+        onSubmit={() => onSubmit({ kind: a.kind, text })}
         canSubmit={!disabled && text !== '' && text !== '−'}
         onUnknown={helpIf(text === '')}
+        separator={separator}
+        allowMinus={a.kind === 'number'}
       />
     </div>
   );
+}
+
+/** Réponses données en touchant (choix, ordre, paires, zone, point) : jamais repliées. */
+function PickedAnswer(p: Omit<AnswerInputProps, 'initialText'>) {
+  const { question, disabled, onSubmit, onUnknown } = p;
+  const a = question.answer;
+  if (a.kind === 'choice')
+    return (
+      <ChoiceAnswer
+        options={a.options}
+        disabled={disabled}
+        excluded={p.excluded}
+        compact={p.compact}
+        onSubmit={onSubmit}
+      />
+    );
+  if (isStructured(a))
+    return <StructuredAnswer question={question} disabled={disabled} onSubmit={onSubmit} onUnknown={onUnknown} />;
+  if (a.kind === 'zone')
+    return <ZoneAnswer key={question.seed} spec={a} disabled={disabled} onSubmit={onSubmit} onUnknown={onUnknown} />;
+  return <PointAnswer picked={p.picked} disabled={disabled} onSubmit={onSubmit} onUnknown={onUnknown} />;
 }
 
 /** QCM : une option par bouton (celle déjà essayée est grisée au 2e essai). Au clavier : 1, 2, 3… ou A, B, C… */
@@ -158,9 +257,13 @@ function ChoiceAnswer(p: {
   readonly options: readonly string[];
   readonly disabled: boolean;
   readonly excluded?: number;
+  readonly compact?: boolean;
   readonly onSubmit: (r: Response) => void;
 }) {
-  const { options, disabled, excluded, onSubmit } = p;
+  const { options, disabled, excluded, compact, onSubmit } = p;
+  const layout = compact
+    ? 'auto-rows-[minmax(2.75rem,auto)] gap-2 text-base'
+    : `auto-rows-[minmax(3.5rem,auto)] gap-3 text-lg sm:text-2xl ${options.length > 2 ? 'max-sm:grid-cols-1!' : ''}`;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!keyIsForGame(e) || disabled || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -175,7 +278,8 @@ function ChoiceAnswer(p: {
   }, [options, disabled, excluded, onSubmit]);
   return (
     <div
-      className={`grid h-full auto-rows-[minmax(3.5rem,auto)] gap-3 overflow-y-auto [align-content:safe_center] ${p.options.length > 2 ? 'sm:grid-cols-2' : 'grid-cols-2'}`}
+      className={`phone:pb-2 grid h-full overflow-y-auto font-bold [align-content:safe_center] ${layout}`}
+      style={{ gridTemplateColumns: compact ? 'repeat(2, minmax(0, 1fr))' : choiceColumns(options) }}
     >
       {p.options.map((o, i) => (
         <button
@@ -183,7 +287,7 @@ function ChoiceAnswer(p: {
           type="button"
           disabled={p.disabled || p.excluded === i}
           onClick={() => p.onSubmit({ kind: 'choice', index: i })}
-          className={`cartoon cartoon-press bg-surface min-h-14 min-w-0 px-3 py-2 text-lg font-bold break-words sm:px-4 sm:text-2xl disabled:opacity-40 ${p.excluded === i ? 'line-through' : ''}`}
+          className={`cartoon cartoon-press bg-surface min-w-0 break-words disabled:opacity-40 ${compact ? 'min-h-11 px-2 py-1' : 'min-h-14 px-3 py-2 sm:px-4'} ${p.excluded === i ? 'line-through' : ''}`}
         >
           <MathText text={o} />
         </button>

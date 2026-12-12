@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createFirstProfile, signupFamily } from './family.ts';
+import { quitFromPause } from './hudChecks.ts';
 
 test('Arène d’évaluation : Épreuve des Origines lancée, quittée puis reprise, sans correction', async ({ page }) => {
   test.setTimeout(60_000);
@@ -23,8 +24,7 @@ test('Arène d’évaluation : Épreuve des Origines lancée, quittée puis repr
   await expect(page.getByText(/Bonne réponse|Essaie encore|Raté/)).toHaveCount(0);
 
   // Quitter garde l'épreuve : l'accueil de l'Arène propose de la reprendre.
-  await page.getByRole('button', { name: 'Quitter' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Quitter' }).click();
+  await quitFromPause(page, 'Quitter l’épreuve');
   await page.getByRole('button', { name: /^Arène d’évaluation/ }).click();
   await page.getByRole('button', { name: 'Maths', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Épreuve en cours' })).toBeVisible();

@@ -244,6 +244,13 @@ export function StudentSignupScreen() {
         <GameButton type="submit" size="lg" disabled={busy}>
           C’est parti !
         </GameButton>
+        <p className="text-muted text-center text-sm">
+          Moins de 15 ans : aucun nom ni e-mail n’est demandé —{' '}
+          <Link to="/legal/consentement-parental" className="font-bold underline">
+            pourquoi un parent rattachera ton compte
+          </Link>
+          .
+        </p>
       </form>
     </PageShell>
   );
@@ -317,7 +324,10 @@ export function StudentSpace() {
       </h2>
       <p>
         L’abonnement et l’Espace parent sont réservés à un parent. Demande-lui de rattacher ton compte au sien : tu
-        garderas toute ta progression.
+        garderas toute ta progression.{' '}
+        <Link to="/legal/consentement-parental" className="font-bold underline">
+          Pourquoi un parent doit rattacher ton compte (moins de 15 ans) ?
+        </Link>
       </p>
       <GameButton variant="accent" onClick={() => void createInvite().then(setInvite).catch(fail)}>
         Afficher mon code pour un parent

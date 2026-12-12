@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../catalog.ts';
 import { check } from '../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../glossaires.ts';
+import { analyzeSkill } from '../lisibilite.ts';
+import { sensIssues } from '../sens.ts';
 import { getSource } from '../sources.ts';
 import { validateVariants } from '../validate.ts';
 import type { Level, Question } from '../types.ts';
@@ -19,6 +21,7 @@ import {
   PHRASES_FORMES,
   PLURIELS_COURANTS,
   PLURIELS_RARES,
+  SUJETS_APRES,
   forme,
   formeParticuliere,
   textePhrase,
@@ -225,5 +228,73 @@ describe('banques et réponses des accords du CM2', () => {
     const fraiche = tirages('fcm2-pluriels-feminins', 4).find((q) => q.prompt.includes('« frais »'));
     if (!fraiche) throw new Error('« frais » jamais tiré');
     expect(check(fraiche, { kind: 'text', text: 'fraiche' }).correct).toBe(true);
+  });
+});
+
+describe('repasse : explications, mémos et sens', () => {
+  it.each(skills.map((s) => [s.id, s] as const))('%s : le détecteur ne signale plus rien', (_, s) => {
+    const { counts, words } = analyzeSkill(s, { id: 'fcm2-accords', subject: 'francais', grade: 'cm2' });
+    expect({ counts, words }).toEqual({ counts: {}, words: [] });
+  });
+
+  it('la dernière bulle donne la réponse en gras', () => {
+    for (const s of skills)
+      for (const level of LEVELS)
+        for (const q of tirages(s.id, level)) {
+          const derniere = /\*\*(.+)\*\*/.exec(q.steps.at(-1) ?? '')?.[1] ?? '';
+          const a = q.answer;
+          const reponses =
+            a.kind === 'text'
+              ? [a.accepted[0] ?? '']
+              : a.kind === 'choice'
+                ? [a.options[a.correct] ?? '']
+                : a.kind === 'cloze'
+                  ? trous(q)
+                  : a.kind === 'match'
+                    ? a.left.map((x, i) => `${x} ${a.right[a.pairs[i] ?? 0] ?? ''}`)
+                    : [];
+          expect(reponses.length, q.prompt).toBeGreaterThan(0);
+          for (const r of reponses) expect(derniere, q.prompt).toContain(r);
+        }
+  });
+
+  it('le mémo ne reprend ni phrase ni mot demandé par les questions', () => {
+    const memos = skills
+      .flatMap((s) => s.lesson.memo)
+      .join(' ')
+      .toLowerCase();
+    const banques = [
+      ...PHRASES.flatMap((p) => [textePhrase(p, verbeJuste(p)).replace(/\.$/, ''), p.noyau]),
+      ...OBJETS_AVOIR.map((x) => x.cod),
+      ...SUJETS_APRES.map((x) => x.texte),
+      ...[...PLURIELS_COURANTS, ...PLURIELS_RARES, ...FEMININS_COURANTS, ...FEMININS_RARES].map((f) => f.forme),
+    ];
+    for (const extrait of banques) {
+      const mot = new RegExp(`(?<![\\p{L}-])${extrait.toLowerCase()}(?![\\p{L}-])`, 'u');
+      expect(memos, extrait).not.toMatch(mot);
+    }
+  });
+
+  it('formes : le petit mot recopié est accepté, au pluriel comme au féminin', () => {
+    for (const q of tirages('fcm2-pluriels-feminins', 4)) {
+      const f = formeParticuliere(/le mot « (.+) »/.exec(q.prompt)?.[1] ?? '');
+      for (const petit of f.genreOuNombre === 'pluriel' ? ['des', 'les'] : ['une'])
+        expect(check(q, { kind: 'text', text: `${petit} ${f.forme}` }).correct).toBe(true);
+    }
+  });
+
+  it('formes : devant un h muet, « l’heureuse » est acceptée et « la heureuse » refusée', () => {
+    const q = tirages('fcm2-pluriels-feminins', 3).find((x) => x.prompt.includes('« heureux »'));
+    if (!q) throw new Error('« heureux » jamais tiré');
+    for (const text of ['l’heureuse', "l'heureuse"]) expect(check(q, { kind: 'text', text }).correct, text).toBe(true);
+    expect(check(q, { kind: 'text', text: 'la heureuse' }).correct).toBe(false);
+  });
+
+  it('chaque notion est en version 2 avec un sens conforme', () => {
+    for (const s of skills) {
+      expect(s.version).toBe(2);
+      expect(s.sens, s.id).toHaveLength(1);
+      expect(sensIssues(s), s.id).toEqual([]);
+    }
   });
 });

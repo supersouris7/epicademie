@@ -59,3 +59,13 @@ export function associer(rng: Rng, paires: readonly (readonly [string, string])[
     };
   }
 }
+
+/** QCM à propositions dans un ordre fixe (opérations, échelle…) : chaque mauvaise proposition a son explication. */
+export const fixe = (options: readonly string[], bon: string, why: (option: string) => string) => {
+  const answer: AnswerSpec = { kind: 'choice', options: [...options], correct: options.indexOf(bon) };
+  const traps: Trap[] = options.flatMap((o, option) => (o === bon ? [] : [{ option, why: why(o) }]));
+  return { answer, traps };
+};
+
+/** Élément d'une liste (la liste n'est jamais vide ici). */
+export const at = <T>(list: readonly T[], i: number): T => list[i] as T;

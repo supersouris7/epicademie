@@ -1,20 +1,24 @@
 import { BlockSkeleton } from '../../shared/ui/Skeleton.tsx';
 import { useState, type ReactNode } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   AVATAR_IDS,
   BirthDateSchema,
+  HERO_NAMES,
   ProfileNameSchema,
   type AvatarConfig,
   type Gender,
   type Grade,
+  type HeroId,
   type Profile,
 } from '@epicademie/shared';
 import { useCreateProfile, useProfile, useUpdateProfile } from './api.ts';
 import { HandOff } from './HandOff.tsx';
+import { HeroSelect } from './HeroSelect.tsx';
 import { Avatar } from '../../shared/ui/Avatar.tsx';
 import { GameButton } from '../../shared/ui/game/GameButton.tsx';
 import { CharacterAvatar } from '../../shared/ui/game/CharacterAvatar.tsx';
+import { HeroPortrait } from '../../shared/ui/game/CharacterCard.tsx';
 import { GradePicker } from '../../shared/ui/GradePicker.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { useSession } from '../../shared/lib/session.ts';
@@ -30,6 +34,7 @@ const CHILD_VOICE = {
   gender: 'Tu es…',
   grade: 'Ta classe',
   avatar: 'Choisis ton avatar',
+  hero: 'Ton héros',
   start: 'C’est parti !',
   genderError: 'Choisis fille ou garçon.',
   birthError: 'Indique ta date de naissance.',
@@ -41,6 +46,7 @@ const PARENT_VOICE: typeof CHILD_VOICE = {
   gender: 'Votre enfant est…',
   grade: 'Sa classe',
   avatar: 'Son personnage (il pourra en changer)',
+  hero: 'Son héros',
   start: 'Créer son profil et jouer',
   genderError: 'Choisissez fille ou garçon.',
   birthError: 'Indiquez sa date de naissance.',
@@ -100,7 +106,9 @@ function EditorForm({
   const shown: AvatarConfig = { style: 'portrait', seed: avatar.seed };
   const [error, setError] = useState<string | null>(null);
   const saving = create.isPending || update.isPending;
-  const { handOff, onCreated } = useAfterCreate(parentSpace, passDevice);
+  const { nextStep, onCreated } = useAfterCreate(parentSpace, passDevice);
+  const home = useEditorHome();
+  const [choosingHero, setChoosingHero] = useState(false);
 
   const submit = async () => {
     const checked = validate({ name, gender, birthDate, grade }, t);
@@ -114,7 +122,7 @@ function EditorForm({
       await withParent(async () => {
         if (existing) {
           await update.mutateAsync(payload);
-          void navigate(parentSpace?.doneTo ?? '/parametres');
+          void navigate(parentSpace?.doneTo ?? home);
         } else {
           onCreated(await create.mutateAsync(payload));
         }
@@ -156,6 +164,9 @@ function EditorForm({
             {error}
           </p>
         )}
+
+        {/* Bilan des duels en famille : compteurs du profil, jamais de classement entre enfants. */}
+        <DuelStats profile={existing} />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <fieldset className="flex flex-col gap-2">
@@ -210,6 +221,8 @@ function EditorForm({
           />
         </fieldset>
 
+        {existing && <HeroField label={t.hero} hero={existing.hero} onChange={() => setChoosingHero(true)} />}
+
         <fieldset className="flex flex-col gap-3">
           <legend className="font-display mb-2 text-xl tracking-wide">{t.avatar}</legend>
           <div className="grid grid-cols-5 gap-2 sm:gap-3">
@@ -234,11 +247,31 @@ function EditorForm({
       </form>
     </>
   );
-  if (handOff) return handOff;
+  if (nextStep) return nextStep;
+  // Écran arcade à la place du formulaire (saisie conservée) ; le héros s'enregistre sans le verrou parent.
+  if (existing && choosingHero) {
+    const close = () => setChoosingHero(false);
+    return <HeroSelect profile={existing} onDone={close} onBack={close} />;
+  }
   return (
-    <EditorFrame parentSpace={parentSpace} editing={!!existing} title={t.title}>
+    <EditorFrame parentSpace={parentSpace} editing={!!existing} title={t.title} home={home}>
       {body}
     </EditorFrame>
+  );
+}
+
+/** Bilan des duels du profil : « 3 victoires / 5 duels » (compteurs, aucun classement public). */
+function DuelStats({ profile }: { readonly profile: Profile | undefined }) {
+  if (!profile) return null;
+  const wins = profile.duelWins ?? 0;
+  const games = profile.duelGames ?? 0;
+  return (
+    <section aria-label="Bilan des duels" className="cartoon bg-surface flex flex-col gap-1 p-4">
+      <h2 className="font-display text-xl tracking-wide">Duels en famille</h2>
+      <p className="text-lg" data-testid="bilan-duels">
+        {wins} {wins > 1 ? 'victoires' : 'victoire'} / {games} {games > 1 ? 'duels' : 'duel'}
+      </p>
+    </section>
   );
 }
 
@@ -247,41 +280,83 @@ function EditorFrame({
   parentSpace,
   editing,
   title,
+  home,
   children,
 }: {
   readonly parentSpace: ParentSpace | undefined;
   readonly editing: boolean;
   readonly title: string;
+  /** Écran de retour d'une modification. */
+  readonly home: string;
   readonly children: ReactNode;
 }) {
   if (parentSpace) {
     return <>{parentSpace.shell({ title: editing ? 'Modifier le profil' : 'Ajouter un enfant', children })}</>;
   }
   return (
-    <PageShell title={editing ? 'Modifier mon profil' : title} back={editing ? '/parametres' : '/'}>
+    <PageShell title={editing ? 'Modifier mon profil' : title} back={editing ? home : '/'}>
       {children}
     </PageShell>
   );
 }
 
+/** Écran d'où vient la modification : le choix du joueur, sinon les Paramètres. */
+function useEditorHome() {
+  const state = useLocation().state as { from?: string } | null;
+  return state?.from === '/' ? '/' : '/parametres';
+}
+
+/** Héros porté, en pied, avec l'accès à l'écran arcade. */
+function HeroField({
+  label,
+  hero,
+  onChange,
+}: {
+  readonly label: string;
+  readonly hero: HeroId;
+  readonly onChange: () => void;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="font-display mb-2 text-xl tracking-wide">{label}</legend>
+      <div className="flex flex-wrap items-center gap-4">
+        <HeroPortrait hero={hero} size={140} />
+        <span className="font-display text-2xl tracking-wide">{HERO_NAMES[hero]}</span>
+        <GameButton variant="accent" onClick={onChange}>
+          Changer de héros
+        </GameButton>
+      </div>
+      <p className="text-lg">Le héros est enregistré tout de suite, sans attendre « Enregistrer ».</p>
+    </fieldset>
+  );
+}
+
 /**
- * Suite d'une création : retour à l'Espace parent, sinon le jeu avec ce profil. À l'inscription
- * (`passDevice`), le parent a rempli le formulaire : un écran le fait passer à l'enfant, qui lance le jeu.
+ * Suite d'une création : retour à l'Espace parent, sinon l'enfant choisit son héros sur l'écran arcade
+ * puis joue avec ce profil. À l'inscription (`passDevice`), le parent a rempli le formulaire : un écran
+ * fait d'abord passer l'appareil à l'enfant.
  */
 function useAfterCreate(parentSpace: ParentSpace | undefined, passDevice: boolean) {
   const navigate = useNavigate();
   const selectProfile = useSession((s) => s.selectProfile);
-  const [waiting, setWaiting] = useState<Profile | null>(null);
+  const [created, setCreated] = useState<Profile | null>(null);
+  const [handedOver, setHandedOver] = useState(!passDevice);
   const play = (profile: Profile) => {
     selectProfile(profile.id);
     void navigate('/hub');
   };
+  const nextStep =
+    created &&
+    (handedOver ? (
+      <HeroSelect profile={created} onDone={() => play(created)} />
+    ) : (
+      <HandOff name={created.name} onStart={() => setHandedOver(true)} />
+    ));
   return {
-    handOff: waiting && <HandOff name={waiting.name} onStart={() => play(waiting)} />,
+    nextStep,
     onCreated: (profile: Profile) => {
       if (parentSpace) void navigate(parentSpace.doneTo);
-      else if (passDevice) setWaiting(profile);
-      else play(profile);
+      else setCreated(profile);
     },
   };
 }

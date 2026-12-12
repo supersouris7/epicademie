@@ -26,6 +26,9 @@ export const lowerFirst = (s: string): string => s.charAt(0).toLowerCase() + s.s
 /** Une écriture en minuscules, sans doublon, pour comparer des propositions. */
 export const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
+/** Une réponse écrite avec ou sans accents ni cédille, pour une notion qui ne porte pas sur eux. */
+export const avecOuSansAccents = (s: string) => [...new Set([s, s.normalize('NFD').replace(/\p{M}/gu, '')])];
+
 /** Une réponse écrite avec ou sans point final. */
 export const avecOuSansPoint = (s: string) => [s, s.replace(/\.$/, '')];
 

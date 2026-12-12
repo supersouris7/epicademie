@@ -2,6 +2,7 @@
  * Données du chapitre « Imparfait, futur et passé composé » (CM1) : faits cités, formes des verbes du programme et
  * phrases écrites pour l'exercice. Chaque fait porte l'identifiant de sa source (registre `sources.ts`) et sa citation.
  */
+import type { Sens } from '../types.ts';
 import type { Fait } from './phrases.donnees.ts';
 import { PERSONNES, avecSujet, forme, sourceDe, type Personne, type Sujet, type Verbe } from './present.donnees.ts';
 
@@ -289,6 +290,43 @@ export const faitTemps = (id: string): Fait => {
 export const sourcesTemps = (faits: readonly string[], verbes: readonly Verbe[]): string[] => [
   ...new Set([PROGRAMME, ...faits.map((id) => faitTemps(id).source), ...verbes.map(sourceDe)]),
 ];
+
+// ───────────────────────── Sens des notions ─────────────────────────
+
+export const SENS_TEMPS = {
+  imparfait: {
+    type: 'usage',
+    text: 'L’imparfait te sert à placer une action dans le passé, comme dans « Elle chantait bien ».',
+    source: GRAMMAIRE,
+    citation: 'L’imparfait chantait dans Elle chantait bien permet de situer l’action de chanter dans le passé',
+  },
+  futur: {
+    type: 'savais-tu',
+    text: 'Le mot « futur » vient du latin « futurus », qui veut dire « à venir ».',
+    source: 'academie-futur',
+    citation: 'Emprunté du latin futurus, « à venir », participe futur de esse, « être ».',
+  },
+  passeCompose: {
+    type: 'savais-tu',
+    text: 'Le latin n’avait qu’un auxiliaire, « être » ; le français en a deux : être et avoir.',
+    source: GRAMMAIRE,
+    citation:
+      'Le latin, par ailleurs, ne possédait qu’un seul auxiliaire, le verbe sum « être ». Le français n’a que très partiellement conservé l’héritage latin en réorganisant les verbes en trois groupes et en se dotant de deux auxiliaires, être et avoir.',
+  },
+  infinitif: {
+    type: 'savais-tu',
+    text: 'Le mot « participe » vient du latin « participium », qui veut aussi dire « participation ».',
+    source: 'academie-participe',
+    citation: 'Emprunté du latin participium, « participation ; participe ».',
+  },
+  negation: {
+    type: 'usage',
+    text: 'La négation sert à dire le contraire : si une phrase est vraie, sa négation est fausse.',
+    source: GRAMMAIRE,
+    citation:
+      'La négation est fondamentalement un opérateur logique qui inverse la valeur de vérité de la proposition : si une proposition est vraie, sa négation est fausse',
+  },
+} as const satisfies Record<string, Sens>;
 
 // ───────────────────────── Phrases et verbes par groupe ─────────────────────────
 
