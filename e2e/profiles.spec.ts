@@ -94,10 +94,10 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   await expect(arene).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByRole('list', { name: 'Jouer' }).getByRole('button')).toHaveCount(2);
   await expect(page.locator('section[aria-labelledby^="groupe-"] ul button')).toHaveCount(5);
-  // Quiz TV reste visible mais verrouillé « à venir » (tuile grisée, non cliquable).
-  const quiz = page.getByRole('button', { name: 'Quiz TV, à venir' });
+  // Quiz TV visible et jouable (décision client du 11/12).
+  const quiz = page.getByRole('button', { name: 'Quiz TV' });
   await expect(quiz).toBeVisible();
-  await expect(quiz).toHaveAttribute('aria-disabled', 'true');
+  await expect(quiz).not.toHaveAttribute('aria-disabled', 'true');
   for (const gone of ['Révisions du jour', 'Atelier des erreurs', 'Défi du jour', 'Bilan']) {
     await expect(page.getByRole('button', { name: new RegExp(gone) })).toHaveCount(0);
   }
@@ -163,7 +163,7 @@ test('création d’un profil, hub, thème sombre puis suppression', async ({ pa
   // Plus d'onglet « Multi » : les modes multijoueur sont à l'accueil ; l'onglet « Aujourd'hui » a la série et les missions.
   await expect(nav.getByRole('button', { name: 'Multi' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Duels/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Quiz TV, à venir' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByRole('button', { name: 'Quiz TV' })).not.toHaveAttribute('aria-disabled', 'true');
   await nav.getByRole('button', { name: 'Missions', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Série quotidienne' })).toBeVisible();
   await expect(page.getByRole('region', { name: /^Missions du jour/ })).toBeVisible();
