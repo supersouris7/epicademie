@@ -8,7 +8,8 @@ import { MainNav } from './MainNav.tsx';
 
 /**
  * Barre « Mon joueur » : textes entiers et libellés accessibles, disposition selon la place prise (la géométrie
- * réelle est vérifiée de bout en bout, jsdom ne met rien en page).
+ * réelle est vérifiée de bout en bout, jsdom ne met rien en page). Pas de pièces dans la barre (décision client
+ * du 11/12).
  */
 function renderBar(over: Partial<Profile>) {
   render(
@@ -20,31 +21,27 @@ function renderBar(over: Partial<Profile>) {
   );
   const player = screen.getByRole('group', { name: 'Mon joueur' });
   const xpRow = within(player).getByText(/^Niv\./).parentElement!;
-  const coins = within(player).getByRole('status');
-  return { player, xpRow, wallet: coins.parentElement!, coins };
+  return { player, xpRow };
 }
 
 describe('barre du joueur', () => {
-  it('prénom court : barre d’XP au milieu dès la tablette, pièces à droite', () => {
-    const { player, xpRow, wallet } = renderBar({ name: 'Léa', coins: 120 });
+  it('prénom court : barre d’XP au milieu dès la tablette, aucun montant affiché', () => {
+    const { player, xpRow } = renderBar({ name: 'Léa', coins: 120, diamonds: 3 });
     expect(within(player).getByRole('button', { name: 'Changer de joueur' })).toBeInTheDocument();
     expect(within(player).getByRole('progressbar', { name: /^Niveau \d+, \d+ XP sur \d+$/ })).toBeInTheDocument();
-    expect(within(player).queryByLabelText(/diamants?/)).toBeNull();
+    expect(within(player).queryByRole('status')).toBeNull();
+    expect(within(player).queryByText(/pièce|diamant/i)).toBeNull();
     expect(xpRow).toHaveClass('order-last', 'basis-full', 'sm:order-none', 'sm:flex-1');
-    expect(wallet).toHaveClass('ml-auto');
-    expect(wallet).not.toHaveClass('max-sm:flex-col');
   });
 
-  it('prénom de 20 caractères et grand nombre : rien de tronqué, XP sur sa ligne, montant empilé', () => {
+  it('prénom de 20 caractères : rien de tronqué, XP sur sa ligne', () => {
     const name = 'Maximilien-Alexandre';
-    const { player, xpRow, wallet, coins } = renderBar({ name, coins: 999_999_999 });
+    const { player, xpRow } = renderBar({ name, coins: 99_999, diamonds: 99_999 });
     const pseudo = within(player).getByText(name);
     expect(pseudo).toHaveClass('break-words');
     expect(pseudo.className).not.toMatch(/truncate|line-clamp/);
-    expect(coins).toHaveAccessibleName('999999999 pièces');
-    expect(coins.textContent).toMatch(/^999\s999\s999$/);
+    expect(within(player).queryByRole('status')).toBeNull();
     expect(xpRow).toHaveClass('order-last', 'basis-full');
     expect(xpRow).not.toHaveClass('sm:order-none');
-    expect(wallet).toHaveClass('max-sm:flex-col');
   });
 });
