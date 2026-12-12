@@ -113,7 +113,7 @@ describe('accueil : carte du jour', () => {
 
   it.each([
     [1, 1, '~ . . C . . C', '4:C'],
-    // Lundi + jeudi joués (non consécutifs) : 2 pastilles atteintes, les pièces du 2e jour gagnées.
+    // Lundi + jeudi joués (non consécutifs) : 2 pastilles atteintes.
     [2, 2, '~ ~ . C . . C', '4:C'],
     [3, 3, '~ ~ ~ C . . C', '4:C'],
     [4, 4, '~ ~ ~ O . . C', '7:C'],
@@ -156,18 +156,6 @@ describe('accueil : carte du jour', () => {
     expect(labels[0]).toBe('1 jour : atteint');
     expect(within(region).queryByTestId('coffre-serie-4')).not.toBeInTheDocument();
     expect(within(region).getByTestId('coffre-serie-7')).toHaveTextContent(/^Coffre du 7e jour$/);
-  });
-
-  it.each([
-    [1, 'false'],
-    [2, 'true'],
-  ])('récompense du 2e jour à %i jour(s) joué(s) cette semaine : gagnée = %s', async (days, won) => {
-    renderApp('/jour', { daily: streakDay(days), playedMonths: playedWeek(days) });
-    const region = await fire();
-    const coin = within(region)
-      .getAllByTestId('streak-prize')
-      .find((p) => p.dataset.day === '2');
-    await waitFor(() => expect(coin?.dataset.won).toBe(won));
   });
 
   it('seul un coffre gagné à ouvrir a son halo animé', async () => {
