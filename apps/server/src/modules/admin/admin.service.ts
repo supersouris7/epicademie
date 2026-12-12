@@ -107,7 +107,7 @@ export function createAdminService({ db, clock }: { db: Db; clock: Clock }) {
           grade: p.profile.grade,
           xp: p.profile.xp,
           coins: p.profile.coins,
-          rubies: p.profile.rubies,
+          diamonds: p.profile.diamonds,
           createdAt: p.profile.createdAt.toISOString(),
           lastActivityAt: iso(p.lastActivity),
           games: p.games,

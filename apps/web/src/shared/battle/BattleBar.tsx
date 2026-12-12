@@ -3,7 +3,9 @@ import { HERO_NAMES, type HeroId } from '@epicademie/shared';
 import { characterSrc, type HeroExpression } from '../../design/assets.ts';
 import { mustFlip } from '../../design/orientation.ts';
 import { HeroFace } from './HeroFace.tsx';
-import { HUD_FRAME, HudBar as LifeBar, HudPortrait as Portrait } from '../ui/game/Hud.tsx';
+import { HUD_FRAME, HudBar as LifeBar, HudPortrait as Portrait, LastLifeAnnouncer } from '../ui/game/Hud.tsx';
+import { energyLevel } from '../ui/game/energy/level.ts';
+import { fireLevel } from '../ui/game/fire/level.ts';
 
 interface BattleBarProps {
   readonly hero: HeroId;
@@ -21,11 +23,11 @@ interface BattleBarProps {
   readonly bossMax: number;
   readonly mobsLeft: number;
   readonly mobsMax: number;
+  /** Coups réussis d'affilée : la barre de vie du boss prend feu (braises à 2, feu doux à 3). */
+  readonly streak: number;
   /** Change à chaque coup reçu par le héros / par l'adversaire : le portrait tremble. */
   readonly riposte: number;
   readonly shot: number;
-  /** Classes ajoutées au cadre (place des boutons de la partie). */
-  readonly className?: string;
 }
 
 /**
@@ -35,24 +37,28 @@ interface BattleBarProps {
  */
 export function BattleBar(p: BattleBarProps) {
   const reduce = useReducedMotion();
-  const enemySrc = characterSrc(p.enemyImage);
+  // Une adresse (« / ») vient des visages de la planche d'un personnage à poses de combat.
+  const fromCombat = p.enemyImage.startsWith('/');
+  const enemySrc = fromCombat ? p.enemyImage : characterSrc(p.enemyImage);
   const onBoss = p.bossLives !== null;
+  const lastLife = p.hearts === 1;
   const enemyValue = p.bossLives ?? p.mobsLeft;
   const enemyMax = onBoss ? p.bossMax : p.mobsMax;
   const shake = (key: number, dir: 1 | -1) => (key && !reduce ? { x: [0, 8 * dir, -8 * dir, 4 * dir, 0] } : undefined);
   return (
     <header
-      className={`${HUD_FRAME} relative flex shrink-0 items-center gap-2 px-2 py-1.5 sm:gap-3 sm:px-3 ${p.className ?? ''}`}
+      className={`${HUD_FRAME} relative flex shrink-0 items-center gap-2 px-2 py-1.5 sm:gap-3 sm:px-3`}
       aria-label="Combat"
     >
       {/* Héros : portrait (tremble quand il est touché), nom, barre de vie, bouclier. */}
+      <LastLifeAnnouncer danger={lastLife} />
       <motion.div
         key={`hero-${p.riposte}`}
         animate={shake(p.riposte, -1)}
         transition={{ delay: 0.4, duration: 0.4 }}
         className="relative shrink-0"
       >
-        <Portrait side="left">
+        <Portrait side="left" danger={lastLife}>
           <HeroFace hero={p.hero} expression={p.face} size={52} />
         </Portrait>
         {p.shield && (
@@ -63,7 +69,9 @@ export function BattleBar(p: BattleBarProps) {
         )}
       </motion.div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="font-display text-toon truncate text-sm tracking-wide sm:text-base">{HERO_NAMES[p.hero]}</span>
+        <span className="font-display text-toon relative z-1 truncate text-sm tracking-wide sm:text-base">
+          {HERO_NAMES[p.hero]}
+        </span>
         <LifeBar
           side="left"
           value={p.hearts}
@@ -92,7 +100,7 @@ export function BattleBar(p: BattleBarProps) {
 
       {/* Adversaire : barre de vie en miroir, nom, portrait. */}
       <div className="flex min-w-0 flex-1 flex-col items-end gap-1">
-        <span className="font-display text-toon max-w-full truncate text-sm tracking-wide sm:text-base">
+        <span className="font-display text-toon relative z-1 max-w-full truncate text-sm tracking-wide sm:text-base">
           {p.enemyName}
         </span>
         <LifeBar
@@ -105,6 +113,8 @@ export function BattleBar(p: BattleBarProps) {
           kind={onBoss ? 'boss' : 'life'}
           // Le dernier mob n'est pas un danger : l'alerte est réservée à la vie du joueur.
           alert={false}
+          fire={onBoss ? energyLevel(p.streak, 'boss') : null}
+          flame={onBoss ? fireLevel(p.streak, 'boss') : null}
         />
       </div>
       <motion.div
@@ -122,7 +132,10 @@ export function BattleBar(p: BattleBarProps) {
               aria-hidden
               className="h-[52px] w-[52px] object-contain"
               // Posé à droite : le visage regarde vers le centre (donc le héros), à gauche.
-              style={{ filter: p.enemyFilter, transform: mustFlip(p.enemyImage, 'left') ? 'scaleX(-1)' : undefined }}
+              style={{
+                filter: p.enemyFilter,
+                transform: fromCombat || mustFlip(p.enemyImage, 'left') ? 'scaleX(-1)' : undefined,
+              }}
             />
           )}
         </Portrait>

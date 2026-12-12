@@ -6,19 +6,38 @@ React 19, Vite, Tailwind 4, motion (animations), React Query (données serveur),
 
 ## Fonctionnalités (`src/features/`)
 
-| Dossier    | Écrans et rôle                                                                                                                                                 |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `account`  | compte familial : connexion, inscription, mot de passe oublié, verrou parent                                                                                   |
-| `parent`   | espace parent : progrès de chaque enfant (efforts de la semaine et conseil, ressenti agrégé, synthèse, cartes matière, « Notions à renforcer »), lecture seule |
-| `admin`    | console d'administration pédagogique (signalements, notions)                                                                                                   |
-| `profiles` | choix et création de profil, héros ; profil choisi (`session.ts`)                                                                                              |
-| `hub`      | menu principal, choix du mode et de la matière, modes multijoueur                                                                                              |
-| `training` | chapitres, notions, partie d'entraînement et bilan                                                                                                             |
-| `boss`     | chapitres de boss, combat, Empereur du Savoir, boutique                                                                                                        |
-| `arena`    | arène multijoueur (salon, tour par tour)                                                                                                                       |
-| `realtime` | connexion temps réel, joueurs connectés, notifications, messages                                                                                               |
-| `progress` | progression par notion, médailles, reliques                                                                                                                    |
-| `settings` | paramètres, à propos, crédits                                                                                                                                  |
+| Dossier    | Écrans et rôle                                                                                                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`  | compte familial : connexion, inscription, mot de passe oublié, verrou parent                                                                                                                                |
+| `parent`   | espace parent : progrès de chaque enfant (efforts de la semaine et conseil, ressenti agrégé, synthèse, cartes matière, « Notions à renforcer », jours joués), lecture seule                                 |
+| `admin`    | console d'administration pédagogique (signalements, notions)                                                                                                                                                |
+| `profiles` | choix et création de profil, héros ; profil choisi (`session.ts`)                                                                                                                                           |
+| `hub`      | menu principal, choix du mode et de la matière, modes multijoueur                                                                                                                                           |
+| `daily`    | carte du jour : quêtes, coffre du jour, feu de la semaine (plan de métro)                                                                                                                                   |
+| `campus`   | Campus : un bâtiment par page, arbre de haut en bas, choix de voie, chantier de questions, collection ([ADR 0066](../adr/0066-campus-v4.md))                                                                |
+| `training` | chapitres, notions, partie d'entraînement et bilan                                                                                                                                                          |
+| `boss`     | chapitres de boss, combat, choix du héros, Empereur du Savoir, boutique                                                                                                                                     |
+| `arena`    | arène multijoueur (salon, tour par tour)                                                                                                                                                                    |
+| `duel`     | duel à distance : défi d’un joueur lié, partie, bilan, revanche (état du serveur dans `store.ts`, écrans à la demande, invitation sur tous les écrans, mise en attente pendant une partie)                  |
+| `realtime` | connexion temps réel, joueurs connectés, notifications, messages                                                                                                                                            |
+| `progress` | progression par notion, médailles, reliques                                                                                                                                                                 |
+| `settings` | paramètres, à propos, crédits                                                                                                                                                                               |
+| `legal`    | pages légales de la bêta, publiques (`/legal/*`) : mentions, CGU bêta, confidentialité (registre des traitements), consentement parental (moins de 15 ans) ; renvoyées depuis « À propos » et l'inscription |
+
+Aucun rappel de révision n'est montré à l'enfant (ni pastille, ni mode dédié, ni message ; test
+`app/noReviewReminder.test.tsx`). Seule la fin d'un Défi propose « Questions à revoir » (correction de la
+partie). L'ancienne adresse `/partie/entrainement/revisions/…` renvoie à l'Entraînement. La répétition
+espacée reste active dans le moteur (médailles, tirage des questions).
+
+Parcours d'une notion : chemin des matières (`SubjectPath` : relique et trophée de chaque matière — coupe du
+palier gagné, grisée « pas encore » sinon — puis méga coffre et titre de classe, ADR 0053) →
+chemin des chapitres (`Chapters` : médaille de chaque chapitre, grand coffre, titre) →
+chemin du chapitre (`Notions` : médailles, coffre, médaille du chapitre) → fiche
+`/jouer/entrainement/<matière>/<chapitre>/<notion>` (`SkillIntro`) → série `/partie/entrainement/…` → bilan en deux
+écrans. Les paliers viennent du serveur (ADR 0050) ; `PendingRewards` ouvre les coffres pas encore montrés sur les
+chemins et dans Mes progrès. L'en-tête de Mes progrès (`progress/TitleHeader`) montre l'avatar dans le contour du
+meilleur titre de classe et ce titre (ADR 0056) ; le même contour accompagne le joueur sur la sélection du profil et en
+multijoueur (`realtime/PlayerPortrait`).
 
 ## Chargement à la demande
 
@@ -51,7 +70,7 @@ contrôlées par `e2e/chargement.spec.ts`.
   `ApiError` (statut, `code` stable, message affichable, `requestId`).
 - `shared/ui/` : composants d'interface (GameButton, Bubble, PageShell, ProgressBar, Questy…).
 - `shared/question/` : tout ce qui sert à afficher une question et saisir une réponse
-  (figures, pavé numérique, clavier, calculatrice, brouillon, tableau de conversion).
+  (figures, pavé numérique, champ de texte, calculatrice, brouillon, tableau de conversion).
 - `shared/battle/` : mise en scène des combats (arène, barre de vie, répliques), partagée par le
   combat de boss, l'arène et l'entraînement.
 - `shared/lib/` : stockage sûr, sons, dates, sortie de partie (`gameExit`), dialogues,

@@ -1,3 +1,4 @@
+import { MasteryClaimSchema, MasteryCollectSchema, MasteryStateSchema } from '../mastery.ts';
 import { z } from 'zod';
 import {
   BattleAnswerResultSchema,
@@ -10,8 +11,19 @@ import {
 } from '../battle.ts';
 import { BuySchema, EquipmentSchema, PurchaseSchema } from '../items.ts';
 import {
+  DailyChestResultSchema,
+  DailySchema,
+  FireCatchUpSchema,
+  FireSeenSchema,
+  PlayedDaysSchema,
+  PlayedMonthSchema,
+  CalendarMonthSchema,
+} from '../daily.ts';
+import {
   AnswerResultSchema,
   AnswerSubmitSchema,
+  HintRequestSchema,
+  HintResultSchema,
   ConfusedSchema,
   FeelingSchema,
   SessionCreatedSchema,
@@ -19,8 +31,9 @@ import {
   SessionSummarySchema,
   ChapterTrophySchema,
   SkillProgressSchema,
+  DefiRecordSchema,
 } from '../play.ts';
-import { HEROES, ProfileCreateSchema, ProfileSchema, ProfileUpdateSchema } from '../profile.ts';
+import { HEROES, ProfileCreateSchema, ProfileSchema, ProfileUpdateSchema, TitleChoiceSchema } from '../profile.ts';
 import {
   AuthOptionsSchema,
   EmailResendResultSchema,
@@ -94,6 +107,16 @@ import {
   ReportSchema,
   ReportUpdateSchema,
 } from '../pedagogy.ts';
+import { AdminUsageSchema, UsageParamsSchema, UsageSettingSchema } from '../usage.ts';
+import {
+  CampusAnswerResultSchema,
+  CampusAnswerSchema,
+  CampusBuildingRefSchema,
+  CampusReplaySchema,
+  CampusSiteOpenedSchema,
+  CampusStateSchema,
+  CampusUnlockSchema,
+} from '../campus.ts';
 
 /**
  * Contrat de l'API HTTP v1 — source unique de vérité, partagée par le serveur et le client.
@@ -158,6 +181,7 @@ export const API_TAGS = [
   'recommandations',
   'evaluation',
   'telemetrie',
+  'campus',
 ] as const;
 export type ApiTag = (typeof API_TAGS)[number];
 
@@ -319,6 +343,25 @@ export const api = {
     body: FamilyDeleteSchema,
     response: null,
   }),
+  usageSetting: endpoint({
+    method: 'GET',
+    path: '/family/usage-stats',
+    tag: 'comptes',
+    summary: 'Espace parent : les parties de la famille comptent-elles dans les statistiques d’usage ?',
+    access: 'parent',
+    status: 200,
+    response: UsageSettingSchema,
+  }),
+  setUsageSetting: endpoint({
+    method: 'PUT',
+    path: '/family/usage-stats',
+    tag: 'comptes',
+    summary: 'Espace parent : accepte ou refuse les statistiques d’usage (le refus efface les catégories d’appareil)',
+    access: 'parent',
+    status: 200,
+    body: UsageSettingSchema,
+    response: UsageSettingSchema,
+  }),
   joinFamily: endpoint({
     method: 'POST',
     path: '/family/join',
@@ -479,6 +522,17 @@ export const api = {
     params: IdParamsSchema,
     response: null,
   }),
+  setTitleChoice: endpoint({
+    method: 'PUT',
+    path: '/profiles/:id/title-choice',
+    tag: 'profils',
+    summary: 'Enregistre la ceinture et l’insigne portés (titres gagnés seulement, contrôle serveur)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: TitleChoiceSchema,
+    response: ProfileSchema,
+  }),
 
   friends: endpoint({
     method: 'GET',
@@ -597,6 +651,81 @@ export const api = {
     response: z.array(BadgeProgressSchema),
   }),
 
+  // ——— Rendez-vous du jour ———
+  daily: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/daily',
+    tag: 'suivi',
+    summary: 'Quêtes du jour (tirées au premier appel du jour), coffre du jour et feu de la semaine',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: DailySchema,
+  }),
+  openDailyChest: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/chest',
+    tag: 'suivi',
+    summary: 'Ouvre le coffre du jour : quêtes faites, une seule fois par jour',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: DailyChestResultSchema,
+  }),
+  claimFire: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/fire/catch-up',
+    tag: 'suivi',
+    summary:
+      'Attribue les étapes du feu de la semaine atteintes (rattrapage compris) et rend les coffres pas encore vus',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: FireCatchUpSchema,
+  }),
+  openFireChest: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/fire/chest',
+    tag: 'suivi',
+    summary: 'Ouvre le coffre de flamme de la semaine (feu complet), une seule fois par semaine',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: DailyChestResultSchema,
+  }),
+  seeFireChests: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/daily/fire/seen',
+    tag: 'suivi',
+    summary: 'Marque comme vus les coffres de flamme montrés à l’écran',
+    access: 'family',
+    status: 204,
+    params: IdParamsSchema,
+    body: FireSeenSchema,
+    response: null,
+  }),
+  playedDays: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/played-days',
+    tag: 'suivi',
+    summary: 'Espace parent : jours joués cette semaine et la semaine d’avant',
+    access: 'parent',
+    status: 200,
+    params: IdParamsSchema,
+    response: PlayedDaysSchema,
+  }),
+
+  playedMonth: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/daily/calendar/:month',
+    tag: 'suivi',
+    summary: 'Calendrier des activités : les jours joués d’un mois (AAAA-MM)',
+    access: 'family',
+    status: 200,
+    params: z.object({ id: z.uuid(), month: CalendarMonthSchema }),
+    response: PlayedMonthSchema,
+  }),
+
   // ——— Entraînement ———
   listSkills: endpoint({
     method: 'GET',
@@ -628,6 +757,17 @@ export const api = {
     params: IdParamsSchema,
     body: AnswerSubmitSchema,
     response: AnswerResultSchema,
+  }),
+  takeHint: endpoint({
+    method: 'POST',
+    path: '/sessions/:id/hints',
+    tag: 'entrainement',
+    summary: 'Utilise un objet Indice du sac (2 par question au plus, aucun dans les défis)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: HintRequestSchema,
+    response: HintResultSchema,
   }),
   markConfused: endpoint({
     method: 'POST',
@@ -662,15 +802,48 @@ export const api = {
     response: SessionSummarySchema,
   }),
 
+  defiRecords: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/defi-records',
+    tag: 'entrainement',
+    summary: 'Records personnels du profil aux défis (en points)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: z.array(DefiRecordSchema),
+  }),
+
   chapterTrophies: endpoint({
     method: 'GET',
     path: '/profiles/:id/chapter-trophies',
     tag: 'entrainement',
-    summary: 'Trophées de chapitre (Épreuves du chapitre réussies) du profil',
+    summary: 'Trophées des anciennes Épreuves du chapitre réussies',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
     response: z.array(ChapterTrophySchema),
+  }),
+
+  masteryRewards: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/mastery-rewards',
+    tag: 'entrainement',
+    summary: 'Paliers de chapitre (coupes), de matière (trophées, titres) et de classe (titres) gagnés',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: z.array(MasteryStateSchema),
+  }),
+  collectMasteryRewards: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/mastery-rewards/collect',
+    tag: 'entrainement',
+    summary: 'Récupère un coffre ou un titre de maîtrise gagné (idempotent : une seule remise)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: MasteryCollectSchema,
+    response: MasteryClaimSchema,
   }),
 
   // ——— Combats de boss ———
@@ -720,7 +893,7 @@ export const api = {
     method: 'POST',
     path: '/battles/:id/hint',
     tag: 'combats',
-    summary: 'Demande un indice sans objet (attaque de la question un peu moins forte)',
+    summary: 'Retiré (anciens indices gratuits) : répond toujours 409 ; utiliser l’objet Indice',
     access: 'family',
     status: 200,
     params: IdParamsSchema,
@@ -753,11 +926,81 @@ export const api = {
     method: 'POST',
     path: '/shop',
     tag: 'inventaire',
-    summary: 'Achète un objet ou un rubis avec des pièces',
+    summary: 'Achète un objet ou un diamant avec des pièces',
     access: 'family',
     status: 200,
     body: BuySchema,
     response: PurchaseSchema,
+  }),
+
+  // ——— Campus v4 (docs/adr/0066) ———
+  campus: endpoint({
+    method: 'GET',
+    path: '/profiles/:id/campus',
+    tag: 'campus',
+    summary: 'Campus : cinq bâtiments, leurs arbres (étapes, voie choisie, prix, étoiles), collection et solde',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    response: CampusStateSchema,
+  }),
+  campusUnlock: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/campus/unlock',
+    tag: 'campus',
+    summary:
+      'Débloque l’étape suivante d’un arbre (à l’étape 2 : choix définitif de la voie) : prix débité en une transaction, chantier ouvert ; sans effet si le chantier existe déjà',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: CampusUnlockSchema,
+    response: CampusSiteOpenedSchema,
+  }),
+  campusReplay: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/campus/replay',
+    tag: 'campus',
+    summary: 'Rejoue gratuitement une étape déjà construite (meilleures étoiles gardées)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: CampusReplaySchema,
+    response: CampusSiteOpenedSchema,
+  }),
+  campusSite: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/campus/site',
+    tag: 'campus',
+    summary: 'Reprend le chantier en cours d’un bâtiment, sans rien repayer',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: CampusBuildingRefSchema,
+    response: CampusSiteOpenedSchema,
+  }),
+  campusAnswer: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/campus/answer',
+    tag: 'campus',
+    summary:
+      'Répond à la question du chantier : explication, question suivante ou fin (étoiles 3/2/1, niveau, badge, collection)',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: CampusAnswerSchema,
+    response: CampusAnswerResultSchema,
+  }),
+  campusReset: endpoint({
+    method: 'POST',
+    path: '/profiles/:id/campus/reset',
+    tag: 'campus',
+    summary:
+      'Recommence l’arbre d’un bâtiment : retour à l’étape 1, moitié des pièces de la voie rendue, badges et collection gardés',
+    access: 'family',
+    status: 200,
+    params: IdParamsSchema,
+    body: CampusBuildingRefSchema,
+    response: CampusStateSchema,
   }),
 
   // ——— Contenus : signalements, désactivations ———
@@ -1049,6 +1292,17 @@ export const api = {
     permission: 'stats:lire',
     status: 200,
     response: z.array(WeakSkillStatSchema),
+  }),
+  adminUsage: endpoint({
+    method: 'GET',
+    path: '/admin/usage/:days',
+    tag: 'admin',
+    summary: 'Usages sur 7, 30 ou 90 jours : appareils, classes, modes (agrégats, petites valeurs masquées)',
+    access: 'admin',
+    permission: 'stats:lire',
+    status: 200,
+    params: UsageParamsSchema,
+    response: AdminUsageSchema,
   }),
   adminErrors: endpoint({
     method: 'GET',

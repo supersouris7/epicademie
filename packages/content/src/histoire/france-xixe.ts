@@ -1,351 +1,474 @@
 import type { Skill } from '../types.ts';
-import { notion, type Notion } from './kit.ts';
+import { notionGuidee, type NotionGuidee } from './avant-la-france-guide.ts';
+import type { Preuve } from './kit.ts';
 import { PREUVES as P } from './france-xixe-sources.ts';
 
 /**
- * 4e, thème 3 « Société, culture et politique dans la France du XIXe siècle » (lot hi-4e-03). Les faits sont dans
- * `france-xixe-sources.ts` avec leur citation exacte ; les textes à lire du niveau 5 sont écrits pour l'exercice.
+ * 4e, thème 3 « Société, culture et politique dans la France du XIXe siècle » (lot hi-4e-03, repassé par rp-hi-4e-03).
+ * Les faits sont dans `france-xixe-sources.ts` avec leur citation exacte ; les textes à lire du niveau 5 sont écrits
+ * pour l'exercice.
  */
+export const SOURCE_PROGRAMME = 'cycle4-2020';
+export const SOURCE_RESSOURCE = 'eduscol-4e-france-xixe';
+
+const PROGRAMME = 'Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020), histoire, classe de quatrième';
+
+const CREDIT = 'Texte écrit pour l’exercice, d’après le programme de quatrième.';
+
+/** Repère daté de la remise en ordre (niveau 3), du plus ancien au plus récent. */
+type Repere = Preuve & { readonly label: string; readonly date: string };
+
+export interface NotionFrance extends NotionGuidee {
+  readonly frise: readonly Repere[];
+}
+
+/** Écritures acceptées d'un mot, avec ou sans article ou préposition. */
+const avec = (articles: readonly string[], ...mots: string[]) => [
+  ...mots,
+  ...articles.flatMap((a) => mots.map((m) => a + m)),
+];
+
+/** Écritures acceptées d'une année. */
+const an = (annee: string) => avec(['en ', 'l’an ', 'l’année '], annee);
 
 // ——— Notion 1 : voter de 1815 à 1870 ———
 
-const vote: Notion = {
+const FRISE_VOTE: readonly Repere[] = [
+  { ...P.glorieuses, label: 'Les Trois Glorieuses font tomber Charles X', date: '1830' },
+  { ...P.loi1831, label: 'Une loi abaisse le cens', date: '1831' },
+  { ...P.rupture, label: 'Le suffrage universel remplace le vote censitaire', date: '1848' },
+  { ...P.restriction1850, label: 'Une loi réduit le nombre d’électeurs', date: '1850' },
+  { ...P.coupDEtat, label: 'Louis-Napoléon Bonaparte fait un coup d’État', date: '1851' },
+];
+
+const vote: NotionFrance = {
   id: 'h4-voter-1815-1870',
   title: 'Une difficile conquête : voter de 1815 à 1870',
-  hint: 'Relis le mémo : cherche qui a le droit de voter, sous quel régime et à quelle date.',
   memo: [
-    'De 1815 à 1848, sous la Restauration puis la monarchie de Juillet, le **suffrage censitaire** réserve le vote aux hommes qui paient le **cens**, un montant d’impôt : le peuple est exclu de la vie politique. La Restauration compte environ 100 000 électeurs, des propriétaires, des bourgeois et des paysans riches ; la loi de 1820 fait voter deux fois les plus imposés. En juillet 1830, les Trois Glorieuses font tomber Charles X ; en 1831, le cens passe de 300 à 200 francs, mais on ne compte que 246 000 électeurs en 1846 et le ministre Guizot refuse tout élargissement.',
-    'Le 24 février 1848, Louis-Philippe abdique et la Deuxième République est proclamée. Le décret du 5 mars 1848 instaure le **suffrage universel masculin**, direct : tous les Français (des hommes) d’au moins 21 ans, résidant depuis six mois dans leur commune et jouissant de leurs droits civiques, votent ; le 23 avril, les électeurs se déplacent en masse, et le 10 décembre Louis-Napoléon Bonaparte est élu président. En 1850, une loi exige trois ans de résidence au même endroit : le corps électoral passe de près de 10 millions à moins de 7 millions, et beaucoup d’ouvriers sont écartés.',
-    'Lors de son **coup d’État** du 2 décembre 1851, Louis-Napoléon Bonaparte rétablit le suffrage universel masculin ; le Second Empire est proclamé le 2 décembre 1852. Mais le pouvoir soutient des **candidats officiels** et recourt au **plébiscite**.',
+    'Avant 1848, le **suffrage censitaire** réserve le vote aux hommes payant assez d’impôt.',
+    'En 1848, le **suffrage universel masculin** ouvre le vote aux hommes, sans condition de fortune.',
+    'Sous le Second Empire, les hommes votent, mais le pouvoir encadre fortement les élections.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'Le droit de vote a pu reculer : des députés ont fait passer les votants de près de 10 à moins de 7 millions.',
+    source: P.restriction1850.source,
+    citation: P.restriction1850.quote,
+  },
+  frise: FRISE_VOTE,
   faits: [
     {
       ...P.censitaire,
       q: 'Dans le suffrage censitaire, qui a le droit de voter ?',
-      a: 'seuls les hommes qui paient le cens',
+      a: 'les hommes qui paient le cens',
       wrong: [
         {
           label: 'tous les adultes, hommes et femmes',
-          why: 'Le suffrage censitaire réserve le vote à ceux qui paient assez d’impôt.',
+          why: 'Ce suffrage réserve le vote à ceux qui paient assez d’impôt.',
         },
-        { label: 'seuls les soldats', why: 'La condition porte sur l’impôt payé, pas sur le service dans l’armée.' },
-        { label: 'tous les hommes de plus de 21 ans', why: 'Cela correspond au suffrage universel masculin de 1848.' },
+        { label: 'les soldats seulement', why: 'La condition porte sur l’impôt payé, pas sur l’armée.' },
+        {
+          label: 'tous les hommes d’au moins 21 ans',
+          why: 'Cette règle est celle de 1848, sans condition de fortune.',
+        },
       ],
-      gap: ['Dans le suffrage censitaire, seuls ceux qui paient le ', ' sont électeurs.', ['cens']],
-      explain: 'Le droit de vote dépend de l’impôt payé : c’est le principe du cens.',
+      gap: ['Le montant d’impôt exigé pour voter s’appelle le ', '.', ['cens', 'cens électoral']],
+      indice: 'Pense à la condition d’argent pour être électeur.',
+      etapes: [
+        'Observe le mot « censitaire » : il cache le nom d’un impôt exigé.',
+        'Compare : un riche propriétaire vote, un artisan pauvre ne vote pas.',
+      ],
     },
     {
       ...P.restauration,
       q: 'Sous la Restauration, environ combien y a-t-il d’électeurs ?',
       a: 'environ 100 000',
       wrong: [
-        {
-          label: 'environ 10 millions',
-          why: 'Ce nombre correspond au suffrage universel masculin de la Deuxième République.',
-        },
-        { label: 'aucun', why: 'On vote sous la Restauration, mais seule une petite minorité en a le droit.' },
+        { label: 'environ 10 millions', why: 'Ce nombre approche celui des électeurs après 1848.' },
+        { label: 'aucun', why: 'On vote sous la Restauration, mais seule une minorité le peut.' },
         { label: 'environ 1 million', why: 'Le corps électoral est bien plus réduit.' },
       ],
-      gap: ['Sous la Restauration, il y a environ ', ' électeurs.', ['100 000', '100000', 'cent mille']],
-      explain: 'Seuls les plus riches votent : le corps électoral est très réduit.',
+      gap: [
+        'Sous la Restauration, la France compte environ ',
+        ' électeurs.',
+        ['100 000', '100000', '100.000', '100 mille', 'cent mille'],
+      ],
+      indice: 'Pense à un tout petit groupe de gens riches.',
+      etapes: [
+        'Pense aux électeurs : de grands propriétaires, des bourgeois, des paysans riches.',
+        'Retiens que ce groupe se compte en milliers, pas en millions.',
+      ],
     },
     {
       ...P.glorieuses,
-      q: 'Quel événement de juillet 1830 contraint Charles X à abdiquer ?',
+      q: 'Quel soulèvement de juillet 1830 force Charles X à abdiquer ?',
       a: 'les Trois Glorieuses',
       wrong: [
         { label: 'les journées de juin', why: 'Les journées de juin ont lieu en 1848.' },
-        {
-          label: 'le coup d’État du 2 décembre',
-          why: 'Ce coup d’État date de 1851 et vient de Louis-Napoléon Bonaparte.',
-        },
-        { label: 'la Commune de Paris', why: 'La Commune date de 1871.' },
+        { label: 'la Commune de Paris', why: 'La Commune de Paris date de 1871.' },
+        { label: 'le coup d’État de Louis-Napoléon Bonaparte', why: 'Ce coup d’État date de 1851.' },
       ],
-      gap: ['Le soulèvement de Paris des 27, 28 et 29 juillet 1830 s’appelle les Trois ', '.', ['Glorieuses']],
-      explain: 'Les ordonnances du 25 juillet 1830, qui restreignaient notamment le vote, précèdent le soulèvement.',
+      gap: ['Les 27, 28 et 29 juillet 1830, le peuple de Paris se soulève : ce sont les Trois ', '.', ['Glorieuses']],
+      indice: 'Son nom indique un nombre de jours.',
+      etapes: [
+        'Compte les jours de combat : les 27, 28 et 29 juillet.',
+        'Retiens que ce soulèvement du peuple de Paris fait partir le roi.',
+      ],
     },
     {
       ...P.loi1831,
-      q: 'En 1831, que devient le cens exigé pour élire les députés ?',
+      q: 'En 1831, que devient le cens pour élire les députés ?',
       a: 'il baisse de 300 à 200 francs',
       wrong: [
         { label: 'il est supprimé', why: 'Le suffrage reste censitaire jusqu’en 1848.' },
         { label: 'il monte à 1 000 francs', why: 'La loi de 1831 abaisse le cens au lieu de le relever.' },
         { label: 'il passe de 200 à 300 francs', why: 'C’est l’inverse : le montant diminue.' },
       ],
-      gap: ['En 1831, le cens pour élire les députés passe de 300 à ', ' francs.', ['200', 'deux cents']],
-      explain: 'La loi assouplit le système, sans donner le vote au plus grand nombre.',
+      gap: [
+        'En 1831, le cens des électeurs des députés passe de 300 à ',
+        ' francs.',
+        ['200', 'deux cents', 'deux cent'],
+      ],
+      indice: 'Le montant baisse, mais il ne disparaît pas.',
+      etapes: [
+        'Pense au sens de la réforme : un peu plus d’hommes peuvent voter.',
+        'Compare : l’ancien montant était de 300 francs, le nouveau est plus bas.',
+      ],
     },
     {
       ...P.guizot,
-      q: 'Quelle est la position de Guizot, ministre de la monarchie de Juillet, sur l’élargissement du vote ?',
+      q: 'Face à une extension du droit de vote, que fait Guizot, principal ministre ?',
       a: 'il la refuse catégoriquement',
       wrong: [
         {
           label: 'il instaure le suffrage universel',
-          why: 'Le suffrage universel est instauré en 1848, après sa chute.',
+          why: 'Le suffrage universel arrive en 1848, avec la République.',
         },
         { label: 'il donne le vote aux femmes', why: 'Les femmes restent exclues du vote.' },
-        {
-          label: 'il la soutient avec enthousiasme',
-          why: 'Guizot qualifie le suffrage universel de « principe absurde ».',
-        },
+        { label: 'il l’accepte avec enthousiasme', why: 'Guizot oppose un non absolu à toute extension.' },
       ],
-      gap: ['Sous la monarchie de Juillet, le ministre ', ' refuse tout élargissement du droit de vote.', ['Guizot']],
-      explain: 'Ce blocage nourrit les demandes de réforme à la veille de 1848.',
+      gap: [
+        'Sous la monarchie de Juillet, le principal ministre qui refuse d’élargir le vote s’appelle ',
+        '.',
+        ['Guizot', 'François Guizot'],
+      ],
+      indice: 'Ce ministre veut garder les règles en place.',
+      etapes: [
+        'Repère l’époque : la monarchie de Juillet, avant 1848.',
+        'Retiens que ce blocage mécontente ceux qui réclament une réforme.',
+      ],
     },
     {
       ...P.decretUniversel,
-      q: 'Quel type de suffrage le décret du 5 mars 1848 instaure-t-il pour élire l’Assemblée constituante ?',
+      q: 'Quel suffrage le décret de 1848 instaure-t-il ?',
       a: 'un suffrage universel et direct',
       wrong: [
         { label: 'un suffrage censitaire', why: 'Le décret met fin au vote réservé à ceux qui paient le cens.' },
         { label: 'un tirage au sort', why: 'Les électeurs votent pour choisir leurs représentants.' },
-        {
-          label: 'un suffrage réservé aux notables',
-          why: 'Le décret ouvre au contraire le vote au plus grand nombre d’hommes.',
-        },
+        { label: 'un suffrage réservé aux notables', why: 'Le décret ouvre au contraire le vote à beaucoup d’hommes.' },
       ],
-      gap: ['Le décret de 1848 prévoit que « le suffrage sera universel et ', ' ».', ['direct']],
-      explain: 'Direct signifie que les électeurs choisissent eux-mêmes leurs représentants.',
+      gap: ['Le décret de 1848 annonce : « le suffrage sera universel et ', ' ».', ['direct']],
+      indice: 'Les électeurs choisissent eux-mêmes, sans intermédiaire.',
+      etapes: [
+        'Imagine un électeur qui désigne lui-même son député.',
+        'Cherche le mot qui dit qu’il n’y a aucun intermédiaire.',
+      ],
     },
     {
       ...P.masculin,
       q: 'En 1848, qui est concerné par le « suffrage universel » ?',
       a: 'les hommes seulement',
       wrong: [
-        {
-          label: 'les hommes et les femmes',
-          why: 'À cette époque, « Français » désigne les hommes : les femmes ne votent pas.',
-        },
         { label: 'les femmes seulement', why: 'Ce sont au contraire les femmes qui sont écartées.' },
-        { label: 'les propriétaires seulement', why: 'La condition de fortune est supprimée en 1848.' },
+        { label: 'les hommes et les femmes', why: 'En 1848, les femmes ne votent pas.' },
+        { label: 'les propriétaires seulement', why: 'La condition de fortune disparaît en 1848.' },
       ],
-      gap: ['En 1848, le suffrage universel est en réalité un suffrage universel ', '.', ['masculin']],
-      explain: 'Le mot « universel » ne comprend pas encore les femmes.',
+      gap: ['En 1848, les femmes ne votent pas : le suffrage « universel » est seulement ', '.', ['masculin']],
+      indice: 'Demande-toi qui reste à l’écart.',
+      etapes: [
+        'Pense à une famille de 1848 : le père vote, la mère non.',
+        'Remarque que le mot « universel » ne couvre pas tout le monde.',
+      ],
     },
     {
       ...P.conditions1848,
-      q: 'À partir de quel âge les Français sont-ils électeurs d’après le décret de 1848 ?',
+      q: 'En 1848, à partir de quel âge les Français sont-ils électeurs ?',
       a: '21 ans',
       wrong: [
         { label: '18 ans', why: 'Le décret fixe un âge plus élevé.' },
-        { label: '30 ans', why: '30 ans était l’âge demandé pour être éligible après 1830.' },
-        { label: '25 ans', why: '25 ans était l’âge exigé des électeurs par la loi de 1831.' },
+        { label: '30 ans', why: 'Le décret fixe un âge plus bas.' },
+        { label: '25 ans', why: '25 ans est l’âge exigé par la loi de 1831.' },
       ],
-      gap: ['En 1848, sont électeurs tous les Français âgés de ', ' ans.', ['21', 'vingt et un', 'vingt-et-un']],
-      explain: 'Le décret demande aussi de résider depuis six mois dans la commune.',
+      gap: ['En 1848, sont électeurs les Français âgés d’au moins ', ' ans.', ['21', 'vingt et un', 'vingt-et-un']],
+      indice: 'L’âge est plus bas que sous la monarchie de Juillet.',
+      etapes: [
+        'Compare avec 1831 : il fallait alors avoir plus de 25 ans.',
+        'Retiens aussi la durée de résidence demandée : six mois dans la commune.',
+      ],
     },
     {
       ...P.president,
-      q: 'Qui est élu président de la République le 10 décembre 1848 ?',
+      q: 'Qui est élu président de la République en décembre 1848 ?',
       a: 'Louis-Napoléon Bonaparte',
       wrong: [
         { label: 'Louis-Philippe', why: 'Louis-Philippe est le roi qui abdique en février 1848.' },
-        { label: 'Guizot', why: 'Guizot est un ministre de la monarchie de Juillet, écarté en 1848.' },
         { label: 'Napoléon Ier', why: 'Le président élu en 1848 est son neveu.' },
+        { label: 'Guizot', why: 'Guizot est un ministre de la monarchie de Juillet.' },
       ],
-      gap: ['Le 10 décembre 1848, Louis-Napoléon ', ' est élu président de la République.', ['Bonaparte']],
-      explain: 'C’est le neveu de Napoléon Ier.',
+      gap: ['En décembre 1848, Louis-Napoléon ', ' est élu président de la République.', ['Bonaparte']],
+      indice: 'C’est le neveu d’un empereur.',
+      etapes: ['Pense à la famille de Napoléon Ier.', 'Cherche le neveu, qui deviendra plus tard empereur.'],
     },
     {
       ...P.ouvriers1850,
-      q: 'Quelle catégorie la loi électorale de 1850 écarte-t-elle surtout du vote ?',
+      q: 'La loi de 1850 exige trois ans au même endroit. Qui écarte-t-elle surtout ?',
       a: 'une bonne partie des ouvriers',
       wrong: [
-        { label: 'les grands propriétaires', why: 'Ceux qui restent longtemps au même endroit ne sont pas visés.' },
-        {
-          label: 'tous les paysans',
-          why: 'La condition de résidence touche surtout ceux qui changent souvent de domicile.',
-        },
+        { label: 'les grands propriétaires', why: 'La condition de résidence ne vise pas la grande propriété.' },
         { label: 'les femmes, jusque-là électrices', why: 'Les femmes ne votaient pas avant 1850.' },
+        {
+          label: 'les paysans propriétaires',
+          why: 'Installés sur leur terre, ils prouvent facilement trois ans au même endroit.',
+        },
       ],
-      gap: ['La loi de 1850 exige trois ans de résidence : elle exclut beaucoup d’', '.', ['ouvriers', 'ouvrier']],
-      explain: 'Beaucoup d’ouvriers changent d’emploi et de domicile : ils ne remplissent pas la condition.',
+      gap: [
+        'En 1850, les salariés des usines, appelés les ',
+        ', sont nombreux à perdre le droit de vote.',
+        ['ouvriers', 'ouvrier', 'prolétaires'],
+      ],
+      indice: 'Pense à ceux qui déménagent pour trouver du travail.',
+      etapes: [
+        'Imagine un travailleur qui change souvent de ville.',
+        'Vérifie s’il peut prouver trois ans au même endroit.',
+      ],
     },
     {
       ...P.candidats,
-      q: 'Sous le Second Empire, comment le gouvernement pèse-t-il sur les élections des députés ?',
+      q: 'Sous le Second Empire, comment le gouvernement pèse-t-il sur l’élection des députés ?',
       a: 'en soutenant des candidats officiels',
       wrong: [
         { label: 'en rétablissant le cens', why: 'Le suffrage universel masculin est maintenu.' },
+        { label: 'en supprimant toutes les élections', why: 'On continue d’élire des députés.' },
         { label: 'en donnant le vote aux femmes', why: 'Les femmes ne votent pas sous le Second Empire.' },
-        { label: 'en supprimant toutes les élections', why: 'On continue d’élire les députés.' },
       ],
-      gap: ['Sous l’Empire, les préfets soutiennent ouvertement les candidats ', '.', ['officiels']],
-      explain: 'Le vote existe, mais il est encadré par le pouvoir, surtout de 1852 à 1860.',
+      gap: [
+        'Les préfets soutiennent ouvertement les candidats du gouvernement, appelés candidats ',
+        '.',
+        ['officiels'],
+      ],
+      indice: 'Le pouvoir désigne ses favoris.',
+      etapes: [
+        'Imagine une affiche du préfet qui recommande un nom.',
+        'Retiens que les adversaires partent avec un désavantage.',
+      ],
     },
     {
       ...P.plebiscite,
-      q: 'Comment l’empereur établit-il un lien direct avec le peuple ?',
+      q: 'Comment Napoléon III établit-il un lien direct avec le peuple ?',
       a: 'par le plébiscite',
       wrong: [
-        { label: 'par le cens', why: 'Le cens limite le nombre d’électeurs ; il ne consulte pas le peuple.' },
-        { label: 'par la Commune de Paris', why: 'La Commune apparaît après la chute de l’Empire, en 1871.' },
+        { label: 'par le cens', why: 'Le cens limite le nombre d’électeurs, il ne consulte personne.' },
         { label: 'par les Trois Glorieuses', why: 'Il s’agit du soulèvement de 1830.' },
+        { label: 'par la Commune de Paris', why: 'La Commune apparaît en 1871, après l’Empire.' },
       ],
-      gap: ['L’empereur consulte directement le peuple par le ', '.', ['plébiscite', 'plebiscite']],
-      explain: 'Le plébiscite passe par-dessus les assemblées.',
+      gap: [
+        'Quand Napoléon III pose directement une question aux électeurs, il organise un ',
+        '.',
+        ['plébiscite', 'plebiscite'],
+      ],
+      indice: 'Le mot commence par la lettre P.',
+      etapes: [
+        'Imagine l’empereur qui pose une question à tous les électeurs.',
+        'Remarque qu’il s’adresse au peuple sans passer par les assemblées.',
+      ],
     },
     {
       ...P.fevrier1848,
-      q: 'Quel roi abdique le 24 février 1848 ?',
+      q: 'Quel roi abdique en février 1848 ?',
       a: 'Louis-Philippe',
       wrong: [
-        { label: 'Charles X', why: 'Charles X abdique en 1830, après les Trois Glorieuses.' },
-        { label: 'Napoléon III', why: 'Napoléon III arrive au pouvoir après 1848.' },
+        { label: 'Charles X', why: 'Charles X abdique en 1830.' },
         { label: 'Louis XVI', why: 'Louis XVI est le roi de la Révolution française.' },
+        { label: 'Napoléon III', why: 'Napoléon III arrive au pouvoir après 1848.' },
       ],
-      gap: ['Le 24 février 1848, le roi Louis-', ' abdique.', ['Philippe']],
-      explain: 'Sa chute ouvre la voie à la Deuxième République.',
+      gap: ['En février 1848, le roi Louis-', ' abdique.', ['Philippe', 'Philippe Ier']],
+      indice: 'C’est le roi de la monarchie de Juillet.',
+      etapes: [
+        'Repère le régime qui s’achève : la monarchie de Juillet.',
+        'Cherche le roi arrivé après les Trois Glorieuses.',
+      ],
     },
   ],
   paires3: [
-    ['Suffrage censitaire', 'Vote réservé à ceux qui paient le cens'],
-    ['Suffrage universel masculin', 'Vote ouvert aux hommes sans condition de fortune'],
-    ['Plébiscite', 'Consultation directe du peuple par le pouvoir'],
+    ['Suffrage censitaire', 'vote réservé selon l’impôt'],
+    ['Suffrage universel masculin', 'vote de tous les hommes'],
+    ['Plébiscite', 'question posée au peuple'],
   ],
   paires5: [
-    ['Restauration', 'Environ 100 000 électeurs'],
-    ['Monarchie de Juillet', 'Cens abaissé à 200 francs en 1831'],
-    ['Deuxième République', 'Suffrage universel masculin instauré'],
-    ['Second Empire', 'Candidats officiels soutenus par les préfets'],
-    ['Loi de 1850', 'Corps électoral réduit'],
+    ['Restauration', 'environ 100 000 électeurs'],
+    ['Monarchie de Juillet', 'cens à 200 francs'],
+    ['Deuxième République', 'arrivée du suffrage universel'],
+    ['Second Empire', 'candidats officiels'],
+    ['Loi de 1850', 'moins d’électeurs'],
   ],
-  frise: [
-    { ...P.glorieuses, label: 'Les Trois Glorieuses font tomber Charles X', date: '1830' },
-    { ...P.loi1831, label: 'Une loi abaisse le cens à 200 francs', date: '1831' },
-    { ...P.decretUniversel, label: 'Le suffrage universel masculin est instauré', date: '1848' },
-    { ...P.restriction1850, label: 'Une loi réduit le nombre d’électeurs', date: '1850' },
-    { ...P.coupDEtat, label: 'Coup d’État de Louis-Napoléon Bonaparte', date: '1851' },
-    { ...P.empire1852, label: 'Le Second Empire est proclamé', date: '1852' },
-  ],
+  ordre: {
+    reperes: FRISE_VOTE.map((r) => r.label),
+    reponse: '1830, 1831, 1848, 1850, puis 1851',
+    indice: 'Commence par la chute de Charles X.',
+    etapes: [
+      'Place d’abord les Trois Glorieuses, puis la baisse du cens.',
+      'Mets ensuite le suffrage universel, sa limitation et le coup d’État.',
+    ],
+  },
   libres: [
     {
       ...P.censitaire,
-      q: 'comment appelle-t-on le suffrage réservé à ceux qui paient le cens ?',
-      accepted: ['censitaire', 'suffrage censitaire', 'le suffrage censitaire'],
+      q: 'Écris le nom du suffrage qui réserve le vote à ceux qui paient assez d’impôt.',
+      accepted: avec(['le ', 'un '], 'suffrage censitaire', 'censitaire', 'vote censitaire'),
       traps: [
-        { text: 'universel', why: 'Le suffrage universel ne demande pas de condition de fortune.' },
         { text: 'suffrage universel', why: 'Le suffrage universel ne demande pas de condition de fortune.' },
+        { text: 'universel', why: 'Le suffrage universel ne demande pas de condition de fortune.' },
       ],
-      explain: 'Le mot vient de « cens », l’impôt qu’il fallait payer pour voter.',
+      indice: 'Le mot vient du nom d’un impôt.',
+      etapes: [
+        'Pense au montant d’impôt exigé avant 1848.',
+        'Trouve l’adjectif de la même famille que le nom de cet impôt.',
+      ],
     },
     {
       ...P.cens,
-      q: 'comment appelle-t-on le montant d’impôt qu’il fallait payer pour voter sous la Restauration et la monarchie de Juillet ?',
-      accepted: ['cens', 'le cens', 'cens électoral', 'le cens électoral'],
+      q: 'Écris le nom du montant d’impôt exigé pour voter avant 1848.',
+      accepted: avec(['le ', 'un '], 'cens', 'cens électoral'),
       traps: [
-        { text: 'dîme', why: 'La dîme est un impôt d’Ancien Régime versé à l’Église.' },
-        { text: 'plébiscite', why: 'Le plébiscite est une consultation du peuple, pas un impôt.' },
+        { text: 'dîme', why: 'La dîme est un ancien impôt versé à l’Église.' },
+        { text: 'plébiscite', why: 'Le plébiscite est une consultation, pas un impôt.' },
       ],
-      explain: 'Le cens électoral fixe qui peut voter ou être élu.',
+      indice: 'Ce mot court commence par la lettre C.',
+      etapes: ['Pense à la Restauration et à la monarchie de Juillet.', 'Cherche le mot caché dans « censitaire ».'],
     },
     {
-      ...P.decretUniversel,
-      q: 'en quelle année le suffrage universel masculin est-il instauré par la Deuxième République ?',
-      accepted: ['1848', 'en 1848'],
+      ...P.rupture,
+      q: 'Écris l’année où la France passe du vote censitaire au suffrage universel.',
+      accepted: an('1848'),
       traps: [
-        { text: '1830', why: '1830 est l’année des Trois Glorieuses : le suffrage reste censitaire.' },
+        { text: '1830', why: 'En 1830, le suffrage reste censitaire.' },
         { text: '1852', why: '1852 est l’année où le Second Empire est proclamé.' },
       ],
-      explain: 'Le décret du 5 mars 1848 suit la proclamation de la République, après l’abdication de Louis-Philippe.',
+      indice: 'Cette année-là, un roi abdique et la République revient.',
+      etapes: ['Pense à la chute de Louis-Philippe.', 'Retrouve l’année de la Deuxième République.'],
     },
     {
       ...P.plebiscite,
-      q: 'quel nom désigne la consultation directe du peuple à laquelle Napoléon III recourt souvent ?',
-      accepted: ['plébiscite', 'le plébiscite', 'un plébiscite', 'plebiscite', 'le plebiscite'],
+      q: 'Écris le nom de la consultation directe du peuple utilisée par Napoléon III.',
+      accepted: avec(['le ', 'un '], 'plébiscite', 'plebiscite'),
       traps: [
-        { text: 'cens', why: 'Le cens est un montant d’impôt lié au vote censitaire.' },
-        { text: 'ordonnance', why: 'Une ordonnance est un texte pris par le pouvoir, sans consulter le peuple.' },
+        { text: 'cens', why: 'Le cens est un montant d’impôt.' },
+        { text: 'ordonnance', why: 'Une ordonnance est un texte décidé sans consulter le peuple.' },
       ],
-      explain: 'Par le plébiscite, l’empereur s’adresse au peuple par-dessus les assemblées.',
+      indice: 'Le mot commence par la lettre P.',
+      etapes: ['Pense à une question posée à tous les électeurs.', 'Cherche le terme d’histoire pour ce vote.'],
     },
   ],
   docs: [
     {
       title: 'Le registre d’un maire en 1840',
       lines: [
-        'Un texte fictif décrit un village sous la monarchie de Juillet.',
-        '« Seuls Monsieur le notaire et deux gros propriétaires voteront pour le député. »',
-        '« Le charron, qui paie trop peu d’impôt, n’a pas ce droit. »',
+        'Texte imaginé : un maire décrit son village.',
+        'Seuls le notaire et deux gros propriétaires voteront pour le député.',
+        'Le menuisier paie trop peu d’impôt : il ne votera pas.',
       ],
       qs: [
         {
           ...P.censitaire,
-          q: 'Quel mode de suffrage ce texte décrit-il ?',
-          a: 'le suffrage censitaire',
-          wrong: [
-            { label: 'le suffrage universel masculin', why: 'Avec lui, le charron voterait quel que soit son impôt.' },
-            {
-              label: 'le plébiscite',
-              why: 'Le texte parle de l’élection d’un député selon l’impôt, pas d’une consultation du peuple.',
-            },
+          q: 'Écris le nom du suffrage décrit dans ce village.',
+          accepted: avec(['le ', 'un '], 'suffrage censitaire', 'censitaire', 'vote censitaire'),
+          traps: [
+            { text: 'suffrage universel', why: 'Avec lui, le menuisier voterait.' },
+            { text: 'plébiscite', why: 'Il s’agit ici d’élire un député.' },
           ],
-          explain: 'Seuls ceux qui paient assez d’impôt votent : c’est le suffrage censitaire.',
+          indice: 'Observe ce qui empêche le menuisier de voter.',
+          etapes: ['Relis la ligne 3 : tout dépend de l’impôt.', 'Nomme le suffrage lié à cet impôt.'],
         },
         {
-          ...P.exclu,
-          q: 'Que montre ce texte sur la place du peuple dans la vie politique avant 1848 ?',
-          a: 'la plupart des habitants sont écartés du vote',
-          wrong: [
-            { label: 'tous les habitants participent à l’élection', why: 'Trois personnes seulement votent.' },
-            { label: 'les femmes dirigent le scrutin', why: 'Le texte ne montre aucune femme votant.' },
+          ...P.cens,
+          q: 'Écris le nom du montant d’impôt que le menuisier n’atteint pas.',
+          accepted: avec(['le ', 'un '], 'cens', 'cens électoral'),
+          traps: [
+            { text: 'salaire', why: 'Le salaire est une paie, pas un impôt.' },
+            { text: 'dîme', why: 'La dîme est versée à l’Église.' },
           ],
-          explain: 'De 1815 à 1848, le peuple est officiellement exclu de la vie politique.',
+          indice: 'Ce mot court commence par la lettre C.',
+          etapes: ['Relis la ligne 3 : un seuil bloque le menuisier.', 'Donne le nom historique de ce seuil.'],
         },
       ],
     },
     {
-      title: 'La lettre d’un ouvrier en mai 1848',
+      title: 'La lettre d’un ouvrier',
       lines: [
-        'Une lettre fictive est écrite par un ouvrier français de 30 ans.',
-        '« Le 23 avril, j’ai voté pour la première fois, avec tous les hommes de ma rue. »',
-        '« Ma sœur, elle, est restée à la maison : le droit de vote ne lui est pas reconnu. »',
+        'Lettre imaginée d’un ouvrier français de 30 ans, en mai 1848.',
+        'En avril, j’ai voté pour la première fois, avec les hommes de ma rue.',
+        'Ma sœur n’a pas ce droit.',
       ],
       qs: [
         {
-          ...P.decretUniversel,
-          q: 'Quelle réforme récente permet à cet homme de voter ?',
-          a: 'le décret instaurant le suffrage universel masculin',
-          wrong: [
-            { label: 'la loi de 1831 sur le cens', why: 'Cette loi gardait un suffrage censitaire.' },
-            { label: 'la loi électorale de 1850', why: 'Elle restreint le vote et date d’après la lettre.' },
+          ...P.masculin,
+          q: 'Complète : ce suffrage « universel » est en réalité seulement… Écris l’adjectif.',
+          accepted: ['masculin'],
+          traps: [
+            { text: 'censitaire', why: 'L’ouvrier vote sans condition d’impôt.' },
+            { text: 'universel', why: 'Ce mot est déjà dans la question : sa sœur reste exclue.' },
           ],
-          explain: 'Le décret du 5 mars 1848 ouvre le vote aux hommes de 21 ans au moins, sans condition de fortune.',
+          indice: 'Compare le frère et la sœur.',
+          etapes: [
+            'Relis la ligne 3 : qui reste sans droit de vote ?',
+            'Cherche l’adjectif qui désigne ce qui concerne les hommes.',
+          ],
         },
         {
-          ...P.masculin,
-          q: 'Quelle limite du suffrage de 1848 la dernière phrase révèle-t-elle ?',
-          a: 'les femmes ne votent pas',
-          wrong: [
-            { label: 'les ouvriers ne votent pas', why: 'L’auteur, un ouvrier, vient de voter.' },
-            { label: 'seuls les riches votent', why: 'La condition de fortune est supprimée.' },
+          ...P.conditions1848,
+          q: 'Écris l’âge minimal que cet homme devait avoir pour voter.',
+          accepted: avec([], '21', '21 ans', 'vingt et un', 'vingt et un ans', 'vingt-et-un', 'vingt-et-un ans'),
+          traps: [
+            { text: '25', why: '25 ans était l’âge fixé en 1831.' },
+            { text: '30', why: '30 ans est l’âge de cet ouvrier, pas le minimum.' },
           ],
-          explain: 'Le suffrage de 1848 est universel mais seulement masculin.',
+          indice: 'Pense au décret de 1848.',
+          etapes: ['Écarte l’âge donné à la ligne 1.', 'Retrouve l’âge exigé de tous les électeurs en 1848.'],
         },
       ],
     },
     {
-      title: 'Les élections sous l’Empire',
+      title: 'Une élection en 1857',
       lines: [
-        'Un récit fictif d’un électeur en 1857.',
-        '« L’affiche du préfet désigne clairement le candidat que le gouvernement soutient. »',
-        '« Les adversaires ont bien du mal à se faire entendre. »',
+        'Récit imaginé d’un électeur en 1857.',
+        'L’affiche du préfet désigne le candidat que le gouvernement soutient.',
+        'Son adversaire a bien du mal à se faire entendre.',
       ],
       qs: [
         {
           ...P.candidats,
-          q: 'Quelle pratique du Second Empire ce récit montre-t-il ?',
-          a: 'la candidature officielle',
-          wrong: [
-            { label: 'le suffrage censitaire', why: 'Le texte ne parle pas d’impôt à payer.' },
-            {
-              label: 'le tirage au sort des députés',
-              why: 'Les députés sont élus, mais le pouvoir favorise un candidat.',
-            },
+          q: 'Comment appelle-t-on ce candidat du pouvoir ? Complète : « candidat… ».',
+          accepted: ['officiel', 'officiels', 'gouvernemental'],
+          traps: [
+            { text: 'libre', why: 'Ce candidat est justement appuyé par le pouvoir.' },
+            { text: 'censitaire', why: 'L’affiche ne parle pas d’impôt.' },
           ],
-          explain: 'Les préfets désignent et soutiennent ouvertement des candidats officiels.',
+          indice: 'Pense à ce qui vient du gouvernement lui-même.',
+          etapes: [
+            'Relis la ligne 2 : le pouvoir choisit son favori.',
+            'Cherche l’adjectif qui veut dire « reconnu par le pouvoir ».',
+          ],
+        },
+        {
+          ...P.empire1852,
+          q: 'Écris le titre que porte alors le chef de l’État.',
+          accepted: ['empereur', 'l’empereur', 'Empereur', 'Napoléon III', 'l’empereur Napoléon III'],
+          traps: [
+            { text: 'président', why: 'Louis-Napoléon est président avant 1852.' },
+            { text: 'roi', why: 'Le dernier roi a abdiqué en 1848.' },
+          ],
+          indice: 'Regarde la date du récit.',
+          etapes: ['Relis la ligne 1 : 1857 est après 1852.', 'Rappelle-toi quel régime est proclamé en 1852.'],
         },
       ],
     },
@@ -354,39 +477,61 @@ const vote: Notion = {
 
 // ——— Notion 2 : la Troisième République ———
 
-const republique: Notion = {
+const FRISE_REPUBLIQUE: readonly Repere[] = [
+  { ...P.septembre1870, label: 'La République est proclamée', date: '1870' },
+  { ...P.crise1877, label: 'Mac-Mahon s’oppose aux républicains', date: '1877' },
+  { ...P.maires, label: 'Les conseils municipaux élisent leur maire', date: '1884' },
+  { ...P.condamnation, label: 'Le capitaine Dreyfus est condamné', date: '1894' },
+  { ...P.separation, label: 'La loi sépare les Églises et l’État', date: '1905' },
+];
+
+const republique: NotionFrance = {
   id: 'h4-troisieme-republique',
   title: 'La Troisième République',
-  hint: 'Relis le mémo : suis les dates depuis 1870, puis les grandes lois et les crises.',
   memo: [
-    'La République est proclamée le 4 septembre 1870, deux jours après la défaite de Sedan. Au printemps 1871, la **Commune de Paris**, insurrection du 18 mars au 28 mai, est réprimée. L’avenir du régime est incertain ; les **lois constitutionnelles** de 1875 (l’amendement Wallon est voté à une seule voix) l’affermissent, et la crise du 16 mai 1877 oppose le président Mac-Mahon à la majorité républicaine de la Chambre.',
-    'Il s’agit d’unir la nation autour de la République, par l’école, la mairie et la caserne : la Marseillaise devient hymne national en 1879 et le 14 juillet fête nationale en 1880 ; avec les lois de Jules Ferry, l’école devient gratuite (1881), obligatoire et laïque (1882) ; les conseils municipaux élisent leur maire (loi de 1884), la loi de 1889 sur la **conscription** obligatoire renforce le service militaire et des lois accordent des libertés, dont les opposants peuvent aussi se servir : presse (1881), syndicats (1884), associations (1901). L’**isoloir** arrive en 1903.',
-    'La République reste discutée. L’**affaire Dreyfus** (1894-1906) divise le pays : le capitaine Alfred Dreyfus, officier juif, est injustement accusé de trahison et condamné en 1894 ; Émile Zola publie « J’accuse…! » dans le journal L’Aurore le 13 janvier 1898 ; Dreyfus est réhabilité en 1906. La loi du 9 décembre 1905, de **Séparation des Églises et de l’État**, assure la liberté de conscience, ne reconnaît, ne salarie ni ne subventionne aucun culte, et met fin au Concordat de 1802 : c’est un pas majeur de la **laïcité**.',
+    'La Troisième République, proclamée en 1870, doit s’imposer face à des opposants.',
+    'L’école, la mairie et la caserne diffusent une culture républicaine.',
+    'L’affaire Dreyfus la secoue, puis la **Séparation des Églises et de l’État** avance la **laïcité**.',
   ],
+  sens: {
+    type: 'histoire',
+    text: 'La Marseillaise devient l’hymne national en 1879.',
+    source: P.marseillaise.source,
+    citation: P.marseillaise.quote,
+  },
+  frise: FRISE_REPUBLIQUE,
   faits: [
     {
       ...P.septembre1870,
-      q: 'Quand la République est-elle proclamée après la défaite de Sedan ?',
+      q: 'Quand la République est-elle proclamée, après la défaite de Sedan ?',
       a: 'le 4 septembre 1870',
       wrong: [
-        { label: 'le 14 juillet 1789', why: 'Cette date est celle de la prise de la Bastille.' },
-        { label: 'le 9 décembre 1905', why: 'C’est la date de la loi de Séparation.' },
         { label: 'le 2 décembre 1852', why: 'Ce jour-là, le Second Empire est proclamé.' },
+        { label: 'le 9 décembre 1905', why: 'C’est la date de la loi de Séparation.' },
+        { label: 'le 24 février 1848', why: 'Ce jour-là, Louis-Philippe abdique.' },
       ],
-      gap: ['La République est proclamée le 4 septembre ', ', après Sedan.', ['1870']],
-      explain: 'La défaite de l’Empire à Sedan ouvre la voie à la République.',
+      gap: ['La République est proclamée le 4 septembre ', ', deux jours après Sedan.', ['1870']],
+      indice: 'Pense à la fin du Second Empire.',
+      etapes: [
+        'Repère l’événement : la défaite de Sedan, qui fait tomber l’Empire.',
+        'Retiens que la République naît deux jours après cette défaite.',
+      ],
     },
     {
       ...P.commune,
-      q: 'Quel mouvement insurrectionnel secoue Paris de mars à mai 1871 ?',
+      q: 'Quelle révolte secoue Paris de mars à mai 1871 ?',
       a: 'la Commune de Paris',
       wrong: [
         { label: 'les Trois Glorieuses', why: 'Elles ont lieu en juillet 1830.' },
         { label: 'les journées de juin', why: 'Elles datent de 1848.' },
-        { label: 'la prise de la Bastille', why: 'Elle date de 1789.' },
+        { label: 'l’affaire Dreyfus', why: 'Cette affaire commence en 1894.' },
       ],
       gap: ['De mars à mai 1871, Paris connaît l’insurrection de la ', ' de Paris.', ['Commune']],
-      explain: 'Ce mouvement social et politique est réprimé par le gouvernement de Thiers.',
+      indice: 'Son nom désigne aussi une ville et son territoire.',
+      etapes: [
+        'Repère le lieu et le moment : Paris, au printemps 1871.',
+        'Retiens que le gouvernement de Thiers réprime ce mouvement.',
+      ],
     },
     {
       ...P.lois1875,
@@ -394,89 +539,108 @@ const republique: Notion = {
       a: 'les trois lois constitutionnelles',
       wrong: [
         { label: 'le Code civil', why: 'Le Code civil date de 1804.' },
-        { label: 'les ordonnances de Charles X', why: 'Elles datent de 1830.' },
-        { label: 'le décret du 5 mars', why: 'Ce décret de 1848 concerne le suffrage universel.' },
+        { label: 'les lois Ferry', why: 'Elles concernent l’école, en 1881 et 1882.' },
+        { label: 'la loi de Séparation', why: 'Elle date de 1905.' },
       ],
-      gap: ['En 1875, la République s’affirme par trois lois ', '.', ['constitutionnelles']],
-      explain: 'Ces lois organisent les pouvoirs publics, avec deux assemblées et un président.',
+      gap: ['En 1875, la République s’affirme grâce à trois lois ', '.', ['constitutionnelles']],
+      indice: 'Ces lois organisent les pouvoirs.',
+      etapes: [
+        'Pense à des lois qui fixent les règles du régime.',
+        'Trouve l’adjectif de la même famille que « Constitution ».',
+      ],
     },
     {
       ...P.crise1877,
-      q: 'Lors de la crise du 16 mai 1877, à qui le président Mac-Mahon s’oppose-t-il ?',
+      q: 'En 1877, à qui le président Mac-Mahon s’oppose-t-il ?',
       a: 'à la majorité républicaine de la Chambre',
       wrong: [
         { label: 'à la Commune de Paris', why: 'La Commune est réprimée en 1871.' },
         { label: 'à Louis-Philippe', why: 'Louis-Philippe a quitté le pouvoir en 1848.' },
-        { label: 'à l’armée', why: 'Le conflit de 1877 oppose le président à la majorité de la Chambre.' },
+        { label: 'à Émile Zola', why: 'Zola intervient en 1898, dans l’affaire Dreyfus.' },
       ],
       gap: ['En 1877, Mac-Mahon s’oppose à la majorité ', ' de la Chambre.', ['républicaine', 'republicaine']],
-      explain: 'Après cette crise, les ministres ne sont plus responsables que devant les chambres.',
+      indice: 'Pense au camp qui défend le régime sans roi.',
+      etapes: [
+        'Repère les deux adversaires : le président et la Chambre des députés.',
+        'Cherche quel camp domine cette Chambre.',
+      ],
     },
     {
       ...P.marseillaise,
       q: 'Quel chant devient l’hymne national en 1879 ?',
       a: 'la Marseillaise',
       wrong: [
-        { label: 'la Marianne', why: 'Marianne est une figure qui représente la République, pas un chant.' },
-        { label: 'la devise', why: 'La devise « Liberté, Égalité, Fraternité » n’est pas un hymne.' },
-        { label: 'le drapeau tricolore', why: 'Le drapeau est un emblème, pas un chant.' },
+        { label: 'le Chant du départ', why: 'Ce n’est pas le chant choisi en 1879 : pense au nom d’une ville.' },
+        { label: 'la Carmagnole', why: 'Ce n’est pas le chant choisi en 1879 : pense au nom d’une ville.' },
+        { label: 'L’Internationale', why: 'Ce n’est pas le chant choisi en 1879 : pense au nom d’une ville.' },
       ],
       gap: ['En 1879, la ', ' devient l’hymne national.', ['Marseillaise']],
-      explain: 'Les symboles servent à unir la nation autour de la République.',
+      indice: 'Son nom rappelle une grande ville du sud.',
+      etapes: [
+        'Pense à un chant capable de rassembler tout un pays.',
+        'Retiens que la République choisit des symboles pour unir la nation.',
+      ],
     },
     {
       ...P.ecole,
-      q: 'Que prévoient les lois de Jules Ferry en 1881 et 1882 pour l’école ?',
-      a: 'la gratuité, l’obligation et la laïcité',
+      q: 'Que prévoient les lois de Jules Ferry de 1881 et 1882 ?',
+      a: 'l’école gratuite, obligatoire et laïque',
       wrong: [
         {
-          label: 'l’école réservée aux garçons',
-          why: 'L’instruction obligatoire concerne les enfants des deux sexes.',
+          label: 'une école réservée aux garçons',
+          why: 'L’obligation scolaire concerne les enfants des deux sexes.',
         },
+        { label: 'une école payante et religieuse', why: 'Les lois instaurent la gratuité et la laïcité.' },
         { label: 'la fermeture des écoles publiques', why: 'La République développe au contraire l’école.' },
-        { label: 'un enseignement payant et religieux', why: 'Les lois rendent l’école gratuite et laïque.' },
       ],
       gap: ['Les lois Ferry rendent l’école gratuite, obligatoire et ', '.', ['laïque', 'laique']],
-      explain: 'La gratuité est votée en 1881, l’obligation et la laïcité en 1882.',
+      indice: 'Le mot concerne la place de la religion.',
+      etapes: [
+        'Cherche trois principes : le prix, la présence et la religion.',
+        'Retiens que la gratuité vient en 1881, les deux autres en 1882.',
+      ],
     },
     {
       ...P.maires,
-      q: 'Depuis la loi de 1884, qui élit le maire de la commune ?',
+      q: 'Depuis la loi de 1884, qui élit le maire ?',
       a: 'le conseil municipal',
       wrong: [
-        { label: 'le préfet', why: 'La loi de 1884 confie ce choix au conseil municipal.' },
+        { label: 'le préfet', why: 'La loi confie ce choix à des élus de la commune.' },
         { label: 'le président de la République', why: 'Le président ne choisit pas les maires.' },
-        { label: 'les sénateurs', why: 'Les sénateurs siègent au Parlement ; ils n’élisent pas le maire.' },
+        { label: 'les sénateurs', why: 'Les sénateurs siègent au Parlement.' },
       ],
       gap: ['Depuis 1884, les conseils ', ' élisent leur maire.', ['municipaux']],
-      explain: 'La mairie devient un lieu de la démocratie locale.',
+      indice: 'Ces conseils siègent à la mairie.',
+      etapes: ['Pense aux élus qui gèrent une commune.', 'Cherche l’adjectif de la même famille que « municipalité ».'],
     },
     {
       ...P.conscription,
-      q: 'Quelle loi de 1889 fait de la caserne un lieu de la culture républicaine ?',
+      q: 'Quelle mesure la loi de 1889 concerne-t-elle ?',
       a: 'la conscription obligatoire',
       wrong: [
-        { label: 'la liberté de la presse', why: 'Cette loi date de 1881 et ne concerne pas l’armée.' },
+        { label: 'la liberté de la presse', why: 'Cette loi date de 1881.' },
         { label: 'l’autorisation des syndicats', why: 'Elle date de 1884.' },
         { label: 'la liberté d’association', why: 'Elle date de 1901.' },
       ],
-      gap: ['En 1889, une loi porte sur la ', ' obligatoire.', ['conscription']],
-      explain: 'Le service militaire réunit les jeunes hommes autour de la nation.',
+      gap: ['Le recrutement obligatoire des jeunes hommes dans l’armée s’appelle la ', '.', ['conscription']],
+      indice: 'La mesure concerne la caserne.',
+      etapes: [
+        'Imagine un jeune homme appelé à faire son service militaire.',
+        'Retiens que la caserne diffuse aussi les valeurs de la République.',
+      ],
     },
     {
       ...P.injustement,
       q: 'De quoi le capitaine Alfred Dreyfus est-il injustement accusé ?',
       a: 'de trahison',
       wrong: [
-        { label: 'de refus de voter', why: 'L’affaire ne porte pas sur le vote.' },
-        {
-          label: 'd’avoir publié un journal',
-          why: 'C’est Zola qui publie un article dans un journal, pour le défendre.',
-        },
-        { label: 'de vol', why: 'L’accusation est bien plus grave : elle touche à la trahison.' },
+        { label: 'de vol', why: 'L’accusation est plus grave et touche à la nation.' },
+        { label: 'd’avoir publié un journal', why: 'C’est Zola qui publie un article, pour le défendre.' },
+        { label: 'de fraude électorale', why: 'L’affaire ne porte pas sur le vote.' },
       ],
-      gap: ['Alfred Dreyfus est injustement accusé de ', '.', ['trahison']],
-      explain: 'Cette erreur judiciaire déclenche une crise politique qui divise la France.',
+      gap: ['Dreyfus, officier, est injustement accusé de ', '.', ['trahison', 'haute trahison']],
+      indice: 'On l’accuse d’avoir agi contre son propre pays.',
+      etapes: ['Imagine un officier accusé d’avoir agi contre son pays.', 'Retiens que cette accusation est fausse.'],
     },
     {
       ...P.jaccuse,
@@ -484,174 +648,210 @@ const republique: Notion = {
       a: 'Émile Zola',
       wrong: [
         { label: 'Jules Ferry', why: 'Jules Ferry est connu pour ses lois scolaires.' },
-        { label: 'Adolphe Thiers', why: 'Thiers dirige le gouvernement en 1871.' },
+        { label: 'Adolphe Thiers', why: 'Thiers réprime la Commune en 1871.' },
         { label: 'Mac-Mahon', why: 'Mac-Mahon est le président de la crise de 1877.' },
       ],
-      gap: ['« J’accuse…! » est publié par Émile ', ' en 1898.', ['Zola']],
-      explain: 'L’écrivain Zola prend la défense de Dreyfus dans le journal L’Aurore.',
+      gap: ['« J’accuse…! » est publié dans L’Aurore par Émile ', ' en 1898.', ['Zola']],
+      indice: 'C’est un écrivain célèbre.',
+      etapes: [
+        'Cherche un auteur de romans, pas un homme du gouvernement.',
+        'Retiens que son article crée un scandale dans tout le pays.',
+      ],
     },
     {
       ...P.separation,
       q: 'Que dit la loi de 1905 au sujet des cultes ?',
-      a: 'la République ne reconnaît, ne salarie ni ne subventionne aucun culte',
+      a: 'la République ne salarie aucun culte',
       wrong: [
         {
           label: 'la République choisit une religion d’État',
           why: 'La loi sépare au contraire les Églises et l’État.',
         },
-        { label: 'la pratique d’une religion est interdite', why: 'La loi assure la liberté de conscience.' },
-        { label: 'l’État paie les ministres du culte', why: 'C’était le cas avant 1905, sous le régime du Concordat.' },
+        { label: 'toute religion est interdite', why: 'La loi assure la liberté de conscience.' },
+        { label: 'l’État paie les prêtres', why: 'La loi dit que la République ne salarie aucun culte.' },
       ],
       gap: ['La loi de 1905 sépare les Églises et l’', '.', ['État', 'Etat']],
-      explain: 'L’État se veut neutre envers les religions.',
+      indice: 'La loi concerne la religion et le pouvoir politique.',
+      etapes: [
+        'Repère les deux côtés séparés : les religions et le pouvoir public.',
+        'Retiens que chacun reste libre de croire ou non.',
+      ],
     },
   ],
   paires3: [
-    ['Commune de Paris', 'Insurrection réprimée en 1871'],
-    ['Affaire Dreyfus', 'Erreur judiciaire qui divise la France'],
-    ['Loi de 1905', 'Séparation des Églises et de l’État'],
+    ['Commune de Paris', 'insurrection de 1871'],
+    ['Affaire Dreyfus', 'erreur judiciaire'],
+    ['Loi de 1905', 'Églises et État séparés'],
   ],
   paires5: [
-    ['1879', 'La Marseillaise devient hymne national'],
-    ['1880', 'Le 14 juillet devient fête nationale'],
-    ['1884', 'Les syndicats sont autorisés'],
-    ['1889', 'Une loi sur la conscription obligatoire est votée'],
-    ['1901', 'La liberté d’association est reconnue'],
+    ['1879', 'la Marseillaise, hymne national'],
+    ['1880', 'le 14 juillet, fête nationale'],
+    ['1881', 'liberté de la presse'],
+    ['1884', 'syndicats autorisés'],
+    ['1901', 'liberté d’association'],
   ],
-  frise: [
-    { ...P.septembre1870, label: 'La République est proclamée', date: '1870' },
-    { ...P.commune, label: 'La Commune de Paris est réprimée', date: '1871' },
-    { ...P.crise1877, label: 'Crise entre Mac-Mahon et les républicains', date: '1877' },
-    { ...P.maires, label: 'Les conseils municipaux élisent leur maire', date: '1884' },
-    { ...P.condamnation, label: 'Condamnation du capitaine Dreyfus', date: '1894' },
-    { ...P.separation, label: 'Loi de Séparation des Églises et de l’État', date: '1905' },
-  ],
+  ordre: {
+    reperes: FRISE_REPUBLIQUE.map((r) => r.label),
+    reponse: '1870, 1877, 1884, 1894, puis 1905',
+    indice: 'Commence par la naissance de la République.',
+    etapes: [
+      'Place d’abord la proclamation, puis la crise avec Mac-Mahon.',
+      'Mets ensuite les maires, la condamnation de Dreyfus et la Séparation.',
+    ],
+  },
   libres: [
     {
       ...P.jaccuse,
-      q: 'quel écrivain publie « J’accuse…! » pour défendre Dreyfus ?',
+      q: 'Écris le nom de l’écrivain qui défend Dreyfus dans le journal L’Aurore.',
       accepted: ['Zola', 'Émile Zola', 'Emile Zola'],
       traps: [
-        {
-          text: 'Clemenceau',
-          why: 'Clemenceau, qui travaille à L’Aurore, trouve le titre, mais c’est Zola qui écrit l’article.',
-        },
+        { text: 'Dreyfus', why: 'Dreyfus est le capitaine accusé, pas l’auteur de l’article.' },
         { text: 'Jules Ferry', why: 'Jules Ferry est connu pour ses lois sur l’école.' },
       ],
-      explain: 'La publication de 1898 fait de la condamnation une affaire nationale.',
+      indice: 'Son article commence par « J’accuse ».',
+      etapes: ['Pense à un romancier de la fin du siècle.', 'Retrouve le nom de l’auteur de cet article de 1898.'],
     },
     {
       ...P.separation,
-      q: 'en quelle année la loi de Séparation des Églises et de l’État est-elle adoptée ?',
-      accepted: ['1905', 'en 1905'],
+      q: 'Écris l’année de la loi de Séparation des Églises et de l’État.',
+      accepted: an('1905'),
       traps: [
         { text: '1882', why: '1882 est l’année de l’école obligatoire et laïque.' },
-        { text: '1901', why: '1901 est l’année de la loi sur la liberté d’association.' },
+        { text: '1901', why: '1901 est l’année de la liberté d’association.' },
       ],
-      explain: 'La loi du 9 décembre 1905 organise la séparation.',
+      indice: 'Elle date du début du XXe siècle.',
+      etapes: [
+        'Place cette loi après l’affaire Dreyfus commencée en 1894.',
+        'Choisis l’année placée juste avant la réhabilitation de Dreyfus.',
+      ],
     },
     {
       ...P.commune,
-      q: 'comment s’appelle l’insurrection parisienne réprimée au printemps 1871 ?',
-      accepted: ['Commune', 'la Commune', 'Commune de Paris', 'la Commune de Paris'],
+      q: 'Écris le nom de l’insurrection parisienne réprimée au printemps 1871.',
+      accepted: avec(['la '], 'Commune', 'Commune de Paris'),
       traps: [
         { text: 'Trois Glorieuses', why: 'Elles datent de juillet 1830.' },
-        { text: 'journées de juin', why: 'Les journées de juin datent de 1848.' },
+        { text: 'journées de juin', why: 'Elles datent de 1848.' },
       ],
-      explain: 'La Commune dure du 18 mars au 28 mai 1871.',
+      indice: 'Le nom commence par la lettre C.',
+      etapes: ['Pense à Paris, quelques mois après la défaite de Sedan.', 'Retrouve le nom que prend ce mouvement.'],
     },
     {
       ...P.laicite,
-      q: 'quel principe désigne la neutralité religieuse et l’indépendance à l’égard des Églises ?',
-      accepted: ['laïcité', 'la laïcité', 'laicite', 'la laicite'],
+      q: 'Écris le nom du principe de neutralité de l’État envers les religions.',
+      accepted: avec(['la '], 'laïcité', 'laicite'),
       traps: [
-        { text: 'conscription', why: 'La conscription concerne le service dans l’armée.' },
+        { text: 'conscription', why: 'La conscription concerne l’armée.' },
         { text: 'plébiscite', why: 'Le plébiscite est une consultation du peuple.' },
       ],
-      explain: 'La loi de 1905 est un texte majeur de ce principe.',
+      indice: 'L’adjectif de ce principe qualifie l’école de Jules Ferry.',
+      etapes: ['Pense à l’école qui n’enseigne aucune religion.', 'Transforme cet adjectif en nom.'],
     },
   ],
   docs: [
     {
       title: 'Le journal d’une institutrice',
       lines: [
-        'Un texte fictif de 1883.',
-        '« Dans ma classe, les familles ne paient plus et tous les enfants doivent venir. »',
-        '« On n’y enseigne plus de leçon de religion. »',
+        'Texte imaginé, daté de 1883.',
+        'Les familles ne paient plus, et les enfants doivent suivre une instruction.',
+        'Ma classe publique n’enseigne aucune religion.',
       ],
       qs: [
         {
           ...P.ecole,
-          q: 'Quelles caractéristiques de l’école républicaine le texte montre-t-il ?',
-          a: 'gratuité, obligation et laïcité',
-          wrong: [
-            { label: 'école payante et facultative', why: 'Les familles ne paient plus et les enfants doivent venir.' },
-            { label: 'école réservée aux garçons riches', why: 'Le texte dit que tous les enfants doivent venir.' },
+          q: 'La ligne 3 correspond à un principe des lois Ferry. Écris l’adjectif.',
+          accepted: ['laïque', 'laique'],
+          traps: [
+            { text: 'gratuite', why: 'La gratuité apparaît à la ligne 2.' },
+            { text: 'obligatoire', why: 'L’obligation apparaît à la ligne 2.' },
           ],
-          explain: 'Les lois de 1881 et 1882 instaurent ces trois principes.',
+          indice: 'La ligne 3 parle de religion.',
+          etapes: ['Relis la ligne 3 : la classe reste neutre.', 'Cherche l’adjectif choisi par les lois Ferry.'],
         },
         {
-          ...P.lieux,
-          q: 'Pourquoi la République accorde-t-elle tant d’importance à l’école ?',
-          a: 'pour construire une culture républicaine commune',
-          wrong: [
-            { label: 'pour rétablir la monarchie', why: 'La République cherche à s’affermir, pas à disparaître.' },
-            { label: 'pour rendre le vote censitaire', why: 'Le suffrage universel masculin est conservé.' },
+          ...P.ecole,
+          q: 'Écris le nom de l’homme politique dont les lois organisent cette école.',
+          accepted: ['Ferry', 'Jules Ferry'],
+          traps: [
+            { text: 'Zola', why: 'Zola est l’écrivain qui défend Dreyfus.' },
+            { text: 'Guizot', why: 'Guizot est un ministre de la monarchie de Juillet.' },
           ],
-          explain: 'L’école, la mairie et la caserne sont des lieux où se construit la culture républicaine.',
+          indice: 'Ses lois datent de 1881 et 1882.',
+          etapes: ['Repère la date du texte, à la ligne 1.', 'Pense à celui qui a donné son nom à ces lois.'],
         },
       ],
     },
     {
       title: 'Une famille divisée',
       lines: [
-        'Un récit fictif de 1898.',
-        '« À table, mon oncle assure que le capitaine est coupable ; ma tante soutient l’écrivain. »',
-        '« Depuis l’article paru dans le journal, on se dispute chaque soir. »',
+        'Récit imaginé de 1898.',
+        'À table, mon oncle assure que le capitaine est coupable.',
+        'Ma tante soutient l’écrivain qui vient de publier un article.',
       ],
       qs: [
         {
           ...P.dreyfus,
-          q: 'De quelle affaire cette famille parle-t-elle ?',
-          a: 'l’affaire Dreyfus',
-          wrong: [
-            { label: 'la crise du 16 mai 1877', why: 'Le texte date de 1898 et parle d’un capitaine accusé.' },
-            { label: 'la loi de Séparation', why: 'La Séparation date de 1905 et ne juge pas un officier.' },
+          q: 'Écris le nom du capitaine dont cette famille parle.',
+          accepted: ['Dreyfus', 'Alfred Dreyfus', 'le capitaine Dreyfus', 'capitaine Dreyfus'],
+          traps: [
+            { text: 'Zola', why: 'Zola est l’écrivain, pas le capitaine.' },
+            { text: 'Mac-Mahon', why: 'Mac-Mahon est le président de la crise de 1877.' },
           ],
-          explain: 'L’affaire Dreyfus remet en jeu les principes de la République et divise la société.',
+          indice: 'Une célèbre affaire porte son nom.',
+          etapes: ['Repère la date du récit et le grade de l’accusé.', 'Pense à l’affaire qui divise alors la France.'],
         },
         {
-          ...P.rehabilite,
-          q: 'Comment cette affaire se termine-t-elle pour le capitaine ?',
-          a: 'il est réhabilité en 1906',
-          wrong: [
-            { label: 'il est condamné définitivement', why: 'Son innocence finit par être reconnue.' },
-            {
-              label: 'il devient président de la République',
-              why: 'Il réintègre l’armée ; il ne devient pas président.',
-            },
+          ...P.jaccuse,
+          q: 'Écris le nom de l’écrivain que soutient la tante.',
+          accepted: ['Zola', 'Émile Zola', 'Emile Zola'],
+          traps: [
+            { text: 'Dreyfus', why: 'Dreyfus est le capitaine accusé.' },
+            { text: 'Jules Ferry', why: 'Jules Ferry n’est pas l’auteur de cet article.' },
           ],
-          explain: 'Dreyfus est réintégré dans l’armée en 1906.',
+          indice: 'Son article est paru dans L’Aurore.',
+          etapes: ['Relis la ligne 3 : un écrivain prend position.', 'Cherche l’auteur de « J’accuse ».'],
         },
       ],
     },
     {
-      title: 'Le débat de 1905',
+      title: 'Le débat à la mairie',
       lines: [
-        'Un résumé fictif d’une discussion à la mairie.',
-        '« Chacun pourra croire ou ne pas croire librement. »',
-        '« En revanche, l’argent public ne paiera plus les ministres des cultes. »',
+        'Résumé imaginé d’une discussion de décembre 1905.',
+        'Chacun pourra croire ou ne pas croire librement.',
+        'L’argent public ne paiera plus les ministres des cultes.',
       ],
       qs: [
         {
           ...P.conscience,
-          q: 'À quelle loi ce débat se rapporte-t-il ?',
-          a: 'la loi de Séparation des Églises et de l’État',
-          wrong: [
-            { label: 'la loi sur la liberté de la presse', why: 'Elle concerne les journaux et l’affichage.' },
-            { label: 'la loi sur la conscription', why: 'Elle concerne le service dans l’armée.' },
+          q: 'La ligne 2 décrit une liberté. Écris le nom qui complète : « liberté de… ».',
+          accepted: [
+            'conscience',
+            'la liberté de conscience',
+            'liberté de conscience',
+            'de conscience',
+            'croyance',
+            'culte',
+            'de culte',
+            'religion',
+            'pensée',
           ],
-          explain: 'La loi de 1905 assure la liberté de conscience et ne salarie aucun culte.',
+          traps: [
+            { text: 'la presse', why: 'La presse concerne les journaux.' },
+            { text: 'association', why: 'La liberté d’association date de 1901.' },
+          ],
+          indice: 'Il s’agit de ce que chacun pense au fond de soi.',
+          etapes: ['Relis la ligne 2 : chacun choisit sa croyance.', 'Retrouve le mot employé par la loi de 1905.'],
+        },
+        {
+          ...P.separation,
+          q: 'La loi de 1905 sépare les Églises et une institution. Écris son nom.',
+          accepted: avec(['l’'], 'État', 'Etat'),
+          traps: [
+            { text: 'école', why: 'La loi de 1905 sépare les Églises du pouvoir public.' },
+            { text: 'armée', why: 'La loi ne porte pas sur l’armée.' },
+          ],
+          indice: 'Elle représente le pouvoir public.',
+          etapes: ['Relis la ligne 3 : qui gère l’argent public ?', 'Nomme en un mot le pouvoir public du pays.'],
         },
       ],
     },
@@ -660,15 +860,29 @@ const republique: Notion = {
 
 // ——— Notion 3 : conditions féminines ———
 
-const femmes: Notion = {
+const FRISE_FEMMES: readonly Repere[] = [
+  { ...P.codeCivil, label: 'Le Code civil est publié', date: '1804' },
+  { ...P.bacheliere, label: 'La première bachelière est diplômée', date: '1861' },
+  { ...P.auclert, label: 'Hubertine Auclert lance La Citoyenne', date: '1881' },
+  { ...P.avocates, label: 'Les femmes peuvent plaider comme avocates', date: '1900' },
+  { ...P.salaire, label: 'Les femmes disposent librement de leur salaire', date: '1907' },
+];
+
+const femmes: NotionFrance = {
   id: 'h4-conditions-feminines',
   title: 'Conditions féminines dans une société en mutation',
-  hint: 'Relis le mémo : cherche les droits refusés ou obtenus, le travail des femmes et leurs revendications.',
   memo: [
-    'En 1804, le Code civil consacre l’**incapacité juridique** de la femme mariée, soumise à l’autorité de son mari, alors que les filles majeures et les veuves peuvent gérer leurs biens. Au XIXe siècle, les femmes restent exclues de la vie politique.',
-    'Elles travaillent pourtant beaucoup : 6,2 millions de femmes sont actives en 1866, soit un tiers de la population active, un chiffre sans doute sous-évalué (femmes d’agriculteurs, d’artisans, de commerçants). Ouvrières, paysannes, **ménagères** ou bourgeoises, leurs conditions diffèrent ; les femmes forment un tiers des ouvriers. Elles participent aux grèves, notamment dans le textile. Des femmes aisées fondent des associations pour aider celles qui travaillent.',
-    'Elles gagnent peu à peu des droits : première **bachelière** en 1861, enseignement secondaire féminin en 1867 et 1880, première femme à l’externat de médecine en 1881, droit de plaider comme avocates en 1900, libre disposition de leur salaire et droit d’élire et d’être élues aux **prud’hommes** en 1907, congé de maternité de 8 semaines non payé en 1909. Le **féminisme** revendique le droit de vote dès 1848, avec Eugénie Niboyet (journal « La voix des femmes »), puis Hubertine Auclert (« La Citoyenne », 1881), Marguerite Durand (« La Fronde », 1897) et l’Union française pour le suffrage des femmes (1909) : le droit de vote n’est pas obtenu avant la Première Guerre mondiale (les femmes l’obtiendront en 1944).',
+    'Depuis le Code civil de 1804, la femme mariée subit une **incapacité juridique**.',
+    'Exclues de la vie politique, les femmes travaillent pourtant en grand nombre.',
+    'Des droits s’ajoutent peu à peu, et le **féminisme** réclame le droit de vote.',
   ],
+  sens: {
+    type: 'savais-tu',
+    text: 'En France, la première bachelière n’a été diplômée qu’en 1861.',
+    source: P.bacheliere.source,
+    citation: P.bacheliere.quote,
+  },
+  frise: FRISE_FEMMES,
   faits: [
     {
       ...P.codeCivil,
@@ -676,23 +890,31 @@ const femmes: Notion = {
       a: 'le Code civil',
       wrong: [
         { label: 'la loi de 1905', why: 'La loi de 1905 sépare les Églises et l’État.' },
-        { label: 'le décret du 5 mars 1848', why: 'Ce décret porte sur le suffrage universel masculin.' },
-        { label: 'les lois Ferry', why: 'Elles organisent l’école gratuite, obligatoire et laïque.' },
+        { label: 'le décret de 1848', why: 'Ce décret porte sur le suffrage.' },
+        { label: 'les lois Ferry', why: 'Elles organisent l’école.' },
       ],
-      gap: ['En 1804, le ', ' civil consacre l’infériorité de la femme mariée.', ['Code', 'code']],
-      explain: 'On l’appelle aussi code napoléonien : il place la femme mariée sous l’autorité du mari.',
+      gap: ['En 1804, le ', ' civil place la femme dans une position d’infériorité.', ['Code', 'code']],
+      indice: 'On l’appelle aussi du nom de Napoléon.',
+      etapes: [
+        'Repère la date : 1804, au temps de Napoléon.',
+        'Cherche le recueil de lois qui règle la vie des familles.',
+      ],
     },
     {
       ...P.autorite,
-      q: 'À l’autorité de qui la femme mariée est-elle soumise d’après le Code civil ?',
+      q: 'D’après le Code civil, à l’autorité de qui la femme mariée est-elle soumise ?',
       a: 'de son mari',
       wrong: [
         { label: 'de son fils aîné', why: 'Le Code place la femme mariée sous l’autorité de l’époux.' },
-        { label: 'du maire seul', why: 'La dépendance est d’abord familiale, envers le mari.' },
+        { label: 'du maire', why: 'La dépendance est d’abord familiale.' },
         { label: 'de personne', why: 'La femme mariée est juridiquement dépendante.' },
       ],
-      gap: ['Les femmes mariées sont soumises à l’autorité du ', '.', ['mari', 'époux', 'epoux']],
-      explain: 'Au nom de la famille, le Code civil fait de l’époux le chef.',
+      gap: ['La femme mariée est soumise à l’autorité de son ', '.', ['mari', 'époux', 'epoux', 'conjoint']],
+      indice: 'Pense à la personne qu’elle a épousée.',
+      etapes: [
+        'Imagine une femme mariée qui veut gérer ses affaires.',
+        'Cherche dans le couple qui doit donner son accord.',
+      ],
     },
     {
       ...P.exclues,
@@ -700,71 +922,78 @@ const femmes: Notion = {
       a: 'elles sont exclues de la vie politique',
       wrong: [
         { label: 'elles votent à toutes les élections', why: 'Le suffrage « universel » est masculin.' },
-        { label: 'elles dirigent les communes', why: 'Elles ne sont ni électrices ni élues aux élections politiques.' },
+        { label: 'elles dirigent les communes', why: 'Elles ne sont pas élues aux élections politiques.' },
         { label: 'elles votent depuis 1848', why: 'En 1848, seuls les hommes obtiennent le vote.' },
       ],
-      gap: ['Au XIXe siècle, les femmes restent ', ' de la vie politique.', ['exclues', 'écartées']],
-      explain: 'Cette exclusion dure plus longtemps en France que dans certains pays.',
+      gap: [
+        'Au XIXe siècle, les femmes restent ',
+        ' de la vie politique.',
+        ['exclues', 'écartées', 'ecartees', 'éloignées', 'absentes', 'privées'],
+      ],
+      indice: 'Le contraire serait « associées ».',
+      etapes: [
+        'Pense au jour d’une élection : qui entre dans le bureau de vote ?',
+        'Retiens que les femmes restent à la porte.',
+      ],
     },
     {
       ...P.actives,
-      q: 'En 1866, quelle part de la population active les femmes représentent-elles environ ?',
+      q: 'En 1866, quelle part de la population active les femmes forment-elles ?',
       a: 'un tiers',
       wrong: [
-        { label: 'aucune', why: 'Les femmes sont 6,2 millions à être actives.' },
+        { label: 'un dixième', why: 'La part est bien plus grande.' },
         { label: 'les neuf dixièmes', why: 'Cette part est bien trop grande.' },
-        { label: 'un dixième', why: 'La part est bien plus importante.' },
+        { label: 'la moitié', why: 'Les femmes sont nombreuses, mais moins que cela.' },
       ],
-      gap: ['En 1866, les femmes forment un ', ' de la population active.', ['tiers', '1/3']],
-      explain: 'Le travail féminin est une réalité ancienne et massive.',
+      gap: ['En 1866, environ une personne active sur ', ' est une femme.', ['trois', '3']],
+      indice: 'Les femmes sont nombreuses, mais minoritaires.',
+      etapes: [
+        'Observe le chiffre officiel : 6,2 millions de femmes actives.',
+        'Imagine un petit groupe d’actifs et compte les femmes.',
+      ],
     },
     {
       ...P.textile,
       q: 'Dans quel secteur, où les femmes sont nombreuses, des grèves se produisent-elles ?',
       a: 'le textile',
       wrong: [
-        {
-          label: 'les mines',
-          why: 'Le travail dans les mines est surtout masculin ; cherche un secteur où les ouvrières dominent.',
-        },
-        { label: 'l’armée', why: 'L’armée n’emploie pas les femmes comme ouvrières.' },
-        {
-          label: 'la métallurgie',
-          why: 'La métallurgie emploie surtout des hommes ; cherche un secteur où les ouvrières dominent.',
-        },
+        { label: 'l’armée', why: 'L’armée n’est pas un secteur d’ouvrières.' },
+        { label: 'les mines', why: 'Le travail féminin ne domine pas dans les mines.' },
+        { label: 'la métallurgie', why: 'Le travail féminin ne domine pas dans le travail des métaux.' },
       ],
-      gap: ['Des grèves se produisent là où le travail féminin domine, comme dans le ', '.', ['textile']],
-      explain: 'Les ouvrières se mobilisent, même si elles sont moins syndiquées que les hommes.',
+      gap: ['Des grèves touchent l’industrie des tissus, appelée le ', '.', ['textile']],
+      indice: 'Pense aux filatures.',
+      etapes: ['Imagine un atelier où l’on file et tisse.', 'Cherche le nom de ce secteur.'],
     },
     {
       ...P.salaire,
       q: 'Quel droit les femmes obtiennent-elles en 1907 ?',
       a: 'la libre disposition de leur salaire',
       wrong: [
-        {
-          label: 'le droit de vote aux élections législatives',
-          why: 'Ce droit n’est pas obtenu au XIXe siècle ni en 1907.',
-        },
-        { label: 'l’égalité complète avec les hommes', why: 'La femme mariée reste soumise au Code civil.' },
-        {
-          label: 'la suppression du travail des femmes',
-          why: 'La loi leur donne au contraire la maîtrise de leur salaire.',
-        },
+        { label: 'le droit de vote aux législatives', why: 'Ce droit n’est pas obtenu en 1907.' },
+        { label: 'l’égalité complète avec les hommes', why: 'Des inégalités demeurent.' },
+        { label: 'le droit de plaider', why: 'Ce droit date de 1900.' },
       ],
-      gap: ['En 1907, les femmes obtiennent la libre disposition de leur ', '.', ['salaire']],
-      explain: 'Une femme peut désormais disposer elle-même de l’argent qu’elle gagne.',
+      gap: [
+        'En 1907, les femmes peuvent gérer librement l’argent gagné par leur travail, leur ',
+        '.',
+        ['salaire', 'paie', 'paye'],
+      ],
+      indice: 'Il s’agit de l’argent de leur travail.',
+      etapes: ['Imagine une ouvrière le jour de la paie.', 'Demande-toi ce qu’elle peut désormais gérer elle-même.'],
     },
     {
       ...P.prudhommes,
-      q: 'En 1907, à quelles élections les femmes deviennent-elles électrices et éligibles ?',
-      a: 'aux tribunaux des prud’hommes',
+      q: 'En 1907, à quel tribunal les femmes deviennent-elles électrices et éligibles ?',
+      a: 'le conseil de prud’hommes',
       wrong: [
-        { label: 'à la Chambre des députés', why: 'La Chambre reste élue par les seuls hommes.' },
-        { label: 'au Sénat', why: 'Les femmes ne sont pas électrices du Sénat.' },
-        { label: 'à la présidence de la République', why: 'Les femmes ne votent pas à cette élection.' },
+        { label: 'la cour d’assises', why: 'La mesure de 1907 concerne les conflits du travail.' },
+        { label: 'la Chambre des députés', why: 'La Chambre n’est pas un tribunal, et les hommes l’élisent.' },
+        { label: 'le Sénat', why: 'Le Sénat n’est pas un tribunal du travail.' },
       ],
       gap: ['En 1907, les femmes votent aux tribunaux des ', '.', ['prud’hommes', "prud'hommes", 'prudhommes']],
-      explain: 'Les prud’hommes jugent les conflits du travail.',
+      indice: 'Ce tribunal règle les conflits du travail.',
+      etapes: ['Imagine un désaccord entre une ouvrière et son patron.', 'Cherche le tribunal qui le juge.'],
     },
     {
       ...P.bacheliere,
@@ -772,11 +1001,12 @@ const femmes: Notion = {
       a: '1861',
       wrong: [
         { label: '1804', why: '1804 est l’année du Code civil.' },
-        { label: '1907', why: '1907 est l’année de la libre disposition du salaire.' },
-        { label: '1944', why: '1944 est l’année où les femmes obtiennent le droit de vote.' },
+        { label: '1907', why: '1907 est l’année du droit au salaire.' },
+        { label: '1881', why: '1881 est l’année de La Citoyenne.' },
       ],
       gap: ['La première bachelière est diplômée en ', '.', ['1861']],
-      explain: 'Les femmes rattrapent peu à peu leur retard d’instruction.',
+      indice: 'C’est avant les lois Ferry.',
+      etapes: ['Place cet événement au milieu du siècle.', 'Compare : c’est vingt ans avant le journal La Citoyenne.'],
     },
     {
       ...P.avocates,
@@ -784,41 +1014,45 @@ const femmes: Notion = {
       a: 'celui d’avocate',
       wrong: [
         { label: 'celui de députée', why: 'Les femmes restent exclues de la vie politique.' },
-        {
-          label: 'celui de préfète',
-          why: 'Un préfet représente le gouvernement ; il ne plaide pas devant les tribunaux.',
-        },
-        {
-          label: 'celui d’officier',
-          why: 'Un officier sert dans l’armée ; plaider, c’est défendre quelqu’un devant un tribunal.',
-        },
+        { label: 'celui de préfète', why: 'Un préfet représente le gouvernement.' },
+        { label: 'celui d’officier', why: 'Un officier sert dans l’armée.' },
       ],
-      gap: ['En 1900, les femmes ont le droit de plaider comme ', '.', ['avocates', 'avocate']],
-      explain: 'C’est une des avancées de la fin du siècle.',
+      gap: ['En 1900, les femmes ont le droit de plaider comme ', '.', ['avocates', 'avocate', 'avocats']],
+      indice: 'Ce métier consiste à défendre quelqu’un.',
+      etapes: [
+        'Imagine un procès : une personne parle pour défendre l’accusé.',
+        'Donne le nom de ce métier au féminin.',
+      ],
     },
     {
       ...P.vote,
-      q: 'Quelle revendication, présente dès 1848, n’aboutit pas avant la Première Guerre mondiale ?',
+      q: 'Quelle revendication, présente dès 1848, reste sans résultat au XIXe siècle ?',
       a: 'le droit de vote',
       wrong: [
         { label: 'le droit de travailler', why: 'Les femmes travaillent déjà en grand nombre.' },
         { label: 'le droit de passer le baccalauréat', why: 'La première bachelière date de 1861.' },
-        { label: 'le droit de plaider comme avocates', why: 'Les femmes l’obtiennent en 1900.' },
+        { label: 'le droit de plaider', why: 'Les femmes l’obtiennent en 1900.' },
       ],
-      gap: ['Dès 1848, des femmes réclament le droit de ', ', sans l’obtenir.', ['vote', 'voter']],
-      explain: 'Des militantes comme Hubertine Auclert portent cette demande.',
+      gap: [
+        'Dès 1848, des femmes veulent choisir les députés : elles réclament le droit de ',
+        ', sans l’obtenir.',
+        ['vote', 'voter', 'suffrage'],
+      ],
+      indice: 'C’est un droit politique.',
+      etapes: ['Pense à ce que les hommes obtiennent en 1848.', 'Retiens que les femmes demandent la même chose.'],
     },
     {
       ...P.fronde,
-      q: 'Quel journal quotidien Marguerite Durand crée-t-elle en 1897 ?',
+      q: 'Quel journal quotidien Marguerite Durand fonde-t-elle en 1897 ?',
       a: 'La Fronde',
       wrong: [
         { label: 'L’Aurore', why: 'L’Aurore publie « J’accuse…! » en 1898.' },
         { label: 'La voix des femmes', why: 'Ce journal est lié à Eugénie Niboyet, en 1848.' },
-        { label: 'La Citoyenne', why: 'La Citoyenne est lancée par Hubertine Auclert en 1881.' },
+        { label: 'La Citoyenne', why: 'Hubertine Auclert lance ce journal en 1881.' },
       ],
-      gap: ['En 1897, Marguerite Durand crée le journal La ', '.', ['Fronde']],
-      explain: 'Les féministes fondent des journaux pour défendre leur cause.',
+      gap: ['En 1897, Marguerite Durand fonde le quotidien La ', '.', ['Fronde']],
+      indice: 'Ce n’est ni le journal d’Auclert ni celui de Niboyet.',
+      etapes: ['Écarte les journaux d’Auclert et de Niboyet.', 'Garde le titre qui n’appartient à aucune des deux.'],
     },
     {
       ...P.niboyet,
@@ -826,226 +1060,248 @@ const femmes: Notion = {
       a: 'La voix des femmes',
       wrong: [
         { label: 'L’Aurore', why: 'L’Aurore publie « J’accuse…! » en 1898.' },
-        { label: 'La Fronde', why: 'La Fronde est créée par Marguerite Durand en 1897.' },
-        { label: 'La Citoyenne', why: 'La Citoyenne est lancée par Hubertine Auclert en 1881.' },
+        { label: 'La Fronde', why: 'Marguerite Durand fonde La Fronde en 1897.' },
+        { label: 'La Citoyenne', why: 'Hubertine Auclert lance La Citoyenne en 1881.' },
       ],
       gap: ['En 1848, Eugénie Niboyet crée « La voix des ', ' ».', ['femmes']],
-      explain: 'En 1848, des femmes réclament leur place dans la nouvelle République.',
+      indice: 'Le titre dit à qui le journal donne la parole.',
+      etapes: [
+        'Pense au but du journal : faire entendre des exclues.',
+        'Termine le titre avec le nom de ces personnes.',
+      ],
     },
     {
       ...P.ufsf,
-      q: 'Quelle association, créée en 1909, réclame le droit de vote des femmes ?',
+      q: 'Quelle association créée en 1909 porte la cause du suffrage féminin ?',
       a: 'l’Union française pour le suffrage des femmes',
       wrong: [
         { label: 'la Commune de Paris', why: 'La Commune est une insurrection de 1871.' },
-        { label: 'le Sénat', why: 'Le Sénat est une assemblée élue par des hommes.' },
-        { label: 'le conseil des prud’hommes', why: 'Les prud’hommes jugent les conflits du travail.' },
+        { label: 'le conseil de prud’hommes', why: 'Ce tribunal juge les conflits du travail.' },
+        { label: 'le Sénat', why: 'Le Sénat est une assemblée.' },
       ],
-      gap: ['En 1909 est créée l’Union française pour le ', ' des femmes.', ['suffrage']],
-      explain: 'Les militantes s’organisent en associations.',
+      gap: ['En 1909 naît l’Union française pour le ', ' (le mot savant pour « vote ») des femmes.', ['suffrage']],
+      indice: 'Ce mot désigne le fait de voter.',
+      etapes: ['Pense au mot employé dans l’expression de 1848.', 'Cherche le terme savant pour le vote.'],
     },
     {
       ...P.ouvrieres,
-      q: 'En France, au XIXe siècle, quelle part des ouvriers les femmes représentent-elles ?',
+      q: 'Au XIXe siècle, quelle part des ouvriers les femmes représentent-elles en France ?',
       a: 'le tiers',
       wrong: [
-        { label: 'aucune', why: 'De nombreuses femmes travaillent comme ouvrières.' },
-        { label: 'la totalité', why: 'Les hommes sont aussi nombreux dans les usines.' },
         { label: 'un centième', why: 'La part est bien plus importante.' },
+        { label: 'la totalité', why: 'Il y a aussi des hommes dans les usines.' },
+        { label: 'les trois quarts', why: 'Les femmes ne sont pas majoritaires.' },
       ],
-      gap: ['En France, les femmes représentent le ', ' des ouvriers.', ['tiers', '1/3']],
-      explain: 'Les ouvrières sont une part importante du monde industriel.',
+      gap: ['En France, au XIXe siècle, environ un ouvrier sur ', ' est une femme.', ['trois', '3']],
+      indice: 'Les femmes sont nombreuses, mais minoritaires.',
+      etapes: ['Imagine un atelier français de cette époque.', 'Compte les femmes dans un groupe d’ouvriers.'],
     },
     {
       ...P.bourgeoises,
-      q: 'Que font certaines femmes des élites ou de la moyenne bourgeoisie ?',
-      a: 'elles agissent dans des associations pour les femmes qui travaillent',
+      q: 'Que font certaines femmes aisées pour les femmes qui travaillent ?',
+      a: 'elles agissent dans des associations',
       wrong: [
-        { label: 'elles siègent à la Chambre des députés', why: 'Les femmes sont exclues de la vie politique.' },
-        { label: 'elles votent à la place des ouvrières', why: 'Aucune femme ne vote aux élections politiques.' },
-        {
-          label: 'elles interdisent à toutes les femmes de s’instruire',
-          why: 'Les associations visent au contraire à améliorer les conditions des femmes.',
-        },
+        { label: 'elles siègent à la Chambre', why: 'Les femmes sont exclues de la vie politique.' },
+        { label: 'elles votent à leur place', why: 'Aucune femme ne vote aux élections politiques.' },
+        { label: 'elles leur interdisent de s’instruire', why: 'Ces femmes veulent au contraire améliorer leur sort.' },
       ],
       gap: [
         'Des femmes aisées fondent des ',
         ' pour aider les femmes qui travaillent.',
         ['associations', 'association'],
       ],
-      explain: 'Les conditions diffèrent d’un milieu à l’autre, mais certaines femmes aisées s’engagent.',
+      indice: 'Il s’agit de groupes organisés.',
+      etapes: ['Imagine des femmes qui se réunissent pour agir ensemble.', 'Cherche le nom de ces groupes.'],
     },
   ],
   paires3: [
-    ['Code civil (1804)', 'Infériorité juridique de la femme mariée'],
-    ['Loi de 1907', 'Libre disposition du salaire'],
-    ['Féminisme', 'Mouvement qui réclame des droits pour les femmes'],
+    ['Code civil', 'femme mariée sous autorité'],
+    ['Loi de 1907', 'salaire librement géré'],
+    ['Féminisme', 'lutte pour les droits'],
   ],
   paires5: [
-    ['Eugénie Niboyet', 'La voix des femmes, 1848'],
-    ['Hubertine Auclert', 'La Citoyenne, 1881'],
-    ['Marguerite Durand', 'La Fronde, 1897'],
-    ['1861', 'Première bachelière diplômée'],
-    ['1909', 'Congé de maternité de 8 semaines'],
+    ['Eugénie Niboyet', 'La voix des femmes'],
+    ['Hubertine Auclert', 'La Citoyenne'],
+    ['Marguerite Durand', 'La Fronde'],
+    ['1861', 'première bachelière'],
+    ['1909', 'congé de maternité'],
   ],
-  frise: [
-    { ...P.codeCivil, label: 'Le Code civil est publié', date: '1804' },
-    { ...P.bacheliere, label: 'La première bachelière est diplômée', date: '1861' },
-    { ...P.auclert, label: 'Hubertine Auclert lance La Citoyenne', date: '1881' },
-    { ...P.avocates, label: 'Les femmes peuvent plaider comme avocates', date: '1900' },
-    { ...P.salaire, label: 'Les femmes disposent librement de leur salaire', date: '1907' },
-    { ...P.maternite, label: 'Un congé de maternité non payé est créé', date: '1909' },
-  ],
+  ordre: {
+    reperes: FRISE_FEMMES.map((r) => r.label),
+    reponse: '1804, 1861, 1881, 1900, puis 1907',
+    indice: 'Commence par le texte voulu sous Napoléon.',
+    etapes: [
+      'Place d’abord le Code civil, puis la première bachelière.',
+      'Mets ensuite La Citoyenne, les avocates et le salaire.',
+    ],
+  },
   libres: [
     {
       ...P.codeCivil,
-      q: 'quel texte de 1804 place la femme mariée dans une situation d’infériorité ?',
-      accepted: [
-        'Code civil',
-        'le Code civil',
-        'Code civil de 1804',
-        'le Code civil de 1804',
-        'code napoléonien',
-        'le code napoléonien',
-        'code Napoléon',
-        'le code Napoléon',
-      ],
+      q: 'Écris le nom du texte de 1804 qui place la femme mariée en situation d’infériorité.',
+      accepted: avec(['le '], 'Code civil', 'Code civil de 1804', 'code napoléonien', 'code Napoléon'),
       traps: [
-        { text: 'Constitution', why: 'La question porte sur le texte de droit qui règle la famille.' },
-        { text: 'loi de 1905', why: 'La loi de 1905 concerne les cultes.' },
+        { text: 'Constitution', why: 'Une Constitution organise les pouvoirs.' },
+        { text: 'loi de 1905', why: 'Cette loi concerne les cultes.' },
       ],
-      explain: 'Le Code civil organise une famille dirigée par le mari.',
+      indice: 'Il date du temps de Napoléon.',
+      etapes: ['Pense au grand recueil de lois sur les familles.', 'Retrouve son nom en deux mots.'],
     },
     {
       ...P.auclert,
-      q: 'quelle militante lance le journal La Citoyenne en 1881 ?',
+      q: 'Écris le nom de la militante qui lance La Citoyenne en 1881.',
       accepted: ['Hubertine Auclert', 'Auclert'],
       traps: [
-        { text: 'Marguerite Durand', why: 'Marguerite Durand crée La Fronde en 1897.' },
-        { text: 'Eugénie Niboyet', why: 'Eugénie Niboyet crée La voix des femmes en 1848.' },
+        { text: 'Marguerite Durand', why: 'Elle fonde La Fronde en 1897.' },
+        { text: 'Eugénie Niboyet', why: 'Elle crée La voix des femmes en 1848.' },
       ],
-      explain: 'Hubertine Auclert porte la revendication du droit de vote.',
+      indice: 'Son prénom commence par la lettre H.',
+      etapes: ['Écarte les fondatrices des deux autres journaux.', 'Retrouve la militante du droit de vote.'],
     },
     {
       ...P.feminisme,
-      q: 'quel nom désigne le mouvement qui réclame la reconnaissance ou l’extension des droits des femmes ?',
-      accepted: ['féminisme', 'le féminisme', 'feminisme', 'le feminisme'],
+      q: 'Écris le nom du mouvement qui réclame des droits pour les femmes.',
+      accepted: avec(['le '], 'féminisme', 'feminisme'),
       traps: [
-        { text: 'socialisme', why: 'Le socialisme critique le capitalisme et veut plus d’égalité entre classes.' },
+        { text: 'socialisme', why: 'Le socialisme critique d’abord le capitalisme.' },
         { text: 'laïcité', why: 'La laïcité concerne les religions et l’État.' },
       ],
-      explain: 'Les féministes fondent des associations et des journaux.',
+      indice: 'Le mot finit par « -isme ».',
+      etapes: [
+        'Pense aux journaux et aux associations de femmes.',
+        'Trouve un nom de la même famille que « féminin ».',
+      ],
     },
     {
       ...P.salaire,
-      q: 'en quelle année les femmes obtiennent-elles la libre disposition de leur salaire ?',
-      accepted: ['1907', 'en 1907'],
+      q: 'Écris l’année où les femmes obtiennent la libre disposition de leur salaire.',
+      accepted: an('1907'),
       traps: [
-        { text: '1804', why: '1804 est l’année du Code civil, qui limite leurs droits.' },
+        { text: '1804', why: '1804 est l’année du Code civil.' },
         { text: '1909', why: '1909 est l’année du congé de maternité.' },
       ],
-      explain: 'La même année, elles votent aux prud’hommes.',
+      indice: 'C’est au début du XXe siècle.',
+      etapes: ['Place cette loi après le droit de plaider, en 1900.', 'Choisis l’année du vote aux prud’hommes.'],
     },
   ],
   docs: [
     {
-      title: 'La demande d’une commerçante',
+      title: 'Le récit d’une commerçante',
       lines: [
-        'Un récit fictif de 1866.',
-        '« Je tiens la boutique du matin au soir. »',
-        '« Pourtant, mariée, je dois obtenir l’accord de mon époux pour gérer mes affaires. »',
+        'Récit imaginé de 1866.',
+        'Je tiens la boutique du matin au soir.',
+        'Mariée, je dois obtenir l’accord de mon époux pour gérer mes affaires.',
       ],
       qs: [
         {
           ...P.codeCivil,
-          q: 'Quel texte explique la situation de cette femme ?',
-          a: 'le Code civil de 1804',
-          wrong: [
-            { label: 'la loi de 1907 sur le salaire', why: 'Elle date d’après le récit et élargit les droits.' },
-            { label: 'la loi de Séparation de 1905', why: 'Elle concerne les cultes.' },
+          q: 'Écris le nom du texte de 1804 qui explique la ligne 3.',
+          accepted: avec(['le '], 'Code civil', 'Code civil de 1804', 'code napoléonien', 'code Napoléon'),
+          traps: [
+            { text: 'Constitution', why: 'Une Constitution organise les pouvoirs.' },
+            { text: 'loi de 1907', why: 'Cette loi vient après le récit.' },
           ],
-          explain: 'Le Code civil consacre l’incapacité juridique de la femme mariée.',
+          indice: 'Il date du temps de Napoléon.',
+          etapes: ['Relis la ligne 3 : l’épouse dépend de son mari.', 'Nomme le recueil de lois qui l’impose.'],
         },
         {
-          ...P.sousEvalue,
-          q: 'Le nombre de femmes actives de 1866 compte-t-il sûrement tout le travail de femmes comme elle ?',
-          a: 'non, ce nombre est probablement sous-évalué',
-          wrong: [
-            {
-              label: 'non, car aucune femme ne travaille',
-              why: 'La narratrice tient la boutique toute la journée.',
-            },
-            {
-              label: 'non, ce nombre est probablement trop élevé',
-              why: 'Le risque est au contraire d’oublier une partie du travail des femmes.',
-            },
+          ...P.codeCivil,
+          q: 'Complète : la ligne 3 montre son « incapacité… ». Écris l’adjectif.',
+          accepted: ['juridique', 'civile', 'légale', 'legale'],
+          traps: [
+            { text: 'politique', why: 'La ligne 3 parle de ses affaires, pas du vote.' },
+            { text: 'physique', why: 'Il ne s’agit pas de sa santé, mais de ses droits.' },
           ],
-          explain: 'L’activité des femmes d’agriculteurs, d’artisans et de commerçants est sans doute mal comptée.',
+          indice: 'L’adjectif concerne le droit et les lois.',
+          etapes: [
+            'Relis la ligne 3 : elle ne peut pas décider seule.',
+            'Cherche l’adjectif qui veut dire « en droit ».',
+          ],
         },
       ],
     },
     {
-      title: 'Devant l’urne',
+      title: 'Un jour d’élection',
       lines: [
-        'Un récit fictif de 1885.',
-        '« Les hommes de la rue votent aujourd’hui. Nous, les femmes, restons sur le trottoir. »',
-        '« Une amie me tend un journal qui réclame l’égalité des droits politiques. »',
+        'Récit imaginé de 1885.',
+        'Les hommes de la rue votent ; nous restons sur le trottoir.',
+        'Une amie me tend le journal lancé par Hubertine Auclert.',
       ],
       qs: [
         {
-          ...P.vote,
-          q: 'Quelle revendication ce journal soutient-il ?',
-          a: 'le droit de vote des femmes',
-          wrong: [
-            {
-              label: 'le rétablissement du cens',
-              why: 'La revendication porte sur l’égalité politique, pas sur l’impôt.',
-            },
-            { label: 'la fin de l’école laïque', why: 'Le texte ne parle pas d’école.' },
+          ...P.auclert,
+          q: 'Écris le titre du journal de la ligne 3.',
+          accepted: ['La Citoyenne', 'Citoyenne'],
+          traps: [
+            { text: 'La Fronde', why: 'La Fronde naît en 1897, après ce récit.' },
+            { text: 'La voix des femmes', why: 'Ce journal date de 1848 et d’Eugénie Niboyet.' },
           ],
-          explain: 'Dès 1848 des militantes réclament le droit de vote, sans l’obtenir avant la guerre.',
+          indice: 'Le titre désigne une femme membre de la nation.',
+          etapes: [
+            'Relis la ligne 3 : repère qui a lancé ce journal.',
+            'Rappelle-toi le journal d’Auclert, créé en 1881.',
+          ],
         },
         {
-          ...P.exclues,
-          q: 'Que montre la scène sur la vie politique ?',
-          a: 'les femmes en sont exclues',
-          wrong: [
-            { label: 'les femmes votent séparément', why: 'Elles n’ont pas le droit de vote.' },
-            { label: 'personne ne peut voter', why: 'Les hommes votent.' },
+          ...P.feminisme,
+          q: 'Écris le nom du mouvement auquel ce journal appartient.',
+          accepted: avec(['le '], 'féminisme', 'feminisme'),
+          traps: [
+            { text: 'socialisme', why: 'Le journal défend ici les droits des femmes.' },
+            { text: 'syndicalisme', why: 'Le syndicalisme défend les travailleurs.' },
           ],
-          explain: 'Le suffrage de l’époque est masculin.',
+          indice: 'Le mot finit par « -isme ».',
+          etapes: ['Relis la ligne 2 : des femmes sont exclues.', 'Nomme le mouvement qui réclame leurs droits.'],
         },
       ],
     },
     {
-      title: 'L’usine textile',
+      title: 'La filature',
       lines: [
-        'Un récit fictif de 1905.',
-        '« Dans notre filature, presque toutes les ouvrières ont cessé le travail. »',
-        '« Nous demandons un meilleur salaire. »',
+        'Récit imaginé de 1908.',
+        'Dans notre filature, les ouvrières ont toutes cessé le travail.',
+        'Nous réclamons une meilleure paie, que nous gérerons nous-mêmes.',
       ],
       qs: [
         {
           ...P.greves,
-          q: 'Quelle forme d’action les femmes utilisent-elles dans ce récit ?',
-          a: 'la grève',
-          wrong: [
-            { label: 'le vote d’une loi', why: 'Les femmes n’élisent pas les députés.' },
-            { label: 'le plébiscite', why: 'Le plébiscite est une consultation organisée par le pouvoir.' },
+          q: 'Écris le nom de l’action décrite à la ligne 2.',
+          accepted: [
+            ...avec(['la ', 'une '], 'grève', 'greve', 'cessation du travail'),
+            ...avec(['le ', 'un '], 'débrayage', 'arrêt de travail'),
+            'l’arrêt de travail',
           ],
-          explain: 'Les femmes participent aux grèves, surtout dans les secteurs où elles sont nombreuses.',
+          traps: [
+            { text: 'émeute', why: 'Les ouvrières arrêtent le travail, sans violence décrite.' },
+            { text: 'élection', why: 'Il n’y a aucun vote dans ce récit.' },
+          ],
+          indice: 'Le travail s’arrête pour obtenir quelque chose.',
+          etapes: ['Relis la ligne 2 : les machines restent sans ouvrières.', 'Donne le nom de cet arrêt collectif.'],
+        },
+        {
+          ...P.salaire,
+          q: 'La ligne 3 évoque un droit. Écris l’année où les femmes l’ont obtenu.',
+          accepted: an('1907'),
+          traps: [
+            { text: '1908', why: '1908 est la date du récit : le droit existe déjà.' },
+            { text: '1900', why: '1900 est l’année du droit de plaider.' },
+          ],
+          indice: 'La loi précède de peu le récit.',
+          etapes: [
+            'Relis la ligne 3 : elles gèrent leur paie.',
+            'Rappelle-toi la loi du début du XXe siècle sur ce droit.',
+          ],
         },
       ],
     },
   ],
 };
 
-export const NOTIONS: readonly Notion[] = [vote, republique, femmes];
-
-export const SOURCE_PROGRAMME = 'cycle4-2020';
-export const SOURCE_RESSOURCE = 'eduscol-4e-france-xixe';
+export const NOTIONS: readonly NotionFrance[] = [vote, republique, femmes];
 
 export const SKILLS: readonly Skill[] = NOTIONS.map((n) => {
-  const s = notion(n, SOURCE_PROGRAMME, 'quatrième');
-  return { ...s, lesson: { ...s.lesson, sources: [...new Set([...(s.lesson.sources ?? []), SOURCE_RESSOURCE])] } };
+  const skill = notionGuidee(n, SOURCE_PROGRAMME, CREDIT, { source: PROGRAMME, version: 2 });
+  const reperes = n.frise.flatMap((r) => (r.source ? [r.source] : []));
+  const sources = [...new Set([...(skill.lesson.sources ?? []), ...reperes, SOURCE_RESSOURCE])];
+  return { ...skill, lesson: { ...skill.lesson, sources } };
 });

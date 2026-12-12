@@ -78,7 +78,7 @@ export async function settle({ tx, row, state, clock, random, reads }: SettleInp
   });
   const chest = reward.chest ? await grantChest(tx, row.profileId, fillChest(reward.chest, random.float)) : null;
   const coins = coinsForXp(reward.xp) + (chest?.coins ?? 0);
-  await profiles.credit(row.profileId, { xp: reward.xp, coins, rubies: chest?.rubies ?? 0 });
+  await profiles.credit(row.profileId, { xp: reward.xp, coins, diamonds: chest?.diamonds ?? 0 });
 
   const attempts = await repo.attemptsOf(row.sessionId);
   await trainingRepo(tx).updateSession(row.sessionId, {
@@ -106,5 +106,5 @@ export async function settle({ tx, row, state, clock, random, reads }: SettleInp
   await repo.insertCompetences(row.id, rows);
   const done = await repo.find(row.id);
   if (!done) throw new Error('épreuve introuvable après clôture');
-  return { result: await reads.resultOf(tx, done, chest), rewards: { coins, rubies: chest?.rubies ?? 0 } };
+  return { result: await reads.resultOf(tx, done, chest), rewards: { coins, diamonds: chest?.diamonds ?? 0 } };
 }

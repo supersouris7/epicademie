@@ -3,7 +3,7 @@ import { r } from '../rational.ts';
 import type { Rng } from '../rng.ts';
 import { association, maj } from '../sciences/st/outils.ts';
 import type { QuestionDraft, Skill } from '../types.ts';
-import { MOLECULES, composition, compte, references, total } from './donnees-atomes.ts';
+import { MOLECULES, composition, compte, references, sensDe, total } from './donnees-atomes.ts';
 
 // ——— Atomes et molécules (4e) ———
 
@@ -24,7 +24,11 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     answer,
     traps: t,
     hint: 'Pense aux particules qui s’assemblent pour former les molécules.',
-    steps: ['Une molécule est une association d’atomes.', 'Elle est constituée **d’atomes assemblés**.'],
+    steps: [
+      `Repère le mot « molécule ». Il s’agit ici d’une molécule ${m.de}.`,
+      'Retiens la règle : une molécule est un groupe de particules très petites, liées entre elles.',
+      'Conclus : ces particules sont les atomes. La molécule est faite **d’atomes assemblés**.',
+    ],
     targetSeconds: 25,
   };
 };
@@ -74,8 +78,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     traps: t,
     hint: 'Compte les groupes séparés, puis regarde si les atomes d’un groupe sont de la même sorte.',
     steps: [
-      'Une molécule est un groupe d’atomes liés ; les atomes d’un corps simple sont semblables.',
-      `**${modele.bon}**.`,
+      'Compte d’abord les groupes séparés. Un atome seul n’est lié à aucun autre.',
+      'Regarde ensuite les sortes d’atomes. Compare : sont-ils tous pareils ou différents ?',
+      `Conclus avec le modèle « ${modele.texte} » : **${modele.bon}**.`,
     ],
     targetSeconds: 35,
   };
@@ -85,16 +90,22 @@ const COMPOSEES = MOLECULES.filter((m) => m.atomes.length > 1);
 
 const niveau3 = (rng: Rng): QuestionDraft => {
   const m = rng.pick(COMPOSEES);
+  // L’ordre de lecture des atomes varie : le total ne dépend pas de lui.
+  const lu = rng.int(0, 1) === 0 ? m : { ...m, atomes: [...m.atomes].reverse() };
   const n = total(m);
   return {
-    prompt: `Une molécule ${m.de} est formée de ${composition(m)}. Combien d’atomes contient-elle en tout ?`,
+    prompt: `Une molécule ${m.de} est formée de ${composition(lu)}. Combien d’atomes contient-elle en tout ?`,
     answer: num(n),
     traps: traps(r(n), [
-      [m.atomes.length, 'Tu as compté les sortes d’atomes : il faut compter tous les atomes.'],
+      [m.atomes.length, 'Tu as compté les sortes d’atomes. Compte tous les atomes.'],
       [1, 'Une molécule est un seul groupe, mais elle contient plusieurs atomes.'],
     ]),
     hint: 'Additionne les nombres d’atomes de chaque sorte.',
-    steps: [`On additionne les atomes : ${m.atomes.map(([, k]) => k).join(' + ')}.`, `Total : **${n}** atomes.`],
+    steps: [
+      `Lis la composition : ${composition(lu)}.`,
+      `Repère les nombres d’atomes : ${lu.atomes.map(([, k]) => k).join(' et ')}.`,
+      `Additionne-les : ${lu.atomes.map(([, k]) => k).join(' + ')} = **${n}** atomes.`,
+    ],
     targetSeconds: 35,
   };
 };
@@ -110,10 +121,18 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       rng,
       cinq.map((m) => [maj(m.nom), composition(m)] as const),
     ),
-    hint: 'Les préfixes aident : « di » veut dire deux, « mono » un seul.',
+    hint: 'Cherche les débuts de mots : « di » veut dire deux, « mono » un seul.',
     steps: [
-      'Le nom donne souvent un indice sur le nombre d’atomes.',
-      `Réponse : ${cinq.map((m) => `**${m.nom}** → ${composition(m)}`).join(' ; ')}.`,
+      'Lis chaque nom. Cherche l’indice : « di » veut dire deux, « mono » veut dire un.',
+      'Retiens que « di » ou « mono » porte sur le mot qui suit, par exemple « oxyde ».',
+      `Associe d’abord : ${cinq
+        .slice(0, 3)
+        .map((m) => `**${m.nom}** → ${composition(m)}`)
+        .join(' ; ')}.`,
+      `Termine avec : ${cinq
+        .slice(3)
+        .map((m) => `**${m.nom}** → ${composition(m)}`)
+        .join(' ; ')}.`,
     ],
     targetSeconds: 80,
   };
@@ -146,9 +165,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ]),
     hint: 'Calcule les atomes d’oxygène de chaque sorte de molécule, puis additionne.',
     steps: [
-      'Chaque molécule apporte ses atomes d’oxygène : on multiplie leur nombre par le nombre de molécules, puis on additionne.',
-      `Pour chaque sorte : ${x} × ${compte(a, 'O')} = ${x * compte(a, 'O')} et ${y} × ${compte(b, 'O')} = ${y * compte(b, 'O')}.`,
-      `Total : **${n}** atomes d’oxygène.`,
+      `Repère l’oxygène dans une molécule ${a.de} : ${compte(a, 'O')}. Dans une molécule ${b.de} : ${compte(b, 'O')}.`,
+      `Multiplie par le nombre de molécules : ${x} × ${compte(a, 'O')} = ${x * compte(a, 'O')}, puis ${y} × ${compte(b, 'O')} = ${y * compte(b, 'O')}.`,
+      `Additionne les deux résultats : **${n}** atomes d’oxygène.`,
     ],
     targetSeconds: 100,
   };
@@ -158,13 +177,16 @@ export const atomesMolecules: Skill = {
   id: 'p4-atomes-molecules',
   title: 'Atomes et molécules',
   levels: 5,
-  version: 1,
+  version: 2,
   advice: 'brouillon',
+  sens: [
+    sensDe('savais-tu', 'Une molécule d’eau réunit deux atomes d’hydrogène et un atome d’oxygène.', 'molecule-eau'),
+  ],
   lesson: {
     memo: [
-      'Une **molécule** est une association d’**atomes** liés entre eux.',
-      'Dans un corps simple, les atomes de la molécule sont semblables (le dioxygène : 2 atomes d’oxygène ; le dihydrogène : 2 atomes d’hydrogène). L’eau, elle, réunit 2 atomes d’hydrogène et 1 atome d’oxygène.',
-      'À connaître aussi : le dioxyde de carbone (1 atome de carbone, 2 d’oxygène), le monoxyde de carbone (1 de carbone, 1 d’oxygène), le méthane (1 de carbone, 4 d’hydrogène) et le protoxyde d’azote (2 d’azote, 1 d’oxygène).',
+      'Une **molécule** est une association d’**atomes** liés : l’eau a 2 atomes d’hydrogène et 1 d’oxygène.',
+      'Dans un **corps simple**, les atomes sont semblables : dioxygène (2 d’oxygène), dihydrogène (2 d’hydrogène).',
+      'Retiens aussi : dioxyde de carbone (1 carbone, 2 oxygène) ; monoxyde de carbone (1 carbone, 1 oxygène) ; méthane (1 carbone, 4 hydrogène) ; protoxyde d’azote (2 azote, 1 oxygène).',
     ],
     ...references(
       'notions',

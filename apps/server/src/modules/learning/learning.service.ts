@@ -1,4 +1,4 @@
-import { CHAPTERS, chapterOfAnySkill, getSkill } from '@epicademie/content';
+import { CHAPTERS, RETIRED_CHAPTERS, chapterOfAnySkill, getSkill } from '@epicademie/content';
 import {
   badgeProgress,
   FEELING_HISTORY_DAYS,
@@ -35,7 +35,9 @@ export function createLearningService({ db, clock, timeZone }: { db: Db; clock: 
         reviews: new Map(states.map((s) => [s.skillId, { stage: s.stage, due: s.due }])),
         placeOf: (skillId) => {
           const chapter = chapterOfAnySkill(skillId);
-          return chapter && { chapterId: chapter.id, subject: chapter.subject };
+          // Chapitre retiré : ni suivi ni conseil de révision (les réponses restent en base).
+          if (!chapter || chapter.retired) return undefined;
+          return { chapterId: chapter.id, subject: chapter.subject };
         },
         today: clock.today(),
       });
@@ -70,7 +72,9 @@ export function createLearningService({ db, clock, timeZone }: { db: Db; clock: 
       const c = await learningRepo(db).badgeCounters(profileId, timeZone);
       const bronze = new Set(c.medals.filter((m) => m.best >= 3).map((m) => m.skillId));
       // Chapitre terminé : une médaille (bronze au moins) sur chacune de ses notions.
-      const chapters = CHAPTERS.filter((ch) => ch.skills.length > 0 && ch.skills.every((s) => bronze.has(s.id))).length;
+      const chapters = [...CHAPTERS, ...RETIRED_CHAPTERS].filter(
+        (ch) => ch.skills.length > 0 && ch.skills.every((s) => bronze.has(s.id)),
+      ).length;
       return badgeProgress({
         boss: c.boss,
         parfait: c.perfect,

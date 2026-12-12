@@ -11,16 +11,18 @@ const Accounts = lazy(() => import('./Accounts.tsx').then((m) => ({ default: m.A
 const Contents = lazy(() => import('./Contents.tsx').then((m) => ({ default: m.Contents })));
 const Reports = lazy(() => import('./Reports.tsx').then((m) => ({ default: m.Reports })));
 const Technical = lazy(() => import('./Technical.tsx').then((m) => ({ default: m.Technical })));
+const Usages = lazy(() => import('./Usages.tsx').then((m) => ({ default: m.Usages })));
 const WeakSkills = lazy(() => import('./Insights.tsx').then((m) => ({ default: m.WeakSkills })));
 
 /**
- * Console d'administration (pédagogie et pilotage) : vue d'ensemble, signalements des familles avec
+ * Console d'administration (pédagogie et pilotage) : vue d'ensemble, usages, signalements des familles avec
  * la question exacte régénérée, familles (recherche, fiche), état de validation des notions, points
  * faibles et outils techniques. Réservée à l'équipe (rubriques selon le rôle) : aucun compte de
  * jeu, aucun bouton depuis l'application.
  */
 const SECTIONS = [
   { id: 'stats', label: 'Vue d’ensemble', permission: 'stats:lire' },
+  { id: 'usage', label: 'Usages', permission: 'stats:lire' },
   { id: 'reports', label: 'Signalements', permission: 'signalements:lire' },
   { id: 'accounts', label: 'Familles', permission: 'comptes:lire' },
   { id: 'content', label: 'Notions', permission: 'contenus:lire' },
@@ -59,6 +61,7 @@ function Console({ user }: { readonly user: ReactNode }) {
       <div role="tabpanel" aria-label={section.label}>
         <Suspense key={section.id} fallback={<Loading />}>
           {section.id === 'stats' && <Overview openReports={() => select('reports')} />}
+          {section.id === 'usage' && <Usages />}
           {section.id === 'reports' && <Reports />}
           {section.id === 'accounts' && <Accounts openId={accountId} onOpen={setAccountId} />}
           {section.id === 'content' && <Contents />}

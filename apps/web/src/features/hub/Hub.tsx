@@ -1,11 +1,13 @@
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router';
-import { getMode, gradeInfo, HERO_NAMES, MODE_CATEGORIES, MODES, type ModeId, type Profile } from '@epicademie/shared';
+import { getMode, gradeInfo, MODE_CATEGORIES, MODES, type ModeId, type Profile } from '@epicademie/shared';
+import { useCampus } from '../campus/index.ts';
+import { useRealtime } from '../realtime/index.ts';
 import { comingSoon } from '../../shared/lib/comingSoon.ts';
 import { ModeTile } from '../../shared/ui/ModeTile.tsx';
 import { PageShell } from '../../shared/ui/PageShell.tsx';
 import { GameIcon } from '../../shared/ui/game/GameIcon.tsx';
-import { CharacterSprite } from '../../shared/ui/game/CharacterSprite.tsx';
+import { SoonBadge } from '../../shared/ui/game/SoonBadge.tsx';
 import { useEntrance } from '../../shared/lib/entrance.ts';
 
 /** Les deux grands modes jouables, chacun sa couleur. */
@@ -14,13 +16,28 @@ const MAIN_MODES: readonly { id: ModeId; color: string }[] = [
   { id: 'boss', color: 'var(--boss)' },
 ];
 
-/** Écran des modes qui n'ouvrent pas l'écran générique de choix de matière. */
-const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene' };
+/** Couleur du bouton Campus, à côté du vert de l'Entraînement et du rouge des Boss. */
+const CAMPUS_COLOR = 'var(--af-blue-500)';
 
-/** Accueil : le héros en pied à côté des deux grands modes, puis les Défis et « En famille » en dessous. */
+/** Bouton des grands modes (Campus, Entraînement, Histoire) : même hauteur et même construction. */
+const MAIN_BUTTON =
+  'focus-visible:outline-gold focus-visible:outline-4 focus-visible:outline-offset-4 cartoon bevel cartoon-press flex min-h-28 w-full flex-1 flex-col items-center justify-center gap-1 p-3 text-center text-white hover:brightness-110 sm:min-h-36 sm:flex-row sm:justify-start sm:gap-4 sm:p-4 sm:text-left phone:min-h-20 phone:flex-row phone:justify-start phone:gap-4 phone:text-left';
+const MAIN_LABEL =
+  'font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:flex-1 sm:text-3xl lg:text-4xl phone:flex-1';
+
+/** Écran des modes qui n'ouvrent pas l'écran générique de choix de matière. */
+const ROUTES: Partial<Record<ModeId, string>> = { arene: '/arene', quiz: '/quiz-tv' };
+
+/**
+ * Accueil : l'encadré du jour à côté des deux grands modes (au-dessus sur téléphone), puis les Défis et
+ * « En famille » en dessous. Sur téléphone, chaque mode est une bande sur toute la largeur.
+ */
 export function Hub({ profile }: { readonly profile: Profile }) {
   const enter = useEntrance();
   const navigate = useNavigate();
+  // Joueurs connectés (famille et amis), soi-même exclu.
+  const campus = useCampus(profile.id).data;
+  const onlineCount = useRealtime((s) => s.online.filter((p) => p.id !== profile.id).length);
 
   return (
     <PageShell nav={profile}>
@@ -41,24 +58,31 @@ export function Hub({ profile }: { readonly profile: Profile }) {
         </button>
       )}
 
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        {/* Le héros en pied : toucher pour ouvrir « Mon héros ». */}
-        <motion.button
-          type="button"
-          onClick={() => void navigate('/heros')}
-          aria-label={`${HERO_NAMES[profile.hero]} : changer de héros`}
-          whileTap={{ scale: 0.95 }}
-          initial={enter ? { x: -40, opacity: 0 } : false}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 160, damping: 16 }}
-          className="focus-visible:outline-gold flex flex-col items-center rounded-lg focus-visible:outline-4 focus-visible:outline-offset-4"
-        >
-          {/* Le héros en pied, animé sur place (bande de 8 images). */}
-          <CharacterSprite hero={profile.hero} state="idle" height="min(18rem, 40vw)" />
-          <span className="font-display text-toon text-2xl tracking-wide">{HERO_NAMES[profile.hero]}</span>
-        </motion.button>
+      {/* Campus en tête de l'accueil (client, 06/12) : facultatif, ouvert après la première partie terminée. L'information « Nouveau projet » n'est pas une alerte. */}
+      {campus?.available && (
+        <section aria-label="Campus" className="grid gap-4 sm:grid-cols-2">
+          {/* Une colonne comme les grands modes ; la pastille « Nouveau projet » posée sur le coin, comme « À venir ». */}
+          <div className="relative">
+            {/* Même bouton que les deux grands modes (dégradé, relief, icône, typographie). */}
+            <button
+              type="button"
+              onClick={() => void navigate('/campus')}
+              className={MAIN_BUTTON}
+              style={{
+                background: `linear-gradient(150deg, ${CAMPUS_COLOR}, color-mix(in srgb, ${CAMPUS_COLOR} 55%, var(--outline)))`,
+              }}
+            >
+              <GameIcon id="icons-modes-campus" size={64} className="shrink-0 drop-shadow-lg" />
+              <span className={MAIN_LABEL}>Campus</span>
+            </button>
+            {campus.affordable && <SoonBadge>Nouveau projet</SoonBadge>}
+          </div>
+        </section>
+      )}
 
-        <ul className="flex flex-col gap-4" aria-label="Jouer">
+      {/* La série et les missions du jour sont dans l'onglet « Aujourd'hui » (refonte du menu du 02/12). */}
+      <div>
+        <ul className="grid gap-4 sm:grid-cols-2" aria-label="Jouer">
           {MAIN_MODES.map((m, i) => {
             const mode = getMode(m.id);
             if (!mode) return null;
@@ -68,19 +92,18 @@ export function Hub({ profile }: { readonly profile: Profile }) {
                 initial={enter ? { x: 30, opacity: 0 } : false}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ delay: 0.1 + i * 0.08, type: 'spring', stiffness: 200, damping: 16 }}
+                className="flex flex-1 flex-col"
               >
                 <button
                   type="button"
                   onClick={() => void navigate(`/jouer/${mode.id}`)}
-                  className="focus-visible:outline-gold focus-visible:outline-4 focus-visible:outline-offset-4 cartoon bevel cartoon-press flex min-h-28 w-full flex-col items-center justify-center gap-1 p-3 text-center text-white hover:brightness-110 sm:min-h-36 sm:flex-row sm:justify-start sm:gap-4 sm:p-4 sm:text-left"
+                  className={MAIN_BUTTON}
                   style={{
                     background: `linear-gradient(150deg, ${m.color}, color-mix(in srgb, ${m.color} 55%, var(--outline)))`,
                   }}
                 >
                   <GameIcon id={`icons-modes-${mode.id}`} size={64} className="shrink-0 drop-shadow-lg" />
-                  <span className="font-display text-toon min-w-0 text-xl leading-tight tracking-wide sm:flex-1 sm:text-3xl lg:text-4xl">
-                    {mode.name}
-                  </span>
+                  <span className={MAIN_LABEL}>{mode.name}</span>
                 </button>
               </motion.li>
             );
@@ -90,10 +113,20 @@ export function Hub({ profile }: { readonly profile: Profile }) {
 
       {MODE_CATEGORIES.filter((cat) => cat.id !== 'apprendre').map((cat) => (
         <section key={cat.id} className="flex flex-col gap-3" aria-labelledby={`groupe-${cat.id}`}>
-          <h2 id={`groupe-${cat.id}`} className="font-display text-2xl tracking-wide">
+          <h2 id={`groupe-${cat.id}`} className="font-display flex items-center gap-2 text-2xl tracking-wide">
             {cat.name}
+            {cat.id === 'multi' && onlineCount > 0 && (
+              <span
+                role="img"
+                aria-label={`${onlineCount} joueur${onlineCount > 1 ? 's' : ''} connecté${onlineCount > 1 ? 's' : ''}`}
+                className="bg-success rounded-full px-2.5 py-0.5 text-base leading-tight text-white"
+              >
+                {onlineCount}
+              </span>
+            )}
           </h2>
-          <ul className="grid grid-cols-2 gap-4">
+          {/* Multijoueur (ancien onglet « Multi »). */}
+          <ul className="grid grid-cols-2 gap-4 phone:grid-cols-1">
             {MODES.filter((m) => m.category === cat.id).map((mode, i) => (
               <ModeTile
                 key={mode.id}

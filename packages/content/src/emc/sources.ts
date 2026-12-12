@@ -1,4 +1,4 @@
-import { CONSULTED, tlfi, type Source } from '../sources-outils.ts';
+import { CONSULTED, academie, tlfi, type Source } from '../sources-outils.ts';
 
 /** Textes relevés pour le lot em-6e-01 (copies d’archive web.archive.org des pages officielles). */
 const CONSULTED_EM_6E = '2026-11-25';
@@ -20,6 +20,31 @@ export const SOURCES: readonly Source[] = [
     url: 'https://www.vie-publique.fr/fiches/19617-les-fonctions-les-pouvoirs-dun-maire',
     textDate: '2026-07-15',
     consultedOn: CONSULTED,
+  },
+  // Repasse du lot em-cm2-01 (copies d’archive des pages officielles).
+  {
+    id: 'vie-publique-symboles',
+    title: 'Fiche « Quels sont les symboles et les emblèmes de la Ve République ? »',
+    publisher: 'Vie publique (DILA)',
+    url: 'https://www.vie-publique.fr/fiches/19564-quels-sont-les-symboles-et-les-emblemes-de-la-ve-republique',
+    textDate: '2022-11-02',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'vie-publique-symboles-ue',
+    title: 'Fiche « Quels sont les symboles associés à l’Union européenne ? »',
+    publisher: 'Vie publique (DILA)',
+    url: 'https://www.vie-publique.fr/fiches/20304-quels-sont-les-symboles-associes-lunion-europeenne',
+    textDate: '2024-08-09',
+    consultedOn: '2026-11-29',
+  },
+  {
+    id: 'vie-publique-surete',
+    title: 'Fiche « Qu’en est-il de la propriété privée et du droit à la sûreté ? »',
+    publisher: 'Vie publique (DILA)',
+    url: 'https://www.vie-publique.fr/fiches/23880-quen-est-il-de-la-propriete-privee-et-du-droit-la-surete',
+    textDate: '2023-10-30',
+    consultedOn: '2026-11-29',
   },
   {
     id: 'vie-publique-citoyen',
@@ -86,6 +111,18 @@ export const SOURCES: readonly Source[] = [
     consultedOn: '2026-11-25',
   },
   tlfi('xenophobie', 'xénophobie', 'x%C3%A9nophobie'),
+  // Définitions relevées pour la repasse du lot em-cm1-01.
+  // (« empathie » est déjà au registre via le français : id academie-empathie.)
+  academie('dignite', 'dignité'),
+  tlfi('incivilite', 'incivilité', 'incivilit%C3%A9'),
+  tlfi('politesse', 'politesse', 'politesse'),
+  tlfi('civilite', 'civilité', 'civilit%C3%A9'),
+  tlfi('integrite', 'intégrité', 'int%C3%A9grit%C3%A9'),
+  tlfi('discrimination', 'discrimination', 'discrimination'),
+  tlfi('tolerance', 'tolérance', 'tol%C3%A9rance'),
+  tlfi('egoisme', 'égoïsme', '%C3%A9go%C3%AFsme'),
+  tlfi('altruisme', 'altruisme', 'altruisme'),
+  tlfi('fraternite', 'fraternité', 'fraternit%C3%A9'),
   {
     id: 'code-penal-222-33-2-2',
     title: 'Code pénal, article 222-33-2-2 (harcèlement moral)',

@@ -16,7 +16,7 @@
     l'équipe.
   - Règles pures dans `@epicademie/engine/raid.ts`. L'orchestration reste dans
     `modules/realtime/arena.ts` (`kind: 'duel' | 'raid'`).
-- **Mode TV** (`/tv`) : un écran partagé (télévision, ordinateur branché), connecté au compte
+- **Mode TV** (`/tv/arene` depuis l'ADR 0067 : `/tv` est devenue la page d'appairage du Quiz TV) : un écran partagé (télévision, ordinateur branché), connecté au compte
   familial **sans profil**. Il affiche en grand :
   - l'arène ou le raid en cours de la famille (joueurs, question, figure, propositions,
     minuteur, boss et cœurs) ;

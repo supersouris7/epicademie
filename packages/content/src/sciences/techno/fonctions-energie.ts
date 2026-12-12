@@ -5,6 +5,7 @@ import {
   FONCTIONS_ENERGIE as F,
   ROLE_ENERGIE,
   de,
+  reponsePaires,
   SYSTEMES_ENERGIE,
   type FonctionEnergie,
   type SystemeEnergie,
@@ -18,6 +19,13 @@ const POURQUOI: Readonly<Record<FonctionEnergie, string>> = {
   convertir: 'Convertir, c’est changer la forme de l’énergie, par exemple électrique en mouvement.',
   transmettre: 'Transmettre, c’est faire circuler l’énergie d’un constituant à un autre, jusqu’à l’action.',
 };
+
+/** Trois bulles : lire ce qu'on cherche, se rappeler la fonction, conclure. */
+const etapes = (f: FonctionEnergie, depart: string, geste: 'Choisis' | 'Écris' = 'Écris') => [
+  depart,
+  `Rappelle-toi la règle. ${POURQUOI[f]}`,
+  `${geste} le verbe qui convient : **${f}**.`,
+];
 
 /** Réponse écrite : le verbe de la fonction ; les autres fonctions sont des erreurs expliquées. */
 const verbe = (bonne: FonctionEnergie) =>
@@ -47,7 +55,7 @@ const niveau1 = (rng: Rng): QuestionDraft => {
       { label: 'traiter', why: 'Traiter appartient à la chaîne d’information : exécuter le programme.' },
     ]),
     hint: 'Relis le rôle demandé, puis essaie chaque verbe proposé dans une phrase : « il sert à… l’énergie ».',
-    steps: [POURQUOI[f], `La réponse est **${f}**.`],
+    steps: etapes(f, `Lis le rôle demandé : « ${ROLE_ENERGIE[f]} ».`, 'Choisis'),
     targetSeconds: 25,
   };
 };
@@ -61,10 +69,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     return {
       prompt: `Associe chaque fonction de la chaîne d’énergie à son rôle : ${paires.map((p) => p[0]).join(', ')}.`,
       answer: association(rng, paires),
-      hint: 'Repère d’abord le verbe qui parle d’un changement de forme.',
+      hint: 'Commence par le verbe que tu connais le mieux, puis avance un par un.',
       steps: [
-        'Chaque verbe désigne un rôle précis dans le trajet de l’énergie.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis chaque verbe : il désigne un rôle précis.',
+        'Imagine le trajet de l’énergie, du début jusqu’à l’action.',
+        ...reponsePaires(paires),
       ],
       targetSeconds: 45,
     };
@@ -79,7 +88,7 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       F.filter((x) => x !== f).map((x) => ({ label: x, why: POURQUOI[x] })),
     ),
     hint: 'Ce constituant fournit-il l’énergie, la laisse-t-il passer, la change-t-il ou la fait-il avancer ?',
-    steps: [`Ce constituant sert à ${ROLE_ENERGIE[f]}.`, `La réponse est **${f}**.`],
+    steps: etapes(f, `Observe ${s.constituants[f]} : il sert à ${ROLE_ENERGIE[f]}.`, 'Choisis'),
     targetSeconds: 35,
   };
 };
@@ -92,8 +101,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, F),
       hint: 'On part de la réserve ou de l’arrivée d’énergie et on avance jusqu’au mouvement.',
       steps: [
-        'L’énergie est fournie, puis autorisée à passer, puis changée de forme, puis amenée jusqu’à l’action.',
-        `L’ordre est : **${F.join(' → ')}**.`,
+        'Pars de la source : l’énergie doit d’abord être fournie.',
+        'Suis l’énergie : elle passe ou non, puis elle change de forme.',
+        `Termine par l’action et range ainsi : **${F.join(' → ')}**.`,
       ],
       targetSeconds: 50,
     };
@@ -103,7 +113,7 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     prompt: `Écris le verbe qui nomme cette fonction de la chaîne d’énergie : ${ROLE_ENERGIE[f]}.`,
     ...verbe(f),
     hint: 'Il y a quatre verbes : pense au trajet de l’énergie, du début jusqu’à l’action.',
-    steps: [POURQUOI[f], `La réponse est **${f}**.`],
+    steps: etapes(f, `Lis le rôle demandé : « ${ROLE_ENERGIE[f]} ».`),
     targetSeconds: 35,
   };
 };
@@ -133,8 +143,8 @@ const niveau4 = (rng: Rng): QuestionDraft => {
   return {
     prompt: `${c.texte} Quelle fonction de la chaîne d’énergie est décrite ? Écris le verbe.`,
     ...verbe(c.fonction),
-    hint: 'Regarde ce qui arrive à l’énergie : arrive-t-elle, est-elle bloquée ou non, change-t-elle de forme, se déplace-t-elle ?',
-    steps: [POURQUOI[c.fonction], `La réponse est **${c.fonction}**.`],
+    hint: 'Regarde ce qui arrive à l’énergie. Est-elle fournie, bloquée ou non, changée, déplacée ?',
+    steps: etapes(c.fonction, 'Repère dans la phrase ce qui arrive à l’énergie.'),
     targetSeconds: 40,
   };
 };
@@ -176,8 +186,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer: ordre(rng, suite),
       hint: 'Attribue d’abord une fonction à chaque constituant.',
       steps: [
-        `On associe les fonctions : ${F.map((f) => `${f} (${s.constituants[f]})`).join(', ')}.`,
-        `L’ordre est : **${suite.join(' → ')}**.`,
+        'Cherche d’abord le constituant qui fournit l’énergie.',
+        'Suis l’énergie : trouve qui la laisse passer, puis qui la change de forme.',
+        `Termine par le mécanisme et range ainsi : **${suite.join(' → ')}**.`,
       ],
       targetSeconds: 60,
     };
@@ -192,8 +203,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     ...verbe(p.fonction),
     hint: 'Suis l’énergie constituant par constituant : à quel endroit le trajet s’arrête-t-il ?',
     steps: [
-      `On cherche le constituant où le trajet s’arrête, puis son rôle : ${ROLE_ENERGIE[p.fonction]}.`,
-      `La fonction qui n’est plus assurée est **${p.fonction}** (${s.constituants[p.fonction]}).`,
+      'Suis l’énergie sur la fiche, constituant par constituant.',
+      `Repère où le trajet s’arrête : ici, avec ${s.constituants[p.fonction]}.`,
+      `Écris la fonction qui n’est plus assurée : **${p.fonction}**.`,
     ],
     targetSeconds: 60,
   };
@@ -204,10 +216,19 @@ export const fonctionsEnergie = notion(
     id: 't4-fonctions-energie',
     title: 'Les fonctions de la chaîne d’énergie',
     memo: [
-      'La **chaîne d’énergie** permet à un système de réaliser une action avec l’énergie qu’il reçoit. Quatre verbes à retenir : alimenter, distribuer, convertir, transmettre.',
-      'Exemple d’une trottinette : la batterie alimente, l’interrupteur distribue, le moteur convertit, la courroie transmet.',
+      'La **chaîne d’énergie** permet à un système d’agir avec l’énergie qu’il reçoit.',
+      'Retiens quatre verbes : alimenter, distribuer, convertir, transmettre.',
+      'Exemple d’une perceuse à colonne : la prise alimente, l’interrupteur distribue, le moteur convertit, la courroie transmet.',
     ],
     classe: '4e',
+    sens: [
+      {
+        type: 'usage',
+        text: 'Sur une trottinette électrique, le moteur transforme l’énergie électrique en mouvement.',
+        source: 'eduscol-sti-trottinette',
+        citation: "C'est le moteur qui transforme l'énergie électrique en énergie cinétique (mouvement).",
+      },
+    ],
     attendu: 'Identifier les constituants d’une chaîne d’énergie et les associer à leurs fonctions',
     sources: ['eduscol-sti-chaine-energie', 'eduscol-sti-alimenter-distribuer', 'eduscol-sti-trottinette'],
   },

@@ -560,7 +560,7 @@ function irreguliersDraft(rng: Rng, level: Level): QuestionDraft {
         { sujet: s, verbe: piege, fin: suite },
         [`Méfie-toi : « ${piege} » est irrégulier. Retrouve sa forme par cœur.`, TABLE(piege)],
         [[faux, `« ${faux} » n’existe pas : « ${piege} » est irrégulier.`]],
-        `Attention, piège ! Écris « ${piege} » au présent : « ${aTrouer(s, piege, suite)} »`,
+        `Écris « ${piege} » au présent : « ${aTrouer(s, piege, suite)} »`,
       );
     }
     default: {

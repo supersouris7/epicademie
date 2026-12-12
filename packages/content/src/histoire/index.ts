@@ -9,9 +9,11 @@ import { SKILLS as FRANCE_XIXE } from './france-xixe.ts';
 import { SKILLS as GUERRES_EUROPE } from './guerres-europe.ts';
 import { SKILLS as GUERRES_TOTALES } from './guerres-totales.ts';
 import { SKILLS as HUMANITE } from './humanite.ts';
+import { SKILLS as METHODE_BREVET } from './methode-brevet.ts';
 import { SKILLS as MONDE_1945 } from './monde-1945.ts';
 import { SKILLS as TEMPS_DES_ROIS } from './le-temps-des-rois.ts';
 import { SKILLS as RECITS_FONDATEURS } from './recits-fondateurs.ts';
+import { SKILLS as REPUBLIQUE_REPENSEE } from './republique-repensee.ts';
 import { SKILLS as REVOLUTION_EMPIRE } from './revolution-empire.ts';
 import { SKILLS as REPERES_4E } from './reperes-4e.ts';
 import { SKILLS as REPERES_5E } from './reperes-5e.ts';
@@ -90,7 +92,7 @@ const CM1: readonly Fact[] = [
     explain: 'Louis XIV, le roi Soleil, règne à Versailles.',
   },
   {
-    question: 'Qui est présenté comme le dernier roi de l’Ancien Régime ?',
+    question: 'Quel roi est le dernier roi de l’Ancien Régime ?',
     answer: 'Louis XVI',
     kind: 'personne',
     quote: 'on présente bien Louis XVI comme le dernier roi de l’Ancien Régime',
@@ -220,11 +222,12 @@ export const HISTOIRE_CHAPTERS: readonly Chapter[] = [
   chapter('hcm1-reperes', 'cm1', 'Des Gaulois à Napoléon', [skillOf('hcm1-reperes', 'Repères de CM1', CM1, 'CM1')]),
   chapter('hcm1-avant-la-france', 'cm1', 'Et avant la France ?', AVANT_LA_FRANCE),
   chapter('hcm1-temps-des-rois', 'cm1', 'Le temps des rois', TEMPS_DES_ROIS),
-  chapter('hcm1-revolution-empire', 'cm1', 'Révolution et Empire', REVOLUTION_EMPIRE),
   chapter('hcm1-se-reperer', 'cm1', 'Se repérer dans le temps', SE_REPERER),
   chapter('hcm2-reperes', 'cm2', 'La République et le XXe siècle', [
     skillOf('hcm2-reperes', 'Repères de CM2', CM2, 'CM2'),
   ]),
+  // Au programme du CM2 (arrêté du 22 avril 2026) ; identifiant « hcm1 » gardé : la progression y est rattachée.
+  chapter('hcm1-revolution-empire', 'cm2', 'Révolution et Empire', REVOLUTION_EMPIRE),
   chapter('hcm2-temps-republique', 'cm2', 'Le temps de la République', TEMPS_REPUBLIQUE),
   chapter('hcm2-age-industriel', 'cm2', 'L’âge industriel en France', AGE_INDUSTRIEL),
   chapter('hcm2-guerres-europe', 'cm2', 'Des guerres mondiales à l’Union européenne', GUERRES_EUROPE),
@@ -245,4 +248,6 @@ export const HISTOIRE_CHAPTERS: readonly Chapter[] = [
   chapter('h3-guerres-totales', '3e', 'La Première Guerre mondiale et les totalitarismes', GUERRES_TOTALES),
   chapter('h3-seconde-guerre', '3e', 'La Seconde Guerre mondiale', SECONDE_GUERRE),
   chapter('h3-monde-depuis-1945', '3e', 'Le monde depuis 1945', MONDE_1945),
+  chapter('h3-republique-repensee', '3e', 'Françaises et Français dans une République repensée', REPUBLIQUE_REPENSEE),
+  chapter('h3-se-reperer', '3e', 'Repères et méthode (brevet)', METHODE_BREVET),
 ];

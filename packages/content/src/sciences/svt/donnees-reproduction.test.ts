@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../../catalog.ts';
 import { check } from '../../check.ts';
 import { glossaryIssues, sourceIssues } from '../../couverture.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
+import { sensIssues } from '../../sens.ts';
 import { getSource } from '../../sources.ts';
 import { FAITS_REPRODUCTION } from './donnees-reproduction.ts';
 import { SVT_CHAPTERS } from './index.ts';
@@ -65,5 +67,50 @@ describe('sciences 4e, SVT : la reproduction et la sexualité', () => {
       }
       expect(vus, id).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('sciences 4e, SVT : repasse de la reproduction', () => {
+  const skills = chapitre?.skills ?? [];
+
+  it('chaque notion donne son sens, avec la citation d’un fait relevé', () => {
+    for (const skill of skills) {
+      expect(skill.sens?.length, skill.id).toBe(1);
+      expect(sensIssues(skill), skill.id).toEqual([]);
+      for (const s of skill.sens ?? [])
+        expect(
+          FAITS_REPRODUCTION.some((f) => f.source === s.source && f.citation === s.citation),
+          s.text,
+        ).toBe(true);
+    }
+  });
+
+  it('ne déclenche plus aucun indice du détecteur', () => {
+    if (!chapitre) throw new Error('chapitre v4-reproduction absent');
+    for (const skill of skills) expect(analyzeSkill(skill, chapitre).counts, skill.id).toEqual({});
+  });
+
+  it('calcule juste la durée du cycle du calendrier inventé', () => {
+    let vus = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = generate('v4-puberte', 5, seed);
+      if (!q.prompt.startsWith('Combien de jours') || q.answer.kind !== 'choice') continue;
+      const lignes = q.figure?.kind === 'document' ? q.figure.lines.join(' ') : '';
+      const suivantes = Number(/Jour (\d+) : début des règles suivantes/.exec(lignes)?.[1]);
+      vus++;
+      expect(q.answer.options[q.answer.correct]).toBe(`${suivantes - 1} jours`);
+    }
+    expect(vus).toBeGreaterThan(0);
+  });
+
+  it('accepte « gamète mâle » quand on attend le spermatozoïde', () => {
+    let vus = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = generate('v4-reproduction-humaine', 3, seed);
+      if (q.answer.kind !== 'text' || q.answer.accepted[0] !== 'spermatozoïde') continue;
+      vus++;
+      expect(check(q, { kind: 'text', text: 'le gamète mâle' }).correct).toBe(true);
+    }
+    expect(vus).toBeGreaterThan(0);
   });
 });

@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useMemo,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -9,9 +10,13 @@ import {
 import type { ClozeBlank, Question, Response } from '@epicademie/content';
 import { keyIsForGame } from '../lib/keys.ts';
 import { MathText } from './MathText.tsx';
-import { SubmitKey } from './NumPad.tsx';
-import { typeKey } from './keyboard.ts';
-import { Keyboard } from './tools/Keyboard.tsx';
+import { MatchLines } from './MatchLines.tsx';
+import { pairColor, type MatchLine } from './matchPairs.ts';
+import { padSeparator } from './entry.ts';
+import { showInView } from './showInView.ts';
+import { NumPad, SubmitKey } from './NumPad.tsx';
+import { applyKey } from './numpad.ts';
+import { TextField } from './TextField.tsx';
 
 /**
  * Réponses structurées (ADR 0034) : ordre, association, texte à trous.
@@ -175,6 +180,11 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     setActive(last);
   }, [pairs]);
   const complete = pairs.every((p) => p !== null);
+  // Un trait par paire faite, de la couleur de la paire (la même sur les pastilles des deux boutons).
+  const lines = useMemo<readonly MatchLine[]>(
+    () => pairs.flatMap((j, i) => (j === null ? [] : [{ from: i, to: j, color: pairColor(i) }])),
+    [pairs],
+  );
   const submit = () => {
     if (complete && !disabled) onSubmit({ kind: 'match', pairs: pairs });
   };
@@ -196,7 +206,7 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     <Frame hint="Touche un élément à gauche, puis son partenaire à droite.">
       <ArrowGroup
         label="Associer les deux colonnes"
-        className="grid w-full max-w-3xl grid-cols-2 gap-x-2 gap-y-2 sm:gap-x-6"
+        className="relative grid w-full max-w-3xl grid-cols-2 gap-x-10 gap-y-2 sm:gap-x-16"
       >
         <div className="flex flex-col gap-2">
           {spec.left.map((l, i) => {
@@ -205,6 +215,7 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
               <button
                 key={l}
                 type="button"
+                data-match-left={i}
                 disabled={disabled}
                 aria-pressed={active === i}
                 aria-label={`${i + 1}. ${l}${partner != null ? ` (associé à ${LETTERS[partner]})` : ''}`}
@@ -223,7 +234,8 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
                 {partner != null && (
                   <span
                     aria-hidden
-                    className="font-display bg-primary w-7 shrink-0 rounded-full text-center text-white"
+                    style={{ backgroundColor: pairColor(i) }}
+                    className="font-display w-7 shrink-0 rounded-full text-center text-white"
                   >
                     {LETTERS[partner]}
                   </span>
@@ -239,6 +251,7 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
               <button
                 key={r}
                 type="button"
+                data-match-right={j}
                 disabled={disabled || owner >= 0}
                 aria-label={`${LETTERS[j]}. ${r}${owner >= 0 ? ` (associé à ${owner + 1})` : ''}`}
                 onClick={() => pickRight(j)}
@@ -256,7 +269,8 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
                 {owner >= 0 && (
                   <span
                     aria-hidden
-                    className="font-display bg-primary w-7 shrink-0 rounded-full text-center text-white"
+                    style={{ backgroundColor: pairColor(owner) }}
+                    className="font-display w-7 shrink-0 rounded-full text-center text-white"
                   >
                     {owner + 1}
                   </span>
@@ -265,6 +279,7 @@ function MatchAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
             );
           })}
         </div>
+        <MatchLines lines={lines} />
       </ArrowGroup>
       <div className="flex items-center gap-3">
         <button
@@ -291,12 +306,11 @@ const firstEmpty = (answers: readonly string[], from = 0) => {
   return after >= 0 ? after : answers.findIndex((a) => a.trim() === '');
 };
 
-/** Texte à trous : on touche un trou, puis on écrit (clavier) ou on choisit (liste). OK passe au trou suivant. */
+/** Texte à trous : on touche un trou, puis on écrit (clavier, pavé) ou on choisit (liste). OK passe au trou suivant. */
 function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { readonly spec: Spec<'cloze'> }) {
   const { blanks, parts } = spec;
   const [answers, setAnswers] = useState<readonly string[]>(() => blanks.map(() => ''));
   const [active, setActive] = useState(0);
-  const [upper, setUpper] = useState(false);
   const blank: ClozeBlank | undefined = blanks[active];
   const complete = answers.every((a) => a.trim() !== '');
   const setAnswer = useCallback((i: number, v: string) => setAnswers((a) => a.map((x, k) => (k === i ? v : x))), []);
@@ -309,12 +323,9 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     },
     [active, answers],
   );
-  const onLetter = useCallback(
-    (k: string) => {
-      setAnswer(active, typeKey(answers[active] ?? '', k, upper));
-      if (k !== '⌫') setUpper(false);
-    },
-    [active, answers, setAnswer, upper],
+  const onNumberKey = useCallback(
+    (k: string) => setAnswer(active, applyKey(answers[active] ?? '', k)),
+    [active, answers, setAnswer],
   );
   const advance = () => {
     if (complete) onSubmit({ kind: 'cloze', answers });
@@ -324,6 +335,8 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     }
   };
   const nothing = answers.every((a) => a === '');
+  const separator = blank?.mode === 'text' ? padSeparator(blank.accepted) : null;
+  const canAdvance = !disabled && (complete || (answers[active] ?? '').trim() !== '');
   useGameKeys(
     (e) => {
       if (disabled || blank?.mode !== 'list') return false;
@@ -337,9 +350,9 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
     [disabled, blank, choose, complete, answers, onSubmit, nothing, onUnknown],
   );
   return (
-    <div className="flex h-full min-h-0 w-full flex-col items-center gap-2">
+    <div className="side:justify-center flex h-full min-h-0 w-full flex-col items-center gap-2">
       <p
-        className="cartoon bg-surface w-full shrink-0 px-4 py-2 text-xl leading-loose font-bold"
+        className="cartoon bg-surface typing:min-h-0 typing:shrink typing:overflow-y-auto typing:py-0 typing:text-base typing:leading-10 w-full shrink-0 px-4 py-2 text-xl leading-loose font-bold"
         aria-label="Texte à compléter"
       >
         {parts.map((p, i) => (
@@ -351,8 +364,13 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
                 disabled={disabled}
                 aria-label={`Trou ${i + 1}${answers[i] ? ` : ${answers[i]}` : ' (vide)'}`}
                 aria-pressed={active === i}
+                // Trou en cours : amené à l'écran quand la phrase défile (clavier de l'appareil ouvert).
+                ref={active === i ? showInView : undefined}
+                data-active-blank={active === i ? '' : undefined}
+                // Le champ actif le reste : le clavier de l'appareil ne se referme pas d'un trou à l'autre.
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setActive(i)}
-                className={`font-display mx-1 inline-block min-h-11 min-w-20 rounded-xl border-4 px-2 align-middle ${active === i ? 'border-primary bg-surface' : 'border-outline/40 bg-surface-2'}`}
+                className={`font-display typing:min-h-9 mx-1 inline-block min-h-11 min-w-20 rounded-xl border-4 px-2 align-middle ${active === i ? 'border-primary bg-surface' : 'border-outline/40 bg-surface-2'}`}
               >
                 {(answers[i] ?? '') === '' ? <span className="text-muted">…</span> : answers[i]}
               </button>
@@ -389,14 +407,26 @@ function ClozeAnswer({ spec, disabled, onSubmit, onUnknown }: CommonProps & { re
             onUnknown={nothing ? onUnknown : undefined}
           />
         </div>
+      ) : separator ? (
+        // Sur téléphone, la zone suit son contenu : le pavé a besoin d'une hauteur.
+        <div className="phone:h-72 phone:flex-none flex min-h-0 w-full flex-1 flex-col">
+          <NumPad
+            onKey={onNumberKey}
+            onSubmit={advance}
+            canSubmit={canAdvance}
+            onUnknown={nothing ? onUnknown : undefined}
+            separator={separator}
+            allowMinus={false}
+          />
+        </div>
       ) : (
-        <Keyboard
-          onKey={onLetter}
+        <TextField
+          label={`Réponse du trou ${active + 1}`}
+          value={answers[active] ?? ''}
+          onChange={(v) => setAnswer(active, v)}
           onSubmit={advance}
-          canSubmit={!disabled && (complete || (answers[active] ?? '').trim() !== '')}
+          canSubmit={canAdvance}
           onUnknown={nothing ? onUnknown : undefined}
-          upper={upper}
-          onShift={() => setUpper((u) => !u)}
         />
       )}
     </div>

@@ -2,6 +2,7 @@
 
 - Statut : Acceptée
 - Date : 2026-11-20
+- Note : le « rubis » de cet ADR s'appelle désormais « diamant » (#192).
 
 ## Décision
 
@@ -28,6 +29,27 @@
   Contrôles : pas d'inflation (10 à 60 pièces par série), un objet vaut moins de 5 séries, un rubis
   acheté demande plus de 30 séries, pas de blocage pour un élève en difficulté, jouer plus rapporte
   plus mais pas plus par série (rapport < 2), aucun héros à vendre.
+
+- **Duels** (30/11/2026, `ECONOMY.duel`) : chaque participant (au moins une réponse, sans abandon)
+  reçoit la même XP fixe, gagnant ou non, et un coffre commun au premier duel du jour (table
+  `duel_daily_rewards`). Au-delà de 5 duels récompensés par jour et par profil
+  (`ECONOMY.duel.rewardedPerDay`), le duel reste jouable, sans XP. Le serveur seul calcule et
+  crédite. Aucun classement.
+- **Défis** (09/12/2026, ticket de pilotage 255) :
+  - **XP plafonnée par partie** : `ECONOMY.defiXpCap` = 100 XP au plus (bonus de fin compris), et
+    combo d'XP limité à ×1,5 (`DEFI_XP_COMBO_CAP`, `defiXpForAnswer` dans `xp.ts`) ; le combo de
+    **points** du score reste à ×5. Le score et le record motivent le défi, pas l'XP.
+  - **Un seul coffre complet par notion et par jour** : au-delà, la partie ne donne que les pièces
+    du coffre (`defiChestOfDay`, `loot.ts`) ; le serveur lit les parties terminées du jour
+    (`chest` renseigné) pour le décider, profil verrouillé. Le **premier coffre du jour** joué sur
+    une notion **à revoir** monte d'un cran de rareté (`ECONOMY.defiDailyChest.reviewRise`).
+    Message neutre à l'écran, sans culpabilisation ni compteur de pression.
+  - **Les erreurs en défi ne dégradent pas une notion acquise** : réponses enregistrées (suivi
+    parent) mais palier et échéance de révision inchangés (`protectAcquired`, `srs.ts`) ; une
+    série réussie peut au contraire la renforcer.
+  - Contrôle par la simulation (`economy.test.ts`) : rapport XP/min Défi ≤ 2 × Entraînement
+    (Contre-la-montre et Survie, profils 50/75/90 % de réussite) ; 5 parties sur la même notion le
+    même jour = 1 coffre complet au plus.
 
 ## Conséquences
 

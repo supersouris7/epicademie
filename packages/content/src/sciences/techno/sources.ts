@@ -216,4 +216,26 @@ export const SOURCES: readonly Source[] = [
     consultedOn: '2026-11-26',
   },
   academie('generatrice', 'génératrice'),
+  // ——— Technologie 4e (lot te-4e-02) ; croquis, schéma, conducteur, isolant : sources de `../st/sources.ts` ———
+  // « diamètre » (academie-diametre) est défini dans `../../francais/sources.ts`.
+  { ...tlfi('graphique', 'graphique', 'graphique'), consultedOn: '2026-11-29' },
+  { ...tlfi('cote', 'cote', 'cote'), consultedOn: '2026-11-29' },
+  { ...tlfi('flexion', 'flexion', 'flexion'), consultedOn: '2026-11-29' },
+  { ...tlfi('torsion', 'torsion', 'torsion'), consultedOn: '2026-11-29' },
+  { ...academie('reglet', 'réglet'), consultedOn: '2026-11-29' },
+  { ...academie('fiabilite', 'fiabilité'), consultedOn: '2026-11-29' },
+  // ——— Technologie 4e (lot te-4e-03) ; « programme » (academie-programme) et « serveur » existent déjà ———
+  { ...academie('protocole', 'protocole'), consultedOn: '2026-12-06' },
+  { ...academie('adresse', 'adresse'), consultedOn: '2026-12-06' },
+  { ...academie('evenement', 'événement'), consultedOn: '2026-12-06' },
+  { ...academie('donnee', 'donnée'), consultedOn: '2026-12-06' },
+  // ——— Technologie 3e (lot te-3e-01) ; « développement durable » (INSEE) est dans `../../sources-communes.ts` ———
+  { ...academie('invention', 'invention'), consultedOn: '2026-12-06' },
+  { ...academie('innovation', 'innovation'), consultedOn: '2026-12-06' },
+  { ...academie('decouverte', 'découverte'), consultedOn: '2026-12-06' },
+  { ...academie('lignee', 'lignée'), consultedOn: '2026-12-06' },
+  { ...academie('obsolescence', 'obsolescence'), consultedOn: '2026-12-06' },
+  { ...academie('incidence', 'incidence'), consultedOn: '2026-12-06' },
+  { ...academie('recyclage', 'recyclage'), consultedOn: '2026-12-06' },
+  { ...academie('durabilite', 'durabilité'), consultedOn: '2026-12-06' },
 ];

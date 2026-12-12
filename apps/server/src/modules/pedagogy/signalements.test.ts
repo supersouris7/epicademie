@@ -124,7 +124,7 @@ describe('export en ligne de commande', () => {
     const q = out.reports.find((r) => r.kind === 'question' && r.count === 2);
     expect(q).toMatchObject({
       reason: 'mauvaise-reponse',
-      question: { skillId: 'm5-tables', level: 1, seed: 4, version: 1 },
+      question: { skillId: 'm5-tables', level: 1, seed: 4, version: 2 },
       comments: ['faux'],
     });
     expect(out.reports.find((r) => r.kind === 'general')).toMatchObject({

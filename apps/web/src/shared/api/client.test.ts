@@ -29,7 +29,7 @@ describe('client HTTP typé par le contrat', () => {
   });
 
   it('clé d’idempotence envoyée dans l’en-tête Idempotency-Key', async () => {
-    const fetch = reply(200, { coins: 0, rubies: 0, inventory: { bouclier: 1, soin: 0, indice: 0 } });
+    const fetch = reply(200, { coins: 0, diamonds: 0, inventory: { bouclier: 1, soin: 0, indice: 0 } });
     vi.stubGlobal('fetch', fetch);
     await request(api.buy, {
       body: { profileId: '11111111-1111-4111-8111-111111111111', item: 'bouclier' },
@@ -37,6 +37,16 @@ describe('client HTTP typé par le contrat', () => {
     });
     const [, init] = fetch.mock.calls[0] as [string, RequestInit];
     expect(init.headers).toMatchObject({ 'Idempotency-Key': 'achat-1234' });
+  });
+
+  it('application installée : signalée au serveur par un en-tête', async () => {
+    const fetch = reply(204);
+    vi.stubGlobal('fetch', fetch);
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    await request(api.deleteProfile, { params: { id: 'x' } });
+    const [, init] = fetch.mock.calls[0] as [string, RequestInit];
+    expect(init.headers).toEqual({ 'x-application-installee': '1' });
+    vi.restoreAllMocks();
   });
 
   it('réponse 204 : aucune donnée', async () => {

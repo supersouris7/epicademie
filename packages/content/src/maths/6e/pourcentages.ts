@@ -1,77 +1,306 @@
 import { choice, num, traps } from '../../build.ts';
 import { fmt, r } from '../../rational.ts';
 import { bossOf } from '../kit.ts';
-import { S, C } from './commun.ts';
+import { S, C, cinqNiveaux, euros, qcm, valeurs } from './commun.ts';
 
 // ——— Pourcentages ———
 
-const pourcentageSens = S(
-  'm6-pourcentage-sens',
-  'Sens d’un pourcentage',
-  'Connaître la définition d’un pourcentage',
-  [
-    '**25 %**, c’est {25/100} : 25 sur 100. C’est aussi 0,25 et {1/4}.',
-    '50 % = la moitié ; 25 % = le quart ; 10 % = le dixième ; 100 % = le tout.',
-  ],
-  (rng, level) => {
-    const pairs = [
-      { p: 50, f: '{1/2}', d: r(1, 2) },
-      { p: 25, f: '{1/4}', d: r(1, 4) },
-      { p: 75, f: '{3/4}', d: r(3, 4) },
-      { p: 10, f: '{1/10}', d: r(1, 10) },
-      { p: 20, f: '{1/5}', d: r(1, 5) },
-    ];
-    const x = rng.pick(pairs);
-    if (level === 1) {
+const pourcentageSens = cinqNiveaux(
+  S(
+    'm6-pourcentage-sens',
+    'Sens d’un pourcentage',
+    'Connaître la définition d’un pourcentage',
+    [
+      'Un **pourcentage** compte sur 100 : 25 % veut dire 25 sur 100, soit {25/100}.',
+      'On peut aussi l’écrire 0,25. Le tout vaut 100 %.',
+    ],
+    (rng, level) => {
+      if (level <= 2) {
+        const p = rng.pick([3, 7, 9, 15, 20, 25, 30, 35, 40, 45, 60, 75, 80, 90]);
+        const what = rng.pick(['des billes', 'des élèves', 'des places', 'des livres', 'des arbres']);
+        const steps = ['Lis le signe % : il veut dire « sur 100 ».', `Écris ${p} sur 100 : {${p}/100}.`];
+        if (level === 1) {
+          const good = `{${p}/100}`;
+          return {
+            prompt: `Choisis la fraction qui veut dire « ${p} % ${what} ».`,
+            ...qcm(rng, 3, good, [
+              [`{${p}/10}`, 'Un pourcentage se compte sur 100, pas sur 10.'],
+              [`{1/${p}}`, `{1/${p}} veut dire 1 sur ${p}, pas ${p} sur 100.`],
+            ]),
+            hint: 'Cherche le nombre qui représente le tout.',
+            steps: [...steps, `Choisis la fraction **${good}**.`],
+            targetSeconds: 15,
+          };
+        }
+        const good = fmt(r(p, 100));
+        return {
+          prompt: `Choisis le nombre à virgule égal à ${p} %.`,
+          ...qcm(
+            rng,
+            4,
+            good,
+            valeurs([
+              [r(p, 10), `C’est ${p} dixièmes. Un pourcentage compte des centièmes.`],
+              [p, `${p} est ${p} unités entières, pas ${p} sur 100.`],
+              [r(p, 1000), `C’est ${p} millièmes : c’est dix fois trop petit.`],
+              [r(100 - p, 100), 'C’est le reste, pas la part demandée.'],
+            ]),
+          ),
+          hint: 'Pense aux centièmes : 1 % s’écrit 0,01.',
+          steps: [...steps, `Écris ce nombre à virgule : **${good}**.`],
+          targetSeconds: 20,
+        };
+      }
+      if (level === 3) {
+        const p = rng.int(2, 99);
+        if (rng.int(0, 1) === 0) {
+          const v = r(p, 100);
+          return {
+            prompt: `Écris ${p} % sous forme de nombre à virgule.`,
+            answer: num(v),
+            traps: traps(v, [
+              [p, `Le signe % veut dire « sur 100 » : divise ${p} par 100.`],
+              [r(p, 10), 'Tu as divisé par 10 : un pourcentage se compte sur 100.'],
+            ]),
+            hint: 'Pense aux centièmes.',
+            steps: ['Retiens : % veut dire « sur 100 ».', `Divise ${p} par 100.`, `Écris le résultat : **${fmt(v)}**.`],
+            targetSeconds: 20,
+          };
+        }
+        return {
+          prompt: `Écris ${fmt(r(p, 100))} sous forme de pourcentage.`,
+          answer: num(p, '%'),
+          traps: traps(r(p), [
+            [r(p, 100), 'Tu as recopié le nombre. Compte combien cela fait sur 100.'],
+            [r(p, 10), 'Compte en centièmes, pas en dixièmes.'],
+          ]),
+          hint: 'Cherche combien de centièmes contient ce nombre.',
+          steps: [
+            'Compte les centièmes dans le nombre.',
+            `Lis : ${fmt(r(p, 100))}, c’est {${p}/100}.`,
+            `Écris le pourcentage : **${p} %**.`,
+          ],
+          targetSeconds: 20,
+        };
+      }
+      if (level === 4) {
+        const [n, d] = rng.pick([
+          [1, 2],
+          [1, 4],
+          [3, 4],
+          [1, 5],
+          [2, 5],
+          [3, 5],
+          [4, 5],
+          [3, 10],
+          [7, 10],
+          [1, 20],
+          [3, 20],
+          [7, 20],
+          [9, 25],
+          [11, 50],
+        ] as const);
+        const p = (n * 100) / d;
+        return {
+          prompt: `Écris {${n}/${d}} sous forme de pourcentage.`,
+          answer: num(p, '%'),
+          traps: traps(r(p), [
+            [n, `${n} est le nombre du haut. Il faut d’abord une fraction sur 100.`],
+            [d, `${d} est le nombre du bas, pas le pourcentage.`],
+            [r(n * 10, d), 'Vise le nombre 100 en bas, pas 10.'],
+          ]),
+          hint: 'Transforme la fraction pour avoir 100 en bas.',
+          steps: [
+            `Cherche par combien multiplier ${d} pour obtenir 100 : par ${100 / d}.`,
+            `Multiplie aussi ${n} par ${100 / d} : {${n}/${d}} = {${p}/100}.`,
+            `Écris le pourcentage : **${p} %**.`,
+          ],
+          targetSeconds: 30,
+        };
+      }
+      const ctx = rng.pick([
+        {
+          who: 'Dans un club, chacun choisit une seule activité.',
+          a: 'font du judo',
+          b: 'font de la danse',
+          c: 'font du théâtre',
+          all: 'des membres',
+        },
+        {
+          who: 'À l’école, chaque élève vient d’une seule façon.',
+          a: 'viennent à pied',
+          b: 'viennent à vélo',
+          c: 'viennent en bus',
+          all: 'des élèves',
+        },
+        {
+          who: 'Sur une étagère, chaque livre a un seul genre.',
+          a: 'sont des romans',
+          b: 'sont des albums',
+          c: 'sont des bandes dessinées',
+          all: 'des livres',
+        },
+        {
+          who: 'Dans un verger, chaque arbre donne une seule sorte de fruit.',
+          a: 'donnent des pommes',
+          b: 'donnent des poires',
+          c: 'donnent des prunes',
+          all: 'des arbres',
+        },
+      ]);
+      const a = rng.int(4, 12) * 5;
+      let b = rng.int(2, 6) * 5;
+      // Parts différentes et dont la somme n’est pas la moitié : les erreurs typiques restent distinctes.
+      while (b === a || a + b === 50) b = rng.int(2, 7) * 5;
+      const c = 100 - a - b;
       return {
-        prompt: `Écris ${x.p} % sous forme décimale.`,
-        answer: num(r(x.p, 100)),
-        traps: traps(r(x.p, 100), [[x.p, `${x.p} % = ${x.p} ÷ 100.`]]),
-        hint: `${x.p} % = {${x.p}/100}.`,
-        steps: [`${x.p} % = {${x.p}/100} = ${x.p} ÷ 100.`, `= **${fmt(r(x.p, 100))}**.`],
-        targetSeconds: 12,
+        prompt: `${ctx.who} ${a} % ${ctx.all} ${ctx.a} et ${b} % ${ctx.b}. Les autres ${ctx.c}. Quel pourcentage ${ctx.all} ${ctx.c} ?`,
+        answer: num(c, '%'),
+        traps: traps(r(c), [
+          [a + b, 'C’est la part des deux premiers groupes, pas celle des autres.'],
+          [100 - a, 'Tu as oublié d’enlever le deuxième groupe.'],
+          [100 - b, 'Tu as oublié d’enlever le premier groupe.'],
+        ]),
+        hint: 'Pense à ce que vaut le tout en pourcentage.',
+        steps: [
+          'Retiens que le tout vaut 100 %.',
+          `Additionne les deux parts connues : ${a} % + ${b} % = ${a + b} %.`,
+          `Enlève-les du tout : 100 − ${a + b} = **${c} %**.`,
+        ],
+        targetSeconds: 50,
       };
-    }
-    return {
-      prompt: `Quelle fraction est égale à ${x.p} % ?`,
-      ...choice(
-        rng,
-        x.f,
-        pairs
-          .filter((y) => y.p !== x.p)
-          .slice(0, 3)
-          .map((y) => ({ label: y.f, why: `${y.f} = ${y.p} %.` })),
-      ),
-      hint: `${x.p} % = {${x.p}/100} : simplifie.`,
-      steps: [`${x.p} % = {${x.p}/100}.`, `{${x.p}/100} = **${x.f}**.`],
-      targetSeconds: 15,
-    };
-  },
-  { mental: true },
+    },
+    { mental: true },
+  ),
 );
 
-const appliquerPourcentage = S(
-  'm6-appliquer-pourcentage',
-  'Appliquer un pourcentage',
-  'Comprendre le sens d’un pourcentage',
-  ['10 % de 80 = 80 ÷ 10 = 8. 50 % = la moitié, 25 % = le quart.', 'Pour 30 % : 3 fois 10 %. 30 % de 80 = 3 × 8 = 24.'],
-  (rng, level) => {
-    const p = level === 1 ? rng.pick([10, 50, 25]) : rng.pick([20, 30, 40, 60, 75, 5]);
-    const base = level === 1 ? rng.int(2, 20) * 4 * 10 : rng.int(2, 30) * 20;
-    const res = (base * p) / 100;
-    return {
-      prompt: `Calcule ${p} % de ${base}.`,
-      answer: num(res),
-      traps: traps(r(res), [[base - res, `Tu as enlevé ${p} %. On demande ${p} % **de** ${base}.`]]),
-      hint: p % 10 === 0 ? `Calcule d’abord 10 % de ${base}.` : `${p} % = {${p}/100}.`,
-      steps: [
-        p % 10 === 0 ? `10 % de ${base} = ${base / 10}.` : `${p} % de ${base} = ${base} × ${p} ÷ 100.`,
-        `${p} % de ${base} = **${res}**.`,
-      ],
-      targetSeconds: 20,
-    };
-  },
-  { mental: true },
+const appliquerPourcentage = cinqNiveaux(
+  S(
+    'm6-appliquer-pourcentage',
+    'Appliquer un pourcentage',
+    'Appliquer un pourcentage à une grandeur ou à un nombre',
+    [
+      'Pour prendre 10 % d’un nombre, divise-le par 10 : 10 % de 80 = 8.',
+      'Pour 30 %, prends 3 fois les 10 % : 3 × 8 = 24.',
+    ],
+    (rng, level) => {
+      const method = (p: number, n: number) =>
+        p === 10
+          ? [`Retiens que 10 %, c’est le dixième.`, `Divise ${n} par 10.`]
+          : p === 50
+            ? [`Retiens que 50 %, c’est la moitié.`, `Divise ${n} par 2.`]
+            : p === 25
+              ? [`Retiens que 25 %, c’est le quart.`, `Divise ${n} par 4.`]
+              : [`Écris ${p} % comme la fraction {${p}/100}.`, `Calcule ${n} × ${p}, puis divise par 100.`];
+      if (level <= 2) {
+        const p = rng.pick(level === 1 ? [10, 25, 50] : [20, 30, 40, 60, 70, 80]);
+        const n = rng.int(3, 30) * 20;
+        const res = (n * p) / 100;
+        return {
+          prompt: `Choisis la valeur de ${p} % de ${n}.`,
+          ...qcm(
+            rng,
+            level === 1 ? 3 : 4,
+            fmt(res),
+            valeurs([
+              [n - res, `C’est ce qui reste après avoir enlevé ${p} %.`],
+              [p, `${p} % de ${n} n’est pas ${p} : cela dépend de ${n}.`],
+              [n / 10, `C’est 10 % de ${n}, pas ${p} %.`],
+              [res * 2, `C’est deux fois trop : vérifie la part.`],
+              [res * 10, 'C’est plus grand que prévu : vérifie la division par 100.'],
+            ]),
+          ),
+          hint: 'Commence par une part facile : la moitié, le quart ou le dixième.',
+          steps: [...method(p, n), `Choisis le résultat : **${fmt(res)}**.`],
+          targetSeconds: 25,
+        };
+      }
+      if (level === 3) {
+        const p = rng.pick([5, 15, 20, 30, 40, 60, 75, 80, 90]);
+        const n = rng.int(2, 40) * 20;
+        const res = (n * p) / 100;
+        return {
+          prompt: `Calcule ${p} % de ${n}.`,
+          answer: num(res),
+          traps: traps(r(res), [
+            [n - res, `Tu as enlevé ${p} %. On demande ${p} % de ${n}.`],
+            [n * p, 'Il reste à diviser par 100.'],
+          ]),
+          hint: 'Cherche d’abord 10 % ou 5 % du nombre.',
+          steps: [...method(p, n), `Écris le résultat : **${fmt(res)}**.`],
+          targetSeconds: 30,
+        };
+      }
+      if (level === 4) {
+        const p = rng.pick([4, 8, 12, 18, 35, 45, 65, 85]);
+        const n = rng.int(3, 40) * 5;
+        const unit = rng.pick(['kg', 'm', 'L', '€', 'g']);
+        const res = r(n * p, 100);
+        return {
+          prompt: `Calcule ${p} % de ${n} ${unit}.`,
+          answer: num(res, unit),
+          traps: traps(res, [
+            [r(n * p, 10), 'Tu as divisé par 10 : divise par 100.'],
+            [r(n * (100 - p), 100), `C’est le reste, après avoir enlevé ${p} %.`],
+            [r(n, p), `Ne divise pas ${n} par ${p} : multiplie, puis divise par 100.`],
+          ]),
+          hint: 'Écris le pourcentage sur 100, puis multiplie.',
+          steps: [
+            ...method(p, n),
+            `Écris le résultat avec son unité : **${unit === '€' ? euros(res) : fmt(res)} ${unit}**.`,
+          ],
+          targetSeconds: 45,
+        };
+      }
+      const p = rng.pick([10, 15, 20, 25, 30]);
+      const n = rng.int(3, 20) * 20;
+      const part = (n * p) / 100;
+      const ctx = rng.pick([
+        {
+          more: false,
+          unit: '€',
+          text: `Un vélo d’enfant coûte ${n} €. Le magasin baisse ce prix de ${p} %.`,
+          ask: 'Quel est le nouveau prix ?',
+        },
+        {
+          more: false,
+          unit: '€',
+          text: `Un voyage scolaire coûte ${n} €. Une aide réduit ce prix de ${p} %.`,
+          ask: 'Combien paie-t-on avec l’aide ?',
+        },
+        {
+          more: true,
+          unit: 'g',
+          text: `Un paquet pèse ${n} g. La nouvelle version contient ${p} % de produit en plus.`,
+          ask: 'Combien de grammes contient la nouvelle version ?',
+        },
+        {
+          more: true,
+          unit: 'places',
+          text: `Une salle a ${n} places. Après les travaux, elle en a ${p} % de plus.`,
+          ask: 'Combien de places y a-t-il alors ?',
+        },
+      ]);
+      const res = ctx.more ? n + part : n - part;
+      return {
+        prompt: `${ctx.text} ${ctx.ask}`,
+        answer: num(res, ctx.unit),
+        traps: traps(r(res), [
+          [part, 'Ça, c’est seulement la part. Il reste à finir le calcul.'],
+          [ctx.more ? n + p : n - p, `${p} % n’est pas ${p} ${ctx.unit} : calcule d’abord la part.`],
+          [ctx.more ? n - part : n + part, 'Relis : la quantité augmente-t-elle ou baisse-t-elle ?'],
+        ]),
+        hint: 'Calcule d’abord la part, puis ajoute-la ou enlève-la.',
+        steps: [
+          `Calcule la part : ${p} % de ${n} = ${part}.`,
+          ctx.more ? 'Ajoute la part, car la quantité augmente.' : 'Enlève la part, car le prix baisse.',
+          `Écris : ${n} ${ctx.more ? '+' : '−'} ${part} = **${res} ${ctx.unit}**.`,
+        ],
+        targetSeconds: 60,
+      };
+    },
+    { mental: true },
+  ),
 );
 
 export const pourcentages = C(

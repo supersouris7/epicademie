@@ -136,16 +136,32 @@ const E_PREFET = 'Le Plan de Prévention des Risques Naturels (PPRN) est élabor
 const climat: Notion = {
   classe: '5e',
   id: 'g5-changement-climatique',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'Comprendre le climat permet d’expliquer le passé et d’imaginer des scénarios pour l’avenir.',
+      source: CLIMAT,
+      citation:
+        'permet d’expliquer les variations climatiques passées, de quantifier les impacts anthropiques, et de produire des scénarios d’évolution future',
+    },
+  ],
   title: 'Le changement climatique et ses effets régionaux',
-  hint: 'Distingue le temps qu’il fait un jour et le climat, calculé sur de longues années ; puis cherche la cause et le lieu touché.',
+  hint: 'Distingue le temps d’un jour et le climat. Puis cherche la cause et le lieu touché.',
   memo: [
-    'Le **changement climatique** modifie la moyenne du temps qu’il fait sur au moins trente ans. Aujourd’hui, il vient surtout des **gaz à effet de serre** émis par les activités humaines.',
-    'Ses effets changent d’une région à l’autre : vagues de chaleur en Europe, fonte du **pergélisol** dans l’Arctique, montée des eaux qui menace des îles.',
-    'Le **GIEC** fait le point sur les connaissances ; l’**Accord de Paris** (2015) vise à limiter le réchauffement sous 2 °C. L’**ODD** 13 de l’ONU appelle à agir contre les changements climatiques.',
+    'Le **changement climatique** modifie le climat : il vient aujourd’hui surtout des **gaz à effet de serre** émis par les humains.',
+    'Ses effets varient : chaleur en Europe, fonte du **pergélisol** près du pôle, montée de la mer autour des îles.',
+    'Le **GIEC** fait le point, l’**ODD** 13 vise le climat, l’**Accord de Paris** moins de 2 °C.',
   ],
   faits: [
     {
       q: 'Quelle est la principale cause du changement climatique actuel ?',
+      bulles: [
+        'Cherche une cause récente, qui vient des activités humaines.',
+        'Pense aux usines et aux voitures : elles rejettent des gaz qui retiennent la chaleur.',
+      ],
+      indice: 'Cherche une cause liée à ce que font les sociétés.',
       a: 'les émissions de gaz à effet de serre dues aux activités humaines',
       wrong: [
         {
@@ -174,6 +190,11 @@ const climat: Notion = {
     },
     {
       q: 'Sur quelle durée au moins calcule-t-on la moyenne météorologique qui définit un climat ?',
+      bulles: [
+        'Distingue le temps d’un jour et le climat d’un lieu.',
+        'Retiens qu’un climat est une moyenne : une seule année chaude ne suffit pas.',
+      ],
+      indice: 'Pense à une durée bien plus longue qu’une année.',
       a: 'trente ans',
       wrong: [
         { label: 'un jour', why: 'Sur un jour, on parle du temps qu’il fait, pas du climat.' },
@@ -188,6 +209,11 @@ const climat: Notion = {
     },
     {
       q: 'Quel est le principal gaz à effet de serre dont on suit les émissions ?',
+      bulles: [
+        'Cherche un gaz qui reste longtemps dans l’atmosphère.',
+        'Pense à la fumée du charbon ou de l’essence : elle contient du gaz carbonique.',
+      ],
+      indice: 'Pense au gaz rejeté quand on brûle du charbon.',
       a: 'le dioxyde de carbone (CO₂)',
       wrong: [
         { label: 'le dioxygène', why: 'Le dioxygène que nous respirons n’est pas ce gaz à effet de serre.' },
@@ -202,6 +228,11 @@ const climat: Notion = {
     },
     {
       q: 'Quel objectif de température l’Accord de Paris de 2015 confirme-t-il ?',
+      bulles: [
+        'Repère que l’Accord veut limiter une hausse de la température moyenne.',
+        'Compare avec l’époque d’avant les grandes industries : la hausse doit rester très faible.',
+      ],
+      indice: 'Cherche une hausse limitée, de quelques degrés seulement.',
       a: 'rester sous + 2 °C par rapport à l’ère préindustrielle',
       wrong: [
         {
@@ -222,6 +253,11 @@ const climat: Notion = {
     },
     {
       q: 'Dans les régions arctiques, quel effet du dérèglement climatique touche les sols gelés ?',
+      bulles: [
+        'Repère les mots importants : l’Arctique et le sol gelé.',
+        'Imagine la température qui monte : un sol gelé en permanence commence à dégeler.',
+      ],
+      indice: 'Imagine ce qui arrive à de la glace quand il fait plus chaud.',
       a: 'la fonte du pergélisol',
       wrong: [
         { label: 'la formation d’oasis', why: 'Les oasis se trouvent dans les déserts, pas dans l’Arctique gelé.' },
@@ -246,6 +282,11 @@ const climat: Notion = {
     },
     {
       q: 'En France et en Europe, quelle est la principale manifestation actuelle du changement climatique ?',
+      bulles: [
+        'Élimine ce qui vient de l’intérieur de la Terre, comme les volcans.',
+        'Pense aux étés récents : plusieurs jours de suite bien plus chauds que la normale.',
+      ],
+      indice: 'Pense aux étés récents en France.',
       a: 'les vagues de chaleur',
       wrong: [
         { label: 'les éruptions volcaniques', why: 'Les volcans ne dépendent pas du climat.' },
@@ -282,9 +323,13 @@ const climat: Notion = {
   ],
   consigne: {
     prompt: 'Remets ces étapes de l’action internationale dans l’ordre, de la plus ancienne à la plus récente.',
-    hint: 'Un traité est d’abord adopté (le texte est voté), puis il entre en vigueur (il commence à s’appliquer).',
+    hint: 'Un traité est d’abord adopté. Plus tard, il entre en vigueur : il commence à s’appliquer.',
     why: 'GIEC : 1988 ; protocole de Kyoto : 1997 ; Accord de Paris : 2015 ; entrée en vigueur : 2016.',
-    fin: 'La plus ancienne est',
+    fin: 'Retiens que la plus ancienne étape est',
+    bulles: [
+      'Commence par le groupe d’experts, créé en 1988. Place ensuite Kyoto, en 1997.',
+      'Termine par Paris : l’accord est adopté en 2015, puis il s’applique en 2016.',
+    ],
     quote: G_KYOTO,
     src: CLIMAT,
   },
@@ -292,6 +337,11 @@ const climat: Notion = {
   libres: [
     {
       q: 'Quel sigle désigne le groupe d’experts intergouvernemental sur l’évolution du climat ?',
+      bulles: [
+        'Repère les mots « experts » et « climat » dans la question.',
+        'Retiens que ce groupe fait le point sur les recherches des scientifiques.',
+      ],
+      indice: 'Le sigle commence par la lettre G.',
       accepted: ['GIEC', 'le GIEC', 'IPCC'],
       traps: [
         { text: 'PNUD', why: 'Le PNUD est le programme de l’ONU pour le développement (il calcule l’IDH).' },
@@ -303,6 +353,11 @@ const climat: Notion = {
     },
     {
       q: 'Dans quelle ville l’accord sur le climat de 2015 a-t-il été adopté ?',
+      bulles: [
+        'Repère la date : 2015, année de la grande conférence sur le climat.',
+        'Rappelle-toi que cet accord porte le nom de la ville où il a été adopté.',
+      ],
+      indice: 'L’accord porte le nom de la ville.',
       accepted: ['Paris', 'à Paris'],
       traps: [
         { text: 'Kyoto', why: 'Le protocole de Kyoto date de 1997 ; l’accord de 2015 est celui de Paris.' },
@@ -314,7 +369,21 @@ const climat: Notion = {
     },
     {
       q: 'Quelle menace liée au réchauffement pèse surtout sur les États insulaires ? Complète : la montée des…',
-      accepted: ['eaux', 'des eaux', 'la montée des eaux', 'montée des eaux', 'océans', 'mers'],
+      bulles: [
+        'Pense à une île basse, entourée par l’océan.',
+        'Imagine la glace des pôles qui fond : le niveau de la mer s’élève.',
+      ],
+      indice: 'Pense à ce qui entoure une île.',
+      accepted: [
+        'eaux',
+        'des eaux',
+        'la montée des eaux',
+        'montée des eaux',
+        'océans',
+        'des océans',
+        'mers',
+        'des mers',
+      ],
       traps: [
         {
           text: 'températures',
@@ -328,6 +397,11 @@ const climat: Notion = {
     },
     {
       q: 'Quel objectif de développement durable (ODD) porte sur la lutte contre les changements climatiques ? Donne son numéro.',
+      bulles: [
+        'Rappelle-toi que chaque objectif de l’ONU a un numéro.',
+        'Cherche l’objectif consacré au climat, pas à l’eau ni à l’industrie.',
+      ],
+      indice: 'Le numéro est compris entre 10 et 15.',
       accepted: ['13', 'ODD 13', 'ODD13', 'l’ODD 13'],
       traps: [
         { text: '6', why: 'L’ODD 6 porte sur l’eau salubre et l’assainissement.' },
@@ -348,6 +422,11 @@ const climat: Notion = {
       qs: [
         {
           q: 'D’après la ligne 1, quel phénomène explique les dégâts dans la région A ?',
+          bulles: [
+            'Relis la ligne 1 : le sol gelé en profondeur dégèle.',
+            'Cherche le nom de ce sol gelé en permanence.',
+          ],
+          indice: 'Cherche le nom du sol gelé en permanence.',
           a: 'la fonte du pergélisol',
           wrong: [
             { label: 'la montée des eaux', why: 'La montée des eaux est décrite dans la région B (ligne 2).' },
@@ -359,6 +438,11 @@ const climat: Notion = {
         },
         {
           q: 'Pourquoi les trois lignes montrent-elles des effets différents ?',
+          bulles: [
+            'Compare les trois lieux : un pôle, des îles et une grande ville.',
+            'Remarque qu’une même cause mondiale agit autrement selon l’endroit.',
+          ],
+          indice: 'Compare les lieux et les effets de chaque ligne.',
           a: 'le changement global se traduit différemment selon les espaces et les sociétés',
           wrong: [
             { label: 'le climat ne change que dans une seule région', why: 'Les trois régions sont touchées.' },
@@ -383,6 +467,11 @@ const climat: Notion = {
       qs: [
         {
           q: 'Pourquoi Aïko a-t-elle raison ?',
+          bulles: [
+            'Relis la ligne 2 : Aïko parle de longues périodes.',
+            'Rappelle-toi la différence : le temps change chaque jour, le climat est une moyenne.',
+          ],
+          indice: 'Compare la durée observée par Nino et par Aïko.',
           a: 'le climat se définit sur au moins trente ans, pas sur un jour',
           wrong: [
             {
@@ -397,6 +486,11 @@ const climat: Notion = {
         },
         {
           q: 'D’après la ligne 3, pourquoi parle-t-on aussi de « dérèglement » climatique ?',
+          bulles: [
+            'Relis la ligne 3 : certaines saisons froides peuvent être plus marquées.',
+            'Retiens que les pluies changent aussi, pas seulement la température.',
+          ],
+          indice: 'Cherche ce qui change en plus de la chaleur.',
           a: 'le changement ne se limite pas au réchauffement : froid et pluies sont aussi modifiés',
           wrong: [
             {
@@ -421,6 +515,11 @@ const climat: Notion = {
       qs: [
         {
           q: 'Quel est le traité évoqué à la ligne 3 ?',
+          bulles: [
+            'Relis la ligne 3 : repère l’année et le seuil de température.',
+            'Rappelle-toi quel accord sur le climat date de cette année-là.',
+          ],
+          indice: 'L’année 2015 est l’indice principal.',
           a: 'l’Accord de Paris',
           wrong: [
             { label: 'le protocole de Kyoto', why: 'Il date de 1997, pas de 2015.' },
@@ -431,11 +530,22 @@ const climat: Notion = {
           src: PARIS,
         },
         {
-          q: 'D’après le programme, à quoi peut servir une politique comme celle décrite aux lignes 1 et 2 ?',
+          q: 'À quoi peut servir une politique comme celle décrite aux lignes 1 et 2 ?',
+          bulles: [
+            'Relis les lignes 1 et 2 : l’une réduit les gaz, l’autre prépare les côtes.',
+            'Relie ces deux actions : agir sur la cause, puis faire face aux effets.',
+          ],
+          indice: 'Regarde ce que vise chaque action du pays.',
           a: 'éviter, modérer les effets du changement climatique ou s’y adapter',
           wrong: [
-            { label: 'faire disparaître les saisons', why: 'Aucune politique ne vise cela.' },
-            { label: 'faire augmenter les émissions de gaz', why: 'La ligne 1 veut au contraire les réduire.' },
+            {
+              label: 'seulement réparer les dégâts après une catastrophe',
+              why: 'Les deux actions agissent à l’avance.',
+            },
+            {
+              label: 'seulement prévoir la météo de la semaine',
+              why: 'Rénover et préparer les côtes, c’est agir, pas prévoir le temps.',
+            },
           ],
           quote: P_ETUDE_CLIMAT,
           explain: 'Ligne 1 : on modère le réchauffement ; ligne 2 : on s’adapte à ses effets.',
@@ -451,16 +561,31 @@ const climat: Notion = {
 const risques: Notion = {
   classe: '5e',
   id: 'g5-risques',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'En France, 1 habitant sur 4 peut être exposé aux inondations.',
+      source: ECOLOGIE,
+      citation: '1 Français sur 4 et un emploi sur 3 sont aujourd’hui potentiellement exposés aux inondations',
+    },
+  ],
   title: 'Les risques : industriels, technologiques, sanitaires et climatiques',
-  hint: 'Un risque réunit un phénomène possible (aléa) et des personnes ou des biens fragiles : cherche les deux.',
+  hint: 'Cherche le phénomène possible, puis les personnes ou les biens qu’il peut toucher.',
   memo: [
-    'Un **risque** réunit un **aléa**, des **enjeux** (personnes, biens) et leur **vulnérabilité** : sans personne exposée, un cyclone n’est pas un risque.',
-    'On distingue des risques liés à des processus naturels, des **risques technologiques** (usine, barrage) et des **risques sanitaires** (virus, pollution) ; certains sont liés au changement climatique.',
-    'Quand un risque se réalise avec de lourds dommages, c’est une **catastrophe**. La directive **Seveso** classe les sites industriels dangereux.',
+    'Un **risque** naît quand un **aléa** peut toucher des **enjeux** fragiles : c’est leur **vulnérabilité**.',
+    'Certains risques sont naturels, d’autres sont des **risques technologiques** ou des **risques sanitaires**, comme une épidémie.',
+    'Un risque devenu réalité est une **catastrophe** ; **Seveso** classe les usines dangereuses.',
   ],
   faits: [
     {
       q: 'En géographie, qu’est-ce qu’un risque ?',
+      bulles: [
+        'Sépare le phénomène, comme une tempête, et les personnes qui peuvent la subir.',
+        'Retiens qu’un risque annonce ce qui peut arriver, pas ce qui est déjà arrivé.',
+      ],
+      indice: 'Un risque suppose un danger possible et quelqu’un pour le subir.',
       a: 'la possibilité qu’un aléa touche une population vulnérable',
       wrong: [
         {
@@ -484,6 +609,11 @@ const risques: Notion = {
     },
     {
       q: 'Un typhon passe sur un atoll désert du Pacifique. Pourquoi n’est-ce pas un risque ?',
+      bulles: [
+        'Repère le mot « désert » : personne ne vit sur cet atoll.',
+        'Demande-toi ce que le typhon peut détruire : ni habitants ni maisons.',
+      ],
+      indice: 'Demande-toi qui pourrait être touché sur cette île.',
       a: 'aucun enjeu humain n’y est exposé',
       wrong: [
         {
@@ -504,6 +634,11 @@ const risques: Notion = {
     },
     {
       q: 'Comment appelle-t-on un risque devenu réalité, avec de lourds dommages ?',
+      bulles: [
+        'Repère les mots « devenu réalité » : l’événement a eu lieu.',
+        'Pense à une grande inondation qui détruit des maisons.',
+      ],
+      indice: 'Pense au mot des journaux après un très grave accident.',
       a: 'une catastrophe',
       wrong: [
         { label: 'une prévision', why: 'La prévision cherche à connaître à l’avance les aléas.' },
@@ -518,6 +653,11 @@ const risques: Notion = {
     },
     {
       q: 'Quelle est la particularité d’un risque technologique ?',
+      bulles: [
+        'Observe le mot « technologique » : il renvoie aux techniques inventées par les humains.',
+        'Pense à une usine ou à un barrage : ce sont des constructions humaines.',
+      ],
+      indice: 'Demande-toi qui construit les usines et les barrages.',
       a: 'son aléa est lié à des activités humaines',
       wrong: [
         { label: 'son aléa vient forcément du sous-sol', why: 'Un aléa du sous-sol, comme un séisme, est naturel.' },
@@ -532,6 +672,11 @@ const risques: Notion = {
     },
     {
       q: 'Quel type de risque correspond à la probabilité d’un événement nuisible à la santé ?',
+      bulles: [
+        'Repère le mot important de la question : la santé.',
+        'Cherche l’adjectif qui veut dire « qui concerne la santé ».',
+      ],
+      indice: 'Cherche un adjectif lié à la santé.',
       a: 'le risque sanitaire',
       wrong: [
         { label: 'le risque sismique', why: 'Le risque sismique est lié aux tremblements de terre.' },
@@ -546,6 +691,11 @@ const risques: Notion = {
     },
     {
       q: 'À quoi sont surtout liés les facteurs sociaux de la vulnérabilité face aux aléas ?',
+      bulles: [
+        'Compare deux familles : l’une vit dans une maison solide, l’autre dans un abri fragile.',
+        'Demande-toi pourquoi certains doivent habiter des lieux dangereux, faute d’argent.',
+      ],
+      indice: 'Demande-toi ce qui oblige à vivre dans un logement fragile.',
       a: 'à la pauvreté',
       wrong: [
         {
@@ -583,6 +733,11 @@ const risques: Notion = {
   libres: [
     {
       q: 'Comment qualifie-t-on un risque qui peut faire de très nombreuses victimes et d’énormes dégâts ? Un risque…',
+      bulles: [
+        'Repère la gravité : de très nombreuses victimes et d’énormes dégâts.',
+        'Cherche l’adjectif qui veut dire « très important ».',
+      ],
+      indice: 'Le mot commence par la lettre m.',
       accepted: ['majeur', 'un risque majeur', 'risque majeur'],
       traps: [
         { text: 'sanitaire', why: 'Sanitaire désigne un risque pour la santé, quelle que soit son ampleur.' },
@@ -594,6 +749,11 @@ const risques: Notion = {
     },
     {
       q: 'Comment appelle-t-on, en géographie des risques, les personnes et les biens susceptibles d’être touchés ?',
+      bulles: [
+        'Repère ce qu’on te demande : ce qui peut être touché, pas le phénomène.',
+        'Pense à tout ce qu’on peut perdre lors d’une inondation.',
+      ],
+      indice: 'C’est ce qu’on risque de perdre.',
       accepted: ['enjeux', 'les enjeux', 'des enjeux', 'les enjeux exposés', 'enjeu', 'un enjeu'],
       traps: [
         { text: 'aléa', why: 'L’aléa est le phénomène, pas ce qu’il peut toucher.' },
@@ -605,6 +765,11 @@ const risques: Notion = {
     },
     {
       q: 'Quel nom porte la directive européenne qui classe les sites industriels dangereux ?',
+      bulles: [
+        'Rappelle-toi qu’une directive est une règle commune aux pays de l’Union européenne.',
+        'Retiens que celle-ci porte le nom d’une ville italienne touchée par un accident.',
+      ],
+      indice: 'C’est le nom d’une ville italienne.',
       accepted: ['Seveso', 'la directive Seveso', 'directive Seveso'],
       traps: [
         { text: 'Kyoto', why: 'Le protocole de Kyoto porte sur le climat.' },
@@ -616,6 +781,11 @@ const risques: Notion = {
     },
     {
       q: 'Quelle pandémie, apparue fin 2019, montre que les risques sanitaires peuvent être mondiaux ?',
+      bulles: [
+        'Repère la date : la fin de l’année 2019.',
+        'Pense à la maladie qui a fait porter des masques dans le monde entier.',
+      ],
+      indice: 'Elle a fait porter des masques partout.',
       accepted: [
         'covid-19',
         'la covid-19',
@@ -626,8 +796,12 @@ const risques: Notion = {
         'le covid',
         'le covid-19',
         'covid19',
+        'la covid19',
+        'le covid19',
         'coronavirus',
         'le coronavirus',
+        'la pandémie de covid-19',
+        'la pandémie de covid 19',
       ],
       traps: [
         { text: 'la peste noire', why: 'La peste noire date du XIVe siècle.' },
@@ -638,7 +812,12 @@ const risques: Notion = {
       src: SANITAIRE,
     },
     {
-      q: 'Complète la formule qui résume le risque : risque = aléa × … ?',
+      q: 'Complète : risque = aléa × … . Écris le mot qui désigne la fragilité face à l’aléa.',
+      bulles: [
+        'Observe la formule : le premier facteur est le phénomène possible.',
+        'Ajoute le second facteur : la fragilité de ceux qui sont exposés.',
+      ],
+      indice: 'Pense au nom qui décrit une maison facile à abîmer.',
       accepted: ['vulnérabilité', 'la vulnérabilité', 'vulnerabilite'],
       traps: [
         { text: 'catastrophe', why: 'La catastrophe est le résultat, pas un facteur du risque.' },
@@ -660,6 +839,11 @@ const risques: Notion = {
       qs: [
         {
           q: 'Quel type de risque est en cause à Valbrun ?',
+          bulles: [
+            'Relis la ligne 1 : repère le bâtiment d’où vient le danger.',
+            'Relie la fuite de la ligne 2 à l’activité de ce bâtiment.',
+          ],
+          indice: 'Regarde d’où vient le produit toxique.',
           a: 'un risque industriel',
           wrong: [
             { label: 'un risque sismique', why: 'Aucune ligne ne parle d’un tremblement de terre.' },
@@ -671,6 +855,11 @@ const risques: Notion = {
         },
         {
           q: 'D’après les lignes 1 et 2, pourquoi les habitants sont-ils concernés ?',
+          bulles: [
+            'Repère à la ligne 1 où se trouvent les habitations.',
+            'Remarque que la fuite atteint ce qui est tout près de l’usine.',
+          ],
+          indice: 'Regarde la distance entre l’usine et les maisons.',
           a: 'des quartiers proches du site exposent des enjeux humains',
           wrong: [
             {
@@ -699,6 +888,11 @@ const risques: Notion = {
       qs: [
         {
           q: 'Quelle idée explique la différence entre les deux quartiers ?',
+          bulles: [
+            'Compare les lignes : la pluie est la même pour les deux quartiers.',
+            'Cherche ce qui change : la solidité et la place des logements.',
+          ],
+          indice: 'Compare les logements et leur emplacement.',
           a: 'la vulnérabilité n’est pas la même',
           wrong: [
             { label: 'l’aléa n’est pas le même', why: 'Ligne 1 : la même pluie touche les deux quartiers.' },
@@ -710,6 +904,11 @@ const risques: Notion = {
         },
         {
           q: 'D’après la ligne 3, quel facteur social aggrave la vulnérabilité du quartier B ?',
+          bulles: [
+            'Relis la ligne 3 : repère qui habite ces logements fragiles.',
+            'Cherche le mot de la ligne qui parle d’argent.',
+          ],
+          indice: 'Cherche un mot lié à l’argent des familles.',
           a: 'la pauvreté des familles',
           wrong: [
             { label: 'la distance au cours d’eau, trop grande', why: 'Les logements sont au bord de l’eau, pas loin.' },
@@ -732,6 +931,11 @@ const risques: Notion = {
       qs: [
         {
           q: 'Quelle ligne décrit un risque sanitaire lié à une maladie ?',
+          bulles: [
+            'Lis chaque ligne et cherche celle qui parle de santé.',
+            'Repère le mot qui désigne une maladie qui se répand.',
+          ],
+          indice: 'Cherche la ligne qui parle d’une maladie.',
           a: 'la ligne 3',
           wrong: [
             { label: 'la ligne 1', why: 'La ligne 1 décrit un séisme, un risque naturel.' },
@@ -743,6 +947,11 @@ const risques: Notion = {
         },
         {
           q: 'Quel type de risque est décrit à la ligne 2 ?',
+          bulles: [
+            'Relis la ligne 2 : repère le lieu de l’explosion.',
+            'Demande-toi si ce danger vient de la nature ou d’une activité humaine.',
+          ],
+          indice: 'Regarde où a lieu l’explosion.',
           a: 'un risque industriel et technologique',
           wrong: [
             { label: 'un risque climatique', why: 'La ligne 4 est liée au climat, pas la ligne 2.' },
@@ -754,6 +963,8 @@ const risques: Notion = {
         },
         {
           q: 'Quelle ligne décrit un risque lié au changement climatique ?',
+          bulles: ['Lis chaque ligne et cherche les mots sur le climat.', 'Écarte le séisme, l’usine et la maladie.'],
+          indice: 'Cherche la ligne qui parle de température.',
           a: 'la ligne 4',
           wrong: [
             { label: 'la ligne 1', why: 'Un séisme vient des mouvements de la Terre, pas du climat.' },
@@ -773,21 +984,37 @@ const risques: Notion = {
 const adapter: Notion = {
   classe: '5e',
   id: 'g5-adaptation',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'À Sheffield, en Angleterre, une ancienne route devient un jardin qui rafraîchit les piétons.',
+      source: FRAICHEUR,
+      citation:
+        'le programme « Grey to Green » de la ville de Sheffield convertit une ancienne voie routière imperméable en corridor écologique désimperméabilisé, avec des jardins pluviaux biologiques favorisant l’infiltration et l’évapotranspiration, générant un îlot de fraîcheur qui permet d’atténuer les températures estivales et d’optimiser le confort piétonnier',
+    },
+  ],
   title: 'S’adapter au changement global',
-  hint: 'Demande-toi : l’action réduit-elle la cause (les émissions) ou protège-t-elle contre les effets déjà là ?',
+  hint: 'Demande-toi : l’action réduit-elle la cause, ou protège-t-elle contre les effets ?',
   memo: [
-    'S’adapter, c’est ajuster ses activités et son territoire aux changements : l’**adaptation** se distingue de l’**atténuation**, qui réduit les émissions de gaz à effet de serre.',
-    'La **résilience** est la capacité d’une société à se relever après un choc. En ville, des arbres et de l’eau créent des **îlots de fraîcheur** contre la chaleur.',
-    'Tous les territoires n’ont pas les mêmes moyens de s’adapter : la **prospective** aide à préparer l’avenir sans dramatiser. L’**ODD** 9 de l’ONU demande des **infrastructures** capables de résister et de se relever.',
+    'L’**adaptation** fait face aux effets du changement ; l’**atténuation** réduit les **gaz à effet de serre** qui réchauffent la planète.',
+    'La **résilience** aide à se relever d’un choc ; un **îlot de fraîcheur** protège de la chaleur.',
+    'La **prospective** prépare l’avenir ; l’**ODD** 9 vise des **infrastructures** résilientes.',
   ],
   faits: [
     {
       q: 'Que désigne l’adaptation au changement climatique ?',
+      bulles: [
+        'Repère le sens du verbe « s’adapter » : changer sa façon de faire.',
+        'Pense à un agriculteur qui choisit une plante moins gourmande en eau.',
+      ],
+      indice: 'Pense à ce que tu fais quand le temps change.',
       a: 'ajuster un territoire ou une activité aux changements, présents ou attendus',
       wrong: [
         {
-          label: 'empêcher la Terre de tourner',
-          why: 'L’adaptation concerne les sociétés, pas la rotation de la Terre.',
+          label: 'reconstruire exactement comme avant, sans rien changer',
+          why: 'S’adapter, c’est justement modifier ses façons de faire.',
         },
         { label: 'nier que le climat change', why: 'S’adapter suppose au contraire de tenir compte du changement.' },
         { label: 'réduire les émissions de gaz à effet de serre', why: 'C’est l’atténuation, qui agit sur la cause.' },
@@ -804,6 +1031,11 @@ const adapter: Notion = {
     },
     {
       q: 'Quelle action relève de l’atténuation plutôt que de l’adaptation ?',
+      bulles: [
+        'Sépare deux idées : agir sur la cause, ou se protéger des effets.',
+        'Cherche l’action qui diminue la cause du réchauffement.',
+      ],
+      indice: 'Cherche l’action qui s’attaque à la cause.',
       a: 'réduire les émissions de gaz à effet de serre',
       wrong: [
         {
@@ -821,11 +1053,16 @@ const adapter: Notion = {
     },
     {
       q: 'Qu’est-ce que la résilience ?',
+      bulles: [
+        'Imagine une ville après une inondation : l’eau est repartie.',
+        'Regarde si elle retrouve ses écoles et ses commerces : elle s’est relevée.',
+      ],
+      indice: 'Pense à ce qui se passe après le choc.',
       a: 'la capacité à revenir à son état initial après une perturbation',
       wrong: [
         { label: 'le refus de reconstruire après un choc', why: 'La résilience consiste à se relever.' },
         { label: 'la disparition définitive d’un aléa', why: 'La résilience ne supprime pas les aléas.' },
-        { label: 'le nom d’un gaz à effet de serre', why: 'La résilience n’est pas un gaz.' },
+        { label: 'le fait de bloquer l’aléa par un mur', why: 'Bloquer l’aléa, c’est la résistance.' },
       ],
       gap: ['La ', ' est la capacité à se relever après un choc.', ['résilience']],
       choix: ['résilience', 'résistance', 'prévision'],
@@ -835,6 +1072,11 @@ const adapter: Notion = {
     },
     {
       q: 'Quel phénomène rend certaines villes plus chaudes que leurs environs ?',
+      bulles: [
+        'Imagine une rue en été : le bitume et le béton chauffent au soleil.',
+        'Compare avec la campagne : la ville forme une tache plus chaude, comme une île.',
+      ],
+      indice: 'Pense à ce que font le béton et le bitume au soleil.',
       a: 'l’îlot de chaleur urbain',
       wrong: [
         { label: 'la submersion marine', why: 'La submersion est une inondation du littoral par la mer.' },
@@ -849,6 +1091,11 @@ const adapter: Notion = {
     },
     {
       q: 'Quel aménagement aide une ville à s’adapter aux fortes chaleurs ?',
+      bulles: [
+        'Cherche ce qui donne de la fraîcheur : de l’ombre et de l’eau.',
+        'Écarte le bitume et les immeubles serrés : ils gardent la chaleur.',
+      ],
+      indice: 'Pense à l’endroit où tu te mets quand il fait très chaud.',
       a: 'végétaliser et ajouter des espaces aquatiques',
       wrong: [
         { label: 'bitumer toutes les places', why: 'Le bitume emmagasine la chaleur : il aggrave le problème.' },
@@ -866,6 +1113,11 @@ const adapter: Notion = {
     },
     {
       q: 'Tous les territoires ont-ils la même capacité de résilience et d’adaptation ?',
+      bulles: [
+        'Compare un pays riche et un pays pauvre face à une inondation.',
+        'Remarque que l’argent et les techniques disponibles ne sont pas les mêmes partout.',
+      ],
+      indice: 'Compare les moyens d’un pays riche et d’un pays pauvre.',
       a: 'non, elle varie selon les espaces et les sociétés',
       wrong: [
         {
@@ -874,8 +1126,8 @@ const adapter: Notion = {
         },
         { label: 'oui, car tous les pays ont les mêmes revenus', why: 'Les revenus des pays sont très inégaux.' },
         {
-          label: 'non, seuls les pays du pôle Nord peuvent s’adapter',
-          why: 'Tous les territoires cherchent des solutions, avec des moyens différents.',
+          label: 'non, un territoire pauvre ne peut rien faire',
+          why: 'Tous les territoires peuvent agir, mais avec des moyens différents.',
         },
       ],
       gap: ['Les capacités de résilience et d’adaptation sont ', ' selon les sociétés.', ['variables']],
@@ -900,6 +1152,11 @@ const adapter: Notion = {
   libres: [
     {
       q: 'Quel objectif de développement durable (ODD) vise une infrastructure résiliente ? Donne son numéro.',
+      bulles: [
+        'Rappelle-toi que chaque objectif de l’ONU a un numéro.',
+        'Repère le sujet : des constructions et des réseaux capables de résister et de se relever.',
+      ],
+      indice: 'Le numéro est compris entre 5 et 10.',
       accepted: ['9', 'ODD 9', 'ODD9', 'l’ODD 9'],
       traps: [
         { text: '13', why: 'L’ODD 13 porte sur la lutte contre les changements climatiques.' },
@@ -910,7 +1167,12 @@ const adapter: Notion = {
     },
     {
       q: 'Quel mot désigne la réponse qui ajuste un territoire aux changements du climat ?',
-      accepted: ['adaptation', 'l’adaptation', 'une adaptation'],
+      bulles: [
+        'Repère le verbe de la question : ajuster un territoire.',
+        'Trouve le nom qui correspond au verbe « s’adapter ».',
+      ],
+      indice: 'Pense à ce que fait un caméléon qui change de couleur.',
+      accepted: ['adaptation', 'l’adaptation', 'une adaptation', 'adaptabilité', 'l’adaptabilité'],
       traps: [
         { text: 'atténuation', why: 'L’atténuation réduit les causes ; elle n’ajuste pas le territoire aux effets.' },
         { text: 'aléa', why: 'L’aléa est un phénomène possible, pas une réponse.' },
@@ -921,6 +1183,11 @@ const adapter: Notion = {
     },
     {
       q: 'Comment appelle-t-on la capacité d’un système à revenir à son état initial après une perturbation ?',
+      bulles: [
+        'Repère les mots « revenir à son état initial » : on se relève.',
+        'Distingue ce mot de la résistance, qui bloque le choc.',
+      ],
+      indice: 'Le mot commence comme « résistance », mais veut dire se relever.',
       accepted: ['résilience', 'la résilience', 'resilience'],
       traps: [
         {
@@ -935,6 +1202,11 @@ const adapter: Notion = {
     },
     {
       q: 'Quel nom donne-t-on à un espace de la ville plus frais que le reste, grâce à des arbres ou à de l’eau ?',
+      bulles: [
+        'Pense à une île : un petit espace différent de ce qui l’entoure.',
+        'Ajoute la qualité de cet espace : on y a moins chaud.',
+      ],
+      indice: 'Pense au contraire de l’îlot de chaleur.',
       accepted: [
         'îlot de fraîcheur',
         'un îlot de fraîcheur',
@@ -944,6 +1216,9 @@ const adapter: Notion = {
         'îlot de fraicheur',
         'un îlot de fraicheur',
         'ilot de fraîcheur',
+        'un ilot de fraicheur',
+        'l’ilot de fraicheur',
+        'l’îlot de fraicheur',
       ],
       traps: [
         { text: 'îlot de chaleur', why: 'L’îlot de chaleur est au contraire l’espace plus chaud.' },
@@ -955,6 +1230,11 @@ const adapter: Notion = {
     },
     {
       q: 'À quel moment de la journée l’îlot de chaleur urbain est-il le plus fort ?',
+      bulles: [
+        'Pense aux murs qui ont chauffé au soleil toute la journée.',
+        'Demande-toi quand ils rendent cette chaleur, alors que la campagne se refroidit.',
+      ],
+      indice: 'Demande-toi quand la campagne se refroidit le plus.',
       accepted: ['la nuit', 'nuit', 'pendant la nuit', 'durant la nuit', 'dans la nuit'],
       traps: [
         { text: 'le matin', why: 'C’est la nuit que les bâtiments rendent la chaleur stockée.' },
@@ -977,6 +1257,11 @@ const adapter: Notion = {
       qs: [
         {
           q: 'Quelles lignes décrivent surtout une adaptation ?',
+          bulles: [
+            'Lis chaque ligne : sépare le problème, les réponses aux effets et l’action sur la cause.',
+            'Repère les lignes où l’on fait avec la sécheresse.',
+          ],
+          indice: 'Cherche les actions qui répondent au manque d’eau.',
           a: 'les lignes 2 et 3',
           wrong: [
             { label: 'la ligne 4 seule', why: 'La ligne 4 réduit les émissions : c’est de l’atténuation.' },
@@ -988,6 +1273,11 @@ const adapter: Notion = {
         },
         {
           q: 'Pourquoi la mesure de la ligne 4 relève-t-elle de l’atténuation ?',
+          bulles: [
+            'Relis la ligne 4 : repère ce que le vélo permet de rejeter en moins.',
+            'Rappelle-toi que ces gaz sont une cause du réchauffement.',
+          ],
+          indice: 'Demande-toi sur quoi agit le vélo.',
           a: 'elle réduit les émissions qui causent le réchauffement',
           wrong: [
             { label: 'elle protège les cultures du soleil', why: 'Le vélo ne protège pas les champs.' },
@@ -1009,6 +1299,11 @@ const adapter: Notion = {
       qs: [
         {
           q: 'Quel phénomène la ligne 2 cherche-t-elle à combattre ?',
+          bulles: [
+            'Relis la ligne 1 : la place devient brûlante en été.',
+            'Rappelle-toi le nom de la tache de chaleur qui se forme en ville.',
+          ],
+          indice: 'Cherche le nom de la chaleur propre aux villes.',
           a: 'l’îlot de chaleur urbain',
           wrong: [
             { label: 'la submersion marine', why: 'Aucune mer n’est mentionnée.' },
@@ -1020,6 +1315,11 @@ const adapter: Notion = {
         },
         {
           q: 'Comment appeler la place après les travaux (lignes 2 et 3) ?',
+          bulles: [
+            'Compare avant et après : les nuits sont moins chaudes.',
+            'Cherche le nom d’un espace de la ville plus frais que le reste.',
+          ],
+          indice: 'Pense à un petit espace frais au milieu de la ville.',
           a: 'un îlot de fraîcheur',
           wrong: [
             { label: 'un îlot de chaleur', why: 'Les nuits y sont moins chaudes : c’est l’inverse.' },
@@ -1041,6 +1341,11 @@ const adapter: Notion = {
       qs: [
         {
           q: 'Quelle qualité de la ville la ligne 2 montre-t-elle ?',
+          bulles: [
+            'Relis la ligne 2 : les écoles et les commerces rouvrent.',
+            'Demande-toi comment on nomme la capacité à se relever.',
+          ],
+          indice: 'Cherche le mot qui veut dire « se relever ».',
           a: 'sa résilience',
           wrong: [
             { label: 'son enclavement', why: 'L’enclavement est la difficulté d’accès, sans rapport ici.' },
@@ -1052,11 +1357,16 @@ const adapter: Notion = {
         },
         {
           q: 'Quelle différence y a-t-il entre une digue et la résilience ?',
+          bulles: [
+            'Imagine une digue : un mur qui arrête l’eau.',
+            'Compare avec la ville de la ligne 3, qui limite les dégâts de la crue.',
+          ],
+          indice: 'Compare : arrêter l’eau, ou vivre avec elle.',
           a: 'la digue s’oppose à l’aléa, la résilience cherche à en réduire les effets',
           wrong: [
             {
-              label: 'la digue réduit les émissions, la résilience les augmente',
-              why: 'Ni la digue ni la résilience ne concernent d’abord les émissions.',
+              label: 'la digue aide à se relever, la résilience bloque l’eau',
+              why: 'C’est l’inverse : la digue bloque l’eau, la résilience limite les effets.',
             },
             {
               label: 'il n’y a aucune différence',
@@ -1078,16 +1388,32 @@ const adapter: Notion = {
 const prevenir: Notion = {
   classe: '5e',
   id: 'g5-prevention',
+  version: 2,
+  guide: true,
+  sens: [
+    {
+      type: 'histoire',
+      text: 'Depuis une loi de 1987, les Français ont le droit d’être informés sur les risques majeurs.',
+      source: EDUCATION,
+      citation:
+        'elle a été initiée dès 1987 par la loi du 22 juillet qui instaure le droit des citoyens à l’information sur les risques majeurs',
+    },
+  ],
   title: 'Prévenir les risques',
-  hint: 'Cherche si le risque est déjà connu (prévention) ou encore incertain (précaution), et qui agit.',
+  hint: 'Cherche si le risque est connu ou incertain. Puis demande-toi qui agit.',
   memo: [
-    'La **prévention** anticipe un risque connu pour en limiter les dégâts ; elle va avec la **prévision** et la protection.',
-    'Le **principe de précaution** s’applique quand un danger grave est encore incertain. Un **PPR** cartographie les zones exposées et fixe des règles de construction.',
-    'La **culture du risque** passe par l’information : chaque citoyen a un rôle pour sa sécurité.',
+    'La **prévention** agit à l’avance contre un risque connu, avec la **prévision** et la protection.',
+    'Le **principe de précaution** sert quand un danger grave reste incertain ; un **PPR** fixe des règles par zone.',
+    'La **culture du risque** aide chaque habitant à s’informer et à réagir.',
   ],
   faits: [
     {
       q: 'Quel est le but de la prévention des risques ?',
+      bulles: [
+        'Observe le début du mot « prévention » : « pré » veut dire avant.',
+        'Pense à un exercice d’alerte : on s’entraîne avant le danger.',
+      ],
+      indice: 'Demande-toi quand on agit : avant ou après.',
       a: 'anticiper un risque pour limiter ses effets destructeurs',
       wrong: [
         { label: 'attendre la catastrophe avant d’agir', why: 'La prévention agit à l’avance.' },
@@ -1108,6 +1434,11 @@ const prevenir: Notion = {
     },
     {
       q: 'Quels sont les « trois P » qui réduisent la vulnérabilité face aux aléas ?',
+      bulles: [
+        'Range les actions : connaître le danger, agir à l’avance, mettre à l’abri.',
+        'Écarte la précaution : elle concerne un danger encore incertain.',
+      ],
+      indice: 'Les trois mots concernent la gestion d’un danger.',
       a: 'prévision, prévention, protection',
       wrong: [
         { label: 'production, pollution, profit', why: 'Ces mots décrivent l’économie, pas la gestion des risques.' },
@@ -1128,6 +1459,11 @@ const prevenir: Notion = {
     },
     {
       q: 'Quand applique-t-on le principe de précaution ?',
+      bulles: [
+        'Compare deux cas : un danger bien connu et un danger dont on doute.',
+        'Retiens que la précaution sert quand les preuves manquent encore.',
+      ],
+      indice: 'La précaution répond à un doute.',
       a: 'quand un risque aux effets graves reste scientifiquement incertain',
       wrong: [
         { label: 'quand le risque est parfaitement connu', why: 'Pour un risque connu, on parle de prévention.' },
@@ -1152,10 +1488,15 @@ const prevenir: Notion = {
     },
     {
       q: 'Que cartographie un plan de prévention des risques (PPR) ?',
+      bulles: [
+        'Observe le nom du plan : il parle de prévention des risques.',
+        'Imagine la carte d’une commune avec des zones et des règles de construction.',
+      ],
+      indice: 'Pense à une carte de la commune qui sert avant de construire.',
       a: 'l’intensité d’un aléa et les règles à appliquer dans chaque zone',
       wrong: [
-        { label: 'les meilleurs restaurants d’une commune', why: 'Un PPR porte sur les risques.' },
-        { label: 'les résultats des élections', why: 'Un PPR est un document d’urbanisme sur les risques.' },
+        { label: 'le prix des maisons de chaque rue', why: 'Un PPR porte sur les risques, pas sur les prix.' },
+        { label: 'la météo prévue pour la semaine', why: 'Un PPR est un document d’urbanisme, pas un bulletin météo.' },
         {
           label: 'seulement les catastrophes passées, sans aucune règle',
           why: 'Un PPR fixe aussi des règles pour chaque zone.',
@@ -1169,10 +1510,15 @@ const prevenir: Notion = {
     },
     {
       q: 'Qui doit être le premier acteur de sa sécurité face aux risques ?',
+      bulles: [
+        'Demande-toi qui est présent chez toi quand le danger arrive.',
+        'Pense à chaque habitant : il s’informe et suit les consignes.',
+      ],
+      indice: 'Pense à la personne la plus proche de sa propre sécurité.',
       a: 'le citoyen',
       wrong: [
         { label: 'le seul assureur', why: 'L’assureur indemnise ; il ne protège pas à lui seul.' },
-        { label: 'les touristes étrangers', why: 'Chaque habitant est concerné, pas seulement les visiteurs.' },
+        { label: 'les pompiers seuls', why: 'Les secours aident, mais chacun doit d’abord veiller à sa sécurité.' },
         {
           label: 'le maire, à la place des habitants',
           why: 'La mairie informe et agit, mais chaque citoyen doit d’abord veiller à sa sécurité.',
@@ -1186,10 +1532,15 @@ const prevenir: Notion = {
     },
     {
       q: 'Depuis 2003, quels repères sont obligatoires dans les communes exposées aux inondations ?',
+      bulles: [
+        'Repère le danger de la question : les inondations.',
+        'Cherche le mot pour une rivière qui déborde de son lit.',
+      ],
+      indice: 'Cherche le mot pour une rivière qui monte.',
       a: 'des repères de crue',
       wrong: [
         { label: 'des repères de marée', why: 'Les repères obligatoires concernent les crues.' },
-        { label: 'des panneaux publicitaires', why: 'Ils n’ont aucun rapport avec les inondations.' },
+        { label: 'des repères d’enneigement', why: 'La neige n’est pas le sujet : on parle d’inondations.' },
         { label: 'des bornes kilométriques', why: 'Les bornes indiquent des distances.' },
       ],
       gap: ['Les communes inondables doivent poser des repères de ', '.', ['crue']],
@@ -1214,6 +1565,11 @@ const prevenir: Notion = {
   libres: [
     {
       q: 'Quel principe s’applique quand un danger grave est encore incertain ? Le principe de…',
+      bulles: [
+        'Repère le mot « incertain » : on n’a pas encore de preuves.',
+        'Cherche le nom de la prudence face à un doute.',
+      ],
+      indice: 'Le mot veut dire « prudence ».',
       accepted: ['précaution', 'la précaution', 'principe de précaution', 'le principe de précaution', 'precaution'],
       traps: [
         { text: 'prévention', why: 'La prévention vise un risque connu.' },
@@ -1225,6 +1581,11 @@ const prevenir: Notion = {
     },
     {
       q: 'Quel sigle désigne le plan de prévention des risques technologiques ?',
+      bulles: [
+        'Écris la première lettre de chaque mot important : plan, prévention, risques.',
+        'Ajoute la lettre du dernier mot : technologiques.',
+      ],
+      indice: 'Prends les initiales des mots importants.',
       accepted: ['PPRT', 'le PPRT', 'les PPRT'],
       traps: [
         { text: 'PPRN', why: 'Le PPRN concerne les risques naturels prévisibles.' },
@@ -1236,6 +1597,11 @@ const prevenir: Notion = {
     },
     {
       q: 'Sous l’autorité de qui élabore-t-on le plan de prévention des risques naturels (PPRN) ?',
+      bulles: [
+        'Rappelle-toi que ce plan est un document de l’État.',
+        'Cherche qui représente l’État dans le département.',
+      ],
+      indice: 'C’est la personne qui représente l’État dans le département.',
       accepted: [
         'le préfet',
         'préfet',
@@ -1255,10 +1621,23 @@ const prevenir: Notion = {
       src: ECOLOGIE,
     },
     {
-      q: 'Quelle expression désigne la place du risque dans les représentations d’une population ? La culture du…',
-      accepted: ['risque', 'la culture du risque', 'culture du risque', 'des risques'],
+      q: 'Complète l’expression : une population qui connaît les aléas et s’en souvient a une culture du…',
+      bulles: [
+        'Repère les mots « connaît » et « se souvient » : c’est un savoir partagé.',
+        'Complète avec le mot qui réunit un aléa et des personnes fragiles.',
+      ],
+      indice: 'Pense au grand mot de tout ce chapitre.',
+      accepted: [
+        'risque',
+        'la culture du risque',
+        'culture du risque',
+        'des risques',
+        'risques',
+        'culture des risques',
+        'la culture des risques',
+      ],
       traps: [
-        { text: 'danger', why: 'L’expression utilisée est « culture du risque ».' },
+        { text: 'passé', why: 'La mémoire compte, mais l’expression désigne ce dont on se souvient.' },
         { text: 'climat', why: 'La culture du risque concerne tous les risques.' },
       ],
       quote: G_CULTURE,
@@ -1277,10 +1656,15 @@ const prevenir: Notion = {
       qs: [
         {
           q: 'Quel document peut fixer les règles de la ligne 2 ?',
+          bulles: [
+            'Relis la ligne 2 : il est interdit de construire dans la zone basse.',
+            'Cherche le plan qui découpe la commune en zones selon le danger.',
+          ],
+          indice: 'Cherche le plan qui fixe des règles selon le danger.',
           a: 'un plan de prévention des risques',
           wrong: [
-            { label: 'un atlas des océans', why: 'Il ne fixe aucune règle de construction.' },
-            { label: 'un bulletin scolaire', why: 'Il ne porte pas sur l’urbanisme.' },
+            { label: 'un bulletin météo', why: 'Il annonce le temps, sans fixer de règle de construction.' },
+            { label: 'un repère de crue', why: 'Il garde la mémoire d’une crue, sans interdire de construire.' },
           ],
           quote: G_ZONAGE,
           explain: 'Le PPR établit un zonage, jusqu’à rendre une zone inconstructible.',
@@ -1288,10 +1672,18 @@ const prevenir: Notion = {
         },
         {
           q: 'À quoi servent surtout les actions de la ligne 3 ?',
+          bulles: [
+            'Relis la ligne 3 : des consignes affichées et la trace des anciennes crues.',
+            'Demande-toi ce que les habitants apprennent grâce à elles.',
+          ],
+          indice: 'Demande-toi ce que les habitants apprennent.',
           a: 'à développer la culture du risque chez les habitants',
           wrong: [
-            { label: 'à provoquer de nouvelles crues', why: 'Les repères rappellent les crues passées.' },
-            { label: 'à vendre plus de maisons inondables', why: 'La mairie informe les habitants.' },
+            { label: 'à empêcher la rivière de déborder', why: 'Ni les affiches ni les repères n’arrêtent l’eau.' },
+            {
+              label: 'à indemniser les habitants après une crue',
+              why: 'Informer n’est pas donner de l’argent après les dégâts.',
+            },
           ],
           quote: E_REPERES,
           explain: 'Informer et garder la mémoire des crues aide la population à réagir.',
@@ -1309,6 +1701,11 @@ const prevenir: Notion = {
       qs: [
         {
           q: 'Quel principe la décision de la ligne 3 illustre-t-elle ?',
+          bulles: [
+            'Relis la ligne 2 : les preuves manquent, mais le danger pourrait être grave.',
+            'Cherche le principe qui demande d’être prudent dans le doute.',
+          ],
+          indice: 'Regarde si le danger est prouvé.',
           a: 'le principe de précaution',
           wrong: [
             {
@@ -1323,6 +1720,11 @@ const prevenir: Notion = {
         },
         {
           q: 'En quoi cette situation diffère-t-elle d’un risque d’inondation bien connu ?',
+          bulles: [
+            'Compare : une inondation est connue, l’effet du produit ne l’est pas.',
+            'Rappelle-toi que la prévention vise des risques déjà connus.',
+          ],
+          indice: 'Compare ce que l’on sait dans les deux cas.',
           a: 'le danger n’est pas encore établi, alors que la prévention vise des risques connus',
           wrong: [
             { label: 'l’inondation n’a aucune victime possible', why: 'Une inondation peut faire des victimes.' },
@@ -1344,6 +1746,11 @@ const prevenir: Notion = {
       qs: [
         {
           q: 'Quel « P » correspond surtout à la ligne 1 ?',
+          bulles: [
+            'Relis la ligne 1 : le service météo suit le cyclone et annonce son trajet.',
+            'Cherche le « P » qui consiste à connaître à l’avance.',
+          ],
+          indice: 'Demande-toi ce que fait la météo.',
           a: 'la prévision',
           wrong: [
             {
@@ -1361,6 +1768,11 @@ const prevenir: Notion = {
         },
         {
           q: 'D’après la ligne 2, pourquoi l’école est-elle utile ?',
+          bulles: [
+            'Relis la ligne 2 : les élèves apprennent les consignes.',
+            'Demande-toi à quoi leur serviront ces consignes le jour du cyclone.',
+          ],
+          indice: 'Pense au jour où le cyclone arrive.',
           a: 'l’éducation à la prévention aide les élèves à adopter les bons comportements',
           wrong: [
             { label: 'elle empêche le cyclone de se former', why: 'Aucune leçon ne supprime un aléa.' },

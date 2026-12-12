@@ -10,18 +10,18 @@
 
 ## Chapitres et notions
 
-| Lot        | Chapitre                                | Notions                                                                                                                                                   | État actuel |
-| ---------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `fr-3e-01` | La phrase complexe                      | virgule et point-virgule ; phrase emphatique ; subordonnées circonstancielles ; pronom relatif ; connecteurs logiques                                     | absente     |
-| `fr-3e-02` | Fonctions dans les structures complexes | subordonnées complétives ; subordonnées circonstancielles ; subordonnées relatives ; groupe verbal complexe ; groupe nominal étendu complexe              | absente     |
-| `fr-3e-03` | Paroles rapportées et registres         | discours indirect libre ; alternance des paroles rapportées ; registres et effets chez les écrivains                                                      | absente     |
-| `fr-3e-04` | Conjugaison                             | identifier tous les temps ; subjonctif présent ; subjonctif passé ; principaux verbes irréguliers                                                         | absente     |
-| `fr-3e-05` | Voix, modes et valeurs                  | voix active et passive ; subjonctif après certaines conjonctions ; conditionnel : temps et mode ; valeurs aspectuelles et temporelles                     | absente     |
-| `fr-3e-06` | Les accords                             | groupe nominal avec relative ; adjectif épithète, attribut, apposé ; participe passé avec COD pronom relatif placé avant ; sujet collectif ou distributif | absente     |
-| `fr-3e-07` | Vocabulaire                             | étymologie et formation savante ; figures de style (antithèse, hyperbole, anaphore, gradation) ; connotation ; lexique de l'engagement et des émotions    | absente     |
-| `fr-3e-08` | Orthographe (type brevet)               | accords pièges ; homophones ; participe passé ; dictée à choix de formes                                                                                  | absente     |
-| `fr-3e-09` | Lire et comprendre (type brevet)        | questions de compréhension ; interprétation ; procédés d'écriture ; langue au service du sens                                                             | absente     |
-| `fr-3e-10` | Culture littéraire                      | récit à l'épreuve du réel (autobiographie, témoignage) ; l'amour en poésie ; la scène et la Cité ; écrivains et journalistes engagés                      | absente     |
+| Lot        | Chapitre                                | Notions                                                                                                                                                   | État actuel            |
+| ---------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `fr-3e-01` | La phrase complexe                      | virgule et point-virgule ; phrase emphatique ; subordonnées circonstancielles ; pronom relatif ; connecteurs logiques                                     | couverte, en relecture |
+| `fr-3e-02` | Fonctions dans les structures complexes | subordonnées complétives ; subordonnées circonstancielles ; subordonnées relatives ; groupe verbal complexe ; groupe nominal étendu complexe              | couverte, en relecture |
+| `fr-3e-03` | Paroles rapportées et registres         | discours indirect libre ; alternance des paroles rapportées ; registres et effets chez les écrivains                                                      | couverte, en relecture |
+| `fr-3e-04` | Conjugaison                             | identifier tous les temps ; subjonctif présent ; subjonctif passé ; principaux verbes irréguliers                                                         | couverte, en relecture |
+| `fr-3e-05` | Voix, modes et valeurs                  | voix active et passive ; subjonctif après certaines conjonctions ; conditionnel : temps et mode ; valeurs aspectuelles et temporelles                     | couverte, en relecture |
+| `fr-3e-06` | Les accords                             | groupe nominal avec relative ; adjectif épithète, attribut, apposé ; participe passé avec COD pronom relatif placé avant ; sujet collectif ou distributif | couverte, en relecture |
+| `fr-3e-07` | Vocabulaire                             | étymologie et formation savante ; figures de style (antithèse, hyperbole, anaphore, gradation) ; connotation ; lexique de l'engagement et des émotions    | couverte, en relecture |
+| `fr-3e-08` | Orthographe (type brevet)               | accords pièges ; homophones ; participe passé ; dictée à choix de formes                                                                                  | couverte, en relecture |
+| `fr-3e-09` | Lire et comprendre (type brevet)        | questions de compréhension ; interprétation ; procédés d'écriture ; langue au service du sens                                                             | couverte, en relecture |
+| `fr-3e-10` | Culture littéraire                      | récit à l'épreuve du réel (autobiographie, témoignage) ; l'amour en poésie ; la scène et la Cité ; écrivains et journalistes engagés                      | couverte, en relecture |
 
 États : **absente** (rien en ligne), **partielle** (chapitres existants à compléter et à porter à 5 niveaux),
 **couverte** (5 niveaux, sources et relecture enregistrées).

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../../check.ts';
 import { SUBJECT_GLOSSARIES, boldTerms, isDefined } from '../../glossaires.ts';
+import { analyzeSkill } from '../../lisibilite.ts';
 import { createRng } from '../../rng.ts';
 import { getSource } from '../../sources.ts';
 import type { Level, Question } from '../../types.ts';
@@ -131,7 +132,7 @@ describe('sciences 6e : « Mouvements et énergie »', () => {
 
   it('circuit : les noms justes de la photopile et du récepteur sont acceptés, « pile » est expliqué', () => {
     const qs = tirages('p6-circuit', 4);
-    const photo = qs.find((q) => q.prompt.includes('photovoltaïque produit'));
+    const photo = qs.find((q) => q.prompt.includes('à partir de l’énergie solaire'));
     const recepteur = qs.find((q) => q.prompt.includes('convertit l’énergie électrique reçue'));
     if (!photo || !recepteur) throw new Error('question absente');
     const dit = (q: Question, text: string) => check(q, { kind: 'text', text });
@@ -149,10 +150,25 @@ describe('sciences 6e : « Mouvements et énergie »', () => {
       expect(dit(recepteur, text).correct, text).toBe(true);
   });
 
+  it('chaque notion porte un « sens » dont la citation est un fait du chapitre', () => {
+    for (const s of notions) {
+      expect(s.sens?.length, s.id).toBe(1);
+      for (const x of s.sens ?? [])
+        expect(
+          FAITS_MOUVEMENT_ENERGIE.some((f) => f.source === x.source && f.citation.includes(x.citation)),
+          s.id,
+        ).toBe(true);
+    }
+  });
+
+  it('explications et questions : le détecteur ne relève rien', () => {
+    for (const s of notions) if (chapitre) expect(analyzeSkill(s, chapitre).counts, s.id).toEqual({});
+  });
+
   it('circuit : une boucle interrompue n’est jamais dite fermée', () => {
     for (const q of tirages('p6-circuit', 3)) {
       if (q.answer.kind !== 'text') continue;
-      const coupe = /débranché|est ouvert|dévissée/.test(q.prompt);
+      const coupe = /débranché|position d’arrêt|dévissée/.test(q.prompt);
       expect(check(q, { kind: 'text', text: coupe ? 'ouvert' : 'fermé' }).correct, q.prompt).toBe(true);
     }
   });
