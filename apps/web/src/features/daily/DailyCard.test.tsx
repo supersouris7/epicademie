@@ -79,9 +79,9 @@ describe('accueil : carte du jour', () => {
       expect(box).toHaveAttribute('data-checked', 'false');
     }
     expect(screen.queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
-    // Le coffre du jour n'est qu'une petite icône dans l'en-tête : pas de coffre dessiné seul dans l'encadré.
+    // Tuile « Coffre du jour » grisée tant que les missions ne sont pas faites (#880), comme la série.
     expect(within(list).getByTestId('mini-coffre')).toBeInTheDocument();
-    expect(within(list).queryByTestId('coffre-du-jour')).not.toBeInTheDocument();
+    expect(within(list).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'locked');
     expect(within(list).queryByText('Récompenses')).not.toBeInTheDocument();
     for (const frame of [region, list]) {
       expect(frame.textContent).not.toMatch(/Fais les quêtes|bûche/);
@@ -207,7 +207,8 @@ describe('accueil : carte du jour', () => {
     ).toBeInTheDocument();
     expect(missions(region)).toHaveTextContent('Affronte un boss : fait');
     expect(within(region).getByTestId('mini-coffre')).toBeInTheDocument();
-    expect(within(region).queryByRole('button', { name: /Ouvrir le coffre du jour/ })).not.toBeInTheDocument();
+    expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'locked');
+    expect(within(region).queryByRole('button', { name: /coffre/i })).not.toBeInTheDocument();
   });
 
   it('missions faites : bouton « Ouvrir le coffre du jour » sous la liste, puis en-tête « Coffre ouvert »', async () => {
@@ -221,15 +222,13 @@ describe('accueil : carte du jour', () => {
     expect(within(missions(region)).queryByRole('button')).not.toBeInTheDocument();
     expect(missions(region)).toHaveTextContent('Affronte un boss : fait');
     expect(missions(region)).toHaveTextContent('5 réponses seul du premier coup : fait, 5/5');
-    // Toujours pas de coffre dessiné seul : le bouton sous la liste, et le mini-coffre dans l'en-tête.
-    expect(within(region).queryByTestId('coffre-du-jour')).not.toBeInTheDocument();
+    // Tuile « Coffre du jour » prête (même tuile que la série, #880) + mini-coffre dans l'en-tête.
+    expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'ready');
     expect(within(region).getByTestId('mini-coffre')).toBeInTheDocument();
-    const open = within(region).getByRole('button', { name: 'Ouvrir le coffre du jour' });
-    expect(open).toHaveAttribute('data-testid', 'ouvrir-coffre-du-jour');
-    await user.click(open);
+    await user.click(within(region).getByTestId('coffre-du-jour'));
     expect(await screen.findByText('Un coffre de bronze !')).toBeInTheDocument();
     await waitFor(() => expect(within(region).getByTestId('coffre-ouvert')).toHaveTextContent('Coffre ouvert'));
-    expect(within(region).queryByTestId('ouvrir-coffre-du-jour')).not.toBeInTheDocument();
+    expect(within(region).getByTestId('coffre-du-jour')).toHaveAttribute('data-state', 'claimed');
     expect(server.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/daily/chest'))).toHaveLength(1);
   });
 
