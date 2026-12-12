@@ -140,9 +140,9 @@ qui désigne un profil, une partie ou un combat appelle d'abord `owns.profile()`
 
 `modules/daily` tire les quêtes au premier appel du jour (`daily_quests`, clé profil + jour), les
 valide sur les réponses, parties et médailles enregistrées, ouvre le coffre du jour une seule fois
-calcule la série de feu, attribue ses coffres (`streak_chests`,
-[ADR 0054](../adr/0054-serie-de-feu.md)) et lit les jours joués (fuseau de la famille). Règles pures :
-`packages/engine/src/daily.ts` ([ADR 0049](../adr/0049-rendez-vous-du-jour.md)).
+calcule le feu de la semaine, attribue ses étapes (`fire_steps`, `fire_chests`,
+[ADR 0070](../adr/0070-feu-de-la-semaine-metro.md)) et lit les jours joués (fuseau de la famille). Règles
+pures : `packages/engine/src/daily.ts` ([ADR 0049](../adr/0049-rendez-vous-du-jour.md)).
 
 ## Récompenses des duels (arène)
 

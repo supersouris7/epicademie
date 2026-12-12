@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import type { Daily } from '../packages/shared/src/index.ts';
+import type { Daily, WeekFire } from '../packages/shared/src/index.ts';
+import { weekDays, weekOf } from '../packages/engine/src/index.ts';
 import { createFirstProfile, signupFamily } from './family.ts';
 
 /**
@@ -24,6 +25,22 @@ async function readDaily(page: Page): Promise<Daily> {
   const headers = { origin: new URL(page.url()).origin };
   const profiles = (await (await page.request.get('/api/v1/profiles', { headers })).json()) as { id: string }[];
   return (await (await page.request.get(`/api/v1/profiles/${profiles[0]?.id}/daily`)).json()) as Daily;
+}
+
+/** Feu de la semaine simulé : `logs` jours joués ; `pending` : étape coffre gagnée mais pas ouverte. */
+function fireOf(day: string, logs: number, pending: readonly number[] = []): WeekFire {
+  const week = weekOf(day);
+  return {
+    week: week[0] ?? day,
+    days: weekDays(week, new Set(week.slice(0, logs))),
+    logs,
+    steps: ([2, 4, 7] as const).map((rank) => ({
+      days: rank,
+      granted: logs >= rank,
+      opened: rank === 4 ? logs >= rank && !pending.includes(rank) : true,
+      item: rank === 7 && logs >= rank ? 'soin' : null,
+    })),
+  };
 }
 
 /** Ouvre un contexte enregistré en vidéo (écran donné), avec la session de la famille créée. */
@@ -157,31 +174,25 @@ test('captures : coffres à échelle unique, montée, série et chemins', async 
       await keepVideo(tab, born, shown, `${screen}-serie`);
     }
 
-    // 3. Barre de série et chemin d'une matière (« 2 coffres d'argent »).
+    // 3. Ligne du feu de la semaine et chemin d'une matière (« 2 coffres d'argent »).
     {
       const { context, tab } = await recorded(browser, state, screen);
       await tab.route('**/api/v1/profiles/*/daily', (route) =>
         route.fulfill({
           json: {
             ...daily,
-            streak: {
-              days: 4,
-              chests: [
-                { days: 4, granted: true, opened: false },
-                { days: 7, granted: false, opened: false },
-              ],
-            },
+            fire: fireOf(daily.day, 4, [4]),
           } satisfies Daily,
         }),
       );
-      await tab.route('**/api/v1/profiles/*/daily/streak/catch-up', (route) =>
-        route.fulfill({ json: { chests: [], keys: [] } }),
+      await tab.route('**/api/v1/profiles/*/daily/fire/catch-up', (route) =>
+        route.fulfill({ json: { chests: [], weeks: [], steps: [] } }),
       );
       await tab.goto('/hub');
       const opening = tab.getByTestId('daily-opening');
       if (await opening.isVisible().catch(() => false)) await opening.click();
       await tab.waitForTimeout(1200);
-      await tab.screenshot({ path: `${dir}/${screen}-barre-serie.png`, scale: 'css' });
+      await tab.screenshot({ path: `${dir}/${screen}-feu-semaine.png`, scale: 'css' });
       const rewards = [
         { kind: 'matiere', target: 'maths:5e', tier: 'bronze', chestPending: false, titlePending: false },
       ];

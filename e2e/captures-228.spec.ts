@@ -43,7 +43,7 @@ test('captures de démonstration', async ({ browser }, info) => {
     ['tom', tom],
   ] as const) {
     await page.goto('/jour');
-    await expect(page.getByRole('region', { name: 'Série quotidienne' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Feu de la semaine' })).toBeVisible();
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${dir}/${n}-serie-${who}.png` });
   }

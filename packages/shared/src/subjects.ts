@@ -25,7 +25,7 @@ export interface SubjectInfo {
 
 export const SUBJECTS: readonly SubjectInfo[] = [
   { id: 'maths', name: 'Maths', color: 'maths', available: true },
-  { id: 'francais', name: 'Français', color: 'francais', available: false },
+  { id: 'francais', name: 'Français', color: 'francais', available: true },
   { id: 'sciences', name: 'Sciences', color: 'sciences', available: true },
   { id: 'anglais', name: 'Anglais', color: 'anglais', available: true },
   { id: 'espagnol', name: 'Espagnol', color: 'espagnol', available: true },

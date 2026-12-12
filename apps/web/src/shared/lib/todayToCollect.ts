@@ -4,7 +4,7 @@ import { request } from '../api/client.ts';
 
 /**
  * Quelque chose à récupérer dans l'onglet « Aujourd'hui » (pastille jaune) : coffre du jour prêt et pas encore pris,
- * ou coffre de la série gagné et pas encore ouvert. Même clé de cache que le rendez-vous du jour (`dailyQuery`).
+ * ou coffre de flamme de la semaine gagné et pas encore ouvert. Même clé de cache que le rendez-vous du jour (`dailyQuery`).
  */
 export function useTodayToCollect(profileId: string): boolean {
   const { data } = useQuery({
@@ -13,5 +13,6 @@ export function useTodayToCollect(profileId: string): boolean {
     staleTime: 0,
   });
   if (!data) return false;
-  return (data.chest.ready && !data.chest.opened) || data.streak.chests.some((c) => c.granted && !c.opened);
+  const fireChest = data.fire.steps.find((s) => s.days === 4);
+  return (data.chest.ready && !data.chest.opened) || (fireChest?.granted === true && !fireChest.opened);
 }

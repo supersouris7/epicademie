@@ -33,17 +33,6 @@ export async function expectSmoothFire(page: Page, info: TestInfo, canvas: Locat
   await frameStats(page, info, name);
 }
 
-/**
- * Même contrôle de fluidité pour une flamme en sprites (CSS `steps` sur `transform` d'une image) :
- * le transform calculé change entre deux images, puis les images de la page se suivent sans gel.
- */
-export async function expectSmoothSprite(page: Page, info: TestInfo, sprite: Locator, name: string): Promise<void> {
-  await sprite.scrollIntoViewIfNeeded();
-  const drawing = () => sprite.evaluate((root: HTMLElement) => getComputedStyle(root.querySelector('img')!).transform);
-  await expect.poll(drawing).not.toBe(await drawing());
-  await frameStats(page, info, name);
-}
-
 /** Les images de la page se suivent sans gel, processeur ralenti 4 fois (téléphone d'entrée de gamme). */
 async function frameStats(page: Page, info: TestInfo, name: string): Promise<void> {
   const cpu = await page.context().newCDPSession(page);

@@ -734,9 +734,9 @@ export const dailyQuests = pgTable(
 );
 
 /**
- * Coffres de la série de feu (docs/adr/0054), une ligne par profil, cycle (désigné par son premier
- * jour, « famille ») et rang du coffre dans le cycle : la clé primaire garantit une seule
- * attribution. `unseenChest` : coffre pas encore montré à l'écran. Supprimée avec le profil.
+ * Ancienne série de feu, plus écrite (docs/adr/0070) : gardée pour l'export et l'effacement.
+ * Coffres de la série (docs/adr/0054), une ligne par profil, cycle (désigné par son premier
+ * jour, « famille ») et rang du coffre dans le cycle. Supprimée avec le profil.
  */
 export const streakChests = pgTable(
   'streak_chests',
@@ -775,10 +775,10 @@ export const fireChests = pgTable(
 );
 
 /**
- * Ancien feu de la semaine, plus écrit (docs/adr/0054).
- * Étapes du feu de la semaine attribuées (docs/adr/0052), une ligne par profil, semaine « famille »
- * (désignée par son lundi) et étape (en jours joués) : la clé primaire garantit une seule
- * attribution. `item` : objet bonus reçu. Supprimée avec le profil.
+ * Étapes du feu de la semaine attribuées (docs/adr/0052, 0070), une ligne par profil, semaine
+ * « famille » (désignée par son lundi) et étape (en jours joués : 2, 4 ou 7) : la clé primaire
+ * garantit une seule attribution par semaine. `item` : objet bonus reçu (étape 7). Supprimée avec
+ * le profil.
  */
 export const fireSteps = pgTable(
   'fire_steps',
@@ -788,7 +788,7 @@ export const fireSteps = pgTable(
       .references(() => profiles.id, { onDelete: 'cascade' }),
     week: date('week', { mode: 'string' }).notNull(),
     days: integer('days').notNull(),
-    item: text('item'),
+    item: text('item').$type<ItemId | null>(),
     grantedAt: timestamp('granted_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.profileId, t.week, t.days] })],
