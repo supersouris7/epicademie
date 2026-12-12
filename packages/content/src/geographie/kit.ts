@@ -6,6 +6,8 @@ import { choice } from '../build.ts';
 export const PROGRAMME = 'cycle3-2020';
 /** Programme du cycle 4 (registre `sources.ts`) : source par défaut des notions de 5e, 4e et 3e. */
 export const PROGRAMME_C4 = 'cycle4-2020';
+/** Programme du cycle 3 de l’arrêté du 22 avril 2026 (BO n° 22 du 28 mai 2026, annexe 4) : source des repères du CM2. */
+export const PROGRAMME_C3_2026 = 'ge-cycle3-2026';
 
 /** Fait cité : question à choix, texte à trous, citation exacte de la source `src`. */
 /** Explication guidée propre à une question : deux bulles « quoi faire » (la réponse suit) et un indice ciblé. */
@@ -54,6 +56,8 @@ export interface DocQuestion extends Guide {
 export interface Notion {
   /** Classe citée dans la source de la leçon et sous les textes à lire (CM1 si absente). */
   readonly classe?: 'CM1' | 'CM2' | '6e' | '5e' | '4e' | '3e';
+  /** Programme de référence de la notion (identifiant du registre ; celui de la classe si absent). */
+  readonly programme?: string;
   readonly id: string;
   readonly title: string;
   readonly hint: string;
@@ -64,6 +68,7 @@ export interface Notion {
   /** Explications en 3 ou 4 bulles guidées aussi pour les associations et les remises en ordre. */
   readonly guide?: boolean;
   readonly memo: readonly string[];
+  /** « Pourquoi apprendre ça ? » (docs/contenus/README.md §9) : au moins une phrase pour un nouveau lot. */
   readonly faits: readonly Fait[];
   readonly paires3: readonly (readonly [string, string])[];
   readonly paires5: readonly (readonly [string, string])[];
@@ -104,13 +109,16 @@ const nomClasse = (classe: string) => NOMS[classe] ?? classe;
 
 const cycle4 = (classe: string) => classe === '5e' || classe === '4e' || classe === '3e';
 
-/** Programme de la classe : cycle 4 de la 5e à la 3e, cycle 3 sinon. */
-const programmeOf = (classe: string) => (cycle4(classe) ? PROGRAMME_C4 : PROGRAMME);
+/** Programme de la notion : celui de sa classe (cycle 4 de la 5e à la 3e, cycle 3 sinon), sauf si la notion en cite un autre. */
+const programmeOf = (classe: string, programme?: string) => programme ?? (cycle4(classe) ? PROGRAMME_C4 : PROGRAMME);
 
-const prog = (classe: string) =>
-  cycle4(classe)
+const prog = (classe: string, programme?: string): string => {
+  if (programme === PROGRAMME_C3_2026)
+    return `Programme du cycle 3 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, annexe 4), géographie, classe de ${nomClasse(classe)}`;
+  return cycle4(classe)
     ? `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020), géographie, classe de ${nomClasse(classe)}`
     : `Programme du cycle 3 (BOEN n° 31 du 30 juillet 2020, version 2023), géographie, classe de ${nomClasse(classe)}`;
+};
 
 /** Mélange jusqu'à ce que l'ordre ne soit pas déjà le bon (validate.ts l'exige). */
 export function shuffled<T>(rng: Rng, items: readonly T[]): T[] {
@@ -122,7 +130,8 @@ export function shuffled<T>(rng: Rng, items: readonly T[]): T[] {
 
 /** Première bulle selon l’éditeur de la source (préfixe de son identifiant) ; dictionnaire par défaut. */
 const lookup = (src: string): string => {
-  if (src === PROGRAMME || src === PROGRAMME_C4) return 'Cherchons ce que dit le programme';
+  if (src === PROGRAMME || src === PROGRAMME_C4 || src === PROGRAMME_C3_2026)
+    return 'Cherchons ce que dit le programme';
   if (src.startsWith('eduscol-')) return 'Cherchons ce que dit la ressource Éduscol';
   if (src.startsWith('ghsl-')) return 'Cherchons ce que dit l’atlas de la Commission européenne (en anglais)';
   if (src.startsWith('insee-')) return 'Cherchons ce que dit l’INSEE';
@@ -298,7 +307,7 @@ function level5(rng: Rng, n: Notion): QuestionDraft {
 
 /** Sources du registre citées par une notion (le programme de sa classe, plus celles de ses faits). */
 export function sourcesOf(n: Notion): string[] {
-  const programme = programmeOf(n.classe ?? 'CM1');
+  const programme = programmeOf(n.classe ?? 'CM1', n.programme);
   const all = [...n.faits, ...n.libres, ...n.docs.flatMap(docQuestions)].map((f) => f.src ?? programme);
   if (n.consigne) all.push(n.consigne.src);
   return [...new Set([programme, ...all, ...(n.sens?.map((s) => s.source) ?? []), ...(n.sources ?? [])])];
@@ -312,7 +321,8 @@ export function notion(n: Notion): Skill {
     levels: 5,
     version: n.version ?? 1,
     ...(n.sens ? { sens: n.sens } : {}),
-    lesson: { memo: n.memo, source: prog(n.classe ?? 'CM1'), sources: sourcesOf(n) },
+    lesson: { memo: n.memo, source: prog(n.classe ?? 'CM1', n.programme), sources: sourcesOf(n) },
+    ...(n.sens ? { sens: n.sens } : {}),
     generate: (rng: Rng, level: Level): QuestionDraft => {
       const carte = n.carte && rng.int(0, 1) === 0 ? n.carte(rng, level) : undefined;
       if (carte) return carte;

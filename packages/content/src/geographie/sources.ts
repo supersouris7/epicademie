@@ -1,4 +1,5 @@
 import { CONSULTED, CONSULTED_GE_CM2, tlfi, academie, type Source } from '../sources-outils.ts';
+import { PROGRAMME_C3_2026 } from './kit.ts';
 
 /** Articles et définitions relevés pour le lot ge-6e-01 (25/11/2026). */
 const CONSULTED_GE_6E = '2026-11-25';
@@ -76,6 +77,14 @@ const geoconfluences = (
 
 /** Sources de géographie (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
+  {
+    id: PROGRAMME_C3_2026,
+    title: 'Programme d’histoire-géographie du cycle 3 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, annexe 4)',
+    publisher: 'Ministère de l’Éducation nationale',
+    url: 'https://www.education.gouv.fr/sites/default/files/document/annexe-4-programme-d-histoire-geographie-cycle-3-516779.pdf',
+    textDate: '2026-05-28',
+    consultedOn: CONSULTED_GE_CM2,
+  },
   {
     id: 'cnrtl-fleuve',
     title: 'Trésor de la langue française informatisé, article « fleuve »',
@@ -1000,6 +1009,7 @@ export const SOURCES: readonly Source[] = [
     textDate: '2020-12-09',
     consultedOn: '2026-11-26',
   },
+  // Lot ge-cm1-04 : repères sur la France (régions, fleuves, massifs, mers et océans).
   // Lot ge-3e-02 : aménager le territoire (3e).
   geoconfluences(
     'amenagement-du-territoire',
@@ -1211,8 +1221,9 @@ export const SOURCES: readonly Source[] = [
     publisher: 'INSEE',
     url: 'https://www.insee.fr/fr/statistiques/fichier/8377162/v_region_2025.csv',
     textDate: '2025-01-01',
-    consultedOn: '2026-11-29',
+    consultedOn: '2026-12-10',
   },
+  geoconfluences('mer', 'Mer', 'mer', '2025-01-31', '2026-12-10'),
   ...(
     [
       ['guadeloupe', 'Guadeloupe'],

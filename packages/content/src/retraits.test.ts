@@ -51,7 +51,9 @@ describe('chapitres hors du programme du CM1 (arrêté du 22 avril 2026)', () =>
   });
 
   it('les chapitres gratuits du CM1 et du CM2 ne changent pas', () => {
-    for (const id of ['gcm1-regions', 'hcm1-reperes', 'hcm2-reperes']) expect(isFreeChapter(id)).toBe(true);
+    // « Repères : la France » rebasculé au CM2 : le chapitre gratuit du CM1 en géographie est « Les lieux où j’habite ».
+    for (const id of ['gcm1-lieux', 'hcm1-reperes', 'hcm2-reperes']) expect(isFreeChapter(id)).toBe(true);
+    expect(isFreeChapter('gcm2-regions')).toBe(false);
     expect(isFreeChapter('hcm1-revolution-empire')).toBe(false);
   });
 });

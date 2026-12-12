@@ -166,4 +166,8 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'g4-reperes-flux-migratoires', version: 2, lot: 'rp-ge-4e-04', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'g4-reperes-routes-maritimes', version: 2, lot: 'rp-ge-4e-04', date: '2026-12-08', verdict: 'ok' },
   { skillId: 'g4-reperes-vocabulaire', version: 2, lot: 'rp-ge-4e-04', date: '2026-12-08', verdict: 'ok' },
+  { skillId: 'gcm1-regions', version: 2, lot: 'ge-cm1-04', date: '2026-12-12', verdict: 'ok' },
+  { skillId: 'gcm1-fleuves', version: 1, lot: 'ge-cm1-04', date: '2026-12-12', verdict: 'ok' },
+  { skillId: 'gcm1-massifs', version: 1, lot: 'ge-cm1-04', date: '2026-12-12', verdict: 'ok' },
+  { skillId: 'gcm1-mers-oceans', version: 1, lot: 'ge-cm1-04', date: '2026-12-12', verdict: 'ok' },
 ];

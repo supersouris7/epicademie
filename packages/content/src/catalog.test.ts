@@ -91,7 +91,9 @@ describe('catalogue', () => {
       const created = c.id === 'hcm1-revolution-empire' ? 'cm1' : c.grade;
       const prefix = `${letter ?? '?'}${grade[created]}`;
       expect(c.id.startsWith(prefix), c.id).toBe(true);
-      for (const s of withBoss(c)) expect(s.id.startsWith(prefix), s.id).toBe(true);
+      // « gcm2-regions » (rebasculé du CM1) garde les identifiants de notions « gcm1- ».
+      const skillPrefix = c.id === 'gcm2-regions' ? `${letter ?? '?'}cm1-` : prefix;
+      for (const s of withBoss(c)) expect(s.id.startsWith(skillPrefix), s.id).toBe(true);
     }
   });
 
