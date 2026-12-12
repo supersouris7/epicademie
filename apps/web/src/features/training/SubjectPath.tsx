@@ -22,7 +22,6 @@ import { PathList, PathStep, RewardsHeading } from '../../shared/ui/Path.tsx';
 import { useMasteryRewards, useSkills } from './api.ts';
 import { claimedTier, classTierCondition, earnedTier, pendingTiers, trophyName } from './mastery.ts';
 import { ChestReward, TitleReward, useCollect } from './MasteryViews.tsx';
-import { SubjectTrophyBadge } from './TitleArt.tsx';
 import { TitlesDialog } from './TitlesDialog.tsx';
 
 /**
@@ -95,7 +94,6 @@ function SubjectStep({
         subject={s}
         grade={grade}
         relic={relic}
-        badge={hasContent ? <SubjectTrophyBadge tier={trophy} /> : undefined}
         {...(hasContent
           ? {
               progress: {
