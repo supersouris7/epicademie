@@ -859,14 +859,6 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     family: 'geometrie',
   },
   {
-    id: 'hypotenuse',
-    word: 'hypoténuse',
-    forms: ['hypoténuse', 'hypoténuses'],
-    definition: 'Dans un triangle rectangle, le côté le plus long, en face de l’angle droit.',
-    example: 'Dans un triangle 3-4-5, l’hypoténuse mesure 5.',
-    family: 'geometrie',
-  },
-  {
     id: 'cote-adjacent',
     word: 'côté adjacent',
     forms: ['côté adjacent', 'côtés adjacents'],
