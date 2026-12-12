@@ -112,6 +112,19 @@ describe('duel en temps réel', () => {
     a.emit('duel:leave');
   }, 30_000);
 
+  it('création sans matière débloquée : refus explicite « duel:locked », jamais un silence', async () => {
+    const { cookie } = await t.signup('sans-medaille@famille.test');
+    const kim = await profile('Kim', '6e', cookie);
+    const a = join(kim.id, cookie);
+    await connected(a, kim.id);
+    // Aucune médaille : le serveur doit répondre (refus neutre), pas ignorer le message.
+    const locked = once<DuelLocked>(a, 'duel:locked');
+    const noGame = once<DuelOpenGame[]>(a, 'duel:games', (l) => l.some((g) => g.mine)).catch(() => null);
+    a.emit('duel:create', { subjects: ['maths'] });
+    expect(await locked).toEqual({ to: kim.id, message: DUEL_LOCKED_MESSAGE });
+    expect(await Promise.race([noGame, new Promise<null>((r) => setTimeout(() => r(null), 500))])).toBeNull();
+  }, 30_000);
+
   it('verrou lu en base ; partie sur les notions médaillées, sans rien écrire (ni médaille ni gain)', async () => {
     const lea = await profile('Léa', 'cm1');
     const tom = await profile('Tom', '4e');

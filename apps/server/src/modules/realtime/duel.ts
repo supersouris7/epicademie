@@ -532,6 +532,45 @@ function createSalon(deps: DuelDeps, registry: Registry, match: ReturnType<typeo
   };
 }
 
+interface CreateOpenCtx {
+  readonly free: (id: string) => boolean;
+  readonly cooling: ReturnType<typeof createCooldown>;
+  readonly checking: Map<string, object>;
+  readonly opens: Map<string, OpenGame>;
+  readonly playable: (profileId: string, asked: readonly SubjectId[]) => Promise<SubjectId[]>;
+  readonly openGame: (from: string, mine: SubjectId[], existing: OpenGame | undefined, fallback: Profile) => void;
+  readonly publish: (force?: string) => void;
+}
+
+/**
+ * Ouvre une partie dans les matières cochées et débloquées du joueur ; elle remplace la
+ * précédente. Les joueurs liés la voient dans leur liste.
+ */
+async function createOpen(ctx: CreateOpenCtx, profile: Profile, { subjects }: DuelCreate): Promise<void> {
+  const { free, cooling, checking, opens, playable, openGame, publish } = ctx;
+  const from = profile.id;
+  const asked = [...new Set(subjects)].filter(isOpenSubject);
+  if (asked.length === 0 || !free(from)) return;
+  const existing = opens.get(from);
+  // Trop tôt : la partie en cours reste, la liste est simplement renvoyée.
+  if (cooling.has(from)) {
+    publish(from);
+    return;
+  }
+  cooling.start(from);
+  const token = {};
+  checking.set(from, token);
+  let mine: SubjectId[] = [];
+  try {
+    const found = await playable(from, asked);
+    // Départ ou coupure pendant la vérification : abandonnée.
+    if (checking.get(from) === token) mine = found;
+  } finally {
+    if (checking.get(from) === token) checking.delete(from);
+  }
+  openGame(from, mine, existing, profile);
+}
+
 export function createDuels(deps: DuelDeps) {
   const { presence, isBusyElsewhere, onBusyChange } = deps;
   const registry = createRegistry(deps);
@@ -561,46 +600,29 @@ export function createDuels(deps: DuelDeps) {
   const checking = new Map<string, object>();
   /** Parties en cours de jonction (vérification des matières) : une seule à la fois. */
   const joining = new Set<string>();
-
+  /** Ouvre (ou refuse explicitement, #882) la partie d'un joueur dont les matières viennent d'être vérifiées. */
+  const openGame = (from: string, mine: SubjectId[], existing: OpenGame | undefined, fallback: Profile): void => {
+    if (!free(from)) return;
+    // Aucune matière débloquée : refus explicite (#882), pas un silence qui bloque l'écran.
+    if (mine.length === 0) {
+      emit(from, 'duel:locked', lockedNotice(from));
+      return;
+    }
+    if (existing && opens.get(from) === existing && sameSubjects(existing.subjects, mine)) {
+      publish(from);
+      return;
+    }
+    removeOpen(from);
+    leaveOver(from);
+    addOpen(duelPlayer(presence.profile(from) ?? fallback, presence.familyOf(from) ?? ''), mine);
+  };
   return {
     /** Le joueur est-il en salon ou en duel (non invitable à autre chose) ? */
     isBusy,
     count: () => duels.size,
 
-    /**
-     * Ouvre une partie dans les matières cochées et débloquées du joueur ; elle remplace la
-     * précédente. Les joueurs liés la voient dans leur liste.
-     */
-    async create(profile: Profile, { subjects }: DuelCreate): Promise<void> {
-      const from = profile.id;
-      const asked = [...new Set(subjects)].filter(isOpenSubject);
-      if (asked.length === 0 || !free(from)) return;
-      const existing = opens.get(from);
-      // Trop tôt : la partie en cours reste, la liste est simplement renvoyée.
-      if (cooling.has(from)) {
-        publish(from);
-        return;
-      }
-      cooling.start(from);
-      const token = {};
-      checking.set(from, token);
-      let mine: SubjectId[] = [];
-      try {
-        const found = await playable(from, asked);
-        // Départ ou coupure pendant la vérification : abandonnée.
-        if (checking.get(from) === token) mine = found;
-      } finally {
-        if (checking.get(from) === token) checking.delete(from);
-      }
-      if (mine.length === 0 || !free(from)) return;
-      if (existing && opens.get(from) === existing && sameSubjects(existing.subjects, mine)) {
-        publish(from);
-        return;
-      }
-      removeOpen(from);
-      leaveOver(from);
-      addOpen(duelPlayer(presence.profile(from) ?? profile, presence.familyOf(from) ?? ''), mine);
-    },
+    create: (profile: Profile, body: DuelCreate) =>
+      createOpen({ free, cooling, checking, opens, playable, openGame, publish }, profile, body),
 
     /**
      * Rejoint la partie ouverte d'un joueur lié : le salon s'ouvre pour les deux. Il faut au moins
