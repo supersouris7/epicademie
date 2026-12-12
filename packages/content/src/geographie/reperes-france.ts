@@ -175,6 +175,7 @@ const carteRegions = (rng: Rng, level: Level): QuestionDraft => {
 
 const regions: Notion = {
   classe: 'CM2',
+  programme: PROGRAMME_C3_2026,
   id: 'gcm1-regions',
   title: 'Les régions et leur chef-lieu',
   hint: 'Ce n’est pas toujours la ville la plus connue de la région.',
@@ -366,6 +367,7 @@ const MER_INTER =
 
 const fleuves: Notion = {
   classe: 'CM2',
+  programme: PROGRAMME_C3_2026,
   id: 'gcm1-fleuves',
   title: 'Les fleuves de France',
   hint: 'L’eau d’un grand cours d’eau finit à la mer.',
@@ -621,6 +623,7 @@ const F_CHAINE = 'Suite ininterrompue de montagnes généralement élevées cara
 
 const massifs: Notion = {
   classe: 'CM2',
+  programme: PROGRAMME_C3_2026,
   id: 'gcm1-massifs',
   title: 'Les massifs de France',
   hint: 'Pense aux sommets et aux vallées, pas à l’eau.',
@@ -871,6 +874,7 @@ const carteMers = (rng: Rng, level: Level): QuestionDraft => {
 
 const mersOceans: Notion = {
   classe: 'CM2',
+  programme: PROGRAMME_C3_2026,
   id: 'gcm1-mers-oceans',
   title: 'Les mers et océans bordant la France',
   hint: 'Une immense étendue d’eau, ou seulement une partie près d’un rivage ?',

@@ -8,11 +8,12 @@ import type { Referential } from './types.ts';
  */
 export const GEOGRAPHIE_REFERENTIAL: Referential = {
   subject: 'geographie',
-  version: 1,
+  version: 2,
   grades: {
-    cm1: [E('gcm1-lieux'), E('gcm1-regions', 'gcm1-lieux')],
+    cm1: [E('gcm1-lieux')],
     cm2: [
-      E('gcm2-departements', 'gcm1-regions'),
+      E('gcm2-regions', 'gcm1-lieux'),
+      E('gcm2-departements', 'gcm2-regions'),
       E('gcm2-mieux-habiter', 'gcm1-lieux'),
       o('gcm2-se-deplacer', 'gcm2-mieux-habiter'),
       o('gcm2-internet', 'gcm2-se-deplacer'),

@@ -56,6 +56,8 @@ export interface DocQuestion extends Guide {
 export interface Notion {
   /** Classe citée dans la source de la leçon et sous les textes à lire (CM1 si absente). */
   readonly classe?: 'CM1' | 'CM2' | '6e' | '5e' | '4e' | '3e';
+  /** Programme de référence de la notion (identifiant du registre ; celui de la classe si absent). */
+  readonly programme?: string;
   readonly id: string;
   readonly title: string;
   readonly hint: string;
@@ -107,13 +109,16 @@ const nomClasse = (classe: string) => NOMS[classe] ?? classe;
 
 const cycle4 = (classe: string) => classe === '5e' || classe === '4e' || classe === '3e';
 
-/** Programme de la classe : cycle 4 de la 5e à la 3e, cycle 3 sinon. */
-const programmeOf = (classe: string) => (cycle4(classe) ? PROGRAMME_C4 : PROGRAMME);
+/** Programme de la notion : celui de sa classe (cycle 4 de la 5e à la 3e, cycle 3 sinon), sauf si la notion en cite un autre. */
+const programmeOf = (classe: string, programme?: string) => programme ?? (cycle4(classe) ? PROGRAMME_C4 : PROGRAMME);
 
-const prog = (classe: string) =>
-  cycle4(classe)
+const prog = (classe: string, programme?: string): string => {
+  if (programme === PROGRAMME_C3_2026)
+    return `Programme du cycle 3 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, annexe 4), géographie, classe de ${nomClasse(classe)}`;
+  return cycle4(classe)
     ? `Programme du cycle 4 (BOEN n° 31 du 30 juillet 2020), géographie, classe de ${nomClasse(classe)}`
     : `Programme du cycle 3 (BOEN n° 31 du 30 juillet 2020, version 2023), géographie, classe de ${nomClasse(classe)}`;
+};
 
 /** Mélange jusqu'à ce que l'ordre ne soit pas déjà le bon (validate.ts l'exige). */
 export function shuffled<T>(rng: Rng, items: readonly T[]): T[] {
@@ -302,7 +307,7 @@ function level5(rng: Rng, n: Notion): QuestionDraft {
 
 /** Sources du registre citées par une notion (le programme de sa classe, plus celles de ses faits). */
 export function sourcesOf(n: Notion): string[] {
-  const programme = programmeOf(n.classe ?? 'CM1');
+  const programme = programmeOf(n.classe ?? 'CM1', n.programme);
   const all = [...n.faits, ...n.libres, ...n.docs.flatMap(docQuestions)].map((f) => f.src ?? programme);
   if (n.consigne) all.push(n.consigne.src);
   return [...new Set([programme, ...all, ...(n.sens?.map((s) => s.source) ?? []), ...(n.sources ?? [])])];
@@ -316,7 +321,7 @@ export function notion(n: Notion): Skill {
     levels: 5,
     version: n.version ?? 1,
     ...(n.sens ? { sens: n.sens } : {}),
-    lesson: { memo: n.memo, source: prog(n.classe ?? 'CM1'), sources: sourcesOf(n) },
+    lesson: { memo: n.memo, source: prog(n.classe ?? 'CM1', n.programme), sources: sourcesOf(n) },
     ...(n.sens ? { sens: n.sens } : {}),
     generate: (rng: Rng, level: Level): QuestionDraft => {
       const carte = n.carte && rng.int(0, 1) === 0 ? n.carte(rng, level) : undefined;
