@@ -9,7 +9,10 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'pcm1-eau', version: 1, lot: LOT, date: DATE, verdict: 'ok' },
   { skillId: 'pcm1-masse-volume', version: 1, lot: LOT, date: DATE, verdict: 'ok' },
   { skillId: 'pcm1-melanges', version: 1, lot: LOT, date: DATE, verdict: 'ok' },
+  { skillId: 'pcm1-sources-energie', version: 1, lot: 'st-cm1-02', date: DATE, verdict: 'ok' },
+  { skillId: 'pcm1-formes-energie', version: 1, lot: 'st-cm1-02', date: DATE, verdict: 'ok' },
   { skillId: 'pcm1-mouvement', version: 1, lot: 'st-cm1-02', date: DATE, verdict: 'ok' },
+  { skillId: 'pcm1-energie-quotidien', version: 1, lot: 'st-cm1-02', date: DATE, verdict: 'ok' },
   { skillId: 'vcm1-classer', version: 1, lot: 'st-cm1-03', date: '2026-11-25', verdict: 'ok' },
   { skillId: 'vcm1-besoins-animaux', version: 1, lot: 'st-cm1-03', date: '2026-11-25', verdict: 'ok' },
   { skillId: 'vcm1-besoins-vegetaux', version: 1, lot: 'st-cm1-03', date: '2026-11-25', verdict: 'ok' },
@@ -100,4 +103,7 @@ export const RELECTURES: readonly Relecture[] = [
   { skillId: 'tcm1-evolution-objet', version: 1, lot: 'st-cm1-04', date: '2026-12-10', verdict: 'ok' },
   { skillId: 'tcm1-circuit-simple', version: 1, lot: 'st-cm1-04', date: '2026-12-10', verdict: 'ok' },
   { skillId: 'pcm1-mouvement', version: 3, lot: 'rp-st-cm1-02', date: '2026-12-11', verdict: 'ok' },
+  { skillId: 'pcm1-sources-energie', version: 2, lot: 'rp-st-cm1-02', date: '2026-12-12', verdict: 'ok' },
+  { skillId: 'pcm1-formes-energie', version: 2, lot: 'rp-st-cm1-02', date: '2026-12-12', verdict: 'ok' },
+  { skillId: 'pcm1-energie-quotidien', version: 2, lot: 'rp-st-cm1-02', date: '2026-12-12', verdict: 'ok' },
 ];

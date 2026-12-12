@@ -46,6 +46,9 @@ import { conversions } from './conversions.ts';
 import { developpement } from './developpement.ts';
 import { dissolution } from './dissolution.ts';
 import { eau } from './eau.ts';
+import { energieQuotidien } from './energie-quotidien.ts';
+import { formesEnergie } from './energie-formes.ts';
+import { sourcesEnergie } from './energie-sources.ts';
 import { etats } from './etats.ts';
 import { masseVolume } from './masse-volume.ts';
 import { materiaux } from './materiaux.ts';
@@ -81,7 +84,7 @@ export const ST_CHAPTERS: readonly Chapter[] = [
     grade: 'cm1',
     domain: 'physique-chimie',
     title: 'Mouvement et énergie',
-    skills: [mouvement],
+    skills: [sourcesEnergie, formesEnergie, mouvement, energieQuotidien],
   },
   {
     id: 'vcm1-vivant',

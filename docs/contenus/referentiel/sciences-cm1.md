@@ -27,10 +27,9 @@
 
 ## En ligne mais hors du programme du CM1 2026-2027
 
-- `pcm1-mouvement-energie` : les sources et formes d’énergie ne figurent pas au CM1 ; les notions
-  `pcm1-sources-energie`, `pcm1-formes-energie` et `pcm1-energie-quotidien` en ont été retirées (lot rp-st-cm1-02),
-  le chapitre ne garde que `pcm1-mouvement`.
+- `pcm1-mouvement-energie` : les sources et formes d’énergie ne figurent pas au CM1 2026-2027 (programme 2026) ;
+  le lot rp-st-cm1-02 les repasse néanmoins dans le chapitre, conformément au programme du cycle 3 en vigueur
+  (BOEN n° 31 du 30-07-2020) qui est la source du lot st-cm1-02.
 - `pcm1-etats` et `pcm1-eau` : états physiques et changements d’état sont au CM2 (applicable à la rentrée 2027) ; le
   volume (dans `pcm1-masse-volume`) aussi.
-- `pcm1-mouvement` ne traite plus que la mesure d’une distance et d’une durée (`st-cm1-07`) ; la trajectoire et les
-  conversions sont au CM2.
+- `pcm1-mouvement` (trajectoire) : mouvement rectiligne ou circulaire au CM2.
