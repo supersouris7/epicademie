@@ -80,6 +80,15 @@ describe('détecteur : mesures', () => {
 
 /** Notions déjà reprises : le détecteur ne doit plus rien y signaler (bloquant). */
 const REPRISES = [
+  'm5-droite-decimaux',
+  'm5-coordonnees',
+  'm5-volumes',
+  'm5-conversions-volume',
+  'm5-disque',
+  'm5-patron-cube',
+  'm5-symetrie-axiale',
+  'm5-symetrie-centrale',
+  'm5-symetrie-proprietes',
   'emcm1-regles-lois',
   'emcm1-respect-autrui',
   'emcm1-egalite-dignite',
@@ -803,6 +812,17 @@ const REPRISES = [
   'm3-produit-nul',
   'm3-inequation',
   'm3-oppose-expression',
+  // lot ma-3e-n03
+  'm3-thales-longueur',
+  'm3-thales-papillon',
+  'm3-thales-reciproque',
+  'm3-trigo-choisir',
+  'm3-trigo-longueur',
+  'm3-trigo-angle',
+  'm3-sphere',
+  'm3-volume-boule',
+  'm3-sections',
+  // lot ma-3e-n05
   'm3-vecteur-image',
   'm3-vecteurs-egaux',
   'm3-chasles',

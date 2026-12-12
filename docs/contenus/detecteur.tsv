@@ -421,49 +421,29 @@ maths	5e	m5-litteral	m5-developper	entrainement	2.00	bulle-sans-action=90, consi
 maths	5e	m5-parallelogrammes	m5-para-aire	entrainement	2.00	bulle-sans-action=90, phrase-longue=90	
 maths	5e	m5-probabilites	m5-probas-vocab	entrainement	2.00	bulle-sans-action=90, consigne-sans-verbe=90	
 maths	5e	m5-litteral	m5-reduire	entrainement	2.00	bulle-sans-action=90, consigne-sans-verbe=90	
-maths	5e	m5-symetries	m5-symetrie-axiale	entrainement	2.00	bulle-sans-action=90, phrase-longue=91	
-maths	5e	m5-symetries	m5-symetrie-centrale	entrainement	2.00	bulle-sans-action=90, phrase-longue=91	
 maths	5e	m5-statistiques	m5-diagrammes	entrainement	1.68	bulle-sans-action=90, etapes-nombre=60, phrase-longue=1	
 maths	5e	m5-statistiques	m5-effectifs-frequences	entrainement	1.68	etapes-nombre=60, bulle-sans-action=90, memo-long=1	
-maths	5e	m5-relatifs	m5-relatifs-vocab	entrainement	1.68	bulle-sans-action=90, etapes-nombre=30, consigne-sans-verbe=30, memo-long=1	
 maths	5e	m5-puissances	m5-carres	entrainement	1.67	etapes-nombre=60, bulle-sans-action=90	
-maths	5e	m5-symetries	m5-symetrie-proprietes	entrainement	1.67	bulle-sans-action=90, consigne-sans-verbe=60	
 maths	5e	m5-proportionnalite	m5-pourcentages	entrainement	1.59	etapes-nombre=52, bulle-sans-action=90, memo-long=1	
 maths	5e	m5-parallelogrammes	m5-conversions-longueur-aire	entrainement	1.48	bulle-sans-action=90, phrase-longue=42, memo-long=1	
-maths	5e	m5-espace	m5-patron-cube	entrainement	1.40	bulle-sans-action=90, phrase-longue=36	
-maths	5e	m5-fractions	m5-fractions-comparer	entrainement	1.36	etapes-nombre=31, bulle-sans-action=90, memo-long=1	
 maths	5e	m5-probabilites	m5-probas-calcul	entrainement	1.36	bulle-sans-action=90, peu-de-variantes=2, etapes-nombre=30	
 maths	5e	m5-proportionnalite	m5-coefficient	entrainement	1.34	etapes-nombre=30, bulle-sans-action=90, memo-long=1	
 maths	5e	m5-fonctions	m5-fonctions-graphique	entrainement	1.34	bulle-sans-action=90, phrase-longue=31	
 maths	5e	m5-probabilites	m5-probas-frequences	entrainement	1.34	bulle-sans-action=90, etapes-nombre=30, memo-long=1	
 maths	5e	m5-algorithmique	m5-blocs-valeur	entrainement	1.02	bulle-sans-action=90, memo-long=1, phrase-longue=1	
-maths	5e	m5-espace	m5-conversions-volume	entrainement	1.02	bulle-sans-action=90, memo-long=1, phrase-longue=1	
 maths	5e	m5-litteral	m5-motifs	entrainement	1.02	bulle-sans-action=90, peu-de-variantes=1, memo-long=1	
 maths	5e	m5-puissances	m5-puissances-notation	entrainement	1.02	bulle-sans-action=90, peu-de-variantes=1, memo-long=1	
-maths	5e	m5-espace	m5-disque	entrainement	1.01	bulle-sans-action=90, memo-long=1	
-maths	5e	m5-reperage	m5-droite-decimaux	entrainement	1.01	bulle-sans-action=90, memo-long=1	
 maths	5e	m5-litteral	m5-equations	entrainement	1.01	bulle-sans-action=90, memo-long=1	
 maths	5e	m5-litteral	m5-formules	entrainement	1.01	bulle-sans-action=90, memo-long=1	
-maths	5e	m5-fractions	m5-fractions-dun-nombre	entrainement	1.01	bulle-sans-action=90, memo-long=1	
-maths	5e	m5-fractions	m5-fractions-quotient	entrainement	1.01	bulle-sans-action=90, memo-long=1	
 maths	5e	m5-proportionnalite	m5-propor-reconnaitre	entrainement	1.01	bulle-sans-action=90, memo-long=1	
-maths	5e	m5-relatifs	m5-relatifs-addition	entrainement	1.01	bulle-sans-action=90, memo-long=1	
-maths	5e	m5-relatifs	m5-relatifs-comparer	entrainement	1.01	bulle-sans-action=90, memo-long=1	
-maths	5e	m5-relatifs	m5-relatifs-problemes	entrainement	1.01	bulle-sans-action=90, memo-long=1	
 maths	5e	m5-triangles	m5-triangle-angles	entrainement	1.01	bulle-sans-action=90, phrase-longue=1	
-maths	5e	m5-espace	m5-volumes	entrainement	1.01	bulle-sans-action=90, memo-long=1	
 maths	5e	m5-algorithmique	m5-blocs-boucle	entrainement	1.00	bulle-sans-action=90	
 maths	5e	m5-fractions	m5-boss-fractions-trajet	boss	1.00	bulle-sans-action=90	
 maths	5e	m5-relatifs	m5-boss-relatifs-ascenseur	boss	1.00	bulle-sans-action=90	
-maths	5e	m5-reperage	m5-coordonnees	entrainement	1.00	bulle-sans-action=90	
 maths	5e	m5-fonctions	m5-fonctions-formule	entrainement	1.00	bulle-sans-action=90	
-maths	5e	m5-fractions	m5-fractions-decimales	entrainement	1.00	bulle-sans-action=90	
-maths	5e	m5-fractions	m5-fractions-droite	entrainement	1.00	bulle-sans-action=90	
-maths	5e	m5-fractions	m5-fractions-egales	entrainement	1.00	bulle-sans-action=90	
 maths	5e	m5-statistiques	m5-moyenne	entrainement	1.00	bulle-sans-action=90	
 maths	5e	m5-proportionnalite	m5-propor-calcul	entrainement	1.00	bulle-sans-action=90	
 maths	5e	m5-puissances	m5-puissances-expressions	entrainement	1.00	bulle-sans-action=90	
-maths	5e	m5-relatifs	m5-relatifs-soustraction	entrainement	1.00	bulle-sans-action=90	
 maths	5e	m5-litteral	m5-substitution	entrainement	1.00	bulle-sans-action=90	
 maths	5e	m5-litteral	m5-tester-egalite	entrainement	1.00	bulle-sans-action=90	
 maths	5e	m5-triangles	m5-triangle-aire	entrainement	1.00	bulle-sans-action=90	
