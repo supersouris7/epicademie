@@ -6,6 +6,8 @@ import { choice } from '../build.ts';
 export const PROGRAMME = 'cycle3-2020';
 /** Programme du cycle 4 (registre `sources.ts`) : source par défaut des notions de 5e, 4e et 3e. */
 export const PROGRAMME_C4 = 'cycle4-2020';
+/** Programme du cycle 3 de l’arrêté du 22 avril 2026 (BO n° 22 du 28 mai 2026, annexe 4) : source des repères du CM2. */
+export const PROGRAMME_C3_2026 = 'ge-cycle3-2026';
 
 /** Fait cité : question à choix, texte à trous, citation exacte de la source `src`. */
 /** Explication guidée propre à une question : deux bulles « quoi faire » (la réponse suit) et un indice ciblé. */
@@ -65,7 +67,6 @@ export interface Notion {
   readonly guide?: boolean;
   readonly memo: readonly string[];
   /** « Pourquoi apprendre ça ? » (docs/contenus/README.md §9) : au moins une phrase pour un nouveau lot. */
-  readonly sens?: readonly Sens[];
   readonly faits: readonly Fait[];
   readonly paires3: readonly (readonly [string, string])[];
   readonly paires5: readonly (readonly [string, string])[];
@@ -124,7 +125,8 @@ export function shuffled<T>(rng: Rng, items: readonly T[]): T[] {
 
 /** Première bulle selon l’éditeur de la source (préfixe de son identifiant) ; dictionnaire par défaut. */
 const lookup = (src: string): string => {
-  if (src === PROGRAMME || src === PROGRAMME_C4) return 'Cherchons ce que dit le programme';
+  if (src === PROGRAMME || src === PROGRAMME_C4 || src === PROGRAMME_C3_2026)
+    return 'Cherchons ce que dit le programme';
   if (src.startsWith('eduscol-')) return 'Cherchons ce que dit la ressource Éduscol';
   if (src.startsWith('ghsl-')) return 'Cherchons ce que dit l’atlas de la Commission européenne (en anglais)';
   if (src.startsWith('insee-')) return 'Cherchons ce que dit l’INSEE';

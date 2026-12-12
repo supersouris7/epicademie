@@ -1,4 +1,5 @@
 import { CONSULTED, CONSULTED_GE_CM2, tlfi, academie, type Source } from '../sources-outils.ts';
+import { PROGRAMME_C3_2026 } from './kit.ts';
 
 /** Articles et définitions relevés pour le lot ge-6e-01 (25/11/2026). */
 const CONSULTED_GE_6E = '2026-11-25';
@@ -76,6 +77,14 @@ const geoconfluences = (
 
 /** Sources de géographie (registre : `sources.ts` à la racine du paquet). */
 export const SOURCES: readonly Source[] = [
+  {
+    id: PROGRAMME_C3_2026,
+    title: 'Programme d’histoire-géographie du cycle 3 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, annexe 4)',
+    publisher: 'Ministère de l’Éducation nationale',
+    url: 'https://www.education.gouv.fr/sites/default/files/document/annexe-4-programme-d-histoire-geographie-cycle-3-516779.pdf',
+    textDate: '2026-05-28',
+    consultedOn: CONSULTED_GE_CM2,
+  },
   {
     id: 'cnrtl-fleuve',
     title: 'Trésor de la langue française informatisé, article « fleuve »',

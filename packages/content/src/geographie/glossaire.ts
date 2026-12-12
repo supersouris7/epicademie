@@ -2880,6 +2880,8 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['golfe', 'golfs'],
     definition: 'Une grande avancée de la mer dans les terres.',
     example: 'Le golfe du Lion, en mer Méditerranée.',
+  },
+  {
     id: 'amenagement-du-territoire',
     word: 'aménagement du territoire',
     forms: ['aménagement du territoire', 'aménagement', 'aménager'],

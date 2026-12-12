@@ -1,22 +1,62 @@
 import type { Level, QuestionDraft, Skill } from '../types.ts';
 import type { Rng } from '../rng.ts';
-import { zoneIds, zoneName } from '../cartes.ts';
+import { choice } from '../build.ts';
+import { zoneIds, zoneName, type MapId } from '../cartes.ts';
 import { REGIONS } from './donnees.generated.ts';
 import { LIGNES_REGIONS } from './regions-insee.ts';
-import { notion, type Fait, type Libre, type Notion } from './kit.ts';
-import { ecritures, repereA, toucher, troisReperes } from './reperes.ts';
+import { notion, PROGRAMME_C3_2026, type Fait, type Libre, type Notion } from './kit.ts';
+import { ecritures, repereA, toucher } from './reperes.ts';
 
 /**
- * CM2, « Repères : la France » (lot ge-cm1-04, rebasculé du CM1) : thème 1 « L’organisation du territoire français »
- * du programme du cycle 3 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, annexe 4, applicable CM2 rentrée 2027) :
- * les dix-huit Régions administratives et leur capitale régionale, les grands fleuves français, les principaux
- * massifs de montagne français. Sources du registre avec citation exacte : INSEE (fichier « Régions » du code officiel géographique 2025),
- * Géoconfluences (glossaire), dictionnaires publiés par le CNRTL. La position des zones vient du registre des cartes.
- * Les textes à lire du niveau 5 sont écrits pour l’exercice.
+ * CM2, « Repères : la France » (lot ge-cm1-04, rebasculé du CM1) : programme du cycle 3 de l’arrêté du 22 avril 2026
+ * (BO n° 22 du 28 mai 2026, annexe 4, applicable CM2 rentrée 2027), thème 1 « L’organisation du territoire français »
+ * (les dix-huit Régions administratives et leur capitale régionale) et thème 2 « Les usages de l’eau douce en France »
+ * (les grands fleuves français, les principaux massifs de montagne français). Sources du registre avec citation exacte :
+ * INSEE (fichier « Régions » du code officiel géographique 2025), Géoconfluences (glossaire), dictionnaires publiés par
+ * le CNRTL. La position des zones vient du registre des cartes. Les textes à lire du niveau 5 sont écrits pour l’exercice.
  */
 
 type Wrong = { readonly label: string; readonly why: string };
 const faux = (...w: [string, string][]): Wrong[] => w.map(([label, why]) => ({ label, why }));
+
+const nom = (map: MapId, zone: string) => zoneName(map, zone) ?? zone;
+
+interface Lieu {
+  readonly zone: string;
+  /** Texte qui désigne le lieu dans la consigne. */
+  readonly cible: string;
+}
+
+/** Niveau 5 : trois repères A, B, C sur la carte, il faut retrouver la lettre d’un lieu donné. */
+const troisReperes = (rng: Rng, map: MapId, lieux: readonly Lieu[], hint: string): QuestionDraft => {
+  const pris = rng.shuffle([...lieux]).slice(0, 3);
+  const reperes = pris.map((l, i) => ({ letter: String.fromCharCode(65 + i), zone: l.zone }));
+  const target = rng.pick(reperes);
+  const cible = pris.find((l) => l.zone === target.zone)?.cible ?? nom(map, target.zone);
+  const wrong = reperes
+    .filter((r) => r.letter !== target.letter)
+    .map((r) => ({
+      label: r.letter,
+      why: `Le repère ${r.letter} montre ${nom(map, r.zone)}, pas ${cible}.`,
+    }));
+  return {
+    prompt: `Sur cette carte, trois repères sont posés. Lequel montre ${cible} ?`,
+    figure: {
+      kind: 'map',
+      map,
+      highlight: reperes.map((r) => r.zone),
+      marks: reperes.map((r) => ({ zone: r.zone, label: r.letter })),
+    },
+    ...choice(rng, target.letter, wrong, true),
+    hint,
+    steps: [
+      `On cherche où se trouve ${cible} sur la carte.`,
+      'On compare avec la position des trois lettres A, B et C.',
+      `Le repère **${target.letter}** montre ${cible}.`,
+    ],
+    targetSeconds: 45,
+  };
+};
 
 /** Fait à saisie libre : mêmes champs pour toutes les notions. */
 const libre = (
@@ -317,9 +357,8 @@ const F_CONFLUENT = 'Le point de rencontre s’appelle un confluent ou une confl
 const F_BASSIN = 'L’ensemble formé par un fleuve et tous ses affluents s’appelle un bassin versant.';
 const F_DIVES = 'la Dives, qui parcourt 105 kilomètres avant de se jeter dans la Manche';
 const F_TET = 'la Têt, qui parcourt 115 km avant de se jeter dans le golfe du Lion';
-const PROG_REPERES = 'Nommer et localiser les grands repères géographiques.';
-const PROG_VOCAB =
-  'description des milieux (relief, hydrologie, climat, végétation) et à celle des formes d’occupation humaine (ville, campagne, activités…)';
+const GE_PROG = PROGRAMME_C3_2026;
+const PROG_REPERES = 'Localiser et nommer sur un fond de carte les repères du thème.';
 
 const G_MER = 'geoconfluences-mer';
 const MER_INTER =
@@ -446,19 +485,8 @@ const fleuves: Notion = {
       ),
       gap: ['Pour un grand repère géographique, on sait le nommer et le ', ' sur la carte.', ['localiser', 'situer']],
       quote: PROG_REPERES,
-      explain: 'Le programme demande de nommer et de localiser les grands repères géographiques.',
-    },
-    {
-      q: 'Quel mot du programme désigne tout ce qui concerne l’eau d’un lieu ?',
-      a: 'l’hydrologie',
-      wrong: faux(
-        ['le relief', 'Le relief, ce sont les hauteurs du sol.'],
-        ['le climat', 'Le climat, c’est le temps qu’il fait.'],
-        ['la végétation', 'La végétation, ce sont les plantes.'],
-      ),
-      gap: ['Pour décrire un milieu, on parle du relief, de l’', ', du climat et de la végétation.', ['hydrologie']],
-      quote: PROG_VOCAB,
-      explain: 'Le programme cite l’hydrologie pour parler de l’eau d’un lieu.',
+      explain: 'Le programme demande de localiser et nommer les repères du thème sur un fond de carte.',
+      src: GE_PROG,
     },
   ],
   paires3: [
@@ -697,7 +725,8 @@ const massifs: Notion = {
       ),
       gap: ['Pour un grand repère géographique, on sait le nommer et le ', ' sur la carte.', ['localiser', 'situer']],
       quote: PROG_REPERES,
-      explain: 'Le programme demande de nommer et de localiser les grands repères géographiques.',
+      explain: 'Le programme demande de localiser et nommer les repères du thème sur un fond de carte.',
+      src: GE_PROG,
     },
   ],
   paires3: [
