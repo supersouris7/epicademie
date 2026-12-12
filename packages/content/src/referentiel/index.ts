@@ -1,6 +1,7 @@
 import type { SubjectId } from '@epicademie/shared';
 import { ANGLAIS_REFERENTIAL } from './anglais.ts';
 import { ESPAGNOL_REFERENTIAL } from './espagnol.ts';
+import { FRANCAIS_REFERENTIAL } from './francais.ts';
 import { GEOGRAPHIE_REFERENTIAL } from './geographie.ts';
 import { MATHS_REFERENTIAL } from './maths.ts';
 import { SCIENCES_REFERENTIAL } from './sciences.ts';
@@ -9,6 +10,7 @@ import type { Competence, Referential, ReferentialGrade } from './types.ts';
 export type { Competence, Referential, ReferentialGrade } from './types.ts';
 export { ANGLAIS_REFERENTIAL } from './anglais.ts';
 export { ESPAGNOL_REFERENTIAL } from './espagnol.ts';
+export { FRANCAIS_REFERENTIAL } from './francais.ts';
 export { GEOGRAPHIE_REFERENTIAL } from './geographie.ts';
 export { MATHS_REFERENTIAL } from './maths.ts';
 export { SCIENCES_REFERENTIAL } from './sciences.ts';
@@ -18,6 +20,7 @@ export const REFERENTIALS: readonly Referential[] = [
   MATHS_REFERENTIAL,
   ANGLAIS_REFERENTIAL,
   ESPAGNOL_REFERENTIAL,
+  FRANCAIS_REFERENTIAL,
   GEOGRAPHIE_REFERENTIAL,
   SCIENCES_REFERENTIAL,
 ];
