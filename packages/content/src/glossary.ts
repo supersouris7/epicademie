@@ -38,6 +38,22 @@ export type GlossaryFamily = keyof typeof GLOSSARY_FAMILIES;
 const DIVISION: Demo = { kind: 'division', dividend: 23, divisor: 5 };
 
 export const GLOSSARY: readonly GlossaryEntry[] = [
+  {
+    id: 'expression-litterale',
+    word: 'expression littérale',
+    forms: ['expression littérale', 'expressions littérales'],
+    definition: 'Un calcul écrit avec au moins une lettre qui représente un nombre.',
+    example: '3x + 2 vaut 14 quand x = 4.',
+    family: 'algebre',
+  },
+  {
+    id: 'egalite',
+    word: 'égalité',
+    forms: ['égalité', 'égalités'],
+    definition: 'Deux écritures reliées par le signe =. Elle est vraie si les deux côtés valent le même nombre.',
+    example: '2 + 3 = 5 est vraie.',
+    family: 'algebre',
+  },
   // ——— La division ———
   {
     id: 'division-euclidienne',
