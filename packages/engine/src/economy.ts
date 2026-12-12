@@ -1,4 +1,4 @@
-import type { ChestRarity, MasteryKind, StreakChestDays } from '@epicademie/shared';
+import type { ChestRarity, FireStepDays, MasteryKind } from '@epicademie/shared';
 
 /**
  * Tirage d'un coffre (docs/adr/0057) : matière de départ (`floor`, jamais descendue) et chance de monter
@@ -51,13 +51,19 @@ export const ECONOMY = {
    */
   dailyChest: { floor: 'commun', rise: DAILY_RISE } as const satisfies ChestDraw,
   /**
-   * Coffres de la série de feu (docs/adr/0054 et 0057), une fois chacun par cycle de 7 jours joués
-   * d'affilée : départ argent au 4e jour, or au 7e, chacun pouvant monter, avec un Indice en plus.
+   * Coffre de flamme (docs/adr/0051 et 0070), étape à 4 jours joués de la semaine, une fois par
+   * semaine : départ or (épique), qui peut monter au diamant, avec un Indice en plus — toujours
+   * plus beau que le coffre du jour.
    */
-  streakChests: {
-    4: { floor: 'rare', rise: [0.25, 0.1] },
-    7: { floor: 'epique', rise: [0.2] },
-  } as const satisfies Record<StreakChestDays, ChestDraw>,
+  fireChest: { floor: 'epique', rise: [0.25] } as const satisfies ChestDraw,
+  /**
+   * Étapes automatiques du feu de la semaine (docs/adr/0052 et 0070), une fois chacune par semaine :
+   * 10 pièces au 2e jour joué, un objet bonus quand les 7 jours le sont.
+   */
+  fireSteps: {
+    2: { coins: 10, items: 0 },
+    7: { coins: 0, items: 1 },
+  } as const satisfies Partial<Record<FireStepDays, { coins: number; items: number }>>,
   /** Défis : XP au plus par partie, bonus de fin compris. */
   defiXpCap: 100,
   /**

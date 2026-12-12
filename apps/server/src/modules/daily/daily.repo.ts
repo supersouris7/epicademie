@@ -1,35 +1,33 @@
-import { and, eq, gt, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   ChestSchema,
   QuestIdSchema,
-  StreakChestKeySchema,
   type Chest,
+  type FireStepDays,
+  type ItemId,
   type QuestId,
-  type StreakChestKey,
 } from '@epicademie/shared';
 import type { Executor } from '../../db/client.ts';
 import {
   attempts,
   dailyQuests,
   duelDailyRewards,
+  fireChests,
+  fireSteps,
   medalRewards,
   sessions,
   skillStates,
-  streakChests,
 } from '../../db/schema.ts';
 
 /**
- * Rendez-vous du jour : la ligne du jour (quêtes tirées, coffre), les coffres de la série attribués
- * et les faits de jeu déjà enregistrés qui les valident. Les jours sont découpés dans le fuseau de la
- * famille.
+ * Rendez-vous du jour : la ligne du jour (quêtes tirées, coffre), les étapes du feu de la semaine
+ * attribuées, le coffre de flamme ouvert et les faits de jeu déjà enregistrés qui les valident.
+ * Les jours sont découpés dans le fuseau de la famille.
  */
 
 /** Colonnes `jsonb` relues en base : validées, jamais castées (docs/adr/0009). */
 const QuestsSchema = z.array(QuestIdSchema);
-
-const streakChestIs = (profileId: string, { cycle, days }: StreakChestKey) =>
-  and(eq(streakChests.profileId, profileId), eq(streakChests.cycle, cycle), eq(streakChests.days, days));
 
 export interface DailyRow {
   readonly quests: QuestId[];
@@ -74,61 +72,70 @@ export function dailyRepo(db: Executor, timeZone: string) {
       return opened.length > 0;
     },
 
-    /** Coffres de la série déjà attribués. */
-    streakChests(profileId: string): Promise<{ cycle: string; days: number; opened: boolean }[]> {
+    /** Étapes du feu de la semaine déjà attribuées. */
+    fireSteps(profileId: string): Promise<{ week: string; days: number; item: ItemId | null }[]> {
       return db
-        .select({
-          cycle: streakChests.cycle,
-          days: streakChests.days,
-          opened: sql<boolean>`${streakChests.openedAt} is not null`,
-        })
-        .from(streakChests)
-        .where(eq(streakChests.profileId, profileId));
+        .select({ week: fireSteps.week, days: fireSteps.days, item: fireSteps.item })
+        .from(fireSteps)
+        .where(eq(fireSteps.profileId, profileId));
     },
 
-    /** Marque un coffre de la série comme attribué ; `false` s'il l'était déjà. */
-    async addStreakChest(profileId: string, key: StreakChestKey, at: Date): Promise<boolean> {
+    /** Marque une étape du feu comme attribuée ; `false` si elle l'était déjà. */
+    async addFireStep(
+      profileId: string,
+      step: { week: string; days: FireStepDays; item?: ItemId | null },
+      at: Date,
+    ): Promise<boolean> {
       const added = await db
-        .insert(streakChests)
-        .values({ profileId, ...key, grantedAt: at })
+        .insert(fireSteps)
+        .values({ profileId, week: step.week, days: step.days, item: step.item ?? null, grantedAt: at })
         .onConflictDoNothing()
-        .returning({ cycle: streakChests.cycle });
+        .returning({ week: fireSteps.week });
       return added.length > 0;
     },
 
-    /** Ouvre un coffre de la série gagné ; `false` s'il n'existe pas ou l'était déjà. */
-    async openStreakChest(profileId: string, key: StreakChestKey, at: Date): Promise<boolean> {
+    /** Semaines dont le coffre de flamme a été ouvert. */
+    fireWeeks(profileId: string): Promise<string[]> {
+      return db
+        .selectDistinct({ week: fireChests.week })
+        .from(fireChests)
+        .where(eq(fireChests.profileId, profileId))
+        .then((rows) => rows.map((r) => r.week));
+    },
+
+    /** Ouvre le coffre de flamme d'une semaine ; `false` s'il l'était déjà. */
+    async openFireChest(profileId: string, week: string, at: Date): Promise<boolean> {
       const opened = await db
-        .update(streakChests)
-        .set({ openedAt: at })
-        .where(and(streakChestIs(profileId, key), isNull(streakChests.openedAt)))
-        .returning({ cycle: streakChests.cycle });
+        .insert(fireChests)
+        .values({ profileId, week, openedAt: at })
+        .onConflictDoNothing()
+        .returning({ week: fireChests.week });
       return opened.length > 0;
     },
 
-    /** Garde un coffre attribué tant qu'il n'a pas été montré. */
-    async keepUnseen(profileId: string, key: StreakChestKey, chest: Chest): Promise<void> {
-      await db.update(streakChests).set({ unseenChest: chest }).where(streakChestIs(profileId, key));
-    },
-
-    /** Coffres attribués pas encore vus, du plus ancien au plus récent. */
-    async unseenStreakChests(profileId: string): Promise<{ key: StreakChestKey; chest: Chest }[]> {
-      const rows = await db
-        .select({ cycle: streakChests.cycle, days: streakChests.days, chest: streakChests.unseenChest })
-        .from(streakChests)
-        .where(and(eq(streakChests.profileId, profileId), isNotNull(streakChests.unseenChest)))
-        .orderBy(streakChests.cycle, streakChests.days);
-      return rows.map(({ chest, ...key }) => ({
-        key: StreakChestKeySchema.parse(key),
-        chest: ChestSchema.parse(chest),
-      }));
-    },
-
-    async seeStreakChests(profileId: string, keys: readonly StreakChestKey[]): Promise<void> {
+    /** Garde un coffre ouvert d'office tant qu'il n'a pas été montré. */
+    async keepUnseen(profileId: string, week: string, chest: Chest): Promise<void> {
       await db
-        .update(streakChests)
+        .update(fireChests)
+        .set({ unseenChest: chest })
+        .where(and(eq(fireChests.profileId, profileId), eq(fireChests.week, week)));
+    },
+
+    /** Coffres de flamme ouverts d'office pas encore vus, du plus ancien au plus récent. */
+    async unseenFireChests(profileId: string): Promise<{ week: string; chest: Chest }[]> {
+      const rows = await db
+        .select({ week: fireChests.week, chest: fireChests.unseenChest })
+        .from(fireChests)
+        .where(and(eq(fireChests.profileId, profileId), isNotNull(fireChests.unseenChest)))
+        .orderBy(fireChests.week);
+      return rows.map(({ week, chest }) => ({ week, chest: ChestSchema.parse(chest) }));
+    },
+
+    async seeFireChests(profileId: string, weeks: readonly string[]): Promise<void> {
+      await db
+        .update(fireChests)
         .set({ unseenChest: null })
-        .where(or(...keys.map((key) => streakChestIs(profileId, key))));
+        .where(and(eq(fireChests.profileId, profileId), inArray(fireChests.week, [...weeks])));
     },
 
     /**

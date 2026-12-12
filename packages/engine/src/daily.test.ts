@@ -1,19 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { CHEST_RARITIES, ITEMS, QUEST_IDS, STREAK_CHEST_DAYS, STREAK_CYCLE, type Chest } from '@epicademie/shared';
+import { CHEST_RARITIES, FIRE_STEP_DAYS, ITEMS, QUEST_IDS, type Chest } from '@epicademie/shared';
 import {
-  cyclePosition,
+  bonusItem,
   DAILY_QUESTS,
   dailyChest,
   drawQuests,
-  dueStreakChests,
+  dueFireSteps,
+  fireChest,
+  fireStepKey,
+  fireStepReward,
+  FIRE_GOAL,
+  FIRE_SINCE,
+  missedFireWeeks,
   questProgress,
   QUEST_TARGETS,
-  STREAK_SINCE,
-  streakChest,
-  streakChestKey,
-  streakOf,
   weekDays,
+  weekLogs,
   weekOf,
+  weekStart,
 } from './daily.ts';
 import { ECONOMY } from './economy.ts';
 import { addDays } from './srs.ts';
@@ -71,65 +75,87 @@ describe('jours de la semaine', () => {
   });
 });
 
-/** `n` jours d'affilée à partir de `first`. */
-const run = (first: string, n: number) => Array.from({ length: n }, (_, i) => addDays(first, i));
-
-describe('série de feu', () => {
-  it('cycles de 7 jours, coffres au 4e et au 7e', () => {
-    expect(STREAK_CYCLE).toBe(7);
-    expect(STREAK_CHEST_DAYS).toEqual([4, 7]);
-    expect([0, 1, 4, 7, 8, 11, 14, 15].map(cyclePosition)).toEqual([0, 1, 4, 7, 1, 4, 7, 1]);
+describe('feu de la semaine', () => {
+  it('étapes à 2, 4 et 7 jours joués ; le lundi désigne la semaine', () => {
+    expect(FIRE_STEP_DAYS).toEqual([2, 4, 7]);
+    expect(FIRE_GOAL).toBe(4);
+    expect(weekStart('2026-12-10')).toBe('2026-12-07'); // jeudi → lundi
+    expect(weekStart('2026-11-30')).toBe('2026-11-30'); // un lundi
+    // Le 13 (dimanche) est dans la semaine du 7 ; le 14 (lundi suivant) non.
+    expect(weekLogs('2026-12-07', new Set(['2026-12-07', '2026-12-09', '2026-12-13']))).toBe(3);
+    expect(weekLogs('2026-12-07', new Set(['2026-12-07', '2026-12-09', '2026-12-14']))).toBe(2);
   });
 
-  it('compte les jours consécutifs, sans égard pour le lundi', () => {
-    // Du vendredi 4 au mardi 8 décembre.
-    const played = new Set(run('2026-12-04', 5));
-    expect(streakOf('2026-12-08', played)).toEqual({ days: 5, cycle: '2026-12-04' });
+  it('les jours joués comptent, même non consécutifs ; la semaine reprend à zéro le lundi', () => {
+    // Semaine du lundi 7 au dimanche 13 décembre : 3 jours joués espacés.
+    const played = new Set(['2026-12-07', '2026-12-09', '2026-12-12']);
+    expect(weekLogs('2026-12-07', played)).toBe(3);
+    expect(weekLogs('2026-12-14', played)).toBe(0);
+    expect(dueFireSteps('2026-12-12', played, new Set())).toEqual([{ week: '2026-12-07', days: 2 }]);
   });
 
-  it('tient jusqu’au soir du jour suivant ; un jour manqué la remet à zéro', () => {
-    const played = new Set(run('2026-12-01', 3));
-    expect(streakOf('2026-12-04', played).days).toBe(3);
-    expect(streakOf('2026-12-05', played)).toEqual({ days: 0, cycle: null });
-    expect(streakOf('2026-12-06', new Set([...played, '2026-12-06']))).toEqual({ days: 1, cycle: '2026-12-06' });
-  });
-
-  it('8e jour : nouveau cycle', () => {
-    const played = new Set(run('2026-12-01', 8));
-    expect(streakOf('2026-12-07', played)).toEqual({ days: 7, cycle: '2026-12-01' });
-    expect(streakOf('2026-12-08', played)).toEqual({ days: 8, cycle: '2026-12-08' });
-  });
-
-  it('les jours d’avant son arrivée ne comptent pas', () => {
-    expect(STREAK_SINCE).toBe('2026-11-30');
-    const played = new Set(run('2026-11-23', 9));
-    expect(streakOf('2026-12-01', played).days).toBe(2);
-    expect(dueStreakChests('2026-12-01', played, new Set())).toEqual([]);
-  });
-
-  it('rien sous 4 jours, ni pour 4 jours non consécutifs', () => {
-    expect(dueStreakChests('2026-12-03', new Set(run('2026-12-01', 3)), new Set())).toEqual([]);
-    const gaps = new Set(['2026-12-01', '2026-12-02', '2026-12-04', '2026-12-05']);
-    expect(dueStreakChests('2026-12-05', gaps, new Set())).toEqual([]);
-  });
-
-  it('chaque cycle redonne les deux coffres, une seule fois chacun', () => {
-    const played = new Set(run('2026-12-01', 11));
-    const due = dueStreakChests('2026-12-11', played, new Set());
+  it('chaque étape une seule fois par semaine, et seulement si atteinte', () => {
+    const played = new Set(['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11']);
+    const due = dueFireSteps('2026-12-11', played, new Set());
     expect(due).toEqual([
-      { cycle: '2026-12-01', days: 4 },
-      { cycle: '2026-12-01', days: 7 },
-      { cycle: '2026-12-08', days: 4 },
+      { week: '2026-12-07', days: 2 },
+      { week: '2026-12-07', days: 4 },
     ]);
-    expect(dueStreakChests('2026-12-11', played, new Set(due.map(streakChestKey)))).toEqual([]);
+    expect(dueFireSteps('2026-12-11', played, new Set(due.map(fireStepKey)))).toEqual([]);
   });
 
-  it('rattrapage : les coffres d’une série interrompue restent dus, sans compter les jours à venir', () => {
-    const played = new Set([...run('2026-12-01', 4), ...run('2026-12-10', 7)]);
-    expect(dueStreakChests('2026-12-13', played, new Set())).toEqual([
-      { cycle: '2026-12-01', days: 4 },
-      { cycle: '2026-12-10', days: 4 },
+  it('les 7 jours d’une semaine donnent les trois étapes ; la semaine suivante recommence', () => {
+    const played = new Set(Array.from({ length: 7 }, (_, i) => addDays('2026-12-07', i)));
+    expect(dueFireSteps('2026-12-13', played, new Set())).toEqual([
+      { week: '2026-12-07', days: 2 },
+      { week: '2026-12-07', days: 4 },
+      { week: '2026-12-07', days: 7 },
     ]);
+    const next = new Set([...played, ...Array.from({ length: 7 }, (_, i) => addDays('2026-12-14', i))]);
+    expect(dueFireSteps('2026-12-20', next, new Set())).toEqual([
+      { week: '2026-12-07', days: 2 },
+      { week: '2026-12-07', days: 4 },
+      { week: '2026-12-07', days: 7 },
+      { week: '2026-12-14', days: 2 },
+      { week: '2026-12-14', days: 4 },
+      { week: '2026-12-14', days: 7 },
+    ]);
+  });
+
+  it('rattrapage : les étapes des semaines passées restent dues, sans compter les jours à venir', () => {
+    const played = new Set([...Array.from({ length: 4 }, (_, i) => addDays('2026-12-07', i))]);
+    // Le joueur revient deux semaines plus tard.
+    expect(dueFireSteps('2026-12-25', played, new Set())).toEqual([
+      { week: '2026-12-07', days: 2 },
+      { week: '2026-12-07', days: 4 },
+    ]);
+  });
+
+  it('rien avant l’arrivée du feu (aucune attribution rétroactive)', () => {
+    expect(FIRE_SINCE).toBe('2026-11-30');
+    const played = new Set(Array.from({ length: 7 }, (_, i) => addDays('2026-11-23', i)));
+    expect(dueFireSteps('2026-11-29', played, new Set())).toEqual([]);
+    expect(missedFireWeeks('2026-11-29', played, new Set())).toEqual([]);
+  });
+
+  it('semaines passées au feu complet dont le coffre n’a pas été ouvert : à ouvrir d’office', () => {
+    const played = new Set(Array.from({ length: 4 }, (_, i) => addDays('2026-12-07', i)));
+    // Semaine en cours (le 10) : pas dans les rattrapées.
+    expect(missedFireWeeks('2026-12-10', played, new Set())).toEqual([]);
+    // Semaine du 7 complète, coffre pas ouvert : rattrapée ; ouverte : plus rien.
+    expect(missedFireWeeks('2026-12-16', played, new Set())).toEqual(['2026-12-07']);
+    expect(missedFireWeeks('2026-12-16', played, new Set(['2026-12-07']))).toEqual([]);
+  });
+
+  it('objet bonus : tiré parmi ceux qui ont une place au sac ; sac plein : null (à donner plus tard)', () => {
+    const full = Object.fromEntries(ITEMS.map((i) => [i, 9])) as never;
+    expect(bonusItem(full, () => 0)).toBeNull();
+    expect(ITEMS).toContain(bonusItem({ indice: 9, soin: 2, bouclier: 0 }, () => 0.999));
+  });
+
+  it('récompenses des étapes : 10 pièces au 2e jour, un objet au 7e', () => {
+    expect(fireStepReward(2, null)).toMatchObject({ coins: 10, items: {}, from: 'Feu de la semaine' });
+    expect(fireStepReward(7, 'soin')).toMatchObject({ coins: 0, items: { soin: 1 } });
   });
 });
 
@@ -152,20 +178,17 @@ describe('coffre du jour', () => {
   });
 });
 
-describe('coffres de la série', () => {
-  it('4e jour : départ argent ; 7e jour : départ or ; chacun peut monter, sans jamais descendre', () => {
+describe('coffre de flamme', () => {
+  it('départ or (épique), peut monter au diamant, sans jamais descendre ; un Indice en plus', () => {
     for (const r of [0, 0.4, 0.999]) {
-      const small = streakChest(4, () => r);
-      const gold = streakChest(7, () => r);
-      expect(small).toMatchObject({ startRarity: 'rare', from: 'Série quotidienne' });
-      expect(gold).toMatchObject({ startRarity: 'epique', from: 'Série quotidienne' });
-      expect(rank(small.rarity)).toBeGreaterThanOrEqual(1);
-      expect(rank(gold.rarity)).toBeGreaterThanOrEqual(2);
-      expect(small.items.indice).toBeGreaterThanOrEqual(1);
-      expect(itemCount(small)).toBe(ECONOMY.chest.content[small.rarity].items + 1);
-      expect(gold.coins).toBe(ECONOMY.chest.content[gold.rarity].coins);
+      const chest = fireChest(() => r);
+      expect(chest).toMatchObject({ startRarity: 'epique', from: 'Feu de la semaine' });
+      expect(rank(chest.rarity)).toBeGreaterThanOrEqual(2);
+      expect(chest.items.indice).toBeGreaterThanOrEqual(1);
+      expect(itemCount(chest)).toBe(ECONOMY.chest.content[chest.rarity].items + 1);
+      expect(chest.coins).toBe(ECONOMY.chest.content[chest.rarity].coins);
     }
-    expect(streakChest(4, () => 0.999).rarity).toBe('rare');
-    expect(streakChest(7, () => 0.999).rarity).toBe('epique');
+    expect(fireChest(() => 0.999).rarity).toBe('epique');
+    expect(fireChest(() => 0).rarity).toBe('legendaire');
   });
 });
