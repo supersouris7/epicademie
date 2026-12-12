@@ -76,7 +76,6 @@ const noms = (nom: string, ...articles: string[]): string[] =>
 // ——— Notion 1 : régions et chefs-lieux ———
 
 const INSEE_REGIONS = 'insee-cog-2025-regions';
-const INSEE_COG = 'insee-cog-2025';
 
 interface Region {
   readonly code: string;
@@ -187,7 +186,7 @@ const regions: Notion = {
     {
       type: 'usage',
       text: 'Dans le code officiel géographique, chaque région a un code et un chef-lieu.',
-      source: INSEE_COG,
+      source: INSEE_REGIONS,
       citation: Q_CHEFLIEU,
     },
   ],
@@ -209,7 +208,7 @@ const regions: Notion = {
       montre:
         'Lis la page du code officiel géographique : le fichier « Régions » a une colonne « CHEFLIEU », le code de la commune chef-lieu.',
       explain: 'La colonne CHEFLIEU donne le code de la commune qui est le chef-lieu de la région.',
-      src: INSEE_COG,
+      src: INSEE_REGIONS,
     },
     {
       q: 'Combien de régions compte la France, en métropole et en outre-mer ?',
@@ -342,7 +341,7 @@ const regions: Notion = {
       ],
     },
   ],
-  sources: [INSEE_COG, INSEE_REGIONS],
+  sources: [INSEE_REGIONS],
   carte: carteRegions,
 };
 

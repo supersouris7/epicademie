@@ -2978,6 +2978,8 @@ export const GLOSSAIRE: readonly SubjectTerm[] = [
     forms: ['golfe', 'golfs'],
     definition: 'Une grande avancée de la mer dans les terres.',
     example: 'Le golfe du Lion, en mer Méditerranée.',
+  },
+  {
     id: 'climat',
     word: 'climat',
     forms: ['climat', 'climats'],
