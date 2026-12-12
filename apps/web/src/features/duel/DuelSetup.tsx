@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { gradesOf } from '@epicademie/content';
-import { DEFI_MIN_MEDALS } from '@epicademie/engine';
+import { DEFI_MIN_MEDALS, defiAccess, type DefiAccess, type SkillState } from '@epicademie/engine';
 import {
   DUEL_OPEN_COOLDOWN_MS,
   gradeInfo,
@@ -26,7 +26,7 @@ import { PlayerPortrait } from '../realtime/index.ts';
 import { noticeText } from './duelText.ts';
 import { useDuel } from './store.ts';
 import { useSkills } from '../../shared/api/queries.ts';
-import { activeSubjects, duelSubjects, trainedCount, useDuelSettings } from './duelSettings.ts';
+import { activeSubjects, duelSubjects, trainedCount, useDuelSettings, type DuelSubject } from './duelSettings.ts';
 
 /** Marge sur le délai entre deux parties ouvertes (le serveur le compte à la réception). */
 const COOLDOWN_MARGIN_MS = 300;
@@ -142,21 +142,13 @@ export function DuelSetup({ profile }: { readonly profile: Profile }) {
                 Annuler ma partie
               </GameButton>
             ) : (
-              <>
-                {!pick && <p className="text-muted text-sm font-bold">Choisis d’abord une matière ci-dessus.</p>}
-                <GameButton
-                  size="lg"
-                  variant="danger"
-                  icon="icons-navigation-play"
-                  className="w-full max-w-sm"
-                  disabled={cooling || pick === null}
-                  onClick={() => {
-                    if (pick) create([pick]);
-                  }}
-                >
-                  Crée une partie
-                </GameButton>
-              </>
+              <CreateDuelButton
+                cooling={cooling}
+                pick={pick}
+                subjects={subjects}
+                states={states}
+                onCreate={(id) => create([id])}
+              />
             )}
           </div>
         )}
@@ -315,4 +307,63 @@ function useCooling(since: number | null) {
     return () => window.clearTimeout(t);
   }, [since]);
   return since !== null && over !== since;
+}
+
+/**
+ * 12/12 (#882) : accès « défis » de la matière choisie — il faut DEFI_MIN_MEDALS notions médaillées,
+ * comme côté serveur (duel.ts) qui sinon répondait en silence.
+ */
+function accessOf(
+  subjects: readonly DuelSubject[],
+  pick: SubjectId | null,
+  states: readonly Pick<SkillState, 'skillId' | 'best'>[],
+): DefiAccess | null {
+  const subject = pick ? subjects.find((s) => s.id === pick) : undefined;
+  if (!subject) return null;
+  return defiAccess(
+    subject.chapters.flatMap((c) => c.chapter.skills.map((k) => k.id)),
+    states,
+  );
+}
+
+/** Bouton principal « Crée une partie » : désactivé tant qu'aucune matière débloquée n'est choisie. */
+function CreateDuelButton({
+  cooling,
+  pick,
+  subjects,
+  states,
+  onCreate,
+}: {
+  readonly cooling: boolean;
+  readonly pick: SubjectId | null;
+  readonly subjects: readonly DuelSubject[];
+  readonly states: readonly Pick<SkillState, 'skillId' | 'best'>[];
+  readonly onCreate: (id: SubjectId) => void;
+}) {
+  const access = accessOf(subjects, pick, states);
+  const subject = pick ? subjects.find((s) => s.id === pick) : undefined;
+  const pickLocked = access !== null && !access.unlocked;
+  return (
+    <>
+      {!pick && <p className="text-muted text-sm font-bold">Choisis d’abord une matière ci-dessus.</p>}
+      {pick !== null && pickLocked && (
+        <p className="text-muted text-sm font-bold" role="status">
+          Encore {access.missing} médaille{access.missing > 1 ? 's' : ''} en {subject ? subject.name : ''} pour lancer
+          un duel.
+        </p>
+      )}
+      <GameButton
+        size="lg"
+        variant="danger"
+        icon="icons-navigation-play"
+        className="w-full max-w-sm"
+        disabled={cooling || pick === null || pickLocked}
+        onClick={() => {
+          if (pick) onCreate(pick);
+        }}
+      >
+        Crée une partie
+      </GameButton>
+    </>
+  );
 }
