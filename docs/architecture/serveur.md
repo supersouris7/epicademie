@@ -112,6 +112,14 @@ Dans `modules/realtime` ([ADR 0067](../adr/0067-quiz-tv.md), socle de [0040](../
 | débit dépassé              | 429 `RATE_LIMITED`                                |
 | réponse hors contrat, bug  | 500 `INTERNAL` neutre + journal + suivi d'erreurs |
 
+## Tests d'intégration
+
+`testing/harness.ts` construit une application complète sur une base éphémère (PGlite en mémoire).
+`close()` ferme tout, dans l'ordre : e-mails en cours, connexions persistantes du serveur HTTP
+(`closeAllConnections`), serveur Fastify, base de données. Un test temps réel ferme en plus ses
+clients socket (`disconnect()`, `reconnection: false`) et le serveur socket.io (`realtime.close()`) :
+aucun handle ouvert ne doit retenir le processus du worker vitest en fin de fichier.
+
 ## Ajouter un point d'accès
 
 1. Déclarer le point d'accès et ses schémas dans `packages/shared/src/api/contract.ts`.

@@ -21,7 +21,9 @@ beforeAll(async () => {
     },
   });
 });
-afterAll(() => t.close());
+afterAll(async () => {
+  await t.close();
+});
 beforeEach(async () => {
   await t.reset();
   profile = (await t.http.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput() })).json<Profile>();

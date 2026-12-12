@@ -14,7 +14,9 @@ let admin: ReturnType<typeof t.as>;
 beforeAll(async () => {
   t = await createTestApp({ today: '2026-11-22' });
 });
-afterAll(() => t.close());
+afterAll(async () => {
+  await t.close();
+});
 beforeEach(async () => {
   await t.reset();
   const created = await t.http.inject({ method: 'POST', url: '/api/v1/profiles', payload: profileInput('Léa') });
