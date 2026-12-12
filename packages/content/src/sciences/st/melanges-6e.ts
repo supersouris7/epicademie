@@ -32,8 +32,12 @@ const niveau1 = (rng: Rng): QuestionDraft => {
     prompt: `On agite ${e.liquides}, puis on laisse reposer : ${e.vu}. Que peut-on dire de ces liquides ?`,
     answer,
     traps: t,
-    hint: 'Combien de couches vois-tu après le repos ?',
-    steps: ['Des liquides miscibles forment un mélange homogène ; sinon ils restent en couches.', `**${bon}**.`],
+    hint: 'Un mélange homogène a le même aspect partout.',
+    steps: [
+      'Relis ce qu’on voit après le repos : une seule couche ou deux ?',
+      'Rappelle-toi : des liquides miscibles forment un seul liquide, un mélange homogène.',
+      `Conclus : **${bon}**.`,
+    ],
     targetSeconds: 25,
   };
 };
@@ -54,8 +58,9 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer: association(rng, PART),
       hint: 'Les trois parts font 100 % : cherche le gaz le plus abondant, puis le suivant.',
       steps: [
-        'L’air sec est un mélange de plusieurs gaz.',
-        'Réponse : **azote → environ 78 % ; oxygène → environ 21 % ; argon et gaz rares → environ 1 %**.',
+        'Rappelle-toi : l’air sec est un mélange de plusieurs gaz.',
+        'Classe les trois gaz du plus abondant au moins abondant.',
+        'Associe ainsi : **azote → environ 78 % ; oxygène → environ 21 % ; argon et gaz rares → environ 1 %**.',
       ],
       targetSeconds: 40,
     };
@@ -78,7 +83,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Compare les pourcentages des gaz de l’air.',
-      steps: ['L’air sec : 78 % d’azote, 21 % d’oxygène, 1 % d’autres gaz.', `Réponse : **${bon}**.`],
+      steps: [
+        'Rappelle-toi la composition de l’air sec : 78 % d’azote, 21 % d’oxygène, 1 % d’autres gaz.',
+        'Classe les gaz du plus abondant au moins abondant.',
+        `Choisis le ${rang === 0 ? 'premier' : 'deuxième'} de la liste : **${bon}**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -95,10 +104,11 @@ const niveau2 = (rng: Rng): QuestionDraft => {
     prompt: 'Lequel de ces gaz contribue à l’effet de serre ?',
     answer,
     traps: tr,
-    hint: 'Pense aux gaz que l’on met en cause quand on parle du climat, et à l’eau présente dans l’air.',
+    hint: 'Pense au climat, et à l’eau présente dans l’air.',
     steps: [
-      'La vapeur d’eau, le dioxyde de carbone et le méthane sont des gaz à effet de serre.',
-      `**${maj(bon)}** contribue à l’effet de serre.`,
+      'Rappelle-toi trois gaz à effet de serre : la vapeur d’eau, le dioxyde de carbone et le méthane.',
+      'Compare chaque proposition à cette liste.',
+      `Choisis celle qui y figure : **${maj(bon)}**.`,
     ],
     targetSeconds: 25,
   };
@@ -121,7 +131,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'C’est le même nom que pour laisser un solide se déposer au fond d’un liquide.',
-      steps: ['On laisse reposer, puis on sépare les couches.', 'C’est la **décantation**.'],
+      steps: [
+        'Lis la situation : deux liquides non miscibles forment deux couches.',
+        'Rappelle-toi : on les laisse reposer, puis on sépare les couches.',
+        'Écris le nom de la technique : la **décantation**.',
+      ],
       targetSeconds: 35,
     };
   }
@@ -129,7 +143,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     const miscible = rng.int(0, 1) === 0;
     const bon = miscible ? 'miscibles' : 'non miscibles';
     const { answer, traps: tr } = saisie(
-      miscible ? ['miscibles', 'miscible'] : ['non miscibles', 'non miscible', 'non-miscibles', 'immiscibles'],
+      miscible
+        ? ['miscibles', 'miscible']
+        : ['non miscibles', 'non miscible', 'non-miscibles', 'non-miscible', 'immiscibles', 'immiscible'],
       [
         [
           miscible ? 'non miscibles' : 'miscibles',
@@ -144,7 +160,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'L’adjectif vient du mot « mélanger ».',
-      steps: ['Miscible : qui peut se mélanger de façon homogène.', `Ces liquides sont **${bon}**.`],
+      steps: [
+        'Relis la description : le mélange est-il homogène ou en couches ?',
+        'Rappelle-toi : miscible veut dire « qui peut se mélanger de façon homogène ».',
+        `Écris le mot qui convient : **${bon}**.`,
+      ],
       targetSeconds: 30,
     };
   }
@@ -159,7 +179,11 @@ const niveau3 = (rng: Rng): QuestionDraft => {
         [1, 'C’est la part de l’argon et des gaz rares.'],
       ]),
       hint: 'Les trois parts de l’air sec s’additionnent pour faire 100 %.',
-      steps: ['L’air sec : 78 % d’azote, 21 % d’oxygène, 1 % d’argon et de gaz rares.', `Réponse : **${v} %**.`],
+      steps: [
+        'Rappelle-toi la composition de l’air sec : 78 % d’azote, 21 % d’oxygène, 1 % d’autres gaz.',
+        `Cherche le gaz demandé : ${azote ? 'l’azote' : 'l’oxygène'}.`,
+        `Note son pourcentage : **${v} %**.`,
+      ],
       targetSeconds: 25,
     };
   }
@@ -176,8 +200,9 @@ const niveau3 = (rng: Rng): QuestionDraft => {
     },
     hint: 'Le gaz le plus abondant représente près de quatre cinquièmes de l’air.',
     steps: [
-      'L’air sec réunit plusieurs gaz.',
-      'Réponse : un **mélange**, surtout de l’**azote**, puis de l’**oxygène**.',
+      'Lis la phrase : un mot décrit l’air, deux gaz le composent surtout.',
+      'Rappelle-toi : l’air sec contient 78 % d’azote, puis 21 % d’oxygène.',
+      'Complète : un **mélange**, surtout de l’**azote**, puis de l’**oxygène**.',
     ],
     targetSeconds: 40,
   };
@@ -197,7 +222,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       prompt: 'Pour séparer deux liquides non miscibles, remets les étapes dans l’ordre.',
       answer: ordre(rng, SEPARATION),
       hint: 'On ne sépare que ce qui a eu le temps de se mettre en couches.',
-      steps: ['Il faut verser, attendre, observer, puis recueillir.', `Ordre : **${SEPARATION.join(' → ')}**.`],
+      steps: [
+        'Rappelle-toi : on sépare des couches qui ont eu le temps de se former.',
+        'Commence par verser le mélange dans l’ampoule, puis attends.',
+        `Mets les étapes dans l’ordre : **${SEPARATION.join(' → ')}**.`,
+      ],
       targetSeconds: 50,
     };
   }
@@ -214,8 +243,16 @@ const niveau4 = (rng: Rng): QuestionDraft => {
       answer: association(rng, paires),
       hint: 'Repère d’abord les deux expressions qui parlent de gaz.',
       steps: [
-        'Chaque expression a une seule description.',
-        `Réponse : **${paires.map(([a, b]) => `${a} → ${b}`).join(' ; ')}**.`,
+        'Lis chaque expression, puis cherche sa description.',
+        'Associe d’abord celles dont tu es sûr, puis les autres par élimination.',
+        `Vérifie les mélanges et la décantation : **${paires
+          .slice(0, 3)
+          .map(([a, b]) => `${a} → ${b}`)
+          .join(' ; ')}**.`,
+        `Vérifie l’air et les gaz à effet de serre : **${paires
+          .slice(3)
+          .map(([a, b]) => `${a} → ${b}`)
+          .join(' ; ')}**.`,
       ],
       targetSeconds: 70,
     };
@@ -237,7 +274,7 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     ['azote', 'L’azote n’est pas cité parmi les gaz à effet de serre.'],
     [
       gaz.nom === 'méthane' ? 'dioxyde de carbone' : 'méthane',
-      `Ce n’est pas la source principale décrite ici : pense au ${gaz.nom === 'méthane' ? 'gaz émis par les ruminants' : 'gaz émis par les combustions'}.`,
+      `Ce gaz a d’autres sources : cherche celui qui vient ${gaz.nom === 'méthane' ? 'des élevages de ruminants' : 'des combustions'}.`,
     ],
   ]);
   return {
@@ -245,7 +282,11 @@ const niveau4 = (rng: Rng): QuestionDraft => {
     answer,
     traps: tr,
     hint: 'Pense aux deux gaz à effet de serre autres que la vapeur d’eau.',
-    steps: ['On relie une activité au gaz qu’elle émet.', `C’est le **${gaz.nom}**.`],
+    steps: [
+      `Lis l’activité : ${gaz.source}.`,
+      'Rappelle-toi les gaz à effet de serre : vapeur d’eau, dioxyde de carbone, méthane.',
+      `Relie l’activité à son gaz : le **${gaz.nom}**.`,
+    ],
     targetSeconds: 45,
   };
 };
@@ -272,8 +313,12 @@ const niveau5 = (rng: Rng): QuestionDraft => {
         [part, 'C’est la quantité contenue dans 100 L seulement.'],
         [(litres * (azote ? 21 : 78)) / 100, `Tu as pris la part ${azote ? 'de l’oxygène' : 'de l’azote'}.`],
       ]),
-      hint: 'Combien de fois 100 L la réserve contient-elle ?',
-      steps: [`${litres} L = ${litres / 100} fois 100 L.`, `${litres / 100} × ${part} = **${res} L**.`],
+      hint: 'La part donnée dans le document vaut pour 100 L d’air.',
+      steps: [
+        `Compte les paquets de 100 L : ${litres} L = ${litres / 100} fois 100 L.`,
+        `Rappelle-toi la part du gaz : ${part} L pour 100 L d’air.`,
+        `Calcule ${litres / 100} × ${part} = **${res} L**.`,
+      ],
       targetSeconds: 70,
     };
   }
@@ -308,7 +353,11 @@ const niveau5 = (rng: Rng): QuestionDraft => {
       answer,
       traps: tr,
       hint: 'Les volumes comparés sont les mêmes : compare les masses.',
-      steps: [`À volume égal, ${haut} a la plus petite masse.`, `**${bon}**.`],
+      steps: [
+        'Compare les masses de 100 mL de X et de 100 mL de Y.',
+        `Rappelle-toi : à volume égal, le liquide de plus petite masse surnage. C’est ${haut}.`,
+        `Conclus : **${bon}**.`,
+      ],
       targetSeconds: 60,
     };
   }
@@ -323,8 +372,9 @@ const niveau5 = (rng: Rng): QuestionDraft => {
     traps: tr,
     hint: 'Trouve d’abord quel liquide est au fond.',
     steps: [
-      `Le liquide le plus lourd pour 100 mL est au fond : ${bas}.`,
-      `Le premier liquide recueilli est **${bas}**.`,
+      `Compare les masses de 100 mL : le liquide ${bas} est le plus lourd.`,
+      'Rappelle-toi : le liquide le plus lourd est au fond, et l’ampoule se vide par le bas.',
+      `Écris le premier liquide recueilli : **${bas}**.`,
     ],
     targetSeconds: 60,
   };
@@ -336,11 +386,20 @@ export const melangesMatiere: Skill = {
   id: 'p6-melanges',
   title: 'Mélanges : liquides et air',
   levels: 5,
-  version: 1,
+  version: 2,
+  sens: [
+    {
+      type: 'savais-tu',
+      text: 'L’air sec contient 78 % d’azote et 21 % d’oxygène.',
+      source: 'academie-air',
+      citation: 'L’air sec contient 78 % d’azote, 21 % d’oxygène, 1 % d’argon et de gaz rares.',
+    },
+  ],
   lesson: {
     memo: [
-      'Dans un **mélange**, plusieurs corps sont associés. Deux liquides **miscibles** forment un **mélange homogène** ; sinon ils restent en couches et on les sépare par **décantation**, dans une **ampoule à décanter**.',
-      'L’air est un mélange gazeux : environ 78 % d’azote, 21 % d’oxygène et 1 % d’autres gaz. La vapeur d’eau, le dioxyde de carbone et le méthane contribuent à l’**effet de serre**.',
+      'Dans un **mélange**, plusieurs corps sont associés ; deux liquides **miscibles** forment un **mélange homogène**, sinon ils restent en couches.',
+      'Des liquides non miscibles se séparent par **décantation**, dans une **ampoule à décanter**.',
+      'L’air est un mélange gazeux (78 % d’azote, 21 % d’oxygène, 1 % d’autres gaz) ; la vapeur d’eau, le dioxyde de carbone et le méthane contribuent à l’**effet de serre**.',
     ],
     ...references(
       'separation-liquides',
@@ -355,6 +414,7 @@ export const melangesMatiere: Skill = {
       'air-vapeur',
       'serre-naturels',
       'serre-methane',
+      'serre-co2',
     ),
   },
   generate: (rng, level) => (NIVEAUX[level - 1] ?? niveau1)(rng),

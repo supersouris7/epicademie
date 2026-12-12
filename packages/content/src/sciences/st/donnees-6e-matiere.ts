@@ -106,6 +106,7 @@ export const FAITS_MATIERE: readonly Fait[] = [
     'ecologie-effet-de-serre',
     'Le méthane (CH4) : les élevages des ruminants, les rizières inondées, les décharges d’ordures et les exploitations pétrolières et gazières constituent les principales sources de méthane induites par les activités humaines.',
   ),
+  fait('serre-co2', 'ecologie-effet-de-serre', 'combustion de gaz, de pétrole, déforestation, cimenteries, etc.'),
   // Dissolution, saturation, conservation de la masse.
   prog(
     'dissoudre',
