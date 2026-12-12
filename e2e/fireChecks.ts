@@ -30,6 +30,9 @@ export async function expectSmoothFire(page: Page, info: TestInfo, canvas: Locat
   await canvas.scrollIntoViewIfNeeded();
   const drawing = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
   await expect.poll(drawing).not.toBe(await drawing());
+  // Mise en chauffe à pleine vitesse : le premier feu de la session (premiers tracés du canvas) est lent
+  // sur les machines d'intégration partagées ; on le laisse s'établir avant de ralentir le processeur.
+  await page.waitForTimeout(5000);
   await frameStats(page, info, name);
 }
 
